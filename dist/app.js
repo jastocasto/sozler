@@ -164,6 +164,25 @@ function toggleSave(){
  toast(storeBookmarks()?(keep?'Söz yadda saxlanıldı.':'Söz yaddaşdan silindi.'):'Brauzer yaddaşı əlçatan deyil; siyahı yalnız bu sessiyada qalacaq.');
  updateSaved();
 }
+function wordHash(word){return '#w='+encodeURIComponent(word);}
+$('copyWordLink').onclick=async()=>{
+ const word=state.selected?.w;
+ if(!word||race?.blocking)return;
+ const url=new URL(location.protocol==='file:'?'https://soz-toxumasi.vercel.app/':location.href);
+ url.search='';
+ url.hash=wordHash(word);
+ try{
+  await navigator.clipboard.writeText(url.href);
+  toast('Sözün keçidi kopyalandı.');
+ }catch{
+  if(state.selected?.w!==word||!sheetOpen||activePage!=='map'||race?.blocking||document.querySelector('dialog[open]'))return;
+  const field=$('wordLinkField');
+  field.value=url.href;
+  $('wordLinkDialog').showModal();
+  field.focus();
+  field.select();
+ }
+};
 function detail(){
  const n=state.selected;
  if(!n)return;
@@ -413,7 +432,7 @@ function select(n,record=true,writeHash=true,viaEdge=null,initial=false,source='
  const note=state.pendingForm;state.pendingForm=null;state.searchedForm=note&&note.node===n?note:null;if(race?.blocking&&!race.allow(n.w,source))return;if(activePage==='grammar'||activePage==='study')showMap(false);const previous=state.selected;state.arrival=null;
  state.viewName=Boolean(n.personalName&&(source==='name'||source==='map'&&galaxy?.atlas.names?.active));
  if(previous&&previous.id!==n.id){const relation=viaEdge?{edge:viaEdge}:model.related(previous).find(x=>x.node.id===n.id);if(relation)state.arrival={from:previous.w,type:relation.edge.type,edge:relation.edge};if(record)state.history.push(previous.id);}
- $('meaningCard').hidden=false;state.selected=n;if(!initial)atlasPage.dataset.hasWord='true';if(writeHash)history.replaceState(null,'','#w='+encodeURIComponent(n.w));
+ $('meaningCard').hidden=false;state.selected=n;if(!initial)atlasPage.dataset.hasWord='true';if(writeHash)history.replaceState(null,'',wordHash(n.w));
  if(textStatus==='failed'&&navigator.onLine!==false)loadText();
  loadWordMeaning(n);
  $('backButton').hidden=!state.history.length;closeSearch();closeMenu();$('search').value='';if(document.activeElement===$('search'))$('search').blur();setSheet(false);detail();galaxy?.select(n,{initial});

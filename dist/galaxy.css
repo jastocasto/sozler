@@ -146,3 +146,6 @@ dialog{background:#46463f;border:1px solid #99917d70;color:#e8e0ce;border-radius
 .guide-jump:hover strong,.guide-words button:hover{text-decoration:underline}
 .guide-region :focus-visible{outline-offset:-2px}
 @media (max-width:36rem){.atlas-guide{padding:1.1rem;max-height:calc(100dvh - 1rem)}.guide-group{margin-left:.2rem;padding-inline:.5rem}}
+#copyWordLink{display:block;margin:0 0 12px;min-height:32px}
+.race-active #copyWordLink{display:none}
+#wordLinkField{width:100%;margin-top:8px}
