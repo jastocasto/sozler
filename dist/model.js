@@ -16,6 +16,11 @@ const lookupSpellings=new Map([
  ['haqq-taala','Haqq-Taala'],['xudavend rebb','Xudavənd Rəbb'],['yehova','Yahve'],['adonay','xudavənd'],
  ['el-sadday','Külli-İxtiyar Allah'],['elyon','Haqq-Taala']
 ]);
+// A misspelling can find the idiom without changing how a printed passage is read.
+const searchSpellings=new Map([
+ ['yolla salmaq','yola salmaq'],['sozunden goturulmusdur','sözündən götürülmək'],
+ ['sozden goturulmek','sözündən götürülmək']
+]);
 const helperSpellings=new Set(['eləmək','etmək','eləmık','etmık','elemek','elemik','etmek','etmik','elemık']);
 function actionSpellings(query,folded) {
  if(!helperSpellings.has(query.split(/\s+/u).at(-1)))return [];
@@ -30,9 +35,9 @@ function actionPriority(node,action,otherAction) {
  if(!/(?:^| )(eləmək|etmək)$/u.test(node.lower))return 0;
  return node.key===action?2:1;
 }
-function isActionVariant(query,node) {
- const spelling=query.trim().toLocaleLowerCase('az');
- return actionPriority(node,...actionSpellings(spelling,normalize(spelling)))>0;
+function isPreferredSearchResult(query,node) {
+ const spelling=query.trim().toLocaleLowerCase('az'),folded=normalize(spelling);
+ return node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
 }
 const types = {
  root:{name:'eyni kök',description:'Eyni kök və törəmə sözlər',color:'#5072e3',fill:'#5072e3',border:'#5072e3',text:'#ffffff',order:0},
@@ -84,13 +89,13 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  // The later print review can add attested expressions as well as correct existing senses.
  // Allocate fresh IDs after the spelling entries, but keep that layer contiguous for serialization.
- const {dictionaryEdition,scripture,commonWordReview:commonReview}=verification;
- const edition=scripture?{
-  entries:[...(dictionaryEdition?.entries||[]),...scripture.entries],
-  revisions:[...(dictionaryEdition?.revisions||[]),...scripture.revisions],
-  edges:[...(dictionaryEdition?.edges||[]),...scripture.edges]
- }:dictionaryEdition;
- const scriptureWords=new Set([...(scripture?.entries||[]),...(scripture?.revisions||[])].map(entry=>entry.word));
+ const {dictionaryEdition,scripture,readerPhrases,commonWordReview:commonReview}=verification;
+ const editions=[dictionaryEdition,scripture,readerPhrases].filter(Boolean);
+ const edition=editions.length?Object.fromEntries(['entries','revisions','edges'].map(field=>[field,editions.flatMap(layer=>layer[field])])):null;
+ const sourceMethods=new Map();
+ for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage']]) {
+  for (const item of [...(layer?.entries||[]),...(layer?.revisions||[])])sourceMethods.set(item.word,method);
+ }
  if(edition){
   const additions=[];
   for(const entry of edition.entries){
@@ -108,7 +113,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   // Historical builds can omit the spelling dictionary that supplies a revised entry.
   if(!node)continue;
   const {az,en,pos,senses,sources,register,example,usage}=entry,bilingualSenses=[{az,en},...senses];
-  Object.assign(node,{az,en,pos,bilingualSenses,bilingualMethod:'edited',definitionMethod:scriptureWords.has(node.w)?'scripture-context':'paraphrase',
+  Object.assign(node,{az,en,pos,bilingualSenses,bilingualMethod:'edited',definitionMethod:sourceMethods.get(node.w)||'paraphrase',
    definitionAuditStatus:'source-compared',definitionSources:sources,
    english:normalize(bilingualSenses.map(s=>s.en).join('; ')),azerbaijani:normalize(bilingualSenses.map(s=>s.az).join('; '))});
   if(register)node.definitionRegister=register;
@@ -165,7 +170,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')]);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10){
-  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
+  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
   for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?4:n.english.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||a.w.length-b.w.length||collator.compare(a.w,b.w));results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
@@ -294,7 +299,7 @@ function restoreModel(core,{fetchJSON}={}){
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')]);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10){
-  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
+  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
   for(const n of nodes){const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||(core.frequency?commonness(a)-commonness(b)||0:0)||a.w.length-b.w.length||rankById[a.id]-rankById[b.id]);results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
@@ -342,5 +347,5 @@ function restoreModel(core,{fetchJSON}={}){
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
  return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>loadedShards.has(shardOf(word,shardCount))};
 }
-const api={normalize,types,createModel,restoreModel,shardOf,isActionVariant};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
+const api={normalize,types,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

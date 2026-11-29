@@ -72,7 +72,7 @@ async function translate(page,start,end,{dictionary}={}) {
   }
  }
  const exact=data?.phrases?.find(([p,q])=>sameText(page.text,start,end,p,q));
- if (exact) return {english:exact[2],note:exact[3],kind:'phrase'};
+ if (exact) return {english:exact[2],note:exact[3],headword:exact[4],sentence:exact[4]?sentence:null,kind:'phrase'};
 
  const headword=await dictionary?.(source);
  if (headword) return {...headword,sentence,kind:'dictionary'};
@@ -82,7 +82,7 @@ async function translate(page,start,end,{dictionary}={}) {
  const related=(data?.phrases ?? []).filter(([p,q])=>a<=p&&q<=b)
   .sort((left,right)=>(right[1]-right[0])-(left[1]-left[0]))
   .find(([p,q])=>/\s/u.test(page.text.slice(p,q)));
- const part=related && {text:page.text.slice(related[0],related[1]),english:related[2]};
+ const part=related && {text:page.text.slice(related[0],related[1]),english:related[2],headword:related[4]};
  return {part,sentence};
 }
 

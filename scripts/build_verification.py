@@ -171,6 +171,8 @@ if common_review:
  runtime['commonWordReview']=common_review
 from build_scripture import scripture_payload
 runtime['scripture']=scripture_payload()
+from build_reader_phrases import reader_phrase_payload
+runtime['readerPhrases']=reader_phrase_payload()
 (DIST/'verification.js').write_text('window.WORD_WEB_VERIFICATION='+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n')
 attribution={'method':'AI-assisted entry-by-entry review against cached multilingual dictionary glosses, native Azerbaijani Wiktionary revisions, and targeted dictionary research. Correctness is sense-specific. Automatic graph checks do not constitute linguistic verification. This is not a professional linguistic certification.',
  'display_languages':['az','en'],'policy':'Source-compared means the displayed sense was compared with cited dictionary evidence, not that every possible sense is certified. Unresolved disputes remain labelled. Original dictionary layers and grammatical archives remain intact.',

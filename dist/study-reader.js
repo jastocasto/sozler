@@ -642,48 +642,96 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const english=root.ConjugationEnglish.describe({base:'try'},rows[tense].id,person,negative).text+' '+dative.replace(/^To /,'to ');
   return {english,note:'-mağa / -məyə çalışmaq means “to try to do something.”'};
  }
- async function dictionaryPhrase(query,inBook) {
+ function renderInflection(form,gloss) {
+  const {tense,person,negative}=form.grammar;
+  const row=root.ConjugationEngine.rows[tense];
+  const rendered=root.ConjugationEnglish.describe({gloss},row.id,person,negative);
+  return rendered.pattern?null:rendered.text.replace(/^He \/ she \/ it /u,'');
+ }
+ function originPhrase(spelling) {
+  const [source,surface,extra]=spelling.split(' ');
+  if (!surface?.startsWith('götürül')||extra) return null;
+  const origins={
+   sözdən:'a word',sözündən:'the word',ifadədən:'an expression',ifadəsindən:'the expression',
+   addan:'a name',adından:'the name',kökündən:'the root',dildən:'a language',dilindən:'the language',
+   əsərindən:'the work',mənbədən:'the source',mənbəyindən:'the source'
+  };
+  if (!Object.hasOwn(origins,source)) return null;
+  const form=analyze(surface).find(item=>item.kind==='verb'&&!item.loose&&item.word==='götürülmək');
+  if (!form) return null;
+  const taken=['əsərindən','mənbədən','mənbəyindən'].includes(source)?'taken':'derived';
+  const origin=taken+' from '+origins[source];
+  const text=/^götürül(?:müşdür|üb)$/u.test(surface)?'is '+origin:renderInflection(form,'to be '+origin);
+  if (!text) return null;
+  return {english:text,headword:'sözündən götürülmək'};
+ }
+ function phraseVerbForms(spelling,atClauseEnd) {
+  const forms=analyze(spelling).filter(item=>item.kind==='verb'&&!item.loose&&item.node);
+  if (!atClauseEnd) return forms;
+  const finite=item=>['tense','mood'].includes(root.ConjugationEngine.rows[item.grammar.tense]?.group);
+  return forms.sort((a,b)=>Number(finite(b))-Number(finite(a)));
+ }
+ async function dictionaryPhrase(query,inBook,atClauseEnd) {
   const place=inBook&&names.placePhrase(query);
   if (place) return place;
   const spelling=readingSpelling(query);
   if (!spelling.includes(' ')) return null;
-  let entry=model.resolveWord(spelling);
+  const origin=originPhrase(spelling);
+  if (origin) return origin;
+  let entry=model.resolveWord(spelling),form=null;
   if (entry?.w.split(' ').length!==spelling.split(' ').length) entry=null;
   if (!entry) {
    const construction=tryConstruction(spelling);
    if (construction) return construction;
-   const inflected=analyze(spelling).find(form=>form.kind==='verb'&&!form.loose&&form.word.includes(' ')&&form.english);
-   if (inflected) return {english:inflected.english,headword:inflected.word};
+   form=phraseVerbForms(spelling,atClauseEnd).find(item=>item.word.includes(' '));
+   entry=form?.node;
+  }
+  if (!entry) {
    const last=spelling.lastIndexOf(' ');
-   for (const form of analyze(spelling.slice(last+1))) {
-    if (form.loose||form.kind!=='verb') continue;
-    const candidate=spelling.slice(0,last+1)+form.word;
-    entry=model.byWord.get(candidate);
-    if (entry) break;
+   for (const item of phraseVerbForms(spelling.slice(last+1),atClauseEnd)) {
+    const candidate=model.byWord.get(spelling.slice(0,last+1)+item.word);
+    if (candidate) {entry=candidate;form=item;break;}
    }
   }
   if (!entry) return null;
   try {
    await model.ensurePrimary(entry);
-   return entry.en?{english:entry.en,headword:entry.w}:null;
+   const english=form&&(renderInflection(form,entry.en)||form.english)||entry.en;
+   return english?{english,headword:entry.w}:null;
   } catch { return null; }
  }
+ function kainatLink(word,page,label='Kainat') {
+  const link=node('a','reader-tool',label);link.href='#w='+encodeURIComponent(word);
+  link.addEventListener('click',event=>{
+   if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+   event.preventDefault();if(scroll)positions.set(page.id,scroll.scrollTop);
+   openWord(word,page.id);
+  });
+  return link;
+ }
  function translateSelection(page,start,end) {
-  const {box,result}=makeBubble('Selected text translation',page.text.slice(start,end).trim(),'az');
+  const selected=page.text.slice(start,end).trim(),inBook=page.title===bookTitle;
+  const atClauseEnd=/^[.!?;…»”]|^$/u.test(page.text.slice(end).trimStart())||/[.!?;…]$/u.test(selected);
+  const {box,result}=makeBubble('Selected text translation',selected,'az');
   result.append(node('p','reader-status','Looking up selection…'));
-  root.SozReaderStudy.translate(page,start,end,{dictionary:query=>dictionaryPhrase(query,page.title===bookTitle)}).then(output=>{
+  root.SozReaderStudy.translate(page,start,end,{dictionary:query=>dictionaryPhrase(query,inBook,atClauseEnd)}).then(output=>{
    if (bubble!==box) return;
    const parts=[];
    if (output?.english) {
     const gloss=node('p','reader-english',output.english);gloss.lang='en';parts.push(gloss);
     if (output.note) parts.push(node('small','reader-selection-note',output.note));
-    if (output.headword) parts.push(node('small','reader-selection-note','Dictionary form · '+output.headword));
+    if (output.headword&&model.byWord.has(output.headword)) {
+     parts.push(kainatLink(output.headword,page,'Kainat · '+output.headword));
+    } else if (output.headword) parts.push(node('small','reader-selection-note','Dictionary form · '+output.headword));
     if (output.machine) parts.push(node('small','reader-selection-note','On-device translation'));
    } else {
     parts.push(node('p','study-note','No English gloss for this exact selection.'));
     if (output?.part) {
      const match=node('p','reader-selection-part'),label=node('strong','',output.part.text);label.lang='az';
      match.append(label,document.createTextNode(' · '+output.part.english));parts.push(match);
+     if (output.part.headword&&model.byWord.has(output.part.headword)) {
+      parts.push(kainatLink(output.part.headword,page,'Kainat · '+output.part.headword));
+     }
     }
    }
    if (output?.sentence) {
@@ -750,12 +798,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    body.append(definitions);
    const actions=node('div','reader-actions reader-quick-actions'), status=node('p','reader-status');status.setAttribute('role','status');
    const keep=button('Save to my words','reader-tool',()=>save(null));
-   const see=node('a','reader-tool','Kainat');see.href='#w='+encodeURIComponent(word.w);
-   see.addEventListener('click',event=>{
-    if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
-    event.preventDefault();if(scroll)positions.set(page.id,scroll.scrollTop);
-    openWord(word.w,page.id);
-   });
+   const see=kainatLink(word.w,page);
    actions.append(keep,see);body.append(actions,status);result.replaceChildren(body);
    function save(level) {
     study.setReading(word.w,{title:page.title,page:page.page,pageId:page.id,excerpt:quote});
