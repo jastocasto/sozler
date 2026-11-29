@@ -106,12 +106,18 @@ for (const [verb,form] of [['boyatmaq','boyadır'],['bitişdirmək','bitişdirir
 
 const race = require('../dist/race.js');
 const bank = race.mapRoutes(w.WORD_RACE_DATA,atlas);
-assert.equal(new Set(bank.dailyMap.map(c=>c.start)).size,model.nodes.length);
-assert.equal(new Set(bank.dailyMap.map(c=>c.target)).size,model.nodes.length);
-for (const challenge of bank.dailyMap) {
-  let previous = bank.neighbors(challenge.start)[0], word = challenge.start;
-  for (let i=0;i<3;i++) [previous,word]=[word,bank.neighbors(word).find(neighbor=>neighbor!==previous)];
-  assert.equal(word,challenge.target);
+assert(bank.dailyMap.length>50000,'Playable families support a wide variety of atlas challenges');
+assert.equal(new Set(bank.dailyMap.map(c=>c.start)).size,bank.dailyMap.length);
+assert(bank.dailyMap.some(c=>model.byWord.get(c.start).orthographyPage));
+for (const {start,target,proof} of bank.dailyMap) {
+ assert.equal(proof[0],start);
+ assert.equal(proof.at(-1),target);
+ assert.equal(new Set(proof).size,proof.length);
+ for(let i=1;i<proof.length;i++)assert(bank.neighbors(proof[i-1]).has(proof[i]),proof.join(' → '));
+}
+for (const {start,target} of bank.challenges) {
+ const path=race.findPath(start,target,bank.neighbors);
+ assert(path,start+' → '+target);
 }
 const learning = require('../dist/learning.js').createLearning(model,w.WORD_WEB_LEARNING);
 assert(learning.dailyWords.includes('ehkam'));
@@ -179,7 +185,9 @@ assert.equal(inspect().conjugation.form,'boyadır');
 h.$('conjugationBack').click();
 
 const isolated = model.orthographyNodes.find(n=>!model.related(n).length);
-const challenge = bank.dailyMap.find(c=>c.start===isolated.w);
+assert(!bank.dailyMap.some(c=>c.start===isolated.w));
+const challenge = bank.dailyMap.find(c=>model.byWord.get(c.start).orthographyPage&&c.proof.length===4&&c.proof.every(word=>bank.neighbors(word).size<=8));
+assert(challenge);
 h.window.WordRace.practice = () => ({...challenge,mode:'practice',id:'test-route',day:'2026-11-19'});
 h.$('raceButton').click();
 h.$('racePracticeTab').click();
@@ -188,9 +196,7 @@ h.runFrames(4);
 h.intervals.forEach(tick=>tick());
 assert(inspect().race.active);
 assert.equal(inspect().selected,challenge.start);
-let previous = bank.neighbors(challenge.start)[0];
-for (let i=0;i<3;i++) {
-  const current = inspect().selected, next = bank.neighbors(current).find(word=>word!==previous);
+for (const [i,next] of challenge.proof.slice(1).entries()) {
   const particle = inspect().particles.find(p=>p.word===next);
   assert(particle,'Race next stop appears as a bubble');
   const bubble = [...h.window.document.querySelectorAll('[data-word]')].find(node=>node.getAttribute('data-word')===next);
@@ -199,9 +205,8 @@ for (let i=0;i<3;i++) {
   h.runFrames(5);
   h.intervals.forEach(tick=>tick());
   assert.equal(inspect().selected,next);
-  previous=current;
 }
 assert(inspect().race.complete);
 assert.equal(inspect().race.taps,3);
 assert.equal(h.errors.length,0);
-console.log('PASS spelling words in named topic and word-formation clusters without overlap, full overview dots, AZ home button, reciprocal lexical bubbles, verb picker, curated daily rotation, and a playable three-tap race from an isolated entry.');
+console.log('PASS spelling words in named topic and word-formation clusters without overlap, full overview dots, AZ home button, reciprocal lexical bubbles, verb picker, curated daily rotation, and a playable three-tap race from a connected spelling entry.');

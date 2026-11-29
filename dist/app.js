@@ -111,7 +111,7 @@ function retryMeanings(){
 retryDefinition.onclick=retryMeanings;
 window.addEventListener('online',retryMeanings);
 function preview(n){
- const waiting=!model.textLoaded();
+ const waiting=!model.primaryReady(n);
  const az=html('small','preview-az',n.az||(waiting?'…':n.special?'Xüsusi':'İzah hələ əlavə edilməyib.'));
  const en=html('small','preview-en',n.en||(waiting?'…':n.special?'Special':'Definition pending.'));
  az.lang='az';en.lang='en';return [az,en];
@@ -133,7 +133,7 @@ function detail(){
  const n=state.selected;
  const details=model.ensureDetails(n.w);if(details!==true)details.then(()=>{if(state.selected===n)refreshEvidence(n);},()=>{});
  renderMeaning(n);
- const linked=model.related(n,state.filters);$('connectionCount').textContent=linked.length;$('connections').replaceChildren();
+ const linked=model.related(n,state.filters).filter(link=>race?.blocking||!atlasWordFilter||atlasWordFilter(link.node));$('connectionCount').textContent=linked.length;$('connections').replaceChildren();
  for(const type of ['syn','ant','root','topic','ending']){
   const t=types[type],group=linked.filter(x=>x.edge.type===type);if(!group.length&&(!state.filters.has(type)||!['syn','ant'].includes(type)))continue;
   const section=html('section','connection-group');section.dataset.type=type;section.style.setProperty('--color',t.color);
@@ -218,10 +218,14 @@ function renderContext(n){
 // Commonness from corpus frequency: five dots and an approximate learner level.
 const BAND_LABEL={5:['çox işlənən','very common'],4:['geniş işlənən','common'],3:['orta tezlikli','moderately common'],2:['az işlənən','less common'],1:['nadir','rare']};
 function renderFrequency(n){
- const meter=$('meaningFrequency'),f=model.frequency(n);meter.hidden=!f;if(!f)return;
- const [az,en]=BAND_LABEL[f.band];meter.replaceChildren(html('span','frequency-dots','●'.repeat(f.band)+'○'.repeat(5-f.band)),html('span','frequency-level',f.level));
- meter.title=`${az} · tezlik sırası ${f.rank.toLocaleString('az')} · təxmini səviyyə ${f.level}\n${en} · frequency rank ${f.rank} · approximate level ${f.level}\nVikipediya, veb mətnləri və film altyazıları əsasında / from Wikipedia, web text and film subtitles`;
- meter.setAttribute('aria-label',`${az}, təxmini səviyyə ${f.level}`);
+ const meter=$('meaningFrequency'),f=model.learnerLevel(n);
+ const [az,en]=f.band?BAND_LABEL[f.band]:['tezlik qeydi yoxdur','no corpus frequency rank'];
+ const level=html('span','frequency-level',f.rank?f.level:'C2?');
+ meter.hidden=false;meter.replaceChildren(...(f.band?[html('span','frequency-dots','●'.repeat(f.band)+'○'.repeat(5-f.band))]:[]),level);
+ meter.title=f.rank?`${az} · tezlik sırası ${f.rank.toLocaleString('az')} · təxmini səviyyə ${f.level}\n${en} · frequency rank ${f.rank} · estimated level ${f.level}`:
+  'C2? · Tezlik qeydi yoxdur. Bu, yoxlanmış səviyyə deyil. / Provisional C2 · no corpus frequency rank.';
+ meter.setAttribute('aria-label',`${az}, təxmini səviyyə ${f.rank?f.level:'C2?'}`);
+
 }
 function renderDefinitionPair(n,info=window.WordInfo.describeWord(n,model.byWord)){
  const ready=model.primaryReady(n),current=wordRequest?.node===n?wordRequest:null;
@@ -347,6 +351,19 @@ function analysisOption(item,i){
 }
 function chooseAnalysis(a){state.pendingForm=a;select(a.node);}
 function openAnalysisForm(a){closeSearch();openGrammar(a.word,true,a.grammar);}
+let atlasWordFilter=null;
+function applyAtlasWordFilter(){
+ const level=$('atlasLevel').value, frequency=$('atlasFrequency').value;
+ atlasWordFilter=level||frequency?node=>{
+  const entry=model.learnerLevel(node);
+  return (!level||entry.level===level)&&(!frequency||(frequency==='unranked'?entry.rank===null:entry.rank!==null&&entry.rank<=Number(frequency)));
+ }:null;
+ $('atlasWordFilters').toggleAttribute('data-filtered',Boolean(atlasWordFilter));
+ galaxy?.setWordFilter(atlasWordFilter);
+ if(state.selected)detail();
+}
+for(const id of ['atlasLevel','atlasFrequency'])$(id).addEventListener('change',applyAtlasWordFilter);
+$('atlasResetWords').onclick=()=>{$('atlasLevel').value=$('atlasFrequency').value='';applyAtlasWordFilter();};
 function closeSearch(){$('searchResults').hidden=true;$('search').setAttribute('aria-expanded','false');$('search').removeAttribute('aria-activedescendant');}
 function scriptureOption(item,i){
  const [book,locator]=item.bibleRef.split(' '),[chapter,verse]=locator.split(':');
@@ -370,7 +387,11 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  for(const [i,n]of state.searchItems.entries()){
   if(n.analysis||n.conjugationOf){result.append(analysisOption(n,i));continue;}
   if(n.bibleRef){result.append(scriptureOption(n,i));continue;}
-  const b=html('button','search-option');b.dataset.word=n.w;b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);b.append(html('span','',n.w),...preview(n));b.onpointerdown=e=>e.preventDefault();b.onclick=()=>select(n);result.append(b);}
+  const b=html('button','search-option');b.dataset.word=n.w;b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);const head=html('span','search-word-heading'),f=model.learnerLevel(n);
+  head.append(html('strong','',n.w),html('small','search-level',f.rank?f.level:'C2?'));
+  const usageLabel=window.WordInfo.registerLabel(n);
+  if(usageLabel)head.append(html('small','search-register',usageLabel));
+  b.append(head,...preview(n));b.onpointerdown=e=>e.preventDefault();b.onclick=()=>select(n);result.append(b);}
  for(const mode of ['forms','grammar']){if(!forms.some(f=>(f.kind==='nominal'?'forms':'grammar')===mode))continue;const i=state.searchItems.length;state.searchItems.push({grammarQuery:query,archiveMode:mode});const b=html('button','grammar-shortcut',mode==='forms'?'hal / cəm forması · formalarda aç ↗':'təsrif forması · qrammatikada aç ↗');b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{closeSearch();library(mode,query);};result.append(b);}
  if(!state.searchItems.length&&!forms.length)result.append(html('div','empty-results','Söz tapılmadı. “melumat”, “etmək” və ya “beautiful” ilə axtarın.'));
  if(state.searchItems.length)$('search').setAttribute('aria-activedescendant','search-option-0');else $('search').removeAttribute('aria-activedescendant');}
@@ -517,7 +538,7 @@ function route(){
  if(race?.blocking){history.replaceState(null,'','#w='+encodeURIComponent(state.selected.w));return;}
  const studyRoute=window.SozStudyUI.readRoute(location.hash);
  if(studyRoute){openStudy(studyRoute,false);return;}
- if(!location.hash){openStudy('today',false);return;}
+ if(!location.hash){showMap(false);galaxy?.home();return;}
  if(location.hash==='#sekil'){openPictures(false);return;}
  const g=readGrammarRoute();if(g){openGrammar(g.word,false,g);return;}
  if(activePage!=='map')showMap(false);
@@ -541,6 +562,7 @@ function ensureGalaxy() {
  try {
   galaxy=window.GalaxyView.mount({model,motionPreference:motionControl.value,onSelect:n=>select(n,true,true,null,false,'map'),
    onLocation:updateLocation,onView:view=>{atlasPage.dataset.mapView=view;}});
+  if(atlasWordFilter)galaxy.setWordFilter(atlasWordFilter);
   $('mapLoading').hidden=true;
   mountRace();
  } catch(error) {
@@ -558,7 +580,7 @@ for(const selector of ['#atlasHeaderActions','.conjugation-header','.picture-hea
  const header=document.querySelector(selector);
  if(header)header.append(window.SozTheme.button(document,'shell-theme-toggle'));
 }
-if(location.hash&&!initialStudy&&!initialGrammar&&location.hash!=='#sekil')ensureGalaxy();
+if(!initialStudy&&!initialGrammar&&location.hash!=='#sekil')ensureGalaxy();
 function renderCounts(){
  const defined=model.meta.orthography.defined??(model.textLoaded()?model.orthographyNodes.filter(n=>n.az&&n.en).length:null);
  $('collectionSize').textContent=model.nodes.length.toLocaleString('az')+' söz və ifadə';$('sourceCounts').textContent=`Xəritədə ${model.nodes.length.toLocaleString('az')} ayrı lüğət girişi: ${model.nodes.filter(n=>!n.w.includes(' ')).length.toLocaleString('az')} tək söz və ${model.nodes.filter(n=>n.w.includes(' ')).length.toLocaleString('az')} söz birləşməsi / ifadə. ${model.meta.nominal.moved_entries.toLocaleString('az')} qrammatik forma ayrıca formalar bölməsinə keçirilib. Fel təsrifləri ayrıca qrammatika arxivindədir (${model.grammarRecords.length.toLocaleString('az')} qeyd). İki böyük-kiçik hərf variantı birləşdirilib. İlkin məlumatlar saxlanılıb. ${model.orthographyNodes.length.toLocaleString('az')} yazılış orfoqrafiya lüğətinə əsasən əlavə edilib. Onlardan ${defined?.toLocaleString('az')??'…'} sözün izahı Azərbaycan və ingilis dillərində göstərilir. ${model.meta.growth.added_entries} söz və ifadədən ibarət genişlənmədən sonra tam məna yoxlaması aparılıb: ${model.meta.verification.assessed_entries.toLocaleString('az')} girişə baxılıb, ${model.meta.verification.corrected_entries.toLocaleString('az')} girişin izahı və ya əlavə mənaları dəqiqləşdirilib. Düzəlişlərin mənbələri söz kartında və yoxlama hesabatında göstərilir. Azərbaycan əlifbasının bütün hərfləri üzrə yeni söz əlaqələrində lüğət və qrammatika mənbələri göstərilir.`;}
@@ -581,12 +603,22 @@ $('pictureQuizButton').onclick=()=>openPictures(true);
 const initialWord=hashWord(),initialNode=fromHash();select(initialNode||model.byWord.get('gözəl'),false,!!initialNode,null,!initialNode);if(!initialNode&&model.formsByWord.has(initialWord))library(model.archiveMode(initialWord),initialWord);
 if(initialGrammar)openGrammar(initialGrammar.word,false,initialGrammar);
 if(initialStudy)openStudy(initialStudy,false);
-else if(!location.hash)openStudy('today',false);
 else if(!initialGrammar){setAppTab('kainat');syncMapRatings();}
 docRoot.classList.remove('app-launch');
 loading.textContent='';
 if(model.textLoaded())mountTextModules();
-function mountRace(){race=window.RaceUI.mount({model,galaxy,select,resetHistory:()=>{state.history=[];},prepareMap:()=>{const previous=new Set(state.filters);state.filters=new Set(Object.keys(types));visibleFilters();galaxy?.setFilters(state.filters);return ()=>{state.filters=previous;visibleFilters();detail();galaxy?.setFilters(state.filters);};},selected:()=>state.selected?.w,toast,html});}
+function mountRace(){
+ race=window.RaceUI.mount({
+  model,galaxy,select,resetHistory:()=>{state.history=[];},
+  prepareMap:()=>{
+   const previous=state.filters;state.filters=new Set(Object.keys(types));
+   galaxy.setWordFilter(null);galaxy.setFilters(state.filters);visibleFilters();
+   return ()=>{state.filters=previous;galaxy.setWordFilter(atlasWordFilter);galaxy.setFilters(previous);visibleFilters();detail();};
+  },
+  selected:()=>state.selected?.w,toast
+ });
+}
+
 // Vercel Web Analytics: anonymous page-view counts, no cookies. Only on the deployed site.
 try{if(location.protocol==='https:'&&!/^(localhost|127\.|\[)/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};const script=document.createElement('script');script.defer=true;script.src='/_vercel/insights/script.js';document.head.append(script);}}catch{}
 // Prepare search text in small slices while the visitor looks at the map.

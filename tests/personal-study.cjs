@@ -57,13 +57,17 @@ assert($('appTabs').hasAttribute('inert'));tab('home');assert.equal(screen(),'ma
 $('raceExit').click();go('#study');assert.equal(screen(),'study');
 assert.equal(h.errors.length,0);
 
-// The dashboard opens on a bare URL, including for an older backup that opened the atlas.
+// A bare URL opens Kainat even when an existing study backup is present.
 store.setSettings({startPage:'atlas'});
 const restored=boot({width:390,height:844,reduced:true,hash:'',configureWindow(w){
  w.URL=URL;
  const key='soz-toxumasi:study:v1:records';
  w.localStorage.setItem(key,h.storage.get(key));
 }});
+assert.equal(restored.window.SozApp.inspect().page,'map');
+assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'kainat');
+assert(!restored.$('search').disabled);
+restored.$('appTabs').querySelector('[data-app-tab="home"]').click();
 assert.equal(restored.window.SozApp.inspect().page,'study');
 assert(restored.$('studyToday').textContent.includes('15 min planned'));
 const restoredDoc=restored.window.document;

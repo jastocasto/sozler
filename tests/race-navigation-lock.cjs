@@ -1,8 +1,33 @@
 const assert=require('node:assert/strict'),{boot}=require('./galaxy-harness.cjs');
-for(const practice of [false,true]){
-const h=boot({width:390,height:844}),{$,window,pointer,runFrames,intervals}=h,s=()=>window.SozApp.inspect();$('raceButton').click();if(practice)$('racePracticeTab').click();$('raceStart').click();runFrames(480);intervals.forEach(fn=>fn());assert(s().race.active);assert(s().navigationLocked);const before=s(),same=()=>{const a=s();assert.deepEqual(a.camera,before.camera);assert.deepEqual(a.detailPan,before.detailPan);assert.equal(a.detailScale,before.detailScale);assert.equal(a.selected,before.selected);assert.equal(a.race.taps,0);assert(!a.pinching);};
-pointer('pointerdown',1,10,180);pointer('pointermove',1,110,280);pointer('pointerup',1,110,280);same();pointer('pointerdown',2,100,250);pointer('pointerdown',3,250,250);pointer('pointermove',3,340,250);pointer('pointerup',3,340,250);pointer('pointerup',2,100,250);same();const p=before.particles.find(p=>p.word!==before.selected&&p.x>40&&p.x<350&&p.y>150&&p.y<650),el=window.document.querySelector('[data-word="'+p.word+'"]');pointer('pointerdown',4,p.x,p.y,el);pointer('pointermove',4,p.x+80,p.y+80);pointer('pointerup',4,p.x+80,p.y+80);same();const afterDrag=s().particles.find(q=>q.word===p.word);assert.equal(afterDrag.x,p.x);assert.equal(afterDrag.y,p.y);
-for(const id of ['zoomIn','zoomOut','fitButton','universeButton','brandHome','breadcrumbHome','breadcrumbRegion']){assert($(id).disabled);$(id).onclick?.();same();}for(const key of ['+','-','Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){const event=new window.Event('keydown',{bubbles:true,cancelable:true});event.key=key;$('graph').dispatchEvent(event);same();}const wheel=new window.Event('wheel',{bubbles:true,cancelable:true});wheel.deltaY=-100;$('graph').dispatchEvent(wheel);same();assert($('search').disabled);window.SozApp.selectWord(s().race.challenge.target);same();
-pointer('pointerdown',5,p.x,p.y,el);pointer('pointerup',5,p.x,p.y);assert.equal(s().selected,p.word);assert.equal(s().race.taps,1);runFrames(90);$('backButton').click();assert.equal(s().race.taps,2);$('raceExit').click();assert(!s().navigationLocked);assert(!$('zoomIn').disabled);const z=s().detailScale;$('zoomIn').click();assert(s().detailScale>z);assert.equal(h.errors.length,0);console.log((practice?'Practice: ':'Daily: ')+'PASS race blocks map/bubble drags, pinch, wheel, keyboard, all galaxy/zoom controls and search; word taps and Back work; exit restores navigation.');
-
-}
+const h=boot({width:390,height:844,reduced:true}),{$,window,model,pointer,intervals}=h,inspect=()=>window.SozApp.inspect();
+const target='az',start='çox';
+window.WordRace.daily=()=>({start,target,mode:'daily',id:'dense-connected-family'});
+$('raceButton').click();$('raceStart').click();intervals.forEach(fn=>fn());
+assert(inspect().race.active&&inspect().raceMode&&inspect().navigationLocked);
+const before=inspect(),related=new Set(model.related(model.byWord.get(start)).map(item=>item.node.w));
+assert(related.size>200);
+assert.deepEqual(new Set(before.particles.map(p=>p.word)),new Set([start,...related]));
+assert(!before.atlasGlyphs.length&&!before.surroundings.length&&!before.atlasLines.length);
+assert(before.lines.every(line=>line.a===start||line.b===start));
+pointer('pointerdown',1,20,200);pointer('pointermove',1,120,300);pointer('pointerup',1,120,300);
+assert.notDeepEqual(inspect().detailPan,before.detailPan);assert.equal(inspect().race.taps,0);
+$('zoomOut').click();assert(inspect().detailScale<before.detailScale);
+pointer('pointerdown',2,90,245);pointer('pointerdown',3,250,245);
+pointer('pointermove',3,310,245);pointer('pointerup',3,310,245);pointer('pointerup',2,90,245);
+assert(inspect().detailScale>1/1.8);assert.equal(inspect().race.taps,0);
+$('fitButton').click();assert.equal(inspect().detailScale,1);
+assert($('search').disabled&&$('universeButton').disabled);
+window.SozApp.selectWord(target);assert.equal(inspect().selected,start,'Shortcuts cannot skip the edge tap');
+$('raceHint').click();
+assert(related.has(inspect().race.hint));
+assert(window.document.querySelector('.race-hinted'));
+$('raceGiveUp').click();assert.equal(inspect().race.walkthrough,0);
+assert.equal(inspect().selected,start);assert(!$('raceHintText').hidden);
+intervals.forEach(fn=>fn());
+assert.equal(inspect().selected,target);
+intervals.forEach(fn=>fn());
+assert.equal(inspect().race.walkthrough,null);
+assert($('raceSolution').textContent.includes(start+' → '+target));
+assert(!$('search').disabled&&!inspect().raceMode);
+assert.equal(h.errors.length,0);
+console.log('PASS dense connected race, pan and pinch, shortcut protection, hint highlighting, and solution playback.');

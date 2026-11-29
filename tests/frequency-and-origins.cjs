@@ -37,3 +37,14 @@ model.ensureDetails('kitab');
 assert.deepEqual(model.wordDetails('kitab').o[0].chain, ['Arabic']);
 for (const language of ['Arabic', 'Russian', 'Proto-Turkic']) assert(model.meta.etymologyLanguages[language][0], language + ' has an Azerbaijani name');
 console.log('PASS: frequency ranks and levels, frequency-ordered search, word origins and homonyms');
+
+const {meaningText}=require('../dist/model.js'),{registerLabel}=require('../dist/word-info.js');
+assert(model.nodes.every(n=>/^([ABC][12])$/.test(model.learnerLevel(n).level)));
+assert.equal(model.learnerLevel(node('tasabaxma')).rank,null);
+assert(!node('tasabaxma').az&&!node('tasabaxma').en);
+assert.equal(meaningText('a chemical compound of fixed stoichiometric composition'),'a chemical compound of fixed stoichiometric composition');
+assert.equal(meaningText('«basıq» sözünün təkrarı ilə düzələn qoşa söz: çox basıq, basıq halda.'),'çox basıq, basıq halda.');
+assert.equal(model.search('hımdəm',1)[0].w,'həmdəm');
+assert.equal(registerLabel(node('həmdəm')),'Ədəbi / poetik');
+assert.equal(registerLabel(node('eləmək')),'Danışıq dili');
+assert.match(registerLabel(node('etmək')),/Neytral/);

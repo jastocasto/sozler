@@ -62,27 +62,37 @@ const examples={
 };
 const usage={
  'eləmək':'Danışıq dilində işlənir; “etmək” ilə yaxın mənalıdır.',
- 'etmək':'Ümumi və ədəbi dildə işlənir; “kömək etmək” kimi birləşmələr yaradır.',
+ 'etmək':'Neytral feldir. Həm danışıqda, həm də yazıda işlənir. Yazıda adətən “eləmək” əvəzinə “etmək” seçilir.',
+ 'həmdəm':'Ədəbi və poetik çaları var. Gündəlik danışıqda “yaxın dost” və ya “sirdaş” daha təbii ola bilər.',
  'elətdirmək':'İcbar məna: işi özün görmək deyil, başqasına gördürmək.',
  'etdirmək':'İcbar məna: bir işi başqasına gördürmək.',
  'məlumat':'“Məlumat vermək”, “məlumat almaq” birləşmələrində işlənir.',
  'oxumaq':'Mətn oxumaq, təhsil almaq və mahnı ifa etmək mənalarında işlənə bilər.'
 };
 const forms={plural:{label:'cəm forması',question:'birdən çox'},locative:{label:'yerlik hal',question:'harada?'},ablative:{label:'çıxışlıq hal',question:'haradan?'},'verb-form':{label:'felin təsrif forması',question:''}};
-const registers={colloquial:'danışıq dili',slang:'loru danışıq',regional:'bölgə danışığı',online:'onlayn danışıq',formal:'rəsmi dil'};
+const registers={colloquial:'Danışıq dili',slang:'Loru danışıq',regional:'Bölgə danışığı',online:'Onlayn danışıq',formal:'Rəsmi dil',written:'Yazı dili',poetic:'Ədəbi / poetik',standard:'Neytral · yazıda geniş'};
+const usageLabels={
+ 'eləmək':'colloquial','nağayırsan':'colloquial','neynirsən':'colloquial','mırta':'slang',
+ 'etmək':'standard','həmdəm':'poetic','ruhsar':'poetic','dilbər':'poetic','canan':'poetic',
+ 'habelə':'written','sözügedən':'written','müvafiq':'formal','müvafiq olaraq':'formal','qüvvəyə minmək':'formal'
+};
+function registerLabel(node){return registers[node.definitionRegister]||registers[usageLabels[node.w]]||'';}
 function describeWord(node,byWord){
- const base=node.base?byWord.get(node.base):null,form=forms[node.form];let definition=node.az||node.source?.senses?.[0]||node.en;
+ const base=node.base?byWord.get(node.base):null,form=forms[node.form],meaning=root.WordWeb?.meaningText??(text=>text);
+ let definition=meaning(node.az)||meaning(node.source?.senses?.[0])||meaning(node.en);
  if(base&&node.quality==='generated'&&!node.retainedLexicalSense){
   if(node.form==='plural')definition=`“${base.w}” sözünün cəm forması; birdən çox ${base.w} bildirir.`;
   if(node.form==='locative')definition=`“${base.w}” sözünün yerlik halı. Yeri və ya vəziyyəti bildirir; “harada?” sualına cavab verir.`;
   if(node.form==='ablative')definition=`“${base.w}” sözünün çıxışlıq halı. Çıxış nöqtəsini, mənbəni və ya ayrılmanı bildirir; “haradan?” sualına cavab verir.`;
  }
  const suffix=base&&node.form!=='verb-form'&&node.w.startsWith(base.w)?node.w.slice(base.w.length):'';
- return {definition,definitionEnglish:node.en,definitionLanguage:node.az?'az':node.source?.language||'en',translationMethod:node.bilingualMethod,source:node.source,extraSenses:(node.quality==='wiktionary'||node.retainedLexicalSense||node.definitionSources?.length)?(node.bilingualSenses||node.source?.senses||[]).slice(1):[],listedForm:node.quality==='wiktionary-form'&&!node.retainedLexicalSense,register:registers[node.definitionRegister],example:node.definitionExample||examples[node.w]||null,usage:node.definitionUsage||usage[node.w]||(node.source?.senseLimited?'Bu məna mənbədəki sinonim istinadına əsaslanır; sözün bütün işlənmələrini əhatə etmir.':''),base,form:form||null,suffix,generated:node.quality==='generated'&&!node.retainedLexicalSense};
+ const extraSenses=(node.quality==='wiktionary'||node.retainedLexicalSense||node.definitionSources?.length)?
+  (node.bilingualSenses||node.source?.senses||[]).slice(1).filter(s=>typeof s==='string'?meaning(s):meaning(s.az)||meaning(s.en)):[];
+ return {definition,definitionEnglish:meaning(node.en),definitionLanguage:node.az?'az':node.source?.language||'en',translationMethod:node.bilingualMethod,source:node.source,extraSenses,listedForm:node.quality==='wiktionary-form'&&!node.retainedLexicalSense,register:registerLabel(node),example:node.definitionExample||examples[node.w]||null,usage:node.definitionUsage||usage[node.w]||(node.source?.senseLimited?'Bu məna mənbədəki sinonim istinadına əsaslanır; sözün bütün işlənmələrini əhatə etmir.':''),base,form:form||null,suffix,generated:node.quality==='generated'&&!node.retainedLexicalSense};
 }
 const specialMeaning={
  az:'Xüsusi · İzah bütün hərflər tamamlandıqdan sonra araşdırılacaq.',
  en:'Special · Meaning set aside for review after all letters are covered.'
 };
-const api={examples,describeWord,specialMeaning};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordInfo=api;
+const api={examples,describeWord,registerLabel,specialMeaning};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordInfo=api;
 })(typeof window!=='undefined'?window:globalThis);

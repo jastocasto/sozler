@@ -14,7 +14,7 @@ const lookupSpellings=new Map([
  ['elemik','eləmək'],['etmik','etmək'],['hemd elemik','həmd etmək'],['hemd elemek','həmd etmək'],['hemd etmik','həmd etmək'],
  ['haqq-talaa','Haqq-Taala'],['haqq teala','Haqq-Taala'],['haqq taala','Haqq-Taala'],['haqq-teala','Haqq-Taala'],
  ['haqq-taala','Haqq-Taala'],['xudavend rebb','Xudavənd Rəbb'],['yehova','Yahve'],['adonay','xudavənd'],
- ['el-sadday','Külli-İxtiyar Allah'],['elyon','Haqq-Taala']
+ ['el-sadday','Külli-İxtiyar Allah'],['elyon','Haqq-Taala'],['himdem','həmdəm']
 ]);
 // A misspelling can find the idiom without changing how a printed passage is read.
 const searchSpellings=new Map([
@@ -38,6 +38,23 @@ function actionPriority(node,action,otherAction) {
 function isPreferredSearchResult(query,node) {
  const spelling=query.trim().toLocaleLowerCase('az'),folded=normalize(spelling);
  return node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
+}
+// Generated descriptions of a word's parts provide no lexical sense.
+const formationOnly=/sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|\b(?:compound of|compound (?:word )?(?:formed|made) (?:from|of))\b/iu;
+const repeatedWord=/^\s*[«“][^»”]+[»”]\s+sözünün təkrarı ilə düzələn (?:qoşa söz|zərf|sifət|isim):\s*/iu;
+function meaningText(value) {
+ if (!value) return value;
+ if (formationOnly.test(value)&&!/^\s*(?:a |an |the )?(?:chemical|organic|inorganic) compound\b/iu.test(value))return '';
+ return value.replace(repeatedWord,'');
+}
+function cleanDefinition(node) {
+ const az=meaningText(node.az),en=meaningText(node.en),senses=node.bilingualSenses;
+ if(az===node.az&&en===node.en&&!senses?.some(s=>meaningText(s.az)!==s.az||meaningText(s.en)!==s.en))return false;
+ const remaining=(senses||[]).map(s=>({...s,az:meaningText(s.az),en:meaningText(s.en)})).filter(s=>s.az||s.en);
+ node.az=az||remaining.find(s=>s.az)?.az||'';
+ node.en=en||remaining.find(s=>s.en)?.en||'';
+ if(senses)node.bilingualSenses=remaining;
+ return true;
 }
 const types = {
  root:{name:'eyni kök',description:'Eyni kök və törəmə sözlər',color:'#5072e3',fill:'#5072e3',border:'#5072e3',text:'#ffffff',order:0},
@@ -122,6 +139,10 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   delete node.definitionConfidence;
  }
  for(const node of nodes){
+  if(cleanDefinition(node)){
+   node.english=normalize([node.en,...(node.bilingualSenses||[]).map(s=>s.en)].join('; '));
+   node.azerbaijani=normalize([node.az,...(node.bilingualSenses||[]).map(s=>s.az)].join('; '));
+  }
   const references=lexical.special?.[node.w];
   if(!references||node.az?.trim()&&node.en?.trim())continue;
   node.special=references;
@@ -207,6 +228,10 @@ function restoreModel(core,{fetchJSON}={}){
   for(const field in sparseFields){const map=sparseFields[field];for(const i in map)nodes[i][field]=map[i];}
  }
  assign(cols,sparse,core.refs||[],['id','w','en','az','pos','quality']);
+ function cleanDefinitions(){
+  nodes.forEach((node,i)=>{if(cleanDefinition(node)){delete englishExceptions[i];delete azerbaijaniExceptions[i];}});
+ }
+ if(textLoaded)cleanDefinitions();
  const verbEvidence=core.verbEvidence;
  for(let i=orthographyStart;i<count;i++){const n=nodes[i];if(verbEvidence[n.w])n.verbEvidence=verbEvidence[n.w];}
  // Search fields are not needed to draw the map. prepareSearch(limit) fills
@@ -225,9 +250,11 @@ function restoreModel(core,{fetchJSON}={}){
  function applyPrimary(rows){
   for(const [id,az,en,senses,example] of rows){
    const n=byId.get(id);if(!n)continue;
-   if(az){n.az=az;n.azerbaijani=normalize(az);}
-   if(en){n.en=en;n.english=normalize(en);}
+   if(az)n.az=az;
+   if(en)n.en=en;
    if(senses)n.bilingualSenses=senses;
+   cleanDefinition(n);
+   n.azerbaijani=normalize(n.az);n.english=normalize(n.en);
    if(example)n.definitionExample=example;
   }
  }
@@ -338,14 +365,16 @@ function restoreModel(core,{fetchJSON}={}){
  // Definitions, senses and citations (soz-text.json). Returns true or a promise.
  function ensureText(){return load(core.text?core.text.file+'?v='+core.text.hash:'',data=>{
   if(data.cols?.az?.values.length!==count||data.cols?.en?.values.length!==count)throw new Error('Dictionary text does not match the loaded map.');
-  assign(data.cols,data.sparse,data.refs||[],[]);englishExceptions=data.english||{};azerbaijaniExceptions=data.azerbaijani||{};textLoaded=true;
+  assign(data.cols,data.sparse,data.refs||[],[]);englishExceptions=data.english||{};azerbaijaniExceptions=data.azerbaijani||{};cleanDefinitions();textLoaded=true;
  },()=>textLoaded,pendingText,'text',{priority:'low',...(core.text?.integrity?{integrity:core.text.integrity}:{})});}
  function ensureForms(){return load('forms-archive.json?v='+core.formsArchive,data=>{for(let i=0;i<data.length;i++){const record=nominalRecords[i];Object.assign(record,data[i],{meaningKey:normalize(data[i].az+' '+data[i].en),definitions:data[i].analyses.map(a=>({az:a.az,en:a.en}))});}formsLoaded=true;},()=>formsLoaded,pendingForms,'forms');}
  // Approximate learner level from frequency rank (an estimate, not an official CEFR list).
  const LEVELS=[[500,'A1'],[1500,'A2'],[3500,'B1'],[7000,'B2'],[15000,'C1'],[Infinity,'C2']],BANDS=[[1000,5],[3000,4],[10000,3],[25000,2],[Infinity,1]];
  function frequency(n){const rank=n&&frequencyById[n.id];if(!rank)return null;return {rank,level:LEVELS.find(([max])=>rank<=max)[1],band:BANDS.find(([max])=>rank<=max)[1]};}
+ const unranked=Object.freeze({rank:null,level:'C2',band:null});
+ const learnerLevel=node=>frequency(node)||unranked;
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
- return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>loadedShards.has(shardOf(word,shardCount))};
+ return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>loadedShards.has(shardOf(word,shardCount))};
 }
-const api={normalize,types,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
+const api={normalize,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

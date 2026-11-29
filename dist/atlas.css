@@ -213,7 +213,7 @@
 .galaxy-studio .meaning-card #meaningEnglish { color:var(--app-muted); }
 .galaxy-studio .map-loading { background:var(--app-ivory); color:var(--app-ink); }
 .galaxy-studio .loading-orbit { border-color:var(--app-line); border-top-color:var(--app-ink); }
-.race-active .routes-toggle, .race-active .galaxy-studio .map-tools { display:none; }
+.race-active .routes-toggle,.race-active :is(#universeButton,#orbitToggle,#dailyButton,.atlas-title,#breadcrumbHome,#universeTotal,#universeEdges,#breadcrumbRegion,#breadcrumbSeparator,#breadcrumbCluster) { display:none; }
 .galaxy-studio .map-key:disabled { opacity:1; }
 
 @media (max-width:1000px) {
@@ -358,3 +358,37 @@
 }
 
 [data-soz-theme="dark"] .galaxy-studio { --atlas-background:#141820; --atlas-label-glow:#141820eb; }
+
+.atlas-word-filters { position:relative; margin-top:7px; color:var(--app-ink); font:500 13px/1.4 var(--app-font); pointer-events:auto; }
+.atlas-word-filters summary { display:list-item; user-select:none; width:max-content; padding:9px 11px; cursor:pointer; background:var(--app-paper); border:1px solid var(--atlas-edge); border-radius:8px; }
+.atlas-word-filters[data-filtered] summary { font-weight:700; border-color:var(--app-ink); }
+.atlas-word-filter-panel { position:absolute; z-index:10; left:0; top:calc(100% + 5px); display:grid; gap:6px; width:min(285px,calc(100vw - 36px)); padding:12px; background:var(--app-paper); border:1px solid var(--atlas-edge); border-radius:10px; box-shadow:0 8px 24px #0003; }
+.atlas-word-filter-panel :is(select,button) { min-height:40px; padding:6px 8px; font:inherit; color:var(--app-ink); background:var(--app-ivory); border:1px solid var(--atlas-edge); border-radius:6px; }
+.atlas-word-filter-panel p { margin:4px 0; color:var(--app-muted); font-size:12px; }
+.search-word-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
+.search-word-heading .search-level,.search-word-heading .search-register { font:600 11px/1.35 var(--app-font); color:var(--app-muted); }
+.search-word-heading .search-level { padding:1px 4px; border:1px solid var(--app-line); border-radius:4px; }
+.race-active .atlas-word-filters { display:none; }
+
+.race-active .galaxy-studio .app-bar { visibility:hidden; }
+.race-active .galaxy-studio .navigation-strip { top:calc(18px + env(safe-area-inset-top)); }
+.race-active .galaxy-studio .map-tools { visibility:visible; pointer-events:auto; }
+.race-active .race-hud {
+ top:calc(10px + env(safe-area-inset-top)); left:50%; right:auto; transform:translateX(-50%);
+ max-width:calc(100% - 104px); min-width:min(260px,calc(100% - 104px)); width:auto;
+ padding:7px 10px; border-radius:11px; gap:3px 10px; flex-wrap:wrap; justify-content:center; font-family:var(--app-font);
+}
+.race-active .race-hud #raceRules { flex:1 1 auto; text-align:left; min-width:0; }
+.race-help { display:flex; justify-content:center; gap:6px; flex:1 0 100%; }
+.race-hud .race-help button { color:var(--app-ink); padding:5px 9px; min-height:34px; border:1px solid var(--app-line); border-radius:6px; font:600 12px var(--app-font); }
+.race-hint-text { flex:1 0 100%; margin:3px 0 0; color:var(--app-ink); text-align:center; font-size:12px; overflow-wrap:anywhere; }
+.race-active #graph { cursor:grab; }
+.race-active #graph:active { cursor:grabbing; }
+.race-active #links .selected-edge { opacity:.50; }
+.race-active #links .selected-edge.race-hinted-edge { opacity:1; stroke-width:3px; }
+.race-active #bubbles .race-hinted .bubble { stroke:var(--app-ink); stroke-width:3.5; }
+.race-active #bubbles .race-hinted text { text-decoration:underline; }
+@media (prefers-reduced-motion:no-preference) {
+ .race-active .word-node.selected .bubble { animation:race-word-in .28s ease-out; transform-origin:center; transform-box:fill-box; }
+ @keyframes race-word-in { from { transform:scale(.77); opacity:.55; } to { transform:scale(1); opacity:1; } }
+}
