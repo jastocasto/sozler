@@ -73,31 +73,38 @@ restored.$('studyToday').querySelector('.study-cta').click();
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
 assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-session-bank .vocab-session-label')].map(b=>b.textContent),['Nope','Ehh','Almost','100%']);
 restored.model.ensureText();
-function guess(text) {
- const form=restoredDoc.querySelector('.vocab-guess-form'),input=form.querySelector('textarea');
- assert(!restoredDoc.querySelector('.vocab-compact-ratings'),'The guess precedes the ratings');
- assert(form.querySelector('[type="submit"]').disabled);
- input.value=text;input.dispatchEvent(new restored.window.Event('input'));
- assert(!form.querySelector('[type="submit"]').disabled);
- form.dispatchEvent(new restored.window.Event('submit'));
+function reveal() {
+ const card=restoredDoc.querySelector('.vocab-card');
+ assert(!card.querySelector('textarea'));
+ assert(card.querySelector('.vocab-arrow-ratings'));
+ card.querySelector('.vocab-reveal').click();
+ assert(card.querySelector('.vocab-definition p[lang="az"]').textContent);
+ assert.deepEqual([...card.querySelectorAll('.vocab-rate')].map(b=>b.textContent),['←  Still learning','Got it  →']);
+}
+function press(key) {
+ const event=new restored.window.Event('keydown',{bubbles:true,cancelable:true});
+ event.key=key;restoredDoc.querySelector('.vocab-card h2').dispatchEvent(event);
 }
 const taught=[];
-for(let i=0;i<6;i++){
- const newWord=restoredDoc.querySelector('.vocab-prompt-heading h2').textContent;
- taught.push(newWord);
- guess(restored.model.byWord.get(newWord).en);
- assert.equal(restoredDoc.querySelector('.vocab-check-result').dataset.result,'match');
- assert(restoredDoc.querySelector('.vocab-definition p[lang="az"]').textContent);
- assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-rate')].map(b=>b.textContent),['Nope','Ehh','Almost','100%']);
- restoredDoc.querySelector('.vocab-rate[data-rating="3"]').click();
+for(let bank=1;bank<=3;bank++){
+ for(let i=0;i<6;i++){
+  const newWord=restoredDoc.querySelector('.vocab-prompt-heading h2').textContent;
+  if(bank===1)taught.push(newWord);
+  else assert.equal(newWord,taught[i]);
+  if(i%2)reveal();
+  if(i%2)press('ArrowRight');
+  else restoredDoc.querySelector('.vocab-rate[data-rating="3"]').click();
+  const pile=restoredDoc.querySelector('.vocab-session-bank[data-rating="'+Math.min(2,bank)+'"] strong');
+  assert(Number(pile.textContent)>=i+1||bank===3);
+ }
 }
 assert(restoredDoc.querySelector('.vocab-english-cue'));
 assert(!restoredDoc.querySelector('.vocab-new'));
-guess('wrong headword');
-assert.equal(restoredDoc.querySelector('.vocab-check-result').dataset.result,'unmatched');
-restoredDoc.querySelector('.vocab-answer .study-cta').click();
-guess(taught[1]);
-assert(restoredDoc.querySelector('.vocab-check-result').textContent.includes('Proficient'));
+reveal();
+press('ArrowLeft');
+assert.equal(restoredDoc.querySelector('.vocab-session-bank[data-rating="1"] strong').textContent,'1');
+reveal();
+press('y');
 assert.equal(restoredDoc.querySelector('.vocab-session-bank[data-rating="3"] strong').textContent,'1');
 restored.$('appTabs').querySelector('[data-app-tab="vocab"]').click();
 assert(restored.$('studyVocab').textContent.includes('1 / 6 mastered today'));

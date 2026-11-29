@@ -6,8 +6,13 @@
   --atlas-ui: Inter, "Segoe UI", system-ui, sans-serif;
   --map-nav-bottom: 108px;
   color: var(--atlas-ink);
-  background:#fffefb;
+  --atlas-background:#fffefb;
+  --atlas-label-glow:#fffefbe8;
+  background:var(--atlas-background);
 }
+.atlas-header-actions { display:flex; gap:6px; align-items:center; justify-self:end; }
+.shell-theme-toggle { display:grid; place-items:center; width:44px; height:42px; padding:0; color:var(--app-ink); border:1px solid var(--app-line); border-radius:9px; background:var(--app-paper); }
+.shell-theme-toggle:hover { background:var(--app-soft); color:var(--app-ink); }
 .galaxy-studio .map { isolation: isolate; }
 .galaxy-studio #graph.over-route { cursor: pointer; }
 .galaxy-studio :where(button, input):focus-visible { outline-color: #54534a; }
@@ -16,7 +21,7 @@
   top: 0; left: 0; right: 0;
   height: calc(72px + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) var(--bar-pad) 0;
-  grid-template-columns: minmax(110px,1fr) minmax(220px,455px) minmax(100px,1fr);
+  grid-template-columns: minmax(110px,1fr) minmax(220px,455px) minmax(134px,1fr);
   border-bottom: 1px solid var(--app-line);
   background: var(--app-ivory);
 }
@@ -108,17 +113,17 @@
 
 /* Names read as map lettering. A fine leader points to each actual centre. */
 .galaxy-studio .atlas-label {
-  --name-halo:0 0 2px #fffefb, 0 0 4px #fffefb, 0 1px 2px #fffefb, 0 -1px 2px #fffefb, 1px 0 3px #fffefb, -1px 0 3px #fffefb;
+  --name-halo:0 0 2px var(--atlas-background),0 0 4px var(--atlas-background),0 1px 2px var(--atlas-background),0 -1px 2px var(--atlas-background),1px 0 3px var(--atlas-background),-1px 0 3px var(--atlas-background);
   isolation:isolate; display:grid; align-content:center; justify-items:center;
   box-sizing:border-box; max-width:none; min-height:0; border:0; padding:3px 7px; border-radius:5px;
   background:none; box-shadow:none; backdrop-filter:none; text-align:center;
 }
 .galaxy-studio .atlas-label::before {
   content:''; position:absolute; inset:0 -4px; z-index:-1; pointer-events:none;
-  background:radial-gradient(ellipse, #fffefb 9%, #fffefbe8 32%, #fffefb00 72%);
+  background:radial-gradient(ellipse, var(--atlas-background) 9%, var(--atlas-label-glow) 32%, transparent 72%);
 }
-.galaxy-studio .atlas-label .area-name { display:block; color:#22221c; font:italic 500 21px/1.08 Georgia,serif; text-shadow:var(--name-halo); }
-.galaxy-studio .atlas-label small { color:#4e4d44; font:600 10px/1.2 var(--atlas-ui); letter-spacing:.09em; margin-top:3px; text-shadow:var(--name-halo); }
+.galaxy-studio .atlas-label .area-name { display:block; color:var(--app-ink); font:italic 500 21px/1.08 Georgia,serif; text-shadow:var(--name-halo); }
+.galaxy-studio .atlas-label small { color:var(--app-muted); font:600 10px/1.2 var(--atlas-ui); letter-spacing:.09em; margin-top:3px; text-shadow:var(--name-halo); }
 .galaxy-studio .atlas-label:is(:hover,:focus-visible,.is-route-end) .area-name { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
 .galaxy-studio .cluster-label .area-name { font-size:17px; font-style:normal; }
 .galaxy-studio .atlas-leader { display:block; position:absolute; pointer-events:none; height:1px; transform-origin:0 50%; background:#615f55; opacity:.62; }
@@ -342,7 +347,7 @@
   color:var(--app-ink); font-size:14px;
 }
 .motion-setting select {
-  color-scheme:light; min-height:44px; max-width:100%; padding:0 10px;
+  min-height:44px; max-width:100%; padding:0 10px;
   border:1px solid var(--app-line); border-radius:8px; background:var(--app-paper); color:var(--app-ink); font:inherit;
 }
 .motion-setting select:focus-visible { outline:2px solid #54534a; outline-offset:2px; }
@@ -351,3 +356,5 @@
 :is(#map[data-motion=reduced],#map[data-motion=reduced] *)::after {
   animation:none!important; transition:none!important; scroll-behavior:auto!important;
 }
+
+[data-soz-theme="dark"] .galaxy-studio { --atlas-background:#141820; --atlas-label-glow:#141820eb; }

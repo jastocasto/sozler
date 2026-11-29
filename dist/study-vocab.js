@@ -14,7 +14,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
  try {
   for (const word of JSON.parse(root.sessionStorage.getItem(seenKey)||'[]')) if (typeof word==='string') seen.add(word);
  } catch {}
- let deck = null, deckDay = null, skipped = new Set(), recognition = null, speaking = null, flight = null;
+ let deck = null, deckDay = null, skipped = new Set(), speaking = null, flight = null, cardKeys = null;
 
  function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -168,17 +168,11 @@ function mount({host, study, model, navigate, discover, onChange}) {
   body.append(controls);
  }
  function stopVoice() {
-  if (recognition) {
-   const active = recognition;recognition = null;
-   active.onresult = active.onerror = active.onend = null;
-   active.abort?.();
-  }
   if (speaking) { root.speechSynthesis?.cancel();speaking = null; }
  }
  function iconButton(name, kind, action) {
   const paths = {
-   audio:'M3 9v6h4l5 4V5L7 9H3m12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10',
-   mic:'M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3m6-4v1a6 6 0 0 1-12 0v-1m6 7v3m-3 0h6'
+   audio:'M3 9v6h4l5 4V5L7 9H3m12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10'
   };
   const control = button('', 'study-button vocab-icon', action);
   control.setAttribute('aria-label',name);control.title=name;
@@ -197,29 +191,6 @@ function mount({host, study, model, navigate, discover, onChange}) {
   utterance.lang = voice.lang;utterance.voice = voice;speaking = utterance;
   utterance.onend = () => { if (speaking === utterance) speaking = null; };
   synth.speak(utterance);
- }
- function dictate(control, input, language, notice) {
-  if (recognition) { recognition.stop();return; }
-  const Speech = root.SpeechRecognition || root.webkitSpeechRecognition;
-  const fallback = 'Use the microphone on your keyboard to dictate, or type your guess.';
-  if (!Speech) { input.focus();notice.textContent = fallback;return; }
-  const active = new Speech();recognition = active;
-  active.lang = language;active.interimResults = false;
-  control.setAttribute('aria-pressed','true');notice.textContent = 'Listening…';
-  function end() {
-   if (recognition === active) recognition = null;
-   control.setAttribute('aria-pressed','false');
-   if (notice.textContent === 'Listening…') notice.textContent = '';
-  }
-  active.onresult = event => {
-   if (recognition !== active) return;
-   const text = Array.from(event.results).map(result => result[0].transcript).join(' ').trim();
-   input.value = text.slice(0,360);input.dispatchEvent(new root.Event('input',{bubbles:true}));
-   notice.textContent = '';input.focus();
-  };
-  active.onerror = () => { if (recognition === active) { notice.textContent = fallback;end(); } };
-  active.onend = end;
-  try { active.start(); } catch { notice.textContent = fallback;end(); }
  }
  function loadCardText(node) {
   if (root.navigator?.onLine === false) return model.ensureText();
@@ -246,56 +217,27 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const heading = element('h2','vocab-headword',value);heading.lang=language;heading.tabIndex=-1;
   return heading;
  }
- function explainGuess(body, node, prompt, guess) {
-  const {kind,sense} = checker.assessMeaning(node,guess,model);
-  const answer = element('div','vocab-answer'), title = resultHeading(node.w,'az');
-  const label = {match:'Matches a dictionary sense',close:'Close to a dictionary sense',unmatched:'Compare your guess with the dictionary'}[kind];
-  const callout = element('p','vocab-check-result',label);callout.dataset.result=kind;
-  const entered = element('p','vocab-your-answer');
-  entered.append(element('strong','','Your guess'),document.createTextNode(' ' + guess));
-  answer.append(title,entered,callout,definitionsFor(sense));
-  const extra = checker.sensePairs(node).filter(pair => pair.az !== sense?.az || pair.en !== sense?.en);
+ function revealCard(body,node,rate) {
+  const answer=element('div','vocab-answer'), title=resultHeading(node.w,'az');
+  const [sense,...extra]=checker.sensePairs(node);
+  answer.append(title,definitionsFor(sense));
   if (extra.length) {
-   const more = element('details','vocab-more-senses');more.append(element('summary','','Other dictionary senses'));
+   const more=element('details','vocab-more-senses');
+   more.append(element('summary','','Other dictionary senses'));
    for (const pair of extra) more.append(definitionsFor(pair));
    answer.append(more);
   }
-  const legend = element('p','vocab-rating-question','Rate your recall');
-  const actions = element('div','vocab-ratings vocab-compact-ratings');actions.setAttribute('role','group');actions.setAttribute('aria-label','Rate your recall');
-  grades.forEach((label,level) => {
-   const control = button(label,'vocab-rate',() => {
-    if (!host.contains(control) || !deck) return;
-    const from=body.getBoundingClientRect();
-    const checked = kind === 'match' ? true : null;
-    if (!study.checkCard(prompt,deck.mode,checked,level)) { render(true,'This card was already updated.');return; }
-    onChange();
-    const updated = study.cardPrompt(node.w);
-    const message = node.w + ' · ' + (updated.direction === 'headword' ? 'Final check queued' : stages[updated.rating]);
-    render(true,message);
-    flyToBank(node.w,updated.rating,from,updated.rating!==prompt.rating);
-   });
-   control.dataset.rating=String(level);actions.append(control);
-  });
-  answer.append(legend,actions);body.replaceChildren(answer);title.focus?.({preventScroll:true});
+  answer.append(ratingButtons(rate));body.replaceChildren(answer);
+  cardKeys={rate};title.focus?.({preventScroll:true});
  }
- function checkHeadword(body, node, prompt, guess) {
-  const right = checker.assessHeadword(node,guess,model);
-  const from=body.getBoundingClientRect();
-  if (!study.checkCard(prompt,deck.mode,right)) { render(true,'This card was already updated.');return; }
-  onChange();
-  const tally = host.querySelector('.vocab-session-count');
-  const summary=study.summary(model.nodes.length), {target,completed,due}=status(summary);
-  updateBanks(host.querySelector('.vocab-session-banks'),summary,right?3:prompt.rating);
-  if (tally) tally.textContent = deck.mode === 'new' ? completed+' / '+target+' mastered' : words(due,'word')+' due';
-  const answer = element('div','vocab-answer'), title = resultHeading(node.w,'az');
-  const result = element('p','vocab-check-result',right ? 'Correct · Proficient' : 'Keep practising this word');
-  result.dataset.result = right ? 'match' : 'unmatched';
-  const entered = element('p','vocab-your-answer');
-  entered.append(element('strong','','Your guess'),document.createTextNode(' ' + guess));
-  answer.append(title,result,entered,definitionsFor({en:node.en,az:node.az}),
-   button('Next card','study-cta',() => render(true)));
-  body.replaceChildren(answer);title.focus?.({preventScroll:true});
-  if (right) flyToBank(node.w,3,from,true);
+ function ratingButtons(rate) {
+  const actions=element('div','vocab-ratings vocab-arrow-ratings');
+  actions.setAttribute('role','group');actions.setAttribute('aria-label','Rate your recall');
+  const down=button('←  Still learning','vocab-rate',()=>rate(false));
+  const up=button('Got it  →','vocab-rate',()=>rate(true));
+  down.dataset.rating='0';up.dataset.rating='3';
+  down.setAttribute('aria-keyshortcuts','ArrowLeft N');up.setAttribute('aria-keyshortcuts','ArrowRight Y');
+  actions.append(down,up);return actions;
  }
  function promptCard(body, node, prompt, cue) {
   const reverse = prompt.direction === 'headword', view = element('div','vocab-prompt');
@@ -312,38 +254,37 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const notice = element('p','vocab-voice-status');notice.setAttribute('role','status');
   const heading = element('div','vocab-prompt-heading');
   heading.append(title,iconButton('Read prompt aloud','audio',() => say(cue,reverse?'en':'az',notice)));
-  const form = element('form','vocab-guess-form'), field = element('label','vocab-guess-field');
-  const input = element('textarea','study-input');
-  input.rows=2;input.maxLength=360;input.required=true;input.spellcheck=false;input.autocapitalize='none';input.autocomplete='off';
-  input.lang=reverse?'az':'en';input.setAttribute('autocorrect','off');
-  input.placeholder=reverse ? 'Type the Azerbaijani word' : 'In English or Azerbaijani';
-  field.append(element('span','','Your guess'),input);
-  const options = element('div','vocab-guess-options'), languages = element('select','study-input vocab-dictation-language');
-  languages.setAttribute('aria-label','Dictation language');
-  for (const [code,label] of [['en-US','EN'],['az-AZ','AZ']]) {
-   const option = element('option','',label);option.value=code;languages.append(option);
+  function rate(known) {
+   if (!host.contains(body)||!deck) return;
+   const from=body.getBoundingClientRect(), reverse=prompt.direction==='headword';
+   const grade=Math.max(0,Math.min(3,(prompt.rating??0)+(known?1:-1)));
+   if (!study.checkCard(prompt,deck.mode,reverse?known:null,reverse?undefined:grade,{selfReported:true})) {
+    render(true,'This card was already updated.');return;
+   }
+   onChange();
+   const updated=study.cardPrompt(node.w);
+   render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':stages[updated.rating]));
+   flyToBank(node.w,updated.rating,from,updated.rating!==prompt.rating);
   }
-  const mic = iconButton('Dictate your guess','mic',() => dictate(mic,input,reverse?'az-AZ':languages.value||'en-US',notice));
-  mic.setAttribute('aria-pressed','false');options.append(mic);
-  if (!reverse) options.append(languages);
-  const check = element('button','study-cta','Check guess');check.type='submit';check.disabled=true;options.append(check);
-  input.addEventListener('input',() => { check.disabled=!input.value.trim(); });
-  form.addEventListener('submit',event => {
-   event.preventDefault();
-   const guess = input.value.trim();
-   if (!guess || check.disabled || !deck) return;
-   stopVoice();mic.setAttribute('aria-pressed','false');
-   if (reverse) { checkHeadword(body,node,prompt,guess);return; }
-   check.disabled=true;input.readOnly=true;notice.textContent='Checking this word…';
+  const flip=button('Show answer','study-cta vocab-reveal',reveal);
+  flip.setAttribute('aria-keyshortcuts','Space');
+  function reveal() {
+   if (flip.disabled||!host.contains(view)||!deck) return;
+   stopVoice();
+   if (reverse) {revealCard(body,node,rate);return;}
+   flip.disabled=true;notice.textContent='Loading the definition…';
    withCardText(node,() => {
-    if (!host.contains(form)) return;
-    if (!checker.englishCue(node)) { unavailable(body,node,'This word needs an English definition for the final check.');return; }
-    explainGuess(body,node,prompt,guess);
-   },() => { if (host.contains(form)) { notice.textContent='The definition couldn’t load. Try again.';input.readOnly=false;check.disabled=false; } });
-  });
-  form.append(field,options,notice);view.append(top,heading,form);body.replaceChildren(view);
+    if (!host.contains(view)) return;
+    if (checker.sensePairs(node).length===0) { unavailable(body,node,'A definition is unavailable for this word.');return; }
+    revealCard(body,node,rate);
+   },() => { if (host.contains(view)) { notice.textContent='The definition couldn’t load. Try again.';flip.disabled=false; } });
+  }
+  view.append(top,heading,flip,notice,ratingButtons(rate));body.replaceChildren(view);
+  cardKeys={reveal,rate};
+
  }
  function unavailable(body, node, message) {
+  cardKeys=null;
   const status = element('p','study-note',message);status.setAttribute('role','status');
   body.replaceChildren(status,button('Try another word','study-button',() => { skipped.add(node.w);render(true); }));
  }
@@ -365,7 +306,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
   load();
  }
  function render(moveFocus = false, message = '') {
-  stopVoice();flight?.cancel();
+  stopVoice();flight?.cancel();cardKeys=null;
   const day=updateDay(), summary=study.summary(model.nodes.length),counts=status(summary),node=nextWord(day,counts);
   const content = element('div','vocab-session');
   const toolbar = element('div','vocab-session-tools'), {target, completed, due} = counts;
@@ -392,7 +333,16 @@ function mount({host, study, model, navigate, discover, onChange}) {
  function open(mode, level) {
   deck = {mode, level};skipped = new Set();render();
  }
- return {landing, open, status, coverage, close:() => { stopVoice();flight?.cancel();deck = null;host.replaceChildren(); }};
+ document.addEventListener('keydown',event=>{
+  if (!cardKeys||!deck||event.defaultPrevented||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
+      event.target.closest?.('input,textarea,select,dialog,[contenteditable="true"]')||document.querySelector('dialog[open]')) return;
+  const key=event.key.toLowerCase(), yes=key==='arrowright'||key==='y', no=key==='arrowleft'||key==='n';
+  if (cardKeys.rate&&(yes||no)) { event.preventDefault();cardKeys.rate(yes); }
+  else if (cardKeys.reveal&&key===' '&&event.target.tagName!=='BUTTON') {
+   event.preventDefault();cardKeys.reveal();
+  }
+ });
+ return {landing, open, status, coverage, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
 root.SozStudyVocab = {mount};

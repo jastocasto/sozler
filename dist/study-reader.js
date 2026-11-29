@@ -395,6 +395,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if (!entry) layout.append(option('Detect automatically','auto'));
   layout.append(option('One page','single'));
   if (!entry) layout.append(option('Two facing pages','spread'));
+  layout.append(option('Only the left page','left'),option('Only the right page','right'));
   rotation.append(option('Auto rotate','auto'),option('As photographed','0'),option('Turn right','90'),option('Turn left','-90'),option('Turn upside down','180'));
   photoOptions.append(node('summary','','Photo options'),field('Photo layout',layout),field('Photo rotation',rotation));
   const open=button('Open page','study-cta',()=>save()),cancel=button('Cancel scan','study-button',()=>{

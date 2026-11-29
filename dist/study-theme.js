@@ -1,4 +1,4 @@
-/* The Study desk and the full-screen reader share an appearance preference. */
+/* Every route uses the same appearance preference. */
 (function (root) {
 'use strict';
 const doc=root.document, html=doc.documentElement;
@@ -14,9 +14,12 @@ function paint(button) {
 }
 function setTheme(dark) {
  html.dataset.sozTheme=dark?'dark':'light';
+ doc.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#191a1e':'#faf9f4');
  for (const control of doc.querySelectorAll('.study-theme-toggle')) paint(control);
+ root.dispatchEvent(new root.Event('soz-theme-change'));
 }
 try { setTheme(root.localStorage.getItem(storageKey)==='dark'); } catch {}
+root.addEventListener('storage',event=>{if(event.key===storageKey)setTheme(event.newValue==='dark');});
 function button(owner,extra='') {
  const control=owner.createElement('button');
  control.type='button';

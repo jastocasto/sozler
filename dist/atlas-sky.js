@@ -7,6 +7,8 @@ const clamp = (number, minimum, maximum) => Math.max(minimum, Math.min(maximum, 
 const TAU = 2 * Math.PI;
 const inks = ['#747474','#474747','#1f1f1f'];
 const trailInk = ['rgba(43,43,43,0)','rgba(43,43,43,.46)','#262626'];
+const nightInk = ['#9eaac0','#c4d3e5','#eff5ff'];
+const nightTrail = ['rgba(171,200,235,0)','rgba(171,200,235,.46)','#e2efff'];
 
 function surface(width, height) {
   const canvas = root.document?.createElement('canvas');
@@ -115,7 +117,7 @@ function create(atlas, onCloudsReady) {
     region.get(band).push(p);
     if (d > 0 && d > (beacons.get(p.cluster)?.degree || 0)) beacons.set(p.cluster,{p,degree:d});
   }
-  let clouds = null, warming = false, raster = null, spark = null;
+  let clouds = null, warming = false, raster = null, sparks = new Map();
   function warmClouds(width) {
     if (warming || clouds) return;
     warming=true;
@@ -200,10 +202,10 @@ function create(atlas, onCloudsReady) {
     const y=dy>0?(height+12-focus.y)/dy:dy<0?(-12-focus.y)/dy:Infinity;
     return Math.min(x,y);
   }
-  function paintTrail(ctx,track,fade=1) {
+  function paintTrail(ctx,track,fade=1,dark=false) {
     const alpha=track.alpha*fade;
     if(alpha<.008)return;
-    const {x,y,tailX,tailY}=track,ink=trailInk;
+    const {x,y,tailX,tailY}=track,ink=dark?nightTrail:trailInk;
     const tint=ctx.createLinearGradient?.(tailX,tailY,x,y);
     if(tint){tint.addColorStop(0,ink[0]);tint.addColorStop(.50,ink[1]);tint.addColorStop(.94,ink[2]);tint.addColorStop(1,ink[2]);}
     ctx.fillStyle=ctx.strokeStyle=tint||ink[2];
@@ -233,7 +235,7 @@ function create(atlas, onCloudsReady) {
     return (t-acceleration/2)/total;
   }
   function perspective(phase){return phase/(1.82-.82*phase);}
-  function drawFlightTrails(ctx,items,project,focus,width,height,flight,now) {
+  function drawFlightTrails(ctx,items,project,focus,width,height,flight,now,dark=false) {
     if(!(flight?.duration>0)||!focus){lightFlight=null;tracks.length=afterglow.length=0;return;}
     if(flight!==lightFlight){
       afterglow=lightFlight&&now-lastLit<150?tracks:[];
@@ -242,7 +244,7 @@ function create(atlas, onCloudsReady) {
     const elapsed=Math.max(0,now-flight.start),t=clamp(elapsed/flight.duration,0,1);
     const speed=flightSpeed(t),travel=flightDistance(t),aperture=Math.max(30,focus.r*1.5+8);
     ctx.save?.();ctx.lineCap='round';ctx.globalCompositeOperation='source-over';
-    for(const track of afterglow)paintTrail(ctx,track,clamp(1-elapsed/115,0,1));
+    for(const track of afterglow)paintTrail(ctx,track,clamp(1-elapsed/115,0,1),dark);
     if(elapsed>=115)afterglow.length=0;
     for(const track of tracks){
       const {unitX,unitY,variation,layer}=track,band=depths[layer];
@@ -255,7 +257,7 @@ function create(atlas, onCloudsReady) {
       track.x=focus.x+unitX*distance;track.y=focus.y+unitY*distance;
       track.tailX=track.x-unitX*length;track.tailY=track.y-unitY*length;
       track.weight=band.width*(.82+.49*head+.17*variation);
-      paintTrail(ctx,track);
+      paintTrail(ctx,track,1,dark);
     }
     if(ctx.restore)ctx.restore();else {ctx.globalAlpha=1;ctx.lineCap='butt';ctx.globalCompositeOperation='source-over';}
     lastLit=now;
@@ -265,7 +267,7 @@ function create(atlas, onCloudsReady) {
     return `rgb(${gray},${gray},${gray})`;
   });
 
-  function drawClouds(ctx,project,width,height,zoom) {
+  function drawClouds(ctx,project,width,height,zoom,dark=false) {
     if (!ctx.drawImage || !ctx.transform || !ctx.save) { clouds=[]; return; }
     if (zoom >= .20) return;
     if (!clouds) { warmClouds(width); return; }
@@ -281,12 +283,20 @@ function create(atlas, onCloudsReady) {
       ctx.save();
       const sw=cloud.canvas.width, sh=cloud.canvas.height;
       ctx.transform((b.x-a.x)/sw,(b.y-a.y)/sw,(c.x-a.x)/sh,(c.y-a.y)/sh,a.x,a.y);
-      ctx.drawImage(cloud.canvas,0,0);ctx.restore();
+      if(dark&&!cloud.night){
+        const night=surface(sw,sh);
+        const image=cloud.canvas.getContext('2d').getImageData(0,0,sw,sh);
+        for(let i=0;i<image.data.length;i+=4){
+          image.data[i]=118;image.data[i+1]=150;image.data[i+2]=206;
+        }
+        night.ctx.putImageData(image,0,0);cloud.night=night.canvas;
+      }
+      ctx.drawImage(dark?cloud.night:cloud.canvas,0,0);ctx.restore();
     }
     ctx.restore();
   }
 
-  function scatter(ctx,items,width,height,zoom,moving,opacity) {
+  function scatter(ctx,items,width,height,zoom,moving,opacity,dark) {
     // Distant subpixel stars share pixels. Rasterise directly at the projected coordinates,
     // summing their ink without constructing 90,000 Canvas paths every camera frame.
     if (!ctx.drawImage || !opacity) return false;
@@ -326,18 +336,18 @@ function create(atlas, onCloudsReady) {
     raster.count=count;
     for (let k=0;k<count;k++) {
       const j=touched[k];
-      data[j+3]=data[j];data[j]=data[j+1]=data[j+2]=25;
+      data[j+3]=data[j];data[j]=dark?213:25;data[j+1]=dark?228:25;data[j+2]=dark?252:25;
     }
     raster.ctx.putImageData(raster.image,0,0);
     ctx.save();ctx.globalAlpha=opacity;
     ctx.drawImage(raster.canvas,0,0,width,height);ctx.restore();
     return true;
   }
-  function drawStars(ctx,items,width,height,zoom,moving,project,flight=null,now=0) {
+  function drawStars(ctx,items,width,height,zoom,moving,project,flight=null,now=0,dark=false) {
     const speed=flight?.duration>0?flightSpeed((now-flight.start)/flight.duration):0;
     const starExposure=1-.52*speed,wordExposure=1-.77*speed;
     const resolved=clamp((zoom-.031)/.014,0,1);
-    const scattered=scatter(ctx,items,width,height,zoom,moving,(1-resolved)*starExposure);
+    const scattered=scatter(ctx,items,width,height,zoom,moving,(1-resolved)*starExposure,dark);
     if (!scattered || resolved>0) {
       const opacity=(scattered?resolved:1)*starExposure;
       const batches = [[],[],[]];
@@ -347,7 +357,7 @@ function create(atlas, onCloudsReady) {
       }
       for (let level=0;level<batches.length;level++) {
         if (!batches[level].length) continue;
-        ctx.beginPath();ctx.globalAlpha=opacity*[.26,.54,.90][level];ctx.fillStyle=inks[level];
+        ctx.beginPath();ctx.globalAlpha=opacity*[.26,.54,.90][level];ctx.fillStyle=(dark?nightInk:inks)[level];
         for (const v of batches[level]) {
           ctx.moveTo(v.screen.x+v.r,v.screen.y); ctx.arc(v.screen.x,v.screen.y,v.r,0,TAU);
         }
@@ -355,13 +365,14 @@ function create(atlas, onCloudsReady) {
       }
     }
     if (ctx.drawImage && zoom<.07) {
+      let spark=sparks.get(dark);
       if (!spark) {
         const s=surface(40,40);
         if (s) {
           const glow=s.ctx.createRadialGradient(20,20,0,20,20,20);
-          glow.addColorStop(0,'rgba(20,20,20,.85)');glow.addColorStop(.13,'rgba(34,34,34,.65)');
-          glow.addColorStop(.25,'rgba(65,65,65,.16)');glow.addColorStop(1,'rgba(80,80,80,0)');
-          s.ctx.fillStyle=glow;s.ctx.fillRect(0,0,40,40);spark=s.canvas;
+          const rgb=dark?'216,235,255':'20,20,20';
+          for(const [at,alpha] of [[0,.85],[.13,.65],[.25,.16],[1,0]])glow.addColorStop(at,'rgba('+rgb+','+alpha+')');
+          s.ctx.fillStyle=glow;s.ctx.fillRect(0,0,40,40);spark=s.canvas;sparks.set(dark,spark);
         }
       }
       if (spark) {
@@ -374,7 +385,7 @@ function create(atlas, onCloudsReady) {
           ctx.globalAlpha=clamp((.07-zoom)/.045,0,.78)*starExposure;
           ctx.drawImage(spark,s.x-radius,s.y-radius,radius*2,radius*2);
           if (i<12 && radius>6) {
-            ctx.globalAlpha*=.78;ctx.strokeStyle='#3f3f3f';ctx.lineWidth=.7;ctx.beginPath();
+            ctx.globalAlpha*=.78;ctx.strokeStyle=dark?'#c6d9f7':'#3f3f3f';ctx.lineWidth=.7;ctx.beginPath();
             ctx.moveTo(s.x-radius*.48,s.y);ctx.lineTo(s.x+radius*.48,s.y);
             ctx.moveTo(s.x,s.y-radius*.58);ctx.lineTo(s.x,s.y+radius*.58);ctx.stroke();
           }
@@ -385,11 +396,11 @@ function create(atlas, onCloudsReady) {
     for (const v of items) {
       if (v.r<=3||moving.has(v.point.node.id)) continue;
       const {screen:p,r,body,labelOpacity}=v;
-      ctx.globalAlpha=(.68+.28*body)*wordExposure;ctx.fillStyle=wordColours[Math.round(body*255)];
+      ctx.globalAlpha=(.68+.28*body)*wordExposure;ctx.fillStyle=dark?"#303d52":wordColours[Math.round(body*255)];
       ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();
-      ctx.globalAlpha=body*.7*wordExposure;ctx.lineWidth=.65;ctx.strokeStyle='#494949';ctx.stroke();
+      ctx.globalAlpha=body*.7*wordExposure;ctx.lineWidth=.65;ctx.strokeStyle=dark?'#8496af':'#494949';ctx.stroke();
       if (labelOpacity>0) {
-        ctx.globalAlpha=labelOpacity*wordExposure;ctx.fillStyle='#191919';ctx.font=v.fontSize+'px Georgia, serif';ctx.textAlign='center';
+        ctx.globalAlpha=labelOpacity*wordExposure;ctx.fillStyle=dark?'#fff6e7':'#191919';ctx.font=v.fontSize+'px Georgia, serif';ctx.textAlign='center';
         v.lines.forEach((line,i)=>ctx.fillText(line,p.x,p.y+(i-(v.lines.length-1)/2)*(v.fontSize+2)+v.fontSize*.32));
       }
     }
@@ -403,7 +414,7 @@ function pointOnLane(lane,t) {
   const k=1-t;
   return {x:k*k*lane.x1+2*k*t*lane.cx+t*t*lane.x2,y:k*k*lane.y1+2*k*t*lane.cy+t*t*lane.y2};
 }
-function drawLanes(ctx,atlas,project,routes,selected,width,height,opacity) {
+function drawLanes(ctx,atlas,project,routes,selected,width,height,opacity,dark=false) {
   if (!opacity) return [];
   if (selected && selected.count>0 && selected.from!==selected.to) {
     const from=Math.min(selected.from,selected.to),to=Math.max(selected.from,selected.to);
@@ -426,7 +437,7 @@ function drawLanes(ctx,atlas,project,routes,selected,width,height,opacity) {
     const lane={route,x1:a.x,y1:a.y,x2:b.x,y2:b.y,cx:(a.x+b.x)/2-dy/span*bend,cy:(a.y+b.y)/2+dx/span*bend,width:.8+2.2*strength};
     if(Math.max(a.x,b.x,lane.cx)<-8||Math.min(a.x,b.x,lane.cx)>width+8||
        Math.max(a.y,b.y,lane.cy)<-8||Math.min(a.y,b.y,lane.cy)>height+8)continue;
-    const tone=highlighted?'#222222':'#777777';
+    const tone=dark?(highlighted?'#d6e4f8':'#8a9bb5'):(highlighted?'#222222':'#777777');
     ctx.strokeStyle=tone;
     ctx.globalAlpha=opacity*emphasis*(highlighted?.38:.065+.06*strength);
     ctx.lineWidth=lane.width*(highlighted?4.2:3.4);ctx.beginPath();

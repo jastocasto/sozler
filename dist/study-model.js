@@ -229,10 +229,12 @@ function applyFlashcard(item, event, day, stats) {
     applyRating(item, {...event, value:Math.min(grade,2)}, day, stats, grade === 3);
   } else if (value.correct) {
     applyRating(item, {...event, value:3}, day, stats);
+  } else if (value.selfReported) {
+    applyRating(item, {...event,value:Math.max(0,item.rating-1)},day,stats);
   }
   if (value.correct !== null) {
     const channel = value.direction === 'headword' ? 'recall' : 'recognize';
-    applyAnswer(item, {...event, channel, correct:value.correct, condition:'independent', selfReported:false}, day, stats, false);
+    applyAnswer(item, {...event, channel, correct:value.correct, condition:'independent', selfReported:Boolean(value.selfReported)}, day, stats, false);
   }
 }
 
@@ -258,8 +260,9 @@ function apply(state, event) {
 }
 
 function checkedFlashcard(raw) {
-  const {direction,correct,previous,grade} = raw ?? {};
+  const {direction,correct,previous,grade,selfReported} = raw ?? {};
   const value = {direction, correct, previous:previous === null ? null : checkedLabel(previous,400,'flashcard turn')};
+  if (selfReported===true) value.selfReported=true;
   if (direction === 'meaning' && (typeof correct === 'boolean' || correct === null) && checkedRating(grade) !== null) {
     return {...value, grade};
   }
@@ -452,10 +455,10 @@ function create(options = {}) {
     return {key, day, rating:item?.rating ?? null, direction:item?.cardRecall ? 'headword' : 'meaning',
       previous:data.days.get(day)?.cardTurns.get(key)?.id ?? null};
   }
-  function checkCard(prompt, deck, correct, grade) {
+  function checkCard(prompt, deck, correct, grade, {selfReported=false}={}) {
     if (!cardDecks.includes(deck)) throw new Error('Invalid flashcard deck');
     const key = itemKey('word', prompt.key);
-    const event = {op:'flashcard',kind:'word',key,deck,value:checkedFlashcard({...prompt,correct,grade})};
+    const event = {op:'flashcard',kind:'word',key,deck,value:checkedFlashcard({...prompt,correct,grade,selfReported})};
     refresh();
     const data = current(), at = clock(), day = dayKey(at);
     if (prompt.day !== day || !canCheckCard(data,data.days.get(day),event)) return false;

@@ -5,9 +5,33 @@ const $=id=>document.getElementById(id),{types,normalize,restoreModel}=window.Wo
 // evidence and the full forms archive are fetched when first needed.
 const fetchJSON=window.SOZ_FETCH_JSON||((file,options)=>fetch(file,options).then(r=>{if(!r.ok)throw new Error(file+': '+r.status);return r.json();}));
 const coreFile=document.getElementById('sozCore')?.getAttribute('href')||'soz-core.json';
-let core;try{core=fetchJSON(coreFile);}catch(error){core=Promise.reject(error);}
-if(core&&typeof core.then==='function')core.then(start,failed);else start(core);
-function failed(error){console.error(error);document.documentElement.classList.remove('study-launch');const message=document.createElement('p');message.textContent='Sözlər yüklənmədi. İnternet bağlantısını yoxlayıb səhifəni yeniləyin.';$('mapLoading').replaceChildren(message);}
+const docRoot=document.documentElement, loading=$('appLoadingMessage'), retry=$('appLoadingRetry');
+function bootFailed(error) {
+ console.error(error);
+ loading.textContent=navigator.onLine===false?'Sozler is offline. Reconnect and try again.':'Sozler couldn’t finish opening.';
+ retry.hidden=false;
+}
+function begin(data) {
+ try { start(data); } catch(error) { bootFailed(error); }
+}
+if(window.SOZ_FETCH_JSON){
+ try {
+  const core=fetchJSON(coreFile);
+  if(core&&typeof core.then==='function')core.then(begin,bootFailed);else begin(core);
+ } catch(error) { bootFailed(error); }
+} else {
+ async function fetchCore(retrying=false) {
+  const controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),28000);
+  try { return await fetchJSON(coreFile,{signal:controller.signal,cache:retrying?'reload':'default'}); }
+  finally { clearTimeout(deadline); }
+ }
+ fetchCore().catch(error=>{
+  if(navigator.onLine===false)throw error;
+  loading.textContent='Reconnecting to Sozler…';
+  return fetchCore(true);
+ }).then(begin,bootFailed);
+}
 function start(core){
 const model=restoreModel(core,{fetchJSON});
 let textStatus='idle',appStarted=false,retriedText=false,textRetryTimer,wordRequest=null,searchWarmPending=false;
@@ -27,7 +51,6 @@ function loadText(){
   }
  });
 }
-loadText();
 const posNames={word:'söz',noun:'isim',verb:'fel',adjective:'sifət',function:'qrammatik söz',form:'söz forması',adverb:'zərf',numeral:'say',pronoun:'əvəzlik',interjection:'nida',postposition:'qoşma',determiner:'təyinedici',conjunction:'bağlayıcı',particle:'ədat',preposition:'ön qoşma',phrase:'ifadə'};
 let saved;try{saved=new Set(JSON.parse(localStorage.getItem('soz-toxumasi:saved')||'[]').filter(w=>model.allByWord.has(w)).map(w=>model.aliases[w]||w));}catch{saved=new Set();}
 const state={selected:null,filters:new Set(Object.keys(types)),history:[],arrival:null,searchItems:[],searchIndex:0,libraryMode:'all',libraryLimit:60};
@@ -397,6 +420,8 @@ function showMap(writeRoute=true){
  const restoreFocus=$('conjugationPage').contains(document.activeElement)||$('pictureQuizPage').contains(document.activeElement);
  conjugation?.close();pictureQuiz?.close();activePage='map';$('conjugationPage').hidden=true;$('pictureQuizPage').hidden=true;
  atlasPage.hidden=false;document.title='SÖZ — Söz kainatı';setAppTab('kainat');restoreLibrary();
+ if(!galaxy&&ensureGalaxy()&&state.selected){galaxy.select(state.selected,{initial:true});galaxy.setFilters(state.filters);}
+ loadText();
  syncMapRatings();galaxy?.setPageHidden(false);
  if(appStarted)prepareSearchWhenIdle();
  if(fromStudy)appTabs[0].focus?.({preventScroll:true});else if(restoreFocus)$('menuButton').focus?.({preventScroll:true});
@@ -478,7 +503,7 @@ function readGrammarRoute(){if(!location.hash.startsWith('#grammar='))return nul
 for(const id of ['conjugationBack','conjugationBrand'])$(id).onclick=e=>{e.preventDefault();if(grammarFromStudy)openStudy('grammar',true,true);else {showMap(true);$('menuButton').focus?.({preventScroll:true});}};
 // The picture quiz is its own page (#sekil). Pictures never appear in the word map.
 function openPictures(writeRoute=true){
- if(!pictureQuiz){if(textStatus==='failed')loadText();if(writeRoute)toast('Şəkillər hazırlanır, bir anlıq gözləyin…');return;}
+ if(!pictureQuiz){loadText();if(writeRoute)toast('Şəkillər hazırlanır, bir anlıq gözləyin…');return;}
  if(race?.blocking){toast('Yarışı bitirdikdən sonra şəkilli sınağı aça bilərsiniz.');if(location.hash==='#sekil')history.replaceState(null,'','#w='+encodeURIComponent(state.selected.w));return;}
  leaveStudy();
  closeMenu();closeSearch();for(const d of document.querySelectorAll('dialog[open]'))d.close();
@@ -507,10 +532,33 @@ function hashWord(){try{return decodeURIComponent(location.hash.replace(/^#w=/,'
 function fromHash(){return model.resolveWord(hashWord());}
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 function updateLocation({region,cluster}){currentRegion=region;currentCluster=cluster;$('breadcrumbRegion').hidden=!region;$('breadcrumbSeparator').hidden=!region;$('breadcrumbCluster').hidden=!cluster;$('breadcrumbRegion').textContent=region?.label||'';$('breadcrumbCluster').textContent=cluster?.label||'';}
-try{galaxy=window.GalaxyView.mount({model,motionPreference:motionControl.value,onSelect:n=>select(n,true,true,null,false,'map'),onLocation:updateLocation,
- onView:view=>{atlasPage.dataset.mapView=view;}
- });$('mapLoading').hidden=true;}catch(error){console.error(error);$('mapLoading').replaceChildren(html('p','','Xəritə bu brauzerdə açıla bilmədi. Sözlük və axtarışdan istifadə edə bilərsiniz.'));}
-for(const r of (galaxy?.atlas.regions||window.WORD_GALAXY_DATA.regions)){const b=html('button','',r.label);b.style.setProperty('--region-color',r.color);b.dataset.region=r.id;b.append(html('span','',r.count.toLocaleString('az')));b.onclick=()=>{closeMenu();setSheet(false);galaxy?.visitRegion(r.id);};$('regionDirectory').append(b);}
+const initialStudy=window.SozStudyUI.readRoute(location.hash);
+const initialGrammar=readGrammarRoute();
+let atlasTried=false;
+function ensureGalaxy() {
+ if(atlasTried)return galaxy;
+ atlasTried=true;
+ try {
+  galaxy=window.GalaxyView.mount({model,motionPreference:motionControl.value,onSelect:n=>select(n,true,true,null,false,'map'),
+   onLocation:updateLocation,onView:view=>{atlasPage.dataset.mapView=view;}});
+  $('mapLoading').hidden=true;
+  mountRace();
+ } catch(error) {
+  console.error(error);
+  $('mapLoading').replaceChildren(html('p','','Xəritə bu brauzerdə açıla bilmədi. Sözlük və axtarışdan istifadə edə bilərsiniz.'));
+ }
+ return galaxy;
+}
+for(const r of window.WORD_GALAXY_DATA.regions){
+ const b=html('button','',r.label);b.style.setProperty('--region-color',r.color);b.dataset.region=r.id;
+ b.append(html('span','',r.count.toLocaleString('az')));
+ b.onclick=()=>{closeMenu();setSheet(false);ensureGalaxy()?.visitRegion(r.id);};$('regionDirectory').append(b);
+}
+for(const selector of ['#atlasHeaderActions','.conjugation-header','.picture-header']){
+ const header=document.querySelector(selector);
+ if(header)header.append(window.SozTheme.button(document,'shell-theme-toggle'));
+}
+if(location.hash&&!initialStudy&&!initialGrammar&&location.hash!=='#sekil')ensureGalaxy();
 function renderCounts(){
  const defined=model.meta.orthography.defined??(model.textLoaded()?model.orthographyNodes.filter(n=>n.az&&n.en).length:null);
  $('collectionSize').textContent=model.nodes.length.toLocaleString('az')+' söz və ifadə';$('sourceCounts').textContent=`Xəritədə ${model.nodes.length.toLocaleString('az')} ayrı lüğət girişi: ${model.nodes.filter(n=>!n.w.includes(' ')).length.toLocaleString('az')} tək söz və ${model.nodes.filter(n=>n.w.includes(' ')).length.toLocaleString('az')} söz birləşməsi / ifadə. ${model.meta.nominal.moved_entries.toLocaleString('az')} qrammatik forma ayrıca formalar bölməsinə keçirilib. Fel təsrifləri ayrıca qrammatika arxivindədir (${model.grammarRecords.length.toLocaleString('az')} qeyd). İki böyük-kiçik hərf variantı birləşdirilib. İlkin məlumatlar saxlanılıb. ${model.orthographyNodes.length.toLocaleString('az')} yazılış orfoqrafiya lüğətinə əsasən əlavə edilib. Onlardan ${defined?.toLocaleString('az')??'…'} sözün izahı Azərbaycan və ingilis dillərində göstərilir. ${model.meta.growth.added_entries} söz və ifadədən ibarət genişlənmədən sonra tam məna yoxlaması aparılıb: ${model.meta.verification.assessed_entries.toLocaleString('az')} girişə baxılıb, ${model.meta.verification.corrected_entries.toLocaleString('az')} girişin izahı və ya əlavə mənaları dəqiqləşdirilib. Düzəlişlərin mənbələri söz kartında və yoxlama hesabatında göstərilir. Azərbaycan əlifbasının bütün hərfləri üzrə yeni söz əlaqələrində lüğət və qrammatika mənbələri göstərilir.`;}
@@ -530,16 +578,15 @@ function mountTextModules(){
  if(location.hash==='#sekil')openPictures(false);
 }
 $('pictureQuizButton').onclick=()=>openPictures(true);
-const initialGrammar=readGrammarRoute();
 const initialWord=hashWord(),initialNode=fromHash();select(initialNode||model.byWord.get('gözəl'),false,!!initialNode,null,!initialNode);if(!initialNode&&model.formsByWord.has(initialWord))library(model.archiveMode(initialWord),initialWord);
 if(initialGrammar)openGrammar(initialGrammar.word,false,initialGrammar);
-const initialStudy=window.SozStudyUI.readRoute(location.hash);
 if(initialStudy)openStudy(initialStudy,false);
 else if(!location.hash)openStudy('today',false);
 else if(!initialGrammar){setAppTab('kainat');syncMapRatings();}
-document.documentElement.classList.remove('study-launch');
+docRoot.classList.remove('app-launch');
+loading.textContent='';
 if(model.textLoaded())mountTextModules();
-race=window.RaceUI.mount({model,galaxy,select,resetHistory:()=>{state.history=[];},prepareMap:()=>{const previous=new Set(state.filters);state.filters=new Set(Object.keys(types));visibleFilters();galaxy?.setFilters(state.filters);return ()=>{state.filters=previous;visibleFilters();detail();galaxy?.setFilters(state.filters);};},selected:()=>state.selected?.w,toast,html});
+function mountRace(){race=window.RaceUI.mount({model,galaxy,select,resetHistory:()=>{state.history=[];},prepareMap:()=>{const previous=new Set(state.filters);state.filters=new Set(Object.keys(types));visibleFilters();galaxy?.setFilters(state.filters);return ()=>{state.filters=previous;visibleFilters();detail();galaxy?.setFilters(state.filters);};},selected:()=>state.selected?.w,toast,html});}
 // Vercel Web Analytics: anonymous page-view counts, no cookies. Only on the deployed site.
 try{if(location.protocol==='https:'&&!/^(localhost|127\.|\[)/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};const script=document.createElement('script');script.defer=true;script.src='/_vercel/insights/script.js';document.head.append(script);}}catch{}
 // Prepare search text in small slices while the visitor looks at the map.
@@ -568,6 +615,8 @@ function textReady(){
  prepareSearchWhenIdle();mountTextModules();
 }
 appStarted=true;
+if(location.hash==='#sekil'||activePage==='map')loadText();
+else idle(()=>loadText(),{timeout:2500});
 window.SozApp={selectWord:word=>select(model.resolveWord(word)),inspect:()=>({selected:state.selected?.w,sheetOpen,page:activePage,race:race?.inspect(),conjugation:conjugation?.inspect(),...galaxy?.inspect()})};
 }
 })();

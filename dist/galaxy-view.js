@@ -348,6 +348,7 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
   }
  }
  const sky=root.AtlasSky.create(atlas,()=>{dirty=true;wake();});
+ root.addEventListener('soz-theme-change',()=>{dirty=true;wake();});
  let atlasLanes=[], atlasConnectionMode='word';
  const routePulse=el('g',{id:'atlas-route-pulse','aria-hidden':'true','pointer-events':'none'});
  $('viewport').prepend(routePulse);
@@ -375,6 +376,7 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
  }
  function drawBackground(){
   dirty=false;
+  const dark=document.documentElement.dataset.sozTheme==='dark';
   if(!sceneReady)projectScene();
   context.clearRect(0,0,width,height);
   const project=G.transform(camera,width,height);
@@ -384,8 +386,8 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
   const laneOpacity=closeUp?0:G.clamp((.075-camera.zoom)/.026,0,1);
   const lineOpacity=1-laneOpacity;
   atlasConnectionMode=laneOpacity===1?'region':laneOpacity===0?'word':'transition';
-  sky.drawClouds(context,project,width,height,camera.zoom);
-  atlasLanes=root.AtlasSky.drawLanes(context,atlas,project,routeLanes,selectedLane,width,height,laneOpacity);
+  sky.drawClouds(context,project,width,height,camera.zoom,dark);
+  atlasLanes=root.AtlasSky.drawLanes(context,atlas,project,routeLanes,selectedLane,width,height,laneOpacity,dark);
   updateRoutePulse();
   atlasLines=[];
   let webOpacity=lineOpacity;
@@ -398,15 +400,15 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
   if(webOpacity>0){
    atlasLines=connectionView.group(filters,movingIds).visible(width,height);
    context.globalAlpha=webOpacity*(view==='word' ? .036 : .25)*G.clamp(Math.sqrt(3000/Math.max(atlasLines.length,1)),.18,1);
-   context.lineWidth=.75;context.strokeStyle='#bcbdb7';context.beginPath();
+   context.lineWidth=.75;context.strokeStyle=dark?'#a5b4cb':'#bcbdb7';context.beginPath();
    for(const {a,b} of atlasLines){context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);}
    context.stroke();
   }
   context.globalAlpha=1;
   const wordFlight=reduced||paused||pageHidden||document.hidden?null:selectionTravel;
-  sky.drawStars(context,projected,width,height,camera.zoom,movingIds,project,wordFlight,clock);
+  sky.drawStars(context,projected,width,height,camera.zoom,movingIds,project,wordFlight,clock,dark);
   drawRatings();
-  sky.drawFlightTrails(context,projected,project,particles[0],width,height,wordFlight,clock);
+  sky.drawFlightTrails(context,projected,project,particles[0],width,height,wordFlight,clock,dark);
   hitDots=movingIds.size?projected.filter(v=>!movingIds.has(v.point.node.id)):projected;
   if(view==='word'){if(labels.firstChild)labels.replaceChildren();}else {renderLabels(project);renderAtlasControls();}
  }

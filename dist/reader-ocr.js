@@ -31,9 +31,10 @@ function parsePage(value,{title='',reflow=true,printedPage,folioInText,chapterHe
  if (printedPage===undefined&&lines.length>1)page=folioNumber(lines.at(-1));
  if(page){
   const index=lines.findLastIndex(line=>folioNumber(line)===page);
-  if(index>=0&&(folioInText||index===lines.length-1))lines.splice(index,1);
+  if(index>=0&&(folioInText||index===lines.length-1))lines.splice(index,folioInText?lines.length-index:1);
   while(lines.at(-1)==='')lines.pop();
  }
+ if(chapterHeading?.raw&&chapterHeading.raw===lines[0])lines[0]=chapterHeading.number;
  const first=lines[0]||'';
  const prefix=first.match(/^fəs[iİ]l\s+(\d{1,3}|[IVXLCDM]{1,7})(?:[.\s:–—-]+(.+))?$/iu);
  const suffix=first.match(/^(\d{1,3})(?:-(?:cı|ci|cu|cü))?\s+fəs[iİ]l(?:[.\s:–—-]+(.+))?$/iu);
@@ -69,9 +70,10 @@ function readingQuality(data) {
  const words=(data.text.match(/[\p{L}\p{M}]+/gu)??[]).filter(word=>word.length>1);
  const alphabet=words.join('').length;
  const vowelNoise=words.filter(word=>word.length>3&&!/[aıouəeiöü]/iu.test(word)).length;
- const score=(data.confidence||0)+Math.min(14,words.length*.38)-
-  (words.length?vowelNoise/words.length*28:0)-(alphabet<10?45:0);
- return {score,weak:score<79,words:words.length};
+ const noise=words.length?vowelNoise/words.length:0;
+ const confidence=(data.confidence||0)-noise*38;
+ const score=confidence*.48+Math.log1p(words.length)*24-(alphabet<10?45:0);
+ return {score,weak:confidence<76||alphabet<7,words:words.length};
 }
 
 function uprightText(data) {
@@ -109,17 +111,21 @@ function spreadSplit(data,image) {
 }
 
 function printedFolio(data,image) {
- const lines=lineItems(data),h=image.height;
- const textLines=lines.filter(line=>/\p{L}{2}/u.test(line.text)&&line.confidence>=48);
+ const lines=lineItems(data),h=image.height,w=image.width;
+ const textLines=lines.filter(line=>(line.text.match(/\p{L}{2,}/gu)??[]).join('').length>=13&&line.confidence>=48);
  const lastBody=Math.max(h*.62,...textLines.map(line=>line.bbox.y1));
- const candidates=lines.filter(line=>folioNumber(line.text)&&line.bbox.y0>Math.max(h*.65,lastBody-2)&&line.confidence>=42);
+ const candidates=lines.filter(line=>{
+  const {x0,x1,y0,y1}=line.bbox;
+  if(!folioNumber(line.text)||y0<h*.67||y1-y0>h*.05||line.confidence<42||(x0+x1)/2<w*.1||(x0+x1)/2>w*.9)return false;
+  return !textLines.some(body=>body.bbox.y1>y0-(y1-y0)*.28&&body.confidence>=57);
+ });
  candidates.sort((a,b)=>b.confidence-a.confidence||b.bbox.y0-a.bbox.y0);
  return {page:candidates.length?folioNumber(candidates[0].text):'',lastBody,lines};
 }
 
 function isolatedChapter(lines,imageHeight) {
  const ordered=lines.slice().sort((a,b)=>a.bbox.y0-b.bbox.y0);
- const body=ordered.findIndex(line=>/^[–—-]?\s*\d{1,3}\s*$/u.test(line.text)&&line.confidence>=68);
+ const body=ordered.findIndex(line=>/^[\dIlİiı|!]{1,4}$/u.test(line.text));
  if (body<0) return null;
  const label=ordered[body],following=ordered[body+1],paragraph=ordered[body+2];
  if (!following||label.bbox.y1>imageHeight*.43||body>1) return null;
@@ -127,7 +133,10 @@ function isolatedChapter(lines,imageHeight) {
  const height=label.bbox.y1-label.bbox.y0;
  const title=paragraph&&/^[\p{Lu}][^.!?]{1,100}$/u.test(following.text)&&
   following.text.split(/\s+/u).length<=8&&paragraph.bbox.y0-following.bbox.y1>height*1.2?following.text:'';
- return separation>height*.8||title?{number:folioNumber(label.text),title}:null;
+ const number=folioNumber(label.text);
+ if(number&&label.confidence>=50&&(separation>height*.8||title))return {number,title};
+ if(title&&separation>=height*.25)return {raw:label.text,title,box:label.bbox};
+ return null;
 }
 
 async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress=()=>{}}={}) {
@@ -155,12 +164,13 @@ async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress
   if(finished){await ready.terminate();return {pages,skipped};}
   worker=ready;
   let activeMode;
-  async function read(image,mode=lib.PSM.AUTO){
+  async function read(image,mode=lib.PSM.AUTO,whitelist=''){
    if(finished)throw new DOMException('Scan canceled','AbortError');
    restartDeadline();
-   if(activeMode!==mode){
-    await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'0'});
-    activeMode=mode;
+   const settings=mode+':'+whitelist;
+   if(activeMode!==settings){
+    await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'0',tessedit_char_whitelist:whitelist});
+    activeMode=settings;
    }
    const {data}=await worker.recognize(image,{}, {text:true,blocks:true});
    return data;
@@ -174,7 +184,7 @@ async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress
     if(layout==='spread'&&canvas.width<canvas.height)continue;
     const probe=imageTools.resize(canvas,layout==='single'?1650:1900);
     const data=await read(probe),quality=readingQuality(data);
-    if (automatic&&!uprightText(data)) {quality.score-=45;quality.weak=true;}
+    if (automatic&&!uprightText(data)) {quality.score-=65;quality.weak=true;}
     if(!best||quality.score>best.quality.score)best={canvas,probe,data,quality};
     if(!quality.weak&&quality.words>=5)break;
    }
@@ -182,30 +192,49 @@ async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress
    return best;
   }
   async function readPage(canvas,existing){
-   let image=canvas,data=existing??await read(canvas),quality=readingQuality(data);
-   if(quality.weak){
-    const enhanced=imageTools.enhance(canvas),fixed=imageTools.rotate(enhanced,imageTools.tilt(enhanced));
-    const retry=await read(fixed,lib.PSM.SINGLE_BLOCK),alternative=readingQuality(retry);
-    if(alternative.score>quality.score+1){image=fixed;data=retry;quality=alternative;}
-   }
-   const folio=printedFolio(data,image);
-   let printedPage=folio.page;
-   if(!printedPage&&quality.words>=3&&folio.lastBody<image.height*.93){
-    const y=Math.max(Math.ceil(image.height*.67),Math.ceil(folio.lastBody+image.height*.008));
-    const bottom=imageTools.crop(image,0,y,image.width,image.height-y);
-    const footer=await read(bottom,lib.PSM.SPARSE_TEXT);
-    const digits=lineItems(footer).filter(line=>folioNumber(line.text)&&line.confidence>=50);
-    if(digits.length===1)printedPage=folioNumber(digits[0].text);
-    else {
-     const only=folioNumber(footer.text);
-     if(only&&footer.confidence>=60)printedPage=only;
+   const working=imageTools.resize(canvas,2300);
+   let image=working,data=existing??await read(working),quality=readingQuality(data);
+   const original=data,enhanced=imageTools.enhance(working),flat=imageTools.flatten(enhanced);
+   if(flat||quality.weak){
+    const fixed=flat||imageTools.rotate(enhanced,imageTools.tilt(enhanced));
+    const retry=await read(fixed),alternative=readingQuality(retry);
+    if(alternative.score>quality.score+.4){image=fixed;data=retry;quality=alternative;}
+    if(quality.weak){
+     const block=await read(fixed,lib.PSM.SINGLE_BLOCK),last=readingQuality(block);
+     if(last.score>quality.score+.6){image=fixed;data=block;quality=last;}
     }
    }
-   const chapterHeading=isolatedChapter(folio.lines,image.height);
+   const folio=printedFolio(data,image);
+   let printedPage=folio.page||(original!==data?printedFolio(original,working).page:'');
+   if(!printedPage&&quality.words>=3&&folio.lastBody<image.height*.94){
+    const y=Math.max(Math.ceil(image.height*.77),Math.ceil(folio.lastBody+image.height*.008));
+    const bottom=imageTools.crop(enhanced,Math.round(image.width*.14),y,Math.round(image.width*.72),Math.ceil(image.height*.97)-y);
+    const footer=await read(bottom,lib.PSM.SPARSE_TEXT);
+    const clean=folioNumber(footer.text);
+    if(clean&&footer.confidence>=66)printedPage=clean;
+    else {
+     const isolated=await read(bottom,lib.PSM.SPARSE_TEXT,'0123456789');
+     const digits=lineItems(isolated).filter(line=>folioNumber(line.text)&&line.confidence>=57&&line.bbox.y1-line.bbox.y0<image.height*.04);
+     if(digits.length===1)printedPage=folioNumber(digits[0].text);
+    }
+   }
+   let chapterHeading=isolatedChapter(folio.lines,image.height);
+   if(chapterHeading?.box){
+    const {x0,y0,x1,y1}=chapterHeading.box, pad=Math.max(6,Math.round((y1-y0)*.36));
+    const x=Math.max(0,x0-pad),y=Math.max(0,y0-pad);
+    const numberImage=imageTools.crop(image,x,y,Math.min(image.width,x1+pad)-x,Math.min(image.height,y1+pad)-y);
+    const digits=await read(numberImage,lib.PSM.SINGLE_LINE,'0123456789');
+    const detected=folioNumber(digits.text);
+    const unambiguous=/^[Ilİiı|!]{2,3}$/u.test(chapterHeading.raw)?'1'.repeat(chapterHeading.raw.length):'';
+    const number=detected&&digits.confidence>=62?detected:unambiguous;
+    chapterHeading=number?{...chapterHeading,number}:null;
+   }
    const page=parsePage(data.text,{title,printedPage,folioInText:Boolean(folio.page),chapterHeading});
    if(!/\p{L}/u.test(page.text)){skipped++;return;}
    const photo=await imageTools.preview(canvas);
-   pages.push({...page,photo,weak:quality.weak,slot});
+   const sentences=folio.lines.filter(line=>(line.text.match(/\p{L}/gu)?.length??0)>=12);
+   const unclear=sentences.filter(line=>line.confidence<68).length;
+   pages.push({...page,photo,weak:quality.weak||unclear>=Math.max(2,sentences.length*.16),slot});
   }
   for(const file of files){
    if(finished)break;
@@ -218,9 +247,14 @@ async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress
     skipped++;slot++;position++;continue;
    }
    const best=await orient(photo);
-   const cut=layout==='spread'?spreadSplit(best.data,best.probe)||best.probe.width/2:
-    layout==='auto'?spreadSplit(best.data,best.probe):0;
-   const candidates=cut?imageTools.split(best.canvas,Math.round(cut/best.probe.width*best.canvas.width)):[best.canvas];
+   const full=best.canvas,w=full.width;
+   let visual=layout!=='single'?imageTools.gutter(full):null;
+   if(layout==='auto'&&w<full.height*1.05&&visual?.cut>w*.28&&visual.cut<w*.72)visual=null;
+   const calculated=layout!=='single'?spreadSplit(best.data,best.probe)/best.probe.width*w:0;
+   const cut=visual?.cut||Math.round(calculated)||(['spread','left','right'].includes(layout)?Math.round(w/2):0);
+   let candidates=cut?imageTools.split(full,cut,visual):[full];
+   if(cut&&(layout==='left'||layout==='auto'&&cut>w*.72))candidates=candidates.slice(0,1);
+   if(cut&&(layout==='right'||layout==='auto'&&cut<w*.28))candidates=candidates.slice(1);
    for(const candidate of candidates){
     const cached=!cut&&best.canvas===best.probe?best.data:null;
     await readPage(candidate,cached);slot++;

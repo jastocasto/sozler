@@ -23,6 +23,9 @@ assert.deepEqual(parsePage('18\nYeni başlanğıc\n\nSöhbət burada bitdi.',{
 assert.deepEqual(parsePage('Başqa sətirlər də var.\n\n18',{printedPage:''}),{
  page:'',text:'Başqa sətirlər də var.\n\n18'
 });
+assert.deepEqual(parsePage('QARANLIQ GÜNƏŞ\n\nıl\nQAÇIŞ\n\nGünəş artıq batmışdı.\n\n162\n\nrx 4 nm',{
+ printedPage:'162',folioInText:true,chapterHeading:{raw:'ıl',number:'11',title:'QAÇIŞ'}
+}),{page:'162',chapter:{number:'11',title:'QAÇIŞ'},text:'Günəş artıq batmışdı.'});
 
 require('../dist/study-reader.js');
 const {chapterFor,inferredFolio,validatePages}=global.SozStudyReader;
