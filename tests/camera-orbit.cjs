@@ -18,17 +18,14 @@ function checkTwoFingers(h,width,height,initial){
  const world=G.unproject(start,initial,width,height);
  const underRight=G.unproject({x:start.x+span,y:start.y},initial,width,height);
  const beforeFrames=h.counts.frames;
- assert(!$('map').classList.contains('touch-explored'));
  pointer('pointerdown',21,start.x-span,start.y);
  pointer('pointerdown',22,start.x+span,start.y);
  pointer('pointermove',22,start.x+span+1,start.y+1);
  assert.equal(read().camera.roll,initial.roll,'a small wiggle preserves the bearing');
- assert(!$('map').classList.contains('touch-explored'),'a brief two-finger tap keeps the touch hint');
  pointer('pointermove',21,left.x,left.y);
  pointer('pointermove',22,right.x,right.y);
  const live=read().camera,project=G.transform(live,width,height);
  assert(!read().orbitMode,'turning needs no mode switch');
- assert($('map').classList.contains('touch-explored'));
  assert(Math.abs(angleDifference(live.roll,initial.roll)-turn)<1e-8);
  assert(Math.abs(live.zoom/initial.zoom-scale)<1e-8);
  assert(Math.hypot(project(world).x-centre.x,project(world).y-centre.y)<1e-6,'the original midpoint stays under the two fingertips');

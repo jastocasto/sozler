@@ -94,7 +94,7 @@ for (const node of model.nodes) {
   if ((node.pos==='verb'||model.verbEvidence[node.w])&&/(maq|mək)$/.test(node.w)) {
     const profile = profiles.verbs[node.w];
     assert(profile,node.w+' enters fel təsrifləri');
-    if (!profile.blocked) assert.equal(engine.make(profile,'infinitive',0,false),node.w);
+    if (!profile.blocked&&!profile.phrase) assert.equal(engine.make(profile,'infinitive',0,false),node.w);
   }
 }
 for (const noun of ['alacadamaq','aqrar-əmək','bal-qaymaq','burun-damaq','barmaq']) assert.equal(conjugate.get(noun),null);

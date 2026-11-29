@@ -49,6 +49,13 @@ function past(s,p){const h=harmony(s);return s+['m','n','',h.Q,'n'+h.I+'z','l'+h
 const soften=s=>s.endsWith('q')?s.slice(0,-1)+'ğ':s.endsWith('k')?s.slice(0,-1)+'y':s;
 function futurePersonal(s,p){return pred(p===0||p===3?soften(s):s,p);}
 function make(profile,id,p,n){
+ const phrase=profile.phrase;
+ if(phrase){
+  const person=phrase.possessor?2:p;
+  // In these idioms the third-person narrative commonly ends in -ıb/-ib/-ub/-üb.
+  const row=phrase.possessor&&id==='perfect'?'converb_ip':id;
+  return phrase.prefixes[p]+' '+make(phrase.verb,row,person,n||phrase.negativeOnly);
+ }
  const s=profile.stem,v=profile.vowelStem||s,h=harmony(s),neg=s+'m'+h.A,b=n?neg:s,alt=n?neg:v,join=t=>alt+(endsVowel(alt)?'y':'')+t,H=harmony(b),inf=b+'m'+H.A+H.Q;
  const present=n?s+'m'+h.I+'r':join(h.I+'r'),perfect=b+'m'+H.I+'ş',future=join(H.A+'c'+H.A+H.Q),aorist=n?neg+((p===0||p===3)?'r':'z'):join(h.A+'r'),conditional=b+'s'+H.A,necessity=b+'m'+H.A+'l'+harmony(H.A).I,hortative=join(H.A+'s'+H.I),converb=join(H.I+'b');
  switch(id){
@@ -91,8 +98,23 @@ function make(profile,id,p,n){
  default:throw Error('Unknown conjugation row');
  }
 }
-function create(data){const cache=new Map();function get(word){if(typeof word!=='string'||!Object.prototype.hasOwnProperty.call(data.verbs,word))return null;const profile=data.verbs[word];if(profile.blocked)return profile;if(!cache.has(word))cache.set(word,{...profile,forms:rows.map(t=>[false,true].map(n=>Array.from({length:6},(_,p)=>make(profile,t.id,p,t.negativeOnly||n))))});return cache.get(word);}
- function form(word,index,person,negative,question=false){const entry=get(word),row=rows[index];if(!entry||entry.blocked||!row||person<0||person>5)return null;const n=row.negativeOnly||negative;let full=entry.forms[index][n?1:0][person];if(question&&row.personal)full+='m'+harmony(full).I+'?';const base=entry.vowelStem&&full.startsWith(entry.vowelStem)?entry.vowelStem:entry.stem;const space=base.lastIndexOf(' ');return {full,stem:base.slice(space+1),prefix:base.slice(0,space+1).trim(),suffix:full.slice(base.length),documented:!question&&!!((entry.verified?.[index]?.[n?1:0]||0)&(1<<person)),source:entry.source,stemSource:entry.stemSource,altered:base!==entry.stem};}
+function phraseProfile(word,profile,verbs){
+ if(profile.phrase||profile.blocked||!word.includes(' '))return profile;
+ const rules=root.ConjugationPhrases??require('./conjugation-phrases.js');
+ const nominal=root.SozMorphology??require('./morphology.js');
+ const phrase=rules.review(word,nominal.declension,verbs);
+ return phrase?{...profile,phrase,verified:undefined}:profile;
+}
+function create(data){const cache=new Map();function get(word){if(typeof word!=='string'||!Object.prototype.hasOwnProperty.call(data.verbs,word))return null;if(cache.has(word))return cache.get(word);const profile=phraseProfile(word,data.verbs[word],data.verbs);if(profile.blocked)return profile;const entry={...profile,forms:rows.map(t=>[false,true].map(n=>Array.from({length:6},(_,p)=>make(profile,t.id,p,t.negativeOnly||n))))};cache.set(word,entry);return entry;}
+ function form(word,index,person,negative,question=false){
+  const entry=get(word),row=rows[index];if(!entry||entry.blocked||!row||person<0||person>5)return null;
+  const n=row.negativeOnly||entry.phrase?.negativeOnly||negative;
+  let full=entry.forms[index][n?1:0][person];if(question&&row.personal)full+='m'+harmony(full).I+'?';
+  const phrase=entry.phrase,verb=phrase?.verb||entry;
+  const prefix=phrase?.prefixes[person]||'',rest=prefix?full.slice(prefix.length+1):full;
+  const base=verb.vowelStem&&rest.startsWith(verb.vowelStem)?verb.vowelStem:verb.stem,space=base.lastIndexOf(' ');
+  return {full,stem:base.slice(space+1),prefix:prefix||base.slice(0,space+1).trim(),suffix:rest.slice(base.length),negative:Boolean(n),documented:!question&&!!((entry.verified?.[index]?.[n?1:0]||0)&(1<<person)),source:entry.source,stemSource:entry.stemSource,altered:base!==verb.stem};
+ }
  return {get,form,rows};
 }
 function withDictionary(data,model){
@@ -111,6 +133,7 @@ function withDictionary(data,model){
   const citation=stemReview?.wordSources?.[word]||evidence[word]?.source||source?.url||(source?.head?'https://'+(source.edition||'en')+'.wiktionary.org/wiki/'+encodeURIComponent(source.head)+'#Azerbaijani':null);
   verbs[word]={stem,vowelStem:reviewed||evidence[word]?.vowelStem||inherited,source:citation,stemSource:reviewed?stemReview.source:evidence[word]?.stemSource};
  }
+ for(const word of order)verbs[word]=phraseProfile(word,verbs[word],verbs);
  return {...data,order,verbs};
 }
 const api={create,make,rows,harmony,withDictionary};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ConjugationEngine=api;

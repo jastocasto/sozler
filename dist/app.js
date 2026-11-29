@@ -317,8 +317,8 @@ $('zoomIn').onclick=()=>galaxy?.zoom(1.8);$('zoomOut').onclick=()=>galaxy?.zoom(
 for(const id of ['universeButton','brandHome','breadcrumbHome'])$(id).onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
 // A browser can suppress the click on the tap immediately following a map drag.
 // Handle one stationary finger on Home and keep its normal click for other inputs.
-const homeControl=$('universeButton');
-let homeContact=null;
+for(const homeControl of [$('universeButton'),$('brandHome')]){
+ let homeContact=null;
 document.addEventListener('touchstart',event=>{
  const finger=event.touches[0];
  homeContact=event.touches.length===1&&homeControl.contains(event.target)?{id:finger.identifier,x:finger.clientX,y:finger.clientY}:null;
@@ -336,6 +336,7 @@ homeControl.addEventListener('touchend',event=>{
  event.preventDefault();
  if(activate)homeControl.click();
 },{passive:false});
+}
 $('breadcrumbRegion').onclick=()=>{if(currentRegion)galaxy?.visitRegion(currentRegion.id);};
 $('backButton').onclick=()=>{const id=state.history.pop();if(id!==undefined)select(model.byId.get(id),false,true,null,false,'back');};
 let interesting=null;
@@ -585,7 +586,7 @@ function renderCounts(){
  const defined=model.meta.orthography.defined??(model.textLoaded()?model.orthographyNodes.filter(n=>n.az&&n.en).length:null);
  $('collectionSize').textContent=model.nodes.length.toLocaleString('az')+' söz və ifadə';$('sourceCounts').textContent=`Xəritədə ${model.nodes.length.toLocaleString('az')} ayrı lüğət girişi: ${model.nodes.filter(n=>!n.w.includes(' ')).length.toLocaleString('az')} tək söz və ${model.nodes.filter(n=>n.w.includes(' ')).length.toLocaleString('az')} söz birləşməsi / ifadə. ${model.meta.nominal.moved_entries.toLocaleString('az')} qrammatik forma ayrıca formalar bölməsinə keçirilib. Fel təsrifləri ayrıca qrammatika arxivindədir (${model.grammarRecords.length.toLocaleString('az')} qeyd). İki böyük-kiçik hərf variantı birləşdirilib. İlkin məlumatlar saxlanılıb. ${model.orthographyNodes.length.toLocaleString('az')} yazılış orfoqrafiya lüğətinə əsasən əlavə edilib. Onlardan ${defined?.toLocaleString('az')??'…'} sözün izahı Azərbaycan və ingilis dillərində göstərilir. ${model.meta.growth.added_entries} söz və ifadədən ibarət genişlənmədən sonra tam məna yoxlaması aparılıb: ${model.meta.verification.assessed_entries.toLocaleString('az')} girişə baxılıb, ${model.meta.verification.corrected_entries.toLocaleString('az')} girişin izahı və ya əlavə mənaları dəqiqləşdirilib. Düzəlişlərin mənbələri söz kartında və yoxlama hesabatında göstərilir. Azərbaycan əlifbasının bütün hərfləri üzrə yeni söz əlaqələrində lüğət və qrammatika mənbələri göstərilir.`;}
 renderCounts();
-conjugation=window.ConjugationUI.mount({model,onChange:writeGrammarRoute,onMap:word=>select(model.byWord.get(word))});
+conjugation=window.ConjugationUI.mount({model,analyze:value=>morphology?.analyze(value),onChange:writeGrammarRoute,onMap:word=>select(model.byWord.get(word))});
 try{morphology=window.SozMorphology.create({model,normalize,engine:conjugation.engine,verbs:conjugation.dictionary.verbs,english:window.ConjugationEnglish,englishData:window.CONJUGATION_ENGLISH_DATA});}catch(error){console.warn('Word-form analysis is unavailable',error);}
 // The picture quiz and the daily word/quiz read definitions when they start,
 // so they start once soz-text.json has arrived (at once in tests).

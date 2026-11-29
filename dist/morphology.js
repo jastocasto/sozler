@@ -139,7 +139,16 @@ function create({model,normalize,engine,verbs,english,englishData}){
   model.prepareSearch?.();
   lowerIndex=new Map();keyIndex=new Map();stemIndex=new Map();stemKeyIndex=new Map();
   for(const node of model.nodes){if(node.pos==='verb'||node.w.includes(' '))continue;push(lowerIndex,node.lower,node);push(keyIndex,node.key,node);}
-  for(const word in verbs||{}){const profile=verbs[word];if(!profile||profile.blocked)continue;for(const stem of new Set([profile.stem,profile.vowelStem].filter(Boolean))){const lower=stem.toLocaleLowerCase('az');push(stemIndex,lower,word);push(stemKeyIndex,normalize(lower),word);}}
+  for(const [word,profile] of Object.entries(verbs||{})){
+   if(!profile||profile.blocked)continue;
+   const phrase=profile.phrase,verb=phrase?.verb||profile;
+   const endings=[...new Set([verb.stem,verb.vowelStem].filter(Boolean))];
+   const stems=phrase?phrase.prefixes.flatMap(prefix=>endings.map(ending=>prefix+' '+ending)):endings;
+   for(const stem of stems){
+    const lower=stem.toLocaleLowerCase('az');push(stemIndex,lower,word);push(stemKeyIndex,normalize(lower),word);
+   }
+  }
+
  }
  function verbAnalyses(token,loose){
   const out=[],seen=new Set(),key=normalize(token),target=loose?key:token;
@@ -148,15 +157,21 @@ function create({model,normalize,engine,verbs,english,englishData}){
    for(const word of words||[]){
     const entry=engine.get(word);if(!entry||entry.blocked)continue;
     for(let t=0;t<engine.rows.length;t++)for(let n=0;n<2;n++)for(let p=0;p<6;p++){
-     const row=engine.rows[t];if(!row.personal&&p>0)continue;if(row.negativeOnly&&n===0)continue;
+     const row=engine.rows[t],phrase=entry.phrase;
+     if((!row.personal&&!phrase&&p>0)||((row.negativeOnly||phrase?.negativeOnly)&&n===0))continue;
      const full=entry.forms[t][n][p];if(full===word&&t===0)continue;
      if((loose?normalize(full):full)!==target)continue;
      const id=word+'|'+t+'|'+n+'|'+p;if(seen.has(id))continue;seen.add(id);
-     const node=model.byWord.get(word),stem=entry.vowelStem&&full.startsWith(entry.vowelStem)?entry.vowelStem:entry.stem;
-     const negative=row.negativeOnly||!!n;
-     const meaning=english?english.describe({...(englishData?.[word]||{gloss:node?.en}),formLabel:row.en},row.id,p,negative,false):null;
-     const parts=[{az:row.az,en:row.en}];if(row.personal)parts.push({az:PERSON_AZ[p],en:PERSON_EN[p]});if(n&&!row.negativeOnly)parts.push({az:'inkar',en:'negative'});
-     out.push({kind:'verb',form:full,node,word,segments:full.startsWith(stem)?[stem,full.slice(stem.length)]:[full],parts,english:meaning&&!meaning.pattern?meaning.text:'',grammar:{tense:t,person:p,negative:!!n},loose});
+     const node=model.byWord.get(word),form=engine.form(word,t,p,!!n);
+     const stem=[form.prefix,form.stem].filter(Boolean).join(' '),negative=form.negative;
+     const translation=phrase?.english||englishData?.[word]||{gloss:node?.en};
+     const meaning=english?.describe({...translation,formLabel:row.en},row.id,p,negative,false);
+     const parts=[{az:row.az,en:row.en}];
+     if(phrase?.possessor)parts.push({az:'mənsubiyyət ('+POSSESSORS[p+1].az+')',en:'possessive ('+POSSESSORS[p+1].en+')'});
+     else if(row.personal)parts.push({az:PERSON_AZ[p],en:PERSON_EN[p]});
+     if(negative&&!row.negativeOnly)parts.push({az:'inkar',en:'negative'});
+     out.push({kind:'verb',form:full,node,word,segments:full.startsWith(stem)?[stem,form.suffix].filter(Boolean):[full],parts,english:meaning&&!meaning.pattern?meaning.text:'',grammar:{tense:t,person:p,negative},loose});
+
     }
    }
   }
@@ -185,7 +200,7 @@ function create({model,normalize,engine,verbs,english,englishData}){
  // A declined pronoun (bunu → bu, mənim → mən), or null.
  function pronoun(token){const p=PRONOUN_FORMS.get(token),node=p&&model.byWord.get(p.base);return node?{kind:'pronoun',form:token,node,word:p.base,segments:[token],parts:[{az:p.az,en:''}],english:p.english,loose:false}:null;}
  function analyze(query,limit=4){
-  const token=String(query||'').trim().toLocaleLowerCase('az');
+  const token=String(query||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('az');
   const declined=pronoun(token);if(declined)return [declined];
   if(token.length<3||token.length>60)return [];
   indexes();

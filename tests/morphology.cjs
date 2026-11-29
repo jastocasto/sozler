@@ -48,3 +48,10 @@ assert.equal(M.pluralize('child'), 'children');
 assert.equal(M.pluralize('city'), 'cities');
 assert.equal(M.pluralize('box'), 'boxes');
 console.log('PASS: inflected nouns and conjugated verbs resolve to headwords with grammar and English glosses');
+
+for(const [query,owner,person,english] of [['xoşuma gəlir','mənim',0,'I like it'],['xoşumuza gəldi','bizim',3,'We liked it'],['xoşuma gəlməyib','mənim',0,'I have not liked it']]){
+ const match=analyser.analyze(query).find(result=>/^xoşu(?:na)? gəlmək$/u.test(result.word)
+  &&result.grammar.person===person&&result.parts.some(part=>part.az.includes(owner))&&result.english===english);
+ assert(match,query);
+}
+assert(!analyser.analyze('xoşuna gəlirəm').some(result=>/^xoşu(?:na)? gəlmək$/u.test(result.word)));

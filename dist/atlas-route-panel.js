@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  function mount({container, toggle, atlas, index, types, filters, onSelect, onRegion, onRoute}) {
+  function mount({container, toggle, returnFocus=toggle, atlas, index, types, filters, onSelect, onRegion, onRoute}) {
     const document = container.ownerDocument;
     const format = new Intl.NumberFormat('az');
     const regions = atlas.regions;
@@ -231,7 +231,7 @@
       container.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
       setPair(null);
-      if (restoreFocus) focus(toggle);
+      if (restoreFocus) focus(returnFocus);
     }
 
     toggle.addEventListener('click', () => container.hidden ? open() : close(true));

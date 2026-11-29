@@ -20,7 +20,7 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
  const routeIndex=root.AtlasRoutes.createIndex(atlas);
  let routeLanes=routeIndex.lanes(filters),selectedLane=null;
  const panel=root.AtlasRoutePanel.mount({
-  container:$('atlasRoutesPanel'),toggle:$('routesToggle'),atlas,index:routeIndex,types,filters,onSelect,
+  container:$('atlasRoutesPanel'),toggle:$('routesToggle'),returnFocus:$('menuButton'),atlas,index:routeIndex,types,filters,onSelect,
   onRegion:index=>visitArea(atlas.regions[index],'region'),
   onRoute(from,to){
    const route=from===null?null:{from,to,...routeIndex.summary(from,to,filters)};
@@ -416,7 +416,7 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
  }
  // Keep the same focusable element while its region, camera and callout move.
  const areaLabels=new Map();
- const labelObstacles=['.app-bar','.atlas-intro','.daily-entry','.map-tools','#mapTouchHint','.map-legend','#atlasRoutesPanel'].map(selector=>document.querySelector(selector));
+ const labelObstacles=['.app-bar','.atlas-intro','.orbit-tool','.map-tools','.map-legend','#atlasRoutesPanel'].map(selector=>document.querySelector(selector));
  function areaLabel(area,kind){
   if(areaLabels.has(area))return areaLabels.get(area);
   const button=document.createElement('button'),title=document.createElement('span'),count=document.createElement('small'),leader=document.createElement('i');
@@ -1112,7 +1112,7 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
    if(!pinch.moved){
     const pan=Math.hypot(next.x-pinch.x,next.y-pinch.y),spread=Math.abs(next.distance-pinch.distance)/2;
     if(Math.max(pan,spread,Math.abs(turn)*next.distance/2)<=3)return;
-    pinch.moved=true;map.classList.add('touch-explored');
+    pinch.moved=true;
    }
    // Camera math is cheap on every event. Only the next animation frame
    // projects words, routes and their upright labels, once for both fingers.
