@@ -12,7 +12,7 @@ function harmony(s){const v=lastVowel(s),front='əeiöü'.includes(v);return {A:
 const syllables=s=>[...s].filter(isVowel).length;
 // Nouns whose last vowel drops before a vowel ending (ağız → ağzı). The first
 // nine are documented in the forms archive; the rest are common textbook cases.
-const VOWEL_DROP=new Set('burun beyin izin isim oğul əyin ağıl fikir nəsil ağız alın ömür şəkil sinif cisim ətir boyun qarın çiyin əsil fəsil zehin səbir sətir'.split(' '));
+const VOWEL_DROP=new Set('burun beyin izin isim oğul əyin ağıl fikir nəsil ağız alın ömür şəkil sinif cisim ətir boyun qarın çiyin əsil fəsil zehin səbir sətir könül xeyir qəbir ovuc'.split(' '));
 // Before a vowel ending a word may change shape: çörək → çörəy-, otaq → otağ-, ağız → ağz-, su → suy-.
 function vowelStems(stem){
  const out=[stem];if(stem==='su')return out;

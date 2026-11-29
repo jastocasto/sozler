@@ -1,0 +1,23 @@
+{
+  "edition": "Azərbaycan dilində Müqəddəs Kitab (2008)",
+  "publisher": "Bible Society of Azerbaijan and Institute for Bible Translation",
+  "edition_url": "https://ebible.org/details.php?id=azb",
+  "corpus_url": "https://github.com/BibleNLP/ebible/blob/main/corpus/azb-azb.txt",
+  "books": 66,
+  "verse_rows": 30922,
+  "merged_verse_rows": 31,
+  "unique_spellings": 46393,
+  "counts": {
+    "archived_form": 1995,
+    "headword": 4920,
+    "existing_inflection": 28678,
+    "unresolved": 830,
+    "new_form_link": 3130,
+    "proper_name_candidate": 6659,
+    "ambiguous": 180,
+    "spelling_without_definition": 1
+  },
+  "matched": 38723,
+  "verse_lookup_only": 1011,
+  "method": "Counts are case-folded spellings. People and places are screened using capitalization and dictionary categories. Unclassified uppercase forms are held apart. Reviewed divine titles are retained. Form links use exact spellings and grammar rules. Source-only search results link to the verse for context."
+}

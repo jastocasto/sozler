@@ -22,10 +22,14 @@ const edition = Object.fromEntries(fields.map(field => [field, editions.flatMap(
 const sandbox = vm.createContext({window:{}});
 loadLayers(sandbox);
 const args = MODEL_GLOBALS.map(name => sandbox.window[name]);
-const active = createModel(...args);
-const priorArgs = args.slice();
 const index = MODEL_GLOBALS.indexOf('WORD_WEB_VERIFICATION');
-priorArgs[index] = {...args[index], dictionaryEdition: undefined};
+const current = createModel(...args);
+const historical = args.slice();
+historical[index] = {...args[index], scripture: undefined};
+const active = createModel(...historical);
+for (const node of active.nodes) assert.equal(current.byWord.get(node.w).id,node.id,node.w+' keeps its ID after the Bible additions');
+const priorArgs = historical.slice();
+priorArgs[index] = {...historical[index], dictionaryEdition: undefined};
 const prior = createModel(...priorArgs);
 assert.equal(active.nodes.length, prior.nodes.length + edition.entries.length);
 for (const node of prior.nodes) assert.equal(active.byWord.get(node.w).id, node.id, node.w + ' keeps its ID');

@@ -83,43 +83,59 @@ async function photoPixels(file,{spread,rotation}) {
  } finally { URL.revokeObjectURL(uri); }
 }
 
-async function scan(file, {title,spread=false,rotation=0,signal,onProgress=()=>{}}={}) {
- const base = new URL('ocr/v6.0.1/', root.document.baseURI);
- let worker, finished = false, timer, cancel, fail;
- const interrupt = new Promise((_, reject) => {
-  cancel = () => reject(new DOMException('Scan canceled', 'AbortError'));
-  fail = () => reject(new Error('The scan could not finish. Try another photo or paste the page text.'));
-  timer = setTimeout(() => reject(new Error('The scan is taking too long. Try a cropped, well-lit photo.')), 85000);
-  signal?.addEventListener('abort', cancel, {once:true});
+async function scan(files,{title,spread=false,rotation=0,signal,onProgress=()=>{}}={}) {
+ const base=new URL('ocr/v6.0.1/',root.document.baseURI);
+ const perPhoto=spread?2:1,total=files.length*perPhoto,pages=[];
+ let worker,finished=false,timer,cancel,fail,restartDeadline,completed=0,skipped=0;
+ const interrupt=new Promise((_,reject)=>{
+  cancel=()=>reject(new DOMException('Scan canceled','AbortError'));
+  fail=()=>reject(new Error('The scan could not finish. Try another photo or paste the page text.'));
+  restartDeadline=()=>{
+   clearTimeout(timer);
+   timer=setTimeout(()=>reject(new Error('The scan is taking too long. Try a cropped, well-lit photo.')),85000);
+  };
+  restartDeadline();signal?.addEventListener('abort',cancel,{once:true});
   if (signal?.aborted) cancel();
  });
- const work = async () => {
-  const [lib,images]=await Promise.all([engine(base),photoPixels(file,{spread,rotation})]);
-  if (finished) return [];
-  let current=0;
-  const ready = lib.createWorker('aze', lib.OEM.LSTM_ONLY, {
-   workerPath:new URL('worker.min.js', base).href,
-   corePath:new URL('tesseract-core-lstm.wasm.js', base).href,
-   langPath:base.href, workerBlobURL:false, cacheMethod:'none',errorHandler:fail,
-   logger:step => { if (!finished && step.status === 'recognizing text') onProgress((current+step.progress)/images.length); }
+ const work=async()=>{
+  const lib=await engine(base);
+  if (finished) return {pages,skipped};
+  const ready=await lib.createWorker('aze',lib.OEM.LSTM_ONLY,{
+   workerPath:new URL('worker.min.js',base).href,
+   corePath:new URL('tesseract-core-lstm.wasm.js',base).href,
+   langPath:base.href,workerBlobURL:false,cacheMethod:'none',errorHandler:fail,
+   logger:step=>{if(!finished&&step.status==='recognizing text')onProgress((completed+step.progress)/total);}
   });
-  worker = await ready;
-  if (finished) { await worker.terminate();return []; }
-  await worker.setParameters({tessedit_pageseg_mode:lib.PSM.AUTO, preserve_interword_spaces:'0'});
-  const pages=[];
-  for (const image of images) {
+  if (finished) {await ready.terminate();return {pages,skipped};}
+  worker=ready;
+  await worker.setParameters({tessedit_pageseg_mode:lib.PSM.AUTO,preserve_interword_spaces:'0'});
+  for (const file of files) {
    if (finished) break;
-   const {data}=await worker.recognize(image);
-   const page=parsePage(data.text,{title});
-   if (/\p{L}/u.test(page.text)) pages.push(page);
-   current++;
+   restartDeadline();
+   let images;
+   try { images=await photoPixels(file,{spread,rotation}); }
+   catch (error) {
+    if (files.length===1) throw error;
+    skipped+=perPhoto;completed+=perPhoto;
+    if (!finished) onProgress(completed/total);
+    continue;
+   }
+   for (const image of images) {
+    if (finished) break;
+    restartDeadline();
+    const {data}=await worker.recognize(image);
+    const page=parsePage(data.text,{title});
+    if (/\p{L}/u.test(page.text)) pages.push(page);else skipped++;
+    completed++;
+    if (!finished) onProgress(completed/total);
+   }
   }
-  return pages;
+  return {pages,skipped};
  };
- try { return await Promise.race([work(), interrupt]); }
+ try { return await Promise.race([work(),interrupt]); }
  finally {
-  finished = true;clearTimeout(timer);signal?.removeEventListener('abort', cancel);
-  await worker?.terminate().catch(() => {});
+  finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);
+  await worker?.terminate().catch(()=>{});
  }
 }
 

@@ -50,7 +50,7 @@ const soften=s=>s.endsWith('q')?s.slice(0,-1)+'ğ':s.endsWith('k')?s.slice(0,-1)
 function futurePersonal(s,p){return pred(p===0||p===3?soften(s):s,p);}
 function make(profile,id,p,n){
  const s=profile.stem,v=profile.vowelStem||s,h=harmony(s),neg=s+'m'+h.A,b=n?neg:s,alt=n?neg:v,join=t=>alt+(endsVowel(alt)?'y':'')+t,H=harmony(b),inf=b+'m'+H.A+H.Q;
- const present=n?s+'m'+h.I+'r':join(h.I+'r'),perfect=b+'m'+H.I+'ş',future=join(H.A+'c'+H.A+H.Q),aorist=n?neg+((p===0||p===3)?'r':'z'):join(h.A+'r'),conditional=b+'s'+H.A,necessity=b+'m'+H.A+'l'+H.I,hortative=join(H.A+'s'+H.I),converb=join(H.I+'b');
+ const present=n?s+'m'+h.I+'r':join(h.I+'r'),perfect=b+'m'+H.I+'ş',future=join(H.A+'c'+H.A+H.Q),aorist=n?neg+((p===0||p===3)?'r':'z'):join(h.A+'r'),conditional=b+'s'+H.A,necessity=b+'m'+H.A+'l'+harmony(H.A).I,hortative=join(H.A+'s'+H.I),converb=join(H.I+'b');
  switch(id){
  case 'infinitive':return inf;
  case 'present':return pred(present,p);
@@ -69,7 +69,7 @@ function make(profile,id,p,n){
  case 'evidential_present':return pred(present+'m'+harmony(present).I+'ş',p);
  case 'evidential_past':return pred(converb+'m'+harmony(converb).I+'ş',p);
  case 'hortative':return pred(hortative,p,true);
- case 'optative':{const a=join(H.A);return a+['m','s'+H.A+'n','',H.Q,'s'+H.I+'n'+H.I+'z','l'+H.A+'r'][p];}
+ case 'optative':{const a=join(H.A),{I}=harmony(a);return a+['m','s'+H.A+'n','',H.Q,'s'+I+'n'+I+'z','l'+H.A+'r'][p];}
  case 'imperative':return [join(H.I+'m'),b,b+'s'+H.I+'n',join(H.A+H.Q),join(H.I+'n'),b+'s'+H.I+'nl'+H.A+'r'][p];
  case 'ability_present':case 'ability_past':case 'ability_future':{const a=v+(endsVowel(v)?'y':'')+h.A;return a+' '+make({stem:'bil'},id.replace('ability_',''),p,n);}
  case 'participle_present':return join(H.A+'n');
@@ -87,7 +87,7 @@ function make(profile,id,p,n){
  case 'inf_accusative':return soften(inf)+harmony(inf).I;
  case 'inf_locative':return inf+'d'+harmony(inf).A;
  case 'inf_ablative':return inf+'d'+harmony(inf).A+'n';
- case 'possessive_past':case 'possessive_future':{const a=id==='possessive_past'?b+'d'+H.I+H.Q:future,z=soften(a),hh=harmony(a);return p===5?a+'l'+hh.A+'r'+hh.I:z+[hh.I+'m',hh.I+'n',hh.I,hh.I+'m'+hh.I+'z',hh.I+'n'+hh.I+'z'][p];}
+ case 'possessive_past':case 'possessive_future':{const a=id==='possessive_past'?b+'d'+H.I+H.Q:future,z=soften(a),hh=harmony(a);return p===5?a+'l'+hh.A+'r'+harmony(hh.A).I:z+[hh.I+'m',hh.I+'n',hh.I,hh.I+'m'+hh.I+'z',hh.I+'n'+hh.I+'z'][p];}
  default:throw Error('Unknown conjugation row');
  }
 }

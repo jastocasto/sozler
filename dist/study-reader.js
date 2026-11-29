@@ -180,7 +180,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   for (const word of highlighted) word.setAttribute('data-reader-active','');
  }
  function close() {
-  if (fields && !current) draft = {title:fields.title.value,page:fields.page.value,text:fields.text.value,chapter:readChapter(fields)};
+  if (fields && !current) draft = {title:fields.title.value,page:fields.page.value,text:fields.text.value,chapter:readChapter(fields),batch:fields.batch};
   if (current&&!fields&&scroll) positions.set(current.id,scroll.scrollTop);
   clearTimeout(selectionTimer);clearTimeout(touch?.timer);touch=null;
   scanJob?.abort();scanJob=null;closeLookup();current=null;fields=null;readerMode(false);host.replaceChildren();
@@ -313,11 +313,13 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  function field(labelText, control) {
   const el = node('label','reader-field');el.append(node('span','',labelText),control);return el;
  }
- function filePicker(labelText, useCamera, onFile) {
-  const input = node('input');input.type='file';input.accept='image/*';
-  if (useCamera) input.setAttribute('capture','environment');
-  input.addEventListener('change',() => { const file=input.files?.[0];input.value='';if (file) onFile(file); });
-  const label = node('label','study-button reader-file');label.append(labelText,input);return label;
+ function filePicker(labelText,{camera=false,multiple=false},onFiles) {
+  const input=node('input');input.type='file';input.accept='image/*';input.multiple=multiple;
+  if (camera) input.setAttribute('capture','environment');
+  input.addEventListener('change',()=>{
+   const files=[...input.files];input.value='';if(files.length)onFiles(files);
+  });
+  const label=node('label','study-button reader-file');label.append(labelText,input);return label;
  }
  function readChapter({chapterNumber,chapterTitle}) {
   const number=chapterNumber.value.trim(),title=chapterTitle.value.trim();
@@ -342,38 +344,45 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   page.maxLength=20;page.value=entry?.page??draft?.page??'';page.inputMode='numeric';
   text.maxLength=maxPageLength;text.rows=7;text.lang='az';text.spellcheck=false;text.value=entry?.text??draft?.text??'';
   text.placeholder='Paste Azerbaijani text or scan a page.';
-  fields={title,page,text,chapterNumber,chapterTitle};
+  fields={title,page,text,chapterNumber,chapterTitle,batch:entry?null:draft?.batch};
   const photoOptions=node('details','reader-photo-options'), layout=node('select','study-input'),rotation=node('select','study-input');
   function option(label,value) {const item=node('option','',label);item.value=value;return item;}
   layout.append(option('One page','page'));
   if (!entry) layout.append(option('Two facing pages','spread'));
   rotation.append(option('As photographed','0'),option('Turn right','90'),option('Turn left','-90'),option('Turn upside down','180'));
   photoOptions.append(node('summary','','Photo options'),field('Photo layout',layout),field('Photo rotation',rotation));
-  let queued=[],firstSaved=null,scanned=false;
   const open=button('Open page','study-cta',save),cancel=button('Cancel scan','study-button',()=>{
    scanJob?.abort();scanJob=null;setScanning(false);status.textContent='Scan canceled.';
   });
   cancel.hidden=true;
   function setScanning(active) { open.disabled=active;cancel.hidden=!active; }
-  function review(result,next=false) {
-   text.value=result.text.slice(0,maxPageLength);
-   if (next||!page.value.trim()) page.value=result.page;
-   if (result.chapter||next) setChapter(result.chapter);
-   open.textContent=queued.length?'Save and review next page':'Open page';
-   status.textContent=queued.length?'Review the left page first. The right page is next.':next?'Review the right page, then open the book.':'Check the scan for typos, then open the page.';
+  function reviewStatus() {
+   const {remaining,total,skipped}=fields.batch;
+   open.textContent=remaining.length?'Save and review next page':'Open page';
+   const progress=total>1?'Review page '+(total-remaining.length)+' of '+total+'. ':'';
+   const missing=skipped?' '+skipped+(skipped===1?' page could':' pages could')+' not be read.':'';
+   status.textContent=(progress||missing)?progress+'Check the text and page number.'+missing:'Check the scan for typos, then open the page.';
   }
-  async function scan(file) {
+  function review(result,first=false) {
+   text.value=result.text.slice(0,maxPageLength);
+   if (!first||!page.value.trim()) page.value=result.page;
+   if (result.chapter||!first) setChapter(result.chapter);
+   reviewStatus();
+  }
+  if (fields.batch) reviewStatus();
+  async function scan(files) {
    scanJob?.abort();const job=new AbortController(),spread=layout.value==='spread';scanJob=job;
-   setScanning(true);status.textContent='Reading the photo on this device…';
+   setScanning(true);status.textContent='Reading '+files.length+(files.length===1?' photo':' photos')+' on this device…';
    try {
-    const results=await root.SozReaderOCR.scan(file,{title:title.value,spread,
+    const {pages:scans,skipped}=await root.SozReaderOCR.scan(files,{title:title.value,spread,
      rotation:Number(rotation.value)||0,signal:job.signal,onProgress:progress=>{
       if (scanJob===job) status.textContent='Reading text · '+Math.round(100*progress)+'%';
      }});
     if (scanJob!==job) return;
-    if (!results.length) {status.textContent='No text was found. Try a closer photo of one page.';return;}
-    scanned=true;queued=results.slice(1);review(results[0]);
-    if (spread&&results.length<2) status.textContent='One side was readable. Check its text before opening the page.';
+    if (!scans.length) {status.textContent='No text was found. Try a closer photo of a page.';return;}
+    const keepManualPage=!fields.batch;
+    fields.batch={remaining:scans.slice(1),total:scans.length,skipped,saved:new Set(),first:null};
+    review(scans[0],keepManualPage);
    } catch (error) {
     if (scanJob===job) status.textContent=error.message||'The scan could not finish.';
    } finally {
@@ -382,7 +391,8 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   }
   function save() {
    const titleText=title.value.trim(),raw=text.value.replace(/\r\n?/g,'\n').normalize('NFC').trim();
-   const parsed=entry||scanned?{text:raw}:root.SozReaderOCR.parsePage(raw,{title:titleText,reflow:false});
+   const batch=fields.batch;
+   const parsed=entry||batch?{text:raw}:root.SozReaderOCR.parsePage(raw,{title:titleText,reflow:false});
    const body=parsed.text,pageNumber=page.value.trim()||parsed.page||'';
    const chapter=readChapter(fields)||parsed.chapter;
    if (!label(titleText,140)||!titleText||!label(pageNumber,20)) {status.textContent='Enter a book title and optional page number.';return;}
@@ -391,24 +401,24 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    }
    if (!body||body.length>maxPageLength) {status.textContent='Add text from one page to start reading.';text.focus();return;}
    const existing=entry||libraryPages().find(item=>item.title===titleText&&item.page===pageNumber&&(pageNumber||item.text===body));
-   if (firstSaved&&existing?.id===firstSaved) {
-    status.textContent='Enter a different page number for the right page.';page.focus();return;
+   if (batch?.saved.has(existing?.id)) {
+    status.textContent='That page number was already saved in this batch. Check the number on this photo.';page.focus();return;
    }
    const id=existing?.id||root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
    const updated=Math.max(Date.now(),(existing?.updated??0)+1);
    const record={id,title:titleText,page:pageNumber,text:body,updated};
    if (chapter) record.chapter=chapter;
    pages.set(id,record);storeShelf();
-   if (queued.length) {
-    firstSaved ||= id;
-    review(queued.shift(),true);page.focus();return;
+   if (batch?.remaining.length) {
+    batch.first ||= id;batch.saved.add(id);
+    review(batch.remaining.shift());page.focus();return;
    }
    draft=null;fields=null;
-   if (entry) showPage(record);else navigate('read/'+(firstSaved||id));
+   if (entry) showPage(record);else navigate('read/'+(batch?.first||id));
   }
-  toolbar.append(filePicker('Take photo',true,scan),filePicker('Choose photo',false,scan),cancel);
+  toolbar.append(filePicker('Take photo',{camera:true},scan),filePicker(entry?'Choose photo':'Choose photos',{multiple:!entry},scan),cancel);
   panel.append(node('h2','',entry?'Edit page':'Add a page'),
-   node('p','study-note','Scan a book page or paste the text. Review the page number, chapter heading, and text before saving.'),
+   node('p','study-note','Choose one or more page photos, or paste text. Review each page before saving.'),
    field('Book title',title),toolbar,photoOptions,status,field('Page number (optional)',page),chapterFields,field('Page text',text),open);
   if (entry) panel.append(button('Back to page','study-text-link reader-back',()=>showPage(entry)));
   return panel;

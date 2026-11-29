@@ -57,6 +57,7 @@
 }
 .galaxy-studio .search-option:hover, .galaxy-studio .search-option[aria-selected=true] { background: var(--app-soft); }
 .galaxy-studio .search-option .preview-en { color: var(--app-muted); }
+.galaxy-studio .scripture-search { color:var(--app-ink); text-decoration:none; }
 
 .galaxy-studio .navigation-strip {
   top: calc(93px + env(safe-area-inset-top)); left: clamp(18px, 2.4vw, 42px);

@@ -1,0 +1,124 @@
+# operation|headword|part of speech|Azerbaijani definition|English definition|source reference|connection target|relationship
+add|həmd|noun|Allaha yönələn tərif və şükür, xüsusilə Onun əməllərini vəsf etmək.|Praise and thanksgiving addressed to God.|EXO 15:2|həmd-səna|syn
+add|həmd etmək|verb|Allahı tərif etmək, Onun əməllərini və ucalığını dilə gətirmək.|To praise God, especially by proclaiming what God has done.|PSA 146:1|həmd-səna|root
+add|məsh|noun|Dini ayində bir şəxsə və ya əşyaya yağ çəkməklə onu təqdis etmə.|Anointing, the ritual application of oil to consecrate a person or object.|EXO 29:7|məsih|topic
+add|məsh etmək|verb|Təqdis mərasimində adamın və ya əşyanın üzərinə yağ çəkmək.|To anoint, or apply oil to someone or something for consecration.|EXO 28:41|məsh|root
+add|kəffarə|noun|Günahın bağışlanması və onun doğurduğu ayrılığın aradan qaldırılması üçün edilən dini əməl.|Atonement, an act that deals with sin and restores a broken relationship through forgiveness.|LEV 16:30|bağışlanma|topic
+add|kəffarə qapağı|noun|Əhd sandığının üstündə yerləşən, kəffarə ayinində istifadə olunan qızıl qapaq.|The atonement cover, or mercy seat, over the Ark of the Covenant.|EXO 25:17|kəffarə|root
+add|əhd bağlamaq|verb|Bir tərəflə şərtləri müəyyən olan ciddi və ya müqəddəs razılığa gəlmək.|To make a covenant, or enter into a solemn agreement.|GEN 15:18|əhd|root
+add|əhd sandığı|noun|Müqəddəs Kitabda əhd lövhələrinin saxlandığı müqəddəs sandıq.|The Ark of the Covenant, the sacred chest that held the covenant tablets.|DEU 10:5|əhd|topic
+add|qulac|noun|Qədim uzunluq vahidi. Müqəddəs Kitabda dirsəkdən barmaqların ucunadək olan ölçüyə uyğun gəlir.|A cubit, an ancient length roughly equal to the distance from the elbow to the fingertips.|GEN 6:15|ölçü|topic
+add|efa|noun|Müqəddəs Kitabda un və taxıl kimi quru məhsullar üçün işlənən qədim həcm vahidi.|An ephah, an ancient dry measure used for goods such as flour and grain.|LEV 14:21|ölçü|topic
+revise|hin|noun|Müqəddəs Kitabda yağ və şərab kimi mayelər üçün işlənən qədim həcm vahidi.|A hin, an ancient liquid measure used for oil or wine.|EXO 29:40|ölçü|topic
+add|omer|noun|Quru məhsul üçün qədim həcm vahidi, efanın onda biri.|An omer, an ancient dry measure equal to one tenth of an ephah.|EXO 16:36|efa|topic
+add|xomer|noun|Taxıl və başqa məhsullar üçün işlənən qədim həcm vahidi, on efaya bərabərdir.|A homer, an ancient measure equal to ten ephahs.|EZK 45:11|efa|topic
+add|bat|noun|Müqəddəs Kitabda maye üçün işlənən qədim həcm vahidi.|A bath, an ancient liquid measure.|1KI 7:26|ölçü|topic
+add|keruv|noun|Müqəddəs Kitabda Allahın hüzuru ilə bağlı təsvir edilən qanadlı səmavi varlıq.|A cherub, a winged heavenly being associated with the presence of God.|EXO 25:18|mələk|topic
+add|efod|noun|Qədim İsraildə kahinin dini mərasimdə geyindiyi xüsusi geyim.|An ephod, a ritual garment worn by a priest in ancient Israel.|EXO 28:4|kahin|topic
+add|manna|noun|Çöldə İsrail xalqına Allah tərəfindən verildiyi bildirilən qida.|Manna, the food the Bible describes God providing to the Israelites in the wilderness.|EXO 16:31|qida|topic
+add|üzüstə|adverb|Üzü aşağı və ya yerə doğru vəziyyətdə.|Face down, or with one’s face toward the ground.|GEN 17:3|üz|topic
+add|nəsildən-nəslə|adverb|Bir nəsildən sonrakı nəsillərə keçərək.|From generation to generation.|GEN 17:12|nəsil|root
+add|yeksan|adjective|Yerlə bir edilmiş və ya tamam dağıdılmış vəziyyətdə.|Levelled or completely destroyed, especially in the phrase “razed to the ground.”|DEU 28:52|dağıtmaq|topic
+add|ilahiçi|noun|Dini nəğmələri, xüsusilə ibadət zamanı həmd ilahilərini oxuyan şəxs.|A singer of sacred hymns, especially one serving in worship.|1CH 15:16|ilahi|topic
+add|sünnətsiz|adjective|Sünnət olunmamış. Bəzi dini mətnlərdə məcazi mənada da işlənir.|Uncircumcised. In some Biblical contexts, also used figuratively.|GEN 17:14|sünnət|root
+add|ardımca|adverb|Mənim arxamca və ya mənim getdiyim istiqamətdə.|After me or behind me, as in “follow me.”|MAT 4:19|ard|root
+add|tövbə etmək|verb|Günaha görə peşman olub ondan üz döndərmək və yolunu dəyişmək.|To repent, to turn away from wrongdoing and change one’s ways.|MAT 3:2|tövbə|root
+add|iman gətirmək|verb|Allaha və ya dini xəbərə inanmaq və etibar etmək.|To believe or come to faith, especially to put one’s trust in God or in a religious message.|JHN 3:16|iman|root
+add|vəftizçi|noun|Vəftiz edən şəxs. Məsələn, Vəftizçi Yəhyanın vəftiz etməsinə işarə edən adlandırma.|A baptizer, someone who administers baptism. In “John the Baptist,” it is a title describing his ministry.|MAT 3:1|vəftiz|root
+add|Haqq-Taala|proper noun|Müqəddəs Kitabda Allahın hər şeydən uca olduğunu bildirən ad.|The Most High, a Biblical title for God that emphasizes supreme exaltation.|PSA 91:1|Allah|topic
+add|Xudavənd Rəbb|proper noun|Müqəddəs Kitabda Allahın hakimiyyətini bildirən birləşmiş müraciət.|Sovereign Lord, or Lord GOD, a compound Biblical title for God.|GEN 15:2|xudavənd|topic
+add|Külli-İxtiyar Allah|proper noun|Allahın hər şeyə qadir olduğunu bildirən Bibliya adı.|God Almighty, a Biblical title emphasizing God’s power over all things.|GEN 17:1|Allah|topic
+add|Ordular Rəbbi|proper noun|Allahın səmavi ordular üzərində hökmranlığını bildirən titul.|The Lord of Hosts, also translated the Lord of Armies.|1SA 1:11|rəbb|topic
+add|Ordular Allahı|proper noun|Allahı orduların hakimi kimi təqdim edən Bibliya adı.|God of Hosts, a Biblical title referring to God as ruler over the hosts.|2SA 5:10|Ordular Rəbbi|topic
+add|İsrailin Müqəddəsi|proper noun|Xüsusilə Yeşaya kitabında Allahı İsrailin müqəddəs Allahı kimi bildirən titul.|The Holy One of Israel, a title for God especially prominent in Isaiah.|ISA 12:6|Allah|topic
+add|Var Olan|proper noun|Çıxış kitabında Allahın Özünü Musa ilə söhbətdə təqdim etdiyi adlandırma.|I Am, or the One Who Is, God’s self-designation when speaking to Moses in Exodus.|EXO 3:14|Yahve|topic
+add|Müqəddəs Ruh|proper noun|Xristian mətnində Allahın Ruhu. Üçlük təlimində Ata və Oğulla birlikdə anılır.|The Holy Spirit, the Spirit of God and, in Trinitarian Christianity, the third person of the Trinity.|MAT 28:19|Allah|topic
+add|Allahın Oğlu|proper noun|Əhdi-Cədiddə İsanın Allahla münasibətini bildirən titul.|The Son of God, a New Testament title for Jesus.|MAT 16:16|İsa|topic
+add|Bəşər Oğlu|proper noun|Əhdi-Cədiddə İsanın Özü haqqında işlətdiyi titul.|The Son of Man, a title Jesus uses of himself in the New Testament.|MAT 12:8|İsa|topic
+add|İmmanuel|proper noun|«Allah bizimlədir» mənası verilən, Matta kitabında İsa ilə əlaqələndirilən ibrani ad.|Immanuel, a Hebrew name meaning “God with us” and applied to Jesus in Matthew.|MAT 1:23|İsa|topic
+add|İsa|proper noun|Əhdi-Cədidin əsas şəxsiyyəti. Xristian inancında Allahın Oğlu və Məsih.|Jesus, the central figure of the New Testament, identified in Christianity as the Messiah and Son of God.|MAT 1:21|məsih|topic
+add|İsa Məsih|proper noun|İsanı və Onun Məsih titulunu birləşdirən adlandırma.|Jesus Christ, combining the name Jesus with the title Christ or Messiah.|JHN 1:17|İsa|topic
+add|Rəbb İsa|proper noun|Əhdi-Cədiddə İsaya Rəbb ünvanı ilə verilən adlandırma.|The Lord Jesus, a New Testament title for Jesus.|ACT 7:59|İsa|topic
+add|Alfa və Omeqa|proper noun|Vəhy kitabında Allahın hər şeyin başlanğıcı və sonu olduğunu bildirən adlandırma.|Alpha and Omega, a title in Revelation using the first and last Greek letters to express beginning and end.|REV 1:8|Birinci və Sonuncu|topic
+add|Birinci və Sonuncu|proper noun|Vəhy kitabında əzəli və əbədi varlığı bildirən titul.|The First and the Last, a title in Revelation expressing eternal existence.|REV 1:17|Allah|topic
+add|Sülh Hökmdarı|proper noun|Yeşaya kitabında müjdələnən hökmdara verilən sülh titulu.|Prince of Peace, a title given to the promised ruler in Isaiah.|ISA 9:6|Qüdrətli Allah|topic
+add|Qüdrətli Allah|proper noun|Yeşaya kitabında işlənən və ilahi qüdrəti bildirən titul.|Mighty God, a title used in Isaiah that emphasizes divine strength.|ISA 9:6|Allah|topic
+add|Əbədi Ata|proper noun|Yeşaya kitabında müjdələnən hökmdara verilən əbədilik və atalıq titulu.|Everlasting Father, or Eternal Father, a title given to the promised ruler in Isaiah.|ISA 9:6|Qüdrətli Allah|topic
+add|Yahve|proper noun|İbrani mətnində YHWH hərfləri ilə yazılan Allahın xüsusi adı. Azərbaycan dilindəki bəzi tərcümələrdə bu ad əsasən «Rəbb» kimi verilir.|Yahweh, the personal divine name represented by YHWH in Hebrew. This Azerbaijani edition usually renders it as “Rəbb.”|EXO 3:14|rəbb|topic
+revise|rəbb|noun|Dini mətnlərdə Allaha verilən «Rəbb» adı. Bibliyada çox vaxt ibranicə YHWH adını ifadə edir.|Lord, a title for God. In the Azerbaijani Old Testament it often represents the Hebrew divine name YHWH.|GEN 2:4|Allah|topic
+revise|xudavənd|noun|Dini üslubda «ağa, sahib» mənasında Allaha müraciət və ya Allah üçün işlənən titul.|Lord or Master, a religious title used of God or when addressing God.|GEN 15:2|rəbb|topic
+revise|külli-ixtiyar|noun|Hüdudsuz səlahiyyət, mütləq hakimiyyət. «Külli-İxtiyar» Bibliyada Allahın hər şeyə qadir olduğunu bildirən titul kimi də işlənir.|Unlimited authority. As a Biblical title, the Almighty or Omnipotent One.|PSA 91:1|Külli-İxtiyar Allah|topic
+revise|Allah|noun|Təkallahlı dinlərdə kainatın yaradıcısı və ali ilahi varlıq üçün işlənən ad.|God, the supreme creator in monotheistic religions. In the Azerbaijani Bible, the usual equivalent of “God.”|GEN 1:1||topic
+revise|məsih|noun|Dini mənada «məsh olunmuş» şəxs. Əhdi-Cədiddə İsa üçün işlənən «Məsih» titulu.|Messiah, meaning “the Anointed One.” In the New Testament, Christ is the corresponding title of Jesus.|MAT 1:16||topic
+revise|yaradan|noun|Yaradan, kainatı var edən Allah. Ümumi mənada bir şeyi yaradan şəxs.|The Creator, a title for God. More generally, the person who creates something.|ISA 27:11|Allah|topic
+revise|xilaskar|noun|Birini təhlükədən xilas edən şəxs. Dini mətndə Allahın və ya İsanın titulu kimi də işlənir.|A savior or deliverer. As a religious title, the Savior.|LUK 2:11|İsa|topic
+revise|əhd|noun|Ciddi razılaşma, bağlılıq və ya andla verilən söz. Bibliyada Allahla xalq arasında müqəddəs ittifaq.|A covenant or solemn pledge, especially a sacred agreement between God and a people in the Bible.|GEN 15:18||topic
+revise|şekel|noun|Qədim Yaxın Şərqdə çəki və pul dəyəri vahidi, Müqəddəs Kitabda çox vaxt gümüşün çəkisi üçün işlənir.|A shekel, an ancient weight and unit of value, often used for weighed silver in the Bible.|GEN 23:16|ölçü|topic
+add|Allah Quzusu|proper noun|Yəhya kitabında İsanı qurbanlıq quzu obrazı ilə təqdim edən titul.|The Lamb of God, a title for Jesus using the image of a sacrificial lamb.|JHN 1:29|İsa|topic
+add|Başlanğıc və Axır|proper noun|Vəhy kitabında hər şeyin əvvəlini və sonunu əhatə edən ilahi tituldur.|The Beginning and the End, a divine title in Revelation.|REV 22:13|Alfa və Omeqa|topic
+add|Əzəldən Var Olan|proper noun|Daniel kitabının görüntüsündə Allahın əzəldən var olduğunu bildirən titul.|The Ancient of Days, a title for God in Daniel’s vision.|DAN 7:9|Var Olan|topic
+add|Ecazkar Məsləhətçi|proper noun|Yeşaya kitabında müjdələnən hökmdarın fövqəladə hikmətini ifadə edən titul.|Wonderful Counselor, a title of the promised ruler in Isaiah.|ISA 9:6|Qüdrətli Allah|topic
+add|İbrahimin Allahı|proper noun|Allahı İbrahimlə əlaqələndirən Bibliya müraciəti və adı.|God of Abraham, a Biblical designation identifying God in relation to Abraham.|GEN 24:12|Allah|topic
+add|İshaqın Allahı|proper noun|Allahı İshaqla əlaqələndirən Bibliya adı.|God of Isaac, a Biblical designation identifying God in relation to Isaac.|EXO 3:6|Allah|topic
+add|Yaqubun Allahı|proper noun|Allahı Yaqubla və onun nəsli ilə əlaqələndirən Bibliya adı.|God of Jacob, a Biblical designation identifying God in relation to Jacob and his descendants.|EXO 3:6|Allah|topic
+add|Müqəddəs Olan|proper noun|Allahı müqəddəsliyi ilə səciyyələndirən Bibliya adı.|The Holy One, a title that characterizes God by holiness.|ISA 40:25|İsrailin Müqəddəsi|topic
+add|Allahın Müqəddəsi|proper noun|Əhdi-Cədiddə İsa haqqında işlənən və Onun Allaha məxsusluğunu bildirən titul.|The Holy One of God, a New Testament title for Jesus.|JHN 6:69|İsa|topic
+add|Rəbbin Məsihi|proper noun|Luka kitabında Rəbb tərəfindən məsh olunmuş, gözlənilən Məsihi bildirən titul.|The Lord’s Messiah, or the Lord’s Christ, a title used in Luke.|LUK 2:26|məsih|topic
+add|Davud Oğlu|proper noun|İsanı Davudun nəslindən gələn Məsih kimi təqdim edən titul.|Son of David, a title for Jesus as the Messiah descended from David.|MAT 9:27|İsa|topic
+add|Padşahların Padşahı|proper noun|Vəhy kitabında bütün hökmdarlar üzərində hakimiyyəti bildirən titul.|King of Kings, a title in Revelation expressing rule over all kings.|REV 19:16|İsa|topic
+add|ağaların Ağası|proper noun|Vəhy kitabında hər bir ağadan uca olan hakimiyyəti bildirən titul.|Lord of Lords, a title in Revelation expressing supreme lordship.|REV 19:16|Padşahların Padşahı|topic
+add|seraf|noun|Yeşaya kitabında Allahın hüzurunda təsvir edilən altıqanadlı səmavi varlıq.|A seraph, a six-winged heavenly being described in Isaiah’s vision.|ISA 6:2|mələk|topic
+add|günah qurbanı|noun|Müqəddəs Kitabda günaha görə təqdim olunan qurban.|A sin offering, a sacrifice presented in connection with sin.|LEV 4:3|kəffarə|topic
+add|yandırma qurbanı|noun|Qurbangahda tamamilə yandırılan dini qurban.|A burnt offering, a sacrifice wholly burned on the altar.|GEN 8:20|qurbangah|topic
+revise|kəlam|noun|Söz, nitq və ya mənalı ifadə. Yəhya kitabının başlanğıcında böyük hərflə verilən «Kəlam» İsa ilə əlaqələndirilən ilahi addır.|A word, utterance, or meaningful saying. In John’s prologue, “the Word” is a divine title associated with Jesus.|JHN 1:1|İsa|topic
+revise|vəsatətçi|noun|Başqasının adından şəfaət və ya xahiş edən şəxs. Bibliyada Allah qarşısında başqalarının xeyrinə müraciət edənə də deyilir.|An intercessor who pleads on someone else’s behalf, including before God in the Biblical sense.|ROM 8:34|xilaskar|topic
+add|yoğrulmaq|verb|Un və başqa maddələrin xəmir halına gələnədək qarışdırılıb əzilməsi.|To be kneaded or worked into dough.|EXO 29:2|yoğurmaq|root
+add|qalalı|adjective|Ətrafı qala divarları ilə qorunan, istehkamlı.|Fortified or surrounded by defensive walls.|LEV 25:29|qala|root
+add|yamaclı-düzənlikli|adjective|Ərazisində həm yamaclar, həm də düzənliklər olan.|Having both slopes and plains.|DEU 1:7|yamac|topic
+add|mirra|noun|Bəzi ağaclardan alınan ətirli qətran, qədimdə ətir və məsh yağında istifadə olunurdu.|Myrrh, an aromatic resin used in ancient perfumes and anointing oil.|EXO 30:23|qətran|topic
+add|züfa|noun|Müqəddəs Kitabda ayin zamanı maye səpmək üçün istifadə edilən, adətən züfa otu kimi tərcümə olunan bitki.|Hyssop, the traditional name for a plant used to sprinkle liquid in Biblical rituals.|EXO 12:22|bitki|topic
+add|gera|noun|Müqəddəs Kitabda bir şekelin iyirmidə biri olan qədim çəki vahidi.|A gerah, an ancient weight equal to one twentieth of a shekel.|NUM 3:47|şekel|topic
+add|sea|noun|Müqəddəs Kitabda quru məhsullar üçün işlənən qədim həcm vahidi.|A seah, an ancient dry measure.|GEN 18:6|efa|topic
+add|stadi|noun|Qədim uzunluq vahidi, təxminən iki yüz metrdən az olan məsafə.|A stade or furlong, an ancient unit of distance of roughly 185 metres.|MAT 14:24|ölçü|topic
+add|darik|noun|Qədim Əhəməni dövründə işlənən qızıl pul vahidi.|A daric, a gold coin of ancient Achaemenid Persia.|1CH 29:7|sikkə|topic
+add|loq|noun|Müqəddəs Kitabda xüsusilə yağ üçün işlənən kiçik həcm vahidi.|A log, a small ancient measure used especially for oil.|LEV 14:10|ölçü|topic
+add|beqa|noun|Yarım şekel çəkisinə bərabər olan qədim ölçü.|A beka, an ancient measure equal to half a shekel.|EXO 38:26|şekel|topic
+add|nard|noun|Ətirli bitkinin kökündən hazırlanan qiymətli ətirli maddə.|Spikenard or nard, a costly fragrance prepared from the roots of an aromatic plant.|SNG 1:12|ətir|topic
+add|fidyə|noun|Birinin azad edilməsi və ya cəzadan qurtarması üçün ödənən əvəz.|A ransom, a payment made to secure release or deliverance.|NUM 35:31|xilas|topic
+add|izzətləndirmək|verb|Birinin ucalığını bildirmək və ona şərəf vermək. Dini mətndə Allahı ucaltmaq, Ona həmd etmək.|To glorify or honor. In Biblical usage, to give glory to God.|MAT 9:8|izzət|root
+add|izzətlənmək|verb|Şərəfə və ucalığa nail olmaq, izzət qazanmaq.|To be glorified or receive honor.|JHN 13:31|izzət|root
+add|vəsatətçilik|noun|Başqası üçün xahiş etmə, onu müdafiə edib onun xeyrinə müraciət etmə.|Intercession, the act of pleading on someone else’s behalf.|ROM 8:26|vəsatətçi|root
+add|mükəlləfiyyətçi|noun|Məcburi iş və ya dövlətin qoyduğu əmək öhdəliyini yerinə yetirən şəxs.|A person subject to compulsory labor or a state-imposed duty.|DEU 20:11|mükəlləfiyyət|root
+add|silahdar|noun|Döyüşçünün və ya hökmdarın silahını daşıyan xidmətçi.|An armor-bearer or attendant who carries a warrior’s weapons.|1SA 14:1|silah|root
+add|ürəyidüz|adjective|Niyyəti dürüst, səmimi və doğru olan.|Upright in heart, sincere and honest in intention.|PSA 7:10|dürüst|topic
+add|sadukey|noun|İkinci məbəd dövründə mövcud olmuş yəhudi dini qrupunun üzvü.|A Sadducee, a member of a Jewish religious group of the Second Temple period.|MAT 22:23|dini|topic
+add|halleluya|interjection|Allahı tərifləməyə çağıran dini nida. «Rəbbə həmd edin» mənasını verir.|Hallelujah, an exclamation meaning “Praise the Lord.”|REV 19:1|həmd etmək|topic
+add|hosanna|interjection|Əvvəlcə «bizi xilas et» mənalı çağırış, Əhdi-Cədiddə sevincli alqış nidası.|Hosanna, originally a plea meaning “save us,” used as an acclamation in the New Testament.|MAT 21:9|xilas etmək|topic
+add|rabbuni|noun|Arami dilindən gələn «müəllimim» və ya «ustadım» müraciəti, Əhdi-Cədiddə İsaya deyilir.|Rabboni, an Aramaic form of address meaning “my teacher” or “my master,” addressed to Jesus.|JHN 20:16|İsa|topic
+add|Abba|proper noun|Arami dilində «Ata», Əhdi-Cədiddə Allaha müraciət forması.|Abba, Aramaic for “Father,” used as a form of address to God.|MRK 14:36|Allah|topic
+add|mələkə|noun|Kraliça, xüsusilə hökmdar qadın. «Məlikə» sözünün bəzi mətnlərdə işlənən variantı.|A queen or female monarch. This spelling occurs in the Azerbaijani Bible alongside the standard dictionary form məlikə.|1KI 10:1|məlikə|syn
+add|üzümsıxan|noun|Üzümdən şirə çıxarmaq üçün sıxıldığı yer və ya qurğu.|A winepress, a place or device for pressing juice from grapes.|ISA 5:2|üzüm|root
+add|xoralanma|noun|Dəri və ya toxumada açıq yaranın əmələ gəlməsi.|Ulceration, the formation of an open sore on skin or other tissue.|LEV 13:14|xora|root
+add|satınalma|noun|Pul və ya başqa ödəniş qarşılığında bir şeyi əldə etmə. Bibliyada əvvəl satılmış mülkün geri alınmasına da aiddir.|Acquisition by purchase. In Biblical property laws, it can also mean buying back or redeeming property.|LEV 25:24|satın almaq|root
+add|coşğun|adjective|Güclü şəkildə coşan, daşqın və ya həyəcanlı. Su barədə: sürətlə, güclə axan.|Surging, turbulent, or intensely animated. Of water, rushing with force.|NEH 9:11|coşmaq|root
+revise|kor|adjective|Görmə qabiliyyəti olmayan. Ölçü adı kimi: Müqəddəs Kitabda on efa həcmində qədim vahid.|Blind, unable to see. As a separate Biblical noun, a kor is an ancient measure equal to ten ephahs.|EZK 45:14|ölçü|topic
+add|əllibaşı|noun|Əlli nəfərlik dəstəyə rəhbərlik edən adam.|The leader or commander of a group of fifty.|EXO 18:21|başçı|topic
+add|sakinsiz|adjective|Sakini olmayan, adam yaşamayan.|Uninhabited or without residents.|JER 9:11|sakin|root
+add|sünnətli|adjective|Sünnət edilmiş, xüsusilə dini qaydaya görə sünnət olunmuş.|Circumcised, especially in observance of a religious practice.|JOS 5:5|sünnət|root
+add|sünnətsizlik|noun|Sünnət edilməmiş olma halı.|Uncircumcision, or the state of being uncircumcised.|1CO 7:19|sünnətsiz|root
+add|sünnətlilik|noun|Sünnət edilmiş olma halı.|Circumcision in the sense of being circumcised.|1CO 7:19|sünnətli|root
+add|andaca|adverb|Elə həmin anda, dərhal.|At that very moment, immediately.|PSA 6:10|dərhal|syn
+add|ibranicə|adverb|İbrani dilində və ya ivritcə.|In Hebrew, or in the Hebrew language.|JHN 5:2|dil|topic
+add|görünüşcə|adverb|Görünüşünə görə, zahiri cəhətdən.|In appearance, or judging by outward appearance.|GEN 24:16|görünüş|root
+add|səntur|noun|Simlərinə kiçik çubuqlarla vurularaq çalınan musiqi aləti.|A santur, a hammered stringed instrument. In Daniel, the term names one of the instruments in the royal ceremony.|DAN 3:5|musiqi|topic
+add|pur|noun|Ester kitabında püşk, yəni nəticəni təsadüfən müəyyən etmək üçün çəkilən nişan.|Pur, a lot cast to decide an outcome in the book of Esther.|EST 3:7|püşk|topic
+add|alaqaranlıq|noun|Tam işıqla qaranlıq arasındakı zəif işıq. Sübhün və ya axşamın alatoranlığı.|Dim or half light, especially twilight at dusk or before dawn.|RUT 3:14|qaranlıq|topic
+add|məbada|particle|Arzuolunmaz işin görülməməsi üçün xəbərdarlıq bildirən söz, «əsla» və ya «birdən» mənasında.|A warning particle meaning “make sure you don’t” or “lest,” depending on the sentence.|EXO 19:21|xəbərdarlıq|topic
+add|peyda|adjective|Ortaya çıxmış, görünən. Əsasən «peyda olmaq» birləşməsində işlənir.|Having appeared or come into view. Used chiefly in the expression peyda olmaq, “to appear.”|EZK 10:1|peyda olmaq|root
+add|sabahkı|adjective|Sabaha aid olan, sabah baş verəcək.|Of tomorrow, or scheduled for the next day.|LEV 7:16|sabah|root
+add|Yaxşı Çoban|proper noun|Yəhya kitabında İsanın Özünü sürüsünə qayğı göstərən çoban obrazı ilə təqdim etdiyi titul.|The Good Shepherd, Jesus’ description of himself using the image of a shepherd who cares for his flock.|JHN 10:11|İsa|topic
+add|Həyat çörəyi|proper noun|Yəhya kitabında İsanın həyat verən mənəvi qidanı bildirmək üçün Özünə verdiyi ad.|Bread of Life, Jesus’ description of himself as life-giving spiritual nourishment.|JHN 6:35|İsa|topic
+add|Dünyanın nuru|proper noun|Yəhya kitabında İsanın insanlara yol göstərən işıq obrazı ilə Özünə verdiyi titul.|Light of the World, Jesus’ description of himself using the image of light that guides people.|JHN 8:12|İsa|topic
+add|Allahın Ruhu|proper noun|Bibliyada Allahın Özündən gələn və fəaliyyətdə görünən Ruh.|The Spirit of God, a Biblical designation for God’s Spirit.|GEN 1:2|Müqəddəs Ruh|topic
+add|Rəbbin Ruhu|proper noun|Bibliyada Rəbbin ayrı-ayrı şəxslərə qüvvət verməsi və ya onları istiqamətləndirməsi ilə bağlı işlənən ad.|The Spirit of the Lord, a Biblical title used when God empowers or directs people.|JDG 3:10|Müqəddəs Ruh|topic
+revise|qoyun|noun|Ətinə, südünə və yununa görə saxlanılan ev heyvanı. Başqa mənada sinə ilə qollar arasındakı yer, qucaq.|A sheep. As a separate sense, the bosom or the space held close between the chest and arms.|EXO 4:6||topic
