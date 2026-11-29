@@ -63,6 +63,9 @@
 }
 .study-page .reader-paragraph { margin:0 0 .65em; white-space:pre-line; }
 .reader-folio { margin-top:auto; padding-top:1.5em; text-align:center; font:400 17px/1.1 Georgia,serif; font-variant-numeric:lining-nums; color:#6b5b41; }
+.reader-leaf-end { margin-top:auto; padding-top:1.5em; text-align:center; }
+.reader-leaf-end .reader-folio { padding-top:7px; }
+.reader-current-chapter { color:var(--app-muted); font:500 .81rem/1.3 system-ui,sans-serif; }
 .reader-bottom { display:flex; justify-content:space-between; margin:16px auto 0; max-width:690px; }
 .reader-bottom:empty { display:none; }
 .reader-bottom > :only-child { margin-left:auto; }
@@ -201,11 +204,14 @@
 .reader-glossary-terms dt { padding-right:10px; font:600 22px/1.35 Georgia,serif; }
 .study-page .reader-glossary-terms dd p { margin:0 0 5px; }
 .study-page .reader-glossary-stress { margin-bottom:4px; font-style:italic; }
-.reader-chapter-fields,.reader-photo-options { margin:8px 0; }
-.reader-chapter-fields summary,.reader-photo-options summary {
+.reader-chapter-fields,.reader-photo-options,.reader-photo-preview { margin:8px 0; }
+.reader-chapter-fields summary,.reader-photo-options summary,.reader-photo-preview summary {
  min-height:44px; padding:9px 0; color:var(--app-muted); font-size:.9rem; font-weight:600; cursor:pointer;
 }
 .reader-chapter-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:10px; }
+.reader-photo-preview img { display:block; max-width:100%; max-height:55vh; margin:0 auto; border-radius:6px; object-fit:contain; }
+.study-page .reader-scan-note:not(:empty) { border-left:2px solid currentColor; padding:3px 0 3px 9px; }
+.reader-replace:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 
 .study-page .reader-name-kind { margin:0 0 6px; }
 .study-page .reader-name-description { margin:7px 0; }
