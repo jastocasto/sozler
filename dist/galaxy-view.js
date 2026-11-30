@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const proficiencyColours=['#b83235','#bc541c','#9b760b','#28754c'];
+const minDetailScale=.16,maxDetailScale=6;
 function mount({model,onSelect,onView,motionPreference='system'}){
  const G=root.WordGalaxy,P=root.WordPhysics,C=root.ConnectionLayout,types=root.WordWeb.types,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
  const atlas=G.createAtlas(root.WORD_GALAXY_DATA,model),canvas=$('universeCanvas'),graph=$('graph'),labels=$('atlasLabels'),map=$('map');
@@ -35,7 +36,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  $('universeEdges').textContent=countFormat.format(atlas.edges.length)+' əlaqə';
  const orbitToggle=$('orbitToggle');
  const labelsToggle=$('atlasLabelsToggle'),labelsKey='soz-toxumasi:zone-labels';
- let fitPinned=false,detailFloor=1,showZoneLabels=true;
+ let fitPinned=false,detailFloor=minDetailScale,showZoneLabels=true;
  try{showZoneLabels=localStorage.getItem(labelsKey)!=='off';}catch{}
  function syncLabels(){labels.hidden=!showZoneLabels;labelsToggle.setAttribute('aria-pressed',String(showZoneLabels));}
  syncLabels();
@@ -136,7 +137,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
     camera=G.aimAt({...camera,zoom:camera.zoom*next/detailScale},anchor,frame.center,width,height);
     focusCamera={...camera,zoom:camera.zoom/next};
    }
-   sceneReady=false;detailFloor=detailScale=next;detailPan={x:0,y:0};
+   sceneReady=false;detailFloor=Math.min(minDetailScale,next);detailScale=next;detailPan={x:0,y:0};
   }
   const instant=reduced||raceMode||fitPinned;
   if(!sceneReady&&!raceMode)projectScene();
@@ -1025,7 +1026,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   const slide=Boolean(source&&(visible&&!visible.waiting||source.r>=8)&&source.x>=0&&source.x<=width&&
    source.y>=(bounds?.top??74)&&source.y<=(bounds?.bottom??height-96));
   cancelGestures();orbitMode=false;fitPinned=false;selectionTravel=null;flight=null;
-  detailScale=slide&&view==='word'?detailScale:1;detailFloor=Math.min(1,detailScale);detailPan={x:0,y:0};hover=null;accumulator=0;
+  detailScale=slide&&view==='word'?detailScale:1;detailFloor=Math.min(minDetailScale,detailScale);detailPan={x:0,y:0};hover=null;accumulator=0;
   selected=atlas.byWord.get(node.w);related.clear();
   if(raceMode){clearBubbles();raceHint=null;settled=true;}for(const r of C.relationships(model.related(node,filters)))related.set(r.node.w,r);
   if(initial){view='universe';sceneReady=false;dirty=needsRefresh=true;refresh();drawBackground();renderBubbles(0);updateHud();return;}
@@ -1082,32 +1083,37 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  }
  function local(e){const r=graph.getBoundingClientRect();return {x:(e.clientX-r.left)*width/(r.width||width),y:(e.clientY-r.top)*height/(r.height||height)};}
  function cancelGestures(){clearPinchPreview();const ids=[...pointers.keys()];if(drag?.particle)drag.particle.targetScale=1;pointers.clear();drag=pinch=null;gesture=false;for(const id of ids)if(graph.hasPointerCapture?.(id))graph.releasePointerCapture(id);}
- function scaleDetail(value,anchorPoint=null){
-  if(navigationLocked&&!raceMode)return;
+ function transformDetail(next,from,to){
   fitPinned=false;
-  releasePending();interruptWordFlight();
-  if(drag?.particle){drag.particle.targetScale=1;drag=null;}
-  if(value<detailFloor&&!raceMode){leaveFocus(value/detailScale,anchorPoint||focusLayout.center);return;}
-  const previous=detailScale,next=G.clamp(value,raceMode?Math.min(.16,detailFloor):detailFloor,6),base=focusLayout.baseCenter;
-  if(anchorPoint){const ratio=next/previous;detailPan={x:anchorPoint.x-base.x-(anchorPoint.x-base.x-detailPan.x)*ratio,y:anchorPoint.y-base.y-(anchorPoint.y-base.y-detailPan.y)*ratio};}
+  const ratio=next/detailScale,base=focusLayout.baseCenter;
+  detailPan={x:to.x-base.x-(from.x-base.x-detailPan.x)*ratio,y:to.y-base.y-(from.y-base.y-detailPan.y)*ratio};
   if(!raceMode){
-   const focusPoint=anchorPoint||{x:base.x+detailPan.x,y:base.y+detailPan.y};
-   camera=G.zoomAt(camera,focusPoint,camera.zoom*next/previous,width,height,selected?.z||0,selected||camera);
+   const anchor=G.unproject(from,camera,width,height,selected.z,selected);
+   camera=G.aimAt({...camera,zoom:camera.zoom*ratio},anchor,to,width,height);
    focusCamera={...camera,zoom:camera.zoom/next};
   }
   detailScale=next;sceneReady=false;refresh(true);drawBackground();renderBubbles(0);updateHud();wake();
  }
+ function scaleDetail(value,anchorPoint=null){
+  if(navigationLocked&&!raceMode)return;
+  releasePending();interruptWordFlight();
+  if(drag?.particle){drag.particle.targetScale=1;drag=null;}
+  const point=anchorPoint||focusLayout.center;
+  transformDetail(G.clamp(value,detailFloor,maxDetailScale),point,point);
+ }
  function panDetail(x,y){
   if(navigationLocked&&!raceMode)return;
-  fitPinned=false;
   releasePending();interruptWordFlight();
-  let limitX=width*detailScale,limitY=height*detailScale;
-  if(raceMode&&focusLayout)for(const slot of focusLayout.slots){
-   limitX=Math.max(limitX,Math.abs(slot.x-focusLayout.center.x)+width*.25);
-   limitY=Math.max(limitY,Math.abs(slot.y-focusLayout.center.y)+height*.18);
+  const center=focusLayout.center;
+  let limitX=Math.max(width*detailScale,width*.25),limitY=Math.max(height*detailScale,height*.18);
+  for(const slot of focusLayout.slots){
+   limitX=Math.max(limitX,Math.abs(slot.x-center.x)+width*.25);
+   limitY=Math.max(limitY,Math.abs(slot.y-center.y)+height*.18);
   }
-  detailPan={x:G.clamp(x,-limitX,limitX),y:G.clamp(y,-limitY,limitY)};
-  sceneReady=false;refresh(true);drawBackground();renderBubbles(0);updateHud();wake();
+  transformDetail(detailScale,center,{
+   x:center.x+G.clamp(x,-limitX,limitX)-detailPan.x,
+   y:center.y+G.clamp(y,-limitY,limitY)-detailPan.y
+  });
  }
  function hintRaceWord(word){
   raceHint=word;
@@ -1145,11 +1151,10 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   const roll=(from.roll||0)+turn;
   return G.aimAt({...from,zoom,roll},G.unproject(start,from,width,height,anchor?.z||0,anchor||from),next,width,height);
  }
- function leaveFocus(ratio,point,next=point){interruptWordFlight();camera=cameraGesture(camera,point,next,ratio);flight=null;view='explore';clearBubbles();focusLayout=null;sceneReady=false;dirty=needsRefresh=true;onView?.('explore');refresh();drawBackground();updateHud();wake();}
  function updatePinch(){
   const next=pair(),raw=next.distance/pinch.distance;
-  const minimum=raceMode?Math.min(.16,detailFloor)/pinch.detailScale:G.overview(atlas,width,height).zoom*.7/pinch.camera.zoom;
-  const ratio=G.clamp(raw,minimum,view==='word'?6/pinch.detailScale:2.4/pinch.camera.zoom);
+  const ratio=view==='word'?G.clamp(raw,detailFloor/pinch.detailScale,maxDetailScale/pinch.detailScale)
+   :G.clamp(raw,G.overview(atlas,width,height).zoom*.7/pinch.camera.zoom,2.4/pinch.camera.zoom);
   if(view!=='word'){
    const turn=G.touchTurn(pinch,next);
    if(!pinch.moved){
@@ -1169,14 +1174,11 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   $('viewport').setAttribute('transform',`matrix(${ratio} 0 0 ${ratio} ${x} ${y})`);
   for(const layer of [canvas,labels]){layer.style.transformOrigin='0 0';layer.style.transform=`translate(${x}px,${y}px) scale(${ratio})`;}
  }
- function commitPinch(){if(!pinch)return;const p=pinch;pinch=null;clearPinchPreview();if(!p.preview){wake();return;}const {next,ratio}=p.preview;fitPinned=false;
-  if(raceMode){
-   const base=focusLayout.baseCenter;detailScale=G.clamp(p.detailScale*ratio,Math.min(.16,detailFloor),6);
-   panDetail(next.x-base.x-(p.x-base.x-p.detailPan.x)*ratio,next.y-base.y-(p.y-base.y-p.detailPan.y)*ratio);return;
-  }
-  camera=cameraGesture(p.camera,p,next,ratio,p.anchor);flight=null;last=0;
-  if(view==='word'&&p.detailScale*ratio>=detailFloor*.999){const base=focusLayout.baseCenter;detailScale=Math.max(detailFloor,p.detailScale*ratio);detailPan={x:next.x-base.x-(p.x-base.x-p.detailPan.x)*ratio,y:next.y-base.y-(p.y-base.y-p.detailPan.y)*ratio};focusCamera={...camera,zoom:camera.zoom/detailScale};sceneReady=false;refresh(true);drawBackground();renderBubbles(0);updateHud();}
-  else {view='explore';clearBubbles();focusLayout=null;sceneReady=false;dirty=needsRefresh=true;onView?.('explore');refresh();drawBackground();updateHud();}wake();
+ function commitPinch(){
+  const p=pinch;pinch=null;clearPinchPreview();
+  if(!p.preview){wake();return;}
+  const {next,ratio}=p.preview;
+  transformDetail(G.clamp(p.detailScale*ratio,detailFloor,maxDetailScale),p,next);
  }
  function start(e,particle=null,tapPoint=null,tapArea=null){
   // Start a map gesture with a primary contact. A second finger can then join it.
@@ -1191,7 +1193,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
    const initial=pair();
    let anchorWord=selected;
    if(view!=='word')anchorWord=atlasControls.size?closestDot(initial,.2):null;
-   pinch={...initial,camera:{...camera},anchor:anchorWord,detailScale,detailPan:{...detailPan}};
+   pinch={...initial,camera:{...camera},anchor:anchorWord,detailScale};
    if(view==='word'){cancelAnimationFrame(raf);raf=0;}
    return;
   }
