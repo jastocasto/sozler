@@ -47,7 +47,7 @@ const possessedCases=[
 ];
 const rows=definitions.map(([id,az,en,group,personal,tags,negativeOnly])=>({id,az,en,group,personal,tags,negativeOnly:!!negativeOnly}));
 // Append the owned forms so links to the existing numeric rows still open the same form.
-for(const [kase,az,en] of possessedCases)rows.push({id:'owned_inf_'+kase,az:'Mənsubiyyət · '+az+' hal',en:'Possessed infinitive · '+en,group:'case',personal:true,possessed:true,tags:[],negativeOnly:false});
+for(const [kase,az,en] of possessedCases)rows.push({id:'owned_inf_'+kase,bareId:'inf_'+en,az:'Mənsubiyyət · '+az+' hal',en:'Possessed infinitive · '+en,group:'case',personal:true,possessed:true,tags:[],negativeOnly:false});
 const vowels='aıouəeiöü',lastVowel=s=>[...s].reverse().find(c=>vowels.includes(c))||'ə',endsVowel=s=>vowels.includes(s.slice(-1));
 function harmony(s){const v=lastVowel(s),front='əeiöü'.includes(v);return {A:front?'ə':'a',I:'aı'.includes(v)?'ı':'ou'.includes(v)?'u':'öü'.includes(v)?'ü':'i',Q:front?'k':'q',front};}
 function pred(s,p,copula=false){const h=harmony(s);return s+[ (endsVowel(s)?'y':'')+h.A+'m','s'+h.A+'n',copula?'d'+h.I+'r':'',(endsVowel(s)?'y':'')+h.I+h.Q,'s'+h.I+'n'+h.I+'z',(copula?'d'+h.I+'r':'')+'l'+h.A+'r'][p];}

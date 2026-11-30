@@ -18,6 +18,8 @@ choose('imperative');$('conjugationPersons').children[1].click();runFrames(80);a
 choose('infinitive');assert($('infinitiveNote').textContent.includes('dəyişmir'));assert($('conjugationQuestion').disabled);
 choose('present');$('conjugationQuestion').click();assert.equal(s().form,'yazırsanmı?');assert(window.location.hash.endsWith('q=1'));assert($('conjugationSource').textContent.includes('qayda'));$('conjugationQuestion').click();assert($('conjugationSource').textContent.includes('mənbədə'));
 choose('ability_present');assert($('conjugationSource').textContent.includes('qayda'));choose('without');assert.equal(s().form,'yazmadan');assert($('conjugationPositive').disabled);$('conjugationPositive').click();assert.equal(s().form,'yazmadan');
-choose('inf_dative');assert.equal(s().form,'yazmamağa');$('conjugationPositive').click();assert.equal(s().form,'yazmağa');assert.equal(h.errors.length,0);
+choose('inf_dative');assert.equal(s().form,'yazmamağa');$('conjugationPositive').click();assert.equal(s().form,'yazmağa');
+$('conjugationPersons').children[4].click();runFrames(80);assert.equal(s().form,'yazmağınıza');
+assert.equal($('conjugationPersons').children[4].textContent,'sizin');assert.equal(h.errors.length,0);
 console.log('PASS: fixed single stem, continuous suffix drag/button animation, highlighted pronouns, dictionary autocomplete, invalid/nonverb/copula gating, zero ending, question, categories and evidence labels.');
 const bad=boot({hash:'#grammar=blorbmaq'});assert.equal(bad.window.SozApp.inspect().conjugation.form,null);assert(bad.$('conjugationNotice').textContent.includes('yoxdur'));const query=boot({hash:'#grammar=yazmaq&t=1&p=1&n=0&q=1'});assert.equal(query.window.SozApp.inspect().conjugation.form,'yazırsanmı?');console.log('PASS: invalid deep links stay inactive; interrogative deep links reload accurately.');

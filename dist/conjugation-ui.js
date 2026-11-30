@@ -55,7 +55,7 @@ function mount({model,onChange,onMap,analyze}){
   if(!valid())return;
   const row=E.rows[tense];
   if(bareCase(row)&&!E.get(verb).phrase?.possessor){
-   tense=position=E.rows.findIndex(t=>t.id==='owned_'+row.id);
+   tense=position=E.rows.findIndex(t=>t.bareId===row.id);
    question=false;velocity=0;
   }
   person=mod(Math.round(i));
