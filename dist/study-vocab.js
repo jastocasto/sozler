@@ -4,7 +4,7 @@
 
 const number = new Intl.NumberFormat('en');
 const words = (total, noun) => number.format(total) + ' ' + noun + (total === 1 ? '' : 's');
-const grades = ['Nope','Ehh','Almost','100%'];
+const grades = Object.freeze(['Nope','Ehh','Almost','100%']);
 const stages = ['Red','Orange','Yellow','Green'];
 
 function mount({host, study, model, navigate, discover, onChange}) {
@@ -235,8 +235,8 @@ function mount({host, study, model, navigate, discover, onChange}) {
  function wordMetadata(node) {
   const {rank,level} = model.learnerLevel(node);
   const metadata = element('div','vocab-word-meta');
-  const badge = element('span','vocab-word-level',rank ? level : level+'?');
-  badge.title = rank ? 'Estimated CEFR level from corpus usage' : 'Provisional level without a corpus rank';
+  const badge = element('span','vocab-word-level',level || 'Level unknown');
+  badge.title = level ? 'Estimated CEFR level from corpus usage' : 'No level estimate is available without a corpus rank';
   const popularity = element('span','',rank ? 'Usage rank #' + number.format(rank) : 'Usage unranked');
   if (rank) popularity.title = 'Rank 1 is the most frequent word in the corpus';
   metadata.append(badge,popularity);
@@ -370,5 +370,5 @@ function mount({host, study, model, navigate, discover, onChange}) {
  return {landing, open, status, coverage, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
-root.SozStudyVocab = {mount};
+root.SozStudyVocab = {mount,grades};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,8 +18,8 @@ function mount({model,galaxy,select,resetHistory,prepareMap,selected,toast}){
  }
  let state=null,preparing=false,timer=0,restoreMap=null,records={},mode='daily',preview=null,recent=[],walk=null,hint=null;
  try{records=JSON.parse(localStorage.getItem('soz:race:scores')||'{}');if(!records||typeof records!=='object')records={};records=Object.fromEntries(Object.entries(records).filter(([k,v])=>typeof v?.time?.ms==='number'&&typeof v?.taps?.taps==='number'));recent=JSON.parse(localStorage.getItem('soz:race:practice-recent')||'[]');if(!Array.isArray(recent))recent=[];}catch{}
- const blocked=['menuStudyButton','mapStudyLevel','search','dictionaryTab','savedTab','quizButton','randomButton','grammarTab','formsTab','dailyButton','routesToggle','resetFilters','universeButton','brandHome','backButton'];
- function lock(value){galaxy?.setNavigationLocked(value);document.body.classList.toggle('race-active',value);$('appTabs').toggleAttribute('inert',value);for(const id of blocked)$(id).disabled=value;for(const b of document.querySelectorAll('#filters button,#mapFilterKeys button,#regionDirectory button'))b.disabled=value;}
+ const blocked=['menuStudyButton','search','dictionaryTab','savedTab','quizButton','randomButton','grammarTab','formsTab','dailyButton','routesToggle','resetFilters','universeButton','brandHome','backButton'];
+ function lock(value){galaxy?.setNavigationLocked(value);document.body.classList.toggle('race-active',value);$('appTabs').toggleAttribute('inert',value);for(const id of blocked)$(id).disabled=value;for(const b of document.querySelectorAll('#filters button,#mapFilterKeys button,#regionDirectory button,#mapStudyRatings button'))b.disabled=value;}
  function time(ms){const sec=Math.floor(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100);}
  function hintText(message=''){
   $('raceHintText').textContent=message;$('raceHintText').hidden=!message;

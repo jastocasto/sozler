@@ -39,8 +39,8 @@ for (const language of ['Arabic', 'Russian', 'Proto-Turkic']) assert(model.meta.
 console.log('PASS: frequency ranks and levels, frequency-ordered search, word origins and homonyms');
 
 const {meaningText}=require('../dist/model.js'),{registerLabel}=require('../dist/word-info.js');
-assert(model.nodes.every(n=>/^([ABC][12])$/.test(model.learnerLevel(n).level)));
-assert.equal(model.learnerLevel(node('tasabaxma')).rank,null);
+assert(model.commonWords().every(n=>/^([ABC][12])$/.test(model.learnerLevel(n).level)));
+assert.deepEqual(model.learnerLevel(node('tasabaxma')),{rank:null,level:null,band:null});
 assert(!node('tasabaxma').az&&!node('tasabaxma').en);
 assert.equal(meaningText('a chemical compound of fixed stoichiometric composition'),'a chemical compound of fixed stoichiometric composition');
 assert.equal(meaningText('verbal noun of danışmaq'),'');
@@ -58,3 +58,16 @@ assert.equal(model.search('hımdəm',1)[0].w,'həmdəm');
 assert.equal(registerLabel(node('həmdəm')),'Ədəbi / poetik');
 assert.equal(registerLabel(node('eləmək')),'Danışıq dili');
 assert.match(registerLabel(node('etmək')),/Neytral/);
+
+assert.match(node('şit').en,/tasteless/);
+assert.match(node('şitləmək').en,/joke too far/);
+assert.equal(registerLabel(node('şitləmək')),'Danışıq dili');
+const idiom=node('şadlığından şitlik etmək');
+assert.match(idiom.en,/has it too good/);
+assert.equal(model.search('şadlığından şiti etmək',1)[0],idiom);
+model.ensureDetails(idiom.w);
+for(const [word,type] of [['şit','root'],['şitlik','root'],['şitləmək','topic'],['şitlənmək','topic']]){
+ const link=model.related(idiom).find(r=>r.node.w===word&&r.edge.type===type);
+ assert(link,word+' is connected to the idiom');
+ assert(model.connectionInfo(link.edge,idiom.w)?.senseEnglish,word+' has bilingual edge evidence');
+}

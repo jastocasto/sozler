@@ -299520,9 +299520,9 @@
   },
   "usage_edition": {
     "entries": 23,
-    "revisions": 25,
-    "connections": 28,
-    "source_sha256": "78704dc69a4fd00329b9aa1a06892db02fc58f69154996ccf48733daed240176",
+    "revisions": 28,
+    "connections": 32,
+    "source_sha256": "a3dd0de99b590d8cc85c7179566ddf72ed9aed82d284e48aacc68c7d32a29d77",
     "review": {
       "coverage_screened": 90856,
       "baseline_coverage": {

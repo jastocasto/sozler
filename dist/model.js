@@ -19,7 +19,7 @@ const lookupSpellings=new Map([
 // A misspelling can find the idiom without changing how a printed passage is read.
 const searchSpellings=new Map([
  ['yolla salmaq','yola salmaq'],['sozunden goturulmusdur','sözündən götürülmək'],
- ['sozden goturulmek','sözündən götürülmək']
+ ['sozden goturulmek','sözündən götürülmək'],['sadligindan siti etmek','şadlığından şitlik etmək']
 ]);
 const helperSpellings=new Set(['eləmək','etmək','eləmık','etmık','elemek','elemik','etmek','etmik','elemık']);
 function actionSpellings(query,folded) {
@@ -465,7 +465,7 @@ function restoreModel(core,{fetchJSON}={}){
  // Approximate learner level from frequency rank (an estimate, not an official CEFR list).
  const LEVELS=[[500,'A1'],[1500,'A2'],[3500,'B1'],[7000,'B2'],[15000,'C1'],[Infinity,'C2']],BANDS=[[1000,5],[3000,4],[10000,3],[25000,2],[Infinity,1]];
  function frequency(n){const rank=n&&frequencyById[n.id];if(!rank)return null;return {rank,level:LEVELS.find(([max])=>rank<=max)[1],band:BANDS.find(([max])=>rank<=max)[1]};}
- const unranked=Object.freeze({rank:null,level:'C2',band:null});
+ const unranked=Object.freeze({rank:null,level:null,band:null});
  const learnerLevel=node=>frequency(node)||unranked;
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
  return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>loadedShards.has(shardOf(word,shardCount))};

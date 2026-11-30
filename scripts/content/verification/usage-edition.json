@@ -450,6 +450,54 @@
   ],
   "revisions": [
     {
+      "word": "şit",
+      "pos": "adjective",
+      "az": "Duzu az olan və ya duzsuz. Məcazi mənada bayağı, yersiz və ya maraqsız.",
+      "en": "Unsalted or undersalted. Figuratively, corny, tasteless, or dull.",
+      "sources": [{"title": "Azleks · Azərbaycan dilinin izahlı lüğəti · şit", "url": "https://azleks.az/index.php/en/dictionary/sit-1"}],
+      "senses": [
+        {"az": "Hərəkətləri və danışığı ilə ciddiyyətsiz görünən, yersiz zarafatlar edən.", "en": "Silly or obnoxious, of someone who makes inappropriate jokes or behaves foolishly."},
+        {"az": "Maraq oyatmayan, gülməli olmayan, adamı bezdirən.", "en": "Flat or corny, of a joke or conversation that falls flat or gets tiresome."}
+      ]
+    },
+    {
+      "word": "şitləmək",
+      "pos": "verb",
+      "az": "Zarafatı uzadıb həddini aşmaq və ya yersiz, bayağı hərəkətlər etmək.",
+      "en": "To take a joke too far; to act silly in a way that gets annoying.",
+      "sources": [
+        {
+          "title": "SlangZone · şitləmək",
+          "url": "https://www.slangzone.net/az/word/%C5%9Fitl%C9%99m%C9%99k"
+        },
+        {
+          "title": "Azərbaycan dilinin orfoqrafiya lüğəti · şitləmək",
+          "url": "https://azerbaycandili.az/Vocabularies/Download/6022/Orfoqrafiya_15.03.2021.pdf"
+        }
+      ],
+      "senses": [],
+      "register": "colloquial",
+      "example": ["Bir az zarafat elədik, amma sonra lap şitlədin.", "We joked around a little, but then you really took it too far."]
+    },
+    {
+      "word": "şadlığından şitlik etmək",
+      "pos": "verb",
+      "az": "Güzəranı yaxşı olduğundan qudurmaq, rahatlıqdan həddini aşan və yersiz hərəkətlər etmək.",
+      "en": "To act up because one has it too good; to let good fortune go to one's head.",
+      "sources": [
+        {
+          "title": "Azərbaycanca-rusca lüğət · şadlıq",
+          "url": "https://gufo.me/dict/azru/%C5%9Fadl%C4%B1q"
+        },
+        {
+          "title": "M. Adilov · Qanadlı sözlər",
+          "url": "https://azerbaycandili.az/Literatures/Download/9110/6%20cild.pdf"
+        }
+      ],
+      "senses": [],
+      "register": "colloquial"
+    },
+    {
       "word": "şərh",
       "pos": "noun",
       "az": "Bir məsələ barədə bildirilən fikir, yazılan rəy və ya verilən izah.",
@@ -970,6 +1018,38 @@
     }
   ],
   "connections": [
+    {
+      "a": "şadlığından şitlik etmək",
+      "b": "şit",
+      "type": "root",
+      "sense_az": "İfadədəki şitlik sözü şit sifətinin yersiz və qeyri-ciddi davranışla bağlı mənasından yaranıb.",
+      "sense_en": "The idiom contains şitlik, built from the figurative sense of şit for silly or tasteless behavior.",
+      "sources": [{"title": "Azərbaycan dilinin izahlı lüğəti · şitlik", "url": "https://www.shagird.info/izahli-luget/26-18"}, {"title": "M. Adilov · Qanadlı sözlər", "url": "https://azerbaycandili.az/Literatures/Download/9110/6%20cild.pdf"}]
+    },
+    {
+      "a": "şadlığından şitlik etmək",
+      "b": "şitlik",
+      "type": "root",
+      "sense_az": "Şitlik burada yersiz, həddi aşan davranış deməkdir.",
+      "sense_en": "Şitlik is the noun in the idiom and means silly or inappropriate behavior here.",
+      "sources": [{"title": "Azərbaycan dilinin izahlı lüğəti · şitlik", "url": "https://www.shagird.info/izahli-luget/26-18"}, {"title": "M. Adilov · Qanadlı sözlər", "url": "https://azerbaycandili.az/Literatures/Download/9110/6%20cild.pdf"}]
+    },
+    {
+      "a": "şadlığından şitlik etmək",
+      "b": "şitləmək",
+      "type": "topic",
+      "sense_az": "Hər ikisi yersiz hərəkətlər etməyi bildirir. İfadədə bu davranışın səbəbi adamın öz güzəranından həddən artıq arxayın olmasıdır.",
+      "sense_en": "Both describe acting up. The idiom specifically refers to someone acting up because they have it too good.",
+      "sources": [{"title": "SlangZone · şitləmək", "url": "https://www.slangzone.net/az/word/%C5%9Fitl%C9%99m%C9%99k"}, {"title": "Azərbaycanca-rusca lüğət · şadlıq", "url": "https://gufo.me/dict/azru/%C5%9Fadl%C4%B1q"}]
+    },
+    {
+      "a": "şadlığından şitlik etmək",
+      "b": "şitlənmək",
+      "type": "topic",
+      "sense_az": "Hər ikisi qeyri-ciddi, yersiz davranışla bağlıdır. İfadədə həmin davranış yaxşı güzərandan irəli gəlir.",
+      "sense_en": "Both refer to acting silly. The idiom adds the idea that someone has it too good.",
+      "sources": [{"title": "Azleks · şitlənmək", "url": "https://azleks.az/en/dictionary/sitlenmek"}, {"title": "Azərbaycanca-rusca lüğət · şadlıq", "url": "https://gufo.me/dict/azru/%C5%9Fadl%C4%B1q"}]
+    },
     {
       "a": "şərh yazmaq",
       "b": "şərh",

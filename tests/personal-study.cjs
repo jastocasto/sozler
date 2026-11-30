@@ -12,8 +12,20 @@ function tab(id){doc.querySelector('[data-app-tab="'+id+'"]').click();}
 function go(hash){window.location.hash=hash;window.dispatchEvent(new window.Event('hashchange'));}
 
 assert.equal(screen(),'map');
-$('sheetToggle').click();choose('mapStudyLevel','2');
+const mapRatings=$('mapStudyRatings'),mapButtons=[...mapRatings.querySelectorAll('button')];
+assert.equal($('sheetToggle').getAttribute('aria-expanded'),'false');
+assert(!mapRatings.closest('[hidden]'));
+assert.deepEqual(mapButtons.map(b=>b.textContent),['Nope','Ehh','Almost','100%']);
+assert(!mapRatings.hasAttribute('data-rated'));
+mapButtons[0].click();
+assert.equal(mapButtons[0].getAttribute('aria-pressed'),'true');
+mapButtons[0].click();
+assert(!mapRatings.hasAttribute('data-rated'));
+mapButtons[2].click();
+assert(mapRatings.hasAttribute('data-rated'));
+assert.deepEqual(mapButtons.map(b=>b.getAttribute('aria-pressed')),['false','false','true','false']);
 assert.equal(doc.querySelector('.word-node.selected .proficiency-mark').getAttribute('data-rating'),'2');
+$('sheetToggle').click();
 $('mapStudyLibrary').click();
 assert.equal(screen(),'study');assert.equal($('studyHeading').textContent,'My words');
 const row=$('studyLibraryContent').querySelector('[data-word="gözəl"]');
@@ -53,8 +65,10 @@ assert.equal(store.summary(h.model.nodes.length).today.attempts,1);
 assert(store.words().some(w=>w.evidence.recognize.attempts));
 $('quizDialog').close();
 $('raceButton').click();$('raceStart').click();
+assert(mapButtons.every(button=>button.disabled));
 assert($('appTabs').hasAttribute('inert'));tab('home');assert.equal(screen(),'map');
-$('raceExit').click();go('#study');assert.equal(screen(),'study');
+$('raceExit').click();assert(mapButtons.every(button=>!button.disabled));
+go('#study');assert.equal(screen(),'study');
 assert.equal(h.errors.length,0);
 
 // A bare URL opens Kainat even when an existing study backup is present.
