@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const proficiencyColours=['#b83235','#bc541c','#9b760b','#28754c'];
-function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
+function mount({model,onSelect,onView,motionPreference='system'}){
  const G=root.WordGalaxy,P=root.WordPhysics,C=root.ConnectionLayout,types=root.WordWeb.types,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
  const atlas=G.createAtlas(root.WORD_GALAXY_DATA,model),canvas=$('universeCanvas'),graph=$('graph'),labels=$('atlasLabels'),map=$('map');
  const countFormat=new Intl.NumberFormat('az'),zoomFormat=new Intl.NumberFormat('az',{maximumFractionDigits:1});
@@ -407,16 +407,14 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
    context.stroke();
   }
   context.globalAlpha=1;
-  const wordFlight=reduced||paused||pageHidden||document.hidden?null:selectionTravel;
-  sky.drawStars(context,projected,width,height,camera.zoom,movingIds,project,wordFlight,clock,dark);
+  sky.drawStars(context,projected,width,height,camera.zoom,movingIds,project,dark);
   drawRatings();
-  sky.drawFlightTrails(context,projected,project,particles[0],width,height,wordFlight,clock,dark);
   hitDots=movingIds.size?projected.filter(v=>!movingIds.has(v.point.node.id)):projected;
   if(view==='word'){if(labels.firstChild)labels.replaceChildren();}else {renderLabels(project);renderAtlasControls();}
  }
  // Keep the same focusable element while its region, camera and callout move.
  const areaLabels=new Map();
- const labelObstacles=['.app-bar','.atlas-intro','.orbit-tool','.map-tools','.map-legend','#atlasRoutesPanel'].map(selector=>document.querySelector(selector));
+ const labelObstacles=['.app-bar','.navigation-strip','.map-tools','.map-legend','#atlasRoutesPanel'].map(selector=>document.querySelector(selector));
  function areaLabel(area,kind){
   if(areaLabels.has(area))return areaLabels.get(area);
   const button=document.createElement('button'),title=document.createElement('span'),count=document.createElement('small'),leader=document.createElement('i');
@@ -888,7 +886,13 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
    e.el.setAttribute('d',`M${e.a.x},${e.a.y} Q${(e.a.x+e.b.x)/2-dy/d*bow},${(e.a.y+e.b.y)/2+dx/d*bow} ${e.b.x},${e.b.y}`);
   }
  }
- function canOrbit(){return !navigationLocked&&view!=='word';}
+ function canOrbit(){return !navigationLocked&&!raceMode;}
+ function applyOrbit(pose){
+  if(view!=='word'){camera=pose;manual();return;}
+  camera=G.aimAt(pose,selected,focusLayout.center,width,height);
+  focusCamera={...camera,zoom:camera.zoom/detailScale};
+  lastRefresh=-Infinity;sceneReady=false;dirty=needsRefresh=true;wake();
+ }
  function syncOrbit(){
   const available=canOrbit();
   if(!available)orbitMode=false;
@@ -988,11 +992,10 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
  }
  function select(node,{initial=false}={}){
   panel.close();
-  cancelGestures();selectionTravel=null;flight=null;detailScale=1;detailPan={x:0,y:0};hover=null;accumulator=0;
+  cancelGestures();orbitMode=false;selectionTravel=null;flight=null;detailScale=1;detailPan={x:0,y:0};hover=null;accumulator=0;
   selected=atlas.byWord.get(node.w);related.clear();
   if(raceMode){clearBubbles();raceHint=null;settled=true;}for(const r of C.relationships(model.related(node,filters)))related.set(r.node.w,r);
-  const cluster=atlas.clusters[selected.cluster],region=atlas.regions[selected.region];onLocation?.({region,cluster,word:node});
-  if(initial){view='universe';onLocation?.({region:null,cluster:null,word:null});sceneReady=false;dirty=needsRefresh=true;refresh();drawBackground();renderBubbles(0);updateHud();return;}
+  if(initial){view='universe';sceneReady=false;dirty=needsRefresh=true;refresh();drawBackground();renderBubbles(0);updateHud();return;}
   focusCamera={...camera};view='word';onView?.('word');measureWordStage();refresh(false,true);
   if(raceMode){drawBackground();renderBubbles(0);updateHud();return;}
   const trip=G.makeWordFlight(camera,selected,particles[0],focusLayout.center,width,height,root.performance?.now?.()??clock);
@@ -1003,9 +1006,9 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
   if(navigationLocked)return;
   cancelGestures();const target=G.area(a,width,height);
   if(kind==='cluster'&&camera.zoom>=target.zoom*.9&&Math.hypot(camera.x-target.x,camera.y-target.y)<a.radius*.25){const word=a.featured[0];if(word)onSelect(model.byWord.get(word));return;}
-  fly(target,kind);onLocation?.({region:kind==='region'?a:atlas.regions[a.region],cluster:kind==='cluster'?a:null,word:null});
+  fly(target,kind);
  }
- function home(){if(navigationLocked)return;orbitMode=false;cancelGestures();fly(G.overview(atlas,width,height),'universe');onLocation?.({region:null,cluster:null,word:null});}
+ function home(){if(navigationLocked)return;orbitMode=false;cancelGestures();fly(G.overview(atlas,width,height),'universe');}
  function focusSelected(){if(navigationLocked&&!raceMode)return;if(!selected)return;if(view!=='word'){select(selected.node);return;}detailPan={x:0,y:0};scaleDetail(1);}
  function setWordFilter(predicate){
   eligibleIds=predicate?new Set():null;
@@ -1163,13 +1166,11 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
   if(!drag||drag.id!==e.pointerId)return;
   const dx=p.x-drag.start.x,dy=p.y-drag.start.y;
   if(!drag.moved&&Math.hypot(dx,dy)<=drag.slop)return;
-  drag.moved=true;releasePending();interruptWordFlight();
+  drag.moved=true;releasePending();
+  if(selectionTravel){interruptWordFlight();drag.camera={...camera};}
   if(drag.particle&&!raceMode){P.moveDragged(bodies,drag.particle,drag.startPX+dx,drag.startPY+dy,!reduced);drag.throwX=G.clamp(p.x-drag.last.x,-12,12);drag.throwY=G.clamp(p.y-drag.last.y,-12,12);renderBubbles(0);wake();}
+  else if(orbitMode&&canOrbit())applyOrbit(G.dragOrbit(drag.camera,dx,dy,width,height));
   else if(view==='word'){panDetail((drag.detailPan?.x||0)+dx,(drag.detailPan?.y||0)+dy);}
-  else if(orbitMode&&canOrbit()){
-   camera=G.dragOrbit(drag.camera,dx,dy,width,height);
-   manual();
-  }
   else if(view!=='word'){camera=cameraGesture(drag.camera,drag.start,p,1,drag.tapPoint);manual();}
   drag.last=p;
  }
@@ -1217,9 +1218,9 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
   e.preventDefault();if(navigationLocked&&!raceMode)return;
   if(e.key==='Home'){if(raceMode)focusSelected();else home();return;}
   if(!dx&&!dy){zoom(e.key==='-'?1/1.8:1.8);return;}
+  if(orbitMode&&canOrbit()){interruptWordFlight();applyOrbit(G.orbit(camera,dx*Math.PI/12,-dy*Math.PI/24));return;}
   if(view==='word'){panDetail(detailPan.x-dx*90,detailPan.y-dy*90);return;}
-  if(orbitMode&&canOrbit())camera=G.orbit(camera,dx*Math.PI/12,-dy*Math.PI/24);
-  else camera=cameraGesture(camera,{x:width/2+dx*90,y:height/2+dy*90},{x:width/2,y:height/2},1);
+  camera=cameraGesture(camera,{x:width/2+dx*90,y:height/2+dy*90},{x:width/2,y:height/2},1);
   manual();
  }
  graph.addEventListener('keydown',cameraKey);orbitToggle?.addEventListener('keydown',cameraKey);
@@ -1253,7 +1254,7 @@ function mount({model,onSelect,onLocation,onView,motionPreference='system'}){
    for(const p of bodies){p.scale=1;p.scaleV=p.vx=p.vy=0;}
    // A preference change can interrupt the camera, a waiting spring or an exit.
    // Finish at the destination even in a hidden tab. The system may enable
-   // motion again before the next frame and a cancelled flight cannot release its stars.
+   // motion again before the next frame.
    lastRefresh=-Infinity;settled=true;sceneReady=false;dirty=needsRefresh=true;
    refresh(true);
    if(!paused&&!document.hidden){drawBackground();renderBubbles(0);updateHud();}

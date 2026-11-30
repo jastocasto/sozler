@@ -99,8 +99,6 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 :is(dialog,.picture-page) .picture-chip[aria-pressed="true"] small { color:#efeee6; }
 :is(.learning-dialog .quiz-option,.picture-page .picture-option).correct { background:#e6f5e9; color:#1d552d; border-color:#2d6740; }
 :is(.learning-dialog .quiz-option,.picture-page .picture-option).incorrect { background:#faeeea; color:#842b23; border-color:#a84c3e; }
-.menu-dialog :is(.motion-setting,.motion-setting select) { border-color:var(--app-line); color:var(--app-ink); }
-.menu-dialog .motion-setting select { background:var(--app-paper); }
 .menu-dialog .region-directory button::before { background:var(--app-muted); }
 .picture-header,.conjugation-notice { background:var(--app-paper); }
 .picture-page #pictureStart { box-shadow:0 0 0 8px var(--app-paper); }

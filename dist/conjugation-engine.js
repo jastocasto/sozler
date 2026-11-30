@@ -41,13 +41,26 @@ const definitions=[
  ['possessive_past','Feli sifət · -dığım','Possessed past participle','form',true,[]],
  ['possessive_future','Feli sifət · -acağım','Possessed future participle','form',true,[]]
 ];
+const possessedCases=[
+ ['nom','adlıq','nominative'],['gen','yiyəlik','genitive'],['dat','yönlük','dative'],
+ ['acc','təsirlik','accusative'],['loc','yerlik','locative'],['abl','çıxışlıq','ablative']
+];
 const rows=definitions.map(([id,az,en,group,personal,tags,negativeOnly])=>({id,az,en,group,personal,tags,negativeOnly:!!negativeOnly}));
+// Append the owned forms so links to the existing numeric rows still open the same form.
+for(const [kase,az,en] of possessedCases)rows.push({id:'owned_inf_'+kase,az:'Mənsubiyyət · '+az+' hal',en:'Possessed infinitive · '+en,group:'case',personal:true,possessed:true,tags:[],negativeOnly:false});
 const vowels='aıouəeiöü',lastVowel=s=>[...s].reverse().find(c=>vowels.includes(c))||'ə',endsVowel=s=>vowels.includes(s.slice(-1));
 function harmony(s){const v=lastVowel(s),front='əeiöü'.includes(v);return {A:front?'ə':'a',I:'aı'.includes(v)?'ı':'ou'.includes(v)?'u':'öü'.includes(v)?'ü':'i',Q:front?'k':'q',front};}
 function pred(s,p,copula=false){const h=harmony(s);return s+[ (endsVowel(s)?'y':'')+h.A+'m','s'+h.A+'n',copula?'d'+h.I+'r':'',(endsVowel(s)?'y':'')+h.I+h.Q,'s'+h.I+'n'+h.I+'z',(copula?'d'+h.I+'r':'')+'l'+h.A+'r'][p];}
 function past(s,p){const h=harmony(s);return s+['m','n','',h.Q,'n'+h.I+'z','l'+h.A+'r'][p];}
 const soften=s=>s.endsWith('q')?s.slice(0,-1)+'ğ':s.endsWith('k')?s.slice(0,-1)+'y':s;
 function futurePersonal(s,p){return pred(p===0||p===3?soften(s):s,p);}
+function ownedInfinitive(inf,p,kase){
+ const {A,I}=harmony(inf),third=p===2||p===5;
+ const stem=p===5?inf+'l'+A+'r'+harmony(A).I:soften(inf)+I+['m','n','','m'+I+'z','n'+I+'z'][p];
+ const h=harmony(stem),link=third?'n':'';
+ const endings={nom:'',gen:link+h.I+'n',dat:link+h.A,acc:link+h.I,loc:link+'d'+h.A,abl:link+'d'+h.A+'n'};
+ return stem+endings[kase];
+}
 function make(profile,id,p,n){
  const phrase=profile.phrase;
  if(phrase){
@@ -57,6 +70,7 @@ function make(profile,id,p,n){
   return phrase.prefixes[p]+' '+make(phrase.verb,row,person,n||phrase.negativeOnly);
  }
  const s=profile.stem,v=profile.vowelStem||s,h=harmony(s),neg=s+'m'+h.A,b=n?neg:s,alt=n?neg:v,join=t=>alt+(endsVowel(alt)?'y':'')+t,H=harmony(b),inf=b+'m'+H.A+H.Q;
+ if(id.startsWith('owned_inf_'))return ownedInfinitive(inf,p,id.slice(10));
  const present=n?s+'m'+h.I+'r':join(h.I+'r'),perfect=b+'m'+H.I+'ş',future=join(H.A+'c'+H.A+H.Q),aorist=n?neg+((p===0||p===3)?'r':'z'):join(h.A+'r'),conditional=b+'s'+H.A,necessity=b+'m'+H.A+'l'+harmony(H.A).I,hortative=join(H.A+'s'+H.I),converb=join(H.I+'b');
  switch(id){
  case 'infinitive':return inf;
@@ -109,7 +123,7 @@ function create(data){const cache=new Map();function get(word){if(typeof word!==
  function form(word,index,person,negative,question=false){
   const entry=get(word),row=rows[index];if(!entry||entry.blocked||!row||person<0||person>5)return null;
   const n=row.negativeOnly||entry.phrase?.negativeOnly||negative;
-  let full=entry.forms[index][n?1:0][person];if(question&&row.personal)full+='m'+harmony(full).I+'?';
+  let full=entry.forms[index][n?1:0][person];if(question&&row.personal&&!row.possessed)full+='m'+harmony(full).I+'?';
   const phrase=entry.phrase,verb=phrase?.verb||entry;
   const prefix=phrase?.prefixes[person]||'',rest=prefix?full.slice(prefix.length+1):full;
   const base=verb.vowelStem&&rest.startsWith(verb.vowelStem)?verb.vowelStem:verb.stem,space=base.lastIndexOf(' ');

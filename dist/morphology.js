@@ -164,10 +164,10 @@ function create({model,normalize,engine,verbs,english,englishData}){
      const id=word+'|'+t+'|'+n+'|'+p;if(seen.has(id))continue;seen.add(id);
      const node=model.byWord.get(word),form=engine.form(word,t,p,!!n);
      const stem=[form.prefix,form.stem].filter(Boolean).join(' '),negative=form.negative;
-     const translation=phrase?.english||englishData?.[word]||{gloss:node?.en};
+     const translation=phrase?.english||(node?.definitionMethod!=='verb-family'&&englishData?.[word])||{gloss:node?.en};
      const meaning=english?.describe({...translation,formLabel:row.en},row.id,p,negative,false);
      const parts=[{az:row.az,en:row.en}];
-     if(phrase?.possessor)parts.push({az:'mənsubiyyət ('+POSSESSORS[p+1].az+')',en:'possessive ('+POSSESSORS[p+1].en+')'});
+     if(phrase?.possessor||row.possessed)parts.push({az:'mənsubiyyət ('+POSSESSORS[p+1].az+')',en:'possessive ('+POSSESSORS[p+1].en+')'});
      else if(row.personal)parts.push({az:PERSON_AZ[p],en:PERSON_EN[p]});
      if(negative&&!row.negativeOnly)parts.push({az:'inkar',en:'negative'});
      out.push({kind:'verb',form:full,node,word,segments:full.startsWith(stem)?[stem,form.suffix].filter(Boolean):[full],parts,english:meaning&&!meaning.pattern?meaning.text:'',grammar:{tense:t,person:p,negative},loose});

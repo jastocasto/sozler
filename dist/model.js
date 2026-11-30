@@ -40,12 +40,103 @@ function isPreferredSearchResult(query,node) {
  return node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
 }
 // Generated descriptions of a word's parts provide no lexical sense.
-const formationOnly=/sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|\b(?:compound of|compound (?:word )?(?:formed|made) (?:from|of))\b/iu;
+const formationOnly=/sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət|zərf)(?:[.!?]|$)|^(?:\(?[\w /-]+: )?(?:paired compound of|compound of|compound (?:word )?(?:formed|made) (?:from|of)|phrase made of|combination of|(?:verbal|action) noun of|passive(?: form)? of|causative(?: form)? of|(?:past |present )?participle of|(?:forceful |imperative )?(?:imperative|forceful form) of|[a-z]+ formed from)\b|\b(?:verbal noun of|passive(?: form)? of|causative(?: form)? of)\b|\b(?:being|turn into|made of) (?:a )?compound of\b|felinin (?:məchul(?: və ya qayıdış)?|icbar) (?:növü|forması)|felindən düzələn feli (?:isim|sifət|bağlama)|felinin bildirdiyi hərəkət və ya proses|hərəkətinə (?:məruz qalmaq|səbəb olmaq)|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)|^(?:passiv |səbəbkarı )\S+m[əa][kq]\b|\S+m[əa][kq](?:[ıiuü]n)?(?:\s+\([^)]*\))? (?:passiv|səbəbkarı)\b/iu;
 const repeatedWord=/^\s*[«“][^»”]+[»”]\s+sözünün təkrarı ilə düzələn (?:qoşa söz|zərf|sifət|isim):\s*/iu;
+// A semicolon inside a quoted glossary gloss is not the start of a new sense.
+const senseBreak=/;\s*(?![^()]*\))/u;
 function meaningText(value) {
  if (!value) return value;
- if (formationOnly.test(value)&&!/^\s*(?:a |an |the )?(?:chemical|organic|inorganic) compound\b/iu.test(value))return '';
- return value.replace(repeatedWord,'');
+ const text=value.replace(repeatedWord,'').trim()
+  .replace(/^(?:the )?(?:act(?: or process)?|process) of\s+(?=[a-z-]+ing\b)/iu,'')
+  .replace(/, with the (?:prefix|suffix) [a-z-]+\.?$/iu,'');
+ if(!formationOnly.test(text))return text;
+ return text.split(senseBreak).filter(part=>!formationOnly.test(part.trim())&&!/^bu hərəkət/iu.test(part.trim())).join('; ');
+}
+const derivationLabels={
+ action:/^(?:verbal noun of|(?:the )?act or process of)\b|feli isim; bu hərəkətin|felindən düzələn feli isim|felinin bildirdiyi hərəkət və ya proses|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)/imu,
+ passive:/\bpassive(?: form)? of\b|felinin məchul|hərəkətinə məruz qalmaq|(?:^|\s)passiv ?(?: |$)/iu,
+ causative:/\bcausative(?: form)? of\b|felinin icbar|hərəkətinə səbəb olmaq|səbəbkarı/iu
+};
+function lexicalVerbGloss(value,englishRules){
+ if(!value||!englishRules)return null;
+ const first=value.replace(/\([^)]*\)/g,'').split(/[;,.:!?]/u)[0].trim();
+ // Keep the action after an object such as "someone or something".
+ const direct=first.replace(/\b(?:someone or something|somebody or something)\b/gi,'someone')
+  .replace(/\bsomeone else\b/gi,'someone').split(/ or to | and to /iu)[0];
+ if(/^(?:to |)(?:of|from|in|by|for|with|an?|the|someone|something)\b/iu.test(direct))return null;
+ const phrase=/^to\s+/i.test(direct)?direct.slice(3):direct;
+ if(!/^[a-z]+(?:[ '-][a-z][a-z'’-]*)*$/i.test(phrase))return null;
+ if(!/^to\s/i.test(direct)&&phrase.includes(' '))return englishRules.baseFromGloss('to '+phrase);
+ return phrase.toLowerCase();
+}
+const passiveHeads={
+ 'almaq':'alınmaq','atmaq':'atılmaq','asmaq':'asılmaq','baxmaq':'baxılmaq','bildirmək':'bildirilmək',
+ 'bağlamaq':'bağlanmaq','bölmək':'bölünmək','buraxmaq':'buraxılmaq','çəkmək':'çəkilmək','deyilmək':'deyilmək',
+ 'demək':'deyilmək','etmək':'edilmək','eşitmək':'eşidilmək','gətirmək':'gətirilmək','görmək':'görülmək',
+ 'götürmək':'götürülmək','göndərmək':'göndərilmək','göstərmək':'göstərilmək','hazırlamaq':'hazırlanmaq',
+ 'kəsmək':'kəsilmək','oxumaq':'oxunmaq','qilmaq':'qılınmaq','qılmaq':'qılınmaq','qoymaq':'qoyulmaq',
+ 'qurmaq':'qurulmaq','salmaq':'salınmaq','saxlamaq':'saxlanmaq','söyləmək':'söylənmək','tapmaq':'tapılmaq',
+ 'tapşırmaq':'tapşırılmaq','tikmək':'tikilmək','tökmək':'tökülmək','tutmaq':'tutulmaq','vermək':'verilmək',
+ 'vurmaq':'vurulmaq','yapmaq':'yapılmaq','yazmaq':'yazılmaq','yemək':'yeyilmək','yerləşdirmək':'yerləşdirilmək',
+ 'yığmaq':'yığılmaq','yumaq':'yuyulmaq','çatdırmaq':'çatdırılmaq','endirmək':'endirilmək','yönəltmək':'yönəldilmək'
+};
+function semanticDerivations(nodes,byWord,englishRules){
+ const seen=new Set(),active=new Set(),lower=s=>s.toLocaleLowerCase('az');
+ const cap=s=>s.charAt(0).toLocaleUpperCase('az')+s.slice(1);
+ function repair(node){
+  if(seen.has(node)||active.has(node))return;
+  active.add(node);
+  const text=[node.en,node.az].join('\n');
+  const kind=Object.keys(derivationLabels).find(k=>derivationLabels[k].test(text));
+  if(kind){
+   const match=node.en?.match(/\b(?:noun|passive(?: form)?|causative(?: form)?) of\s+([^;“"‘’()]+?m[əa][kq])(?=[\s;()“"'.,]|$)/iu)
+      ||node.az?.match(/[«“]([^»”]+m[əa][kq])[»”]/iu);
+   const baseWord=node.definitionBase||match?.[1]?.trim();
+   const base=byWord.get(baseWord)||byWord.get(baseWord&&lower(baseWord));
+   if(base&&base!==node&&base.pos==='verb'){
+    repair(base);
+    const en=meaningText(base.en),az=meaningText(base.az);
+    const plain=lexicalVerbGloss(en,englishRules);
+    const forms=plain&&englishRules?.principal(plain);
+    const hasSense=language=>meaningText(node[language])||node.bilingualSenses?.some(sense=>meaningText(sense[language]));
+    if(forms&&!hasSense('en')){
+     if(kind==='action')node.en=forms.ing;
+     else if(kind==='causative')node.en='to make '+(/^(?:become|dry|flow|melt|rise|sink|stop)$/u.test(forms.head)?'something ':'someone ')+forms.base;
+     else if(forms.head!=='be'&&!/^(?:become|go|come|arrive|fall|die|happen|occur|seem|sleep|sneeze|faint)$/u.test(forms.head)){
+      const made=plain.match(/^make (?:someone|something) (.+)$/u);
+      if(made)node.en='to be made to '+made[1];
+      else if(forms.head!=='have'){
+       const participle=forms.participle.replace(/ (?:someone|something|somebody|it|them)(?= |$)/i,'');
+       node.en='to be '+participle;
+      }
+     }
+    }
+    if(!hasSense('az')&&az){
+     let sense=az.split(/[.;]/u)[0].trim();
+     // Only transform a complete, single verb phrase, never a multi-clause explanation.
+     const head=sense.match(/(?:^| )([a-zçğıöşüə]+m[əa][kq])$/iu);
+     if(head&&!/[,():]| və | yaxud | ya da /iu.test(sense)&&lower(sense)!==lower(base.w)){
+      if(kind==='action')node.az=cap(sense.slice(0,-1))+'.';
+      else if(kind==='causative')node.az=cap(sense.slice(0,-1)+(head[1].endsWith('maq')?'ğa':'yə'))+' səbəb olmaq.';
+      else if(passiveHeads[lower(head[1])]){
+       sense=sense.slice(0,-head[1].length)+passiveHeads[lower(head[1])];
+       sense=sense.replace(/^bir(?:ini| şeyi| şəxsi| adamı| kəsi) /iu,'');
+       if(!/(?:[ıyiuü]n[ıiuü]|ların[ı]|lərin[i]) /iu.test(sense))node.az=cap(sense)+'.';
+      }
+     }
+    }
+    if(node.bilingualSenses?.length&&
+       (derivationLabels[kind].test(node.bilingualSenses[0].az||'')||derivationLabels[kind].test(node.bilingualSenses[0].en||''))&&
+       (meaningText(node.az)||meaningText(node.en))){
+     node.bilingualSenses=[{...node.bilingualSenses[0],az:node.az,en:node.en},...node.bilingualSenses.slice(1)];
+    }
+    node.english=normalize([node.en,...(node.bilingualSenses||[]).map(s=>s.en)].join('; '));
+    node.azerbaijani=normalize([node.az,...(node.bilingualSenses||[]).map(s=>s.az)].join('; '));
+   }
+  }
+  active.delete(node);seen.add(node);
+ }
+ for(const node of nodes)repair(node);
 }
 function cleanDefinition(node) {
  const az=meaningText(node.az),en=meaningText(node.en),senses=node.bilingualSenses;
@@ -106,11 +197,11 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  // The later print review can add attested expressions as well as correct existing senses.
  // Allocate fresh IDs after the spelling entries, but keep that layer contiguous for serialization.
- const {dictionaryEdition,scripture,readerPhrases,commonWordReview:commonReview}=verification;
- const editions=[dictionaryEdition,scripture,readerPhrases].filter(Boolean);
+ const {dictionaryEdition,scripture,readerPhrases,verbFamilies,commonWordReview:commonReview}=verification;
+ const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies].filter(Boolean);
  const edition=editions.length?Object.fromEntries(['entries','revisions','edges'].map(field=>[field,editions.flatMap(layer=>layer[field])])):null;
  const sourceMethods=new Map();
- for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage']]) {
+ for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage'],[verbFamilies,'verb-family']]) {
   for (const item of [...(layer?.entries||[]),...(layer?.revisions||[])])sourceMethods.set(item.word,method);
  }
  if(edition){
@@ -130,14 +221,17 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   // Historical builds can omit the spelling dictionary that supplies a revised entry.
   if(!node)continue;
   const {az,en,pos,senses,sources,register,example,usage}=entry,bilingualSenses=[{az,en},...senses];
-  Object.assign(node,{az,en,pos,bilingualSenses,bilingualMethod:'edited',definitionMethod:sourceMethods.get(node.w)||'paraphrase',
-   definitionAuditStatus:'source-compared',definitionSources:sources,
+  const method=sourceMethods.get(node.w)||'paraphrase';
+  Object.assign(node,{az,en,pos,bilingualSenses,bilingualMethod:'edited',definitionMethod:method,
+   definitionAuditStatus:method==='verb-family'?'editorial':'source-compared',definitionSources:sources.length?sources:node.definitionSources,
    english:normalize(bilingualSenses.map(s=>s.en).join('; ')),azerbaijani:normalize(bilingualSenses.map(s=>s.az).join('; '))});
+  if(entry.base)node.definitionBase=entry.base;
   if(register)node.definitionRegister=register;
   if(example)node.definitionExample=example;
   if(usage)node.definitionUsage=usage;
   delete node.definitionConfidence;
  }
+ semanticDerivations(nodes,byWord,root.ConjugationEnglish||(typeof module!=='undefined'?require('./conjugation-english.js'):null));
  for(const node of nodes){
   if(cleanDefinition(node)){
    node.english=normalize([node.en,...(node.bilingualSenses||[]).map(s=>s.en)].join('; '));

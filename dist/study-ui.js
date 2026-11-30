@@ -55,7 +55,7 @@ function createStore(model) {
  const lessonIds=new Set([...root.SozStudyContent,...root.SozStudyListening,...sources].map(x=>x.id));
  return root.SozStudyModel.create({validWord:w=>model.byWord.has(w),validLesson:id=>lessonIds.has(id)});
 }
-function mount({study,model,savedWords,openWord,navigate,getMotion,setMotion,analyze}) {
+function mount({study,model,savedWords,openWord,navigate,analyze}) {
  const $=id=>document.getElementById(id);
  const lessons=root.SozStudyContent,clips=root.SozStudyListening;
  const lessonsById=new Map(lessons.map(x=>[x.id,x])),clipsById=new Map(clips.map(x=>[x.id,x]));
@@ -180,13 +180,13 @@ function mount({study,model,savedWords,openWord,navigate,getMotion,setMotion,ana
  }
  function settings() {
   const prefs=study.settings();$('studyMinutes').value=String(prefs.minutes);$('studySpeaking').checked=prefs.speaking;
-  $('studyNewWords').value=String(prefs.newWords);$('studyMotion').value=getMotion();$('studySettingsStatus').textContent='';
+  $('studyNewWords').value=String(prefs.newWords);$('studySettingsStatus').textContent='';
  }
  $('studySaveSettings').addEventListener('click',()=>{
   const n=Number($('studyMinutes').value),target=Number($('studyNewWords').value),status=$('studySettingsStatus');
   if(!Number.isInteger(n)||n<5||n>90){status.textContent='Choose a whole number from 5 to 90 minutes.';$('studyMinutes').focus();return;}
   if(!Number.isInteger(target)||target<1||target>30){status.textContent='Choose from 1 to 30 new words per day.';$('studyNewWords').focus();return;}
-  study.setSettings({minutes:n,speaking:$('studySpeaking').checked,newWords:target});setMotion($('studyMotion').value);
+  study.setSettings({minutes:n,speaking:$('studySpeaking').checked,newWords:target});
   storageFeedback();status.textContent='Your daily routine has been updated.';
  });
  $('studyExport').addEventListener('click',()=>{

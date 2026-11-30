@@ -43,6 +43,16 @@ assert(model.nodes.every(n=>/^([ABC][12])$/.test(model.learnerLevel(n).level)));
 assert.equal(model.learnerLevel(node('tasabaxma')).rank,null);
 assert(!node('tasabaxma').az&&!node('tasabaxma').en);
 assert.equal(meaningText('a chemical compound of fixed stoichiometric composition'),'a chemical compound of fixed stoichiometric composition');
+assert.equal(meaningText('verbal noun of danışmaq'),'');
+assert.equal(meaningText('verbal noun of boşanmaq; divorce'),'divorce');
+assert.match(node('dinlədilmək').en,/to be made to listen/);
+assert.match(node('eşidilmək').en,/to be heard/);
+assert.match(node('qorxudulmaq').en,/to be frightened/);
+for (const [word, base] of [['düşdürülmək','düşdürmək'],['dinlətdirilmək','dinlətdirmək'],['qəbul olunmaq','qəbul etmək'],['qəbul edilmək','qəbul etmək']]) {
+ assert(node(word)?.en&&node(word).az,word+' has bilingual meanings');
+ assert.equal(model.search(word,1)[0].w,word);
+ assert(model.related(node(word)).some(r=>r.node.w===base&&r.edge.type==='root'),word+' is connected to '+base);
+}
 assert.equal(meaningText('«basıq» sözünün təkrarı ilə düzələn qoşa söz: çox basıq, basıq halda.'),'çox basıq, basıq halda.');
 assert.equal(model.search('hımdəm',1)[0].w,'həmdəm');
 assert.equal(registerLabel(node('həmdəm')),'Ədəbi / poetik');

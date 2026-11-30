@@ -56,38 +56,8 @@ let saved;try{saved=new Set(JSON.parse(localStorage.getItem('soz-toxumasi:saved'
 const state={selected:null,filters:new Set(Object.keys(types)),history:[],arrival:null,searchItems:[],searchIndex:0,libraryMode:'all',libraryLimit:60};
 let conjugation=null,pictureQuiz=null,activePage='map',grammarFromStudy=false,routeOpening=false;
 let race=null,morphology=null,personalStudy=null,studyDesk=null;
-let galaxy=null,sheetOpen=false,sheetGesture=null,suppressSheetClick=false,currentRegion=null,currentCluster=null;
+let galaxy=null,sheetOpen=false,sheetGesture=null,suppressSheetClick=false;
 const atlasPage=document.querySelector('.galaxy-studio'),appTabs=Array.from($('appTabs').querySelectorAll('[data-app-tab]'));
-const motionKey='soz-toxumasi:motion',motionControl=$('motionPreference');
-function motionChoice(value){
- const mode=typeof value==='string'?value.trim().toLowerCase():'';
- return mode==='full'||mode==='reduced'||mode==='system'?mode:null;
-}
-function initialMotion(){
- // A shared link controls this visit. Opening it leaves the visitor's saved preference in place.
- if(location.search){
-  const fromLink=motionChoice(new URLSearchParams(location.search).get('motion'));
-  if(fromLink)return fromLink;
- }
- try{return motionChoice(localStorage.getItem(motionKey))||'system';}catch{return 'system';}
-}
-motionControl.querySelector('option[value="'+initialMotion()+'"]').selected=true;
-function saveMotion(value){
- const choice=motionChoice(value)||'system';
- motionControl.value=choice;
- galaxy?.setMotionPreference(choice);
- let stored=true;
- try{localStorage.setItem(motionKey,choice);}catch{stored=false;}
- if(location.search||!stored){
-  try{
-   const url=new URL(location.href);
-   if(stored&&!url.searchParams.has('motion'))return;
-   if(stored)url.searchParams.delete('motion');else url.searchParams.set('motion',choice);
-   history.replaceState(history.state,'',url.href);
-  }catch{} // Restricted history still allows the selection to take effect for this page.
- }
-}
-motionControl.addEventListener('change',()=>saveMotion(motionControl.value));
 const titleMeasure=document.createElement('canvas').getContext('2d');
 function fitMeaningTitle(){const title=document.getElementById('meaningWord'),holder=document.getElementById('sheetToggle');if(!title||!holder||!titleMeasure)return;const max=innerWidth<640?21:23,available=Math.max(80,holder.clientWidth-16);titleMeasure.font=max+'px Georgia, serif';const needed=Math.max(1,...title.textContent.split(/\s+/).map(word=>titleMeasure.measureText(word).width));title.style.fontSize=Math.min(max,max*available/needed)+'px';}
 window.addEventListener('resize',fitMeaningTitle);
@@ -314,7 +284,7 @@ for(const[type,name]of Object.entries(keyNames)){
 }
 $('resetFilters').onclick=()=>{state.filters=new Set(Object.keys(types));visibleFilters();detail();galaxy?.setFilters(state.filters);};
 $('zoomIn').onclick=()=>galaxy?.zoom(1.8);$('zoomOut').onclick=()=>galaxy?.zoom(1/1.8);$('fitButton').onclick=()=>{setSheet(false);galaxy?.focus();};
-for(const id of ['universeButton','brandHome','breadcrumbHome'])$(id).onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
+for(const id of ['universeButton','brandHome'])$(id).onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
 // A browser can suppress the click on the tap immediately following a map drag.
 // Handle one stationary finger on Home and keep its normal click for other inputs.
 for(const homeControl of [$('universeButton'),$('brandHome')]){
@@ -337,7 +307,6 @@ homeControl.addEventListener('touchend',event=>{
  if(activate)homeControl.click();
 },{passive:false});
 }
-$('breadcrumbRegion').onclick=()=>{if(currentRegion)galaxy?.visitRegion(currentRegion.id);};
 $('backButton').onclick=()=>{const id=state.history.pop();if(id!==undefined)select(model.byId.get(id),false,true,null,false,'back');};
 let interesting=null;
 $('randomButton').onclick=()=>{interesting??=model.nodes.filter(n=>['curated','wiktionary','editorial'].includes(n.quality)&&model.degree(n)>0);const options=interesting.filter(n=>n.id!==state.selected.id);select(options[Math.floor(Math.random()*options.length)]);};$('bookmarkButton').onclick=toggleSave;
@@ -482,7 +451,7 @@ function mapFromStudy(word,readingPage){
 function openStudy(screen='today',writeRoute=true,replace=false){
  if(race?.blocking){toast('Yarışı bitirdikdən sonra şəxsi məşqi aça bilərsiniz.');return;}
  if(!studyDesk)studyDesk=window.SozStudyUI.mount({study:studyStore(),model,savedWords:()=>saved,openWord:mapFromStudy,
-  navigate:(next,replace=false)=>openStudy(next,true,replace),getMotion:()=>motionControl.value,setMotion:saveMotion,
+  navigate:(next,replace=false)=>openStudy(next,true,replace),
   analyze:spelling=>morphology?.analyze(spelling)||[]});
  if(activePage!=='study'){
   closeMenu();closeSearch();for(const d of document.querySelectorAll('dialog[open]'))d.close();
@@ -553,7 +522,6 @@ function route(){
 function hashWord(){try{return decodeURIComponent(location.hash.replace(/^#w=/,''));}catch{return '';}}
 function fromHash(){return model.resolveWord(hashWord());}
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
-function updateLocation({region,cluster}){currentRegion=region;currentCluster=cluster;$('breadcrumbRegion').hidden=!region;$('breadcrumbSeparator').hidden=!region;$('breadcrumbCluster').hidden=!cluster;$('breadcrumbRegion').textContent=region?.label||'';$('breadcrumbCluster').textContent=cluster?.label||'';}
 const initialStudy=window.SozStudyUI.readRoute(location.hash);
 const initialGrammar=readGrammarRoute();
 let atlasTried=false;
@@ -561,8 +529,8 @@ function ensureGalaxy() {
  if(atlasTried)return galaxy;
  atlasTried=true;
  try {
-  galaxy=window.GalaxyView.mount({model,motionPreference:motionControl.value,onSelect:n=>select(n,true,true,null,false,'map'),
-   onLocation:updateLocation,onView:view=>{atlasPage.dataset.mapView=view;}});
+  galaxy=window.GalaxyView.mount({model,motionPreference:'full',onSelect:n=>select(n,true,true,null,false,'map'),
+   onView:view=>{atlasPage.dataset.mapView=view;}});
   if(atlasWordFilter)galaxy.setWordFilter(atlasWordFilter);
   $('mapLoading').hidden=true;
   mountRace();

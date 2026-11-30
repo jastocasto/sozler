@@ -66,30 +66,18 @@
 
 .galaxy-studio .navigation-strip {
   top: calc(93px + env(safe-area-inset-top)); left: clamp(18px, 2.4vw, 42px);
-  right: clamp(18px, 2.4vw, 42px); align-items: flex-start; gap: 12px;
+  right: clamp(18px, 2.4vw, 42px); display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:8px;
 }
-.atlas-intro { display: flex; flex-direction: column; align-items: flex-start; max-width: 100%; }
-.galaxy-studio .navigation-strip .atlas-intro { pointer-events: none; }
-.atlas-intro button { pointer-events: auto; }
 .atlas-title {
-  margin: 0 0 7px; color: var(--app-ink); font: 400 clamp(32px, 3.7vw, 57px)/1.04 Georgia, serif;
-  letter-spacing: -.045em;
+  margin:0; color:var(--app-ink); font:400 clamp(24px, 3.7vw, 49px)/1.04 Georgia,serif;
+  letter-spacing:-.045em; white-space:nowrap;
 }
-.atlas-title i { font-weight: normal; color: var(--app-ink); }
-.galaxy-studio .breadcrumbs {
-  gap: 7px; align-items: center; color: var(--app-muted);
-  font: 500 13px/1.45 var(--atlas-ui); font-variant-numeric: tabular-nums;
+.atlas-title i { font-weight:normal; }
+.galaxy-studio #universeTotal {
+  color:var(--app-ink); font:500 13px/1.45 var(--atlas-ui); font-variant-numeric:tabular-nums; white-space:nowrap;
 }
-.galaxy-studio .breadcrumbs button { font: inherit; color: var(--app-ink); }
-.galaxy-studio #universeTotal { color: var(--app-ink); font: inherit; }
-.galaxy-studio:is([data-map-view=universe], [data-map-view=explore]) .breadcrumbs:not(:has(#breadcrumbRegion:not([hidden]))) #breadcrumbHome { display: none; }
-.galaxy-studio[data-map-view=word] .atlas-title,
-.galaxy-studio:is([data-map-view=region], [data-map-view=cluster]) .atlas-title { display: none; }
-.galaxy-studio .breadcrumbs #backButton {
-  width: 36px; height: 36px; color: var(--app-ink); border-color: var(--app-line); background: var(--app-paper);
-}
-.galaxy-studio .breadcrumbs #breadcrumbRegion { color: var(--app-ink); }
-.galaxy-studio .breadcrumbs #breadcrumbCluster { color: var(--app-muted); }
+.galaxy-studio .navigation-strip > :not(button) { pointer-events:none; }
 
 /* Names read as map lettering. A fine leader points to each actual centre. */
 .galaxy-studio .atlas-label {
@@ -193,7 +181,7 @@
 .galaxy-studio .meaning-card #meaningEnglish { color:var(--app-muted); }
 .galaxy-studio .map-loading { background:var(--app-ivory); color:var(--app-ink); }
 .galaxy-studio .loading-orbit { border-color:var(--app-line); border-top-color:var(--app-ink); }
-.race-active .galaxy-studio :is(#universeButton,#orbitToggle,.atlas-title,#breadcrumbHome,#universeTotal,#breadcrumbRegion,#breadcrumbSeparator,#breadcrumbCluster) { display:none; }
+.race-active .galaxy-studio :is(#universeButton,#orbitToggle,.atlas-title,#universeTotal,#backButton) { display:none; }
 .galaxy-studio .map-key:disabled { opacity:1; }
 
 @media (max-width:1000px) {
@@ -214,9 +202,7 @@
   .galaxy-studio .app-bar .search-wrap input { padding-right:9px; font-size:16px; }
   .galaxy-studio .search-icon { top:10px; }
   .galaxy-studio .navigation-strip { top:calc(74px + env(safe-area-inset-top)); left:15px; right:15px; gap:5px; }
-  .galaxy-studio .atlas-title { font-size:33px; margin-bottom:6px; }
-  .galaxy-studio .breadcrumbs { max-width:none; gap:5px; font-size:12px; }
-  .galaxy-studio .breadcrumbs #universeTotal { display:inline-block; font:inherit; }
+  .galaxy-studio .atlas-title { font-size:clamp(21px, 6.65vw, 34px); }
   .galaxy-studio .atlas-edge-total { gap:5px; }
   .galaxy-studio .atlas-label .area-name { font-size:17px; }
   .galaxy-studio .cluster-label .area-name { font-size:14px; }
@@ -238,18 +224,13 @@
     grid-template-columns:minmax(0,1fr); grid-template-areas:"tools" "card" "key";
   }
   .galaxy-studio[data-map-view=word] .map-tools { justify-self:end; }
-  .galaxy-studio[data-map-view=word] .map-tools .orbit-tool { display:none; }
-  .galaxy-studio[data-map-view=word] .breadcrumbs { flex-wrap:wrap; max-width:calc(100vw - 108px); gap:4px; }
-  .galaxy-studio[data-map-view=word] #universeTotal { display:none; }
-  .galaxy-studio[data-map-view=word] .breadcrumbs button { max-width:120px; }
-  .galaxy-studio[data-map-view=word] .navigation-strip { top:calc(63px + env(safe-area-inset-top)); }
   .map-footer #atlasRoutesPanel { left:8px; width:calc(100% - 16px); border-radius:13px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
   .galaxy-studio .app-bar { height:48px; }
   .galaxy-studio .atlas-brand img { width:29px; height:29px; }
   .galaxy-studio .navigation-strip { top:54px; }
-  .galaxy-studio .atlas-title { font-size:24px; margin-bottom:2px; }
+  .galaxy-studio .atlas-title { font-size:24px; }
   .map-footer {
     --dock-bottom:8px;
     --panel-clear-top:calc(54px + env(safe-area-inset-top)); --panel-max-height:400px;
@@ -260,7 +241,6 @@
     top:calc(54px + env(safe-area-inset-top)); left:auto; right:max(10px,env(safe-area-inset-right));
     max-width:45vw; transform:none;
   }
-  .race-active .galaxy-studio .breadcrumbs { max-width:calc(53vw - 24px); }
 }
 
 @media (pointer:coarse) {
@@ -300,16 +280,6 @@
     grid-template-areas:"card card" "key tools";
   }
 }
-.menu-dialog .motion-setting {
-  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px 16px;
-  border-bottom:1px solid var(--app-line); padding-bottom:12px;
-  color:var(--app-ink); font-size:14px;
-}
-.motion-setting select {
-  min-height:44px; max-width:100%; padding:0 10px;
-  border:1px solid var(--app-line); border-radius:8px; background:var(--app-paper); color:var(--app-ink); font:inherit;
-}
-.motion-setting select:focus-visible { outline:2px solid #54534a; outline-offset:2px; }
 :is(#map[data-motion=reduced],#map[data-motion=reduced] *),
 :is(#map[data-motion=reduced],#map[data-motion=reduced] *)::before,
 :is(#map[data-motion=reduced],#map[data-motion=reduced] *)::after {
@@ -329,7 +299,7 @@
 .search-word-heading .search-level { padding:1px 4px; border:1px solid var(--app-line); border-radius:4px; }
 .galaxy-studio:not([data-map-view=word]) .map-tools { display:none; }
 .galaxy-studio .navigation-strip > .orbit-tool {
- min-height:44px; padding-inline:10px; color:var(--app-ink); background:var(--app-paper); border:1px solid var(--app-line);
+ justify-self:end; min-height:44px; padding-inline:10px; color:var(--app-ink); background:var(--app-paper); border:1px solid var(--app-line);
 }
 .galaxy-studio .navigation-strip > .orbit-tool[aria-pressed=true] { background:var(--app-soft); border-color:var(--app-ink); }
 .race-active .atlas-word-filters { display:none; }

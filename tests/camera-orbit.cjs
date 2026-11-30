@@ -176,8 +176,10 @@ for(const [width,height,reduced] of [[390,844,true],[1440,900,false]]){
   key(toggle,'ArrowRight');runFrames(2);assert.equal(inspect().view,'explore');
   key(graph,'Home');assert.equal(toggle.getAttribute('aria-pressed'),'false');
  }
- toggle.click();window.SozApp.selectWord('şallaq');assert(toggle.hidden);assert(!inspect().orbitMode);
+ toggle.click();window.SozApp.selectWord('şallaq');assert(!toggle.hidden);assert(!inspect().orbitMode);
  h.runUntilIdle();state=inspect();const chosen=state.particles.find(p=>p.word==='şallaq');assert(Math.hypot(chosen.x-state.focusCenter.x,chosen.y-state.focusCenter.y)<.001);
+ toggle.click();const angle=inspect().camera.angle;key(toggle,'ArrowRight');runFrames(3);
+ assert.notEqual(inspect().camera.angle,angle);assert.equal(inspect().view,'word');assert.equal(inspect().selected,'şallaq');
  assert.equal(h.errors.length,0);
  console.log('PASS full horizontal/vertical 360° orbits, lifted swipes, anchored edge-on pan/zoom, keyboard reset and word centering at '+width+'×'+height+(reduced?' with reduced motion':''));
 }

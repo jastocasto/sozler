@@ -4,7 +4,7 @@ const geometry = require('./assert-web-geometry.cjs');
 const C = require('../dist/connection-layout.js');
 
 for (const [width, height, reduced] of [[390,844,false], [1440,900,false], [390,844,true]]) {
-  const h = boot({width,height,reduced});
+  const h = boot({width,height,reduced,atlasMotion:'system'});
   const {window,runFrames} = h;
   const state = () => window.SozApp.inspect();
   const dom = window.document;

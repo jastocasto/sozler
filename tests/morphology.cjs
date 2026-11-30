@@ -55,3 +55,9 @@ for(const [query,owner,person,english] of [['xoşuma gəlir','mənim',0,'I like 
  assert(match,query);
 }
 assert(!analyser.analyze('xoşuna gəlirəm').some(result=>/^xoşu(?:na)? gəlmək$/u.test(result.word)));
+const ourZoom=expect('yaxınlaşdırmağımız','yaxınlaşdırmaq','yaxınlaşdır·mağımız',['adlıq','bizim'],'Our bringing closer');
+assert.equal(ourZoom.grammar.person,3);
+assert.equal(E.rows[ourZoom.grammar.tense].id,'owned_inf_nom');
+const yourZoom=expect('yaxınlaşdırmağınızı','yaxınlaşdırmaq','yaxınlaşdır·mağınızı',['təsirlik','sizin'],'Your bringing closer');
+assert.equal(yourZoom.grammar.person,4);
+expect('gəlməməyimizdən','gəlmək','gəl·məməyimizdən',['çıxışlıq','bizim','inkar'],'From our not coming');
