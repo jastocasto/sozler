@@ -10,12 +10,12 @@ for(const [width,height,reduced]of viewports){
  const expected=new Set([s().selected,...s().relatedWords]);
  assert([...related].every(word=>expected.has(word)),'Known audited neighbors remain linked');
  assert.deepEqual(new Set(s().particles.map(p=>p.word)),expected);
- for(const id of ['zoomIn','zoomOut','fitButton']){$(id).click();h.runUntilIdle(()=>geometry());assert.deepEqual(new Set(s().particles.map(p=>p.word)),expected);}
+ for(const action of [()=>h.zoom(1),()=>h.zoom(-1),()=>$('fitButton').click()]){action();h.runUntilIdle(()=>geometry());assert.deepEqual(new Set(s().particles.map(p=>p.word)),expected);}
  pointer('pointerdown',1,20,200);pointer('pointermove',1,21,201);pointer('pointerup',1,21,201);runFrames(10,()=>geometry());
  pointer('pointerdown',2,20,200);pointer('pointermove',2,100,250);pointer('pointerup',2,100,250);runFrames(10,()=>geometry());
  pointer('pointerdown',3,80,170);pointer('pointerdown',4,200,170);pointer('pointermove',4,255,170);pointer('pointerup',4,255,170);pointer('pointerup',3,80,170);runFrames(40,()=>geometry(),8);assert.equal(h.captures.size,0);
- for(const deltaY of [400,-400]){const e=new window.Event('wheel',{bubbles:true,cancelable:true});Object.assign(e,{deltaY,clientX:width/2,clientY:height/2});$('graph').dispatchEvent(e);if(s().view!=='word')$('fitButton').click();runFrames(40,()=>geometry(),8);}
- for(const key of ['+','-','ArrowLeft','ArrowDown']){const e=new window.Event('keydown',{bubbles:true});e.key=key;$('graph').dispatchEvent(e);if(s().view!=='word')$('fitButton').click();runFrames(40,()=>geometry(),8);}
+ for(const deltaY of [400,-400]){const e=new window.Event('wheel',{bubbles:true,cancelable:true});Object.assign(e,{deltaY,clientX:width/2,clientY:height/2});$('graph').dispatchEvent(e);if(s().view!=='word')window.SozApp.selectWord(s().selected);runFrames(40,()=>geometry(),8);}
+ for(const key of ['+','-','ArrowLeft','ArrowDown']){const e=new window.Event('keydown',{bubbles:true});e.key=key;$('graph').dispatchEvent(e);if(s().view!=='word')window.SozApp.selectWord(s().selected);runFrames(40,()=>geometry(),8);}
  // A viewport resize and visibility transition preserve the gathered family.
  h.resize(width,height+100);runFrames(40,()=>geometry(),8);h.resize(width,height);runFrames(40,()=>geometry(),8);
  const dragged=s().particles.find(p=>p.word==='şiddət');pointer('pointerdown',5,dragged.x,dragged.y,window.document.querySelector('[data-word="şiddət"]'));pointer('pointermove',5,dragged.x+30,dragged.y+20);geometry(false);

@@ -53,14 +53,19 @@ for(const [width,height,reduced]of[[390,674,false],[1440,900,false],[390,674,tru
  h.pointer('pointerdown',3,peer.x,peer.y,peerElement);h.pointer('pointerup',3,peer.x,peer.y);
  if(!reduced){
   assert(Math.hypot(s().particles[0].x-peer.x,s().particles[0].y-peer.y)<.001);
-  runFrames(40);
+  assert.equal(s().selectionMotion,'slide');
+  runFrames(8);
   const passing=s();
-  assert(passing.camera.lens>.85&&passing.camera.zoom>beforeHop.camera.zoom*1.8,'an equal-size hop opens a forward-facing perspective view');
-  assert(passing.particles[0].visualRadius>standard*1.5&&passing.particles[0].visualRadius<standard*2,'the approaching word stays readable');
-  runFrames(38);
+  assert(!passing.camera.lens&&passing.camera.zoom===beforeHop.camera.zoom,'a visible neighbor pans without changing scale');
+  assert(Math.abs(passing.particles[0].visualRadius-standard)<.01);
+  assert(Math.hypot(passing.particles[0].x-peer.x,passing.particles[0].y-peer.y)>1);
+  runFrames(22);
+  assert(!s().cameraTravelling,'local travel finishes quickly');
+  const background=s().screenPositions.find(p=>p.word==='kitab'),old=beforeHop.screenPositions.find(p=>p.word==='kitab');
+  assert(Math.hypot(background.x-old.x-(s().focusCenter.x-peer.x),background.y-old.y-(s().focusCenter.y-peer.y))<.001);
  }
- const landed=s(),atlasHome=landed.screenPositions.find(p=>p.word===peer.word);
- assert(Math.hypot(atlasHome.x-landed.focusCenter.x,atlasHome.y-landed.focusCenter.y)<.001,'the new view arrives at the word’s permanent atlas location');
+ const landed=s(),center=landed.particles[0];
+ assert(Math.hypot(center.x-landed.focusCenter.x,center.y-landed.focusCenter.y)<.001);
  if(!reduced){
   const other=landed.particles.find(p=>p.word!==landed.selected);window.SozApp.selectWord(other.word);
   assert(Math.hypot(s().particles[0].x-other.x,s().particles[0].y-other.y)<.001);
@@ -69,5 +74,15 @@ for(const [width,height,reduced]of[[390,674,false],[1440,900,false],[390,674,tru
   assert(Math.hypot(s().particles[0].x-next.x,s().particles[0].y-next.y)<.001,'a tap midway through the trip starts at the displayed pixel');
  }
  runFrames(380);geometry(s());assert(s().settled);assert(Math.abs(s().particles[0].visualRadius-standard)<.01);
- window.SozApp.selectWord('şallaq');runFrames(340);geometry(s());assert(s().settled);assert(s().relatedWords.includes('qamçı'));if(width===390&&!reduced){h.$('zoomIn').click();h.runFrames(340);const big=s().particles[0];assert(big.visualRadius>standard);window.SozApp.selectWord(big.word);h.runFrames(380);geometry(s());assert(Math.abs(s().particles[0].visualRadius-standard)<.01,'Selection from a large zoom returns to the same bubble size through camera travel');}assert.equal(JSON.stringify(window.WORD_GALAXY_DATA.points),original);assert.equal(h.errors.length,0);console.log(`PASS ${width}×${height}${reduced?' reduced motion':''}: world-anchored selection, moving background, camera zoom to a standard bubble size, interruption continuity, remote search, collisions and centering.`);
+ window.SozApp.selectWord('şallaq');if(!reduced)assert.equal(s().selectionMotion,'flight');
+ runFrames(340);geometry(s());assert(s().settled);assert(s().relatedWords.includes('qamçı'));
+ const atlasHome=s().screenPositions.find(p=>p.word==='şallaq');
+ assert(Math.hypot(atlasHome.x-s().focusCenter.x,atlasHome.y-s().focusCenter.y)<.001,'a distant selection lands at its atlas location');
+ if(width===390&&!reduced){
+  h.zoom(1);h.runFrames(340);const big=s().particles[0];assert(big.visualRadius>standard);
+  window.SozApp.selectWord(big.word);h.runFrames(380);geometry(s());
+  assert(Math.abs(s().particles[0].visualRadius-big.visualRadius)<.01,'a local selection preserves the current size');
+ }
+ assert.equal(JSON.stringify(window.WORD_GALAXY_DATA.points),original);assert.equal(h.errors.length,0);
+ console.log(`PASS ${width}×${height}${reduced?' reduced motion':''}: distant camera travel, fixed-zoom neighbor slides, interruption continuity, collisions and centering.`);
 }

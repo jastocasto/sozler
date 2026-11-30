@@ -2,9 +2,9 @@ const assert=require('node:assert/strict'),{boot}=require('./galaxy-harness.cjs'
 for(const [width,height,reduced]of (process.env.SOZ_TEST_VIEWPORTS?JSON.parse(process.env.SOZ_TEST_VIEWPORTS):[[390,844,false],[1440,900,false],[390,844,true]])){
  const h=boot({width,height,reduced}),{window,$,runFrames,pointer,counts,frames}=h,s=()=>window.SozApp.inspect();
  if(reduced){
-  $('fitButton').click();assert.equal(s().view,'word');assert(!s().cameraTravelling);
+  window.SozApp.selectWord('gözəl');$('fitButton').click();assert.equal(s().view,'word');assert(!s().cameraTravelling);
   const radius=s().particles[0].visualRadius;
-  $('zoomIn').click();h.runUntilIdle();assert(s().particles[0].visualRadius>radius);
+  h.zoom(1);h.runUntilIdle();assert(s().particles[0].visualRadius>radius);
   $('universeButton').click();h.runUntilIdle();assert.equal(s().visible,h.model.nodes.length);
   assert.equal(s().particles.length,0);assert.equal(frames.size,0);
   console.log('PASS: reduced motion switches instantly between the fitted word and full atlas.');
@@ -18,8 +18,13 @@ for(const [width,height,reduced]of (process.env.SOZ_TEST_VIEWPORTS?JSON.parse(pr
  }
  $('menuButton').click();$('regionDirectory').querySelector('[data-region="people"]').click();runFrames(120);continuity();
  // Zoom controls must retain the dots/circles throughout the animated camera travel.
- let steps=0;while(s().camera.zoom<.8&&steps++<12){$('zoomIn').click();runFrames(55,continuity,8);}assert(s().atlasGlyphs.some(v=>v.labelOpacity===1));assert(counts.texts,'Words are rendered inside their growing circles');assert.equal(frames.size,0,'Idle atlas does not animate or rerun collision work');
- const held=new Map(s().atlasGlyphs.map(v=>[v.word,v]));$('zoomOut').click();runFrames(55,continuity,8);$('zoomIn').click();runFrames(55,continuity,8);for(const v of s().atlasGlyphs){const old=held.get(v.word);if(old)assert(Math.hypot(v.x-old.x,v.y-old.y)+Math.abs(v.r-old.r)<1e-7,'Zooming back returns each circle to its exact position and size');}
+ let steps=0;while(s().camera.zoom<.8&&steps++<12){h.zoom(1);runFrames(55,continuity,8);}assert(s().atlasGlyphs.some(v=>v.labelOpacity===1));assert(counts.texts,'Words are rendered inside their growing circles');assert.equal(frames.size,0,'Idle atlas does not animate or rerun collision work');
+ const held=new Map(s().atlasGlyphs.map(v=>[v.word,v]));h.zoom(-1);runFrames(55,continuity,8);h.zoom(1);runFrames(55,continuity,8);for(const v of s().atlasGlyphs){const old=held.get(v.word);if(old)assert(Math.hypot(v.x-old.x,v.y-old.y)+Math.abs(v.r-old.r)<1e-7,'Zooming back returns each circle to its exact position and size');}
+ // Leave enough room for both gestures at a sparse high zoom, where the only
+ // readable word can sit at the edge of the phone.
+ const visible=s().atlasGlyphs.find(v=>v.labelOpacity>0),cx=width/2,cy=height/2;
+ pointer('pointerdown',10,cx,cy);pointer('pointermove',10,cx*2-visible.x,cy*2-visible.y);
+ pointer('pointerup',10,cx*2-visible.x,cy*2-visible.y);runFrames(3);continuity();
  pointer('pointerdown',11,100,height/2);pointer('pointerdown',12,200,height/2);pointer('pointermove',12,215,height/2);runFrames(3);continuity();pointer('pointerup',12,215,height/2);pointer('pointerup',11,100,height/2);runFrames(3);continuity();assert.equal(h.captures.size,0);
  pointer('pointerdown',13,30,150);pointer('pointermove',13,45,165);runFrames(3);continuity();pointer('pointerup',13,45,165);runFrames(3);assert.equal(s().view,'explore');
  const before=s().atlasGlyphs.find(v=>v.labelOpacity>0&&v.x>=0&&v.x<=width&&v.y>=0&&v.y<=height);assert(before,'The explored map has a visible word hit target');

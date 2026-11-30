@@ -11,11 +11,11 @@ assert(!before.atlasGlyphs.length&&!before.surroundings.length&&!before.atlasLin
 assert(before.lines.every(line=>line.a===start||line.b===start));
 pointer('pointerdown',1,20,200);pointer('pointermove',1,120,300);pointer('pointerup',1,120,300);
 assert.notDeepEqual(inspect().detailPan,before.detailPan);assert.equal(inspect().race.taps,0);
-$('zoomOut').click();assert(inspect().detailScale<before.detailScale);
+h.zoom(-1);assert(inspect().detailScale<before.detailScale);
 pointer('pointerdown',2,90,245);pointer('pointerdown',3,250,245);
 pointer('pointermove',3,310,245);pointer('pointerup',3,310,245);pointer('pointerup',2,90,245);
 assert(inspect().detailScale>1/1.8);assert.equal(inspect().race.taps,0);
-$('fitButton').click();assert.equal(inspect().detailScale,1);
+$('fitButton').click();assert(inspect().detailScale<1);assert(inspect().contained);
 assert($('search').disabled&&$('universeButton').disabled);
 window.SozApp.selectWord(target);assert.equal(inspect().selected,start,'Shortcuts cannot skip the edge tap');
 $('raceHint').click();

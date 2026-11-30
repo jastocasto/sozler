@@ -225,7 +225,7 @@ function area(area,width,height){
  return {x:area.x,y:area.y,z:area.z||0,zoom,angle:0,tilt:.24,roll:0};
 }
 function angleBetween(from,to,t){const delta=to-from;return from+Math.atan2(Math.sin(delta),Math.cos(delta))*t;}
-function makeWordFlight(from,point,source,target,width,height,start){
+function makeWordFlight(from,point,source,target,width,height,start,slide=false){
  const home={x:point.x,y:point.y,z:point.z||0};
  let anchor=unproject(source,from,width,height,home.z,home);
  if(from.lens&&transform(from,width,height)(anchor).occluded){
@@ -234,6 +234,14 @@ function makeWordFlight(from,point,source,target,width,height,start){
   // the same pixel on the visible focus plane, keeping the active camera.
   const m=cameraBasis(from),sx=(source.x-width/2)/from.zoom,sy=(source.y-height/2)/from.zoom;
   anchor={x:from.x+m.xx*sx+m.yx*sy,y:from.y+m.xy*sx+m.yy*sy,z:(from.z||0)+(m.xz*sx+m.yz*sy)/m.relief};
+ }
+ if(slide){
+  // A visible bubble may have arrived from a distant place in the atlas.
+  // Pan from its displayed position so tapping it only moves by screen distance.
+  const to=aimAt({...from,lens:0},anchor,target,width,height);
+  return {slide,from:{...from},to,fromAnchor:anchor,anchor,home:anchor,
+   sourceScreen:{x:source.x,y:source.y},targetScreen:{x:target.x,y:target.y},
+   sourceRadius:source.r,targetRadius:target.r,start,duration:340};
  }
  const pose=focus(home,1),depth=transform(pose,width,height)(home).depth;
  // At arrival the atlas glyph and the foreground word have the same natural scale.
@@ -250,6 +258,10 @@ function sampleWordFlight(flight,t,width,height){
  if(t<=0)return {camera:flight.from,anchor:flight.fromAnchor,radius:flight.sourceRadius};
  if(t>=1)return {camera:flight.to,anchor:flight.home,radius:flight.targetRadius};
  const from=flight.from,to=flight.to,a=flight.fromAnchor,b=flight.home;
+ if(flight.slide){
+  const p=smooth(t),screen={x:mix(flight.sourceScreen.x,flight.targetScreen.x,p),y:mix(flight.sourceScreen.y,flight.targetScreen.y,p)};
+  return {camera:aimAt({...from,lens:(from.lens||0)*(1-p)},a,screen,width,height),anchor:a,radius:mix(flight.sourceRadius,flight.targetRadius,p)};
+ }
  const takeoff=smooth(clamp(t/.25,0,1)),brake=smooth(clamp((1-t)/.29,0,1)),passage=takeoff*brake;
  const p=1-(1-smooth(t))**1.4;
  const approach=smooth(clamp((t-.055)/.49,0,1))*smooth(clamp((1-t)/.25,0,1));

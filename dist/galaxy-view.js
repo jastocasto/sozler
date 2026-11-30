@@ -5,7 +5,7 @@ const proficiencyColours=['#b83235','#bc541c','#9b760b','#28754c'];
 function mount({model,onSelect,onView,motionPreference='system'}){
  const G=root.WordGalaxy,P=root.WordPhysics,C=root.ConnectionLayout,types=root.WordWeb.types,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
  const atlas=G.createAtlas(root.WORD_GALAXY_DATA,model),canvas=$('universeCanvas'),graph=$('graph'),labels=$('atlasLabels'),map=$('map');
- const countFormat=new Intl.NumberFormat('az'),zoomFormat=new Intl.NumberFormat('az',{maximumFractionDigits:1});
+ const countFormat=new Intl.NumberFormat('az');
  $('universeTotal').textContent=countFormat.format(atlas.points.length)+' söz';
  const context=canvas.getContext('2d',{alpha:true});
  if(!context)throw Error('Canvas 2D is required for the word galaxy.');
@@ -34,6 +34,16 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  });
  $('universeEdges').textContent=countFormat.format(atlas.edges.length)+' əlaqə';
  const orbitToggle=$('orbitToggle');
+ const labelsToggle=$('atlasLabelsToggle'),labelsKey='soz-toxumasi:zone-labels';
+ let fitPinned=false,detailFloor=1,showZoneLabels=true;
+ try{showZoneLabels=localStorage.getItem(labelsKey)!=='off';}catch{}
+ function syncLabels(){labels.hidden=!showZoneLabels;labelsToggle.setAttribute('aria-pressed',String(showZoneLabels));}
+ syncLabels();
+ labelsToggle.addEventListener('click',()=>{
+  showZoneLabels=!showZoneLabels;syncLabels();
+  try{localStorage.setItem(labelsKey,showZoneLabels?'on':'off');}catch{}
+  dirty=true;wake();
+ });
  let orbitMode=false,lastOrbitState=null;
  const pointers=new Map(),related=new Map();let projected=[],hitDots=[],savedCamera=null,atlasLines=[],atlasControls=new Map(),sceneReady=false;
  const screens=atlas.points.map(()=>({x:0,y:0,depth:1}));
@@ -67,7 +77,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   const from={...trip.from};
   if(from.lens){from.vanishX*=width/oldWidth;from.vanishY*=height/oldHeight;}
   const source=G.transform(from,width,height)(trip.fromAnchor);
-  const adjusted=G.makeWordFlight(from,selected,{...source,r:trip.sourceRadius},focusLayout.center,width,height,trip.start);
+  const adjusted=G.makeWordFlight(from,selected,{...source,r:trip.sourceRadius},focusLayout.center,width,height,trip.start,trip.slide);
   Object.assign(trip,adjusted,{duration:trip.duration,anchor:trip.anchor});
  }
  function resize(){
@@ -116,9 +126,21 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   if(view!=='word'||!selected){if(bodies.length)clearBubbles();focusLayout=null;$('connectionPager').hidden=true;return;}
   const focusedWord=document.activeElement?.getAttribute('data-word'),old=new Map(bodies.map(p=>[p.node.id,p])),oldLayout=focusLayout;
   if(atlasControls.size)clearBubbles();
+  const words=[...related.keys()].filter(word=>raceMode||!eligibleIds||eligibleIds.has(atlas.byWord.get(word).node.id));
+  if(fitPinned){
+   const frame=C.collective(width,height,words.length,1,undefined,0,wordStage);
+   const next=C.fitScale(frame);
+   if(!raceMode){
+    const point={x:frame.baseCenter.x+detailPan.x,y:frame.baseCenter.y+detailPan.y};
+    const anchor=G.unproject(point,camera,width,height,selected.z,selected);
+    camera=G.aimAt({...camera,zoom:camera.zoom*next/detailScale},anchor,frame.center,width,height);
+    focusCamera={...camera,zoom:camera.zoom/next};
+   }
+   sceneReady=false;detailFloor=detailScale=next;detailPan={x:0,y:0};
+  }
+  const instant=reduced||raceMode||fitPinned;
   if(!sceneReady&&!raceMode)projectScene();
   const glyphById=new Map(raceMode?[]:projected.map(v=>[v.point.node.id,v]));
-  const words=[...related.keys()].filter(word=>raceMode||!eligibleIds||eligibleIds.has(atlas.byWord.get(word).node.id));
   focusLayout=C.collective(width,height,words.length,detailScale,detailPan,0,wordStage);connectionPage=0;
   $('connectionPager').hidden=true;$('connectionsPrevious').disabled=$('connectionsNext').disabled=true;map.classList.remove('has-connection-pages');
   const candidates=[{point:selected,screen:focusLayout.center},...words.map((word,i)=>({point:atlas.byWord.get(word),screen:focusLayout.slots[i]}))],ratio=oldLayout?detailScale/oldLayout.scale:1;
@@ -128,19 +150,19 @@ function mount({model,onSelect,onView,motionPreference='system'}){
    // true bearing of each source and leave space between successive waves.
    const edgeOffset=i%7*9+(words.length>48?Math.floor(i/7)*11:0);
    const entry=C.arrival(origin,screen,focusLayout.center,focusLayout.bounds,screen.r,{width,height},edgeOffset);
-   const position=reduced||raceMode?screen:isSelected&&!previous?origin:previous?(reframe&&previous.local?{x:screen.x+(previous.x-previous.homeX)*ratio,y:screen.y+(previous.y-previous.homeY)*ratio}:previous):entry;
-   const waiting=!isSelected&&!reduced&&!raceMode&&(!previous?.local||previous.waiting);
-   const radius=reduced||raceMode||reframe&&!waiting?screen.r:previous?.r??Math.min(screen.r,glyph?.r??3);
-   const launch=!waiting&&!isSelected&&!reduced&&!newSelection&&!reframe?previous?.launch:null;
+   const position=instant?screen:isSelected&&!previous?origin:previous?(reframe&&previous.local?{x:screen.x+(previous.x-previous.homeX)*ratio,y:screen.y+(previous.y-previous.homeY)*ratio}:previous):entry;
+   const waiting=!isSelected&&!instant&&(!previous?.local||previous.waiting);
+   const radius=instant||reframe&&!waiting?screen.r:previous?.r??Math.min(screen.r,glyph?.r??3);
+   const launch=!waiting&&!isSelected&&!instant&&!newSelection&&!reframe?previous?.launch:null;
    const p={node:point.node,point,type:isSelected?'selected':related.get(point.word)?.edge.type||'nearby',depth:isSelected?0:1,
     x:position.x,y:position.y,tx:launch?previous.tx:screen.x,ty:launch?previous.ty:screen.y,homeX:screen.x,homeY:screen.y,
-    anchorX:origin.x,anchorY:origin.y,vx:reframe?0:previous?.vx||0,vy:reframe?0:previous?.vy||0,
-    r:radius,skin:Math.min(2,radius*.12),contactGap:Math.min(3,radius*.15),homeR:screen.r,scale:previous?.scale||1,scaleV:previous?.scaleV||0,targetScale:1,
+    anchorX:origin.x,anchorY:origin.y,vx:instant||reframe?0:previous?.vx||0,vy:instant||reframe?0:previous?.vy||0,
+    r:radius,skin:Math.min(2,radius*.12),contactGap:Math.min(3,radius*.15),homeR:screen.r,scale:instant?1:previous?.scale||1,scaleV:instant?0:previous?.scaleV||0,targetScale:1,
     waiting,launch,reveal:waiting?0:launch?previous.reveal:1,trailEnabled:false,
     centerApproach:launch?previous.centerApproach:words.length<=32||i<=14,
     distantSlot:words.length>48&&(screen.x< -screen.r||screen.x>width+screen.r||screen.y< -screen.r||screen.y>height+screen.r),
     spring:isSelected?.075:launch?previous.spring:.045,damping:isSelected?.78:launch?previous.damping:.84,maxSpeed:isSelected?26:launch?previous.maxSpeed:24,
-    repulsion:0,local:true,arrived:reduced||raceMode||reframe&&!!previous?.arrived};
+    repulsion:0,local:true,arrived:instant||reframe&&!!previous?.arrived};
    if(waiting){
     // A new neighbor is still attached to its map point during the dive. A
     // returning, already visible bubble keeps the position at which it was caught.
@@ -166,7 +188,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   fitHeldStars();
   activeIds=new Set(particles.map(p=>p.node.id));
   const departures=new Map();
-  if(!reduced&&!raceMode&&!eligibleIds){
+  if(!instant&&!eligibleIds){
    for(const p of particles){
     const previous=old.get(p.node.id);
     p.recoverOpacity=previous?.departure?.opacity??previous?.recoverOpacity??1;
@@ -179,7 +201,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
     else if(p.local&&p.r>1&&(!p.waiting||p.recoverOpacity<1))departures.set(p.node.id,launchDeparture(p,particles[0],departures.size<20));
    }
   }
-  const contextGlyphs=raceMode?[]:projected.filter(v=>v.r>8&&!activeIds.has(v.point.node.id)&&!departures.has(v.point.node.id));
+  const contextGlyphs=raceMode||fitPinned&&detailScale<1?[]:projected.filter(v=>v.r>8&&!activeIds.has(v.point.node.id)&&!departures.has(v.point.node.id));
   surroundings=contextGlyphs.map(v=>{
    const last=old.get(v.point.node.id),previous=last&&!last.local&&!last.departure?last:null,screen=v.screen;
    const position=reduced?screen:previous?(reframe?{x:screen.x+(previous.x-previous.anchorX),y:screen.y+(previous.y-previous.anchorY)}:previous):screen;
@@ -293,7 +315,8 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   }
   $('bubbles').replaceChildren(nextBubbles);refocus?.focus?.({preventScroll:true});
   trace();
-  if(reduced||reframe)constrain();dirty=true;kick();
+  if(instant||reframe)constrain();dirty=true;kick();
+  if(fitPinned)settled=true;
  }
  function describeWord(control,node,relation='',chosen=false){
   const name=[node.w,node.en].filter(Boolean).join(': ')+(chosen?' — seçilmiş söz':'');
@@ -383,7 +406,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   const project=G.transform(camera,width,height);
   // Fly through the same regional routes seen in the overview. Individual
   // word connections resolve as the camera approaches their neighborhood.
-  const closeUp=view==='word'&&!selectionTravel;
+  const closeUp=view==='word'&&(!selectionTravel||selectionTravel.slide);
   const laneOpacity=closeUp?0:G.clamp((.075-camera.zoom)/.026,0,1);
   const lineOpacity=eligibleIds?1:1-laneOpacity;
   atlasConnectionMode=laneOpacity===1?'region':laneOpacity===0?'word':'transition';
@@ -392,7 +415,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   updateRoutePulse();
   atlasLines=[];
   let webOpacity=lineOpacity;
-  if(selectionTravel){
+  if(selectionTravel&&!selectionTravel.slide){
    // The distant connections recede as the camera enters the star field.
    const t=G.clamp((clock-selectionTravel.start)/selectionTravel.duration,0,1);
    const fade=G.clamp(Math.max(1-t/.16,(t-.82)/.18),0,1);
@@ -410,11 +433,12 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   sky.drawStars(context,projected,width,height,camera.zoom,movingIds,project,dark);
   drawRatings();
   hitDots=movingIds.size?projected.filter(v=>!movingIds.has(v.point.node.id)):projected;
-  if(view==='word'){if(labels.firstChild)labels.replaceChildren();}else {renderLabels(project);renderAtlasControls();}
+  if(view==='word'||!showZoneLabels){if(labels.firstChild)labels.replaceChildren();}else renderLabels(project);
+  if(view!=='word')renderAtlasControls();
  }
  // Keep the same focusable element while its region, camera and callout move.
  const areaLabels=new Map();
- const labelObstacles=['.app-bar','.navigation-strip','.map-tools','.map-legend','#atlasRoutesPanel'].map(selector=>document.querySelector(selector));
+ const labelObstacles=['.app-bar','.navigation-strip','.map-legend','#atlasRoutesPanel'].map(selector=>document.querySelector(selector));
  function areaLabel(area,kind){
   if(areaLabels.has(area))return areaLabels.get(area);
   const button=document.createElement('button'),title=document.createElement('span'),count=document.createElement('small'),leader=document.createElement('i');
@@ -763,7 +787,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  function smoothPhase(value){const t=G.clamp(value,0,1);return t*t*(3-2*t);}
  function renderFlightLayers(dt){
   let backdrop=1,card=1;
-  if(selectionTravel&&!reduced){
+  if(selectionTravel&&!selectionTravel.slide&&!reduced){
    const t=G.clamp((clock-selectionTravel.start)/selectionTravel.duration,0,1);
    // The word, its travelling relatives and their strokes stay in front.
    // The rest of the map recedes, then reappears behind the landing family.
@@ -889,7 +913,8 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  function canOrbit(){return !navigationLocked&&!raceMode;}
  function applyOrbit(pose){
   if(view!=='word'){camera=pose;manual();return;}
-  camera=G.aimAt(pose,selected,focusLayout.center,width,height);
+  const anchor=G.unproject(focusLayout.center,camera,width,height,selected.z,selected);
+  camera=G.aimAt(pose,anchor,focusLayout.center,width,height);
   focusCamera={...camera,zoom:camera.zoom/detailScale};
   lastRefresh=-Infinity;sceneReady=false;dirty=needsRefresh=true;wake();
  }
@@ -909,7 +934,8 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  orbitToggle?.addEventListener('click',()=>{if(canOrbit()){cancelGestures();orbitMode=!orbitMode;updateHud();}});
  function updateHud(){
   syncOrbit();
-  $('zoomLabel').textContent=zoomFormat.format(view==='word'?detailScale:camera.zoom/G.overview(atlas,width,height).zoom)+'×';
+  $('fitButton').disabled=view!=='word';
+  map.classList.toggle('is-fitted-family',view==='word'&&fitPinned&&detailScale<1);
   graph.setAttribute('aria-label',view==='word'?'Seçilmiş söz və əlaqələri':orbitMode?'Söz kainatı. Ox düymələri xəritəni döndərir.':'Söz kainatı');
   map.classList.toggle('is-travelling',!!flight);map.classList.toggle('is-gathered',view==='word');
  }
@@ -968,7 +994,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   }
   fitHeldStars();
   sceneReady=false;projectScene();for(const e of links)for(const end of [e.a,e.b])if(!movingIds.has(end.node.id))Object.assign(end,allScreens.get(end.node.w));dirty=true;
-  if(t===1){releasePending();selectionTravel=null;focusCamera={...camera};needsRefresh=true;}
+  if(t===1){releasePending();selectionTravel=null;focusCamera={...camera,zoom:camera.zoom/detailScale};needsRefresh=true;}
  }
  function tick(time){
   raf=0;if(document.hidden||paused||pinch?.preview)return;const now=Number.isFinite(time)?time:clock+16.67,dt=last?G.clamp(now-last,0,50):16.67;last=now;clock=now;
@@ -986,19 +1012,27 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  }
  function wake(){if(!raf&&!document.hidden&&!paused)raf=requestAnimationFrame(tick);}
  function fly(to,kind){
-  interruptWordFlight();flight=G.makeFlight(camera,to,width,height,root.performance?.now?.()??clock,reduced);view=kind;
+  interruptWordFlight();fitPinned=false;flight=G.makeFlight(camera,to,width,height,root.performance?.now?.()??clock,reduced);view=kind;
   clearBubbles();focusLayout=null;$('connectionPager').hidden=true;$('connectionsPrevious').disabled=$('connectionsNext').disabled=true;map.classList.remove('has-connection-pages');sceneReady=false;dirty=true;onView?.(kind);
   if(reduced){camera={...to};sceneReady=false;flight=null;needsRefresh=true;refresh();drawBackground();renderBubbles(0);updateHud();}else wake();
  }
  function select(node,{initial=false}={}){
   panel.close();
-  cancelGestures();orbitMode=false;selectionTravel=null;flight=null;detailScale=1;detailPan={x:0,y:0};hover=null;accumulator=0;
+  const visible=view==='word'?bodies.find(p=>p.node.id===node.id&&!p.departure&&!p.behindCamera):null;
+  const glyph=!visible&&view!=='universe'?projected.find(p=>p.point.node.id===node.id&&!p.screen.occluded):null;
+  const source=visible||glyph&&{...glyph.screen,r:glyph.r};
+  const bounds=view==='word'?focusLayout?.bounds:null;
+  const slide=Boolean(source&&(visible&&!visible.waiting||source.r>=8)&&source.x>=0&&source.x<=width&&
+   source.y>=(bounds?.top??74)&&source.y<=(bounds?.bottom??height-96));
+  cancelGestures();orbitMode=false;fitPinned=false;selectionTravel=null;flight=null;
+  detailScale=slide&&view==='word'?detailScale:1;detailFloor=Math.min(1,detailScale);detailPan={x:0,y:0};hover=null;accumulator=0;
   selected=atlas.byWord.get(node.w);related.clear();
   if(raceMode){clearBubbles();raceHint=null;settled=true;}for(const r of C.relationships(model.related(node,filters)))related.set(r.node.w,r);
   if(initial){view='universe';sceneReady=false;dirty=needsRefresh=true;refresh();drawBackground();renderBubbles(0);updateHud();return;}
   focusCamera={...camera};view='word';onView?.('word');measureWordStage();refresh(false,true);
   if(raceMode){drawBackground();renderBubbles(0);updateHud();return;}
-  const trip=G.makeWordFlight(camera,selected,particles[0],focusLayout.center,width,height,root.performance?.now?.()??clock);
+  if(slide)arrivalLight=1;
+  const trip=G.makeWordFlight(camera,selected,particles[0],focusLayout.center,width,height,root.performance?.now?.()??clock,slide);
   if(reduced){camera=trip.to;sceneReady=false;refresh(true);}else selectionTravel=trip;
   drawBackground();renderBubbles(0);updateHud();wake();
  }
@@ -1009,7 +1043,11 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   fly(target,kind);
  }
  function home(){if(navigationLocked)return;orbitMode=false;cancelGestures();fly(G.overview(atlas,width,height),'universe');}
- function focusSelected(){if(navigationLocked&&!raceMode)return;if(!selected)return;if(view!=='word'){select(selected.node);return;}detailPan={x:0,y:0};scaleDetail(1);}
+ function focusSelected(){
+  if(navigationLocked&&!raceMode||view!=='word')return;
+  cancelGestures();interruptWordFlight();measureWordStage();fitPinned=true;
+  refresh(true);drawBackground();renderBubbles(0);updateHud();
+ }
  function setWordFilter(predicate){
   eligibleIds=predicate?new Set():null;
   filterCounts=predicate?{region:new Int32Array(atlas.regions.length),cluster:new Int32Array(atlas.clusters.length)}:null;
@@ -1046,10 +1084,11 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  function cancelGestures(){clearPinchPreview();const ids=[...pointers.keys()];if(drag?.particle)drag.particle.targetScale=1;pointers.clear();drag=pinch=null;gesture=false;for(const id of ids)if(graph.hasPointerCapture?.(id))graph.releasePointerCapture(id);}
  function scaleDetail(value,anchorPoint=null){
   if(navigationLocked&&!raceMode)return;
+  fitPinned=false;
   releasePending();interruptWordFlight();
   if(drag?.particle){drag.particle.targetScale=1;drag=null;}
-  if(value<1&&!raceMode){leaveFocus(value/detailScale,anchorPoint||focusLayout.center);return;}
-  const previous=detailScale,next=G.clamp(value,raceMode?.16:1,6),base=focusLayout.baseCenter;
+  if(value<detailFloor&&!raceMode){leaveFocus(value/detailScale,anchorPoint||focusLayout.center);return;}
+  const previous=detailScale,next=G.clamp(value,raceMode?Math.min(.16,detailFloor):detailFloor,6),base=focusLayout.baseCenter;
   if(anchorPoint){const ratio=next/previous;detailPan={x:anchorPoint.x-base.x-(anchorPoint.x-base.x-detailPan.x)*ratio,y:anchorPoint.y-base.y-(anchorPoint.y-base.y-detailPan.y)*ratio};}
   if(!raceMode){
    const focusPoint=anchorPoint||{x:base.x+detailPan.x,y:base.y+detailPan.y};
@@ -1060,6 +1099,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  }
  function panDetail(x,y){
   if(navigationLocked&&!raceMode)return;
+  fitPinned=false;
   releasePending();interruptWordFlight();
   let limitX=width*detailScale,limitY=height*detailScale;
   if(raceMode&&focusLayout)for(const slot of focusLayout.slots){
@@ -1108,7 +1148,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  function leaveFocus(ratio,point,next=point){interruptWordFlight();camera=cameraGesture(camera,point,next,ratio);flight=null;view='explore';clearBubbles();focusLayout=null;sceneReady=false;dirty=needsRefresh=true;onView?.('explore');refresh();drawBackground();updateHud();wake();}
  function updatePinch(){
   const next=pair(),raw=next.distance/pinch.distance;
-  const minimum=raceMode?.16/pinch.detailScale:G.overview(atlas,width,height).zoom*.7/pinch.camera.zoom;
+  const minimum=raceMode?Math.min(.16,detailFloor)/pinch.detailScale:G.overview(atlas,width,height).zoom*.7/pinch.camera.zoom;
   const ratio=G.clamp(raw,minimum,view==='word'?6/pinch.detailScale:2.4/pinch.camera.zoom);
   if(view!=='word'){
    const turn=G.touchTurn(pinch,next);
@@ -1128,15 +1168,14 @@ function mount({model,onSelect,onView,motionPreference='system'}){
   pinch.preview={next,ratio,x,y};
   $('viewport').setAttribute('transform',`matrix(${ratio} 0 0 ${ratio} ${x} ${y})`);
   for(const layer of [canvas,labels]){layer.style.transformOrigin='0 0';layer.style.transform=`translate(${x}px,${y}px) scale(${ratio})`;}
-  $('zoomLabel').textContent=zoomFormat.format(pinch.detailScale*ratio)+'×';
  }
- function commitPinch(){if(!pinch)return;const p=pinch;pinch=null;clearPinchPreview();if(!p.preview){wake();return;}const {next,ratio}=p.preview;
+ function commitPinch(){if(!pinch)return;const p=pinch;pinch=null;clearPinchPreview();if(!p.preview){wake();return;}const {next,ratio}=p.preview;fitPinned=false;
   if(raceMode){
-   const base=focusLayout.baseCenter;detailScale=G.clamp(p.detailScale*ratio,.16,6);
+   const base=focusLayout.baseCenter;detailScale=G.clamp(p.detailScale*ratio,Math.min(.16,detailFloor),6);
    panDetail(next.x-base.x-(p.x-base.x-p.detailPan.x)*ratio,next.y-base.y-(p.y-base.y-p.detailPan.y)*ratio);return;
   }
   camera=cameraGesture(p.camera,p,next,ratio,p.anchor);flight=null;last=0;
-  if(view==='word'&&p.detailScale*ratio>=.999){const base=focusLayout.baseCenter;detailScale=Math.max(1,p.detailScale*ratio);detailPan={x:next.x-base.x-(p.x-base.x-p.detailPan.x)*ratio,y:next.y-base.y-(p.y-base.y-p.detailPan.y)*ratio};focusCamera={...camera,zoom:camera.zoom/detailScale};sceneReady=false;refresh(true);drawBackground();renderBubbles(0);updateHud();}
+  if(view==='word'&&p.detailScale*ratio>=detailFloor*.999){const base=focusLayout.baseCenter;detailScale=Math.max(detailFloor,p.detailScale*ratio);detailPan={x:next.x-base.x-(p.x-base.x-p.detailPan.x)*ratio,y:next.y-base.y-(p.y-base.y-p.detailPan.y)*ratio};focusCamera={...camera,zoom:camera.zoom/detailScale};sceneReady=false;refresh(true);drawBackground();renderBubbles(0);updateHud();}
   else {view='explore';clearBubbles();focusLayout=null;sceneReady=false;dirty=needsRefresh=true;onView?.('explore');refresh();drawBackground();updateHud();}wake();
  }
  function start(e,particle=null,tapPoint=null,tapArea=null){
@@ -1273,7 +1312,7 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  }).observe(wordFooter);
  resize();
  return {atlas,select,home,setWordFilter,setMotionPreference,setWordRatings,setRaceMode,hintRaceWord,refreshText,setNavigationLocked:value=>{cancelGestures();if(value)panel.close();navigationLocked=!!value;syncOrbit();},isCenteredWord:word=>selected?.word===word&&view==='word'&&!selectionTravel&&!!particles[0]&&Math.hypot(particles[0].x-focusLayout.center.x,particles[0].y-focusLayout.center.y)<.1,visibleWords:()=>[...new Set([...bodies.filter(p=>!p.departure&&p.r>=10&&p.x-p.r>=8&&p.x+p.r<=width-8&&p.y-p.r>100&&p.y+p.r<height-130).map(p=>p.node.w),...hitDots.filter(p=>p.labelOpacity>.2&&p.screen.x-p.r>=8&&p.screen.x+p.r<=width-8&&p.screen.y-p.r>100&&p.screen.y+p.r<height-130).map(p=>p.point.word)])],focus:focusSelected,zoom,visitRegion:id=>visitArea(atlas.regions.find(r=>r.id===id),'region'),visitCluster:id=>visitArea(atlas.clusters.find(c=>c.id===id),'cluster'),setFilters,suspend,setPageHidden,resize,
-  inspect:()=>({navigationLocked,raceMode,orbitMode,pinching:!!pinch,pinchPreview:pinch?.preview?{...pinch.preview}:null,camera:{...camera},view,flight:!!flight,cameraTravelling:!!selectionTravel,selectionAnchor:selectionTravel?{...selectionTravel.anchor}:null,gathering:!settled,detailScale,detailPan:{...detailPan},settled,focusCenter:focusLayout?{...focusLayout.center}:null,lines:links.map(e=>({id:e.id,a:e.a.node.w,b:e.b.node.w,path:e.el.getAttribute('d'),color:e.el.getAttribute('stroke'),highlighted:e.highlighted,visible:e.el.style.display!=='none'})),particles:particles.map(p=>({word:p.node.w,x:p.x,y:p.y,r:P.radius(p),visualRadius:p.r,waiting:p.waiting,releaseAt:p.releaseAt,targetX:p.homeX,targetY:p.homeY,arrived:p.arrived,vx:p.vx,vy:p.vy})),surroundings:surroundings.map(p=>({word:p.node.w,x:p.x,y:p.y,r:P.radius(p)})),points:atlas.points.length,visible:projected.length,atlasGlyphs:(raceMode?[]:projected).filter(v=>!movingIds.has(v.point.node.id)).map(v=>({word:v.point.word,x:v.screen.x,y:v.screen.y,r:v.r,labelOpacity:v.labelOpacity})),atlasLines:atlasLines.map(({edge,a,b})=>({id:edge.id,a:edge.from.word,b:edge.to.word,x1:a.x,y1:a.y,x2:b.x,y2:b.y,color:'#bcbdb7'})),atlasLanes:atlasLanes.map(l=>({...l})),atlasConnectionMode,atlasDustReady:sky.cloudsReady,availableAtlasEdgeCount:atlas.edges.length,screenPositions:[...allScreens].map(([word,p])=>({word,x:p.x,y:p.y})),reduced,motionPreference,paused,connectionPage:0,connectionPages:1,connectionCapacity:related.size,relatedWords:[...related.keys()],focusBounds:focusLayout?.bounds||null,contained:focusLayout?.contained||false})};
+  inspect:()=>({navigationLocked,raceMode,orbitMode,pinching:!!pinch,pinchPreview:pinch?.preview?{...pinch.preview}:null,camera:{...camera},view,flight:!!flight,cameraTravelling:!!selectionTravel,selectionMotion:selectionTravel?(selectionTravel.slide?'slide':'flight'):null,selectionAnchor:selectionTravel?{...selectionTravel.anchor}:null,gathering:!settled,detailScale,detailPan:{...detailPan},settled,focusCenter:focusLayout?{...focusLayout.center}:null,lines:links.map(e=>({id:e.id,a:e.a.node.w,b:e.b.node.w,path:e.el.getAttribute('d'),color:e.el.getAttribute('stroke'),highlighted:e.highlighted,visible:e.el.style.display!=='none'})),particles:particles.map(p=>({word:p.node.w,x:p.x,y:p.y,r:P.radius(p),visualRadius:p.r,waiting:p.waiting,releaseAt:p.releaseAt,targetX:p.homeX,targetY:p.homeY,arrived:p.arrived,vx:p.vx,vy:p.vy})),surroundings:surroundings.map(p=>({word:p.node.w,x:p.x,y:p.y,r:P.radius(p)})),points:atlas.points.length,visible:projected.length,atlasGlyphs:(raceMode?[]:projected).filter(v=>!movingIds.has(v.point.node.id)).map(v=>({word:v.point.word,x:v.screen.x,y:v.screen.y,r:v.r,labelOpacity:v.labelOpacity})),atlasLines:atlasLines.map(({edge,a,b})=>({id:edge.id,a:edge.from.word,b:edge.to.word,x1:a.x,y1:a.y,x2:b.x,y2:b.y,color:'#bcbdb7'})),atlasLanes:atlasLanes.map(l=>({...l})),atlasConnectionMode,atlasDustReady:sky.cloudsReady,availableAtlasEdgeCount:atlas.edges.length,screenPositions:[...allScreens].map(([word,p])=>({word,x:p.x,y:p.y})),reduced,motionPreference,paused,connectionPage:0,connectionPages:1,connectionCapacity:related.size,relatedWords:[...related.keys()],focusBounds:focusLayout?.bounds||null,contained:focusLayout?.contained||false})};
 
 }
 root.GalaxyView={mount};

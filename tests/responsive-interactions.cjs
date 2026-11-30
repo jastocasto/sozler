@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{boot}=require('./galaxy-harness.cjs');
 for(const [width,height,reduced]of (process.env.SOZ_TEST_VIEWPORTS?JSON.parse(process.env.SOZ_TEST_VIEWPORTS):[[320,568,false],[390,844,false],[844,390,false],[1440,900,false],[370,650,true]])){
  const h=boot({width,height,reduced}),{$,window,runFrames,pointer,resize,frames,captures}=h,inspect=()=>window.SozApp.inspect();
- $('fitButton').click();h.runUntilIdle();assert.equal(inspect().particles.length,inspect().relatedWords.length+1);
+ window.SozApp.selectWord('gözəl');$('fitButton').click();h.runUntilIdle();assert.equal(inspect().particles.length,inspect().relatedWords.length+1);
  function separated(){const ps=inspect().particles;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)assert(Math.hypot(ps[i].x-ps[j].x,ps[i].y-ps[j].y)>=ps[i].r+ps[j].r-1e-3);}
  runFrames(90,separated);assert.equal($('sheetExtra').hidden,true);assert.equal($('meaningDefinition').lang,'az');assert.equal($('meaningEnglish').lang,'en');
  if(reduced){assert.equal(frames.size,0);window.SozApp.selectWord('kompüter');assert.equal(inspect().flight,false);assert.equal($('meaningWord').textContent,'kompüter');h.runUntilIdle();assert.equal(frames.size,0);}else {h.runUntilIdle(separated);assert.equal(frames.size,0);}

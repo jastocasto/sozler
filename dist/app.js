@@ -283,7 +283,7 @@ for(const[type,name]of Object.entries(keyNames)){
  button.onclick=()=>toggleRelation(type);$('mapFilterKeys').append(button);
 }
 $('resetFilters').onclick=()=>{state.filters=new Set(Object.keys(types));visibleFilters();detail();galaxy?.setFilters(state.filters);};
-$('zoomIn').onclick=()=>galaxy?.zoom(1.8);$('zoomOut').onclick=()=>galaxy?.zoom(1/1.8);$('fitButton').onclick=()=>{setSheet(false);galaxy?.focus();};
+$('fitButton').onclick=()=>{setSheet(false);galaxy?.focus();};
 for(const id of ['universeButton','brandHome'])$(id).onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
 // A browser can suppress the click on the tap immediately following a map drag.
 // Handle one stationary finger on Home and keep its normal click for other inputs.

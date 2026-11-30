@@ -65,6 +65,11 @@ function boot({width=390,height=844,hash='#kainat',saved=[],reduced=false,atlasM
  }
  assert.equal(errors.length,0,errors.map(x=>String(x)).join('\n'));
  const $=id=>window.document.getElementById(id),input=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new window.Event('input'));};
+ const zoom=direction=>{
+  const event=new window.Event('keydown',{bubbles:true,cancelable:true});
+  event.key=direction>0?'+':'-';
+  $('graph').dispatchEvent(event);
+ };
  const runFrames=(n=120,afterFrame=null,sampleEvery=1,frameMs=1000/60)=>{for(let i=0;i<n;i++){now+=frameMs;const queue=[...frames];frames.clear();for(const[,fn]of queue)fn(now);if(queue.length&&(i%sampleEvery===0||i===n-1))afterFrame?.();}};
  const runUntilIdle=(check=null)=>{
   for(let frame=0;frames.size&&frame<360;frame++)runFrames(1,frame%8===0?check:null);
@@ -73,6 +78,6 @@ function boot({width=390,height=844,hash='#kainat',saved=[],reduced=false,atlasM
  };
  const pointer=(type,id,x,y,target=$('graph'))=>{const e=new window.Event(type,{bubbles:true,cancelable:true});Object.assign(e,{pointerId:id,clientX:x,clientY:y,pointerType:'touch',button:0});target.dispatchEvent(e);};
  const resize=(w,h)=>{viewport.width=window.innerWidth=w;viewport.height=window.innerHeight=h;resizeObservers.forEach(fn=>fn());runFrames(3);};
- return {window,$,model,input,frames,runFrames,runUntilIdle,pointer,resize,counts,storage,intervals,errors,captures,setReducedMotion};
+ return {window,$,model,input,frames,runFrames,runUntilIdle,pointer,zoom,resize,counts,storage,intervals,errors,captures,setReducedMotion};
 }
 module.exports={boot,canvasMock};

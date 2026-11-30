@@ -27,7 +27,7 @@ function layout(width,height,count,page=0,scale=1){
 // Dense families extend beyond the viewport instead of shrinking their bubbles.
 function collective(width,height,count,scale=1,pan={x:0,y:0},preferredCenterRadius=0,stage=null){
  const narrow=width<640,compact=height<500,tiny=height<300,defaultCenter=tiny?19:compact?27:narrow?30:36;
- const bounds={left:12,right:width-58,top:tiny?55:compact?104:narrow?108:148,bottom:height-(tiny?60:compact?100:132)};
+ const bounds={left:12,right:width-12,top:tiny?55:compact?104:narrow?108:148,bottom:height-(tiny?60:compact?100:132)};
  if(stage){
   bounds.bottom=Math.max(0,Math.min(bounds.bottom,height-stage.bottomInset));
   bounds.top=Math.min(bounds.bottom,Math.max(bounds.top,stage.top));
@@ -44,15 +44,30 @@ function collective(width,height,count,scale=1,pan={x:0,y:0},preferredCenterRadi
   }
   return items.sort((a,b)=>a.d-b.d||a.angle-b.angle);
  }
- let r=centerR,items=slots(r),fits=items.length>=count;
+ let r=centerR,items=slots(r);
  // Keep every family bubble the same size. Dense families extend spatially
  // rather than shrinking their words to unreadable circles.
- if(!fits){items=[];const gap=r*2.3+9,reach=Math.ceil(Math.sqrt(count+1))+3;
+ if(items.length<count){items=[];const gap=r*2.3+9,reach=Math.ceil(Math.sqrt(count+1))+3;
   for(let row=-reach;row<=reach;row++)for(let col=-reach;col<=reach;col++){const dx=(col+(Math.abs(row)%2?.5:0))*gap,dy=row*gap*.8660254,d=Math.hypot(dx,dy);if(d<centerR*1.09+r*1.09+10)continue;items.push({x:baseCenter.x+dx,y:baseCenter.y+dy,d,angle:Math.atan2(dy,dx),r});}
   items.sort((a,b)=>a.d-b.d||a.angle-b.angle);
  }
  const center={x:baseCenter.x+pan.x,y:baseCenter.y+pan.y,r:centerR*scale},result=items.slice(0,count).map(p=>({x:center.x+(p.x-baseCenter.x)*scale,y:center.y+(p.y-baseCenter.y)*scale,r:p.r*scale}));
- return {center,slots:result,baseCenter,baseRadius:r,scale,pan:{...pan},capacity:count,page:0,pages:1,start:0,end:count,bounds,contained:fits&&scale<=1&&Math.abs(pan.x)<.01&&Math.abs(pan.y)<.01};
+ const contained=scale<=1&&Math.abs(pan.x)<.01&&Math.abs(pan.y)<.01&&[center,...result].every(p=>{
+  const r=p.r*1.2;
+  return p.x-r>=bounds.left&&p.x+r<=bounds.right&&p.y-r>=bounds.top&&p.y+r<=bounds.bottom;
+ });
+ return {center,slots:result,baseCenter,baseRadius:r,scale,pan:{...pan},capacity:count,page:0,pages:1,start:0,end:count,bounds,contained};
+}
+function fitScale({center,slots,bounds}){
+ const room=[center.x-bounds.left,bounds.right-center.x,center.y-bounds.top,bounds.bottom-center.y];
+ const extent=[0,0,0,0];
+ for(const p of [center,...slots]){
+  const x=p.x-center.x,y=p.y-center.y,r=p.r*1.2;
+  extent[0]=Math.max(extent[0],r-x);extent[1]=Math.max(extent[1],r+x);
+  extent[2]=Math.max(extent[2],r-y);extent[3]=Math.max(extent[3],r+y);
+ }
+ if(extent.every((reach,i)=>reach<=room[i]))return 1;
+ return Math.max(.01,Math.min(1,...room.map((space,i)=>(space-6)/extent[i])));
 }
 function arrival(origin,target,center,bounds,r=24,viewport=null,offset=0){
  const frame=viewport||{width:bounds.right+58,height:bounds.bottom+132},pad=r+64+offset;
@@ -63,5 +78,5 @@ function arrival(origin,target,center,bounds,r=24,viewport=null,offset=0){
  const reachX=dx>0?(frame.width+pad-center.x)/dx:dx<0?(-pad-center.x)/dx:Infinity,reachY=dy>0?(frame.height+pad-center.y)/dy:dy<0?(-pad-center.y)/dy:Infinity,t=Math.min(1,reachX,reachY);
  return {x:center.x+dx*t,y:center.y+dy*t};
 }
-const api={priority,relationships,layout,collective,arrival};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ConnectionLayout=api;
+const api={priority,relationships,layout,collective,fitScale,arrival};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ConnectionLayout=api;
 })(typeof window!=='undefined'?window:globalThis);
