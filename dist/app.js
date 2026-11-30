@@ -457,6 +457,7 @@ function openStudy(screen='today',writeRoute=true,replace=false){
  if(race?.blocking){toast('Yarışı bitirdikdən sonra şəxsi məşqi aça bilərsiniz.');return;}
  if(!studyDesk)studyDesk=window.SozStudyUI.mount({study:studyStore(),model,savedWords:()=>saved,openWord:mapFromStudy,
   navigate:(next,replace=false)=>openStudy(next,true,replace),
+  engine:conjugation.engine,
   analyze:spelling=>morphology?.analyze(spelling)||[]});
  if(activePage!=='study'){
   closeMenu();closeSearch();for(const d of document.querySelectorAll('dialog[open]'))d.close();

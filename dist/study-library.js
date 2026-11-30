@@ -402,6 +402,8 @@ function mount({host,study,model,openWord,practiceWord,onChange,savedWords,openB
  function skills(lessons){
   const part=section('Grammar in context');
   const content=new Map((root.SozStudyContent||[]).map(item=>[item.id,item]));
+  const patterns=root.SozStudyPatterns;
+  for(const pattern of patterns?.patterns||[])content.set(patterns.lessonKey(pattern.id),{skill:pattern.title});
   const skills=new Map();
   for(const lesson of lessons){
    const entry=content.get(lesson.key);if(!entry)continue;

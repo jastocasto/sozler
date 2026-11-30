@@ -1,0 +1,73 @@
+.grammar-pattern-intro {
+ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px;
+ margin-bottom:16px; border-color:var(--app-ink);
+}
+.grammar-pattern-intro p { margin:0; color:var(--app-muted); }
+.pattern-page { display:grid; gap:14px; max-width:750px; }
+.pattern-page .study-section + .study-section { margin-top:0; }
+.pattern-selectors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pattern-field { display:grid; gap:4px; color:var(--app-muted); font-size:.875rem; }
+.pattern-field select { width:100%; min-width:0; text-overflow:ellipsis; }
+.pattern-people {
+ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; margin:14px 0 8px;
+ border-bottom:1px solid var(--app-line);
+}
+.pattern-people button {
+ min-width:0; min-height:44px; padding:5px 1px; border:0;
+ color:var(--app-ink); font:650 clamp(.75rem,2.75vw,.94rem)/1.2 var(--app-font);
+ white-space:nowrap;
+}
+.pattern-time {
+ display:grid; grid-template-columns:44px 1fr 44px; gap:8px; align-items:center;
+ color:var(--app-muted); text-align:center; font-size:.875rem;
+}
+.pattern-time button { min-height:44px; border-radius:7px; color:var(--app-ink); font-size:1.25rem; }
+.pattern-time button:enabled:hover { background:var(--app-soft); }
+.pattern-wheel {
+ display:grid; align-items:center; min-height:160px; padding:clamp(16px,4vw,26px);
+ border:1px solid var(--app-line); border-radius:10px; background:var(--app-ivory);
+ touch-action:none; user-select:none; cursor:grab; overflow:hidden;
+}
+.pattern-wheel:active { cursor:grabbing; }
+.pattern-wheel:focus-visible { outline:2px solid var(--app-ink); outline-offset:3px; }
+.study-page .pattern-sentence {
+ margin:0 0 10px; color:var(--app-ink); font:500 clamp(1.32rem,5.8vw,2.05rem)/1.28 Georgia,serif;
+ letter-spacing:-.022em; overflow-wrap:anywhere; text-wrap:balance;
+}
+.pattern-highlight {
+ color:var(--app-ink); background:var(--pattern-highlight,#e8eece); padding:0 .12em; border-radius:4px;
+ box-decoration-break:clone; -webkit-box-decoration-break:clone;
+}
+:root[data-soz-theme="dark"] .pattern-highlight { --pattern-highlight:#414a2a; }
+.study-page .pattern-translation { margin:0; color:var(--app-muted); line-height:1.45; text-wrap:pretty; }
+.study-page .pattern-hint { margin:8px 0 0; }
+.pattern-breakdown { display:grid; gap:0; margin:0 0 12px; }
+.pattern-breakdown-row {
+ display:grid; grid-template-columns:minmax(0,128px) minmax(0,1fr); gap:5px 14px;
+ padding:10px 0; border-top:1px solid var(--app-line);
+}
+.pattern-breakdown dt { color:var(--app-ink); font-weight:650; font-size:.875rem; }
+.pattern-breakdown dd { margin:0; }
+.pattern-parts { display:flex; flex-wrap:wrap; align-items:center; gap:5px; color:var(--app-ink); }
+.pattern-parts span { padding:2px 7px; background:var(--app-soft); border-radius:4px; font-weight:600; }
+.study-page .pattern-breakdown p { margin:5px 0 0; color:var(--app-muted); font-size:.875rem; }
+.pattern-source { font-size:.8125rem; }
+.pattern-quiz-example { font:500 1.22rem/1.45 Georgia,serif; }
+.pattern-quiz-options { display:grid; gap:7px; }
+.study-page .pattern-quiz-options button { justify-content:flex-start; text-align:left; }
+.study-page .pattern-quiz-options [data-result] { opacity:1; color:var(--app-ink); }
+.study-page .pattern-quiz-options [data-result="correct"] { background:var(--practice-correct, #e4efde); border-color:#5c8352; }
+.study-page .pattern-quiz-options [data-result="incorrect"] { background:var(--practice-incorrect, #f1dfd9); border-color:#ad6d63; }
+:root[data-soz-theme="dark"] .pattern-quiz-options [data-result="correct"] { --practice-correct:#30472f; }
+:root[data-soz-theme="dark"] .pattern-quiz-options [data-result="incorrect"] { --practice-incorrect:#492c2a; }
+.study-page .pattern-quiz-feedback { margin:8px 0 0; }
+.pattern-quiz-feedback:empty { display:none; }
+
+@media(max-width:520px) {
+ .pattern-breakdown-row { grid-template-columns:minmax(0,1fr); }
+ .pattern-wheel { min-height:150px; }
+}
+@media(max-width:360px) {
+ .study-page .pattern-field select { padding-inline:6px; font-size:.875rem; }
+ .pattern-people button { font-size:.6875rem; }
+}
