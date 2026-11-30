@@ -434,7 +434,7 @@ function showStudyRating(){
 window.addEventListener('storage',event=>{
  if(activePage==='map'&&event.key?.startsWith('soz-toxumasi:study:v1:')){studyStore().refresh();syncMapRatings();}
 });
-window.SozStudyVocab.grades.forEach((label,rating)=>{
+window.SozStudyLibrary.levels.forEach((label,rating)=>{
  const button=html('button','',label);button.type='button';button.dataset.rating=String(rating);
  button.addEventListener('click',()=>{
   if(race?.blocking||!state.selected)return;

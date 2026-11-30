@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 
-const levels=['Don’t know','Barely know','Not well enough','Proficient'];
+const levels=Object.freeze(['Heç','Tanış','Az-çox','Rahat']);
 const collator=new Intl.Collator('az');
 const numbers=new Intl.NumberFormat('en');
 const pageSize=15;

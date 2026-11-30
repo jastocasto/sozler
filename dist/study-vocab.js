@@ -4,8 +4,6 @@
 
 const number = new Intl.NumberFormat('en');
 const words = (total, noun) => number.format(total) + ' ' + noun + (total === 1 ? '' : 's');
-const grades = Object.freeze(['Nope','Ehh','Almost','100%']);
-const stages = ['Red','Orange','Yellow','Green'];
 
 function mount({host, study, model, navigate, discover, onChange}) {
  const document = host.ownerDocument, levels = root.SozStudyLibrary.levels;
@@ -108,7 +106,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
  function sessionBanks(summary) {
   const row = element('nav','vocab-session-banks');
   row.setAttribute('aria-label','Vocabulary banks');
-  grades.forEach((label,level) => {
+  levels.forEach((label,level) => {
    const bank = button('', 'vocab-session-bank', () => navigate('vocab/bank/'+level));
    bank.dataset.rating=String(level);
    bank.append(element('span','vocab-session-label',label),element('strong','vocab-session-amount'));
@@ -121,7 +119,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
   for (const bank of row.children) {
    const level=Number(bank.dataset.rating), count=summary.ratings[level];
    bank.toggleAttribute('data-current',current===level);
-   bank.setAttribute('aria-label',grades[level]+' bank · '+words(count,'word'));
+   bank.setAttribute('aria-label',levels[level]+' bank · '+words(count,'word'));
    bank.querySelector('strong').textContent=number.format(count);
   }
  }
@@ -289,7 +287,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
    }
    onChange();
    const updated=study.cardPrompt(node.w);
-   render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':stages[updated.rating]));
+   render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]));
    flyToBank(node.w,updated.rating,from,updated.rating!==prompt.rating);
   }
   const flip=button('Show answer','study-cta vocab-reveal',reveal);
@@ -371,5 +369,5 @@ function mount({host, study, model, navigate, discover, onChange}) {
  return {landing, open, status, coverage, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
-root.SozStudyVocab = {mount,grades};
+root.SozStudyVocab = {mount};
 })(typeof window !== 'undefined' ? window : globalThis);

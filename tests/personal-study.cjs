@@ -15,7 +15,7 @@ assert.equal(screen(),'map');
 const mapRatings=$('mapStudyRatings'),mapButtons=[...mapRatings.querySelectorAll('button')];
 assert.equal($('sheetToggle').getAttribute('aria-expanded'),'false');
 assert(!mapRatings.closest('[hidden]'));
-assert.deepEqual(mapButtons.map(b=>b.textContent),['Nope','Ehh','Almost','100%']);
+assert.deepEqual(mapButtons.map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
 assert(!mapRatings.hasAttribute('data-rated'));
 mapButtons[0].click();
 assert.equal(mapButtons[0].getAttribute('aria-pressed'),'true');
@@ -89,7 +89,7 @@ assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textC
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
 restored.$('studyToday').querySelector('.study-cta').click();
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
-assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-session-bank .vocab-session-label')].map(b=>b.textContent),['Nope','Ehh','Almost','100%']);
+assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-session-bank .vocab-session-label')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
 restored.model.ensureText();
 function reveal() {
  const card=restoredDoc.querySelector('.vocab-card');

@@ -57,7 +57,7 @@ select(row('gözəl').querySelector('select'),'0');assert.equal(study.word('göz
 select(one('[aria-label="Filter your library"]'),'0');assert(row('gözəl'));
 click('Find words');search('');click('Rate common words');
 const placement=one('.study-placement-word').textContent;
-click('Not well enough');assert.equal(study.word(placement).rating,2);assert.notEqual(one('.study-placement-word').textContent,placement);
+click('Az-çox');assert.equal(study.word(placement).rating,2);assert.notEqual(one('.study-placement-word').textContent,placement);
 const skipped=one('.study-placement-word').textContent;
 click('Skip this word');assert.equal(study.word(skipped),null);
 click('Finish rating');assert(!one('.study-placement-word'));
