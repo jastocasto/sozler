@@ -450,6 +450,693 @@
   ],
   "revisions": [
     {
+      "word": "bərli-bəzəkli",
+      "pos": "adjective",
+      "az": "Üstünə incəliklə xeyli naxış, zinət və ya başqa bəzək vurulmuş.",
+      "en": "Ornate, richly or elaborately decorated.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · bərli-bəzəkli",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=286"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "zərif",
+      "pos": "adjective",
+      "az": "Görünüşü və ya quruluşu incə, yüngül və xoş təsir bağışlayan.",
+      "en": "Delicate, fine, elegant.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · zərif",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=667"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Toxunuşda yumşaq və yüngül gələn, məsələn, incə yun və ya parça.",
+          "en": "Fine or soft to the touch, as with fine wool or fabric."
+        },
+        {
+          "az": "Səs, danışıq və ya davranış haqqında sakit, yumşaq və xoş.",
+          "en": "Gentle, pleasing, or refined, as of a voice, speech, or manner."
+        },
+        {
+          "az": "Bədən quruluşu nazik və kövrək görünən.",
+          "en": "Slight or frail in build."
+        }
+      ]
+    },
+    {
+      "word": "bəzəkli",
+      "pos": "adjective",
+      "az": "Üzərinə zinət, naxış və ya şəkil əlavə olunmuş.",
+      "en": "Decorated, embellished, or patterned.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · bəzəkli",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=292"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "incə",
+      "pos": "adjective",
+      "az": "Quruluşu və ya görünüşü nazik, zərif və ya nəfis olan.",
+      "en": "Fine, slender, or delicately made.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · incə",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=545"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Yalnız diqqətlə baxanda və ya düşünəndə sezilən.",
+          "en": "Subtle or nuanced."
+        },
+        {
+          "az": "Yumşaq və nəzakətli, məsələn, söz, səs və ya davranış haqqında.",
+          "en": "Gentle or refined, as of speech, a voice, or manners."
+        }
+      ]
+    },
+    {
+      "word": "yuxa",
+      "pos": "noun",
+      "az": "Xəmiri nazik yayıb sacda bişirməklə hazırlanan çörək növü.",
+      "en": "A thin flatbread cooked on a griddle.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · yuxa",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=619"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Nazik, yumşaq və ya asanlıqla zədələnən, məsələn, parça və dəri haqqında.",
+          "en": "Thin, soft, or delicate, as of fabric or skin."
+        },
+        {
+          "az": "Ürək haqqında tez təsirlənən, mərhəmətli.",
+          "en": "Tender-hearted or easily moved."
+        }
+      ]
+    },
+    {
+      "word": "çatdırılma",
+      "pos": "noun",
+      "az": "Məktubun, bağlamanın və ya başqa bir şeyin ünvanına aparılıb verilməsi.",
+      "en": "Delivery to an address or recipient.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · çatdırılma",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=451"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "gümüş",
+      "pos": "noun",
+      "az": "Zərgərlikdə və başqa sahələrdə işlədilən parlaq, ağımtıl-boz metal, Ag.",
+      "en": "Silver, a shiny, whitish-grey metallic element, Ag.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · gümüş",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=309"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "çempion",
+      "pos": "noun",
+      "az": "Müəyyən idman yarışında birinci yeri tutan şəxs və ya komanda.",
+      "en": "Champion, a person or team that wins a sporting competition.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · çempion",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=456"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "dalğa",
+      "pos": "noun",
+      "az": "Suyun səthində irəliləyən qalxıb-enmə.",
+      "en": "A wave moving across the surface of water.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · dalğa",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=522"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Səs, işıq və ya başqa titrəyişin məkan boyunca yayılması.",
+          "en": "A propagating disturbance such as a sound or light wave."
+        },
+        {
+          "az": "Qısa müddətdə bir-birinin ardınca baş verən və ya güclənən hadisələr.",
+          "en": "A surge or succession of events, such as a wave of protests."
+        }
+      ]
+    },
+    {
+      "word": "əyləncə",
+      "pos": "noun",
+      "az": "Adamın kefini açan, vaxtını xoş keçirməsinə kömək edən məşğuliyyət.",
+      "en": "Amusement, entertainment, or an activity enjoyed for fun.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · əyləncə",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=155"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "yetkin",
+      "pos": "adjective",
+      "az": "İnkişafını başa vurmuş və ya kifayət qədər təcrübə toplamış.",
+      "en": "Mature, fully developed, or accomplished through experience.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · yetkin",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=593"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "kabel",
+      "pos": "noun",
+      "az": "Elektrik enerjisini və ya siqnalları ötürən, qoruyucu örtüyü olan bir və ya bir neçə naqil.",
+      "en": "An insulated cable carrying electricity or signals.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · kabel",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=625"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "kino",
+      "pos": "noun",
+      "az": "Film çəkmək və nümayiş etdirmək sənəti.",
+      "en": "Cinema or the art of making motion pictures.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · kino",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=707"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Danışıqda nümayiş etdirilən film.",
+          "en": "A movie, in everyday speech."
+        }
+      ]
+    },
+    {
+      "word": "yayım",
+      "pos": "noun",
+      "az": "Səsin, görüntünün və ya məlumatın radio, televiziya və ya internet vasitəsilə auditoriyaya ötürülməsi.",
+      "en": "Broadcasting, streaming, or distributing content to an audience.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · yayım",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=561"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "zərbə",
+      "pos": "noun",
+      "az": "Yumruğun, alətin və ya başqa bir cismin güclə vurması.",
+      "en": "A blow, strike, or impact.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · zərbə",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=664"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Adama, işə və ya quruma ciddi ziyan vuran hadisə.",
+          "en": "A damaging setback or a figurative blow."
+        }
+      ]
+    },
+    {
+      "word": "iqlim",
+      "pos": "noun",
+      "az": "Bir yerdə uzun müddət ərzində səciyyəvi olan hava şəraiti.",
+      "en": "Climate, the long-term pattern of weather in a place.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · iqlim",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=522"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "çətinlik",
+      "pos": "noun",
+      "az": "Bir işi görməyi ağırlaşdıran maneə və ya həmin işin asan olmaması.",
+      "en": "A difficulty, obstacle, or the state of being hard to do.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · çətinlik",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=471"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "coğrafi",
+      "pos": "adjective",
+      "az": "Yerin mövqeyi, təbii şəraiti və ya coğrafiya elmi ilə bağlı.",
+      "en": "Geographical, relating to the location or physical features of a place.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · coğrafi",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=426"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "maye",
+      "pos": "noun",
+      "az": "Axa bilən, həcmi əsasən sabit qalan və töküldüyü qabın şəklini alan maddə.",
+      "en": "A liquid, a substance that flows and takes the shape of its container.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · maye",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=299"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "etiraz",
+      "pos": "noun",
+      "az": "Bir fikir, qərar və ya hərəkətlə razılaşmadığını bildirmə.",
+      "en": "An objection, protest, or expression of disagreement.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · etiraz",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=42"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "xristian",
+      "pos": "noun",
+      "az": "İsa Məsihin təlimlərinə əsaslanan dinə inanan şəxs.",
+      "en": "A Christian, a follower of the religion based on the teachings of Jesus Christ.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · xristian",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=482"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Həmin dinə aid olan.",
+          "en": "Christian, relating to Christianity."
+        }
+      ]
+    },
+    {
+      "word": "imperator",
+      "pos": "noun",
+      "az": "İmperiyanı idarə edən hökmdar və ya bu ali titulu daşıyan şəxs.",
+      "en": "An emperor, the sovereign of an empire or a holder of that title.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · imperator",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=539"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "inanılmaz",
+      "pos": "adjective",
+      "az": "Gerçək olduğuna inanmaq çox çətin olan.",
+      "en": "Unbelievable, hard to believe.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · inanılmaz",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=544"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "zarafat",
+      "pos": "noun",
+      "az": "Gülüş doğurmaq və ya məclisi şənləndirmək üçün deyilən söz və ya edilən hərəkət.",
+      "en": "A joke or something said or done in jest.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · zarafat",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=643"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "könüllü",
+      "pos": "adjective",
+      "az": "Məcburiyyət olmadan, öz istəyi ilə görülən.",
+      "en": "Voluntary, done by choice.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · könüllü",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=757"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Bir işi öz istəyi ilə üzərinə götürən şəxs.",
+          "en": "A volunteer."
+        }
+      ]
+    },
+    {
+      "word": "müxbir",
+      "pos": "noun",
+      "az": "Hadisələr barədə xəbər toplayıb qəzetə, televiziyaya və ya başqa xəbər orqanına göndərən şəxs.",
+      "en": "A reporter or correspondent who gathers and sends news.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · müxbir",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=414"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "bərə",
+      "pos": "noun",
+      "az": "Adamları, avtomobilləri və ya yükü suyun bir tərəfindən o biri tərəfinə aparan üzən nəqliyyat vasitəsi.",
+      "en": "A ferry or raft used to carry people, vehicles, or cargo across water.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · bərə",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=281"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Ovçunun pusquda dayanıb ovu gözlədiyi yer.",
+          "en": "A hiding place or ambush site for hunting."
+        }
+      ]
+    },
+    {
+      "word": "təşəbbüs",
+      "pos": "noun",
+      "az": "Bir işə hamıdan əvvəl başlamaq üçün irəli sürülən fikir və ya atılan ilk addım.",
+      "en": "Initiative, a proposal or first step to get something started.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · təşəbbüs",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=331"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "köçəri",
+      "pos": "adjective",
+      "az": "Bir yerdə daimi yaşamayan, vaxtaşırı yaşayış yerini dəyişən.",
+      "en": "Nomadic, living by moving from place to place.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · köçəri",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=743"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Belə həyat sürən adam və ya xalq.",
+          "en": "A nomad or a nomadic people."
+        }
+      ]
+    },
+    {
+      "word": "fakt",
+      "pos": "noun",
+      "az": "Həqiqətən baş vermiş və ya doğruluğu yoxlanıla bilən məlumat və ya hadisə.",
+      "en": "A fact, something that happened or can be established as true.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · fakt",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=170"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "birdən",
+      "pos": "adverb",
+      "az": "Qabaqcadan gözlənilmədən və çox qısa vaxtda.",
+      "en": "Suddenly, all of a sudden.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · birdən",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=315"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "hələlik",
+      "pos": "adverb",
+      "az": "Daha sonra dəyişə biləcək vəziyyət barədə indiki müddət üçün.",
+      "en": "For the time being, for now.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · hələlik",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=357"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "xəyanət",
+      "pos": "noun",
+      "az": "Birinin etimadını pozaraq onun əleyhinə hərəkət etmək.",
+      "en": "Betrayal or treachery, a breach of trust or loyalty.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · xəyanət",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=455"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "yanmaq",
+      "pos": "verb",
+      "az": "Od tutmaq və ya odun, istinin təsiri ilə zədələnmək.",
+      "en": "To burn, catch fire, or be damaged by heat.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · yanmaq",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=526"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Bədəndə isti və göynəmə hiss etmək.",
+          "en": "To sting or feel a burning sensation."
+        },
+        {
+          "az": "Birinə və ya bir itkiyə görə dərindən kədərlənmək.",
+          "en": "To grieve or ache for someone or something."
+        }
+      ]
+    },
+    {
+      "word": "yaradıcı",
+      "pos": "noun",
+      "az": "Bir əsəri, fikri və ya işi ilk dəfə ortaya qoyan şəxs.",
+      "en": "A creator or originator.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · yaradıcı",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=532"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Yeni fikirlər, üsullar və ya əsərlər ortaya qoymağa qadir olan.",
+          "en": "Creative, capable of producing new ideas or works."
+        }
+      ]
+    },
+    {
+      "word": "fizika",
+      "pos": "noun",
+      "az": "Maddənin, enerjinin, hərəkətin və onların qarşılıqlı təsirinin qanunlarını öyrənən elm.",
+      "en": "Physics, the study of matter, energy, motion, and their interactions.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · fizika",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=201"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "məşqçi",
+      "pos": "noun",
+      "az": "İdmançıya və ya komandaya məşq keçən, yarışa hazırlaşmasına rəhbərlik edən şəxs.",
+      "en": "A coach or trainer who prepares athletes or a team.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · məşqçi",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=356"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "əzab",
+      "pos": "noun",
+      "az": "Uzun sürən və ya güclü olan fiziki ağrı, mənəvi sıxıntı.",
+      "en": "Severe or prolonged pain, suffering, or torment.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · əzab",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=159"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "yenilik",
+      "pos": "noun",
+      "az": "Əvvəllər olmayan bir üsul, fikir və ya dəyişiklik, yaxud bu barədə xəbər.",
+      "en": "A novelty, innovation, change, or piece of news.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · yenilik",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=580"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "nəhəng",
+      "pos": "adjective",
+      "az": "Adi ölçüdən qat-qat böyük olan.",
+      "en": "Enormous, gigantic.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · nəhəng",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=476"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Həddindən artıq iri adam, canlı və ya qurum.",
+          "en": "A giant, an exceptionally large person, creature, or organization."
+        }
+      ]
+    },
+    {
+      "word": "cəza",
+      "pos": "noun",
+      "az": "Qaydanı pozan, təqsir və ya cinayət törədən şəxsə tətbiq edilən tədbir.",
+      "en": "A punishment or penalty for wrongdoing.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cəza",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=408"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "çimərlik",
+      "pos": "noun",
+      "az": "Sahildə üzmək, günəşlənmək və dincəlmək üçün istifadə olunan yer.",
+      "en": "A beach or designated bathing area on the shore.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · çimərlik",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=485"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "şahid",
+      "pos": "noun",
+      "az": "Hadisəni özü görmüş və ya onun barədə birbaşa məlumat verə bilən şəxs.",
+      "en": "A witness, someone who saw an event or can give firsthand evidence.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · şahid",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=183"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "məcburi",
+      "pos": "adjective",
+      "az": "İnsanın seçiminə buraxılmayan, qayda və ya şərait üzündən yerinə yetirilməli olan.",
+      "en": "Mandatory, compulsory, or forced by circumstances.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · məcburi",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=314"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "şikayət",
+      "pos": "noun",
+      "az": "Bir vəziyyətdən narazılığı bildirmə, yaxud haqsızlıq barədə verilən rəsmi müraciət.",
+      "en": "A complaint, grievance, or formal report of a wrong.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · şikayət",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=222"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "şübhə",
+      "pos": "noun",
+      "az": "Bir şeyin doğru olub-olmadığına əmin olmamaq və ya onun gerçəkliyinə inamsız yanaşmaq.",
+      "en": "Doubt, uncertainty, or suspicion about whether something is true.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · şübhə",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=244"
+        }
+      ],
+      "senses": []
+    },
+    {
       "word": "şit",
       "pos": "adjective",
       "az": "Duzu az olan və ya duzsuz. Məcazi mənada bayağı, yersiz və ya maraqsız.",
@@ -1018,6 +1705,57 @@
     }
   ],
   "connections": [
+    {
+      "a": "bərli-bəzəkli",
+      "b": "süslü",
+      "type": "syn",
+      "sense_az": "Otaq, geyim və əşyanın nəzərəçarpacaq şəkildə bəzədilməsi haqqında.",
+      "sense_en": "Both can describe an ornate or richly decorated room, garment, or object.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · bərli-bəzəkli",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=286"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · süslü",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=177"
+        }
+      ]
+    },
+    {
+      "a": "bərli-bəzəkli",
+      "b": "zərif",
+      "type": "topic",
+      "sense_az": "Hər ikisi görünüşə aid ola bilər. Birincidə zəngin bəzək, ikincidə isə incə və nəfis görünüş nəzərdə tutulur.",
+      "sense_en": "Both can describe appearance. Bərli-bəzəkli emphasizes rich decoration, while zərif emphasizes delicacy or elegance.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · bərli-bəzəkli",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=286"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · zərif",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=667"
+        }
+      ]
+    },
+    {
+      "a": "zərif",
+      "b": "nəfis",
+      "type": "syn",
+      "sense_az": "Naxış, parça və başqa əşyaların incə, gözəl işlənməsi haqqında.",
+      "sense_en": "Shared sense of delicacy or refinement in a crafted object, pattern, or fabric.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · zərif",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=667"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · nəfis",
+          "url": "https://urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=474"
+        }
+      ]
+    },
     {
       "a": "şadlığından şitlik etmək",
       "b": "şit",

@@ -71,3 +71,22 @@ for(const [word,type] of [['şit','root'],['şitlik','root'],['şitləmək','top
  assert(link,word+' is connected to the idiom');
  assert(model.connectionInfo(link.edge,idiom.w)?.senseEnglish,word+' has bilingual edge evidence');
 }
+
+assert.match(node('zərif').en,/delicate, fine, elegant/i);
+assert.match(node('bərli-bəzəkli').en,/richly or elaborately decorated/);
+assert.match(node('yuxa').en,/flatbread/);
+assert.equal(node('bank').en,'bank','English cognates remain valid translations');
+model.ensureDetails('bərli-bəzəkli');
+for(const [word,type] of [['süslü','syn'],['zərif','topic']]){
+ const link=model.related(node('bərli-bəzəkli')).find(r=>r.node.w===word);
+ assert.equal(link?.edge.type,type);
+ assert(model.connectionInfo(link.edge,'bərli-bəzəkli')?.senseEnglish);
+}
+const tokens=text=>(text||'').toLocaleLowerCase('az').match(/[\p{L}\p{N}]+/gu)||[];
+for(const entry of model.nodes){
+ const word=tokens(entry.w);
+ for(const gloss of [entry.az,...(entry.bilingualSenses||[]).map(sense=>sense.az)]){
+  const parts=tokens(gloss);
+  assert(!(word.length&&parts.length&&parts.length%word.length===0&&parts.every((part,i)=>part===word[i%word.length])),entry.w+' has a circular Azerbaijani gloss');
+ }
+}

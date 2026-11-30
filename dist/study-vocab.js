@@ -222,8 +222,9 @@ function mount({host, study, model, navigate, discover, onChange}) {
  function definitionsFor(sense) {
   const definitions = element('div','vocab-definitions');
   for (const [label, lang] of [['Azərbaycan dilində','az'],['English','en']]) {
-   if (!sense?.[lang]) continue;
-   const line = element('div','vocab-definition'), meaning = element('p','',sense[lang]);
+   const text = sense?.[lang] || (lang === 'az' && sense?.en ? 'İzah hələ əlavə edilməyib.' : '');
+   if (!text) continue;
+   const line = element('div','vocab-definition'), meaning = element('p','',text);
    meaning.lang = lang;line.append(element('span','',label),meaning);definitions.append(line);
   }
   return definitions;

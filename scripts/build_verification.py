@@ -112,9 +112,11 @@ for word,c in corrections.items():
   deferred.append(c);status[word]='needs-review';continue
  original=by[word];c['before']={k:original[k] for k in ['az','en','pos']};sources=c['sources'];senses=c.get('sensePairs') or c.get('sense_pairs')
  if senses is None:senses=[{'az':c['az'],'en':c['en']}]+original.get('bilingualSenses',[])[1:]
- else:senses=[{'az':c['az'],'en':c['en']}]+[{'az':p['az'],'en':p['en']} for p in senses if p['az']!=c['az'] or p['en']!=c['en']]
+ else:
+  assert all(p['az'] and p['en'] for p in senses),word
+  senses=[{'az':c['az'],'en':c['en']}]+[{'az':p['az'],'en':p['en']} for p in senses if p['az']!=c['az'] or p['en']!=c['en']]
  assert not re.search('[\u0400-\u04ff]',c['az']+c['en']),word
- for p in senses:assert p['az'] and p['en'] and not re.search('[\u0400-\u04ff]',p['az']+p['en']),word
+ for p in senses:assert (p['az'] or p['en']) and not re.search('[\u0400-\u04ff]',(p['az'] or '')+(p['en'] or '')),word
  override={'az':c['az'],'en':c['en'],'bilingualMethod':'edited','bilingualSenses':senses,'definitionReview':True,'definitionReviewAttribution':'verification-report.html#w='+quote(word,safe=''),'definitionSources':sources}
  if c.get('pos'):override['pos']={'adj':'adjective','adv':'adverb','n':'noun','v':'verb'}.get(c['pos'],c['pos'])
  overrides[word]=override

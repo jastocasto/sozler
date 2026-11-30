@@ -79,7 +79,7 @@ const usageLabels={
 function registerLabel(node){return registers[node.definitionRegister]||registers[usageLabels[node.w]]||'';}
 function describeWord(node,byWord){
  const base=node.base?byWord.get(node.base):null,form=forms[node.form],meaning=root.WordWeb?.meaningText??(text=>text);
- let definition=meaning(node.az)||meaning(node.source?.senses?.[0])||meaning(node.en);
+ let definition=meaning(node.az)||'';
  if(base&&node.quality==='generated'&&!node.retainedLexicalSense){
   if(node.form==='plural')definition=`“${base.w}” sözünün cəm forması; birdən çox ${base.w} bildirir.`;
   if(node.form==='locative')definition=`“${base.w}” sözünün yerlik halı. Yeri və ya vəziyyəti bildirir; “harada?” sualına cavab verir.`;

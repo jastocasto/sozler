@@ -6,6 +6,7 @@ function choose(word){input('search',word);$('searchResults').firstElementChild.
 function assertPair(){assert.equal($('meaningDefinition').lang,'az');assert.equal($('meaningEnglish').lang,'en');assert($('meaningDefinition').textContent.trim());assert($('meaningEnglish').textContent.trim());assert(!$('meaningEnglish').hidden);assert(!$('definitionLanguage').hidden);assert.equal($('definitionLanguage').textContent,'Azərbaycan dilində');assert(!/[\u0400-\u04ff]/u.test($('meaningCard').textContent),'No Russian text in the meaning card');}
 assertPair();assert($('meaningEnglish').textContent.includes('do'));
 for(const word of ['nikel','monetarizm','format','alo','marisxana','astrofizika','kitabça','rüşeym','həmişə','zəng eləmək','təhsil etmək']){choose(word);assertPair();}
+choose('mil');assert.equal($('meaningDefinition').textContent,'İzah hələ əlavə edilməyib.');assert.equal($('meaningEnglish').textContent,'mile');
 choose('monetarizm');assert($('meaningDefinition').textContent.includes('pul'));assert($('meaningEnglish').textContent.includes('money supply'));assert($('meaningSource').querySelector('a').href.includes('ru.wiktionary.org'),'Original attribution survives');
 input('search','money supply');assert($('searchResults').textContent.includes('monetarizm'));assert($('searchResults').querySelector('.preview-az'));assert($('searchResults').querySelector('.preview-en'));
 const m=h.model;

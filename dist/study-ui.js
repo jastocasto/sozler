@@ -84,11 +84,11 @@ function mount({study,model,savedWords,openWord,navigate,analyze}) {
  const reader=root.SozStudyReader.mount({host:boxes.read,study,model,analyze,navigate,openWord,onChange:storageFeedback});
  const vocab=root.SozStudyVocab.mount({host:boxes.vocab,study,model,navigate,discover:discoverWord,onChange:storageFeedback});
  function discoverWord(day,skipped,newWordLevel) {
-  const ratings=study.wordRatings(),textLoaded=model.textLoaded();
+  const ratings=study.wordRatings();
   const eligible=word=>{
    const node=model.byWord.get(word);
    return Boolean(node)&&!ratings.has(word)&&!skipped.has(word)&&
-    (!(textLoaded||newWordLevel&&model.primaryReady(node))||Boolean(root.SozStudyAnswer.englishCue(node)));
+    (!model.primaryReady(node)||Boolean(node.az&&root.SozStudyAnswer.englishCue(node)));
   };
   if(newWordLevel) return model.commonWords().find(node=>model.frequency(node).level===newWordLevel&&eligible(node.w))||null;
   const ordinal=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);

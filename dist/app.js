@@ -80,10 +80,11 @@ function retryMeanings(){
 }
 retryDefinition.onclick=retryMeanings;
 window.addEventListener('online',retryMeanings);
+const pendingAz='İzah hələ əlavə edilməyib.',pendingEn='Definition pending.';
 function preview(n){
  const waiting=!model.primaryReady(n);
- const az=html('small','preview-az',n.az||(waiting?'…':n.special?'Xüsusi':'İzah hələ əlavə edilməyib.'));
- const en=html('small','preview-en',n.en||(waiting?'…':n.special?'Special':'Definition pending.'));
+ const az=html('small','preview-az',n.az||(waiting?'…':n.special?'Xüsusi':pendingAz));
+ const en=html('small','preview-en',n.en||(waiting?'…':n.special?'Special':pendingEn));
  az.lang='az';en.lang='en';return [az,en];
 }
 let toastTimeout;function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.remove('show'),2600);}
@@ -201,9 +202,9 @@ function renderDefinitionPair(n,info=window.WordInfo.describeWord(n,model.byWord
  const ready=model.primaryReady(n),current=wordRequest?.node===n?wordRequest:null;
  const unavailable=!ready&&textStatus==='failed'&&(!current||current.failed);
  const az=$('meaningDefinition'),en=$('meaningEnglish');
- az.textContent=ready?info.definition||(n.special?window.WordInfo.specialMeaning.az:'İzah hələ əlavə edilməyib.')
+ az.textContent=ready?info.definition||(n.special?window.WordInfo.specialMeaning.az:pendingAz)
                      :unavailable?'İzah yüklənmədi.':'İzah yüklənir…';
- en.textContent=ready?info.definitionEnglish||(n.special?window.WordInfo.specialMeaning.en:'Definition pending.')
+ en.textContent=ready?info.definitionEnglish||(n.special?window.WordInfo.specialMeaning.en:pendingEn)
                      :unavailable?'Couldn’t load the definition.':'Loading definition…';
  az.lang='az';en.lang='en';en.hidden=false;$('definitionLanguage').hidden=false;
  retryDefinition.hidden=ready||(!unavailable&&!current?.failed);
@@ -246,7 +247,7 @@ function renderMeaning(n){
  if(n.definitionReview){const a=html('a','translation-notice','SÖZ · izahın dəqiqləşdirilməsi ↗');a.href=n.definitionReviewAttribution||'relations-attribution.json';a.target='_blank';a.rel='noopener';sources.append(a);}
  if(n.definitionAuditStatus==='needs-review')sources.append(html('span','translation-notice','Bu sözün bəzi mənaları hələ dəqiqləşdirilir · Some senses still need review'));
  if(info.translationMethod==='machine')sources.append(html('span','translation-notice','Avtomatik tərcümə · Machine translated'));
- const senses=$('otherSenses');senses.hidden=!info.extraSenses.length;senses.open=false;$('senseList').replaceChildren();for(const sense of info.extraSenses){const li=html('li'),az=html('span','sense-az',sense.az),en=html('span','sense-en',sense.en);az.lang='az';en.lang='en';li.append(az,en);$('senseList').append(li);}
+ const senses=$('otherSenses');senses.hidden=!info.extraSenses.length;senses.open=false;$('senseList').replaceChildren();for(const sense of info.extraSenses){const li=html('li'),az=html('span','sense-az',sense.az||pendingAz),en=html('span','sense-en',sense.en||pendingEn);az.lang='az';en.lang='en';li.append(az,en);$('senseList').append(li);}
 
 }
 

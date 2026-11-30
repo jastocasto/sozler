@@ -138,14 +138,60 @@ function semanticDerivations(nodes,byWord,englishRules){
  }
  for(const node of nodes)repair(node);
 }
+const glossKey=text=>text.toLocaleLowerCase('az').normalize('NFC').match(/[\p{L}\p{N}]+/gu)?.join(' ')||'';
+function repeatsWord(key,headword){
+ if(!key||!headword)return false;
+ while(key.startsWith(headword+' '))key=key.slice(headword.length+1);
+ return key===headword;
+}
+function azerbaijaniGloss(value,headword){
+ const text=meaningText(value);
+ if(!text)return text;
+ if(repeatsWord(glossKey(text),headword))return '';
+ const parts=text.split(/([,;])\s*(?![^()]*\))/u);
+ if(parts.length===1)return text;
+ const keys=parts.filter((_,index)=>index%2===0).map(glossKey);
+ if(keys.some(key=>key.split(' ').length>4))return text;
+ const kept=[],seen=new Set();
+ for(const [index,key] of keys.entries()){
+  if(!key||repeatsWord(key,headword)||seen.has(key))continue;
+  kept.push((kept.length?parts[index*2-1]+' ':'')+parts[index*2].trim());seen.add(key);
+ }
+ return kept.length===keys.length?text:kept.join('');
+}
 function cleanDefinition(node) {
- const az=meaningText(node.az),en=meaningText(node.en),senses=node.bilingualSenses;
- if(az===node.az&&en===node.en&&!senses?.some(s=>meaningText(s.az)!==s.az||meaningText(s.en)!==s.en))return false;
- const remaining=(senses||[]).map(s=>({...s,az:meaningText(s.az),en:meaningText(s.en)})).filter(s=>s.az||s.en);
- node.az=az||remaining.find(s=>s.az)?.az||'';
+ const headword=glossKey(node.w),cleanAz=value=>azerbaijaniGloss(value,headword);
+ const az=cleanAz(node.az),en=meaningText(node.en),senses=node.bilingualSenses;
+ const cleaned=senses?.map(s=>{
+  const az=cleanAz(s.az),en=meaningText(s.en);
+  return az===s.az&&en===s.en?s:{...s,az,en};
+ });
+ if(az===node.az&&en===node.en&&!cleaned?.some((s,i)=>s!==senses[i]))return false;
+ const remaining=(cleaned||[]).filter(s=>s.az||s.en);
+ node.az=az||remaining.find(s=>s.az&&(!en||s.en===en))?.az||'';
  node.en=en||remaining.find(s=>s.en)?.en||'';
  if(senses)node.bilingualSenses=remaining;
  return true;
+}
+function expandLinkedDefinitions(nodes,byWord,adjacency){
+ // Reuse a definition only when a sourced synonym supports the same English sense.
+ const key=text=>text?.trim().replace(/[.!?]+$/u,'').toLocaleLowerCase('az');
+ const updates=[];
+ for(const node of nodes){
+  const target=byWord.get(key(node.az));
+  if(!target||target===node||target.pos!==node.pos||!target.definitionSources?.length||!node.en||node.en.toLowerCase()!==target.en?.toLowerCase())continue;
+  if(!target.az||target.az.trim().split(/\s+/u).length<4||byWord.has(key(target.az)))continue;
+  if(!adjacency.get(node.id).some(link=>link.node===target&&link.edge.type==='syn'&&link.edge.evidence.length))continue;
+  updates.push([node,target]);
+ }
+ for(const [node,target] of updates){
+  const previous=node.az;
+  node.az=target.az;
+  if(node.bilingualSenses)node.bilingualSenses=node.bilingualSenses.map(s=>s.az===previous&&s.en===node.en?{...s,az:node.az}:s);
+  node.azerbaijani=normalize([node.az,...(node.bilingualSenses||[]).map(s=>s.az)].join('; '));
+  node.definitionMethod='cross-reference';node.definitionBase=target.w;
+  node.definitionSources=[...new Map([...(node.definitionSources||[]),...target.definitionSources].map(ref=>[ref.url,ref])).values()];
+ }
 }
 const types = {
  root:{name:'eyni kök',description:'Eyni kök və törəmə sözlər',color:'#5072e3',fill:'#5072e3',border:'#5072e3',text:'#ffffff',order:0},
@@ -273,6 +319,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  const adjacency=new Map(nodes.map(n=>[n.id,[]]));
  for(const e of edges){adjacency.get(e.a.id).push({node:e.b,edge:e});adjacency.get(e.b.id).push({node:e.a,edge:e});}
+ expandLinkedDefinitions(nodes,byWord,adjacency);
  for(const list of adjacency.values())list.sort((a,b)=>types[a.edge.type].order-types[b.edge.type].order||collator.compare(a.node.w,b.node.w));
  const related=(n,filters=new Set(Object.keys(types)))=>(adjacency.get(n.id)||[]).filter(x=>filters.has(x.edge.type));
  const alphabetical=[...nodes].sort((a,b)=>collator.compare(a.w,b.w));
