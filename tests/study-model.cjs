@@ -20,7 +20,7 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
 
 {
   const storage = new TestStorage(), r = repo(storage);
-  assert.deepEqual(r.settings(), {minutes:20, speaking:true, newWords:10, startPage:'today'});
+  assert.deepEqual(r.settings(), {minutes:20, speaking:true, newWords:10, newWordLevel:'', startPage:'today'});
   assert.equal(r.word('gözəl'), null);
   assert.equal(r.summary(90856).unassessed, 90856);
   r.trackWord('gözəl');
@@ -43,7 +43,7 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   r.setContext('gözəl', {text:'  Bu necə gözəl söhbətdir!  ', source:'https://example.org/audio', seconds:74});
   const reopened = repo(storage);
   assert.deepEqual(reopened.word('gözəl').context, {text:'Bu necə gözəl söhbətdir!', source:'https://example.org/audio', seconds:74});
-  assert.deepEqual(reopened.settings(), {minutes:25, speaking:false, newWords:10, startPage:'today'}, 'Old routine settings get the new default word goal');
+  assert.deepEqual(reopened.settings(), {minutes:25, speaking:false, newWords:10, newWordLevel:'', startPage:'today'}, 'Old routine settings get the default deck goal and level');
   const detached = reopened.word('gözəl');
   detached.context.text = 'changed'; detached.evidence.listen.correct = 9000;
   assert.equal(reopened.word('gözəl').evidence.listen.correct, 0);
@@ -58,10 +58,13 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   const restored = repo();
   restored.importJSON(r.exportJSON());
   assert.equal(restored.settings().newWords, 10, 'An older backup gets the default deck target');
-  r.setSettings({startPage:'atlas',newWords:7});
-  assert.deepEqual(repo(storage).settings(), {minutes:25, speaking:false, newWords:7, startPage:'atlas'});
+  assert.equal(restored.settings().newWordLevel, '', 'An older backup gets the default level');
+  r.setSettings({startPage:'atlas',newWords:7,newWordLevel:'A2'});
+  assert.deepEqual(repo(storage).settings(), {minutes:25, speaking:false, newWords:7, newWordLevel:'A2', startPage:'atlas'});
   restored.importJSON(r.exportJSON());
   assert.equal(restored.settings().newWords, 7, 'The deck target travels with the backup');
+  assert.equal(restored.settings().newWordLevel, 'A2', 'The new-word level travels with the backup');
+  assert.throws(() => r.setSettings({newWordLevel:'A3'}));
   assert.throws(() => r.setSettings({startPage:'settings'}));
 }
 

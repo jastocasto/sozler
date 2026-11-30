@@ -83,13 +83,15 @@ function mount({study,model,savedWords,openWord,navigate,analyze}) {
  const media=root.SozStudyMedia.mount({host:boxes.media,study,model,sources,onChange:storageFeedback});
  const reader=root.SozStudyReader.mount({host:boxes.read,study,model,analyze,navigate,openWord,onChange:storageFeedback});
  const vocab=root.SozStudyVocab.mount({host:boxes.vocab,study,model,navigate,discover:discoverWord,onChange:storageFeedback});
- function discoverWord(day,skipped) {
-  const ordinal=Math.floor(Date.parse(day+'T00:00:00Z')/86400000),ratings=study.wordRatings();
+ function discoverWord(day,skipped,newWordLevel) {
+  const ratings=study.wordRatings(),textLoaded=model.textLoaded();
   const eligible=word=>{
    const node=model.byWord.get(word);
    return Boolean(node)&&!ratings.has(word)&&!skipped.has(word)&&
-    (!model.textLoaded()||Boolean(root.SozStudyAnswer.englishCue(node)));
+    (!(textLoaded||newWordLevel&&model.primaryReady(node))||Boolean(root.SozStudyAnswer.englishCue(node)));
   };
+  if(newWordLevel) return model.commonWords().find(node=>model.frequency(node).level===newWordLevel&&eligible(node.w))||null;
+  const ordinal=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);
   const fromReading=study.words().find(record=>record.reading&&eligible(record.key));
   if(fromReading)return model.byWord.get(fromReading.key);
   const bookmarks=Array.from(savedWords?.()||[]),bookmarked=bookmarks.find(word=>eligible(word)&&model.byWord.has(word));
@@ -141,13 +143,13 @@ function mount({study,model,savedWords,openWord,navigate,analyze}) {
   return list;
  }
  function renderToday() {
-  const {rows,minutes}=daily(),summary=study.summary(model.nodes.length),{target,started,completed,due}=vocab.status(summary);
+  const {rows,minutes}=daily(),summary=study.summary(model.nodes.length),{target,started,completed,due,learnLabel}=vocab.status(summary);
   const grid=element('div','study-today-grid study-home-grid'),lead=element('section','study-lead');
   const leadTitle=element('div','study-lead-title');
   leadTitle.append(element('h2','','Daily vocabulary'),element('span','study-tally',completed+' / '+target));
   const meter=element('progress');meter.max=target;meter.value=completed;meter.setAttribute('aria-label','New words mastered today');
   const actions=element('div','study-word-actions');
-  if(completed<target)actions.append(button(started?'Continue flashcards':'Learn '+target+' words','study-cta',()=>navigate('vocab/new')));
+  if(completed<target)actions.append(button(started?'Continue flashcards':learnLabel,'study-cta',()=>navigate('vocab/new')));
   if(due)actions.append(button('Review '+due+' due','study-button',()=>navigate('vocab/review')));
   if(!actions.childElementCount)actions.append(button('Open word banks','study-button',()=>navigate('vocab')));
   const reading=reader.readingShortcut();

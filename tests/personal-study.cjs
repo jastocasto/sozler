@@ -172,4 +172,34 @@ assert(reader.querySelector('.reader-book').textContent.includes('7 pages'));
 assert.equal(reader.querySelector('.reader-book .study-cta').textContent,'Open book · Page 17');
 tab('home');
 assert($('studyToday').textContent.includes('Continue Qaranlıq günəş'));
-console.log('PASS five-tab navigation, Today by default, daily card and bank flow, map mastery, attached media and reading sources, restored settings, quiz evidence and race guard.');
+
+store.setSettings({newWords:10});
+window.dispatchEvent(new window.Event('pageshow'));
+tab('vocab');
+choose('vocabNewWordLevel','A2');
+assert.equal($('studyVocab').querySelector('.study-cta').textContent,'Learn 10 A2 words');
+tab('home');
+assert.equal($('studyToday').querySelector('.study-cta').textContent,'Learn 10 A2 words');
+$('studyToday').querySelector('.study-cta').click();
+h.model.ensureText();
+const a2Words=new Set();
+for(let i=0;i<10;i++){
+ const card=$('studyVocab').querySelector('.vocab-card');
+ const key=card.querySelector('h2').textContent;
+ const {rank,level}=h.model.frequency(h.model.byWord.get(key));
+ assert.equal(level,'A2');
+ assert.equal(card.querySelector('.vocab-word-level').textContent,'A2');
+ assert(card.querySelector('.vocab-word-meta').textContent.includes('Usage rank #'+rank.toLocaleString('en')));
+ card.querySelector('.vocab-reveal').click();
+ assert.equal(card.querySelector('.vocab-word-level').textContent,'A2');
+ assert(card.querySelector('.vocab-definition p[lang="en"]').textContent);
+ a2Words.add(key);
+ card.querySelector('.vocab-rate[data-rating="3"]').click();
+}
+assert.equal(a2Words.size,10);
+tab('vocab');
+assert.equal($('vocabNewWordLevel').value,'A2');
+choose('vocabNewWordLevel','A1');
+$('studyVocab').querySelector('.study-cta').click();
+assert.equal($('studyVocab').querySelector('.vocab-word-level').textContent,'A2','Changing the level preserves the cards already in today’s drill');
+console.log('PASS study navigation, daily card and bank flow, level-filtered decks, usage metadata, map mastery, and attached media and reading sources.');

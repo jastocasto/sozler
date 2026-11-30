@@ -9,6 +9,7 @@ const conditions = ['normal', 'slower', 'replay', 'transcript', 'independent', '
 const intervals = [1, 3, 7, 14, 30, 60, 120, 180];
 const cardIntervals = [1, 3, 7];
 const cardDecks = ['new', 'review'];
+const newWordLevels = Object.freeze(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
 const dayMs = 86400000;
 const calendar = new Intl.DateTimeFormat('en-CA', {
   timeZone:'Asia/Baku', year:'numeric', month:'2-digit', day:'2-digit'
@@ -59,6 +60,10 @@ function checkedSettings(value) {
   if ('newWords' in value) {
     if (!Number.isInteger(value.newWords) || value.newWords < 1 || value.newWords > 30) throw new Error('Choose from 1 to 30 new words per day');
     result.newWords = value.newWords;
+  }
+  if ('newWordLevel' in value) {
+    if (value.newWordLevel !== '' && !newWordLevels.includes(value.newWordLevel)) throw new Error('Choose a vocabulary level from A1 to C2');
+    result.newWordLevel = value.newWordLevel;
   }
   if ('startPage' in value) {
     if (value.startPage !== 'atlas' && value.startPage !== 'today') throw new Error('Choose the atlas or today’s practice');
@@ -163,7 +168,7 @@ function dailyTotals(row) {
 }
 
 function snapshot() {
-  return {words:new Map(), lessons:new Map(), days:new Map(), settings:{minutes:20, speaking:true, newWords:10, startPage:'today'}};
+  return {words:new Map(), lessons:new Map(), days:new Map(), settings:{minutes:20, speaking:true, newWords:10, newWordLevel:'', startPage:'today'}};
 }
 
 function applyRating(item, event, day, stats, awaitingRecall = false) {
@@ -583,7 +588,7 @@ function create(options = {}) {
   };
 }
 
-const api = {create, dayKey, channels:[...channels]};
+const api = {create, dayKey, channels:[...channels], newWordLevels};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SozStudyModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

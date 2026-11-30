@@ -37,8 +37,10 @@ function mount({host, study, model, navigate, discover, onChange}) {
   return control;
  }
  function status(summary = study.summary(model.nodes.length)) {
-  const started = summary.today.newCards, target = Math.max(study.settings().newWords,started);
-  return {target, started, completed:summary.today.newMastered, due:summary.dueCards};
+  const {newWords,newWordLevel} = study.settings();
+  const started = summary.today.newCards, target = Math.max(newWords,started);
+  const learnLabel = 'Learn ' + words(target,newWordLevel ? newWordLevel + ' word' : 'word');
+  return {target, started, completed:summary.today.newMastered, due:summary.dueCards, newWordLevel, learnLabel};
  }
  function wordMeter(value, maximum, label) {
   const meter = element('progress');
@@ -63,14 +65,26 @@ function mount({host, study, model, navigate, discover, onChange}) {
   return panel;
  }
  function dailyDecks(summary) {
-  const {target, started, completed, due} = status(summary), grid = element('div', 'vocab-decks');
+  const {target, started, completed, due, newWordLevel, learnLabel} = status(summary), grid = element('div', 'vocab-decks');
   const fresh = element('section', 'study-section vocab-deck-tile');
   fresh.append(element('h2', '', 'New words'), element('p', '', completed + ' / ' + target + ' mastered today'),
    wordMeter(completed, target, 'New words mastered today'));
-  const start = button(completed >= target ? 'Daily goal complete' : started ? 'Continue new words' : 'Learn ' + target + ' words',
+  const start = button(completed >= target ? 'Daily goal complete' : started ? 'Continue new words' : learnLabel,
    'study-cta', () => navigate('vocab/new'));
   start.disabled = completed >= target;
-  fresh.append(start);
+  const filter = element('label', 'vocab-level-filter');
+  const select = element('select');select.id = 'vocabNewWordLevel';
+  for (const value of ['',...root.SozStudyModel.newWordLevels]) {
+   const option = element('option', '', value || 'Any level');
+   option.value = value;option.selected = value === newWordLevel;select.append(option);
+  }
+  select.addEventListener('change', () => {
+   study.setSettings({newWordLevel:select.value});
+   if (!started && !start.disabled) start.textContent = status(summary).learnLabel;
+   onChange();
+  });
+  filter.append(element('span', '', 'Level for new words'),select);
+  fresh.append(filter,start);
   const review = element('section', 'study-section vocab-deck-tile');
   review.append(element('h2', '', 'Review'), element('p', '', due ? words(due, 'word') + ' due today' : 'You’re caught up on reviews.'));
   const next = button('Review due words', 'study-button', () => navigate('vocab/review'));
@@ -146,10 +160,10 @@ function mount({host, study, model, navigate, discover, onChange}) {
   if (day !== deckDay) { deckDay = day; skipped = new Set(); }
   return day;
  }
- function nextWord(day, {target, started}) {
+ function nextWord(day, {target, started, newWordLevel}) {
   if (deck.mode === 'new') {
    if (started < target) {
-    const fresh = discover(day,skipped);
+    const fresh = discover(day,skipped,newWordLevel);
     if (fresh) return fresh;
    }
    const word = study.newCardQueue().find(key => !skipped.has(key));
@@ -158,8 +172,9 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const word = study.reviewCards({level:deck.level, dueOnly:deck.level === undefined}).find(key => !skipped.has(key));
   return model.byWord.get(word) || null;
  }
- function finished(body, {target, completed, due}) {
-  const title = deck.mode === 'new' ? (completed >= target ? 'Daily goal complete' : 'No more available cards') : 'Review complete';
+ function finished(body, {target, completed, due, newWordLevel}) {
+  const unavailable = newWordLevel ? 'No more ' + newWordLevel + ' cards available' : 'No more available cards';
+  const title = deck.mode === 'new' ? (completed >= target ? 'Daily goal complete' : unavailable) : 'Review complete';
   body.append(element('h2', '', title));
   if (deck.mode === 'new') body.append(element('p', '', completed + ' / ' + target + ' new words mastered today.'));
   const controls = element('div', 'vocab-card-actions');
@@ -217,10 +232,20 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const heading = element('h2','vocab-headword',value);heading.lang=language;heading.tabIndex=-1;
   return heading;
  }
+ function wordMetadata(node) {
+  const {rank,level} = model.learnerLevel(node);
+  const metadata = element('div','vocab-word-meta');
+  const badge = element('span','vocab-word-level',rank ? level : level+'?');
+  badge.title = rank ? 'Estimated CEFR level from corpus usage' : 'Provisional level without a corpus rank';
+  const popularity = element('span','',rank ? 'Usage rank #' + number.format(rank) : 'Usage unranked');
+  if (rank) popularity.title = 'Rank 1 is the most frequent word in the corpus';
+  metadata.append(badge,popularity);
+  return metadata;
+ }
  function revealCard(body,node,rate) {
   const answer=element('div','vocab-answer'), title=resultHeading(node.w,'az');
   const [sense,...extra]=checker.sensePairs(node);
-  answer.append(title,definitionsFor(sense));
+  answer.append(title,wordMetadata(node),definitionsFor(sense));
   if (extra.length) {
    const more=element('details','vocab-more-senses');
    more.append(element('summary','','Other dictionary senses'));
@@ -279,7 +304,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
     revealCard(body,node,rate);
    },() => { if (host.contains(view)) { notice.textContent='The definition couldn’t load. Try again.';flip.disabled=false; } });
   }
-  view.append(top,heading,flip,notice,ratingButtons(rate));body.replaceChildren(view);
+  view.append(top,heading,wordMetadata(node),flip,notice,ratingButtons(rate));body.replaceChildren(view);
   cardKeys={reveal,rate};
 
  }
