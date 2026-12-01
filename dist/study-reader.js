@@ -3,6 +3,7 @@
 'use strict';
 
 const bookTitle = 'Qaranlıq günəş';
+const bookEdition = 'qacis-162-169';
 const shelfKey = 'soz-toxumasi:reader:v1';
 const placeKey = 'soz-toxumasi:reader-place';
 const idPattern = /^[a-z0-9-]{1,80}$/;
@@ -25,6 +26,21 @@ function validatePages(input) {
    throw Error('This backup contains an invalid reading page.');
   }
   const record = {id,title,page,text,updated};
+  if (value.edition!==undefined) {
+   if (!label(value.edition,80)) throw Error('This reading page has an invalid edition.');
+   record.edition=value.edition;
+  }
+  if (value.italics !== undefined) {
+   let previousEnd=0;
+   if (!Array.isArray(value.italics) || !value.italics.every(range=>{
+    if (!Array.isArray(range)||range.length!==2) return false;
+    const [start,end]=range;
+    if (!Number.isInteger(start)||!Number.isInteger(end)||start<previousEnd||start>=end||end>text.length) return false;
+    previousEnd=end;return true;
+   })) throw Error('This reading page has invalid italic text ranges.');
+   if (value.italics.length) record.italics=value.italics.map(range=>[...range]);
+  }
+  if (value.continuation===true) record.continuation=true;
   if (chapter !== undefined) {
    if (!chapter || !label(chapter.number,16) || !chapter.number.trim() || !label(chapter.title,120)) {
     throw Error('This reading page has an invalid chapter heading.');
@@ -100,6 +116,7 @@ function resumeFrom(records) {
 async function openPrivateLink(status,retry) {
  const link=root.location.hash.match(/^#([a-f0-9]{20})\.([A-Za-z0-9_-]{43})$/);
  if (!link) { root.location.replace('/#study/read');return; }
+ if (link[1]==='a6b7d7df61995c7128e5') { root.location.replace('/#study/read/cover');return; }
  if (retry) retry.hidden=true;
  status.textContent='Opening your book…';
  try {
@@ -120,7 +137,7 @@ async function openPrivateLink(status,retry) {
  }
 }
 function wordsOnPage(text, model, matchName) {
- const words = [...text.matchAll(/[\p{L}\p{M}]+(?:['’‐‑-][\p{L}\p{M}]+)*/gu)];
+ const words = [...text.matchAll(/\d+(?:[-‐‑](?:cı|ci|cu|cü)(?![\p{L}\p{M}]))?|[\p{L}\p{M}]+(?:['’‐‑-][\p{L}\p{M}]+)*/gu)];
  const parts = [];
  let cursor = 0;
  for (let i = 0; i < words.length; i++) {
@@ -144,6 +161,104 @@ function wordsOnPage(text, model, matchName) {
  if (cursor < text.length) parts.push(text.slice(cursor));
  return parts;
 }
+// Keep the selected letters styled when the review textarea is corrected.
+function reviseItalics(ranges,oldText,newText) {
+ if (!ranges.length||oldText===newText) return ranges;
+ let start=0,oldEnd=oldText.length,newEnd=newText.length;
+ while (start<oldEnd&&start<newEnd&&oldText[start]===newText[start]) start++;
+ while (oldEnd>start&&newEnd>start&&oldText[oldEnd-1]===newText[newEnd-1]) {oldEnd--;newEnd--;}
+ const delta=newEnd-oldEnd;
+ return ranges.flatMap(([a,b])=>{
+  if (b<=start) return [[a,b]];
+  if (a>=oldEnd) return [[a+delta,b+delta]];
+  // Replacing styled text, including a whole italic phrase, preserves its style.
+  const from=a<=start?a:newEnd, to=b>=oldEnd?b+delta:start;
+  return from<to?[[from,to]]:[];
+ });
+}
+function changeItalicSelection(ranges,start,end) {
+ if (start>=end) return ranges;
+ if (ranges.some(([a,b])=>a<=start&&b>=end)) {
+  return ranges.flatMap(([a,b])=>b<=start||a>=end?[[a,b]]:[[a,start],[end,b]].filter(([x,y])=>x<y));
+ }
+ const merged=[];
+ for (const next of [...ranges,[start,end]].sort((a,b)=>a[0]-b[0])) {
+  const last=merged.at(-1);
+  if (last&&last[1]>=next[0]) last[1]=Math.max(last[1],next[1]);
+  else merged.push([...next]);
+ }
+ return merged;
+}
+// A monotonic cursor supports prose, punctuation and the contents of a word button alike.
+function styledAppender(document,ranges=[]) {
+ let index=0;
+ return (element,text,start)=>{
+  const end=start+text.length;
+  let pos=start;
+  while (pos<end) {
+   while (index<ranges.length&&ranges[index][1]<=pos) index++;
+   const range=ranges[index], italic=range&&range[0]<=pos;
+   const stop=range?Math.min(end,italic?range[1]:range[0]):end;
+   const part=document.createTextNode(text.slice(pos-start,stop-start));
+   if (italic) {const em=document.createElement('em');em.append(part);element.append(em);}
+   else element.append(part);
+   pos=stop;
+  }
+ };
+}
+// A folio keeps the printed halves. Lookup uses a whole word only across consecutive pages.
+function pageBreakWord(left,right) {
+ if (!left || !right || !numericFolio(left.page) || numericFolio(right.page)!==Number(left.page)+1 ||
+     readingSpelling(left.title)!==readingSpelling(right.title) || right.chapter) return null;
+ const tail=left.text.match(/([\p{L}\p{M}]+)[-\u00ad]$/u);
+ const head=right.text.match(/^([\p{Ll}][\p{L}\p{M}]*)/u);
+ if (!tail || !head) return null;
+ const hyphen=readingSpelling(tail[1])===readingSpelling(head[0])?'-':'';
+ return {start:tail.index,end:head[0].length,word:tail[1]+hyphen+head[0]};
+}
+function bookMatches(volume,query) {
+ const needle=query.trim().normalize('NFC').toLocaleLowerCase('az');
+ if (!needle) return [];
+ const results=[];
+ for (let i=0;i<volume.length;i++) {
+  const page=volume[i],join=pageBreakWord(page,volume[i+1]);
+  const text=join?page.text.slice(0,join.start)+join.word:page.text;
+  const folded=text.toLocaleLowerCase('az');
+  let start=0;
+  while ((start=folded.indexOf(needle,start))!==-1) {
+   if (start>=page.text.length-(join?1:0)) break;
+   const end=start+needle.length;
+   results.push({id:page.id,page:page.page,start,end:Math.min(end,page.text.length),
+    snippet:text.slice(Math.max(0,start-28),Math.min(text.length,end+38)).replace(/\s+/gu,' ').trim()});
+   start=end;
+  }
+ }
+ return results;
+}
+// Require evidence throughout the leaf. A matching footer or a repeated paragraph
+// alone cannot identify a particular printing of a page.
+function proofreadMatch(scan,title,edition) {
+ const words=text=>text.normalize('NFC').toLocaleLowerCase('az').match(/[\p{L}\p{N}]+/gu)||[];
+ const scanned=words(scan.text);
+ if (scanned.length<45) return null;
+ const pairs=new Set(scanned.slice(1).map((word,index)=>scanned[index]+' '+word));
+ let match=null;
+ for (const page of edition) {
+  if (readingSpelling(page.title)!==readingSpelling(title) || scan.page&&!samePage(page.page,scan.page)) continue;
+  const printed=words(page.text);
+  if (printed.length<45||scanned.length<printed.length*.75||scanned.length>printed.length*1.4) continue;
+  const coverage=[0,1,2].map(third=>{
+   const start=Math.floor(printed.length*third/3),end=Math.floor(printed.length*(third+1)/3);
+   let found=0;
+   for (let j=start+1;j<end;j++) if (pairs.has(printed[j-1]+' '+printed[j])) found++;
+   return found/(end-start-1);
+  });
+  if (Math.min(...coverage)<.53 || coverage.reduce((sum,n)=>sum+n,0)/3<.70) continue;
+  if (match) return null;
+  match=page;
+ }
+ return match;
+}
 function excerpt(text, start, end) {
  const breaks = /[.!?\n…]/u;
  let before = start, after = end;
@@ -161,14 +276,21 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  const book=root.SozReaderBook;
  const names=root.SozReaderNames.create(book?.names??[],root.SozMorphology,readingSpelling);
  const bookPages=new Map(validatePages(root.SozReaderBookPages ?? []).map(page=>[page.id,page]));
+ const printedFolios=new Map([...bookPages.values()].map(page=>[numericFolio(page.page),page]));
  const lexicon=new Map();
  for (const entry of book?.glossary ?? []) {
   const spell=entry.word[0]===entry.word[0].toLocaleLowerCase('az')?readingSpelling:value=>value;
   for (const key of [entry.word,...entry.forms]) lexicon.set(spell(key),entry);
+  if (spell===readingSpelling) {
+   for (const {singular,plural} of root.SozMorphology.declension(entry.word)[0].rows) {
+    lexicon.set(spell(singular),entry);lexicon.set(spell(plural),entry);
+   }
+  }
  }
  const pages=new Map();
  let current=null, scanJob=null, bubble=null, draft=null, fields=null, shelfStatus='',photoURL=null;
  let highlighted=[], selectionTimer, touch=null, quietUntil=0;
+ let findTarget=null, openVolume=[];
  let fontSize=0;
  try { fontSize=Math.max(-2,Math.min(3,Number(root.localStorage.getItem('soz-toxumasi:reader-font'))||0)); } catch {}
  function node(tag, className, text) {
@@ -195,9 +317,27 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   catch { shelfStatus='This browser could not save the page. It is available in this session and in a backup.';return false; }
  }
  function savedPages() { readShelf();return [...pages.values()].sort((a,b) => b.updated-a.updated); }
+ // Personal scans stay in backups. Where the new edition supplies the same
+ // folio, open its proofread text until the reader explicitly edits it again.
+ function replacement(page) {
+  if (!page||page.edition===bookEdition||readingSpelling(page.title)!==readingSpelling(bookTitle)) return null;
+  const folio=numericFolio(page.page);
+  return printedFolios.get(folio) || (folio>=158&&folio<=161 ? printedFolios.get(162) : null);
+ }
+ function retiredId(id) { return /^qaranliq-gunes-(158|159|160|161)$/.test(id); }
+ function currentId(id) {
+  const personal=pages.get(id);
+  return replacement(personal)?.id || (!personal&&retiredId(id) ? printedFolios.get(162)?.id : id);
+ }
+ function resumeReading(records) {
+  const id=currentId(bookmark());
+  return records.find(page=>page.id===id) || firstPage(records);
+ }
  function libraryPages() {
   readShelf();
-  return [...new Map([...bookPages,...pages]).values()].sort((a,b)=>b.updated-a.updated||pageOrder.compare(a.page,b.page));
+  const visible=new Map(bookPages);
+  for (const page of pages.values()) if (!replacement(page)) visible.set(page.id,page);
+  return [...visible.values()].sort((a,b)=>b.updated-a.updated||pageOrder.compare(a.page,b.page));
  }
  function restore(records) { readShelf();const added=mergePages(pages,records);return {added,saved:!records.length || storeShelf()}; }
  function readerMode(active,controls=false) {
@@ -219,7 +359,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   photoURL=null;
  }
  function close() {
-  if (fields && !current) draft = {title:fields.title.value,page:fields.page.value,text:fields.text.value,chapter:readChapter(fields),batch:fields.batch};
+  if (fields && !current) draft = {title:fields.title.value,page:fields.page.value,text:fields.text.value,chapter:readChapter(fields),italics:fields.italics,continuation:fields.continuation,batch:fields.batch};
   if (current&&!fields&&scroll) positions.set(current.id,scroll.scrollTop);
   clearTimeout(selectionTimer);clearTimeout(touch?.timer);touch=null;
   scanJob?.abort();scanJob=null;releasePhoto();closeLookup();current=null;fields=null;readerMode(false);host.replaceChildren();
@@ -231,14 +371,14 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  }
  function bookPagesIn(entries) { return entries.filter(page=>page.title===bookTitle); }
  function readingShortcut() {
-  const entry=resumeFrom(libraryPages());
+  const entry=resumeReading(libraryPages());
   if (!entry) return null;
-  const continuing=bookmark()===entry.id;
+  const continuing=currentId(bookmark())===entry.id;
   const route=book&&entry.title===bookTitle&&!continuing?'read/cover':'read/'+entry.id;
   return {route,label:(continuing?'Continue ':'Open ')+entry.title};
  }
  function showCover(entries) {
-  const entry=resumeFrom(bookPagesIn(entries));
+  const entry=resumeReading(bookPagesIn(entries));
   if (!entry) return;
   readerMode(true);
   const frame=node('section','reader-front');
@@ -263,7 +403,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  }
  function showGlossary(entries, directory=false) {
   const panel=node('section','reader-glossary study-section');
-  const backTo=resumeFrom(bookPagesIn(entries));
+  const backTo=resumeReading(bookPagesIn(entries));
   const actions=node('div','reader-actions');
   const back=button(backTo?'Back to '+pageLabel(backTo).toLowerCase():'Reading desk','study-button',
    ()=>navigate(backTo?'read/'+backTo.id:'read'));
@@ -301,7 +441,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const details=node('div','reader-book-details');
   details.append(title,node('p','study-note',book?.author ?? 'Zaur Pənahov'));
   const volume=bookPagesIn(entries).sort((a,b)=>pageOrder.compare(a.page,b.page));
-  const start=resumeFrom(volume);
+  const start=resumeReading(volume);
   if (start) {
    const first=volume[0].page,last=volume.at(-1).page;
    const range=first&&last&&first!==last?' · '+first+'–'+last:'';
@@ -383,11 +523,40 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   page.maxLength=20;page.value=entry?.page??draft?.page??'';page.inputMode='numeric';
   text.maxLength=maxPageLength;text.rows=7;text.lang='az';text.spellcheck=false;text.value=entry?.text??draft?.text??'';
   text.placeholder='Paste Azerbaijani text or scan a page.';
-  fields={title,page,text,chapterNumber,chapterTitle,batch:entry?null:draft?.batch};
+  const initial=entry||draft;
+  fields={title,page,text,chapterNumber,chapterTitle,batch:entry?null:draft?.batch,
+   italics:initial?.italics||[],continuation:initial?.continuation===true};
+  let previousText=text.value;
+  const proof=node('details','reader-proof'), sample=node('div','reader-proof-text');
+  sample.lang='az';
+  const format=button('Italic','reader-tool reader-italic',()=>{
+   const start=text.selectionStart,end=text.selectionEnd;
+   if (!(start<end)) {text.focus();status.textContent='Select the words in Page text to change their italics.';return;}
+   fields.italics=changeItalicSelection(fields.italics,start,end);text.focus();text.setSelectionRange(start,end);
+   proof.open=true;updateProof();
+  });
+  function updateProof() {
+   if (!proof.open) return;
+   sample.replaceChildren();
+   styledAppender(document,fields.italics)(sample,text.value,0);
+  }
+  const carry=node('input');carry.type='checkbox';carry.checked=fields.continuation;
+  carry.addEventListener('change',()=>{fields.continuation=carry.checked;});
+  const carryLabel=node('label','reader-continue-option');carryLabel.append(carry,'First paragraph continues the previous page');
+  proof.append(node('summary','','Check typesetting'),carryLabel,sample);
+  proof.addEventListener('toggle',updateProof);
+  text.addEventListener('input',()=>{
+   fields.italics=reviseItalics(fields.italics,previousText,text.value);previousText=text.value;updateProof();
+  });
   const photoOptions=node('details','reader-photo-options'), layout=node('select','study-input'),rotation=node('select','study-input');
   const preview=node('details','reader-photo-preview'),photo=node('img'),pageNote=node('p','reader-status');
   const chapterNote=node('p','reader-status'),reviewNote=node('p','reader-status reader-scan-note');
   const replace=node('div','reader-replace');replace.hidden=true;
+  const rawScan=button('Use raw scan','study-text-link',()=>{
+   const batch=fields.batch;
+   if (batch?.active?.original) review(batch.active.original);
+  });
+  rawScan.hidden=true;
   preview.hidden=true;photo.alt='Page photo for comparing with the scan';
   preview.append(node('summary','','Compare with photo'),photo);
   page.setAttribute('aria-describedby','reader-folio-note');pageNote.id='reader-folio-note';
@@ -428,7 +597,8 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   function showPhoto() {
    releasePhoto();photo.removeAttribute('src');
    const scan=fields.batch?.active;
-   reviewNote.textContent=scan?.weak?'Some text may be unclear. Compare the scan with the photo before saving.':'';
+   rawScan.hidden=!scan?.original;
+   reviewNote.textContent=scan?.original?'Matched the proofread text and formatting for page '+scan.page+'.':scan?.weak?'Some text may be unclear. Compare the scan with the photo before saving.':'';
    if (scan?.photo&&root.URL?.createObjectURL) photoURL=root.URL.createObjectURL(scan.photo);
    preview.hidden=!photoURL;
    if (photoURL) photo.src=photoURL;
@@ -439,13 +609,15 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    batch.active=result;
    batch.estimate=(!result.page&&inferredFolio(result.slot,[...batch.confirmed,...batch.remaining]))||'';
    const manual=first?page.value.trim():'';
-   text.value=result.text.slice(0,maxPageLength);
+   text.value=result.text.slice(0,maxPageLength);previousText=text.value;
+   fields.italics=(result.italics||[]).filter(([start])=>start<text.value.length).map(([start,end])=>[start,Math.min(end,text.value.length)]);
+   fields.continuation=result.continuation===true;carry.checked=fields.continuation;updateProof();
    page.value=result.page||manual||batch.estimate;
    if (result.chapter||!first||!samePage(manual,page.value)) setChapter(result.chapter);
    clearReplacement();showPhoto();metadata();reviewStatus();
   }
   for (const input of [page,title,chapterNumber,chapterTitle,text]) input.addEventListener('input',()=>{
-   clearReplacement();if(input!==text)metadata();
+   clearReplacement();rawScan.hidden=true;if(input!==text)metadata();
   });
   metadata();
   if (fields.batch) { showPhoto();reviewStatus(); }
@@ -454,11 +626,16 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    clearReplacement();
    setScanning(true);status.textContent='Reading '+files.length+(files.length===1?' photo':' photos')+' on this device…';
    try {
-    const {pages:scans,skipped}=await root.SozReaderOCR.scan(files,{title:title.value,layout:layout.value,
+    const {pages:recognized,skipped}=await root.SozReaderOCR.scan(files,{title:title.value,layout:layout.value,
      rotation:rotation.value,signal:job.signal,onProgress:(_,position)=>{
       if (scanJob===job) status.textContent='Reading photo '+position+' of '+files.length+'…';
      }});
     if (scanJob!==job) return;
+    const scans=recognized.map(scan=>{
+     const proof=proofreadMatch(scan,title.value,bookPages.values());
+     return proof?{...scan,text:proof.text,page:proof.page,chapter:proof.chapter,italics:proof.italics,
+      continuation:proof.continuation,weak:false,original:scan}:scan;
+    });
     if (!scans.length) {status.textContent='No text was found. Try a closer photo of a page.';return;}
     const keepManualPage=!fields.batch;
     fields.batch={remaining:scans.slice(1),total:scans.length,skipped,saved:new Set(),first:null,confirmed:[],active:null,estimate:''};
@@ -514,6 +691,20 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    const id=existing?.id||root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
    const updated=Math.max(Date.now(),(existing?.updated??0)+1);
    const record={id,title:titleText,page:pageNumber,text:body,updated};
+   if (readingSpelling(titleText)===readingSpelling(bookTitle)) record.edition=bookEdition;
+   const source=text.value.replace(/\r\n?/g,'\n');
+   // Trimming and NFC normalization can change offsets even when the user only edited a title.
+   const normalized=source.normalize('NFC'), bodyAt=normalized.indexOf(body);
+   if (bodyAt>=0&&fields.italics.length) {
+    const ranges=[],mappedOffset=normalized===source?pos=>pos:pos=>source.slice(0,pos).normalize('NFC').length;
+    for (const [a,b] of fields.italics) {
+     const start=Math.max(0,mappedOffset(a)-bodyAt);
+     const end=Math.min(body.length,mappedOffset(b)-bodyAt);
+     if (start<end) ranges.push([start,end]);
+    }
+    if (ranges.length) record.italics=ranges;
+   }
+   if (fields.continuation) record.continuation=true;
    if (chapter) record.chapter=chapter;
    pages.set(id,record);storeShelf();
    advance(record);
@@ -523,7 +714,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   panel.append(node('h2','',entry?'Edit page':'Add a page'),
    node('p','study-note','Choose one or more page photos, or paste text. Review each page before saving.'),
    field('Book title',title),toolbar,photoOptions,status,field('Page number (optional)',page),pageNote,chapterNote,chapterFields,
-   reviewNote,preview,field('Page text',text),actions,replace);
+   reviewNote,rawScan,preview,field('Page text',text),format,proof,actions,replace);
   if (entry) panel.append(button('Back to page','study-text-link reader-back',()=>showPage(entry)));
   return panel;
  }
@@ -534,6 +725,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   readerMode(true);
   try { root.localStorage.setItem(placeKey,entry.id); } catch {}
   const volume=all.filter(page=>readingSpelling(page.title)===readingSpelling(entry.title)).sort((a,b)=>pageOrder.compare(a.page,b.page));
+  openVolume=volume;
   let start=volume.findIndex(page=>page.id===entry.id), end=start;
   const pair=(a,b)=>a?.page && b?.page && /^\d+$/.test(a.page) && /^\d+$/.test(b.page) &&
    Number(a.page)%2===0 && Number(b.page)===Number(a.page)+1;
@@ -582,7 +774,42 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    tools.append(button('Book glossary','reader-tool',()=>navigate('read/glossary')),
     button('Cover','reader-tool',()=>navigate('read/cover')));
   }
-  header.append(heading,tools,navigation);
+  const finder=node('div','reader-find');finder.hidden=true;
+  const search=node('input','study-input');search.type='search';search.placeholder='Find in book';
+  search.setAttribute('aria-label','Find a word or phrase in this book');
+  const hits=node('div','reader-find-hits'),summary=node('small','reader-find-summary');
+  summary.setAttribute('role','status');
+  const findButton=button('Find','reader-tool',()=>{
+   finder.hidden=!finder.hidden;
+   findButton.setAttribute('aria-expanded',String(!finder.hidden));
+   if (!finder.hidden) search.focus();
+  });
+  findButton.setAttribute('aria-expanded','false');tools.append(findButton);
+  function goToMatch(hit) {
+   findTarget=hit;
+   if (hit.id===entry.id) {closeLookup();showPage(entry);}
+   else navigate('read/'+hit.id);
+  }
+  search.addEventListener('input',()=>{
+   hits.replaceChildren();
+   const matches=bookMatches(volume,search.value);
+   summary.textContent=search.value.trim()?matches.length+(matches.length===1?' match':' matches'):'';
+   let shown=0;
+   function more() {
+    const batch=matches.slice(shown,shown+16);
+    for (const hit of batch) {
+     const jump=button('','reader-find-hit',()=>goToMatch(hit));
+     jump.append(node('b','',hit.page?'p. '+hit.page:'Page'),node('span','',hit.snippet));hits.append(jump);
+    }
+    shown+=batch.length;
+    if (shown<matches.length) {
+     const next=button('More matches','reader-tool',()=>{next.remove();more();});hits.append(next);
+    }
+   }
+   more();
+  });
+  finder.append(search,summary,hits);
+  header.append(heading,tools,navigation,finder);
   if (end>start) scene.classList.add('reader-spread');
   const visible=volume.slice(start,end+1);
   for (const page of visible) scene.append(leaf(page,chapterFor(volume,page.title,page.page)?.chapter));
@@ -593,6 +820,12 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   frame.append(toggle,root.SozTheme.button(document,'reader-theme-toggle'),header,scene,bottom);
   host.replaceChildren(frame);
   if (scroll) scroll.scrollTop=positions.get(entry.id)||0;
+  if (findTarget?.id===entry.id) {
+   const passage=scene.querySelectorAll('.reader-passage')[visible.findIndex(page=>page.id===entry.id)];
+   mark(passage,findTarget.start,findTarget.end);
+   const first=highlighted[0];first?.scrollIntoView?.({block:'center'});
+   first?.focus?.({preventScroll:true});findTarget=null;
+  }
  }
  function leaf(page,activeChapter) {
   const paper=node('article','reader-paper reader-leaf'), passage=node('div','reader-passage');
@@ -603,18 +836,27 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    chapter.append(node('h3','',page.chapter.title||chapterLabel(page.chapter)));
    paper.append(chapter);
   }
-  let offset=0;
+  const appendStyled=styledAppender(document,page.italics);
+  let offset=0, largeBreak=false;
   const matchName=page.title===bookTitle?names.match:null;
-  for (const paragraph of page.text.split('\n\n')) {
+  for (const segment of page.text.split(/(\n{2,})/)) {
+   if (!segment) continue;
+   if (segment.startsWith('\n\n')) {
+    passage.append(document.createTextNode(segment));largeBreak=segment.length>2;offset+=segment.length;continue;
+   }
    const block=node('p','reader-paragraph');
-   for (const part of wordsOnPage(paragraph,model,matchName)) {
-    if (typeof part==='string') { block.append(document.createTextNode(part));continue; }
-    const word=node('span','reader-word',part.text);
+   if (!offset&&page.continuation) block.classList.add('reader-continuation');
+   if (largeBreak) block.classList.add('reader-paragraph-separated');
+   let local=0;
+   for (const part of wordsOnPage(segment,model,matchName)) {
+    if (typeof part==='string') {appendStyled(block,part,offset+local);local+=part.length;continue;}
+    const word=node('span','reader-word');
+    appendStyled(word,part.text,offset+part.start);local=part.end;
     word.setAttribute('role','button');word.tabIndex=0;
     word.dataset.start=String(offset+part.start);word.dataset.end=String(offset+part.end);
     block.append(word);
    }
-   passage.append(block,document.createTextNode('\n\n'));offset+=paragraph.length+2;
+   passage.append(block);offset+=segment.length;
   }
   passages.set(passage,page);
   wireSelection(passage,page);
@@ -877,6 +1119,19 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   keepSelectionVisible();
  }
  function lookup(page,part) {
+  const index=openVolume.findIndex(record=>record.id===page.id);
+  const before=pageBreakWord(openVolume[index-1],page),after=pageBreakWord(page,openVolume[index+1]);
+  if (before && part.start===0 && part.end===before.end) part={...part,text:before.word};
+  if (after && part.start===after.start && part.end===page.text.length-1) part={...part,text:after.word};
+  const numeral=part.text.match(/^(\d+)(?:[-‐‑](cı|ci|cu|cü))?$/u);
+  if (numeral) {
+   const digits=numeral[1],lastTwo=Number(digits.slice(-2));
+   const suffix=lastTwo>=11&&lastTwo<=13?'th':({1:'st',2:'nd',3:'rd'}[digits.slice(-1)]||'th');
+   const {result}=makeBubble('Number',part.text,'az');
+   result.append(node('p','reader-english',digits+(numeral[2]?suffix:'')));
+   if (numeral[2]) result.append(node('p','study-note','Ordinal number'));
+   return;
+  }
   const quote=excerpt(page.text,part.start,part.end);
   if (page.title===bookTitle) {
    const name=names.match(part.text);
@@ -965,7 +1220,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   find(part.text,false);
  }
  async function openPractice() {
-  const entries=libraryPages(),entry=resumeFrom(bookPagesIn(entries))||resumeFrom(entries);
+  const entries=libraryPages(),entry=resumeReading(bookPagesIn(entries))||resumeReading(entries);
   const panel=node('section','reader-practice study-section'),back=button('Back to Daily Study','study-text-link',()=>navigate('grammar'));
   const book=button('Open reading desk','study-button',()=>navigate('read'));
   host.replaceChildren(panel);
@@ -1023,7 +1278,8 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  }
  function openDesk(id) {
   close();const entries=libraryPages();
-  const entry = id && entries.find(page=>page.id===id);
+  const resolved=currentId(id);
+  const entry = id && entries.find(page=>page.id===resolved);
   if (entry) { showPage(entry);return; }
   if (book&&(id==='glossary'||id==='names')) { showGlossary(entries,id==='names');return; }
   if (book&&id==='cover'&&bookPagesIn(entries).length) { showCover(entries);return; }
@@ -1040,5 +1296,5 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  return {open:openDesk,openPractice,close,exportPages:savedPages,restore,readingShortcut};
 }
 
-root.SozStudyReader = {mount,validatePages,wordsOnPage,openPrivateLink,chapterFor,inferredFolio};
+root.SozStudyReader = {mount,validatePages,wordsOnPage,bookMatches,pageBreakWord,proofreadMatch,openPrivateLink,chapterFor,inferredFolio};
 })(typeof window !== 'undefined' ? window : globalThis);

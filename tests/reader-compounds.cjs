@@ -27,14 +27,31 @@ const world={TextEncoder,TextDecoder,atob,crypto:webcrypto};world.window=world;
 const app=vm.createContext(world);
 for(const file of ['reader-book.js','reader-references.js','reader-study.js'])vm.runInContext(read(file),app);
 const translations=[
- ['159','sözündən götürülmüşdür','comes from the word','sözündən götürülmək'],
- ['159','riskə girmək','to take a risk','riskə girmək'],
- ['160','zərər görmədi','wasn’t hurt','zərər görmək'],
+ ['164','dərin bir nəfəs aldı','took a deep breath','nəfəs almaq'],
+ ['165','gözə görünmədən','without being seen','görünmək'],
+ ['166','var gücü ilə','with all her strength','güc'],
+ ['167','müvazinətini saxladı','steadied himself','müvazinət'],
+ ['168','əsrlər boyu','for centuries','əsr'],
+ ['169','heç olmasa','at least','heç olmasa'],
  ['162','nəzarətdə saxlayırdı','was keeping tabs on them','nəzarətdə saxlamaq'],
  ['163','səs salma','don’t make a sound','səs salmaq']
 ];
 
 (async()=>{
+ for(const page of world.SozReaderBookPages){
+  const ref=await world.SozReaderStudy.reference(page);
+  assert(ref?.sentences.length,'English references on page '+page.page);
+  let cursor=0;
+  for(const [start,end,english] of ref.sentences){
+   assert.equal(page.text.slice(cursor,start).trim(),'','Untranslated gap on '+page.page);
+   assert(end>start && start>=cursor && end<=page.text.length && english);
+   assert.equal((await world.SozReaderStudy.translate(page,start,end)).english,english);
+   cursor=end;
+  }
+  assert.equal(page.text.slice(cursor).trim(),'');
+  const drills=await world.SozReaderStudy.exercises([page],'2026-12-01');
+  assert.deepEqual(new Set(drills.map(drill=>drill.kind)),new Set(['word','phrase','sentence']));
+ }
  for(const [folio,text,english,headword] of translations){
   const page=world.SozReaderBookPages.find(page=>page.page===folio),start=page.text.toLocaleLowerCase('az').indexOf(text);
   assert(start>=0,text);

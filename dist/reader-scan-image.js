@@ -260,9 +260,131 @@ function flatten(original) {
  return output;
 }
 
+// Isolated chapter labels contain only a few digits. OCR may swallow a thin
+// leading digit, even when its bounding box encloses both glyphs.
+function digitGlyphs(image,{x0,y0,x1,y1}) {
+ const w=x1-x0,h=y1-y0;
+ if(w<4||h<6||w>h*3)return [];
+ const pixels=context(image).getImageData(x0,y0,w,h).data;
+ const values=[];
+ for(let i=0;i<w*h;i++)values.push(luminance(pixels,i*4));
+ values.sort((a,b)=>a-b);
+ const threshold=values[Math.floor(values.length*.08)]*.5+values[Math.floor(values.length*.86)]*.5;
+ const groups=[];let start=null;
+ for(let x=0;x<=w;x++){
+  let ink=0;
+  if(x<w)for(let y=0;y<h;y++)if(luminance(pixels,4*(y*w+x))<threshold)ink++;
+  if(ink>=Math.max(1,h*.032)){if(start===null)start=x;}
+  else if(start!==null){if(x-start>=2)groups.push([start,x]);start=null;}
+ }
+ if(groups.length<2||groups.length>3)return [];
+ return groups.map(([lo,hi])=>{
+  const scale=54/h,width=Math.ceil((hi-lo)*scale),letter=canvas(width+28,82),p=context(letter);
+  p.fillStyle='white';p.fillRect(0,0,letter.width,letter.height);
+  p.drawImage(image,x0+lo,y0,hi-lo,h,14,14,width,54);
+  const stems=[];
+  for(const ratio of [.28,.39,.5,.61,.72]){
+   const y=Math.floor(h*ratio),ink=[];
+   for(let x=lo;x<hi;x++)if(luminance(pixels,4*(y*w+x))<threshold)ink.push(x);
+   if(ink.length&&ink.at(-1)-ink[0]<h*.23)stems.push((ink[0]+ink.at(-1))/2);
+  }
+  const one=hi-lo<=h*.63&&stems.length===5&&Math.max(...stems)-Math.min(...stems)<h*.09;
+  return {image:letter,one};
+ });
+}
+
+// A slender printed "11" often comes back as "ili". Count the separated ink
+// strokes halfway up this isolated label, away from the serifs.
+function repeatedOnes(image,bbox) {
+ const {x0,y0,x1,y1}=bbox,width=x1-x0,height=y1-y0;
+ if(width<4||height<6||width>height*1.65)return '';
+ const pixels=context(image).getImageData(x0,y0,width,height).data,counts=[];
+ for(const fraction of [.34,.47,.60,.72]){
+  const y=Math.floor(height*fraction),values=Array.from({length:width},(_,x)=>luminance(pixels,4*(y*width+x)));
+  const low=Math.min(...values),high=Math.max(...values),threshold=low+(high-low)*.54;
+  if(high-low<28)continue;
+  let count=0,ink=false;
+  for(const value of values){
+   if(value<threshold&&!ink)count++;
+   ink=value<threshold;
+  }
+  counts.push(count);
+ }
+ const strokes=counts.find(n=>n>=1&&n<=3&&counts.filter(value=>value===n).length>=3);
+ return strokes?'1'.repeat(strokes):'';
+}
+
+// Positive signed correlation of vertical stroke edges distinguishes slanted
+// print even when the LSTM recognizer supplies no font attributes.
+function measureSlant(image) {
+ const {width:w,height:h}=image,pixels=context(image).getImageData(0,0,w,h).data;
+ const edges=new Int8Array(w*h);
+ for(let y=0;y<h;y++){
+  for(let x=0;x<w-1;x++){
+   const n=y*w+x,gradient=luminance(pixels,n*4+4)-luminance(pixels,n*4);
+   edges[n]=Math.sign(gradient)*Math.min(80,Math.max(0,Math.abs(gradient)-8));
+  }
+ }
+ return ({x0,y0,x1,y1})=>{
+  x0=Math.max(0,x0);x1=Math.min(w-1,x1);y0=Math.max(0,y0);y1=Math.min(h,y1);
+  const height=y1-y0;
+  if(height<7||x1-x0<7||height>h*.09)return null;
+  const dy=Math.max(3,Math.round(height*.3)),range=Math.round(dy*.8);
+  let best=0,shift=0;
+  for(let dx=-range;dx<=range;dx++){
+   let score=0;
+   for(let y=y0;y<y1-dy;y++){
+    const first=y*w,second=(y+dy)*w;
+    for(let x=x0+Math.max(dx,0);x<x1+Math.min(dx,0);x++){
+     score+=edges[first+x]*edges[second+x-dx];
+    }
+   }
+   if(score>best){best=score;shift=dx;}
+  }
+  return best>0?shift/dy:null;
+ };
+}
+
+// Lay the recognized words on straight, well-spaced baselines for a second
+// reading. The grayscale pixels come from the photo; the first pass only
+// supplies their locations and the angle of slanted type.
+function typesetScan(image,rows) {
+ const entries=[];
+ let y=12,maxWidth=0;
+ for(const row of rows){
+  let x=12;
+  const words=(row.words||[]).filter(w=>w.bbox&&w.text?.trim());
+  if(!words.length)continue;
+  const heights=words.map(w=>w.bbox.y1-w.bbox.y0).sort((a,b)=>a-b);
+  const size=heights[Math.floor(heights.length/2)];
+  if(size<=0)continue;
+  const scale=Math.min(2.25,Math.max(.65,34/size)),height=Math.ceil(Math.max(...heights)*scale)+22;
+  for(const word of words){
+   const b=word.bbox,h=b.y1-b.y0,w=b.x1-b.x0;
+   const bottoms=(word.symbols||[]).filter(c=>/^[abelmnrsuvwxzəhıkilt]$/iu.test(c.text)).map(c=>c.bbox.y1).sort((a,b)=>a-b);
+   const base=bottoms[Math.floor(bottoms.length/2)]??b.y1;
+   const shift=word.italic ? .3 : 0,pad=2;
+   const drawX=x+Math.ceil((h*shift+pad)*scale),drawY=y+height*.73-(base-b.y0)*scale;
+   const right=drawX+Math.ceil((w+pad)*scale);
+   entries.push({word,drawX,drawY,shift,scale,x,right,y,bottom:y+height});
+   x=right+Math.max(9,Math.ceil(size*scale*.25));
+  }
+  y+=height;maxWidth=Math.max(maxWidth,x);
+ }
+ if(!entries.length||maxWidth*y>12500000)return null;
+ const strip=canvas(maxWidth,y+8),paint=context(strip);
+ paint.fillStyle='white';paint.fillRect(0,0,strip.width,strip.height);
+ for(const e of entries){
+  const {x0,y0,x1,y1}=e.word.bbox,w=x1-x0,h=y1-y0;
+  paint.setTransform(e.scale,0,e.shift*e.scale,e.scale,e.drawX-h*e.shift*e.scale,e.drawY);
+  paint.drawImage(image,x0-1,y0-1,w+2,h+2,-1,-1,w+2,h+2);
+ }
+ return {image:strip,entries};
+}
+
 function preview(original) {
  return new Promise(resolve=>resize(original,860).toBlob(resolve,'image/jpeg',.78));
 }
 
-root.SozReaderScanImage={fromFile,rotate,crop,split,resize,gutter,enhance,tilt,flatten,preview};
+root.SozReaderScanImage={fromFile,rotate,crop,split,resize,gutter,enhance,tilt,flatten,measureSlant,digitGlyphs,repeatedOnes,typesetScan,preview};
 })(typeof window!=='undefined'?window:globalThis);

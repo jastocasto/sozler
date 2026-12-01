@@ -148,15 +148,15 @@ assert(bookAction,'A fresh home screen offers the book directly');
 bookAction.click();
 assert(reader.querySelector('.reader-jacket-art').src.endsWith('/qaranliq-gunes-cover.jpg'));
 reader.querySelector('.reader-cover-action').click();
-assert.equal(reader.querySelector('.reader-folio').textContent,'158');
+assert.equal(reader.querySelector('.reader-folio').textContent,'162');
 go('#study/read/glossary');
 assert.deepEqual([...reader.querySelectorAll('.reader-glossary dt')].map(term=>term.textContent),['ekro','Üçlük','vidra','nakra','qazza','Kölgə']);
 assert.equal(window.localStorage.getItem('soz-toxumasi:reader:v1'),undefined,'The built-in book is available without a local import');
 go('#study/read');
 assert.equal(reader.querySelector('.reader-editor input').value,'Qaranlıq günəş');
-assert(reader.querySelector('.reader-book-count').textContent.includes('6 pages · 158–163'));
+assert(reader.querySelector('.reader-book-count').textContent.includes('8 pages · 162–169'));
 assert.deepEqual([...reader.querySelectorAll('.reader-shelf option')].slice(1).map(option=>option.value),
- Array.from({length:6},(_,i)=>'qaranliq-gunes-'+(158+i)));
+ Array.from({length:8},(_,i)=>'qaranliq-gunes-'+(162+i)));
 const pageNumber=[...reader.querySelectorAll('.reader-field')].find(field=>field.querySelector('span').textContent==='Page number (optional)');
 pageNumber.querySelector('input').value='17';
 reader.querySelector('textarea').value='Nə var, nə yox? Geci tezi görüşərik.';
@@ -188,10 +188,39 @@ const example={id:'sample-12',title:'Example',page:'12',text:'Bir nümunə.',upd
 const [validated]=window.SozStudyReader.validatePages([example]);
 assert.equal(JSON.stringify(validated),JSON.stringify(example));
 go('#study/read');
-assert(reader.querySelector('.reader-book').textContent.includes('7 pages'));
+assert(reader.querySelector('.reader-book').textContent.includes('9 pages'));
 assert.equal(reader.querySelector('.reader-book .study-cta').textContent,'Open book · Page 17');
 tab('home');
 assert($('studyToday').textContent.includes('Continue Qaranlıq günəş'));
+
+// A browser with the previous bundle and a personal OCR scan of a now-published
+// folio sees one corrected copy. Existing notes, other books and new edits survive.
+const shelfKey='soz-toxumasi:reader:v1';
+const savedBefore=JSON.parse(window.localStorage.getItem(shelfKey));
+const oldPage={id:'qaranliq-gunes-158',title:'Qaranlıq günəş',page:'158',text:'The retired page.',updated:0};
+const staleScan={...oldPage,id:'my-scan-165',page:'165',text:'Incorrect OCR.',updated:1234};
+const staleOverride={...staleScan,id:'qaranliq-gunes-162',page:'162'};
+const otherBook={...staleScan,id:'another-book-165',title:'Başqa kitab'};
+window.localStorage.setItem(shelfKey,JSON.stringify([...savedBefore,oldPage,staleScan,staleOverride,otherBook]));
+window.localStorage.setItem('soz-toxumasi:reader-place',staleScan.id);
+go('#study/read');
+const available=[...reader.querySelectorAll('.reader-shelf option')].map(option=>option.value);
+assert(available.includes(otherBook.id)&&available.includes(savedBefore[0].id));
+assert(!available.includes(oldPage.id)&&!available.includes(staleScan.id));
+assert.equal(reader.querySelector('.reader-book .study-cta').textContent,'Open book · Page 165');
+go('#study/read/'+staleScan.id);
+assert([...reader.querySelectorAll('.reader-folio')].some(folio=>folio.textContent==='165'));
+assert(!reader.textContent.includes(staleScan.text));
+go('#study/read/qaranliq-gunes-162');
+assert(!reader.querySelector('.reader-leaf').textContent.includes(staleOverride.text));
+assert(JSON.parse(window.localStorage.getItem(shelfKey)).some(page=>page.text===staleScan.text),'Personal scans remain recoverable in backups');
+reader.querySelector('.reader-top-target').click();
+[...reader.querySelectorAll('button')].find(button=>button.textContent==='Edit').click();
+reader.querySelector('textarea').value='Mənim düzəlişim.';
+[...reader.querySelectorAll('button')].find(button=>button.textContent==='Open page').click();
+go('#study/read');
+go('#study/read/qaranliq-gunes-162');
+assert(reader.querySelector('.reader-leaf').textContent.includes('Mənim düzəlişim.'),'A subsequent personal correction of a new printed page remains visible');
 
 store.setSettings({newWords:10});
 window.dispatchEvent(new window.Event('pageshow'));

@@ -66,6 +66,166 @@ function lineItems(data) {
   .filter(line=>line.bbox&&line.text?.trim()).map(line=>({...line,text:line.text.trim()}));
 }
 
+function percentile(values,fraction=.5) {
+ if(!values.length)return 0;
+ const sorted=values.slice().sort((a,b)=>a-b);
+ return sorted[Math.floor((sorted.length-1)*fraction)];
+}
+
+const rowWords=line=>(line.words||[]).filter(word=>word.text?.trim()&&word.bbox);
+const normalizeHeader=text=>text.toLocaleLowerCase('az').replace(/[^\p{L}]/gu,'').replace(/ə/g,'e');
+
+function bookLines(lines,image,title,folio) {
+ const w=image.width,h=image.height;
+ // Use the broad lines on the main leaf to exclude slivers of the facing page and keyboard.
+ const body=lines.filter(l=>rowWords(l).length>=3&&l.bbox.x1-l.bbox.x0>w*.32&&l.bbox.y1-l.bbox.y0<h*.10);
+ if(body.length<3)return lines;
+ const left=percentile(body.map(l=>l.bbox.x0),.12),right=percentile(body.map(l=>l.bbox.x1),.9);
+ const headers=['Qaranlıq günəş','Zaur Pənahov',title].filter(Boolean).map(normalizeHeader);
+ const isHeader=l=>{
+  const name=normalizeHeader(l.text);
+  return l.bbox.y0<h*.19&&name.length>=4&&headers.some(header=>header.includes(name)||(name.length<=header.length+2&&name.includes(header)));
+ };
+ const headerEnd=Math.max(0,...lines.filter(isHeader).map(l=>l.bbox.y1));
+ const inside=lines.filter(l=>{
+  const b=l.bbox;
+  if(b.x1<left-w*.018||b.x0>right+w*.018)return false;
+  if(folio&&folioNumber(l.text)===folio&&b.y0>h*.67)return false;
+  return !isHeader(l)&&(!headerEnd||b.y1>headerEnd);
+ });
+ const yAt=(line,x)=>{
+  const b=line.baseline||line.bbox,dx=b.x1-b.x0;
+  return b.y0+(dx?(b.y1-b.y0)*(x-b.x0)/dx:0);
+ };
+ // Tesseract can read the halves of a curved line as separate blocks in unrelated order.
+ const ordered=inside.slice().sort((a,b)=>a.bbox.y0-b.bbox.y0);
+ const rows=[];
+ const overlap=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+ for(const line of ordered){
+  const b=line.bbox;
+  const adjacent=rows.slice(-3).find(row=>{
+   const a=row.bbox, separated=b.x0>=a.x1-2||a.x0>=b.x1-2;
+   const boundary=b.x0>=a.x1?(a.x1+b.x0)/2:(b.x1+a.x0)/2;
+   if(separated)return Math.abs(yAt(row,boundary)-yAt(line,boundary))<Math.min(a.y1-a.y0,b.y1-b.y0)*.45;
+   // Curved lines can also produce a thin duplicate strip through the same
+   // letters. Retain its leading/trailing words outside the better segment.
+   const [thin,full]=(a.y1-a.y0)<(b.y1-b.y0)?[row,line]:[line,row];
+   return thin.confidence+15<full.confidence&&rowWords(thin).filter(w=>{
+    const area=(w.bbox.x1-w.bbox.x0)*(w.bbox.y1-w.bbox.y0);
+    return rowWords(full).some(other=>overlap(w.bbox,other.bbox)>area*.52);
+   }).length>=2;
+  });
+  if(!adjacent){rows.push({...line});continue;}
+  const all=[...rowWords(adjacent),...rowWords(line)];
+  const sorted=all.filter(word=>{
+   const b=word.bbox,area=(b.x1-b.x0)*(b.y1-b.y0);
+   return !all.some(other=>other!==word&&other.confidence>word.confidence&&overlap(b,other.bbox)>area*.52);
+  }).sort((a,b)=>a.bbox.x0-b.bbox.x0);
+  const words=[];
+  for(const word of sorted){
+   const a=words.at(-1)?.bbox,b=word.bbox;
+   if(a&&Math.abs(b.x0-a.x1)<=2&&/\p{Ll}/u.test(word.text[0])&&Math.min(a.y1,b.y1)>Math.max(a.y0,b.y0)){
+    const previous=words.pop();
+    words.push({...previous,text:previous.text+word.text,confidence:Math.min(65,previous.confidence,word.confidence),
+     bbox:{x0:a.x0,x1:b.x1,y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)},symbols:[]});
+   }else words.push(word);
+  }
+  if(!words.length)continue;
+  adjacent.text=words.map(w=>w.text).join(' ');adjacent.words=words;
+  const a=adjacent.bbox;adjacent.bbox={x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)};
+ }
+ return rows;
+}
+
+function styleRows(rows,imageTools,image) {
+ const words=rows.flatMap(rowWords);
+ if(!words.length)return;
+ const slant=imageTools.measureSlant(image);
+ const slopes=words.map(word=>slant(word.bbox));
+ // Estimate the tilt of upright type on this photographed page. A whole page
+ // can be set in italics, so limit the correction to ordinary camera skew.
+ const baseline=Math.max(-.12,Math.min(.10,percentile(slopes.filter(Number.isFinite),.25)));
+ const marks=slopes.map(value=>value!==null&&value>baseline+.14&&value<baseline+.58);
+ for(let i=0;i<words.length;i++){
+  const word=words[i],known=word.is_italic||/italic|oblique/i.test(word.font_name||'');
+  const neighbors=marks[i-1]&&marks[i+1];
+  const uncertain=slopes[i]===null||Math.abs(slopes[i]-baseline)>.55;
+  word.italic=Boolean(known||(marks[i]&&(marks[i-1]||marks[i+1]||word.text.length>=5))||(neighbors&&uncertain));
+ }
+ // A short word with ambiguous stems often appears inside an otherwise
+ // consistently slanted line. Keep isolated emphasized words on mixed lines.
+ for(const row of rows){
+  const run=rowWords(row);
+  if(run.length>=3&&run.filter(w=>w.italic).length>=run.length*.77){
+   for(const word of run)word.italic=true;
+  }
+ }
+}
+
+function formatRows(rows,chapter) {
+ if(!rows.length)return {text:''};
+ const bases=rows.map(l=>l.baseline?.y0??l.bbox.y1);
+ const pitches=bases.slice(1).map((v,i)=>v-bases[i]).filter(v=>v>0);
+ const pitch=percentile(pitches)||rows[0].bbox.y1-rows[0].bbox.y0;
+ const slopes=[];
+ for(let i=0;i<rows.length;i++){
+  for(let j=i+1;j<rows.length;j++){
+   const dy=bases[j]-bases[i];
+   if(dy>pitch*6)slopes.push((rows[j].bbox.x0-rows[i].bbox.x0)/dy);
+  }
+ }
+ const slope=percentile(slopes),intercept=percentile(rows.map((l,i)=>l.bbox.x0-bases[i]*slope),.16);
+ let text='';const italics=[];
+ const firstOffset=rows[0].bbox.x0-percentile(rows.slice(0,8).map(l=>l.bbox.x0),.15);
+ for(const [i,line] of rows.entries()){
+  const local=rows.slice(Math.max(0,i-3),i+5);
+  const left=percentile(local.map(l=>l.bbox.x0),.14);
+  const indent=line.bbox.x0-Math.min(left,intercept+slope*bases[i])>pitch*.64;
+  const delta=bases[i]-bases[i-1],spaced=delta>pitch*1.65;
+  let separator=i?(spaced?'\n\n\n':indent?'\n\n':' '):'';
+  const words=rowWords(line);
+  if(separator===' '&&/[\p{L}][-‐\u00ad]$/u.test(text)&&/^\p{Ll}/u.test(line.text)){
+   const previous=text.match(/(\p{L}+)[-‐\u00ad]$/u)?.[1],next=line.text.match(/^\p{Ll}+/u)?.[0];
+   if(previous!==next){
+    text=text.slice(0,-1);
+    if(italics.length)italics.at(-1)[1]=Math.min(text.length,italics.at(-1)[1]);
+   }
+   separator='';
+  }
+  for(const [j,word] of (words.length?words:[{text:line.text}]).entries()){
+   const gap=j?' ':separator;
+   const start=text.length+gap.length;
+   text+=gap+word.text.trim().normalize('NFC');
+   if(word.italic){
+    const end=italics.at(-1)?.[1];
+    if(end!==undefined&&end<=start&&!/\S|\n/u.test(text.slice(end,start)))italics.at(-1)[1]=text.length;
+    else italics.push([start,text.length]);
+   }
+  }
+ }
+ // Fill short gaps inside a passage consistently printed in italics. For
+ // quoted speech the punctuation supplies exact boundaries for both ends.
+ const passages=[...text.matchAll(/“[^”\n]+”/gu),...text.matchAll(/[^\n]+/gu)];
+ for(const match of passages){
+  const a=match.index,b=a+match[0].length;
+  const count=italics.reduce((n,[from,to])=>n+Math.max(0,Math.min(b,to)-Math.max(a,from)),0);
+  const quoted=match[0].startsWith('“')&&match[0].endsWith('”');
+  const uniform=match[0].length>45&&!/[“”]/u.test(match[0]);
+  const threshold=quoted ? .70 : uniform ? .76 : .94;
+  if(b-a>=5&&count>=(b-a)*threshold){
+   let left=a,right=b;
+   for(let i=italics.length-1;i>=0;i--){
+    const [from,to]=italics[i];
+    if(to<a||from>b)continue;
+    left=Math.min(left,from);right=Math.max(right,to);italics.splice(i,1);
+   }
+   italics.push([left,right]);italics.sort((x,y)=>x[0]-y[0]);
+  }
+ }
+ const continuation=!chapter&&firstOffset<pitch*.5&&/^\p{Ll}/u.test(text);
+ return {text,...(italics.length?{italics}:{}),...(continuation?{continuation:true}:{})};
+}
+
 function readingQuality(data) {
  const words=(data.text.match(/[\p{L}\p{M}]+/gu)??[]).filter(word=>word.length>1);
  const alphabet=words.join('').length;
@@ -134,7 +294,9 @@ function isolatedChapter(lines,imageHeight) {
  const title=paragraph&&/^[\p{Lu}][^.!?]{1,100}$/u.test(following.text)&&
   following.text.split(/\s+/u).length<=8&&paragraph.bbox.y0-following.bbox.y1>height*1.2?following.text:'';
  const number=folioNumber(label.text);
- if(number&&label.confidence>=50&&(separation>height*.8||title))return {number,title};
+ if(number&&label.confidence>=50&&(separation>height*.8||title)){
+  return label.confidence>=88?{number,title}:{number,title,raw:label.text,box:label.bbox};
+ }
  if(title&&separation>=height*.25)return {raw:label.text,title,box:label.bbox};
  return null;
 }
@@ -218,23 +380,83 @@ async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress
      if(digits.length===1)printedPage=folioNumber(digits[0].text);
     }
    }
-   let chapterHeading=isolatedChapter(folio.lines,image.height);
+   let rows=bookLines(folio.lines,image,title,printedPage);
+   // Sparse chapter numbers and small-caps titles are frequently omitted by
+   // automatic paragraph segmentation. Read the uncrowded opening separately.
+   const firstLong=rows.find(r=>r.bbox.x1-r.bbox.x0>image.width*.36&&rowWords(r).length>=3);
+   if(firstLong&&firstLong.bbox.y0>image.height*.21&&firstLong.bbox.y0<image.height*.66){
+    const left=Math.max(0,Math.floor(firstLong.bbox.x0-image.width*.13));
+    const top=Math.floor(image.height*.03),bottom=Math.floor(firstLong.bbox.y0-image.height*.013);
+    const width=Math.min(image.width-left,Math.ceil(image.width*.68));
+    const header=imageTools.crop(image,left,top,width,bottom-top);
+    const result=await read(header,lib.PSM.SPARSE_TEXT);
+    const extra=lineItems(result).map(line=>({...line,bbox:{x0:left+line.bbox.x0,x1:left+line.bbox.x1,
+     y0:top+line.bbox.y0,y1:top+line.bbox.y1}}));
+    if(isolatedChapter([...extra,firstLong],image.height))rows=[...extra,...rows.filter(row=>row.bbox.y0>=firstLong.bbox.y0)];
+   }
+   let chapterHeading=isolatedChapter(rows,image.height);
    if(chapterHeading?.box){
     const {x0,y0,x1,y1}=chapterHeading.box, pad=Math.max(6,Math.round((y1-y0)*.36));
     const x=Math.max(0,x0-pad),y=Math.max(0,y0-pad);
     const numberImage=imageTools.crop(image,x,y,Math.min(image.width,x1+pad)-x,Math.min(image.height,y1+pad)-y);
     const digits=await read(numberImage,lib.PSM.SINGLE_LINE,'0123456789');
     const detected=folioNumber(digits.text);
-    const unambiguous=/^[Ilİiı|!]{2,3}$/u.test(chapterHeading.raw)?'1'.repeat(chapterHeading.raw.length):'';
-    const number=detected&&digits.confidence>=62?detected:unambiguous;
+    const unambiguous=/^[Ilİiı|!]{1,4}$/u.test(chapterHeading.raw)?imageTools.repeatedOnes(image,chapterHeading.box):'';
+    let number=unambiguous||(detected&&digits.confidence>=62?detected:chapterHeading.number);
+    if(!unambiguous){
+     const letters=imageTools.digitGlyphs(image,chapterHeading.box);
+     if(letters.length>(number||'').length){
+      const parts=[];
+      for(const letter of letters){
+       if(letter.one){parts.push('1');continue;}
+       const d=await read(letter.image,lib.PSM.SINGLE_CHAR,'0123456789');
+       if(!/^\d$/u.test(d.text.trim())||d.confidence<40)break;
+       parts.push(d.text.trim());
+      }
+      if(parts.length===letters.length)number=parts.join('');
+      else if(number&&letters.length>number.length){
+       const missing=letters.length-number.length;
+       if(letters.slice(0,missing).every(letter=>letter.one)&&!letters[missing].one){
+        number='1'.repeat(missing)+number;
+       }
+      }
+     }
+    }
     chapterHeading=number?{...chapterHeading,number}:null;
    }
-   const page=parsePage(data.text,{title,printedPage,folioInText:Boolean(folio.page),chapterHeading});
+   const page=parsePage(rows.length?rows.map(l=>l.text).join('\n'):data.text,{title,printedPage,folioInText:Boolean(folio.page),chapterHeading,reflow:false});
+   const raw=page.text.split('\n').filter(Boolean);
+   const first=rows.findIndex(l=>l.text===raw[0]);
+   if(first>=0&&raw.length&&raw.length<=rows.length-first){
+    const body=rows.slice(first,first+raw.length);
+    styleRows(body,imageTools,image);
+    const retryNeeded=body.flatMap(rowWords).some(word=>word.italic||word.confidence<65);
+    const strip=retryNeeded&&imageTools.typesetScan(image,body);
+    if(strip){
+     const pass=await read(strip.image,lib.PSM.SINGLE_BLOCK);
+     const candidates=lineItems(pass).flatMap(rowWords);
+     for(const entry of strip.entries){
+      const matches=candidates.filter(({bbox})=>{
+       const x=(bbox.x0+bbox.x1)/2,y=(bbox.y0+bbox.y1)/2;
+       return x>=entry.x&&x<entry.right&&y>=entry.y&&y<entry.bottom;
+      });
+      const word=entry.word;
+      if(matches.length&&matches.every(w=>w.confidence>word.confidence+4)&&word.confidence<92){
+       word.text=matches.map(w=>w.text).join(' ');word.confidence=Math.min(...matches.map(w=>w.confidence));
+      }
+     }
+     for(const row of body){if(rowWords(row).length)row.text=row.words.map(w=>w.text).join(' ');}
+    }
+    Object.assign(page,formatRows(body,page.chapter));
+   }else if(!rows.length){
+    Object.assign(page,parsePage(data.text,{title,printedPage,folioInText:Boolean(folio.page),chapterHeading}));
+   }
    if(!/\p{L}/u.test(page.text)){skipped++;return;}
    const photo=await imageTools.preview(canvas);
    const sentences=folio.lines.filter(line=>(line.text.match(/\p{L}/gu)?.length??0)>=12);
    const unclear=sentences.filter(line=>line.confidence<68).length;
-   pages.push({...page,photo,weak:quality.weak||unclear>=Math.max(2,sentences.length*.16),slot});
+   const doubtful=rows.flatMap(rowWords).filter(word=>word.confidence<55&&word.text.length>=3).length;
+   pages.push({...page,photo,weak:quality.weak||doubtful>=3||unclear>=Math.max(2,sentences.length*.16),slot});
   }
   for(const file of files){
    if(finished)break;
@@ -271,5 +493,5 @@ async function scan(files,{title,layout='auto',rotation='auto',signal,onProgress
  }
 }
 
-root.SozReaderOCR={scan,parsePage,folioNumber};
+root.SozReaderOCR={scan,parsePage,folioNumber,bookLines,formatRows};
 })(typeof window!=='undefined'?window:globalThis);

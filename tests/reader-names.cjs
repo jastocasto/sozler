@@ -16,12 +16,16 @@ const examples={
  160:{Hufin:'Hufin',Zeldandısa:'if it was Zeldan'},
  161:{Draqzini:'Draqzin','Qara atəşlə':'with the Black Fire'},
  162:{Xarp:'Xarp'},
+ 165:{Aqreni:'Aqren',Etrakın:'Etrak’s'},
+ 168:{Siya:'Siya'},
+ 169:{Eçsonun:'Eçso’s'},
  163:{Eçso:'Eçso',Eçsoya:'to Eçso',Etrakın:'Etrak’s',Aqrenin:'Aqren’s',Zeldana:'to Zeldan'}
 };
 for(const [folio,forms] of Object.entries(examples)){
- const text=pages.find(page=>page.page===folio).text;
+ const page=pages.find(page=>page.page===folio);
+ if (+folio>=162) assert.ok(page,'Current edition folio '+folio);
  for(const [surface,english] of Object.entries(forms)){
-  assert(text.includes(surface),surface+' must occur on page '+folio);
+  if (page) assert(page.text.includes(surface),surface+' must occur on page '+folio);
   assert.equal(glossary.match(surface)?.english,english,surface);
  }
 }

@@ -54,17 +54,25 @@
 }
 .reader-spread .reader-paper:first-child { background:linear-gradient(90deg,#fcf6e7 0%,#fff9eb 90%,#eee0c9 100%); border-right:1px solid #cfc1a3; }
 .reader-spread .reader-paper:last-child { background:linear-gradient(90deg,#ebdec6 0%,#fff9eb 9%,#fcf6e7 100%); }
-.reader-chapter { margin-block:clamp(6px,2vw,24px) clamp(28px,5vw,56px); }
+.reader-chapter { margin:clamp(8px,2vw,24px) 0 clamp(48px,9vw,110px) 1.3em; }
 .reader-chapter-number { display:block; font:400 31px/1.1 Georgia,serif; }
-.study-page .reader-chapter h3 { margin-top:9px; font:400 clamp(30px,4.5vw,52px)/1 Georgia,serif; letter-spacing:.035em; }
+.study-page .reader-chapter h3 { margin:10px 0 0; font:400 small-caps clamp(27px,3vw,37px)/1.15 Georgia,serif; letter-spacing:.025em; }
 .study-page .reader-passage {
  font:400 calc(clamp(19px,2vw,21px) + var(--reader-font-step,0) * 2px)/1.65 Georgia,serif; color:#282318;
  overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; -webkit-touch-callout:none;
 }
-.study-page .reader-paragraph { margin:0 0 .65em; white-space:pre-line; }
+.study-page .reader-paragraph { margin:0; white-space:pre-line; text-align:justify; text-indent:1.3em; }
+.study-page .reader-continuation { text-indent:0; }
+.study-page .reader-paragraph-separated { margin-top:1em; }
+.reader-passage em,.reader-proof-text em,.study-page .reader-italic { font-style:italic; }
+.reader-proof { margin:6px 0 12px; }
+.reader-proof summary { min-height:44px; padding:10px 0; cursor:pointer; }
+.reader-continue-option { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+.reader-proof-text { white-space:pre-wrap; overflow-wrap:anywhere; font:400 18px/1.55 Georgia,serif; }
 .reader-folio { margin-top:auto; padding-top:1.5em; text-align:center; font:400 17px/1.1 Georgia,serif; font-variant-numeric:lining-nums; color:#6b5b41; }
 .reader-leaf-end { margin-top:auto; padding-top:1.5em; text-align:center; }
 .reader-leaf-end .reader-folio { padding-top:7px; }
+.book-reader-open:not(.book-controls-open) .reader-current-chapter { display:none; }
 .reader-current-chapter { color:var(--app-muted); font:500 .81rem/1.3 system-ui,sans-serif; }
 .reader-bottom { display:flex; justify-content:space-between; margin:16px auto 0; max-width:690px; }
 .reader-bottom:empty { display:none; }
@@ -217,3 +225,12 @@
 .study-page .reader-name-description { margin:7px 0; }
 .study-page .reader-name-group { margin-top:22px; }
 .reader-name-group + .reader-glossary-terms { margin-top:4px; }
+
+.reader-find { grid-column:1/-1; order:3; min-width:0; }
+.reader-find input { width:100%; }
+.reader-find-summary { display:block; margin:3px 0; }
+.reader-find-hits { overflow:auto; max-height:min(28dvh,16rem); overscroll-behavior:contain; }
+.study-page .reader-find-hit { display:flex; align-items:baseline; gap:.65em; width:100%; min-height:44px; padding:.5em 0; border:0; border-bottom:1px solid var(--book-edge); background:transparent; color:inherit; text-align:start; font:inherit; }
+.reader-find-hit b { flex:none; font-size:.82em; }
+.reader-find-hit span { font-family:Georgia,serif; }
+.book-controls-open .reader-volume-header { max-height:calc(100dvh - var(--app-tabs-height) - var(--reader-peek)); overflow:auto; }
