@@ -193,7 +193,7 @@ function mount({host,model,analyze,navigate,openWord}) {
     const answer=await engine.translate(fullText,result.source,message=>{if(stillCurrent())status.textContent=message;},3,reviewedSentence);
     if (!stillCurrent()) return;
     const targetCode = result.source==='en'?'az':'en';
-    const [{readings},{translationChecks}] = await Promise.all([import('./translator/register.js'),import('./translator/context.js')]);
+    const [{readings},{translationChecks}] = await Promise.all([import('./translator/register.js').catch(()=>({readings:()=>[]})),import('./translator/context.js')]);
     if (!stillCurrent()) return;
     const main=textSection('Direct translation · '+target,answer,targetCode);
     for (const note of translationChecks(fullText,answer,result.source)) main.append(el('p','study-note',note));
@@ -218,9 +218,9 @@ function mount({host,model,analyze,navigate,openWord}) {
      main.append(el('p','study-note','Check the time reference. In standard Azerbaijani, sabah usually means “tomorrow”. Səhər means “morning”.'));
     section.replaceWith(main,...variants,compare,literalReading(fullText,result.source,true));
     status.textContent='On-device translation';
-   } catch {
+   } catch (error) {
     if (!stillCurrent()) return;
-    status.textContent='The language pack could not run. Check your connection and available device storage, then try again.';
+    status.textContent=error.userMessage || 'Translation stopped before it produced an answer. Retry translation or reload the page.';
     getPack.disabled=false;getPack.textContent='Retry translation';
    } finally {working=false;}
   }

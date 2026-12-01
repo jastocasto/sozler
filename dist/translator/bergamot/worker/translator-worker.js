@@ -241,19 +241,24 @@ class BergamotTranslatorWorker {
         return new Promise(async (resolve, reject) => {
             try {
                 const response = await self.fetch(new URL('./bergamot-translator-worker.wasm', self.location));
-
+                if (!response.ok) throw Error('WebAssembly download returned HTTP ' + response.status);
                 Object.assign(Module, {
                     instantiateWasm: (info, accept) => {
-                        try {
-                            WebAssembly.instantiateStreaming(response, {
-                                ...info,
-                                'wasm_gemm': this.options.useNativeIntGemm
-                                    ? this.linkNativeIntGemm(info)
-                                    : this.linkFallbackIntGemm(info)
-                            }).then(({instance}) => accept(instance)).catch(reject);
-                        } catch (err) {
-                            reject(err);
-                        }
+                        const imports = {
+                            ...info,
+                            wasm_gemm: this.options.useNativeIntGemm
+                                ? this.linkNativeIntGemm(info)
+                                : this.linkFallbackIntGemm(info)
+                        };
+                        // Embedded browsers and offline responses can lack streaming
+                        // support or the MIME type that streaming compilation requires.
+                        const streaming = typeof WebAssembly.instantiateStreaming === 'function' &&
+                            /^application\/wasm(?:;|$)/i.test(response.headers.get('Content-Type') || '');
+                        const compile = async () => {
+                            if (streaming) return WebAssembly.instantiateStreaming(response, imports);
+                            return WebAssembly.instantiate(await response.arrayBuffer(), imports);
+                        };
+                        compile().then(({instance}) => accept(instance)).catch(reject);
                         return {};
                     },
                     onRuntimeInitialized: () => {
@@ -347,8 +352,8 @@ class BergamotTranslatorWorker {
             quiet: true
             quiet-translation: true
             max-length-break: 128
-            mini-batch-words: 1024
-            workspace: 128
+            mini-batch-words: 256
+            workspace: 64
             max-length-factor: 2.0
         `));
 

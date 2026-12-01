@@ -150,10 +150,26 @@ add('It depends.', ['Vəziyyətdən asılıdır.','Baxır necə olur.','Bu, şə
 add('What do you mean?', ['Nə demək istəyirsən?','Yəni nə demək istəyirsən?','Nəyi nəzərdə tutduğunu deyə bilərsən?'],
  'The speaker is asking the other person to clarify their meaning.');
 
+add('Who are you?', ['Sən kimsən?','Bəs sən kimsən?','Siz kimsiniz?'],
+ 'Sən addresses one person informally. Siz is polite or plural.');
+add("What's your name?", ['Adın nədir?','Sənə nə deyirlər?','Adınız nədir?'],
+ 'Adın is familiar. Adınız is polite or plural.',{aliases:['What is your name?']});
+
+function introduction(text,language) {
+ // Keep the name as written. Only accept a complete name, so "My name is
+ // on the list" and longer clauses still go to the sentence model.
+ const prefix=language==='en'?/^my name is\s+/iu:/^(?:(?:mənim )?adım)\s+/iu;
+ const trimmed=text.trim();
+ if (!prefix.test(trimmed)) return null;
+ const name=trimmed.replace(prefix,'').replace(/[.!]$/u,'');
+ if (!/^\p{Lu}[\p{L}\p{M}]*(?:[-’']\p{L}[\p{L}\p{M}]*)*(?: \p{Lu}[\p{L}\p{M}]*(?:[-’']\p{L}[\p{L}\p{M}]*)*){0,3}$/u.test(name)) return null;
+ return {en:'My name is '+name+'.',az:['Adım '+name+'.','Mənə '+name+' deyirlər.','Mənim adım '+name+'.']};
+}
+
 function recordFor(text, language) {
  const normalized = key(text);
- if (language === 'en') return english.get(normalized);
- return azerbaijani.get(normalized) || azKeyboard.get(fold(text));
+ if (language === 'en') return english.get(normalized) || introduction(text,language);
+ return azerbaijani.get(normalized) || azKeyboard.get(fold(text)) || introduction(text,language);
 }
 
 const transitions = {
@@ -200,7 +216,7 @@ function result(source, parts) {
   : matched.map(({entry})=>matched.length > 1 ? sentence(entry.en) : entry.en).join(' ');
  const alternatives = !complete ? [] : source === 'en' ? azVersions.slice(1)
   : azVersions.filter(text=>fold(text)!==fold(parts.map(part=>part.text).join(' '))).slice(0,2);
- return {source,complete,parts,translation,alternatives,notes:[...new Set(matched.map(part=>part.entry.note))],route:matched.find(part=>part.entry.route)?.entry.route};
+ return {source,complete,parts,translation,alternatives,notes:[...new Set(matched.map(part=>part.entry.note).filter(Boolean))],route:matched.find(part=>part.entry.route)?.entry.route};
 }
 
 function interpret(raw, requested = 'auto') {

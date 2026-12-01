@@ -5,13 +5,22 @@ const cacheName = 'soz-translation-packs-v1';
 let packs, worker, current, currentBeam, nextId = 0, queue = Promise.resolve();
 const pending = new Map();
 
+function failure(message,cause) {
+ const error=new Error(message,{cause});
+ error.userMessage=message;
+ return error;
+}
 async function packFor(source) {
  if (!packs) {
-  const response = await fetch(registry);
-  if (!response.ok) throw Error('Language pack catalogue is unavailable.');
-  packs = await response.json();
+  try {
+   const response=await fetch(registry);
+   if (!response.ok) throw Error('HTTP '+response.status);
+   packs=await response.json();
+  } catch (cause) {throw failure('The language pack list could not be loaded. Reconnect and retry.',cause);}
  }
- return packs.find(pack => pack.from === source);
+ const pack=packs.find(pack=>pack.from===source);
+ if (!pack) throw failure('This translation direction has no installed language pack.');
+ return pack;
 }
 async function cacheStore() {
  try { return await caches.open(cacheName); } catch { return null; }
@@ -24,36 +33,58 @@ export async function available(source) {
  const pack = await packFor(source);
  return (await Promise.all(Object.values(pack.files).map(file=>cache.match(address(file))))).every(Boolean);
 }
-async function loadFiles(pack, progress) {
- const cache = await cacheStore();
- let done = 0;
- const total = Object.values(pack.files).reduce((sum,file)=>sum+file.bytes,0);
- const parts = {};
+async function verifiedBytes(response,file) {
+ if (!response?.ok) return null;
+ const buffer=await response.arrayBuffer();
+ if (buffer.byteLength!==file.bytes) return null;
+ const hash=await crypto.subtle.digest('SHA-256',buffer);
+ const hex=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
+ return hex===file.expectedSha256Hash ? buffer : null;
+}
+async function readFile(cache,file) {
+ const url=address(file);
+ if (cache) {
+  try {
+   const stored=await cache.match(url);
+   if (stored) {
+    const valid=await verifiedBytes(stored,file);
+    if (valid) return valid;
+    await cache.delete(url);
+   }
+  } catch { /* Cache access can fail in a private or low-storage browser. */ }
+ }
+ let response;
+ try {response=await fetch(url,{cache:'reload'});}
+ catch (cause) {throw failure('The language pack download was interrupted. Reconnect and tap Retry translation.',cause);}
+ if (!response.ok) throw failure('The language pack download returned HTTP '+response.status+'. Try again.');
+ let bytes;
+ try {bytes=await verifiedBytes(response,file);}
+ catch (cause) {throw failure('The browser could not finish reading the language pack download. Try again.',cause);}
+ if (!bytes) throw failure('The downloaded language pack file is incomplete or damaged. Retry to download it again.');
+ try {await cache?.put(url,new Response(bytes));} catch { /* Usable in memory for this session. */ }
+ return bytes;
+}
+async function loadFiles(pack,progress) {
+ const cache=await cacheStore();
+ const total=Object.values(pack.files).reduce((sum,file)=>sum+file.bytes,0);
+ let done=0;
+ const parts={};
  for (const [part,file] of Object.entries(pack.files)) {
-  const url = address(file);
-  const stored = await cache?.match(url);
-  const response = stored || await fetch(url,{integrity:'sha256-'+btoa(String.fromCharCode(...file.expectedSha256Hash.match(/../g).map(s=>parseInt(s,16))))});
-  if (!response.ok) throw Error('Language pack download failed.');
-  const buffer = await response.arrayBuffer();
-  if (buffer.byteLength !== file.bytes) throw Error('Incomplete language pack.');
-  if (!stored && cache) {
-   try { await cache.put(url,new Response(buffer)); } catch { /* Still usable in memory. */ }
-  }
-  parts[part] = buffer;
-  done += file.bytes;
+  parts[part]=await readFile(cache,file);
+  done+=file.bytes;
   progress('Loading language pack · '+Math.round(100*done/total)+'%');
  }
  return parts;
 }
-function reset() {
- worker?.terminate();worker = null;current = null;
- for (const job of pending.values()) job.reject(Error('Translation worker stopped.'));
+function reset(reason=Error('Translation worker stopped.')) {
+ worker?.terminate();worker=null;current=null;
+ for (const job of pending.values()) job.reject(reason);
  pending.clear();
 }
 function call(name,args,transfer=[]) {
  return new Promise((resolve,reject)=>{
   const id = ++nextId;
-  const timer = setTimeout(()=>{reset();},120000);
+  const timer = setTimeout(()=>reset(Error('Translation worker timed out.')),120000);
   pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
   worker.postMessage({id,name,args},transfer);
  });
@@ -61,16 +92,24 @@ function call(name,args,transfer=[]) {
 async function start(pack,progress,beam) {
  reset();
  const {model,lex,vocab} = await loadFiles(pack,progress);
- worker = new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
- worker.onerror = reset;
- worker.onmessage = ({data})=>{
-  const job = pending.get(data.id);
-  if (!job) return;
-  pending.delete(data.id);
-  if (data.error) job.reject(Error(data.error.message)); else job.resolve(data.result);
- };
- await call('initialize',[{cacheSize:512}]);
- await call('loadTranslationModel',[{from:pack.from,to:pack.to},{model,shortlist:lex,vocabs:[vocab],config:{'beam-size':beam,'skip-cost':false}}],[model,lex,vocab]);
+ try {
+  worker=new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
+  worker.onerror=event=>reset(Error(event.message || 'Translation worker stopped.'));
+  worker.onmessage=({data})=>{
+   const job=pending.get(data.id);
+   if (!job) return;
+   pending.delete(data.id);
+   if (data.error) job.reject(Error(data.error.message)); else job.resolve(data.result);
+  };
+  await call('initialize',[{cacheSize:512}]);
+ } catch (cause) {
+  throw failure('The browser could not start the WebAssembly translator. Try reopening the page in an up-to-date browser.',cause);
+ }
+ try {
+  await call('loadTranslationModel',[{from:pack.from,to:pack.to},{model,shortlist:lex,vocabs:[vocab],config:{'beam-size':beam,'skip-cost':false}}],[model,lex,vocab]);
+ } catch (cause) {
+  throw failure('The pack was downloaded, but the browser could not open the model. Close other tabs and retry.',cause);
+ }
  current = pack.from;currentBeam = beam;
 }
 async function infer(texts,source,progress,beam) {

@@ -74,3 +74,10 @@ submitSentence('Xoşumuza gəldi.');
 assert.match(host.querySelector('.sentence-answer-text').textContent,/we liked it/i);
 submitSentence('Dostumu yola salmağa gəldim.');
 assert.match(host.querySelector('.sentence-word-list').textContent,/yola salmaq/);
+
+submitSentence('My name is Joe. Who are you?');
+assert.equal(host.querySelector('.sentence-answer-text').textContent,'Adım Joe. Sən kimsən?');
+assert.equal(host.querySelector('.sentence-model'),null);
+assert.equal(interpret("My name is Anna-Marie O’Neill. What's your name?").translation,"Adım Anna-Marie O’Neill. Adın nədir?");
+assert.equal(interpret('Adım Aysel. Siz kimsiniz?').translation,'My name is Aysel. Who are you?');
+assert.equal(interpret('My name is on the list.').complete,false);
