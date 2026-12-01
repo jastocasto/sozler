@@ -1,0 +1,122 @@
+// Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
+const registry = new URL('models.json', import.meta.url);
+const cacheName = 'soz-translation-packs-v1';
+let packs, worker, current, currentBeam, nextId = 0, queue = Promise.resolve();
+const pending = new Map();
+
+async function packFor(source) {
+ if (!packs) {
+  const response = await fetch(registry);
+  if (!response.ok) throw Error('Language pack catalogue is unavailable.');
+  packs = await response.json();
+ }
+ return packs.find(pack => pack.from === source);
+}
+async function cacheStore() {
+ try { return await caches.open(cacheName); } catch { return null; }
+}
+const address = file => new URL('../'+file.name,import.meta.url).href;
+export async function available(source) {
+ if (current === source) return true;
+ const cache = await cacheStore();
+ if (!cache) return false;
+ const pack = await packFor(source);
+ return (await Promise.all(Object.values(pack.files).map(file=>cache.match(address(file))))).every(Boolean);
+}
+async function loadFiles(pack, progress) {
+ const cache = await cacheStore();
+ let done = 0;
+ const total = Object.values(pack.files).reduce((sum,file)=>sum+file.bytes,0);
+ const parts = {};
+ for (const [part,file] of Object.entries(pack.files)) {
+  const url = address(file);
+  const stored = await cache?.match(url);
+  const response = stored || await fetch(url,{integrity:'sha256-'+btoa(String.fromCharCode(...file.expectedSha256Hash.match(/../g).map(s=>parseInt(s,16))))});
+  if (!response.ok) throw Error('Language pack download failed.');
+  const buffer = await response.arrayBuffer();
+  if (buffer.byteLength !== file.bytes) throw Error('Incomplete language pack.');
+  if (!stored && cache) {
+   try { await cache.put(url,new Response(buffer)); } catch { /* Still usable in memory. */ }
+  }
+  parts[part] = buffer;
+  done += file.bytes;
+  progress('Loading language pack · '+Math.round(100*done/total)+'%');
+ }
+ return parts;
+}
+function reset() {
+ worker?.terminate();worker = null;current = null;
+ for (const job of pending.values()) job.reject(Error('Translation worker stopped.'));
+ pending.clear();
+}
+function call(name,args,transfer=[]) {
+ return new Promise((resolve,reject)=>{
+  const id = ++nextId;
+  const timer = setTimeout(()=>{reset();},120000);
+  pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
+  worker.postMessage({id,name,args},transfer);
+ });
+}
+async function start(pack,progress,beam) {
+ reset();
+ const {model,lex,vocab} = await loadFiles(pack,progress);
+ worker = new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
+ worker.onerror = reset;
+ worker.onmessage = ({data})=>{
+  const job = pending.get(data.id);
+  if (!job) return;
+  pending.delete(data.id);
+  if (data.error) job.reject(Error(data.error.message)); else job.resolve(data.result);
+ };
+ await call('initialize',[{cacheSize:512}]);
+ await call('loadTranslationModel',[{from:pack.from,to:pack.to},{model,shortlist:lex,vocabs:[vocab],config:{'beam-size':beam,'skip-cost':false}}],[model,lex,vocab]);
+ current = pack.from;currentBeam = beam;
+}
+async function infer(texts,source,progress,beam) {
+ const pack=await packFor(source);
+ if (current!==source || currentBeam!==beam) await start(pack,progress,beam);
+ progress('Translating on this device…');
+ const results=await call('translate',[{models:[{from:source,to:pack.to}],texts:texts.map(text=>({text,html:false,qualityScores:false}))}]);
+ return results.map(result=>result.target.text.trim());
+}
+export function translateParts(texts,source,progress=()=>{},beam=3) {
+ const job = queue.then(async()=>{
+  const translated=[];
+  for (let i=0; i<texts.length; i+=12) translated.push(...await infer(texts.slice(i,i+12),source,progress,beam));
+  return translated;
+ });
+ queue = job.catch(()=>reset());
+ return job;
+}
+
+// Render polite indirect questions as a polite introduction plus a direct
+// question in Azerbaijani. Keep the tense and the subject of the inner clause.
+function embeddedQuestion(text) {
+ const request=/^(?:could|can|would) you (?:please )?(?:tell me|let me know) (when|where|why) (.+?)[?.!]*$/iu.exec(text.trim());
+ if (!request) return null;
+ const [,wh,clause]=request;
+ const auxiliary=/^(.+?) (is|are|was|were|will|can|could) (.+)$/iu.exec(clause);
+ if (auxiliary) return wh+' '+auxiliary[2]+' '+auxiliary[1]+' '+auxiliary[3]+'?';
+ const simple=/^(.+?) (leaves|departs|arrives|opens|closes|starts|ends|stops|begins|works|lives)(\s.*)?$/iu.exec(clause);
+ if (!simple) return null;
+ const infinitive=simple[2].toLowerCase().slice(0,-1);
+ return wh+' does '+simple[1]+' '+infinitive+(simple[3]||'')+'?';
+}
+export async function translate(text,source,progress,beam=3) {
+ const question=source==='en' && embeddedQuestion(text);
+ const [answer] = await translateParts([question||text],source,progress,beam);
+ if (!answer) throw Error('No translation returned.');
+ if (question) {
+  const transit=/\b(?:bus|train|tram|ferry|flight)\b.+\b(?:leave|depart)\b/iu.test(question);
+  const wording=transit?answer.replace(/(?<!\p{L})ayrılır(?=[?.!]*$)/u,'yola düşür'):answer;
+  return 'Deyə bilərsinizmi, '+wording.replace(/^(Son|Sonuncu|İlk|Bu|Həmin|O|Niyə|Harada|Nə)(?=\s)/u,w=>w.toLocaleLowerCase('az')).replace(/[?.!]+$/u,'')+'?';
+ }
+ // In a sentence-initial time adjunct, standard Azerbaijani sabah is tomorrow.
+ // Exclude greetings, explicit morning references, and possessive constructions.
+ if (source==='az' && /^sabah\s/iu.test(text.trim()) &&
+     !/səhər|sabah tezdən|sabah erkən|sabah namaz|sabah vaxt/iu.test(text) &&
+     /(?:acaq|əcək|acağ|əcəy)(?:[\p{L}]+)?(?:[.!?,\s]|$)/iu.test(text)) {
+  return answer.replace(/\bin the morning\b/iu,match=>match[0]==='I'?'Tomorrow':'tomorrow');
+ }
+ return answer;
+}

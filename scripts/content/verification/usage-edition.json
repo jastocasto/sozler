@@ -1702,6 +1702,72 @@
         "Şura yeni qaydaları təsdiq etdi.",
         "The council approved the new rules."
       ]
+    },
+    {
+      "word": "həmrəylik",
+      "pos": "noun",
+      "az": "Ortaq fikir və ya mənafe naminə bir-birinə dayaq olma.",
+      "en": "Solidarity, mutual support among people who share an interest or conviction.",
+      "senses": [
+        {
+          "az": "Bir məsələdə eyni fikirdə olma.",
+          "en": "Agreement or unity of opinion on an issue."
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=363",
+          "title": "Azərbaycan dilinin izahlı lüğəti · həmrəylik"
+        }
+      ]
+    },
+    {
+      "word": "əlbirlik",
+      "pos": "noun",
+      "az": "Bir işi görmək üçün birgə hərəkət etmə və bir-birinə kömək göstərmə.",
+      "en": "Cooperation or solidarity in action, working together and helping one another.",
+      "senses": [],
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=98",
+          "title": "Azərbaycan dilinin izahlı lüğəti · əlbir"
+        }
+      ]
+    },
+    {
+      "word": "vəhdət",
+      "pos": "noun",
+      "az": "Ayrı-ayrı hissələrin bölünməz bir bütöv təşkil etməsi.",
+      "en": "Unity or oneness, the state of forming an indivisible whole.",
+      "senses": [
+        {
+          "az": "Fikir və baxışların üst-üstə düşməsi.",
+          "en": "Unity or identity of views."
+        },
+        {
+          "az": "Ədəbi dildə təklik, tənhalıq.",
+          "en": "In literary usage, solitude or being alone."
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=475",
+          "title": "Azərbaycan dilinin izahlı lüğəti · vəhdət"
+        }
+      ]
+    },
+    {
+      "word": "vəhdəti-vücud",
+      "pos": "noun",
+      "az": "Bütün varlığın Allahın təzahürü olduğunu irəli sürən sufi təlimi.",
+      "en": "The unity of being (waḥdat al-wujūd), a Sufi teaching that all existence is a manifestation of God.",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Stanford Encyclopedia of Philosophy · Ibn Arabi, Wujūd",
+          "url": "https://plato.stanford.edu/entries/ibn-arabi/"
+        }
+      ]
     }
   ],
   "connections": [
@@ -2233,6 +2299,108 @@
         {
           "title": "LocalDoc · Azərbaycan dilində rəsmi nitq və sənədlər",
           "url": "https://huggingface.co/datasets/LocalDoc/azerbaijani-english-parallel-corpus/viewer/default/train?p=2"
+        }
+      ]
+    },
+    {
+      "a": "həmrəylik",
+      "b": "əlbirlik",
+      "type": "syn",
+      "sense_az": "Bir-birinə dayaq olub birgə hərəkət etmə.",
+      "sense_en": "Shared sense of standing together and cooperating.",
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=363",
+          "title": "Azərbaycan dilinin izahlı lüğəti · həmrəylik"
+        },
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=98",
+          "title": "Azərbaycan dilinin izahlı lüğəti · əlbir"
+        }
+      ]
+    },
+    {
+      "a": "həmrəylik",
+      "b": "vəhdət",
+      "type": "topic",
+      "sense_az": "Ortaq baxış ətrafında birləşmək həmrəylik üçün zəmin yarada bilər.",
+      "sense_en": "Unity of outlook can give rise to solidarity.",
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=363",
+          "title": "Azərbaycan dilinin izahlı lüğəti · həmrəylik"
+        },
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=475",
+          "title": "Azərbaycan dilinin izahlı lüğəti · vəhdət"
+        }
+      ]
+    },
+    {
+      "a": "əlbirlik",
+      "b": "vəhdət",
+      "type": "topic",
+      "sense_az": "Birgə hərəkət etmək insanlar arasında vəhdət yarada bilər.",
+      "sense_en": "Cooperation can bring about unity.",
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=98",
+          "title": "Azərbaycan dilinin izahlı lüğəti · əlbir"
+        },
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=475",
+          "title": "Azərbaycan dilinin izahlı lüğəti · vəhdət"
+        }
+      ]
+    },
+    {
+      "a": "birlik",
+      "b": "həmrəylik",
+      "type": "syn",
+      "sense_az": "Ortaq mənafe ətrafında birləşmə.",
+      "sense_en": "Unity of purpose and solidarity.",
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=320",
+          "title": "Azərbaycan dilinin izahlı lüğəti · birlik"
+        },
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=363",
+          "title": "Azərbaycan dilinin izahlı lüğəti · həmrəylik"
+        }
+      ]
+    },
+    {
+      "a": "birlik",
+      "b": "vəhdət",
+      "type": "syn",
+      "sense_az": "Bölünməz bir bütöv olma.",
+      "sense_en": "Oneness or the state of forming a whole.",
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=320",
+          "title": "Azərbaycan dilinin izahlı lüğəti · birlik"
+        },
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=475",
+          "title": "Azərbaycan dilinin izahlı lüğəti · vəhdət"
+        }
+      ]
+    },
+    {
+      "a": "birlik",
+      "b": "əlbirlik",
+      "type": "syn",
+      "sense_az": "Bir işi birlikdə görmə.",
+      "sense_en": "Unity in action or working together.",
+      "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=320",
+          "title": "Azərbaycan dilinin izahlı lüğəti · birlik"
+        },
+        {
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=98",
+          "title": "Azərbaycan dilinin izahlı lüğəti · əlbir"
         }
       ]
     }

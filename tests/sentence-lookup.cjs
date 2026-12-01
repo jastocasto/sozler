@@ -44,7 +44,21 @@ assert.match(host.querySelector('.sentence-answer-text').textContent,/Qorxuram k
 $('sentenceText').value = 'An unusual animal appeared nearby.';
 host.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
 assert.equal(host.querySelector('.sentence-answer'),null);
-assert.match(host.querySelector('.sentence-status').textContent,/outside the patterns/);
+assert.match(host.querySelector('.sentence-model button').textContent,/Download & translate/);
 assert(host.querySelector('.sentence-word-list button'));
 assert.equal(h.errors.length,0);
 console.log('PASS sentence matching, local paraphrases, partial results, and dictionary/search integration.');
+
+const { restoreModel }=require('../dist/model.js');
+const { fetchJSON }=require('./layers.cjs');
+const dictionary=restoreModel(fetchJSON('soz-core.json'),{fetchJSON});
+dictionary.ensureText();
+for (const [left,right,type] of [
+ ['həmrəylik','əlbirlik','syn'],['vəhdət','həmrəylik','topic'],['vəhdət','əlbirlik','topic'],
+ ['birlik','vəhdət','syn'],['birlik','əlbirlik','syn'],['birlik','həmrəylik','syn']
+]) {
+ for (const [a,b] of [[left,right],[right,left]]) assert(dictionary.related(dictionary.resolveWord(a)).some(link=>link.node.w===b && link.edge.type===type));
+}
+const doctrine=dictionary.resolveWord('vəhdəti-vücüd');
+assert.equal(doctrine.w,'vəhdəti-vücud');
+assert.match(doctrine.en,/Sufi teaching.*all existence.*manifestation of God/);

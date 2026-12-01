@@ -19,3 +19,8 @@
 .sentence-word-list { list-style:none; margin:0; padding:0; }
 .sentence-word-list li { display:grid; grid-template-columns:minmax(0,1fr); gap:1px; padding-bottom:6px; }
 .sentence-word-list li + li { border-top:1px solid var(--app-line); }
+
+.sentence-literal summary {cursor:pointer;font-weight:600}
+.sentence-literal-words {display:flex;gap:.6rem;flex-wrap:wrap;list-style:none;padding:0}
+.sentence-literal-words li {display:grid;gap:.2rem;padding:.35rem .6rem;border-inline-start:1px solid var(--app-line)}
+.sentence-literal-words span {font-size:.9em;color:var(--app-muted)}

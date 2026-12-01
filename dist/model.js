@@ -8,7 +8,7 @@ const FOLD={'ı':'i','ə':'e','ö':'o','ü':'u','ğ':'g','ş':'s','ç':'c'};
 const normalize = s => {const folded=String(s || '').toLowerCase().replace(/[ıəöüğşç]/g,c=>FOLD[c]);return /[^\x00-\x7f]/.test(folded)?folded.normalize('NFKD').replace(/[\u0300-\u036f]/g,''):folded;};
 // A lookup spelling points to an existing word without adding a dictionary entry or connection.
 const lookupSpellings=new Map([
- ['guzel','gözəl'],['gozel','gözəl'],['geci tezi','geci-tezi'],['geci tezi olmaq','geci-tezi olmaq'],['gec tez','gec-tez'],
+ ['vehdeti-vucud','vəhdəti-vücud'],['guzel','gözəl'],['gozel','gözəl'],['geci tezi','geci-tezi'],['geci tezi olmaq','geci-tezi olmaq'],['gec tez','gec-tez'],
  ['nagayirmaq','nağayırsan'],['ne qayirirsan','nağayırsan'],['qadan alim','qadanı alım'],['qadan alaram','qadanı alaram'],
  ['qurbanin olum','qurban olum'],['sene qurban olum','qurban olum'],['neynirsen','neynirsən'],['ne var ne yox','nə var, nə yox'],
  ['elemik','eləmək'],['etmik','etmək'],['hemd elemik','həmd etmək'],['hemd elemek','həmd etmək'],['hemd etmik','həmd etmək'],

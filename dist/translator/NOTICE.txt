@@ -1,0 +1,9 @@
+Bergamot Translator 0.4.9, Mozilla Public License 2.0.
+Source: https://github.com/browsermt/bergamot-translator
+Distribution: https://www.npmjs.com/package/@browsermt/bergamot-translator/v/0.4.9
+
+English–Azerbaijani and Azerbaijani–English translation packs from Mozilla Firefox
+Remote Settings, translations-models version 2.1. Distributed with the original
+file names and SHA-256 digests. Source and model training information:
+https://github.com/mozilla/translations
+https://github.com/mozilla-firefox/firefox/blob/main/services/settings/dumps/main/translations-models.json

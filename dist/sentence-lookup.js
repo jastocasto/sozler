@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 
-const maxLength = 600;
+const maxLength = 5000;
 const examples = [
  'A more traditional approach',
  'I fear that we may be too serious about this, instead we need a more traditional approach to the matter.'
@@ -14,7 +14,7 @@ const key = text => text.normalize('NFKC').toLowerCase().replace(/i\u0307/gu,'i'
 const fold = text => key(text).replace(/[əığıöüşç]/gu,letter=>({'ə':'e','ı':'i','ğ':'g','ö':'o','ü':'u','ş':'s','ç':'c'})[letter]);
 const azKeyboard = new Map();
 const wordCount = text => text.match(/[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu)?.length || 0;
-const shouldOffer = text => wordCount(text) >= 3;
+const shouldOffer = text => wordCount(text) >= 2;
 const sentence = text => /[.!?]$/u.test(text) ? text : text + '.';
 
 function add(en, az, note, {aliases = [], route, reverseEn = en} = {}) {
@@ -206,13 +206,17 @@ function result(source, parts) {
 function interpret(raw, requested = 'auto') {
  const text = raw.trim().slice(0,maxLength);
  if (!text) return null;
+ const azWords = /(?:^|\s)(?:bu|bir|biz|siz|var|yox|yoxdur|onlar|mən|sen|bunu|onu|sabah|hara|burada|amma|artıq|indi|olar|oldu|idi|sonra|kitab|lazım|ev|hava|bugun)(?=\s|[.,!?]|$)/iu;
+ const englishWords = /(?:^|\s)(?:i|you|we|they|is|are|was|will|my|your|the|this|can|could|would|have|from|with|went|please)(?=\s|[.,!?]|$)/iu;
+ const azLikely = !englishWords.test(text) && (/[əğıöüşçƏĞİÖÜŞÇ]/u.test(text) || azWords.test(text));
  const order = requested === 'az' || requested === 'en' ? [requested]
-  : /[əğıöüşçƏĞİÖÜŞÇ]/u.test(text) ? ['az','en'] : ['en','az'];
+  : azLikely ? ['az','en'] : ['en','az'];
  for (const source of order) {
   const entry = recordFor(text,source);
   if (entry) return result(source,[{text,entry}]);
  }
  const parts = split(text);
+ if (!parts.length) return null;
  const matches = order.map(source=>result(source,parts.map(part=>matchPart(part,source))));
  return matches.reduce((best,next)=>next.parts.filter(part=>part.entry).length>best.parts.filter(part=>part.entry).length?next:best);
 }
