@@ -102,10 +102,36 @@ function embeddedQuestion(text) {
  const infinitive=simple[2].toLowerCase().slice(0,-1);
  return wh+' does '+simple[1]+' '+infinitive+(simple[3]||'')+'?';
 }
+const discourse = new Map([
+ ['iş elə gətirdi ki','As it happened'],['düzünü desəm','To be honest'],
+ ['sözün düzü','To tell the truth'],['bildiyimə görə','As far as I know'],
+ ['deyilənə görə','Reportedly']
+]);
+const requests = new Map(Object.entries({
+ opening:'open',closing:'close',waiting:'wait',sending:'send',telling:'tell',calling:'call',
+ bringing:'bring',checking:'check',moving:'move',showing:'show',turning:'turn',speaking:'speak',
+ passing:'pass',explaining:'explain',helping:'help',writing:'write',reading:'read'
+}));
+function politeRequest(text) {
+ const match=/^would you mind (\w+) ([^?.!]+)[?.!]*$/iu.exec(text.trim());
+ const verb=match && requests.get(match[1].toLowerCase());
+ return verb && 'Could you please '+verb+' '+match[2]+'?';
+}
 export async function translate(text,source,progress,beam=3) {
  const question=source==='en' && embeddedQuestion(text);
- const [answer] = await translateParts([question||text],source,progress,beam);
+ const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
+ const intro=lead && discourse.get(lead[1].toLocaleLowerCase('az'));
+ const sourceSentence=intro?lead[2]:question || (source==='en' && politeRequest(text)) || text;
+ let [answer] = await translateParts([sourceSentence],source,progress,beam);
  if (!answer) throw Error('No translation returned.');
+ if (intro) {
+  const clause=answer.replace(/^(The|My|Our|We|He|She|They|You|It|There|This|That)(?=\s)/u,word=>word.toLowerCase());
+  return intro+', '+clause;
+ }
+ if (source==='az' && /\bxahiş edirik[.!]?$/iu.test(text.trim()))
+  answer=answer.replace(/^We (?:encourage|urge) you to /u,'We ask you to ');
+ if (source==='az' && /(?<!\p{L})mən çatana qədər(?!\p{L})/iu.test(text))
+  answer=answer.replace(/until I get it\b/iu,'until I arrive');
  if (question) {
   const transit=/\b(?:bus|train|tram|ferry|flight)\b.+\b(?:leave|depart)\b/iu.test(question);
   const wording=transit?answer.replace(/(?<!\p{L})ayrılır(?=[?.!]*$)/u,'yola düşür'):answer;
