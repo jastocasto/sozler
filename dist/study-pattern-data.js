@@ -55,6 +55,24 @@ const patterns = [
   }
  },
  {
+  id:'as-soon-as', form:'-an kimi / -ən kimi', title:'As soon as something happens', row:'as_soon_as', source:grammar,
+  explanation:'Add -an or -ən to the verb, then kimi. Evə çatan kimi means “as soon as someone gets home”. The main action follows immediately.',
+  examples:[
+   {side:'çatmaq',sideAz:'evə',sideEn:'get home',main:'açmaq',mainAz:'pəncərəni',mainEn:'open the window'},
+   {side:'girmək',sideAz:'otağa',sideEn:'enter the room',main:'yandırmaq',mainAz:'işığı',mainEn:'turn on the light'}
+  ],
+  check:{az:'Evə çatan kimi mənə zəng et.',choices:['Call me as soon as you get home.','Keep calling me until you get home.'],answer:0,explanation:'Getting home triggers the call.'}
+ },
+ {
+  id:'until', form:'-ana qədər / -ənə qədər', title:'Until something happens', row:'until', source:grammar,
+  explanation:'Add -ana or -ənə to the verb, then qədər. Evə çatana qədər means “until someone gets home”. Arrival marks the endpoint. The two actions can have different subjects, as in Mən evə çatana qədər burada gözlə.',
+  examples:[
+   {side:'çatmaq',sideAz:'evə',sideEn:'get home',main:'dinləmək',mainAz:'musiqi',mainEn:'listen to music'},
+   {side:'bitirmək',sideAz:'işi',sideEn:'finish the job',main:'qalmaq',mainAz:'ofisdə',mainEn:'stay at the office'}
+  ],
+  check:{az:'Mən evə çatana qədər burada gözlə.',choices:['Start waiting when I get home.','Wait here until I get home.'],answer:1,explanation:'Mən is the person getting home. Gözlə addresses the person who waits.'}
+ },
+ {
   id:'without', form:'-madan / -mədən', title:'Without doing something', row:'without', source:converbs,
   explanation:'This negative converb says which action is skipped. The main action still takes place.',
   examples:[

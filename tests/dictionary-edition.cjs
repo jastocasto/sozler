@@ -25,7 +25,7 @@ const args = MODEL_GLOBALS.map(name => sandbox.window[name]);
 const index = MODEL_GLOBALS.indexOf('WORD_WEB_VERIFICATION');
 const current = createModel(...args);
 const historical = args.slice();
-historical[index] = {...args[index], scripture: undefined, readerPhrases: undefined};
+historical[index] = {...args[index], scripture: undefined, readerPhrases: undefined, spokenUsage: undefined};
 const active = createModel(...historical);
 for (const node of active.nodes) assert.equal(current.byWord.get(node.w).id,node.id,node.w+' keeps its ID after later additions');
 const priorArgs = historical.slice();

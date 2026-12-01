@@ -26,8 +26,8 @@ const english = [
  [/(^|[.!?,;:]\s*)(take your time)(?=\s*[.!?…]|\s*$)/giu,'there is no need to hurry']
 ];
 
-// Fitted from Söhbətgah (before 60:00) and Potensialist (before 23:00).
-const spokenHeads = new Set(["adaptasiya", "bəhs", "bəs", "davam", "dəvət", "fəxr", "hiss", "hörmət", "həbs", "həzm", "idarə", "inkişaf", "müqayisə", "müzakirə", "məhv", "nəzarət", "qadağan", "qane", "qəbul", "rəhmət", "söhbət", "sırtıqlıq", "səhv", "sərf", "təbliğ", "tədris", "təhqir", "təklif", "təmin", "təmir", "təqdir", "təsəvvür", "xahiş", "yox", "zəng", "şükür", "əlavə"]);
+// Fitted from Söhbətgah 1 (60:00), Potensialist (23:00), İTV 1 (20:00) and Söhbətgah 2 (42:00), using only cues before each cutoff.
+const spokenHeads = new Set(["adaptasiya", "azad", "bəhs", "bərabər", "bərpa", "bəs", "davam", "dərk", "dəvət", "fəxr", "hesab", "hiss", "hörmət", "həbs", "həzm", "idarə", "inkişaf", "istifadə", "izah", "iştirak", "işğal", "kifayət", "ləğv", "müdafiə", "müqayisə", "müraciət", "müzakirə", "məcbur", "məhrum", "məhv", "nəzarət", "qadağan", "qane", "qəbul", "rəhbərlik", "rəhmət", "söhbət", "sürgün", "sırtıqlıq", "səhv", "sərf", "təbliğ", "tədris", "təhqir", "təklif", "tələffüz", "təmas", "təmin", "təmir", "təqdir", "tərcümə", "tərtib", "təsadüf", "təsəvvür", "tətbiq", "təşəkkür", "xahiş", "yox", "zəng", "ümid", "şükür", "əlavə"]);
 function standardLightVerb(verb) {
  // Match only suffixes whose person, mood and polarity survive normalization.
  if(verb==='eləyəcəm')return 'edəcəyəm';

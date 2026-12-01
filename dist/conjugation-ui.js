@@ -81,7 +81,7 @@ function mount({model,onChange,onMap,analyze}){
  function analyzedVerb(value){
   if(E.get(value))return null;
   return analyze?.(value)?.find(a=>a.kind==='verb'&&
-   (E.rows[a.grammar.tense]?.possessed||D.verbs[a.word]?.phrase))||null;
+   (E.rows[a.grammar.tense]?.possessed||E.rows[a.grammar.tense]?.temporalPhrase||D.verbs[a.word]?.phrase))||null;
  }
  function search(){const exact=input.value.trim().toLocaleLowerCase('az'),query=normalize(exact);cancel();pending=input.value.trim()!==verb||!!E.get(verb)?.blocked;input.setAttribute('aria-invalid',String(pending));enableControls(!pending);const box=$('conjugationResults');box.replaceChildren();resultIndex=0;results=entries.map(e=>({...e,rank:e.w.toLocaleLowerCase('az')===exact?0:e.key===query?1:e.stemKey===query?2:e.key.startsWith(query)?3:e.key.includes(query)?4:query&&normalize(e.node.en).includes(query)?5:99})).filter(e=>e.rank<99).sort((a,b)=>a.rank-b.rank||a.w.localeCompare(b.w,'az')).slice(0,9);
   const read=analyzedVerb(exact);

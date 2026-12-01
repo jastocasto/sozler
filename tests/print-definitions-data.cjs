@@ -20,7 +20,7 @@ for (const n of before.nodes) assert.equal(m.byWord.get(n.w).id, n.id, n.w + ' p
 
 // Existing definitions are untouched; new ones fill only empty spelling entries.
 let filled = 0;
-const laterLayers = ['dictionaryEdition', 'scripture', 'readerPhrases', 'verbFamilies', 'commonWordReview'];
+const laterLayers = ['dictionaryEdition', 'scripture', 'readerPhrases', 'verbFamilies', 'spokenUsage', 'commonWordReview'];
 const revised = new Map(laterLayers.flatMap(key => w.WORD_WEB_VERIFICATION[key]?.revisions || [])
   .map(row => [row.word, row]));
 let laterReviews = 0;

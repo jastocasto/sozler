@@ -1,0 +1,88 @@
+[
+  {
+    "action": "add",
+    "word": "cərəyan etmək",
+    "az": "Hadisələr haqqında: baş vermək, müəyyən şəkildə davam etmək.",
+    "en": "To unfold or take place (of events).",
+    "recording": "İTV · 01:16",
+    "citation": "1:405",
+    "example": [
+      "Hadisələr sürətlə cərəyan etdi.",
+      "Events unfolded quickly."
+    ],
+    "connection": [
+      "baş vermək",
+      "syn"
+    ],
+    "senses": [
+      {
+        "az": "Maye və ya hava haqqında: axmaq, hərəkət etmək.",
+        "en": "For a liquid or air to flow."
+      },
+      {
+        "az": "Həyat, vaxt haqqında: keçmək.",
+        "en": "For life or time to pass."
+      }
+    ]
+  },
+  {
+    "action": "add",
+    "word": "nəzərə alınmaq",
+    "az": "Qərar verilərkən və ya plan qurularkən hesaba qatılmaq.",
+    "en": "To be taken into account when making a decision or a plan.",
+    "recording": "İTV · 00:27",
+    "citation": "3:485",
+    "example": [
+      "Təklifiniz nəzərə alındı.",
+      "Your suggestion was taken into account."
+    ],
+    "connection": [
+      "nəzərə almaq",
+      "root"
+    ]
+  },
+  {
+    "action": "revise",
+    "word": "nəzərə almaq",
+    "az": "Qərar verəndə və ya plan quranda bir amili hesaba qatmaq.",
+    "en": "To take something into account or give it consideration.",
+    "recording": "İTV · 19:18",
+    "citation": "3:485",
+    "example": [
+      "Vaxt fərqini nəzərə al.",
+      "Take the time difference into account."
+    ]
+  },
+  {
+    "action": "add",
+    "word": "vüsət almaq",
+    "az": "Bir iş və ya hadisə haqqında: getdikcə genişlənmək, daha böyük miqyas almaq.",
+    "en": "To grow in scope or gather momentum.",
+    "recording": "Söhbətgah · 01:24",
+    "citation": "4:495",
+    "example": [
+      "Kampaniya getdikcə vüsət aldı.",
+      "The campaign gradually gathered momentum."
+    ],
+    "connection": [
+      "genişlənmək",
+      "syn"
+    ]
+  },
+  {
+    "action": "add",
+    "word": "diqqət ayırmaq",
+    "az": "Bir şəxsə və ya məsələyə vaxt və fikir sərf etmək.",
+    "en": "To devote attention to someone or something.",
+    "recording": "Söhbətgah · 01:38–01:45",
+    "citation": "1:622",
+    "example": [
+      "Bu məsələyə daha çox diqqət ayıraq.",
+      "Let’s give this issue more attention."
+    ],
+    "connection": [
+      "diqqət yetirmək",
+      "syn"
+    ]
+  }
+]

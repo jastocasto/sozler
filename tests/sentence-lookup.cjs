@@ -34,6 +34,9 @@ assert.equal(interpret('Biz sözünüzü kəsmədik.').translation,'We did not i
 assert.equal(interpret('Biz sözünüzü kəsmədik?').complete,false);
 assert.equal(interpret('Biz çörəyi kəsmədik.').complete,false);
 assert.equal(interpret('Sən gələndən sonra gözlədik.').translation,'We waited after you arrived.');
+assert.equal(interpret('Mən evə çatana qədər burada gözlə.').translation,'Wait here until I get home.');
+assert.equal(interpret('Mən evə çatan kimi').translation,'As soon as I get home');
+assert.equal(interpret('Hadisələr necə cərəyan edəcək?').translation,'How will events unfold?');
 assert.equal(interpret('Sən gələnə qədər gözlədik.').translation,'We waited until you arrived.');
 assert.equal(interpret('Bir-birimizi həzm eləyə bilmirik.').translation,"We can't stomach each other.");
 assert.equal(captionText('0:1919 secondsBu gün\n1:021 minute, 2 secondssaat 15:30-da görüşək.'),'Bu gün saat 15:30-da görüşək.');

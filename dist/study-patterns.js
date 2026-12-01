@@ -47,7 +47,7 @@ function compose({engine, english, harmony}, pattern, example, person, tense) {
   const lead = englishClause(english,example.mainEn,person,tense,repeat);
   const dependent = englishClause(english,example.sideEn,person,tense === 'future' ? 'present' : tense);
   const ing = english.principal(example.sideEn).ing;
-  const connectors = {when:'when','as-more':'as'};
+  const connectors = {when:'when','as-more':'as','as-soon-as':'as soon as',until:'until'};
   const tail = repeat ? join('while',ing) : connectors[pattern.id] ? join(connectors[pattern.id],dependent)
    : join(pattern.id === 'without' ? 'without' : example.manner ? '' : 'by',ing);
   return {

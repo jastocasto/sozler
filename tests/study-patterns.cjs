@@ -19,6 +19,9 @@ for (const item of patterns) for (const example of item.examples) {
   assert.doesNotMatch(sentence.translation,/undefined|pending/u);
  }
 }
+assert.equal(build('as-soon-as',0,3,'future').phrase,'çatan kimi');
+assert.equal(build('as-soon-as',0,3,'future').translation,'We will open the window as soon as we get home.');
+assert.equal(build('until',0,0,'past').translation,'I listened to music until I got home.');
 assert.equal(build('while-doing',0,0,'present').phrase,'gedə-gedə');
 assert.equal(build('while-doing',1,3,'future').phrase,'danışa-danışa');
 assert.equal(build('while-doing',1,3,'future').after,'evə gedəcəyik');

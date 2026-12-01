@@ -2,6 +2,8 @@ const assert=require('node:assert/strict');
 (async()=>{
  const {clarify,restoreTerms,sentenceBoundaries,protectLiterals,translationChecks,scheduleReading}=await import('../dist/translator/context.js');
  const {readings}=await import('../dist/translator/register.js');
+ assert.equal(clarify('Dəvətinizə görə təşəkkür eləyirəm.','az'),'Dəvətinizə görə təşəkkür edirəm.');
+ assert.equal(clarify('Bu sözü necə tələffüz eləyirlər?','az'),'Bu sözü necə tələffüz edirlər?');
  assert.equal(clarify('She gave them a hand with the suitcases.','en'),'She helped them with the suitcases.');
  assert.equal(clarify('Take your time to mean the hours on your invoice.','en'),'Take your time to mean the hours on your invoice.');
  assert.equal(clarify('The bowl fell out of the blue cupboard.','en'),'The bowl fell out of the blue cupboard.');

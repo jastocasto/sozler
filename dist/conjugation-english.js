@@ -47,6 +47,10 @@ function inflect(profile,id,p,negative,question){
  case 'participle_future':text=clause('will',base,'one who',n,false);break;
  case 'converb_ip':text=(n?'not ':'')+'having '+part;break;
  case 'converb_araq':text=(n?'without ':'by ')+ing;break;
+ case 'as_soon_as':case 'until':
+  text=(id==='until'?'until ':'as soon as ')+simple(false,'someone',true,false);
+  note='The surrounding sentence tells you who performs this action.';
+  break;
  case 'when':text='when '+(n?'not ':'')+ing;break;
  case 'while':text='while '+(n?'not ':'')+ing;break;
  case 'as':text='as '+simple(false,'one',true,false);break;

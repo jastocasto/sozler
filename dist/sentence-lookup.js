@@ -96,6 +96,24 @@ for(const [event,soon,immediate,when,writtenWhen] of timeClauses){
  }
 }
 
+// Kimi marks an immediate next action; qədər marks the endpoint of waiting.
+for(const [speaker,subject,verb] of [['Mən','I','get'],['Biz','we','get'],['Onlar','they','get']]){
+ const az=speaker+' evə çatana qədər ';
+ const tail='until '+subject+' '+verb+' home.';
+ add('Wait here '+tail,[az+'burada gözlə.',az+'burada gözləyin.'],
+  'The person addressed waits. The named subject gets home.',{aliases:['Stay here and wait '+tail]});
+}
+add('As soon as I get home',['Mən evə çatan kimi','Mən evə çatar-çatmaz'],
+ 'Getting home immediately triggers the next action.');
+add('Until I get home',['Mən evə çatana qədər','Mən evə çatanadək'],
+ 'Getting home marks the endpoint.');
+for(const [en,az,alternative] of [
+ ['How will events unfold?','Hadisələr necə cərəyan edəcək?','Hadisələr necə inkişaf edəcək?'],
+ ['Your suggestion was taken into account.','Təklifiniz nəzərə alındı.','Təklifiniz nəzərə alınmışdır.'],
+ ['The campaign gradually gathered momentum.','Kampaniya getdikcə vüsət aldı.','Kampaniya tədricən genişləndi.'],
+ ['Let’s give this issue more attention.','Bu məsələyə daha çox diqqət ayıraq.','Bu məsələyə daha çox diqqət yetirək.']
+])add(en,[az,alternative],'');
+
 const places=[
  ['metro station','metro stansiyası','metro stansiyasına','metro stansiyasının'],
  ['bus stop','avtobus dayanacağı','avtobus dayanacağına','avtobus dayanacağının'],
