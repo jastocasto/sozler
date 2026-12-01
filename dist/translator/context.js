@@ -26,8 +26,29 @@ const english = [
  [/(^|[.!?,;:]\s*)(take your time)(?=\s*[.!?…]|\s*$)/giu,'there is no need to hurry']
 ];
 
+// Fitted from Söhbətgah cues before 60:00 by scripts/train_spoken_compounds.py.
+const spokenHeads = new Set(["adaptasiya", "bəhs", "davam", "dəvət", "hiss", "hörmət", "həbs", "həzm", "idarə", "inkişaf", "müzakirə", "məhv", "nəzarət", "qadağan", "qane", "qəbul", "rəhmət", "söhbət", "sırtıqlıq", "səhv", "sərf", "təbliğ", "tədris", "təhqir", "təklif", "təmin", "təqdir", "xahiş", "yox", "zəng", "əlavə"]);
+function standardLightVerb(verb) {
+ // Match only suffixes whose person, mood and polarity survive normalization.
+ if(verb==='eləyəcəm')return 'edəcəyəm';
+ if(verb==='eləyirsiz')return 'edirsiniz';
+ if(/^eləy(?:ir|ib|əcək|əcəy|ər|ən|ənd|ə|in|ək)/u.test(verb))return 'ed'+verb.slice(4);
+ if(/^elə(?:mə|mi[rş]|di|s[əi])/u.test(verb))return 'et'+verb.slice(3);
+ if(/^elər(?:əm|sən|ik|siniz|lər)?$/u.test(verb))return 'ed'+verb.slice(2);
+ return verb;
+}
+function spokenCompounds(text) {
+ return text.replace(/(^|[^\p{L}\p{M}])([\p{L}\p{M}]+)([ \t]+)(elə[\p{L}\p{M}]+)(?![\p{L}\p{M}])/giu,
+  (whole,prefix,head,space,verb)=>spokenHeads.has(head.toLocaleLowerCase('az')) && verb===verb.toLocaleLowerCase('az')
+   ?prefix+head+space+standardLightVerb(verb):whole);
+}
+
 const seriesEndings = {ni:'nı',nin:'nın',nə:'na',ndə:'nda',ndən:'ndan',dir:'dır'};
 const az = [
+ // Locative and ablative contractions in conversation.
+ words('orda(n|kı|dır)?',(word)=>word.replace(/orda/iu,'orada')),
+ words('burda(n|kı|dır)?',(word)=>word.replace(/burda/iu,'burada')),
+ words('harda(n|sa)?',(word)=>word.replace(/harda/iu,'harada')),
  // The synonymous compound takes back-vowel case endings.
  words('qalibiyyət silsiləsi(ni|nin|nə|ndə|ndən|dir)?',(match,ending)=>'qələbə seriyası'+(seriesEndings[ending?.toLowerCase()]||'')),
  words('ürəyimə su səpildi','rahatladım'),
@@ -44,6 +65,7 @@ const az = [
 export function clarify(text,source) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
+ if(source==='az')text=spokenCompounds(text);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{
@@ -53,6 +75,18 @@ export function clarify(text,source) {
   });
  }
  return text;
+}
+
+// A spoken-form rewrite can change an unrelated noun in the neural output.
+const conversationTerms=[
+ [/(?:^|[^\p{L}])dialoq/iu,/\b(dialog(?:ue)?s?|conversations?|lines?|exchanges?|talk(?:ed|ing)?|speaking)\b/iu],
+ [/(?:^|[^\p{L}])teatr/iu,/\btheat(?:er|re|rical)/iu],
+ [/(?:^|[^\p{L}])aktyor/iu,/\bact(?:ors?|ress(?:es)?|ing)\b/iu],
+ [/(?:^|[^\p{L}])film/iu,/\b(?:films?|movies?|cinema|filming)\b/iu],
+ [/(?:^|[^\p{L}])ssenari/iu,/\b(?:scripts?|screenplays?|scenarios?)\b/iu]
+];
+export function missingSpokenTerms(source,translation){
+ return conversationTerms.filter(([az,en])=>az.test(source) && !en.test(translation)).length;
 }
 
 const onlyOne = (text,pattern)=>Array.from(text.matchAll(pattern)).length===1;

@@ -167,6 +167,11 @@ const discourse = new Map([
  ['sözün düzü','To tell the truth'],['bildiyimə görə','As far as I know'],
  ['deyilənə görə','Reportedly']
 ]);
+// These introduce a finite clause in speech, often without a written comma.
+const spokenLeads=new Map([
+ ['mənə elə gəlir ki','It seems to me that'],['düşünürəm ki','I think'],
+ ['tutaq ki','Suppose'],['çox güman ki','Most likely,']
+]);
 const requests = new Map(Object.entries({
  opening:'open',closing:'close',waiting:'wait',sending:'send',telling:'tell',calling:'call',
  bringing:'bring',checking:'check',moving:'move',showing:'show',turning:'turn',speaking:'speak',
@@ -190,6 +195,8 @@ function segments(text,source,sentenceBoundaries) {
 function prepare(text,source,clarify) {
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
+ const spoken=source==='az' && /^(mənə elə gəlir ki|düşünürəm ki|tutaq ki|çox güman ki)(?:,\s*|\s+)([\s\S]+)$/iu.exec(text.trim());
+ if(spoken)return {input:clarify(spoken[2],source),intro:spokenLeads.get(spoken[1].toLocaleLowerCase('az')),spoken:true};
  const intro=lead && discourse.get(lead[1].toLocaleLowerCase('az'));
  const sourceSentence=intro?lead[2]:question || (source==='en' && politeRequest(text)) || text;
  return {input:clarify(sourceSentence,source),intro,question};
@@ -200,7 +207,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  let answer=restoreTerms(text,raw,source);
  if (intro) {
   const clause=answer.replace(/^(The|My|Our|We|He|She|They|You|It|There|This|That)(?=\s)/u,word=>word.toLowerCase());
-  return intro+', '+clause;
+  return intro+(prepared.spoken?' ':', ')+clause;
  }
  if (source==='az' && /\bxahiş edirik[.!]?$/iu.test(text.trim()))
   answer=answer.replace(/^We (?:encourage|urge) you to /u,'We ask you to ');
@@ -244,6 +251,26 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
  }
  const inputs=parts.filter(part=>part.prepared).map(part=>part.prepared.input);
  const answers=inputs.length ? await translateParts(inputs,source,progress,beam) : [];
+ // Retry the original speech only if a normalization lost a recognizable
+ // content word. Keep the original reading when it recovers more concepts.
+ if(source==='az' && context.missingSpokenTerms){
+  const retry=[];
+  let i=0;
+  for(const part of parts){
+   if(!part.prepared)continue;
+   if(!part.prepared.intro && part.body!==inputs[i]){
+    const missing=context.missingSpokenTerms(part.body,answers[i]);
+    if(missing)retry.push({i,body:part.body,missing});
+   }
+   i++;
+  }
+  if(retry.length){
+   const original=await translateParts(retry.map(item=>item.body),source,progress,beam);
+   retry.forEach(({i,body,missing},k)=>{
+    if(context.missingSpokenTerms(body,original[k])<missing)answers[i]=original[k];
+   });
+  }
+ }
  const repairs=[];
  for (let i=0;i<inputs.length;i++) {
   const protection=protectLiterals(inputs[i],answers[i]);

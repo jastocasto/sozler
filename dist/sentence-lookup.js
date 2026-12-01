@@ -17,6 +17,26 @@ const wordCount = text => text.match(/[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu)
 const shouldOffer = text => wordCount(text) >= 2;
 const sentence = text => /[.!?]$/u.test(text) ? text : text + '.';
 
+// YouTube transcript exports repeat a clock as an English duration with no
+// separator before the speech. A matching duration distinguishes it from dialogue.
+function captionText(text) {
+ if(!/\d (?:hours?|minutes?|seconds?)/u.test(text))return text;
+ return text.split(/\r?\n/u).reduce((lines,line)=>{
+   const clock=/^\s*(\d{1,3}:\d{2}(?::\d{2})?)(?=\d+ (?:hour|minute|second))/u.exec(line);
+   if(!clock){lines.push(line);return lines;}
+   const numbers=clock[1].split(':').map(Number);
+   if(numbers.length===2)numbers.unshift(0);
+   const units=['hour','minute','second'];
+   const duration=numbers.flatMap((n,i)=>n?[n+' '+units[i]+(n===1?'':'s')]:[]).join(', ') || '0 seconds';
+   const rest=line.slice(clock[0].length);
+   if(!rest.startsWith(duration)){lines.push(line);return lines;}
+   const speech=rest.slice(duration.length).trimStart();
+   if(lines.length && lines.at(-1).trim())lines[lines.length-1]+=' '+speech;
+   else lines.push(speech);
+   return lines;
+  },[]).join('\n');
+}
+
 function add(en, az, note, {aliases = [], route, reverseEn = en, enVariants = []} = {}) {
  const record = {en:reverseEn,enVariants,az,note,route};
  for (const spelling of [en,...aliases]) english.set(key(spelling),record);
@@ -96,6 +116,22 @@ for(const [place,nom,dative,genitive] of places){
  const formal='Could you tell me how to get to '+nearest+'?';
  add(how,['Ən yaxın '+dative+' necə gedə bilərəm?','Ən yaxın '+dative+' necə gedim?','Ən yaxın '+dative+' necə gedə biləcəyimi deyə bilərsinizmi?'],
   '',{aliases:[spoken,formal],enVariants:[spoken,formal]});
+}
+
+// With a reciprocal human object, həzm etmək is figurative (“tolerate”).
+// The literal food sense and other objects stay with the general model.
+for(const [object,subject,positive,negative,spokenPos,spokenNeg] of [
+ ['bir-birimizi','We','bilirik','bilmirik','bilirik','bilmirik'],
+ ['bir-birinizi','You','bilirsiniz','bilmirsiniz','bilirsiz','bilmirsiz'],
+ ['bir-birini','They','bilirlər','bilmirlər','bilirlər','bilmirlər']
+]){
+ for(const [az,spoken,can] of [[positive,spokenPos,'can'],[negative,spokenNeg,"can't"]]){
+  const en=subject+' '+can+' stomach each other.';
+  const neutral=cap(object)+' həzm edə '+az+'.';
+  const casual=cap(object)+' həzm eləyə '+spoken+'.';
+  const record={en,enVariants:[subject+' '+can+' tolerate each other.']};
+  for(const wording of [neutral,casual,object+' həzm eləyə '+az])azerbaijani.set(key(wording),record);
+ }
 }
 
 const comparison = 'The speaker thinks we might be taking the issue too seriously and prefers a way of dealing with it that follows tradition.';
@@ -225,6 +261,51 @@ add('Who are you?', ['Sən kimsən?','Bəs sən kimsən?','Siz kimsiniz?'],
 add("What's your name?", ['Adın nədir?','Sənə nə deyirlər?','Adınız nədir?'],
  'Adın is familiar. Adınız is polite or plural.',{aliases:['What is your name?']});
 
+// Keep the speaker, the interrupted person and the owner of the thought
+// aligned. A different main clause or a literal object goes to the model.
+for(const [word,object,thought,ending,subject,possessive] of [
+ ['sözümü','me','fikrimi','bitirərdim','I','my'],
+ ['sözümüzü','us','fikrimizi','bitirərdik','we','our']
+]){
+ const thoughtPhrase=possessive+' thought';
+ const plain='If you had not interrupted '+object+', '+subject+' would have finished '+thoughtPhrase+'.';
+ const spoken="If you hadn't cut "+object+" off, "+subject+" would've finished "+thoughtPhrase+'.';
+ const endingPhrase=', '+thought+' '+ending+'.';
+ const familiar=cap(word)+' kəsməsəydin'+endingPhrase;
+ const polite=cap(word)+' kəsməsəydiniz'+endingPhrase;
+ add("If you hadn't interrupted "+object+', '+subject+' would have finished '+thoughtPhrase+'.',[
+  familiar,'Sən '+word+' kəsməsəydin'+endingPhrase,polite
+ ],'The speaker imagines how the conversation would have ended without the interruption.',{aliases:[plain,spoken],enVariants:[spoken,plain]});
+}
+
+// In a past-time narrative, waiting until arrival and waiting after arrival
+// are different events. Only specialize a complete, unambiguous clause.
+function waitingForArrival(text) {
+ if(text.trim().endsWith('?'))return null;
+ const m=/^(sən|siz|onlar) (gələndən sonra|gələnə qədər) (gözlədim|gözlədik)$/u.exec(key(text));
+ if(!m)return null;
+ const who=m[1]==='onlar'?'they':'you',subject=m[3]==='gözlədim'?'I':'We';
+ const link=m[2]==='gələndən sonra'?'after':'until';
+ const sentence=subject+' waited '+link+' '+who+' arrived.';
+ return {en:sentence,enVariants:[sentence.replace('arrived','came')]};
+}
+
+const interruptedPeople={sözümü:'me',sözümüzü:'us',sözünüzü:'you'};
+const interruptForms={
+ kəsdim:['mən','I',false],kəsdin:['sən','You',false],kəsdik:['biz','We',false],kəsdiniz:['siz','You',false],kəsdilər:['onlar','They',false],
+ kəsmədim:['mən','I',true],kəsmədin:['sən','You',true],kəsmədik:['biz','We',true],kəsmədiniz:['siz','You',true],kəsmədilər:['onlar','They',true]
+};
+function interruption(text){
+ const match=/^(?:(mən|sən|biz|siz|onlar) )?(sözümü|sözümüzü|sözünüzü) ([a-zəıöğüçş]+)$/u.exec(key(text));
+ if(!match || text.trim().endsWith('?'))return null;
+ const form=interruptForms[match[3]];
+ if(!Array.isArray(form) || (match[1] && match[1]!==form[0]))return null;
+ const object=interruptedPeople[match[2]],subject=form[1],negative=form[2];
+ const en=subject+(negative?' did not interrupt ':' interrupted ')+object+'.';
+ const casual=subject+(negative?" didn't cut ":' cut ')+object+' off.';
+ return {en,enVariants:[casual]};
+}
+
 function introduction(text,language) {
  // Keep the name as written. Only accept a complete name, so "My name is
  // on the list" and longer clauses still go to the sentence model.
@@ -239,7 +320,7 @@ function introduction(text,language) {
 function recordFor(text, language) {
  const normalized = key(text);
  if (language === 'en') return english.get(normalized) || introduction(text,language);
- return azerbaijani.get(normalized) || azKeyboard.get(fold(text)) || introduction(text,language);
+ return azerbaijani.get(normalized) || azKeyboard.get(fold(text)) || waitingForArrival(text) || interruption(text) || introduction(text,language);
 }
 
 const transitions = {
@@ -277,7 +358,7 @@ function result(source, parts) {
  const complete = parts.every(part=>part.entry);
  if (!complete) parts = parts.flatMap(part=>part.entry ? [part] : fragments(part.text,source));
  const matched = parts.filter(part=>part.entry);
- const azVersions = complete && [0,1,2].map(index=>matched.map(({entry,connector})=>{
+ const azVersions = complete && source==='en' && [0,1,2].map(index=>matched.map(({entry,connector})=>{
      const text = matched.length > 1 ? sentence(entry.az[index]) : entry.az[index];
      if (!connector) return text;
      return transitions[connector][index]+' '+text.charAt(0).toLocaleLowerCase('az')+text.slice(1);
@@ -308,7 +389,7 @@ function interpret(raw, requested = 'auto') {
  return matches.reduce((best,next)=>next.parts.filter(part=>part.entry).length>best.parts.filter(part=>part.entry).length?next:best);
 }
 
-const api = {maxLength,examples,shouldOffer,interpret,key};
+const api = {maxLength,examples,shouldOffer,interpret,key,captionText};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SozSentenceLookup = api;
 })(typeof window === 'undefined' ? globalThis : window);

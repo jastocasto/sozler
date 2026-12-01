@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {boot} = require('./galaxy-harness.cjs');
-const {examples,interpret,shouldOffer} = require('../dist/sentence-lookup.js');
+const {examples,interpret,shouldOffer,captionText} = require('../dist/sentence-lookup.js');
 
 assert.equal(shouldOffer('gözəl'),false);
 assert.equal(shouldOffer(examples[0]),true);
@@ -29,6 +29,16 @@ assert.equal(interpret('İşə çatdıqda sizə xəbər verəcəyik.').translati
 assert.equal(interpret("I'll call you before I get home.").complete,false);
 assert.equal(interpret('Ən yaxın aptekin harada olduğunu deyə bilərsinizmi?').translation,'Where is the nearest pharmacy?');
 assert.equal(interpret('How do I get to the nearest bus stop?').translation,'Ən yaxın avtobus dayanacağına necə gedə bilərəm?');
+assert.equal(interpret('Sözümüzü kəsməsəydiniz, fikrimizi bitirərdik.').translation,"If you hadn't interrupted us, we would have finished our thought.");
+assert.equal(interpret('Biz sözünüzü kəsmədik.').translation,'We did not interrupt you.');
+assert.equal(interpret('Biz sözünüzü kəsmədik?').complete,false);
+assert.equal(interpret('Biz çörəyi kəsmədik.').complete,false);
+assert.equal(interpret('Sən gələndən sonra gözlədik.').translation,'We waited after you arrived.');
+assert.equal(interpret('Sən gələnə qədər gözlədik.').translation,'We waited until you arrived.');
+assert.equal(interpret('Bir-birimizi həzm eləyə bilmirik.').translation,"We can't stomach each other.");
+assert.equal(captionText('0:1919 secondsBu gün\n1:021 minute, 2 secondssaat 15:30-da görüşək.'),'Bu gün saat 15:30-da görüşək.');
+assert.equal(captionText('1:00:051 hour, 5 seconds40 nəfər gəldi.'),'40 nəfər gəldi.');
+assert.equal(captionText('1:021 minute, 9 secondsGet there.'),'1:021 minute, 9 secondsGet there.');
 const partial = interpret('When the vote ended, they picked a more practical approach at the meeting.');
 assert.equal(partial.complete,false);
 assert.equal(partial.translation,null);

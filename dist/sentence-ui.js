@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=8880694ce68872d9',engine:'./translator/engine.js?v=5f46c52bfe584c8f',register:'./translator/register.js?v=b35698862593382e'};
+const runtimeFiles={context:'./translator/context.js?v=527dc5f07da3a2e7',engine:'./translator/engine.js?v=9de2f06534007a0b',register:'./translator/register.js?v=b35698862593382e'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -254,7 +254,7 @@ function mount({host,model,analyze,navigate,openWord}) {
  }
  async function run(id){
   if(!visible || id!==revision)return;
-  const text=fields[source].value.trim(),result=interpret(text,source);
+  const text=root.SozSentenceLookup.captionText(fields[source].value).trim(),result=interpret(text,source);
   if(!result){unfinished=false;status.textContent='';return;}
   const job={id,text,result};
   if(result.complete){complete(job,result.translation);return;}
