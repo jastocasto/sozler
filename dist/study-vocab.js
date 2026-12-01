@@ -62,6 +62,21 @@ function mount({host, study, model, navigate, discover, onChange}) {
   panel.append(bar, button('View progress', 'study-text-link', () => navigate('progress')));
   return panel;
  }
+ function levelPicker(id,changed) {
+  const filter = element('label', 'vocab-level-filter');
+  const select = element('select');select.id = id;
+  for (const value of ['',...root.SozStudyModel.newWordLevels]) {
+   const option = element('option', '', value || 'Any level');
+   option.value = value;option.selected = value === study.settings().newWordLevel;select.append(option);
+  }
+  select.addEventListener('change', () => {
+   study.setSettings({newWordLevel:select.value});
+   changed();
+   onChange();
+  });
+  filter.append(element('span', '', 'Level for new words'),select);
+  return filter;
+ }
  function dailyDecks(summary) {
   const {target, started, completed, due, newWordLevel, learnLabel} = status(summary), grid = element('div', 'vocab-decks');
   const fresh = element('section', 'study-section vocab-deck-tile');
@@ -70,18 +85,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const start = button(completed >= target ? 'Daily goal complete' : started ? 'Continue new words' : learnLabel,
    'study-cta', () => navigate('vocab/new'));
   start.disabled = completed >= target;
-  const filter = element('label', 'vocab-level-filter');
-  const select = element('select');select.id = 'vocabNewWordLevel';
-  for (const value of ['',...root.SozStudyModel.newWordLevels]) {
-   const option = element('option', '', value || 'Any level');
-   option.value = value;option.selected = value === newWordLevel;select.append(option);
-  }
-  select.addEventListener('change', () => {
-   study.setSettings({newWordLevel:select.value});
-   if (!started && !start.disabled) start.textContent = status(summary).learnLabel;
-   onChange();
-  });
-  filter.append(element('span', '', 'Level for new words'),select);
+  const filter = levelPicker('vocabNewWordLevel',()=>{if (!started && !start.disabled) start.textContent = status(summary).learnLabel;});
   fresh.append(filter,start);
   const review = element('section', 'study-section vocab-deck-tile');
   review.append(element('h2', '', 'Review'), element('p', '', due ? words(due, 'word') + ' due today' : 'You’re caught up on reviews.'));
@@ -366,7 +370,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
    event.preventDefault();cardKeys.reveal();
   }
  });
- return {landing, open, status, coverage, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
+ return {landing, open, status, coverage, levelPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
 root.SozStudyVocab = {mount};

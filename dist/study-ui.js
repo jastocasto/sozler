@@ -35,8 +35,8 @@ function readRoute(hash) {
  if(hash==='#study'||hash==='#study/'||hash==='#study/today')return 'today';
  if(!hash.startsWith('#study/'))return null;
  const path=hash.slice(7);
- if(['words','words/find','progress','media','settings','grammar','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
-  /^patterns\/[a-z-]+$/.test(path) ||
+ if(['words','words/find','progress','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
+  /^(?:patterns|grammar|signals)\/[a-z-]+$/.test(path) ||
   /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|review(?:\/[0-2])?|bank\/[0-3])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
   /^(media\/)?word\/[^/]+$/.test(path) || sources.some(s=>path==='media/'+s.id))return path;
@@ -54,6 +54,7 @@ function rotate(items,offset) {
 function createStore(model) {
  const lessonIds=new Set([...root.SozStudyContent,...root.SozStudyListening,...sources].map(x=>x.id));
  for(const pattern of root.SozStudyPatterns.patterns)lessonIds.add(root.SozStudyPatterns.lessonKey(pattern.id));
+ for(const item of root.SozCloze.items)lessonIds.add(root.SozCloze.key(item));
  return root.SozStudyModel.create({validWord:w=>model.byWord.has(w),validLesson:id=>lessonIds.has(id)});
 }
 function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
@@ -63,7 +64,7 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
  const wordsWithAudio=new Map();
  for(const clip of clips)if(clip.word&&!wordsWithAudio.has(clip.word))wordsWithAudio.set(clip.word,clip);
  let current=null,currentDay=null;
- const boxes={today:$('studyToday'),grammar:$('studyDaily'),vocab:$('studyVocab'),words:$('studyLibraryContent'),progress:$('studyLibraryContent'),media:$('studyMediaContent'),practice:$('studyPracticeContent'),word:$('studyPracticeContent'),read:$('studyReadingContent'),'reading-practice':$('studyReadingContent'),settings:$('studySettings')};
+ const boxes={today:$('studyToday'),resources:$('studyDaily'),grammar:$('studyCloze'),signals:$('studyCloze'),vocab:$('studyVocab'),words:$('studyLibraryContent'),progress:$('studyLibraryContent'),media:$('studyMediaContent'),practice:$('studyPracticeContent'),word:$('studyPracticeContent'),read:$('studyReadingContent'),'reading-practice':$('studyReadingContent'),settings:$('studySettings')};
  boxes.patterns=$('studyGrammarPatterns');
  boxes.sentences=$('studySentences');
  function element(tag,cls,text) {
@@ -82,10 +83,11 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
  const library=root.SozStudyLibrary.mount({host:boxes.words,study,model,openWord,savedWords,onChange:storageFeedback,
   openReading:id=>navigate('read/'+id),
   openBanks:()=>navigate('vocab'),reviewBank:level=>navigate('vocab/review/'+level),practiceWord:w=>navigate('word/'+encodeURIComponent(w))});
- const practice=root.SozStudyPractice.mount({host:boxes.practice,study,model,lessons,clips,onChange:storageFeedback,onFinish:()=>navigate(current?.startsWith('word/')?'words':'grammar')});
+ const practice=root.SozStudyPractice.mount({host:boxes.practice,study,model,lessons,clips,onChange:storageFeedback,onFinish:()=>navigate(current?.startsWith('word/')?'words':'resources')});
  const media=root.SozStudyMedia.mount({host:boxes.media,study,model,sources,onChange:storageFeedback});
  const reader=root.SozStudyReader.mount({host:boxes.read,study,model,analyze,navigate,openWord,onChange:storageFeedback});
  const vocab=root.SozStudyVocab.mount({host:boxes.vocab,study,model,navigate,discover:discoverWord,onChange:storageFeedback});
+ const cloze=root.SozCloze.mount({host:boxes.grammar,study,navigate,onChange:storageFeedback});
  const patterns=root.SozStudyPatterns.mount({host:boxes.patterns,engine,study,navigate,onChange:storageFeedback});
  const sentences=root.SozSentenceUI.mount({host:boxes.sentences,model,analyze,navigate,openWord});
  function discoverWord(day,skipped,newWordLevel) {
@@ -154,22 +156,29 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   leadTitle.append(element('h2','','Daily vocabulary'),element('span','study-tally',completed+' / '+target));
   const meter=element('progress');meter.max=target;meter.value=completed;meter.setAttribute('aria-label','New words mastered today');
   const actions=element('div','study-word-actions');
-  if(completed<target)actions.append(button(started?'Continue flashcards':learnLabel,'study-cta',()=>navigate('vocab/new')));
+  const start=button(started?'Continue flashcards':learnLabel,'study-cta',()=>navigate('vocab/new'));
+  if(completed<target)actions.append(start);
+  const filter=vocab.levelPicker('homeNewWordLevel',()=>{if(!started)start.textContent=vocab.status(summary).learnLabel;});
   if(due)actions.append(button('Review '+due+' due','study-button',()=>navigate('vocab/review')));
   actions.append(button('Vocabulary & banks','study-text-link',()=>navigate('vocab')));
   const reading=reader.readingShortcut();
-  if(reading)actions.append(button(reading.label,'study-button',()=>navigate(reading.route)));
-  lead.append(leadTitle,meter,element('p','study-note','New words mastered today'),actions);
+  lead.append(leadTitle,filter,actions,meter);
+  const drills=element('section','study-section study-home-drills');
+  const drillActions=element('div','study-word-actions');
+  drillActions.append(button('Practice grammar','study-cta',()=>navigate('grammar')),
+   button('Words & signals','study-button',()=>navigate('signals')));
+  drills.append(element('h2','','Sentence practice'),element('p','','Complete a sentence with the expression or verb form that fits.'),drillActions);
   const practiceTitle=element('div','study-lead-title');
   practiceTitle.append(element('h2','','Daily study'),element('span','study-note',minutes+' min planned'));
   const planned=element('section','study-section study-planned');
   const readingLinks=element('div','study-word-actions');
-  readingLinks.append(button('Grammar & listening','study-text-link',()=>navigate('grammar')),
+  readingLinks.append(button('Study resources','study-text-link',()=>navigate('resources')),
    button('Open reading desk','study-text-link',()=>navigate('read')),
    button('Practice with your book','study-text-link',()=>navigate('reading-practice')));
-  planned.append(practiceTitle,practiceList(rows),readingLinks);
+  if(reading)readingLinks.prepend(button(reading.label,'study-button',()=>navigate(reading.route)));
+  planned.append(practiceTitle,practiceList(rows.filter(r=>r.key!=='phrasing')),readingLinks);
   const aside=element('aside','study-day-aside');aside.append(vocab.coverage(summary));
-  grid.append(lead,aside,planned);boxes.today.replaceChildren(grid);
+  grid.append(lead,drills,planned,aside);boxes.today.replaceChildren(grid);
  }
  function renderGrammar() {
   const {rows,source}=daily(),grid=element('div','study-today-grid');
@@ -191,7 +200,7 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   const conjugation=element('section','study-section study-study-reference');
   const link=element('a','study-button','Open verb conjugations');link.href='#grammar=qa%C3%A7maq';
   conjugation.append(element('h2','','Grammar reference'),element('p','','Look up a verb and explore its tenses and forms.'),link);
-  materials.append(reading,listen,conjugation);grid.append(exercises,materials);boxes.grammar.replaceChildren(patternCard,grid);
+  materials.append(reading,listen,conjugation);grid.append(exercises,materials);boxes.resources.replaceChildren(patternCard,grid);
  }
  function settings() {
   const prefs=study.settings();$('studyMinutes').value=String(prefs.minutes);$('studySpeaking').checked=prefs.speaking;
@@ -246,7 +255,7 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   const bank=tab==='vocab'&&key.startsWith('bank/')?Number(key.slice(5)):null;
   const area=bank===null?boxes[tab]||boxes.today:boxes.words;
   for(const box of new Set(Object.values(boxes)))box.hidden=box!==area;
-  const titles={today:'Today',grammar:'Daily study',patterns:'Grammar patterns',sentences:'Interpret',vocab:'Vocabulary',words:'My words',progress:'My progress',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
+  const titles={today:'Today',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Interpret',vocab:'Vocabulary',words:'My words',progress:'My progress',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dates.format(new Date(currentDay+'T12:00:00Z'))+' · Bakı':'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
@@ -263,7 +272,8 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
     title=mode==='new'?'New words':'Word review';vocab.open(mode,level===undefined?undefined:Number(level));
    }
   }
-  else if(tab==='grammar')renderGrammar();
+  else if(tab==='grammar'||tab==='signals')cloze.open(tab,key);
+  else if(tab==='resources')renderGrammar();
   else if(tab==='patterns')patterns.open(key);
   else if(tab==='sentences')sentences.open();
   else if(tab==='progress')library.progress();

@@ -42,7 +42,7 @@ assert($('studyPracticeContent').textContent.includes('What does this word mean?
 
 tab('home');
 const cards=[...$('studyToday').querySelectorAll('[data-study-task]')].map(x=>x.dataset.studyTask);
-assert.deepEqual(cards,['phrasing','media','clips','speaking']);
+assert.deepEqual(cards,['media','clips','speaking']);
 $('studyToday').querySelector('[data-study-task="media"]').click();
 assert.equal($('studyMediaContent').querySelector('[target="_blank"]').rel,'noopener noreferrer');
 

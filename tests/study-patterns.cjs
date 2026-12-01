@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const {boot} = require('./galaxy-harness.cjs');
 
-const h = boot({width:390,height:844,hash:'#study/grammar',reduced:true});
+const h = boot({width:390,height:844,hash:'#study/resources',reduced:true});
 const {window,$} = h;
 const desk = $('studyDaily'), host = $('studyGrammarPatterns');
 const {patterns,lessonKey,compose} = window.SozStudyPatterns;
