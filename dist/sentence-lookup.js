@@ -1,0 +1,223 @@
+/* Reviewed bilingual sentence patterns. The lookup is deterministic and runs in the browser. */
+(function (root) {
+'use strict';
+
+const maxLength = 600;
+const examples = [
+ 'A more traditional approach',
+ 'I fear that we may be too serious about this, instead we need a more traditional approach to the matter.'
+];
+const english = new Map(), azerbaijani = new Map();
+const key = text => text.normalize('NFKC').toLowerCase().replace(/i\u0307/gu,'i')
+ .replace(/[’‘]/gu,"'").replace(/[“”«»]/gu,'').trim()
+ .replace(/^['"]+|['".!?;,:]+$/gu,'').replace(/\s+/gu,' ');
+const fold = text => key(text).replace(/[əığıöüşç]/gu,letter=>({'ə':'e','ı':'i','ğ':'g','ö':'o','ü':'u','ş':'s','ç':'c'})[letter]);
+const azKeyboard = new Map();
+const wordCount = text => text.match(/[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu)?.length || 0;
+const shouldOffer = text => wordCount(text) >= 3;
+const sentence = text => /[.!?]$/u.test(text) ? text : text + '.';
+
+function add(en, az, note, {aliases = [], route, reverseEn = en} = {}) {
+ const record = {en:reverseEn,az,note,route};
+ for (const spelling of [en,...aliases]) english.set(key(spelling),record);
+ for (const phrasing of az) {
+  const canonical = key(phrasing), plain = fold(phrasing);
+  azerbaijani.set(canonical,record);
+  if (!azKeyboard.has(plain)) azKeyboard.set(plain,record);
+  else if (azKeyboard.get(plain) !== record) azKeyboard.set(plain,null);
+ }
+}
+
+const comparison = 'The speaker thinks we might be taking the issue too seriously and prefers a way of dealing with it that follows tradition.';
+add(examples[0],['Daha ənənəvi yanaşma','Daha çox adət etdiyimiz bir yol','Ənənəyə daha çox söykənən yanaşma'],
+ 'A way of dealing with something that follows established customs or practices more closely.',
+ {aliases:['more traditional approach','a more traditional way of approaching it']});
+add(examples[1],[
+ 'Qorxuram ki, bu məsələyə bir az artıq ciddi yanaşırıq. Məncə, daha ənənəvi yanaşmaya üstünlük verməliyik.',
+ 'Mənə elə gəlir, bu işi bir az çox ciddiyə alırıq. Bu məsələdə adət etdiyimiz yolla getsək, yaxşı olar.',
+ 'Ola bilsin ki, bu məsələyə lazım olduğundan daha ciddi yanaşırıq. Bunun əvəzinə, daha ənənəvi yanaşma seçməliyik.'
+],comparison,{aliases:[
+ 'I fear we may be too serious about this, instead we need a more traditional approach to the matter',
+ 'I fear that we may be too serious about this. Instead, we need a more traditional approach to the matter',
+ "I'm afraid we may be taking this too seriously. Instead, we need a more traditional approach to the matter"
+]});
+
+const approachTypes = [
+ ['traditional','ənənəvi','daha çox adət etdiyimiz','ənənəyə daha çox söykənən'],
+ ['practical','praktik','işə yarayan','praktiki nəticə verən'],
+ ['realistic','realist','reallığa uyğun','real şəraiti nəzərə alan'],
+ ['balanced','tarazlı','ölçülü-biçili','tarazlığı qoruyan'],
+ ['cautious','ehtiyatlı','daha az riskli','riskləri nəzərə alan'],
+ ['flexible','çevik','şəraitə uyğun dəyişə bilən','çevikliyə əsaslanan'],
+ ['direct','birbaşa','açıq və birbaşa','dolayı üsullardan uzaq'],
+ ['careful','diqqətli','daha ölçüb-biçilmiş','diqqət və dəqiqliyə əsaslanan'],
+ ['modern','müasir','bugünkü tələblərə uyğun','müasir üsullara əsaslanan'],
+ ['systematic','sistemli','planlı','sistemə əsaslanan']
+];
+const references = [
+ ['', '',''],
+ [' to the matter','Bu məsələyə','Bu məsələdə'],
+ [' to this issue','Bu məsələyə','Bu məsələdə'],
+ [' to the problem','Bu problemə','Bu problemi həll etmək üçün']
+];
+const join = (...parts) => parts.filter(Boolean).join(' ');
+const cap = text => text.charAt(0).toLocaleUpperCase('az') + text.slice(1);
+for (const [adjective,neutral,casual,formal] of approachTypes) {
+ const phrase = 'a more '+adjective+' approach';
+ const words = ['daha '+neutral+' yanaşma',join(casual.startsWith('daha ')?'':'daha',casual,'yol'),formal+' yanaşma'];
+ if (adjective !== 'traditional') {
+  add(phrase,words.map(cap),'A '+adjective+' way of dealing with something.',{aliases:[phrase.slice(2)]});
+ }
+ for (const [object,dative,context] of references) {
+  add('We need '+phrase+object,[
+   cap(join(dative,'daha '+neutral+' yanaşmalıyıq.')),
+   cap(join(context,words[1]+' seçsək, yaxşı olar.')),
+   cap(join(dative,words[2]+' tətbiq etməliyik.'))
+  ],'The speaker is saying that we should change how we deal with the issue.',{aliases:[
+   'We should take '+phrase+object,'We should adopt '+phrase+object,'We should use '+phrase+object
+  ]});
+ }
+}
+
+add('I fear that we may be too serious about this.',[
+ 'Qorxuram ki, bu məsələyə bir az artıq ciddi yanaşırıq.',
+ 'Mənə elə gəlir, bu işi bir az çox ciddiyə alırıq.',
+ 'Ola bilsin ki, bu məsələyə lazım olduğundan daha ciddi yanaşırıq.'
+],'The speaker worries that our reaction may be more serious than the situation calls for.',{aliases:[
+ 'I fear we may be too serious about this','We may be too serious about this',
+ "I'm afraid we may be taking this too seriously","I'm afraid we're taking this too seriously",
+ 'I fear that we may be taking this too seriously','I am afraid we may be taking this too seriously'
+]});
+
+const actions = [
+ ['discuss this','bu məsələni müzakirə et',['talk about this','discuss this matter']],
+ ['check this','bunu yoxla',['check it','verify this']],
+ ['change our approach','yanaşmamızı dəyiş',[]],
+ ['find another way','başqa yol tap',['find a different way','find another solution']],
+ ['wait a little','bir az gözlə',['wait a bit']],
+ ['read this','bunu oxu',['read it']],
+ ['ask first','əvvəlcə soruş',[]],
+ ['make a decision','qərar ver',['decide']],
+ ['explain this','bunu izah et',['explain it']],
+ ['go home','evə get',[]],
+ ['start over','yenidən başla',['start again']]
+];
+const conjugation = root.ConjugationEngine || require('./conjugation-engine.js');
+// Build natural alternatives from vetted stems and their contextual objects.
+for (const [action,stem,aliases] of actions) {
+ const profile = {stem,vowelStem:stem.replace(/\b(?:g?et)$/u,text=>text.slice(0,-1)+'d')};
+ const forms = person=>[conjugation.make(profile,'necessity',person,false),
+  conjugation.make(profile,person===0?'imperative':'optative',person,false),
+  conjugation.make(profile,'owned_inf_nom',person,false)];
+ for (const [who,person] of [['I',0],['We',3]]) {
+  const [need,wish,owned] = forms(person);
+  add(who+' need to '+action,[cap(need)+'.','Gərək '+wish+'.',cap(owned)+' lazımdır.'],
+   'This says that '+(person===0?'the speaker needs':'the speaker and others need')+' to '+action+'.',
+   {aliases:[...aliases.map(alias=>who+' need to '+alias),who+' must '+action]});
+ }
+ const [need,wish,owned] = forms(3);
+ add('I think we need to '+action,[
+  'Məncə, '+need+'.','Mənə elə gəlir ki, gərək '+wish+'.','Fikrimcə, '+owned+' lazımdır.'
+ ],'The speaker suggests that we need to '+action+'.',{aliases:['I think we should '+action]});
+}
+
+const questions = [
+ ['he is at home','onun evdə olub-olmadığını','görəsən, o, evdədir'],
+ ['they are at home','onların evdə olub-olmadıqlarını','görəsən, onlar evdədirlər'],
+ ['he came to class','onun dərsə gəlib-gəlmədiyini','görəsən, o, dərsə gəlib'],
+ ['he will come tomorrow','onun sabah gəlib-gəlməyəcəyini','görəsən, o, sabah gələcək'],
+ ['it is open','açıq olub-olmadığını','görəsən, açıqdır'],
+ ['this is true','bunun doğru olub-olmadığını','görəsən, bu, doğrudur']
+];
+for (const [question,embedded,spoken] of questions) {
+ const subjectVariants = question.startsWith('he ') ? [question,question.replace(/^he /u,'she ')] : [question];
+ add("I don't know whether "+question,[
+  cap(embedded)+' bilmirəm.',
+  cap(spoken)+'? Bilmirəm.',
+  cap(embedded.slice(0,-2))+' mənə məlum deyil.'
+ ],'The speaker does not know the answer to a yes-or-no question about this.',{
+  aliases:subjectVariants.flatMap(clause=>["I don't know if "+clause,"I don't know whether "+clause,"I'm not sure whether "+clause,"I'm not sure if "+clause]),
+  route:'patterns/whether', reverseEn:"I don't know whether "+question.replace(/^he /u,'he or she ')+'.'
+ });
+}
+
+add("I'll let you know.",['Sənə xəbər verəcəyəm.','Sənə deyərəm.','Sənə məlumat verəcəyəm.'],
+ 'The speaker promises to tell the other person later.',{aliases:['I will let you know','I will tell you later']});
+add("I'm running a little late.",['Bir az gecikirəm.','Deyəsən, bir az gec qalacağam.','Bir qədər gecikəcəyəm.'],
+ 'The speaker expects to arrive a little later than planned.',{aliases:["I'm running a bit late",'I am running a little late']});
+add('It depends.', ['Vəziyyətdən asılıdır.','Baxır necə olur.','Bu, şəraitdən asılıdır.'],
+ 'The answer changes depending on the circumstances.',{aliases:['That depends','It depends on the situation']});
+add('What do you mean?', ['Nə demək istəyirsən?','Yəni nə demək istəyirsən?','Nəyi nəzərdə tutduğunu deyə bilərsən?'],
+ 'The speaker is asking the other person to clarify their meaning.');
+
+function recordFor(text, language) {
+ const normalized = key(text);
+ if (language === 'en') return english.get(normalized);
+ return azerbaijani.get(normalized) || azKeyboard.get(fold(text));
+}
+
+const transitions = {
+ instead:['Bunun əvəzinə,','Ondansa,','Bunun əvəzində,'],
+ but:['Amma','Ancaq','Lakin']
+};
+function split(text) {
+ return text.split(/\s*(?:[.;!?]+\s*(?=\S)|[,;]\s*(?=instead\b|but\b)|\s+(?=but\b|instead\b))\s*/iu)
+  .map(part=>part.trim()).filter(Boolean);
+}
+function matchPart(text, source) {
+ const connector = source === 'en' ? /^\s*(instead|but)\b[\s,]*/iu.exec(text) : null;
+ const entry = recordFor(connector ? text.slice(connector[0].length) : text,source);
+ return {text,entry,connector:connector?.[1].toLowerCase()};
+}
+
+function fragments(text, source) {
+ const words = Array.from(text.matchAll(/\S+/gu)), parts = [];
+ let cursor = 0;
+ for (let first=0;first<words.length;first++) {
+  const start = words[first].index;
+  for (let last=Math.min(first+11,words.length-1);last>first;last--) {
+   const until = words[last].index+words[last][0].length;
+   const phrase = text.slice(start,until),entry = recordFor(phrase,source);
+   if (!entry) continue;
+   if (cursor<start) parts.push({text:text.slice(cursor,start)});
+   parts.push({text:phrase,entry});cursor = until;first = last;break;
+  }
+ }
+ if (cursor<text.length) parts.push({text:text.slice(cursor)});
+ return parts;
+}
+
+function result(source, parts) {
+ const complete = parts.every(part=>part.entry);
+ if (!complete) parts = parts.flatMap(part=>part.entry ? [part] : fragments(part.text,source));
+ const matched = parts.filter(part=>part.entry);
+ const azVersions = complete && [0,1,2].map(index=>matched.map(({entry,connector})=>{
+     const text = matched.length > 1 ? sentence(entry.az[index]) : entry.az[index];
+     if (!connector) return text;
+     return transitions[connector][index]+' '+text.charAt(0).toLocaleLowerCase('az')+text.slice(1);
+    }).join(' '));
+ const translation = !complete ? null : source === 'en' ? azVersions[0]
+  : matched.map(({entry})=>matched.length > 1 ? sentence(entry.en) : entry.en).join(' ');
+ const alternatives = !complete ? [] : source === 'en' ? azVersions.slice(1)
+  : azVersions.filter(text=>fold(text)!==fold(parts.map(part=>part.text).join(' '))).slice(0,2);
+ return {source,complete,parts,translation,alternatives,notes:[...new Set(matched.map(part=>part.entry.note))],route:matched.find(part=>part.entry.route)?.entry.route};
+}
+
+function interpret(raw, requested = 'auto') {
+ const text = raw.trim().slice(0,maxLength);
+ if (!text) return null;
+ const order = requested === 'az' || requested === 'en' ? [requested]
+  : /[əğıöüşçƏĞİÖÜŞÇ]/u.test(text) ? ['az','en'] : ['en','az'];
+ for (const source of order) {
+  const entry = recordFor(text,source);
+  if (entry) return result(source,[{text,entry}]);
+ }
+ const parts = split(text);
+ const matches = order.map(source=>result(source,parts.map(part=>matchPart(part,source))));
+ return matches.reduce((best,next)=>next.parts.filter(part=>part.entry).length>best.parts.filter(part=>part.entry).length?next:best);
+}
+
+const api = {maxLength,examples,shouldOffer,interpret,key};
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.SozSentenceLookup = api;
+})(typeof window === 'undefined' ? globalThis : window);
