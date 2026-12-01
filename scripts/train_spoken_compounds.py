@@ -1,6 +1,7 @@
 """Fit the spoken compound vocabulary from timestamped Azerbaijani captions.
 
 Example: python scripts/train_spoken_compounds.py episode.txt --before-seconds 3600
+For different cutoffs, use --partition FILE SECONDS once per recording.
 Only aggregate compound heads are embedded. Keep the next portion for evaluation.
 """
 import argparse
@@ -12,6 +13,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 CLOCK = re.compile(r'^(\d+:\d{2}(?::\d{2})?)(?=\d+ (?:hour|minute|second))')
 LIGHT_VERB = re.compile(r'elə(?:[mydsr][a-zəöğıüçş]+|mə)')
+CAPTION_HEADS = {'fəhr': 'fəxr', 'müzakir': 'müzakirə'}
 WORDS = re.compile(r'[^\W\d_]+', re.UNICODE)
 
 
@@ -32,14 +34,15 @@ def training_cues(path, before):
             yield line.replace('İ', 'i').lower()
 
 
-def fit(paths, before):
+def fit(partitions):
     # A cue is one observation, even if the speaker repeats a word in it.
     counts, totals = Counter(), Counter()
-    for path in paths:
+    for path, before in partitions:
         for cue in training_cues(path, before):
-            totals.update(set(WORDS.findall(cue)))
+            totals.update({CAPTION_HEADS.get(w, w) for w in WORDS.findall(cue)})
             pairs = re.findall(r'([^\W\d_]+)[ \t]+(elə[^\W\d_]*)', cue)
-            counts.update({head for head, verb in pairs if LIGHT_VERB.fullmatch(verb)})
+            counts.update({CAPTION_HEADS.get(head, head)
+                           for head, verb in pairs if LIGHT_VERB.fullmatch(verb)})
     lexicon = set(json.loads((ROOT/'dist/soz-core.json').read_text())['nodes']['cols']['w']['values'])
     # A dictionary-confirmed compound needs one observed use. For an unseen
     # compound require repeated cues and a majority of uses with the verb.
@@ -50,10 +53,20 @@ def fit(paths, before):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('transcripts', nargs='+', type=Path)
-    parser.add_argument('--before-seconds', type=int, required=True)
+    parser.add_argument('transcripts', nargs='*', type=Path)
+    parser.add_argument('--before-seconds', type=int)
+    parser.add_argument('--partition', nargs=2, action='append', default=[], metavar=('FILE','SECONDS'))
     args = parser.parse_args()
-    heads = fit(args.transcripts, args.before_seconds)
+    if bool(args.transcripts) != (args.before_seconds is not None):
+        parser.error('Positional files require a shared --before-seconds cutoff.')
+    partitions = [(p, args.before_seconds) for p in args.transcripts]
+    for path, seconds in args.partition:
+        if not seconds.isdecimal():
+            parser.error('Each partition needs a positive cutoff in seconds.')
+        partitions.append((Path(path), int(seconds)))
+    if not partitions or any(before <= 0 for _, before in partitions):
+        parser.error('Supply at least one training file with a positive cutoff.')
+    heads = fit(partitions)
     if not heads:
         parser.error('No supported spoken compounds in the training partition.')
     context = ROOT/'dist/translator/context.js'
@@ -63,4 +76,4 @@ if __name__ == '__main__':
     if n != 1:
         raise RuntimeError('Expected exactly one spoken head inventory')
     context.write_text(code)
-    print(f'{len(heads)} compound heads from cues before {args.before_seconds}s')
+    print(f'{len(heads)} compound heads from {len(partitions)} recording(s)')

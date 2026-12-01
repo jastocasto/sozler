@@ -39,6 +39,11 @@ assert.equal(interpret('Bir-birimizi həzm eləyə bilmirik.').translation,"We c
 assert.equal(captionText('0:1919 secondsBu gün\n1:021 minute, 2 secondssaat 15:30-da görüşək.'),'Bu gün saat 15:30-da görüşək.');
 assert.equal(captionText('1:00:051 hour, 5 seconds40 nəfər gəldi.'),'40 nəfər gəldi.');
 assert.equal(captionText('1:021 minute, 9 secondsGet there.'),'1:021 minute, 9 secondsGet there.');
+assert.equal(interpret('Bilirdim ki, pul qazana biləcəm.').translation,'I knew I would be able to earn money.');
+assert.equal(interpret('Bilirdik ki mən vaxtında çata bilməyəcəm.').translation,'We knew I would not be able to arrive on time.');
+assert.equal(interpret('İş tapa biləcəyimizi bilirdim.').translation,'I knew we would be able to find a job.');
+assert.equal(interpret('I knew that we would be able to find a job.').translation,'Bilirdim ki, iş tapa biləcəyik.');
+assert.equal(interpret('I knew I could work.').complete,false);
 const partial = interpret('When the vote ended, they picked a more practical approach at the meeting.');
 assert.equal(partial.complete,false);
 assert.equal(partial.translation,null);

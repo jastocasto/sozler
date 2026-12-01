@@ -26,8 +26,8 @@ const english = [
  [/(^|[.!?,;:]\s*)(take your time)(?=\s*[.!?…]|\s*$)/giu,'there is no need to hurry']
 ];
 
-// Fitted from Söhbətgah cues before 60:00 by scripts/train_spoken_compounds.py.
-const spokenHeads = new Set(["adaptasiya", "bəhs", "davam", "dəvət", "hiss", "hörmət", "həbs", "həzm", "idarə", "inkişaf", "müzakirə", "məhv", "nəzarət", "qadağan", "qane", "qəbul", "rəhmət", "söhbət", "sırtıqlıq", "səhv", "sərf", "təbliğ", "tədris", "təhqir", "təklif", "təmin", "təqdir", "xahiş", "yox", "zəng", "əlavə"]);
+// Fitted from Söhbətgah (before 60:00) and Potensialist (before 23:00).
+const spokenHeads = new Set(["adaptasiya", "bəhs", "bəs", "davam", "dəvət", "fəxr", "hiss", "hörmət", "həbs", "həzm", "idarə", "inkişaf", "müqayisə", "müzakirə", "məhv", "nəzarət", "qadağan", "qane", "qəbul", "rəhmət", "söhbət", "sırtıqlıq", "səhv", "sərf", "təbliğ", "tədris", "təhqir", "təklif", "təmin", "təmir", "təqdir", "təsəvvür", "xahiş", "yox", "zəng", "şükür", "əlavə"]);
 function standardLightVerb(verb) {
  // Match only suffixes whose person, mood and polarity survive normalization.
  if(verb==='eləyəcəm')return 'edəcəyəm';
@@ -45,6 +45,9 @@ function spokenCompounds(text) {
 
 const seriesEndings = {ni:'nı',nin:'nın',nə:'na',ndə:'nda',ndən:'ndan',dir:'dır'};
 const az = [
+ words('evi? yığışdırmaq(?:da|la) məşğul','evi səliqəyə salmaqla məşğul'),
+ // Within an adjective+noun phrase, preserve the judgment about money.
+ words('pulgir(?=\\s+(?:qadın|kişi|adam|insan))', 'pula həris olan'),
  // Locative and ablative contractions in conversation.
  words('orda(n|kı|dır)?',(word)=>word.replace(/orda/iu,'orada')),
  words('burda(n|kı|dır)?',(word)=>word.replace(/burda/iu,'burada')),
@@ -65,7 +68,13 @@ const az = [
 export function clarify(text,source) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
- if(source==='az')text=spokenCompounds(text);
+ if(source==='az'){
+  // Repair these caption spellings only before the supporting light verb.
+  text=text.replace(/(^|[^\p{L}\p{M}])(müzakir|fəhr)(?=[ \t]+(?:elə[mydsr]|ed[əi]|et(?:mə|mi|di|sə|sin))[\p{L}\p{M}]*(?![\p{L}\p{M}]))/giu,
+   (_,prefix,head)=>{const fixed=head.toLocaleLowerCase('az')==='fəhr'?'fəxr':'müzakirə';
+    return prefix+(head[0]===head[0].toLocaleUpperCase('az')?fixed[0].toLocaleUpperCase('az')+fixed.slice(1):fixed);});
+  text=spokenCompounds(text);
+ }
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{
@@ -93,6 +102,12 @@ const onlyOne = (text,pattern)=>Array.from(text.matchAll(pattern)).length===1;
 
 export function restoreTerms(sourceText,target,source) {
  if (source==='az') {
+  // The model sometimes confuses praising oneself with expressing oneself.
+  // Keep the pronoun and inflection, and leave actual self-expression alone.
+  if(/(?:^|[^\p{L}])öz(?:ünü|lərini|ümü|ümüzü|ünüzü) təriflə/iu.test(sourceText) && !/ifadə/iu.test(sourceText)){
+   target=target.replace(/\b(express|expresses|expressed|expressing)(?= (?:myself|yourself|himself|herself|ourselves|yourselves|themselves)\b)/giu,
+    word=>({express:'praise',expresses:'praises',expressed:'praised',expressing:'praising'})[word.toLowerCase()]);
+  }
   if (/(?:dağınıq|yayılmış)\s+skleroz/iu.test(sourceText) && onlyOne(sourceText,/skleroz/giu) &&
       onlyOne(target,/\bsclerosis\b/giu) && !/\bmultiple sclerosis\b/iu.test(target)) {
    target=target.replace(/\b(?:(?:disseminated|dispersed|widespread|scattered|diffuse) )?sclerosis\b/iu,

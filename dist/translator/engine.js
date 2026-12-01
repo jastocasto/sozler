@@ -170,7 +170,7 @@ const discourse = new Map([
 // These introduce a finite clause in speech, often without a written comma.
 const spokenLeads=new Map([
  ['mənə elə gəlir ki','It seems to me that'],['düşünürəm ki','I think'],
- ['tutaq ki','Suppose'],['çox güman ki','Most likely,']
+ ['deyək ki',"Let's say"],['tutaq ki','Suppose'],['çox güman ki','Most likely,']
 ]);
 const requests = new Map(Object.entries({
  opening:'open',closing:'close',waiting:'wait',sending:'send',telling:'tell',calling:'call',
@@ -195,7 +195,7 @@ function segments(text,source,sentenceBoundaries) {
 function prepare(text,source,clarify) {
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
- const spoken=source==='az' && /^(mənə elə gəlir ki|düşünürəm ki|tutaq ki|çox güman ki)(?:,\s*|\s+)([\s\S]+)$/iu.exec(text.trim());
+ const spoken=source==='az' && /^(mənə elə gəlir ki|düşünürəm ki|deyək ki|tutaq ki|çox güman ki)(?:,\s*|\s+)([\s\S]+)$/iu.exec(text.trim());
  if(spoken)return {input:clarify(spoken[2],source),intro:spokenLeads.get(spoken[1].toLocaleLowerCase('az')),spoken:true};
  const intro=lead && discourse.get(lead[1].toLocaleLowerCase('az'));
  const sourceSentence=intro?lead[2]:question || (source==='en' && politeRequest(text)) || text;
@@ -240,7 +240,7 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   const prepared=body && !known && prepare(body,source,clarify);
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
-  const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
+  const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|təriflə|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
   const plain=prepared && prepared.input===body && !prepared.intro && !prepared.question && !localTerms.test(body);
   const previous=parts.at(-1);
   if (plain && previous?.plain) {

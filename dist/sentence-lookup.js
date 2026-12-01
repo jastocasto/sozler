@@ -134,6 +134,36 @@ for(const [object,subject,positive,negative,spokenPos,spokenNeg] of [
  }
 }
 
+// “I knew I could” can describe an existing ability. In this construction
+// the embedded Azerbaijani future explicitly puts the ability later in time.
+const abilities=[
+ ['pul qazana','earn money'],['iş tapa','find a job'],['işləyə','work'],
+ ['vaxtında çata','arrive on time'],['kömək edə','help'],['pul yığa','save money'],
+ ['gələ','come'],['müstəqil yaşaya','live independently']
+];
+for(const [action,englishAction] of abilities){
+ for(const [knew,observer] of [['Bilirdim','I'],['Bilirdik','We']]){
+  for(const [person,pronoun,positive,negative,possessor] of [
+   ['I','mən','biləcəyəm','bilməyəcəyəm','imi'],['we','biz','biləcəyik','bilməyəcəyik','imizi']
+  ]){
+   for(const [ending,ability,spoken] of [[positive,'would',person==='I'?'biləcəm':'biləcəyik'],[negative,'would not',person==='I'?'bilməyəcəm':'bilməyəcəyik']]){
+    const clause=person+' '+ability+' be able to '+englishAction+'.';
+    const en=observer+' knew '+clause,lead=knew+' ki, ';
+    const nominal=(ability==='would'?'biləcəy':'bilməyəcəy')+possessor;
+    const conversational=observer+' knew '+(ability==='would'?person+"'d":person+" wouldn't")+' be able to '+englishAction+'.';
+    add(en,[lead+action+' '+ending+'.',lead+pronoun+' '+action+' '+spoken+'.',cap(action)+' '+nominal+' '+knew.toLocaleLowerCase('az')+'.'],
+     'The future ending locates the ability after the moment of knowing.',{aliases:[conversational,observer+' knew that '+clause],enVariants:[conversational,observer+' knew that '+clause]});
+    const entry=english.get(key(en));
+    for(const auxiliary of [ending,spoken])for(const explicit of ['',pronoun+' ']){
+     for(const prefix of [knew+' ki, ',knew+' ki ']){
+      azerbaijani.set(key(prefix+explicit+action+' '+auxiliary),entry);
+     }
+    }
+   }
+  }
+ }
+}
+
 const comparison = 'The speaker thinks we might be taking the issue too seriously and prefers a way of dealing with it that follows tradition.';
 add(examples[0],['Daha ənənəvi yanaşma','Daha çox adət etdiyimiz bir yol','Ənənəyə daha çox söykənən yanaşma'],
  'A way of dealing with something that follows established customs or practices more closely.',
