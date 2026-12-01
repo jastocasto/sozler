@@ -161,11 +161,22 @@ function finish(text,source,prepared,raw) {
 }
 
 export async function translate(text,source,progress,beam=3,reviewed) {
- const parts=segments(text,source).map(segment=>{
+ const parts=[];
+ for (const segment of segments(text,source)) {
   const body=segment.trim();
   const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
-  return {segment,body,known,prepared:body && !known && prepare(body,source)};
- });
+  const prepared=body && !known && prepare(body,source);
+  // Keep ordinary prose together. A quotation, initials, or an ellipsis can
+  // look like a sentence break while the model still needs the next clause.
+  const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
+  const plain=prepared && prepared.input===body && !prepared.intro && !prepared.question && !localTerms.test(body);
+  const previous=parts.at(-1);
+  if (plain && previous?.plain) {
+   previous.segment+=segment;
+   previous.body=previous.segment.trim();
+   previous.prepared.input=previous.body;
+  } else parts.push({segment,body,known,prepared,plain});
+ }
  const inputs=parts.filter(part=>part.prepared).map(part=>part.prepared.input);
  const answers=inputs.length ? await translateParts(inputs,source,progress,beam) : [];
  const repairs=[];
