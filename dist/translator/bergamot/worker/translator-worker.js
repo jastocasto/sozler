@@ -337,6 +337,9 @@ class BergamotTranslatorWorker {
             cpu-threads: 0
             gemm-precision: int8shiftAlphaAll
             skip-cost: true
+            workspace: 64
+            mini-batch-words: 256
+            max-length-break: 128
         `);
 
         if (buffers.config)
@@ -351,9 +354,6 @@ class BergamotTranslatorWorker {
             alignment: soft
             quiet: true
             quiet-translation: true
-            max-length-break: 128
-            mini-batch-words: 256
-            workspace: 64
             max-length-factor: 2.0
         `));
 

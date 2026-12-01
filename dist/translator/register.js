@@ -37,22 +37,22 @@ const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function rewrite(input,rows,style,language) {
  const dictionary = new Map(rows.map(pair=>style==='spoken'?[pair[1],pair[0]]:pair));
  const forms = [...dictionary.keys()].sort((a,b)=>b.length-a.length).map(escape);
- const pattern = new RegExp('(?<![\\p{L}\\p{M}])('+forms.join('|')+')(?![\\p{L}\\p{M}])','giu');
+ const pattern = new RegExp('(^|[^\\p{L}\\p{M}])('+forms.join('|')+')(?![\\p{L}\\p{M}])','giu');
  // Keep cited speech and proper titles intact.
- return input.split(/(“[^”]*”|«[^»]*»|"[^"]*")/u).map((part,index)=>index%2?part:part.replace(pattern,(match,_,offset)=>{
+ return input.split(/(“[^”]*”|«[^»]*»|"[^"]*")/u).map((part,index)=>index%2?part:part.replace(pattern,(whole,prefix,match,offset)=>{
   const lower=match.toLocaleLowerCase(language);
   let replacement=dictionary.get(lower);
-  if (!replacement) return match;
+  if (!replacement) return whole;
   if (language==='en' && style==='spoken') {
-   const tail=part.slice(offset+match.length);
+   const tail=part.slice(offset+whole.length);
    // A stressed or sentence-final auxiliary stands on its own ("Yes, we are").
-   if (/^(?:i|we|you|they) (?:am|are|will|have)$/u.test(lower) && !/^\s+[a-z]/iu.test(tail)) return match;
+   if (/^(?:i|we|you|they) (?:am|are|will|have)$/u.test(lower) && !/^\s+[a-z]/iu.test(tail)) return whole;
    // Contract have only as an auxiliary. "We have two tickets" names a possession.
-   if (/^(?:i|we) have$/u.test(lower) && !/^\s+(?:[a-z]+(?:ed|en)|been|done|gone|had|heard|kept|left|lost|made|met|paid|put|read|run|said|seen|sent|set|told|won|written)\b/iu.test(tail)) return match;
+   if (/^(?:i|we) have$/u.test(lower) && !/^\s+(?:[a-z]+(?:ed|en)|been|done|gone|had|heard|kept|left|lost|made|met|paid|put|read|run|said|seen|sent|set|told|won|written)\b/iu.test(tail)) return whole;
   }
   if (language==='en') replacement=replacement.replace(/^i(?= |')/u,'I');
-  return match[0]===match[0].toLocaleUpperCase(language)
-   ? replacement[0].toLocaleUpperCase(language)+replacement.slice(1):replacement;
+  return prefix+(match[0]===match[0].toLocaleUpperCase(language)
+   ? replacement[0].toLocaleUpperCase(language)+replacement.slice(1):replacement);
  })).join('');
 }
 export function readings(text,language) {

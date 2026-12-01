@@ -1,7 +1,7 @@
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
 function words(pattern, replacement) {
- return [new RegExp('(?<![\\p{L}\\p{M}])(?:'+pattern+')(?![\\p{L}\\p{M}])','giu'), replacement];
+ return [new RegExp('(^|[^\\p{L}\\p{M}])('+pattern+')(?![\\p{L}\\p{M}])','giu'), replacement];
 }
 
 const english = [
@@ -23,7 +23,7 @@ const english = [
  })[verb.toLowerCase()]+' the secret about'),
  words("(don['’]t|didn['’]t|might|will|would|could) let the cat out of the bag about", (match,aux)=>aux+' reveal the secret about'),
  // Standalone imperative, including after a greeting or reassurance.
- [/(^|[.!?,;:]\s*)take your time(?=\s*[.!?…]|\s*$)/giu,(match,prefix)=>prefix+'there is no need to hurry']
+ [/(^|[.!?,;:]\s*)(take your time)(?=\s*[.!?…]|\s*$)/giu,'there is no need to hurry']
 ];
 
 const seriesEndings = {ni:'nı',nin:'nın',nə:'na',ndə:'nda',ndən:'ndan',dir:'dır'};
@@ -46,10 +46,10 @@ export function clarify(text,source) {
  const rows=source==='az'?az:english;
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
-  text=text.replace(pattern,(match,...args)=>{
+  text=text.replace(pattern,(_,prefix,match,...args)=>{
    const value=typeof replacement==='function'?replacement(match,...args):replacement;
    const first=match[0];
-   return first!==first.toLocaleLowerCase(locale)?value[0].toLocaleUpperCase(locale)+value.slice(1):value;
+   return prefix+(first!==first.toLocaleLowerCase(locale)?value[0].toLocaleUpperCase(locale)+value.slice(1):value);
   });
  }
  return text;
@@ -75,13 +75,13 @@ export function restoreTerms(sourceText,target,source) {
   }
  } else {
   if (/\bmultiple sclerosis\b/iu.test(sourceText) && onlyOne(sourceText,/\bsclerosis\b/giu) &&
-      onlyOne(target,/(?<!\p{L})skleroz/giu) && !/dağınıq skleroz/iu.test(target)) {
-   target=target.replace(/(?<!\p{L})(?:(?:çox(?:saylı)?|çoxlu|yayılmış) )?skleroz/iu,
-    (word,offset)=>offset===0?'Dağınıq skleroz':'dağınıq skleroz');
+      onlyOne(target,/(?:^|[^\p{L}])skleroz/giu) && !/dağınıq skleroz/iu.test(target)) {
+   target=target.replace(/(^|[^\p{L}])(?:(?:çox(?:saylı)?|çoxlu|yayılmış) )?skleroz/iu,
+    (word,prefix,offset)=>prefix+(offset+prefix.length===0?'Dağınıq skleroz':'dağınıq skleroz'));
   }
   if (/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|[a-z]+teen|[a-z]+ty|hundred) cents?\b/iu.test(sourceText) && !/\b(?:my two cents|percent|per cent|qapiks?|qəpik|kope[ck]k?s?|penn(?:y|ies))\b/iu.test(sourceText)) {
    const coins={qəpik:'sent',qəpiyə:'sentə',qəpiyi:'senti',qəpiyin:'sentin',qəpikdən:'sentdən',qəpiklik:'sentlik'};
-   target=target.replace(/(?<!\p{L})(qəpik|qəpiyə|qəpiyi|qəpiyin|qəpikdən|qəpiklik)(?!\p{L})/giu,m=>coins[m.toLocaleLowerCase('az')]);
+   target=target.replace(/(^|[^\p{L}])(qəpik|qəpiyə|qəpiyi|qəpiyin|qəpikdən|qəpiklik)(?!\p{L})/giu,(_,prefix,coin)=>prefix+coins[coin.toLocaleLowerCase('az')]);
   }
  }
  return target;
@@ -89,7 +89,7 @@ export function restoreTerms(sourceText,target,source) {
 
 // Retry a damaged address or identifier with opaque tokens. A retry is usable
 // only if every token survives exactly once and in the same sentence.
-const literalPattern = /https?:\/\/[^\s<>"“”«»]+|[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+|(?<![\p{L}\d])[A-Z]{2,8}-\d{2,}(?![\p{L}\d])/gu;
+const literalPattern = /https?:\/\/[^\s<>"“”«»]+|[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+|(^|[^\p{L}\d])([A-Z]{2,8}-\d{2,})(?![\p{L}\d])/gu;
 function literalValue(match) {
  let value=match.replace(/[.,;:!?]+$/u,'');
  if (value.startsWith('http')) {
@@ -100,20 +100,20 @@ function literalValue(match) {
 export function sentenceBoundaries(text) {
  // Segmenters treat a URL's query separator like the end of a question.
  // Keep offsets in UTF-16 code units so they also work after emoji.
- return text.replace(literalPattern,match=>{
-  const value=literalValue(match);
-  return 'x'.repeat(value.length)+match.slice(value.length);
+ return text.replace(literalPattern,(match,prefix,code)=>{
+  const value=code||literalValue(match);
+  return code?prefix+'x'.repeat(code.length):'x'.repeat(value.length)+match.slice(value.length);
  });
 }
 export function protectLiterals(input,answer) {
  const literals=[];
- let prefix='ZXQ';
- while (input.toUpperCase().includes(prefix)) prefix+='X';
- const masked=input.replace(literalPattern,match=>{
-  const value=literalValue(match);
-  const token=prefix+(71001+literals.length);
+ let tokenPrefix='ZXQ';
+ while (input.toUpperCase().includes(tokenPrefix)) tokenPrefix+='X';
+ const masked=input.replace(literalPattern,(match,prefix,code)=>{
+  const value=code||literalValue(match);
+  const token=tokenPrefix+(71001+literals.length);
   literals.push({value,token});
-  return token+match.slice(value.length);
+  return code?prefix+token:token+match.slice(value.length);
  });
  if (!literals.some(({value})=>!answer.includes(value))) return null;
  return {masked,restore(candidate){
@@ -138,7 +138,7 @@ export function translationChecks(text,answer,source) {
  if (protectLiterals(text,answer)) notes.push('Check the address or reference code against the original.');
  const en=source==='en'?text:answer,az=source==='az'?text:answer;
  const explicitEnglish=/\bnot\b|n['’]t\b|\bnever\b|\bno longer\b|\bcannot\b/iu;
- const explicitAz=/(?<!\p{L})(?:deyil|yox|xeyr|heç vaxt)(?!\p{L})/iu;
+ const explicitAz=/(?:^|[^\p{L}])(?:deyil|yox|xeyr|heç vaxt)(?!\p{L})/iu;
  const negativeAz=/deyil|yox|m[ıiuü]r|m[əa](?:d[ıi]|y[əa]|mış|miş|z|y[ıi](?:b|n))|m[əa](?!\p{L})/iu;
  if (source==='az' && explicitAz.test(az) && !explicitEnglish.test(en) &&
      !/\b(?:no|none|without|absent|lack|unable|impossible|nothing|neither|nobody)\b/iu.test(en))

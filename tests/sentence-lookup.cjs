@@ -19,6 +19,8 @@ assert.equal(reversed.translation,"I don't know whether he or she is at home.");
 assert.equal(reversed.alternatives.length,2);
 assert(!reversed.alternatives.includes('Onun evdə olub-olmadığını bilmirəm.'));
 assert.match(interpret('I need to check this. Instead, we need a more cautious approach.').translation,/Bunun əvəzinə, daha ehtiyatlı/u);
+assert.equal(interpret('Why haven’t you come to see me?').translation,'Niyə məni görməyə gəlməmisən?');
+assert.equal(interpret('Why have you not come to see us?').translation,'Niyə bizi görməyə gəlməmisən?');
 const partial = interpret('When the vote ended, they picked a more practical approach at the meeting.');
 assert.equal(partial.complete,false);
 assert.equal(partial.translation,null);

@@ -13,9 +13,13 @@ const {createHash}=require('node:crypto');
   downloads.push(url);
   return new Response(status===200?bytes:'offline',{status});
  };
+ let interrupt=false,compactStarts=0;
  global.Worker=class {
   terminate() {}
-  postMessage({id,name}) {queueMicrotask(()=>this.onmessage({data:{id,result:name==='translate'?[{target:{text:'translated'}}]:true}}));}
+  postMessage({id,name,args}) {
+   if(name==='loadTranslationModel' && args[1].config.workspace===32)compactStarts++;
+   if(name==='translate' && interrupt){interrupt=false;queueMicrotask(()=>this.onerror({message:'worker interrupted'}));return;}
+   queueMicrotask(()=>this.onmessage({data:{id,result:name==='translate'?[{target:{text:'translated'}}]:true}}));}
  };
  const engine=await import('../dist/translator/engine.js');
  const translate=(beam)=>engine.translateParts(['A new sentence.'],'en',()=>{},beam);
@@ -35,5 +39,10 @@ const {createHash}=require('node:crypto');
  await assert.rejects(translate(7),e=>e.userMessage.includes('503'));
  status=200;
  assert.deepEqual(await translate(7),['translated']);
+ downloads.length=0;interrupt=true;
+ assert.deepEqual(await translate(7),['translated']);
+ assert.equal(compactStarts,1);
+ assert.deepEqual(downloads,[]);
+ assert.equal(await engine.translate('Why are you waiting?', 'en',()=>{},7,undefined,null),'translated');
  console.log('PASS cached pack integrity, selective repair, offline reuse, and download retry.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

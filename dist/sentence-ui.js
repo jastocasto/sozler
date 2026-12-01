@@ -2,6 +2,23 @@
 'use strict';
 
 const {interpret,maxLength,key} = root.SozSentenceLookup;
+// ES module loaders remember failed URLs for the life of a page. Share each
+// successful load, and give a failed load a fresh URL on recovery.
+const runtimeFiles={context:'./translator/context.js?v=8880694ce68872d9',engine:'./translator/engine.js?v=5f46c52bfe584c8f',register:'./translator/register.js?v=b35698862593382e'};
+const modules=new Map(),attempts=new Map();
+function loadRuntime(name){
+ if(modules.has(name))return modules.get(name);
+ const attempt=attempts.get(name)||0;
+ const path=runtimeFiles[name]+(attempt?'&retry='+attempt:'');
+ const pending=import(path).catch(cause=>{
+  modules.delete(name);attempts.set(name,attempt+1);
+  if(attempt===0)return loadRuntime(name);
+  const error=new Error('Translator module unavailable',{cause});
+  error.userMessage='The translator software could not load. Check your connection and tap Retry translation.';
+  throw error;
+ });
+ modules.set(name,pending);return pending;
+}
 const commonWords = new Set('a an the i you he she it we they me my our this that there to at of in for is are be was were have has with and or if but as on do does did can could may might will would mən sən o biz siz onlar bir bu və ya ilə üçün ki nə'.split(' '));
 
 // Search continuous spans so punctuation cannot join words from different clauses.
@@ -110,7 +127,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   const go=button(installed?'Show word meanings':'Show word meanings · language pack may download','study-button',async()=>{
    go.disabled=true;
    try {
-    const engine=await import('./translator/engine.js');
+    const engine=await loadRuntime('engine');
     const words=original.match(/[\p{L}\p{M}\d]+(?:[-’'][\p{L}\p{M}]+)*/gu)||[];
     const unique=[...new Set(words.map(w=>w.toLocaleLowerCase(source)))];
     const meanings=await engine.translateParts(unique,source);
@@ -159,7 +176,7 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(result.source==='en' && result.alternatives.length) {
     result.alternatives.forEach((text,i)=>variants.append(textSection(i?'More formal':'Conversational',text,lang)));
    } else {
-    import('./translator/register.js').then(({readings})=>{
+    loadRuntime('register').then(({readings})=>{
      for(const row of readings(answer,lang))variants.append(textSection(row.label,row.text,lang));
     }).catch(()=>{});
    }
@@ -167,7 +184,7 @@ function mount({host,model,analyze,navigate,openWord}) {
     const compare=button('Compare phrasings','study-text-link',async()=>{
      compare.disabled=true;
      try {
-      const engine=await import('./translator/engine.js');
+      const engine=await loadRuntime('engine');
       const seen=new Set([answer,...Array.from(variants.querySelectorAll('p'),p=>p.textContent)]);
       let added=0;
       for(const beam of [1,5]){
@@ -209,16 +226,18 @@ function mount({host,model,analyze,navigate,openWord}) {
   status.textContent=error?.userMessage || 'Translation could not finish on this device.';
   retry.hidden=false;
  }
- async function machineReading(job,translationChecks){
-  if(busy){queued=()=>machineReading(job,translationChecks);return;}
+ async function machineReading(job,context){
+  if(busy){queued=()=>machineReading(job,context);return;}
   busy=true;
   try{
-   const engine=await import('./translator/engine.js');
+   const engine=await loadRuntime('engine');
    if(job.id!==revision || !visible)return;
    const answer=await engine.translate(job.text,job.result.source,message=>{
     if(job.id===revision && visible)status.textContent=message;
-   },3,reviewedSentence);
-   complete(job,answer,null,true,translationChecks(job.text,answer,job.result.source));
+   },3,reviewedSentence,context);
+   let notes=[];
+   try {notes=context?.translationChecks(job.text,answer,job.result.source)||[];} catch {}
+   complete(job,answer,null,true,notes);
   } catch(error){fail(job,error);}
   finally{
    busy=false;
@@ -235,17 +254,16 @@ function mount({host,model,analyze,navigate,openWord}) {
   status.textContent='Interpreting…';
   try{
    if(source==='az' && text.includes(' ') && text.length<=60){
-    const loaded=model.ensureText();
-    if(loaded!==true)await loaded;
+    try {await model.ensureText();} catch { /* The language pack also works without the dictionary. */ }
     if(id!==revision)return;
     const expression=expressionReading(text);
     if(expression){complete(job,expression.text,expression);return;}
    }
-   const {scheduleReading,translationChecks}=await import('./translator/context.js');
+   const context=await loadRuntime('context').catch(()=>null);
    if(id!==revision)return;
-   const answer=scheduleReading(text,source);
+   const answer=context?.scheduleReading(text,source);
    if(answer)complete(job,answer);
-   else await machineReading(job,translationChecks);
+   else await machineReading(job,context);
   }catch(error){fail(job,error);}
  }
  function edit(lang,inComposition=false,immediate=false){

@@ -8,6 +8,14 @@ def version(match):
  digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:16]
  return f'{prefix}"{name}?v={digest}"'
 
+# Version lazy ES modules before hashing the sentence UI that requests them.
+ui=root/'sentence-ui.js'
+def module_url(match):
+ name=match[1]
+ digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:16]
+ return f"'./{name}?v={digest}'"
+ui.write_text(re.sub(r"'\./(translator/(?:context|engine|register)\.js)(?:\?v=[a-f0-9]+)?'",module_url,ui.read_text()))
+
 icons=r'icons/[a-zA-Z0-9_-]+\.png'
 manifest=root/'manifest.webmanifest'
 manifest.write_text(re.sub(rf'("src"\s*:\s*)"({icons})(?:\?[^"]*)?"',version,manifest.read_text()))

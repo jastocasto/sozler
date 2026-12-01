@@ -1,4 +1,3 @@
-import {clarify,restoreTerms,protectLiterals,sentenceBoundaries,scheduleReading} from './context.js';
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
 const cacheName = 'soz-translation-packs-v1';
@@ -86,38 +85,59 @@ function call(name,args,transfer=[]) {
   const id = ++nextId;
   const timer = setTimeout(()=>reset(Error('Translation worker timed out.')),120000);
   pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
-  worker.postMessage({id,name,args},transfer);
+  try {worker.postMessage({id,name,args},transfer);}
+  catch(error){pending.get(id).reject(error);pending.delete(id);}
  });
 }
-async function start(pack,progress,beam) {
+async function start(pack,progress,beam,compact=false) {
  reset();
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   worker=new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
-  worker.onerror=event=>reset(Error(event.message || 'Translation worker stopped.'));
+  const active=worker;
+  worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
   worker.onmessage=({data})=>{
    const job=pending.get(data.id);
    if (!job) return;
    pending.delete(data.id);
    if (data.error) job.reject(Error(data.error.message)); else job.resolve(data.result);
   };
-  await call('initialize',[{cacheSize:512}]);
+  await call('initialize',[{cacheSize:compact?0:512}]);
  } catch (cause) {
   throw failure('The browser could not start the WebAssembly translator. Try reopening the page in an up-to-date browser.',cause);
  }
  try {
-  await call('loadTranslationModel',[{from:pack.from,to:pack.to},{model,shortlist:lex,vocabs:[vocab],config:{'beam-size':beam,'skip-cost':false}}],[model,lex,vocab]);
+  await call('loadTranslationModel',[{from:pack.from,to:pack.to},{model,shortlist:lex,vocabs:[vocab],config:{'beam-size':beam,'skip-cost':false,...(compact?{workspace:32,'mini-batch-words':128,'max-length-break':64}:{})}}],[model,lex,vocab]);
  } catch (cause) {
-  throw failure('The pack was downloaded, but the browser could not open the model. Close other tabs and retry.',cause);
+  const error=failure('The pack was downloaded, but the browser could not open the model. Close other tabs and retry.',cause);
+  error.stage='model';throw error;
  }
  current = pack.from;currentBeam = beam;
 }
 async function infer(texts,source,progress,beam) {
  const pack=await packFor(source);
- if (current!==source || currentBeam!==beam) await start(pack,progress,beam);
- progress('Translating on this device…');
- const results=await call('translate',[{models:[{from:source,to:pack.to}],texts:texts.map(text=>({text,html:false,qualityScores:false}))}]);
- return results.map(result=>result.target.text.trim());
+
+ const request={models:[{from:source,to:pack.to}],texts:texts.map(text=>({text,html:false,qualityScores:false}))};
+ const run=async()=>{
+  const results=await call('translate',[request]);
+  if(results?.length!==texts.length || results.some(row=>!row?.target?.text?.trim()))
+   throw Error('Empty translation result');
+  return results.map(row=>row.target.text.trim());
+ };
+ let started=false;
+ try {
+  if(current!==source || currentBeam!==beam)await start(pack,progress,beam);
+  started=true;progress('Translating on this device…');
+  return await run();
+ } catch(error){
+  if(!started && error.stage!=='model')throw error;
+  progress('Restarting the on-device translator…');
+  await start(pack,progress,1,true);
+  // Reuse this working model for subsequent requests at the original setting.
+  currentBeam=beam;
+  try {return await run();}
+  catch(cause){throw failure('The on-device model stopped while translating. Try a shorter passage or retry.',cause);}
+ }
 }
 export function translateParts(texts,source,progress=()=>{},beam=3) {
  const job = queue.then(async()=>{
@@ -159,20 +179,22 @@ function politeRequest(text) {
 }
 // Preserve offsets and whitespace between sentences, especially paragraph breaks.
 const segmenters = new Map();
-function segments(text,source) {
+function segments(text,source,sentenceBoundaries) {
  if (!Intl.Segmenter) return [text];
- if (!segmenters.has(source)) segmenters.set(source,new Intl.Segmenter(source,{granularity:'sentence'}));
- return Array.from(segmenters.get(source).segment(sentenceBoundaries(text)),item=>text.slice(item.index,item.index+item.segment.length));
+ try {
+  if (!segmenters.has(source)) segmenters.set(source,new Intl.Segmenter(source,{granularity:'sentence'}));
+  return Array.from(segmenters.get(source).segment(sentenceBoundaries(text)),item=>text.slice(item.index,item.index+item.segment.length));
+ } catch {return [text];}
 }
 
-function prepare(text,source) {
+function prepare(text,source,clarify) {
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
  const intro=lead && discourse.get(lead[1].toLocaleLowerCase('az'));
  const sourceSentence=intro?lead[2]:question || (source==='en' && politeRequest(text)) || text;
  return {input:clarify(sourceSentence,source),intro,question};
 }
-function finish(text,source,prepared,raw) {
+function finish(text,source,prepared,raw,restoreTerms) {
  if (!raw) throw Error('No translation returned.');
  const {intro,question}=prepared;
  let answer=restoreTerms(text,raw,source);
@@ -182,11 +204,11 @@ function finish(text,source,prepared,raw) {
  }
  if (source==='az' && /\bxahiş edirik[.!]?$/iu.test(text.trim()))
   answer=answer.replace(/^We (?:encourage|urge) you to /u,'We ask you to ');
- if (source==='az' && /(?<!\p{L})mən çatana qədər(?!\p{L})/iu.test(text))
+ if (source==='az' && /(?:^|[^\p{L}])mən çatana qədər(?!\p{L})/iu.test(text))
   answer=answer.replace(/until I get it\b/iu,'until I arrive');
  if (question) {
   const transit=/\b(?:bus|train|tram|ferry|flight)\b.+\b(?:leave|depart)\b/iu.test(question);
-  const wording=transit?answer.replace(/(?<!\p{L})ayrılır(?=[?.!]*$)/u,'yola düşür'):answer;
+  const wording=transit?answer.replace(/(^|[^\p{L}])ayrılır(?=[?.!]*$)/u,'$1yola düşür'):answer;
   return 'Deyə bilərsinizmi, '+wording.replace(/^(Son|Sonuncu|İlk|Bu|Həmin|O|Niyə|Harada|Nə)(?=\s)/u,w=>w.toLocaleLowerCase('az')).replace(/[?.!]+$/u,'')+'?';
  }
  // In a sentence-initial time adjunct, standard Azerbaijani sabah is tomorrow.
@@ -199,12 +221,16 @@ function finish(text,source,prepared,raw) {
  return answer;
 }
 
-export async function translate(text,source,progress,beam=3,reviewed) {
+export async function translate(text,source,progress,beam=3,reviewed,context) {
+ if(context===undefined)context=await import('./context.js').catch(()=>null);
+ // A missing optional wording module must not block the bilingual model.
+ if(!context)return (await translateParts([text],source,progress,beam))[0];
+ const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const parts=[];
- for (const segment of segments(text,source)) {
+ for (const segment of segments(text,source,sentenceBoundaries)) {
   const body=segment.trim();
   const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
-  const prepared=body && !known && prepare(body,source);
+  const prepared=body && !known && prepare(body,source,clarify);
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
   const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
@@ -232,7 +258,7 @@ export async function translate(text,source,progress,beam=3,reviewed) {
  let index=0;
  return parts.map(({segment,body,known,prepared})=>{
   if (!body) return segment;
-  const translated=known || finish(body,source,prepared,answers[index++]);
+  const translated=known || finish(body,source,prepared,answers[index++],restoreTerms);
   return segment.replace(body,()=>translated);
  }).join('').trim();
 }

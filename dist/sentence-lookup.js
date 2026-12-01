@@ -28,6 +28,16 @@ function add(en, az, note, {aliases = [], route, reverseEn = en} = {}) {
  }
 }
 
+// In a question about a visit still awaited, the negative perfect preserves “yet”.
+for (const [object,accusative] of [['me','məni'],['us','bizi'],['them','onları']]) {
+ add("Why haven't you come to see "+object+'?',[
+  'Niyə '+accusative+' görməyə gəlməmisən?',
+  accusative[0].toLocaleUpperCase('az')+accusative.slice(1)+' görməyə niyə gəlməmisən?',
+  'Niyə '+accusative+' görməyə gəlməmisiniz?'
+ ],'The speaker is asking about a visit that has been expected up to now.',
+ {aliases:['Why have you not come to see '+object+'?']});
+}
+
 const comparison = 'The speaker thinks we might be taking the issue too seriously and prefers a way of dealing with it that follows tradition.';
 add(examples[0],['Daha ənənəvi yanaşma','Daha çox adət etdiyimiz bir yol','Ənənəyə daha çox söykənən yanaşma'],
  'A way of dealing with something that follows established customs or practices more closely.',

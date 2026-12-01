@@ -55,18 +55,29 @@ self.addEventListener('fetch',event=>{const request=event.request,parsed=new URL
  event.respondWith((async()=>{
   // The optional translation pack keeps its small runtime available independently.
   const runtimeFile=decodeURIComponent(parsed.pathname.slice(scope.pathname.length));
-  if(runtimeFile.startsWith('translator/') && Object.hasOwn(HASHES,runtimeFile)){
-   const runtime=await caches.open('soz-translation-runtime-v1');
-   const key=url(runtimeFile)+'?v='+HASHES[runtimeFile];
-   const saved=await runtime.match(key);
-   if(saved)return saved;
-   const full=await ready();const installed=full && await (await caches.open(full.cache)).match(url(runtimeFile));
-   const response=installed && await digest(installed)===HASHES[runtimeFile]?installed:await fetch(request);
-   if(response.ok && await digest(response)===HASHES[runtimeFile]){try{await runtime.put(key,response.clone());}catch{}}
+  if(runtimeFile.startsWith('translation-packs/'))return fetch(request);
+  if(runtimeFile.startsWith('translator/') && HASHES[runtimeFile]){
+   const hash=HASHES[runtimeFile],requested=parsed.searchParams.get('v');
+   if(requested && !hash.startsWith(requested))return fetch(request);
+   const key=url(runtimeFile)+'?v='+hash;
+   let runtime,installed;
+   try{
+    runtime=await caches.open('soz-translation-runtime-v1');
+    const saved=await runtime.match(key);
+    if(saved)return saved;
+    const full=await ready();
+    if(full)installed=await (await caches.open(full.cache)).match(url(runtimeFile));
+    if(installed && await digest(installed)===hash)return installed;
+   }catch{} // Storage is optional when the network is available.
+   const response=await fetch(request);
+   if(runtime && response.ok){
+    try{if(await digest(response)===hash)await runtime.put(key,response.clone());}catch{}
+   }
    return response;
   }
-  const state=await ready();if(!state)return fetch(request);
-  const cache=await caches.open(state.cache),canonical=new URL(parsed);canonical.search='';canonical.hash='';const file=decodeURIComponent(canonical.pathname.slice(scope.pathname.length))||'index.html';
+  const state=await ready().catch(()=>null);if(!state)return fetch(request);
+  const cache=await caches.open(state.cache).catch(()=>null);if(!cache)return fetch(request);
+  const canonical=new URL(parsed);canonical.search='';canonical.hash='';const file=decodeURIComponent(canonical.pathname.slice(scope.pathname.length))||'index.html';
   if(request.mode==='navigate'){
    try{const live=await fetch(new Request(request,{cache:'no-store'}));if(live.ok)return live;}catch{}
    return await cache.match(canonical.href)||await cache.match(url(file+'.html'))||await cache.match(url('index.html'))||fetch(request);
