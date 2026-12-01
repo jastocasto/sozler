@@ -1,0 +1,180 @@
+// Translate clear idioms through plainer wording in the source language. The
+// model still sees the surrounding sentence and supplies target agreement.
+function words(pattern, replacement) {
+ return [new RegExp('(?<![\\p{L}\\p{M}])(?:'+pattern+')(?![\\p{L}\\p{M}])','giu'), replacement];
+}
+
+const english = [
+ words('raining cats and dogs','raining heavily'),
+ words('rained cats and dogs','rained heavily'),
+ words('rains cats and dogs','rains heavily'),
+ words('make ends meet','cover basic living expenses'),
+ words('making ends meet','covering basic living expenses'),
+ words('makes ends meet','covers basic living expenses'),
+ words('made ends meet','covered basic living expenses'),
+ words('out of the blue(?=\\s*[,;.!?…]|\\s*$)','unexpectedly'),
+ words('(keep|keeps|keeping|kept) (me|us|him|her|them|you) in the loop', (match,verb,who)=>verb+' '+who+' informed'),
+ words('(give|gives|giving|gave|given) (me|us|him|her|them|you) a hand with', (match,verb,who)=>({
+  give:'help',gives:'helps',giving:'helping',gave:'helped',given:'helped'
+ })[verb.toLowerCase()]+' '+who+' with'),
+ // After "about", the beans refer to information and not to food.
+ words('(spill|spills|spilled|spilt|spilling) the beans about', (match,verb)=>({
+  spill:'reveal',spills:'reveals',spilled:'revealed',spilt:'revealed',spilling:'revealing'
+ })[verb.toLowerCase()]+' the secret about'),
+ words("(don['’]t|didn['’]t|might|will|would|could) let the cat out of the bag about", (match,aux)=>aux+' reveal the secret about'),
+ // Standalone imperative, including after a greeting or reassurance.
+ [/(^|[.!?,;:]\s*)take your time(?=\s*[.!?…]|\s*$)/giu,(match,prefix)=>prefix+'there is no need to hurry']
+];
+
+const seriesEndings = {ni:'nı',nin:'nın',nə:'na',ndə:'nda',ndən:'ndan',dir:'dır'};
+const az = [
+ // The synonymous compound takes back-vowel case endings.
+ words('qalibiyyət silsiləsi(ni|nin|nə|ndə|ndən|dir)?',(match,ending)=>'qələbə seriyası'+(seriesEndings[ending?.toLowerCase()]||'')),
+ words('ürəyimə su səpildi','rahatladım'),
+ words('ürəyimizə su səpildi','rahatladıq'),
+ words('ürəyinizə su səpildi','rahatladınız'),
+ // Ürəyinə alone can have either a second- or a third-person possessor.
+ words('onun ürəyinə su səpildi','o rahatladı'),
+ words('sənin ürəyinə su səpildi','sən rahatladın'),
+ words('bir göz qırpımında','bir anda'),
+ words('vaxtını almayım','çox vaxtını tutmaq istəmirəm'),
+ words('vaxtınızı almayım','çox vaxtınızı tutmaq istəmirəm')
+];
+
+export function clarify(text,source) {
+ const locale=source==='az'?'az':'en';
+ const rows=source==='az'?az:english;
+ // String replacements with capture groups retain the matched grammatical form.
+ for (const [pattern,replacement] of rows) {
+  text=text.replace(pattern,(match,...args)=>{
+   const value=typeof replacement==='function'?replacement(match,...args):replacement;
+   const first=match[0];
+   return first!==first.toLocaleLowerCase(locale)?value[0].toLocaleUpperCase(locale)+value.slice(1):value;
+  });
+ }
+ return text;
+}
+
+const onlyOne = (text,pattern)=>Array.from(text.matchAll(pattern)).length===1;
+
+export function restoreTerms(sourceText,target,source) {
+ if (source==='az') {
+  if (/(?:dağınıq|yayılmış)\s+skleroz/iu.test(sourceText) && onlyOne(sourceText,/skleroz/giu) &&
+      onlyOne(target,/\bsclerosis\b/giu) && !/\bmultiple sclerosis\b/iu.test(target)) {
+   target=target.replace(/\b(?:(?:disseminated|dispersed|widespread|scattered|diffuse) )?sclerosis\b/iu,
+    (word,offset)=>offset===0?'Multiple sclerosis':'multiple sclerosis');
+  }
+  // A meeting moved to a new date has been rescheduled, even if we do
+  // not know whether the date was moved forward or back.
+  if (/(?:iclası|görüşü|tədbiri|dərsi|imtahanı|konserti|oyunu) (?:gələn|növbəti) (?:həftəyə|aya|ilə) keçiriblər/iu.test(sourceText)) {
+   target=target.replace(/\bwas held (next (?:week|month|year))\b/iu,'has been moved to $1');
+  }
+  // Azerbaijani coins have their own name in English. Exclude mixed units and idioms.
+  if (/(?:\d|iki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|iyirmi|otuz|qırx|əlli|altmış|yetmiş|səksən|doxsan)\s+qəpi[kqy]/iu.test(sourceText) && !/\bsent|kopek|penn[iy]/iu.test(sourceText)) {
+   target=target.replace(/\bcents?\b/giu,m=>m.toLowerCase()==='cent'?'qapik':'qapiks');
+  }
+ } else {
+  if (/\bmultiple sclerosis\b/iu.test(sourceText) && onlyOne(sourceText,/\bsclerosis\b/giu) &&
+      onlyOne(target,/(?<!\p{L})skleroz/giu) && !/dağınıq skleroz/iu.test(target)) {
+   target=target.replace(/(?<!\p{L})(?:(?:çox(?:saylı)?|çoxlu|yayılmış) )?skleroz/iu,
+    (word,offset)=>offset===0?'Dağınıq skleroz':'dağınıq skleroz');
+  }
+  if (/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|[a-z]+teen|[a-z]+ty|hundred) cents?\b/iu.test(sourceText) && !/\b(?:my two cents|percent|per cent|qapiks?|qəpik|kope[ck]k?s?|penn(?:y|ies))\b/iu.test(sourceText)) {
+   const coins={qəpik:'sent',qəpiyə:'sentə',qəpiyi:'senti',qəpiyin:'sentin',qəpikdən:'sentdən',qəpiklik:'sentlik'};
+   target=target.replace(/(?<!\p{L})(qəpik|qəpiyə|qəpiyi|qəpiyin|qəpikdən|qəpiklik)(?!\p{L})/giu,m=>coins[m.toLocaleLowerCase('az')]);
+  }
+ }
+ return target;
+}
+
+// Retry a damaged address or identifier with opaque tokens. A retry is usable
+// only if every token survives exactly once and in the same sentence.
+const literalPattern = /https?:\/\/[^\s<>"“”«»]+|[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+|(?<![\p{L}\d])[A-Z]{2,8}-\d{2,}(?![\p{L}\d])/gu;
+function literalValue(match) {
+ let value=match.replace(/[.,;:!?]+$/u,'');
+ if (value.startsWith('http')) {
+  while (value.endsWith(')') && value.split(')').length>value.split('(').length) value=value.slice(0,-1);
+ }
+ return value;
+}
+export function sentenceBoundaries(text) {
+ // Segmenters treat a URL's query separator like the end of a question.
+ // Keep offsets in UTF-16 code units so they also work after emoji.
+ return text.replace(literalPattern,match=>{
+  const value=literalValue(match);
+  return 'x'.repeat(value.length)+match.slice(value.length);
+ });
+}
+export function protectLiterals(input,answer) {
+ const literals=[];
+ let prefix='ZXQ';
+ while (input.toUpperCase().includes(prefix)) prefix+='X';
+ const masked=input.replace(literalPattern,match=>{
+  const value=literalValue(match);
+  const token=prefix+(71001+literals.length);
+  literals.push({value,token});
+  return token+match.slice(value.length);
+ });
+ if (!literals.some(({value})=>!answer.includes(value))) return null;
+ return {masked,restore(candidate){
+  for (const {token} of literals) if (candidate.split(token).length!==2) return null;
+  for (const {token,value} of literals) candidate=candidate.replace(token,()=>value);
+  return candidate;
+ }};
+}
+
+// These checks report source details a reader may want to verify. They never
+// insert a number or reverse polarity based on a missing surface form.
+export function translationChecks(text,answer,source) {
+ const notes=[];
+ const figures=/\d{1,3}(?:[ \u00a0\u202f]\d{3}\b)+(?:[.,]\d+)?|\d+(?:[.,:]\d+)*/gu;
+ const targetDigits=new Set((answer.match(figures)||[]).map(value=>value.replace(/\D/gu,'')));
+ const sourceDigits=text.match(figures)||[];
+ const missing=[...new Set(sourceDigits.filter(value=>{
+  const digits=value.replace(/\D/gu,'');
+  return digits.length>=2 && !targetDigits.has(digits);
+ }))];
+ if (missing.length) notes.push('Check the figures against the original wording · '+missing.join(', '));
+ if (protectLiterals(text,answer)) notes.push('Check the address or reference code against the original.');
+ const en=source==='en'?text:answer,az=source==='az'?text:answer;
+ const explicitEnglish=/\bnot\b|n['’]t\b|\bnever\b|\bno longer\b|\bcannot\b/iu;
+ const explicitAz=/(?<!\p{L})(?:deyil|yox|xeyr|heç vaxt)(?!\p{L})/iu;
+ const negativeAz=/deyil|yox|m[ıiuü]r|m[əa](?:d[ıi]|y[əa]|mış|miş|z|y[ıi](?:b|n))|m[əa](?!\p{L})/iu;
+ if (source==='az' && explicitAz.test(az) && !explicitEnglish.test(en) &&
+     !/\b(?:no|none|without|absent|lack|unable|impossible|nothing|neither|nobody)\b/iu.test(en))
+  notes.push('Check how the English wording expresses the negative.');
+ if (source==='en' && explicitEnglish.test(en) && !negativeAz.test(az) && !/heç|qeyri|mümkünsüz|qadağan|olmadan/iu.test(az))
+  notes.push('Check how the Azerbaijani wording expresses the negative.');
+ return notes;
+}
+
+// The dative time and accusative event disambiguate keçirmək ("move to a
+// different date") from dərs keçirmək ("teach a class") and iclas keçirmək
+// ("hold a meeting"). The verb ending carries subject, tense and polarity.
+const events = [
+ ['iclası','meeting'],['görüşü','appointment'],['dərsi','class'],
+ ['imtahanı','exam'],['tədbiri','event'],['konserti','concert'],['oyunu','game']
+];
+const dates = [
+ ['sabaha','tomorrow'],['gələn həftəyə','next week'],['gələn aya','next month'],
+ ['gələn ilə','next year'],['gələn cüməyə','next Friday']
+];
+const scheduleVerbs = [
+ ['keçirdim','I moved'],['keçirdik','We moved'],['keçirdilər','They moved'],
+ ['keçiriblər',"They've moved"],['keçirəcəyik',"We'll move"],
+ ['keçirmədilər',"They didn't move"],['keçirməyəcəyik',"We won't move"]
+];
+const schedule={en:new Map(),az:new Map()};
+for (const [object,noun] of events) for (const [date,time] of dates) {
+ for (const [verb,subject] of scheduleVerbs) {
+  const en=subject+' the '+noun+' to '+time;
+  const az=object[0].toLocaleUpperCase('az')+object.slice(1)+' '+date+' '+verb;
+  schedule.en.set(en.toLowerCase(),az);
+  schedule.az.set(az.toLocaleLowerCase('az'),en);
+ }
+}
+export function scheduleReading(text,source) {
+ const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
+ const match=schedule[source]?.get(key);
+ return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
+}

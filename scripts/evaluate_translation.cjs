@@ -1,0 +1,79 @@
+// Run against a locally served dist/ with Playwright installed.
+// node scripts/evaluate_translation.cjs http://127.0.0.1:8000 [chromium-path] [flores-directory]
+// Optional flores-directory is the evaluation/ folder from Mozilla's
+// firefox-translations-models. JSONL retains IDs, hypotheses, and references
+// for chrF or blind review. Source and reference files stay on disk.
+// Each assertion checks one critical piece of meaning, not overall fluency.
+const {chromium}=require('playwright');
+const {readFile}=require('node:fs/promises');
+const path=require('node:path');
+const cases={
+ en:[
+  ['It rained cats and dogs all evening.', /yağış|leysan/iu, /axşam/iu, '!pişik'],
+  ['The volunteers fed the cats and dogs.', /pişik/iu, /itlər/iu],
+  ['She kept us in the loop during the move.', /məlumat|xəbər/iu, '!döngə'],
+  ['Both families struggled to make ends meet.', /dolan|xərc|güzəran/iu],
+  ["Leyla didn't spill the beans about the present.", /sirr/iu, '!lobya'],
+  ['The cook spilled the beans on the floor.', /lobya|paxla/iu, '!sirr'],
+  ['The nurse is studying multiple sclerosis.', /dağınıq skleroz/iu],
+  ['Each stamp costs 18 cents.', /18 sent/iu],
+  ['The hearing is at 15:30 on Friday.', /15:30/u, /cümə/iu],
+  ['The office will not open tomorrow.', /sabah/iu, /açılma|açmay|açıq olmay/iu],
+  ['Open https://example.org/kitab?title=night and check the date.', /https:\/\/example\.org\/kitab\?title=night/u, /tarix/iu],
+  ['The proposal came out of the blue.', /gözlənilmə|qəfil/iu],
+  ['Take the scarf out of the blue box.', /mavi|göy/iu, /qutu/iu]
+ ],
+ az:[
+  ['Cavab gələndə ürəyimizə su səpildi.', /relie(?:ved|f)|at ease/iu, /we|our|us/iu],
+  ['O, güllərə su səpdi.', /water/iu, /flowers|roses/iu],
+  ['Yeni məşqçi komandanın qalibiyyət silsiləsindən danışdı.', /winning streak|series of (?:victories|wins)/iu],
+  ['Bacım dağınıq skleroz haqqında məqalə yazır.', /multiple sclerosis/iu, /sister/iu],
+  ['Hər nüsxə 25 qəpikdir.', /25 qapiks?/iu],
+  ['Dərsi gələn aya keçiriblər.', /next month/iu, /moved|rescheduled|postponed|put off/iu],
+  ['Sənəd bir göz qırpımında yoxa çıxdı.', /instant|moment|blink|flash/iu, /disappear|vanish/iu],
+  ['Görüşü ləğv etmədilər.', /did not cancel|didn.t cancel|was(?:n.t| not) cancel/iu],
+  ['Hesabatı sabah göndərəcəyik.', /tomorrow/iu, /send/iu],
+  ['Düzünü desəm, bileti tapa bilmədim.', /honest/iu, /could(?:n.t| not)|unable/iu],
+  ['Cavabı nigar+ders@example.org ünvanına yazın.', /nigar\+ders@example\.org/u],
+  ['Sənədlər saat 16:45-də çatdı.', /16:45|4:45/iu],
+  ['Bunu nə vaxt öyrəndiniz?', /when/iu, /learn|find out|discover/iu]
+ ]
+};
+async function flores(page,directory,source) {
+ const target=source==='en'?'az':'en';
+ const prefix=path.join(directory,source+'-'+target,'flores-test.');
+ const read=async lang=>(await readFile(prefix+lang,'utf8')).trimEnd().split(/\r?\n/u);
+ const [inputs,references]=await Promise.all([read(source),read(target)]);
+ if (inputs.length!==references.length) throw Error('The source and reference files have different lengths.');
+ for (let i=0;i<inputs.length;i++) {
+  const output=await translate(page,inputs[i],source);
+  console.log(JSON.stringify({source,id:i+1,input:inputs[i],output,reference:references[i]}));
+ }
+}
+function translate(page,input,source) {
+ return page.evaluate(async({source,input})=>(await import('/translator/engine.js')).translate(input,source),{source,input});
+}
+async function run(){
+ const [base,executablePath,floresDirectory]=process.argv.slice(2);
+ if (!base) throw Error('Pass the local URL serving dist/.');
+ const browser=await chromium.launch({executablePath});
+ try {
+  const page=await browser.newPage();
+  await page.goto(new URL('/translator/NOTICE.txt',base).href);
+  if (floresDirectory) {
+   for (const source of ['en','az']) await flores(page,floresDirectory,source);
+   return;
+  }
+  let passes=0,total=0;
+  for (const [source,rows] of Object.entries(cases)) {
+   for (const [input,...checks] of rows) {
+    const output=await translate(page,input,source);
+    const pass=checks.every(check=>typeof check==='string'?!output.toLowerCase().includes(check.slice(1)):check.test(output));
+    console.log(JSON.stringify({source,input,output,pass}));
+    passes+=Number(pass);total++;
+   }
+  }
+  console.error(passes+' of '+total+' sentences pass all their meaning checks.');
+ } finally {await browser.close();}
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

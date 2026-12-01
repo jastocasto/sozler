@@ -1,3 +1,4 @@
+import {clarify,restoreTerms,protectLiterals,sentenceBoundaries,scheduleReading} from './context.js';
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
 const cacheName = 'soz-translation-packs-v1';
@@ -117,13 +118,25 @@ function politeRequest(text) {
  const verb=match && requests.get(match[1].toLowerCase());
  return verb && 'Could you please '+verb+' '+match[2]+'?';
 }
-export async function translate(text,source,progress,beam=3) {
+// Preserve offsets and whitespace between sentences, especially paragraph breaks.
+const segmenters = new Map();
+function segments(text,source) {
+ if (!Intl.Segmenter) return [text];
+ if (!segmenters.has(source)) segmenters.set(source,new Intl.Segmenter(source,{granularity:'sentence'}));
+ return Array.from(segmenters.get(source).segment(sentenceBoundaries(text)),item=>text.slice(item.index,item.index+item.segment.length));
+}
+
+function prepare(text,source) {
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
  const intro=lead && discourse.get(lead[1].toLocaleLowerCase('az'));
  const sourceSentence=intro?lead[2]:question || (source==='en' && politeRequest(text)) || text;
- let [answer] = await translateParts([sourceSentence],source,progress,beam);
- if (!answer) throw Error('No translation returned.');
+ return {input:clarify(sourceSentence,source),intro,question};
+}
+function finish(text,source,prepared,raw) {
+ if (!raw) throw Error('No translation returned.');
+ const {intro,question}=prepared;
+ let answer=restoreTerms(text,raw,source);
  if (intro) {
   const clause=answer.replace(/^(The|My|Our|We|He|She|They|You|It|There|This|That)(?=\s)/u,word=>word.toLowerCase());
   return intro+', '+clause;
@@ -145,4 +158,31 @@ export async function translate(text,source,progress,beam=3) {
   return answer.replace(/\bin the morning\b/iu,match=>match[0]==='I'?'Tomorrow':'tomorrow');
  }
  return answer;
+}
+
+export async function translate(text,source,progress,beam=3,reviewed) {
+ const parts=segments(text,source).map(segment=>{
+  const body=segment.trim();
+  const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
+  return {segment,body,known,prepared:body && !known && prepare(body,source)};
+ });
+ const inputs=parts.filter(part=>part.prepared).map(part=>part.prepared.input);
+ const answers=inputs.length ? await translateParts(inputs,source,progress,beam) : [];
+ const repairs=[];
+ for (let i=0;i<inputs.length;i++) {
+  const protection=protectLiterals(inputs[i],answers[i]);
+  if (protection) repairs.push({i,...protection});
+ }
+ if (repairs.length) {
+  const retried=await translateParts(repairs.map(repair=>repair.masked),source,progress,beam);
+  repairs.forEach((repair,index)=>{
+   answers[repair.i]=repair.restore(retried[index]) || answers[repair.i];
+  });
+ }
+ let index=0;
+ return parts.map(({segment,body,known,prepared})=>{
+  if (!body) return segment;
+  const translated=known || finish(body,source,prepared,answers[index++]);
+  return segment.replace(body,()=>translated);
+ }).join('').trim();
 }

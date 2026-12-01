@@ -28,7 +28,7 @@ const en = [
  ["didn't",'did not'],["can't",'cannot'],["won't",'will not'],["couldn't",'could not'],
  ["wasn't",'was not'],["weren't",'were not'],["wouldn't",'would not'],
  ["haven't",'have not'],["hasn't",'has not'],['kids','children'],
- ['because of','owing to'],['in my view','in my opinion'],['a bit','somewhat'],
+ ['know if','know whether'],['because of','owing to'],['in my view','in my opinion'],['a bit','somewhat'],
  ['let me know','inform me'],['let us know','inform us'],['right now','at present'],
  ['find out whether','determine whether'],['talk about','discuss'],
  ['get in touch with','contact'],['as soon as possible','at the earliest opportunity']
@@ -39,10 +39,17 @@ function rewrite(input,rows,style,language) {
  const forms = [...dictionary.keys()].sort((a,b)=>b.length-a.length).map(escape);
  const pattern = new RegExp('(?<![\\p{L}\\p{M}])('+forms.join('|')+')(?![\\p{L}\\p{M}])','giu');
  // Keep cited speech and proper titles intact.
- return input.split(/(“[^”]*”|«[^»]*»|"[^"]*")/u).map((part,index)=>index%2?part:part.replace(pattern,match=>{
+ return input.split(/(“[^”]*”|«[^»]*»|"[^"]*")/u).map((part,index)=>index%2?part:part.replace(pattern,(match,_,offset)=>{
   const lower=match.toLocaleLowerCase(language);
   let replacement=dictionary.get(lower);
   if (!replacement) return match;
+  if (language==='en' && style==='spoken') {
+   const tail=part.slice(offset+match.length);
+   // A stressed or sentence-final auxiliary stands on its own ("Yes, we are").
+   if (/^(?:i|we|you|they) (?:am|are|will|have)$/u.test(lower) && !/^\s+[a-z]/iu.test(tail)) return match;
+   // Contract have only as an auxiliary. "We have two tickets" names a possession.
+   if (/^(?:i|we) have$/u.test(lower) && !/^\s+(?:[a-z]+(?:ed|en)|been|done|gone|had|heard|kept|left|lost|made|met|paid|put|read|run|said|seen|sent|set|told|won|written)\b/iu.test(tail)) return match;
+  }
   if (language==='en') replacement=replacement.replace(/^i(?= |')/u,'I');
   return match[0]===match[0].toLocaleUpperCase(language)
    ? replacement[0].toLocaleUpperCase(language)+replacement.slice(1):replacement;

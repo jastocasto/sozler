@@ -62,3 +62,15 @@ for (const [left,right,type] of [
 const doctrine=dictionary.resolveWord('vəhdəti-vücüd');
 assert.equal(doctrine.w,'vəhdəti-vücud');
 assert.match(doctrine.en,/Sufi teaching.*all existence.*manifestation of God/);
+
+function submitSentence(value) {
+ $('sentenceText').value=value;
+ host.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+}
+submitSentence('Yola salmaq');
+assert.match(host.querySelector('.sentence-answer-text').textContent,/see someone off/i);
+assert.equal(host.querySelector('.sentence-model'),null);
+submitSentence('Xoşumuza gəldi.');
+assert.match(host.querySelector('.sentence-answer-text').textContent,/we liked it/i);
+submitSentence('Dostumu yola salmağa gəldim.');
+assert.match(host.querySelector('.sentence-word-list').textContent,/yola salmaq/);
