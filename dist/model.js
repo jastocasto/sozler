@@ -200,6 +200,60 @@ const types = {
  ending:{name:'oxşar sonluqlar',description:'Ortaq sonluq; ortaq kök deyil',color:'#b69bd4',fill:'#b69bd4',border:'#b69bd4',text:'#2c2632',order:3},
  topic:{name:'məna yaxınlığı',description:'Mövzu və anlayış yaxınlığı',color:'#e5c64e',fill:'#e5c64e',border:'#e5c64e',text:'#302c20',order:4}
 };
+// Join expressions through an identifiable lexical component. A phrase may belong
+// to several families; it never merges the families of its different components.
+function phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,existing,blockedKeys,edgeKey){
+ if(!lexical.componentHomonyms)return [];
+ const ambiguous=new Set(lexical.componentHomonyms);
+ const skip=new Set('bir hər həm ən lap çox az nə heç da də və ya ilə üçün kimi üzrə qədər qarşı başqa sonra əvvəl daha belə elə özü öz etmək eləmək olmaq edilmək olunmaq elənmək almaq vermək salmaq qalmaq gətirmək getmək gəlmək'.split(' '));
+ // Common verbs retain a direct link when they occur literally in a headword.
+ // Using them to cross-link every idiom would join unrelated lexical senses.
+ const directVerbs=new Set('düşmək çıxmaq çəkmək atmaq açmaq vurmaq tutmaq durmaq ayırmaq'.split(' '));
+ const eligible=new Set(['noun','adjective','adverb','verb']);
+ const simple=/^[a-zəğıöüçş]+$/u;
+ const usable=word=>simple.test(word)&&word.length>=2&&!skip.has(word)&&!ambiguous.has(word)&&eligible.has(byWord.get(word)?.pos);
+ // A noun and a verb stem can have exactly the same spelling (gül / gülmək).
+ for(const {w,pos} of nodes)if(pos==='verb'&&/m[əa][kq]$/u.test(w))ambiguous.add(w.slice(0,-3));
+ const forms=new Map(),verbalForms=new Set(grammar.records.map(record=>record.w));
+ for(const {w,lemma} of nominal.records){
+  if(!lemma||verbalForms.has(w)||byWord.has(w))continue;
+  forms.set(w,forms.has(w)&&forms.get(w)!==lemma?null:lemma);
+ }
+ const dictionaryFamilies=new Map(),owner=new Map();
+ for(const [base,members,refs] of lexical.families){
+  if(!usable(base)||directVerbs.has(base))continue;
+  dictionaryFamilies.set(base,{members,refs});
+  for(const member of members)owner.set(member,owner.has(member)&&owner.get(member)!==base?null:base);
+ }
+ const groups=new Map();
+ const blocked=(a,b)=>blockedKeys.has(edgeKey([a,b,'root']));
+ for(const {w} of nodes){
+  if(!/[- ]/u.test(w)||!/^\p{Ll}+(?:[ -]\p{Ll}+)+$/u.test(w))continue;
+  for(const token of new Set(w.split(/[ -]/u))){
+   const part=byWord.has(token)?token:forms.get(token);
+   if(!part||!usable(part)||blocked(w,part))continue;
+   const base=directVerbs.has(part)?part:owner.get(part)||part;
+   if(blocked(w,base))continue;
+   if(!groups.has(base))groups.set(base,new Set());
+   groups.get(base).add(w);
+  }
+ }
+ const seen=new Set(existing.map(edgeKey)),extra=[];
+ for(const [base,phrases] of groups){
+  const family=dictionaryFamilies.get(base);
+  const members=directVerbs.has(base)?[base]:new Set([base,...(family?.members||[]),...phrases]);
+  const note='Ortaq söz hissəsi · '+base;
+  const proof={from:base,scope:'lexical-component',senseAz:'Ortaq söz hissəsi: «'+base+'» və ya onun eyni kökdən olan forması.',
+   senseEn:'These headwords share the word '+base+' or a documented form in its family.',refs:family?.refs||byWord.get(base).definitionSources||[]};
+  for(const a of phrases)for(const b of members){
+   if(a===b||!byWord.has(b)||blocked(b,base))continue;
+   const e=[a,b,'root',note,null,[proof]],key=edgeKey(e);
+   if(blockedKeys.has(key)||seen.has(key))continue;
+   seen.add(key);extra.push(e);
+  }
+ }
+ return extra;
+}
 function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={records:[],excluded:[],overrides:{}},vocabulary={nodes:[],edges:[]},review={nodes:[],edges:[],blocked:[],evidence:{},overrides:{}},bilingual=null,expansion={nodes:[],edges:[]},nominal={records:[],excluded:[],overrides:{},aliases:{}},additions={nodes:[],edges:[]},relations={edges:[],evidence:{},overrides:{},blocked:[]},references={nodes:[],edges:[],evidence:{}},growth={nodes:[],edges:[],evidence:{},blocked:[],overrides:{}},verification={edges:[],evidence:{},blocked:[],overrides:{},status:{}},orthography={entries:[]},lexical={verbs:{},edges:[],evidence:{}},printDefinitions=null){
  // Print-dictionary definitions fill headwords that have none; existing reviewed text always wins.
  if(printDefinitions)lexical={...lexical,definitions:{...printDefinitions.definitions,...lexical.definitions},edges:[...(lexical.edges||[]),...(printDefinitions.edges||[])]};
@@ -308,7 +362,22 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
    retainedCandidates.push(edge);
   }
  }
- const edges=retainedCandidates.map((e,id)=>({id,a:byWord.get(e[0]),b:byWord.get(e[1]),type:e[2],note:e[3],evidence:[...(commonReview?.evidence?.[edgeKey(e)]||[]),...(e[5]||[]),...(lexical.evidence?.[edgeKey(e)]||[]),...(verification.evidence?.[edgeKey(e)]||[]),...(growth.evidence?.[edgeKey(e)]||[]),...(references.evidence?.[edgeKey(e)]||[]),...(relations.evidence?.[edgeKey(e)]||[]),...(review.evidence?.[e[4]||edgeKey(e)]||[])]})).filter(e=>{const key=[e.a?.id,e.b?.id].sort().join('|')+'|'+e.type;if(!e.a||!e.b||!types[e.type]||e.a===e.b||unique.has(key))return false;unique.add(key);return true;});
+ const familyBlocks=new Set([...blockedSemantic,...(nominal.blockedEdges||[]).map(edgeKey)]);
+ const componentEdges=phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,retainedCandidates,familyBlocks,edgeKey);
+ // Reclassify an older yellow link only when its recorded evidence exclusively
+ // describes word composition and its blue replacement actually exists.
+ const replacements=new Map(componentEdges.map(e=>[edgeKey([e[0],e[1],'topic']),e]));
+ const lexicalEdges=new Set(lexical.edges);
+ const keepCandidate=e=>{
+  if(e[2]!=='topic'||!lexicalEdges.has(e))return true;
+  const key=edgeKey(e),replacement=replacements.get(key),proofs=lexical.evidence?.[key];
+  if(!replacement||!proofs?.length||!proofs.every(p=>p.senseEn?.endsWith(' is a component of this expression.')))return true;
+  if([commonReview,verification,growth,references,relations,review].some(layer=>layer?.evidence?.[key]?.length))return true;
+  replacement[5]=replacement[5].concat(proofs);
+  return false;
+ };
+ const completeCandidates=retainedCandidates.filter(keepCandidate).concat(componentEdges);
+ const edges=completeCandidates.map((e,id)=>({id,a:byWord.get(e[0]),b:byWord.get(e[1]),type:e[2],note:e[3],evidence:[...(commonReview?.evidence?.[edgeKey(e)]||[]),...(e[5]||[]),...(lexical.evidence?.[edgeKey(e)]||[]),...(verification.evidence?.[edgeKey(e)]||[]),...(growth.evidence?.[edgeKey(e)]||[]),...(references.evidence?.[edgeKey(e)]||[]),...(relations.evidence?.[edgeKey(e)]||[]),...(review.evidence?.[e[4]||edgeKey(e)]||[])]})).filter(e=>{const key=[e.a?.id,e.b?.id].sort().join('|')+'|'+e.type;if(!e.a||!e.b||!types[e.type]||e.a===e.b||unique.has(key))return false;unique.add(key);return true;});
  function connectionInfo(edge,word){
   const proof=[...edge.evidence].filter(e=>e.sense||e.senseAz).sort((a,b)=>Number(Boolean(b.auditReviewed))-Number(Boolean(a.auditReviewed))||Number(b.scope==='reviewed')-Number(a.scope==='reviewed')||Number(Boolean(b.senseAz))-Number(Boolean(a.senseAz))||Number(b.from===word)-Number(a.from===word)||Number(b.scope==='sense')-Number(a.scope==='sense'))[0]||null;
   if(!proof)return null;

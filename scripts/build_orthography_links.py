@@ -98,6 +98,10 @@ def write_orthography_assets(result, output=ORTHOGRAPHY_OUTPUT):
     data = json.dumps(result, ensure_ascii=False, separators=(',', ':'))
     output.write_text(f'{assignment}={data};\n')
 
+def component_homonyms(counts):
+    origins = json.loads((ROOT / 'scripts/content/etymology/etymology.json').read_text())
+    return sorted({w for w, n in counts.items() if n > 1} | {w for w, entry in origins.items() if entry.get('h')})
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', type=Path, help='Current model JSON containing nodes or entries and edges')
@@ -165,8 +169,7 @@ def main():
     db = sqlite3.connect(f'file:{args.explanatory.resolve()}?mode=ro', uri=True)
     for raw,text,volume,page in db.execute('select headword,entry_text,volume,start_page from entries'):
         w = key(raw)
-        if w in by_word:
-            homonyms[w]+=1
+        homonyms[w]+=1
         if w not in by_word or (w not in letter_scope and not INFINITIVE.search(w)):
             continue
         text = re.sub(r'-\s*\n\s*', '', text)
@@ -460,7 +463,7 @@ def main():
         if not meaning.get('az', '').strip() or not meaning.get('en', '').strip():
             special[node['w']] = list(dict.fromkeys(url for _, url in entries.get(word, [])))[:2]
 
-    result = {'verbs': verbs, 'edges': [], 'evidence': {},'families':families,'definitions':definitions,'special':special,'meta':{
+    result = {'verbs': verbs, 'edges': [], 'evidence': {},'families':families,'componentHomonyms':component_homonyms(homonyms),'definitions':definitions,'special':special,'meta':{
         'explanatory_database_sha256':digest(args.explanatory),
         'wiktionary_sha256':digest(args.wiktionary),
         'wiktionary_license':'CC BY-SA 4.0',
