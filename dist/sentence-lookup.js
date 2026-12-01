@@ -17,8 +17,8 @@ const wordCount = text => text.match(/[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu)
 const shouldOffer = text => wordCount(text) >= 2;
 const sentence = text => /[.!?]$/u.test(text) ? text : text + '.';
 
-function add(en, az, note, {aliases = [], route, reverseEn = en} = {}) {
- const record = {en:reverseEn,az,note,route};
+function add(en, az, note, {aliases = [], route, reverseEn = en, enVariants = []} = {}) {
+ const record = {en:reverseEn,enVariants,az,note,route};
  for (const spelling of [en,...aliases]) english.set(key(spelling),record);
  for (const phrasing of az) {
   const canonical = key(phrasing), plain = fold(phrasing);
@@ -36,6 +36,66 @@ for (const [object,accusative] of [['me','məni'],['us','bizi'],['them','onları
   'Niyə '+accusative+' görməyə gəlməmisiniz?'
  ],'The speaker is asking about a visit that has been expected up to now.',
  {aliases:['Why have you not come to see '+object+'?']});
+}
+
+const cap = text => text.charAt(0).toLocaleUpperCase('az') + text.slice(1);
+
+// A time clause and its main clause share a subject. Azerbaijani marks that
+// person on the main verb. Both -an kimi and -ar/-maz convey immediacy.
+const timeClauses=[
+ ['get home','evə çatan kimi','evə çatar-çatmaz','evə çatanda','evə çatdıqda'],
+ ['arrive at work','işə çatan kimi','işə çatar-çatmaz','işə çatanda','işə çatdıqda'],
+ ['leave the office','ofisdən çıxan kimi','ofisdən çıxar-çıxmaz','ofisdən çıxanda','ofisdən çıxdıqda'],
+ ['finish work','işi bitirən kimi','işi bitirər-bitirməz','işi bitirəndə','işi bitirdikdə'],
+ ['get off the train','qatardan düşən kimi','qatardan düşər-düşməz','qatardan düşəndə','qatardan düşdükdə']
+];
+const followUps=[
+ ['call you','sənə zəng edəcəyəm','sənə zəng edəcəyik','sizə zəng edəcəyəm','sizə zəng edəcəyik'],
+ ['let you know','sənə xəbər verəcəyəm','sənə xəbər verəcəyik','sizə xəbər verəcəyəm','sizə xəbər verəcəyik'],
+ ['send you a message','sənə mesaj göndərəcəyəm','sənə mesaj göndərəcəyik','sizə mesaj göndərəcəyəm','sizə mesaj göndərəcəyik']
+];
+function addTimeReading(event,link,forms,subject,action,familiar,polite){
+ const time=link+' '+subject+' '+event;
+ const main=subject+"'ll "+action,full=subject+' will '+action;
+ const written=main[0].toUpperCase()+main.slice(1)+' '+time+'.';
+ const conversational=time[0].toUpperCase()+time.slice(1)+', '+main+'.';
+ const formal=full[0].toUpperCase()+full.slice(1)+' '+time+'.';
+ add(written,[cap(forms[0])+' '+familiar+'.',cap(forms[1])+' '+familiar+'.',cap(forms[2])+' '+polite+'.'],
+  link==='when'?'The time clause says when the speaker plans to act.':'The second action will follow immediately.',{
+   aliases:[conversational,formal,time+', '+full,time+' '+main,time+' '+full],
+   enVariants:[conversational,formal]
+  });
+}
+for(const [event,soon,immediate,when,writtenWhen] of timeClauses){
+ for(const [subject,index] of [['I',0],['we',1]]){
+  for(const [action,...verbs] of followUps){
+   addTimeReading(event,'as soon as',[soon,immediate,soon],subject,action,verbs[index],verbs[index+2]);
+   const explicit=(index?'biz ':'mən ')+when;
+   addTimeReading(event,'when',[when,explicit,writtenWhen],subject,action,verbs[index],verbs[index+2]);
+  }
+ }
+}
+
+const places=[
+ ['metro station','metro stansiyası','metro stansiyasına','metro stansiyasının'],
+ ['bus stop','avtobus dayanacağı','avtobus dayanacağına','avtobus dayanacağının'],
+ ['train station','dəmir yolu vağzalı','dəmir yolu vağzalına','dəmir yolu vağzalının'],
+ ['pharmacy','aptek','aptekə','aptekin'],
+ ['post office','poçt şöbəsi','poçt şöbəsinə','poçt şöbəsinin'],
+ ['hospital','xəstəxana','xəstəxanaya','xəstəxananın']
+];
+for(const [place,nom,dative,genitive] of places){
+ const nearest='the nearest '+place;
+ const where='Where is '+nearest+'?';
+ const casual='Where’s '+nearest+'?';
+ const polite='Could you tell me where '+nearest+' is?';
+ add(where,['Ən yaxın '+nom+' haradadır?','Ən yaxın '+nom+' haradadı?','Ən yaxın '+genitive+' harada olduğunu deyə bilərsinizmi?'],
+  '',{aliases:[casual,polite],enVariants:[casual,polite]});
+ const how='How do I get to '+nearest+'?';
+ const spoken='How can I get to '+nearest+'?';
+ const formal='Could you tell me how to get to '+nearest+'?';
+ add(how,['Ən yaxın '+dative+' necə gedə bilərəm?','Ən yaxın '+dative+' necə gedim?','Ən yaxın '+dative+' necə gedə biləcəyimi deyə bilərsinizmi?'],
+  '',{aliases:[spoken,formal],enVariants:[spoken,formal]});
 }
 
 const comparison = 'The speaker thinks we might be taking the issue too seriously and prefers a way of dealing with it that follows tradition.';
@@ -71,7 +131,6 @@ const references = [
  [' to the problem','Bu problemə','Bu problemi həll etmək üçün']
 ];
 const join = (...parts) => parts.filter(Boolean).join(' ');
-const cap = text => text.charAt(0).toLocaleUpperCase('az') + text.slice(1);
 for (const [adjective,neutral,casual,formal] of approachTypes) {
  const phrase = 'a more '+adjective+' approach';
  const words = ['daha '+neutral+' yanaşma',join(casual.startsWith('daha ')?'':'daha',casual,'yol'),formal+' yanaşma'];
@@ -147,6 +206,7 @@ for (const [question,embedded,spoken] of questions) {
   cap(embedded.slice(0,-2))+' mənə məlum deyil.'
  ],'The speaker does not know the answer to a yes-or-no question about this.',{
   aliases:subjectVariants.flatMap(clause=>["I don't know if "+clause,"I don't know whether "+clause,"I'm not sure whether "+clause,"I'm not sure if "+clause]),
+  enVariants:["I don't know if "+question.replace(/^he /u,'he or she ')+'.',"I do not know whether "+question.replace(/^he /u,'he or she ')+'.'],
   route:'patterns/whether', reverseEn:"I don't know whether "+question.replace(/^he /u,'he or she ')+'.'
  });
 }
@@ -225,7 +285,8 @@ function result(source, parts) {
  const translation = !complete ? null : source === 'en' ? azVersions[0]
   : matched.map(({entry})=>matched.length > 1 ? sentence(entry.en) : entry.en).join(' ');
  const alternatives = !complete ? [] : source === 'en' ? azVersions.slice(1)
-  : azVersions.filter(text=>fold(text)!==fold(parts.map(part=>part.text).join(' '))).slice(0,2);
+  : [0,1].map(index=>matched.map(({entry})=>sentence(entry.enVariants?.[index] || entry.en)).join(' '))
+   .filter((text,index,all)=>key(text)!==key(translation) && all.indexOf(text)===index);
  return {source,complete,parts,translation,alternatives,notes:[...new Set(matched.map(part=>part.entry.note).filter(Boolean))],route:matched.find(part=>part.entry.route)?.entry.route};
 }
 

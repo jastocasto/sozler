@@ -16,8 +16,15 @@
 .interpret-extras:empty,.sentence-status:empty { display:none; }
 .interpret :is(summary,button) { cursor:pointer; }
 .interpret-more > summary { width:fit-content; padding:10px 0; color:var(--app-muted); }
-.interpret-readings,.interpret-variants { display:grid; gap:12px; }
-.interpret-variants:empty { display:none; }
+.interpret-readings { display:grid; gap:12px; }
+.interpret-variant-list { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px; }
+.interpret-variant-list:empty { display:none; }
+:root[data-soz-theme="dark"] .interpret { --variant-ink:#b8b8b8; }
+.interpret-variant-list li { color:var(--variant-ink,#626262); font:400 .88rem/1.45 var(--app-font); overflow-wrap:anywhere; }
+.interpret-variant-label { font-weight:600; margin-inline-end:.55em; }
+.study-page .interpret-panel textarea.interpret-result {
+ field-sizing:content; flex:none; min-height:2.65em; resize:none;
+}
 .interpret-readings p { margin:0; }
 .sentence-literal-words { display:flex; gap:.6rem; flex-wrap:wrap; list-style:none; padding:0; }
 .sentence-literal-words li { display:grid; gap:.2rem; padding:.35rem .6rem; border-inline-start:1px solid var(--app-line); }

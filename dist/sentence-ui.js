@@ -94,7 +94,7 @@ function mount({host,model,analyze,navigate,openWord}) {
 
  const pane=el('div','interpret');
  const panels=el('div','interpret-panels');
- const fields={};
+ const fields={}, variantSlots={};
  for (const [lang,name,hint] of [['en','English','Type in English…'],['az','Azərbaycan dili','Azərbaycanca yazın…']]) {
   const panel=el('div','interpret-panel'), field=el('textarea'), label=el('label','',name);
   field.id='interpret-'+lang;field.lang=lang;field.rows=4;field.maxLength=maxLength;field.placeholder=hint;
@@ -103,20 +103,48 @@ function mount({host,model,analyze,navigate,openWord}) {
   field.addEventListener('compositionstart',()=>edit(lang,true));
   field.addEventListener('input',event=>edit(lang,event.isComposing || composing===lang));
   field.addEventListener('compositionend',()=>edit(lang,false));
-  panel.append(label,field);panels.append(panel);
+  variantSlots[lang]=el('div','interpret-variants');
+  panel.append(label,field,variantSlots[lang]);panels.append(panel);
  }
  const status=el('p','study-note sentence-status');status.setAttribute('role','status');
  const retry=button('Retry translation','study-text-link',()=>edit(source,false,true));
  const extras=el('div','interpret-extras');
  retry.hidden=true;
  pane.append(panels,status,retry,extras);
- let source='en',revision=0,timer,composing=null,visible=false,unfinished=false;
+ let source='en',revision=0,timer,variantTimer,composing=null,visible=false,unfinished=false;
  let busy=false,queued=null;
  function target(){return source==='en'?'az':'en';}
- function textSection(title, text, lang) {
-  const section = el('section','study-section sentence-answer');
-  const content = el('p','sentence-answer-text',text);content.lang = lang;
-  section.append(el('h2','',title),content);return section;
+ function showVariants(job,answer,machine,context){
+  const lang=target(),slot=variantSlots[lang];
+  const list=el('ul','interpret-variant-list');
+  list.setAttribute('aria-label','Alternative translations');
+  slot.replaceChildren(list);
+  // Compare wording without equating different sentence types or numbers.
+  const normalize=text=>text.normalize('NFC').replace(/[’‘]/gu,"'").replace(/\s+/gu,' ').trim();
+  const seen=new Set([normalize(answer)]);
+  const current=()=>visible && job.id===revision && slot.contains(list);
+  function add(label,text){
+   if(!current() || !text || seen.has(normalize(text)) || list.childElementCount>=2)return;
+   seen.add(normalize(text));
+   const item=el('li'),phrase=el('span','',text);phrase.lang=lang;
+   item.append(el('span','interpret-variant-label',label),phrase);list.append(item);
+  }
+  job.result.alternatives.forEach((text,i)=>add(i?'More formal':'Conversational',text));
+  if(list.childElementCount===2)return;
+  loadRuntime('register').then(({readings})=>{
+   for(const {label,text} of readings(answer,lang))add(label,text);
+  }).catch(()=>{});
+  if(machine)variantTimer=setTimeout(async()=>{
+   try{
+    if(!current() || list.childElementCount===2 || document.hidden)return;
+    const engine=await loadRuntime('engine');
+    for(const beam of [1,5]){
+     if(!current() || list.childElementCount===2 || document.hidden)return;
+     const reading=await engine.translate(job.text,job.result.source,()=>{},beam,reviewedSentence,context);
+     if(!context?.translationChecks(job.text,reading,job.result.source).length)add('Alternative',reading);
+    }
+   }catch { /* The main translation and existing variants remain available. */ }
+  },1200);
  }
 
  function literalReading(original,source,installed) {
@@ -162,41 +190,15 @@ function mount({host,model,analyze,navigate,openWord}) {
   const ending=text.match(/[.!?]$/u);
   return ending && !/[.!?]$/u.test(result.translation)?result.translation+ending[0]:result.translation;
  }
- function more(result,original,answer,expression,machine,notes) {
+ function more(result,original,expression,machine,notes) {
   const disclosure=el('details','interpret-more');
   disclosure.append(el('summary','','Explore wording'));
-  const lang=target();
   disclosure.addEventListener('toggle',async()=>{
    if(!disclosure.open || disclosure.childElementCount>1)return;
    const content=el('div','interpret-readings');disclosure.append(content);
    for(const note of [...result.notes,...notes])content.append(el('p','study-note',note));
    if(result.route)content.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
    if(expression)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
-   const variants=el('div','interpret-variants');content.append(variants);
-   if(result.source==='en' && result.alternatives.length) {
-    result.alternatives.forEach((text,i)=>variants.append(textSection(i?'More formal':'Conversational',text,lang)));
-   } else {
-    loadRuntime('register').then(({readings})=>{
-     for(const row of readings(answer,lang))variants.append(textSection(row.label,row.text,lang));
-    }).catch(()=>{});
-   }
-   if(machine){
-    const compare=button('Compare phrasings','study-text-link',async()=>{
-     compare.disabled=true;
-     try {
-      const engine=await loadRuntime('engine');
-      const seen=new Set([answer,...Array.from(variants.querySelectorAll('p'),p=>p.textContent)]);
-      let added=0;
-      for(const beam of [1,5]){
-       if(!visible || !extras.contains(disclosure))return;
-       const reading=await engine.translate(original,result.source,()=>{},beam,reviewedSentence);
-       if(reading && !seen.has(reading)){seen.add(reading);added++;variants.append(textSection('Alternative reading',reading,lang));}
-      }
-      compare.replaceWith(el('p','study-note',added?'Alternative readings are machine translations.':'The model returned the same wording.'));
-     } catch {compare.disabled=false;compare.textContent='Retry comparison';}
-    });
-    content.append(compare);
-   }
    content.append(literalReading(original,result.source,machine));
    if(!result.complete){
     try {
@@ -215,11 +217,16 @@ function mount({host,model,analyze,navigate,openWord}) {
   });
   extras.replaceChildren(disclosure);
  }
- function complete(job,answer,expression=null,machine=false,notes=[]) {
+ function complete(job,answer,expression=null,machine=false,notes=[],context=null) {
   if(job.id!==revision || !visible)return;
-  fields[target()].value=answer;
+  const field=fields[target()];
+  field.value=answer;field.rows=1;field.classList.add('interpret-result');
+  if(!root.CSS?.supports?.('field-sizing','content')){
+   field.style.height='auto';field.style.height=field.scrollHeight+'px';
+  }
   status.textContent='';unfinished=false;
-  more(job.result,job.text,answer,expression,machine,notes);
+  showVariants(job,answer,machine,context);
+  more(job.result,job.text,expression,machine,notes);
  }
  function fail(job,error){
   if(job.id!==revision || !visible)return;
@@ -237,7 +244,7 @@ function mount({host,model,analyze,navigate,openWord}) {
    },3,reviewedSentence,context);
    let notes=[];
    try {notes=context?.translationChecks(job.text,answer,job.result.source)||[];} catch {}
-   complete(job,answer,null,true,notes);
+   complete(job,answer,null,true,notes,context);
   } catch(error){fail(job,error);}
   finally{
    busy=false;
@@ -267,9 +274,13 @@ function mount({host,model,analyze,navigate,openWord}) {
   }catch(error){fail(job,error);}
  }
  function edit(lang,inComposition=false,immediate=false){
-  clearTimeout(timer);queued=null;
+  clearTimeout(timer);clearTimeout(variantTimer);queued=null;
   const id=++revision;
   source=lang;composing=inComposition?lang:null;
+  for(const lang of ['en','az']){
+   variantSlots[lang].replaceChildren();fields[lang].classList.remove('interpret-result');
+   fields[lang].rows=4;fields[lang].style.height='';
+  }
   fields[target()].value='';extras.replaceChildren();retry.hidden=true;status.textContent='';
   unfinished=Boolean(fields[source].value.trim());
   if(!unfinished || inComposition || !visible)return;
@@ -294,7 +305,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   fields[lang].value=text.slice(0,maxLength);edit(lang,false,true);
  }
  function close(){
-  visible=false;revision++;clearTimeout(timer);queued=null;composing=null;
+  visible=false;revision++;clearTimeout(timer);clearTimeout(variantTimer);queued=null;composing=null;
  }
  return {open,close};
 }

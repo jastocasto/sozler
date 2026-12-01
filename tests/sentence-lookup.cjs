@@ -16,11 +16,19 @@ assert.equal(interpret("I don't know if he came to class").route,'patterns/wheth
 assert.equal(interpret('Onun evdə olub-olmadığını bilmirəm.').source,'az');
 const reversed = interpret('Onun evdə olub-olmadığını bilmirəm.');
 assert.equal(reversed.translation,"I don't know whether he or she is at home.");
-assert.equal(reversed.alternatives.length,2);
+assert.deepEqual(reversed.alternatives,["I don't know if he or she is at home.","I do not know whether he or she is at home."]);
 assert(!reversed.alternatives.includes('Onun evdə olub-olmadığını bilmirəm.'));
 assert.match(interpret('I need to check this. Instead, we need a more cautious approach.').translation,/Bunun əvəzinə, daha ehtiyatlı/u);
 assert.equal(interpret('Why haven’t you come to see me?').translation,'Niyə məni görməyə gəlməmisən?');
 assert.equal(interpret('Why have you not come to see us?').translation,'Niyə bizi görməyə gəlməmisən?');
+const instant=interpret("As soon as we get off the train, we'll send you a message.");
+assert.equal(instant.translation,'Qatardan düşən kimi sənə mesaj göndərəcəyik.');
+assert.equal(interpret(instant.alternatives[0]).translation,"We'll send you a message as soon as we get off the train.");
+assert.equal(interpret("I'll call you when I get home.").translation,'Evə çatanda sənə zəng edəcəyəm.');
+assert.equal(interpret('İşə çatdıqda sizə xəbər verəcəyik.').translation,"We'll let you know when we arrive at work.");
+assert.equal(interpret("I'll call you before I get home.").complete,false);
+assert.equal(interpret('Ən yaxın aptekin harada olduğunu deyə bilərsinizmi?').translation,'Where is the nearest pharmacy?');
+assert.equal(interpret('How do I get to the nearest bus stop?').translation,'Ən yaxın avtobus dayanacağına necə gedə bilərəm?');
 const partial = interpret('When the vote ended, they picked a more practical approach at the meeting.');
 assert.equal(partial.complete,false);
 assert.equal(partial.translation,null);
@@ -64,6 +72,11 @@ async function type(lang,value){
  await new Promise(resolve=>setTimeout(resolve,450));
 }
 async function checkEdits(){
+ const variants=lang=>[...$('interpret-'+lang).parentElement.querySelectorAll('.interpret-variant-list li span[lang]')].map(row=>row.textContent);
+ assert.deepEqual(variants('az'),interpret(examples[0]).alternatives);
+ await type('az','Evə çatar-çatmaz sənə zəng edəcəyəm.');
+ assert.deepEqual(variants('en'),["As soon as I get home, I'll call you.",'I will call you as soon as I get home.']);
+ assert.deepEqual(variants('az'),[]);
  await type('az','Yola salmaq');
  assert.match($('interpret-en').value,/see someone off/i);
  await type('az','Xoşumuza gəldi.');
