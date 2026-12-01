@@ -367,7 +367,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   if(n.sentenceQuery){
    const b=html('button','search-option sentence-search-option');b.id='search-option-'+i;
    b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
-   b.append(html('strong','','Cümləni təhlil et'),html('small','preview-en','Sentence lookup ↗'));
+   b.append(html('strong','','Cümləni təhlil et'),html('small','preview-en','Interpret ↗'));
    b.onpointerdown=e=>e.preventDefault();b.onclick=()=>lookupSentence(n.sentenceQuery);result.append(b);continue;
   }
   if(n.analysis||n.conjugationOf){result.append(analysisOption(n,i));continue;}
@@ -501,7 +501,7 @@ function openGrammar(query='',writeRoute=true,config={}){
  closeMenu();closeSearch();if($('libraryDialog').hasAttribute('open'))$('libraryDialog').close();
  if(activePage==='pictures'){pictureQuiz?.close();$('pictureQuizPage').hidden=true;}
  if(writeRoute&&activePage!=='grammar')setRoute('#grammar='+encodeURIComponent(query||'qaçmaq'));
- activePage='grammar';galaxy?.setPageHidden(true);atlasPage.hidden=true;$('conjugationPage').hidden=false;document.title='Fel təsrifləri — SÖZ';setAppTab('study');
+ activePage='grammar';galaxy?.setPageHidden(true);atlasPage.hidden=true;$('conjugationPage').hidden=false;document.title='Fel təsrifləri — SÖZ';setAppTab('home');
  $('conjugationBack').querySelector('span').textContent=grammarFromStudy?'Study':'xəritə';
  for(const id of archiveNodes)$('conjugationArchiveBody').append($(id));
  state.libraryMode='grammar';state.libraryLimit=60;$('libraryTitle').textContent='Qrammatika';$('grammarIntro').hidden=false;$('librarySearch').value=query;$('librarySearch').placeholder='Fel və ya saxlanmış forma ilə axtar…';$('librarySearch').setAttribute('aria-label','Qrammatika arxivində axtar');$('conjugationArchiveCount').textContent=model.grammarRecords.length+' forma';renderLibrary();

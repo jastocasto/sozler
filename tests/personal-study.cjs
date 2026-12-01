@@ -9,6 +9,12 @@ function choose(id,value) {
  control.dispatchEvent(new window.Event('change',{bubbles:true}));
 }
 function tab(id){doc.querySelector('[data-app-tab="'+id+'"]').click();}
+function openVocabulary(app){
+ const nav=app.$('appTabs');
+ nav.querySelector('[data-app-tab="home"]').click();
+ [...app.$('studyToday').querySelectorAll('button')].find(b=>b.textContent==='Vocabulary & banks').click();
+ assert.equal(nav.querySelector('[aria-current]').dataset.appTab,'home');
+}
 function go(hash){window.location.hash=hash;window.dispatchEvent(new window.Event('hashchange'));}
 
 assert.equal(screen(),'map');
@@ -85,7 +91,7 @@ restored.$('appTabs').querySelector('[data-app-tab="home"]').click();
 assert.equal(restored.window.SozApp.inspect().page,'study');
 assert(restored.$('studyToday').textContent.includes('15 min planned'));
 const restoredDoc=restored.window.document;
-assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Vocab','Home','Study','Settings']);
+assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Home','Interpret','Settings']);
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
 restored.$('studyToday').querySelector('.study-cta').click();
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
@@ -124,7 +130,7 @@ assert.equal(restoredDoc.querySelector('.vocab-session-bank[data-rating="1"] str
 reveal();
 press('y');
 assert.equal(restoredDoc.querySelector('.vocab-session-bank[data-rating="3"] strong').textContent,'1');
-restored.$('appTabs').querySelector('[data-app-tab="vocab"]').click();
+openVocabulary(restored);
 assert(restored.$('studyVocab').textContent.includes('1 / 6 mastered today'));
 restoredDoc.querySelector('.vocab-bank[data-rating="3"]').click();
 assert(restoredDoc.querySelector(`[data-word="${taught[1]}"]`),'A successful final recall puts the word in the proficient bank');
@@ -189,7 +195,7 @@ assert($('studyToday').textContent.includes('Continue Qaranlıq günəş'));
 
 store.setSettings({newWords:10});
 window.dispatchEvent(new window.Event('pageshow'));
-tab('vocab');
+openVocabulary(h);
 choose('vocabNewWordLevel','A2');
 assert.equal($('studyVocab').querySelector('.study-cta').textContent,'Learn 10 A2 words');
 tab('home');
@@ -211,7 +217,7 @@ for(let i=0;i<10;i++){
  card.querySelector('.vocab-rate[data-rating="3"]').click();
 }
 assert.equal(a2Words.size,10);
-tab('vocab');
+openVocabulary(h);
 assert.equal($('vocabNewWordLevel').value,'A2');
 choose('vocabNewWordLevel','A1');
 $('studyVocab').querySelector('.study-cta').click();

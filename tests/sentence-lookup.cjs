@@ -34,20 +34,14 @@ h.input('search',examples[0]);
 assert($('searchResults').firstElementChild.classList.contains('sentence-search-option'));
 const event = new window.Event('keydown',{bubbles:true,cancelable:true});
 event.key = 'Enter';$('search').dispatchEvent(event);
-assert.equal(window.location.hash,'#study/sentences');
-const host = $('studySentences');
-assert.equal($('sentenceText').value,examples[0]);
-assert.equal(host.querySelector('.sentence-answer-text').textContent,'Daha ənənəvi yanaşma');
-assert.equal(host.querySelectorAll('.sentence-variant').length,2);
-host.querySelector('.sentence-examples').lastElementChild.click();
-assert.match(host.querySelector('.sentence-answer-text').textContent,/Qorxuram ki/u);
-$('sentenceText').value = 'An unusual animal appeared nearby.';
-host.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
-assert.equal(host.querySelector('.sentence-answer'),null);
-assert.match(host.querySelector('.sentence-model button').textContent,/Download & translate/);
-assert(host.querySelector('.sentence-word-list button'));
-assert.equal(h.errors.length,0);
-console.log('PASS sentence matching, local paraphrases, partial results, and dictionary/search integration.');
+assert.equal(window.location.hash,'#interpret');
+const host=$('studySentences');
+assert.equal($('interpret-en').value,examples[0]);
+assert.equal($('interpret-az').value,'Daha ənənəvi yanaşma');
+assert.equal(host.querySelectorAll('textarea').length,2);
+assert.equal(host.querySelector('select,form'),null);
+assert(!host.querySelector('.interpret-more').open);
+assert.equal(window.SozStudyUI.readRoute('#study/sentences'),'sentences');
 
 const { restoreModel }=require('../dist/model.js');
 const { fetchJSON }=require('./layers.cjs');
@@ -63,21 +57,26 @@ const doctrine=dictionary.resolveWord('vəhdəti-vücüd');
 assert.equal(doctrine.w,'vəhdəti-vücud');
 assert.match(doctrine.en,/Sufi teaching.*all existence.*manifestation of God/);
 
-function submitSentence(value) {
- $('sentenceText').value=value;
- host.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+async function type(lang,value){
+ h.input('interpret-'+lang,value);
+ await new Promise(resolve=>setTimeout(resolve,450));
 }
-submitSentence('Yola salmaq');
-assert.match(host.querySelector('.sentence-answer-text').textContent,/see someone off/i);
-assert.equal(host.querySelector('.sentence-model'),null);
-submitSentence('Xoşumuza gəldi.');
-assert.match(host.querySelector('.sentence-answer-text').textContent,/we liked it/i);
-submitSentence('Dostumu yola salmağa gəldim.');
-assert.match(host.querySelector('.sentence-word-list').textContent,/yola salmaq/);
-
-submitSentence('My name is Joe. Who are you?');
-assert.equal(host.querySelector('.sentence-answer-text').textContent,'Adım Joe. Sən kimsən?');
-assert.equal(host.querySelector('.sentence-model'),null);
+async function checkEdits(){
+ await type('az','Yola salmaq');
+ assert.match($('interpret-en').value,/see someone off/i);
+ await type('az','Xoşumuza gəldi.');
+ assert.match($('interpret-en').value,/we liked it/i);
+ await type('en','My name is Joe. Who are you?');
+ assert.equal($('interpret-az').value,'Adım Joe. Sən kimsən?');
+ await type('az','Adım Aysel. Siz kimsiniz?');
+ assert.equal($('interpret-en').value,'My name is Aysel. Who are you?');
+ await type('en','');
+ assert.equal($('interpret-az').value,'');
+ assert.equal(host.querySelector('.interpret-more'),null);
+ assert.equal(h.errors.length,0);
+ console.log('PASS bidirectional editing, sentence search, and dictionary expressions.');
+}
+checkEdits().catch(error=>{console.error(error);process.exitCode=1;});
 assert.equal(interpret("My name is Anna-Marie O’Neill. What's your name?").translation,"Adım Anna-Marie O’Neill. Adın nədir?");
 assert.equal(interpret('Adım Aysel. Siz kimsiniz?').translation,'My name is Aysel. Who are you?');
 assert.equal(interpret('My name is on the list.').complete,false);

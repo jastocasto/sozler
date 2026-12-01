@@ -1,7 +1,7 @@
 (function (root) {
 'use strict';
 
-const {interpret,examples,maxLength,key} = root.SozSentenceLookup;
+const {interpret,maxLength,key} = root.SozSentenceLookup;
 const commonWords = new Set('a an the i you he she it we they me my our this that there to at of in for is are be was were have has with and or if but as on do does did can could may might will would mən sən o biz siz onlar bir bu və ya ilə üçün ki nə'.split(' '));
 
 // Search continuous spans so punctuation cannot join words from different clauses.
@@ -75,31 +75,27 @@ function mount({host,model,analyze,navigate,openWord}) {
   return node;
  }
 
- const pane = el('div','sentence-pane');
- const form = el('form','study-section sentence-form');
- const input = el('textarea','', '');
- input.id = 'sentenceText';input.rows = 3;input.maxLength = maxLength;
- input.placeholder = 'Type or paste an English or Azerbaijani sentence…';
- const caption = el('label','sentence-label','Sentence or phrase');caption.htmlFor = input.id;
- const language = el('select');
- language.id = 'sentenceLanguage';
- const direction = el('label','sentence-label','Source language');direction.htmlFor = language.id;
- for (const [value,label] of [['auto','Auto detect'],['en','English'],['az','Azerbaijani']]) {
-  const option = el('option','',label);option.value = value;option.selected = value === 'auto';language.append(option);
+ const pane=el('div','interpret');
+ const panels=el('div','interpret-panels');
+ const fields={};
+ for (const [lang,name,hint] of [['en','English','Type in English…'],['az','Azərbaycan dili','Azərbaycanca yazın…']]) {
+  const panel=el('div','interpret-panel'), field=el('textarea'), label=el('label','',name);
+  field.id='interpret-'+lang;field.lang=lang;field.rows=4;field.maxLength=maxLength;field.placeholder=hint;
+  label.setAttribute('for',field.id);label.lang=lang;
+  fields[lang]=field;
+  field.addEventListener('compositionstart',()=>edit(lang,true));
+  field.addEventListener('input',event=>edit(lang,event.isComposing || composing===lang));
+  field.addEventListener('compositionend',()=>edit(lang,false));
+  panel.append(label,field);panels.append(panel);
  }
- const langControl = el('div','sentence-direction');langControl.append(direction,language);
- const controls = el('div','sentence-controls');
- const submit = button('Interpret','study-cta');submit.type = 'submit';
- controls.append(langControl,submit);
- const examplesRow = el('div','sentence-examples');
- examples.forEach((text,i)=>examplesRow.append(button(i?'Try the full sentence':'Try “a more traditional approach”','study-text-link',()=>open(text))));
- form.append(caption,input,controls,examplesRow);
-
- const output = el('div','sentence-output');
- const status = el('p','study-note sentence-status');status.setAttribute('role','status');
- pane.append(form,status,output);
- let requestId = 0;
-
+ const status=el('p','study-note sentence-status');status.setAttribute('role','status');
+ const retry=button('Retry translation','study-text-link',()=>edit(source,false,true));
+ const extras=el('div','interpret-extras');
+ retry.hidden=true;
+ pane.append(panels,status,retry,extras);
+ let source='en',revision=0,timer,composing=null,visible=false,unfinished=false;
+ let busy=false,queued=null;
+ function target(){return source==='en'?'az':'en';}
  function textSection(title, text, lang) {
   const section = el('section','study-section sentence-answer');
   const content = el('p','sentence-answer-text',text);content.lang = lang;
@@ -130,31 +126,6 @@ function mount({host,model,analyze,navigate,openWord}) {
   });
   section.append(go,list);return section;
  }
- function renderFull(result) {
-  const translation = textSection(result.source === 'en' ? 'Azerbaijani' : 'English',result.translation,result.source === 'en'?'az':'en');
-  for (const note of result.notes) translation.append(el('p','study-note',note));
-  output.append(translation);
-  if (result.source==='az') {
-   const id=requestId;
-   import('./translator/register.js').then(({readings})=>{
-    if(id!==requestId) return;
-    translation.after(...readings(result.translation,'en').map(row=>textSection(row.label,row.text,'en')));
-   }).catch(()=>{});
-  } else if (result.alternatives.length) {
-   const ways = el('section','study-section sentence-variants');
-   ways.append(el('h2','','Two other ways to say it'));
-   result.alternatives.forEach((text,index)=>{
-    const row = el('div','sentence-variant'),content = el('p','sentence-answer-text',text);
-    content.lang = 'az';
-    if (result.source === 'en') row.append(el('h3','',index===0?'Conversational':'More formal'));
-    row.append(content);ways.append(row);
-   });
-   output.append(ways);
-  }
-  if (result.route) output.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
-  output.append(literalReading(input.value,result.source,false));
- }
-
  function expressionReading(text) {
   const phrase=text.trim().toLocaleLowerCase('az').replace(/[.!]$/u,'').replace(/\s+/gu,' ');
   if (!phrase.includes(' ') || phrase.length>60 || /[^\p{L} -]/u.test(phrase)) return null;
@@ -174,139 +145,140 @@ function mount({host,model,analyze,navigate,openWord}) {
   const ending=text.match(/[.!?]$/u);
   return ending && !/[.!?]$/u.test(result.translation)?result.translation+ending[0]:result.translation;
  }
- function renderPartial(result,id) {
-  const matches = result.parts.filter(part=>part.entry);
-  const fullText = input.value.trim();
-  const target = result.source === 'en' ? 'Azerbaijani' : 'English';
-  const packSize = result.source === 'en' ? '36 MB' : '38 MB';
-  const section = el('section','study-section sentence-model');
-  const getPack = button('Download & translate · '+packSize,'study-cta',()=>translateFull());
-  section.append(el('h2','','Translate into '+target),el('p','study-note','Free language pack. Your sentence stays on this device.'),getPack);
-  output.append(section);
-  let working = false;
-  const stillCurrent = ()=>id===requestId && host.contains(output);
-  async function translateFull() {
-   if (working || !stillCurrent() || !output.contains(section)) return;
-   working=true;getPack.disabled=true;status.textContent='Preparing translation…';
-   try {
-    const engine=await import('./translator/engine.js');
-    const answer=await engine.translate(fullText,result.source,message=>{if(stillCurrent())status.textContent=message;},3,reviewedSentence);
-    if (!stillCurrent()) return;
-    const targetCode = result.source==='en'?'az':'en';
-    const [{readings},{translationChecks}] = await Promise.all([import('./translator/register.js').catch(()=>({readings:()=>[]})),import('./translator/context.js')]);
-    if (!stillCurrent()) return;
-    const main=textSection('Direct translation · '+target,answer,targetCode);
-    for (const note of translationChecks(fullText,answer,result.source)) main.append(el('p','study-note',note));
-    const variants=readings(answer,targetCode).map(row=>textSection(row.label,row.text,targetCode));
-    const compare=button('Compare phrasings','study-button',async()=>{
-     compare.disabled=true;compare.textContent='Comparing…';
+ function more(result,original,answer,expression,machine,notes) {
+  const disclosure=el('details','interpret-more');
+  disclosure.append(el('summary','','Explore wording'));
+  const lang=target();
+  disclosure.addEventListener('toggle',async()=>{
+   if(!disclosure.open || disclosure.childElementCount>1)return;
+   const content=el('div','interpret-readings');disclosure.append(content);
+   for(const note of [...result.notes,...notes])content.append(el('p','study-note',note));
+   if(result.route)content.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
+   if(expression)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
+   const variants=el('div','interpret-variants');content.append(variants);
+   if(result.source==='en' && result.alternatives.length) {
+    result.alternatives.forEach((text,i)=>variants.append(textSection(i?'More formal':'Conversational',text,lang)));
+   } else {
+    import('./translator/register.js').then(({readings})=>{
+     for(const row of readings(answer,lang))variants.append(textSection(row.label,row.text,lang));
+    }).catch(()=>{});
+   }
+   if(machine){
+    const compare=button('Compare phrasings','study-text-link',async()=>{
+     compare.disabled=true;
      try {
-      const seen=new Set([answer,...variants.map(card=>card.querySelector('p').textContent)]);
+      const engine=await import('./translator/engine.js');
+      const seen=new Set([answer,...Array.from(variants.querySelectorAll('p'),p=>p.textContent)]);
       let added=0;
-      for (const beam of [1,5]) {
-       if (!stillCurrent()) return;
-       const reading=await engine.translate(fullText,result.source,()=>{},beam,reviewedSentence);
-       if (!stillCurrent()) return;
-       if (!reading || seen.has(reading)) continue;
-       seen.add(reading);added++;
-       compare.before(textSection('Alternative reading',reading,targetCode));
+      for(const beam of [1,5]){
+       if(!visible || !extras.contains(disclosure))return;
+       const reading=await engine.translate(original,result.source,()=>{},beam,reviewedSentence);
+       if(reading && !seen.has(reading)){seen.add(reading);added++;variants.append(textSection('Alternative reading',reading,lang));}
       }
-      compare.replaceWith(el('p','study-note',added?'Alternative readings are machine translations.':'The model returned the same wording across readings.'));
+      compare.replaceWith(el('p','study-note',added?'Alternative readings are machine translations.':'The model returned the same wording.'));
      } catch {compare.disabled=false;compare.textContent='Retry comparison';}
     });
-    if (result.source==='az' && /(?:^|\s)sabah(?:[,.!?\s]|$)/iu.test(fullText) && /in the morning/iu.test(answer) && !/səhər/iu.test(fullText))
-     main.append(el('p','study-note','Check the time reference. In standard Azerbaijani, sabah usually means “tomorrow”. Səhər means “morning”.'));
-    section.replaceWith(main,...variants,compare,literalReading(fullText,result.source,true));
-    status.textContent='On-device translation';
-   } catch (error) {
-    if (!stillCurrent()) return;
-    status.textContent=error.userMessage || 'Translation stopped before it produced an answer. Retry translation or reload the page.';
-    getPack.disabled=false;getPack.textContent='Retry translation';
-   } finally {working=false;}
-  }
-  if (matches.length) {
-   const section = el('section','study-section sentence-matches');
-   section.append(el('h2','','Recognized parts'));
-   for (const {text,entry} of matches) {
-    const original = el('p','study-note',text);original.lang = result.source;
-    const meaning = el('p','sentence-answer-text',result.source==='en'?entry.az[0]:entry.en);
-    meaning.lang = result.source==='en'?'az':'en';section.append(original,meaning);
+    content.append(compare);
    }
-   output.append(section);
-   if (result.route) output.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
-  }
-  const ready = ()=> {
-   if (id !== requestId || !host.contains(output)) return;
-   const expression=result.source==='az' && expressionReading(fullText);
-   if (expression && !working && output.contains(section)) {
-    const meaning=textSection('English · '+expression.label,expression.text,'en');
-    meaning.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
-    section.replaceWith(meaning,literalReading(fullText,'az',false));
-    return;
+   content.append(literalReading(original,result.source,machine));
+   if(!result.complete){
+    try {
+     await model.ensureText();
+     if(!extras.contains(disclosure))return;
+     const words=dictionaryMatches(model,analyze,result);
+     if(words.length){
+      const list=el('ul','sentence-word-list');
+      for(const {text,node} of words){
+       const item=el('li');item.append(button(text===node.w?text:text+' → '+node.w,'study-text-link',()=>openWord(node.w)));list.append(item);
+      }
+      content.append(list);
+     }
+    } catch {}
    }
-   import('./translator/context.js').then(async({scheduleReading})=>{
-    if (!stillCurrent() || !output.contains(section) || working) return;
-    const reading=scheduleReading(fullText,result.source);
-    if (reading) {
-     const lang=result.source==='az'?'en':'az';
-     const main=textSection(target,reading,lang);
-     section.replaceWith(main,literalReading(fullText,result.source,false));
-     const {readings}=await import('./translator/register.js');
-     if (stillCurrent()) main.after(...readings(reading,lang).map(row=>textSection(row.label,row.text,lang)));
-    } else if (typeof Worker!=='undefined') {
-     const engine=await import('./translator/engine.js');
-     if (await engine.available(result.source)) translateFull();
-    }
-   }).catch(()=>{});
-   const words = dictionaryMatches(model,analyze,result);
-   if (!words.length) return;
-   const dictionarySection = el('section','study-section sentence-matches');
-   const list = el('ul','sentence-word-list');
-   dictionarySection.append(el('h2','','Dictionary matches'),list);
-   for (const {text,node,gloss} of words) {
-    const row = el('li');
-    const openEntry = button(text===node.w?text:text+' → '+node.w,'study-text-link',()=>openWord(node.w));
-    if (gloss) row.append(openEntry,el('span','study-note',gloss));
-    else row.append(openEntry);
-    list.append(row);
-   }
-   output.append(dictionarySection);
-  };
-  try {
-   const pending = model.ensureText();
-   if (pending === true) ready();
-   else Promise.resolve(pending).then(ready,ready);
-  } catch { ready(); }
+  });
+  extras.replaceChildren(disclosure);
  }
-
- function clear() {
-  requestId++;output.replaceChildren();status.textContent = '';
+ function complete(job,answer,expression=null,machine=false,notes=[]) {
+  if(job.id!==revision || !visible)return;
+  fields[target()].value=answer;
+  status.textContent='';unfinished=false;
+  more(job.result,job.text,answer,expression,machine,notes);
  }
- function run() {
-  clear();
-  const result = interpret(input.value,language.value);
-  if (result && !result.complete && language.value==='auto' && !result.parts.some(part=>part.entry)) {
-   const tokens=(input.value.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[]);
+ function fail(job,error){
+  if(job.id!==revision || !visible)return;
+  status.textContent=error?.userMessage || 'Translation could not finish on this device.';
+  retry.hidden=false;
+ }
+ async function machineReading(job,translationChecks){
+  if(busy){queued=()=>machineReading(job,translationChecks);return;}
+  busy=true;
+  try{
+   const engine=await import('./translator/engine.js');
+   if(job.id!==revision || !visible)return;
+   const answer=await engine.translate(job.text,job.result.source,message=>{
+    if(job.id===revision && visible)status.textContent=message;
+   },3,reviewedSentence);
+   complete(job,answer,null,true,translationChecks(job.text,answer,job.result.source));
+  } catch(error){fail(job,error);}
+  finally{
+   busy=false;
+   const next=queued;queued=null;
+   if(next)next();
+  }
+ }
+ async function run(id){
+  if(!visible || id!==revision)return;
+  const text=fields[source].value.trim(),result=interpret(text,source);
+  if(!result){unfinished=false;status.textContent='';return;}
+  const job={id,text,result};
+  if(result.complete){complete(job,result.translation);return;}
+  status.textContent='Interpreting…';
+  try{
+   if(source==='az' && text.includes(' ') && text.length<=60){
+    const loaded=model.ensureText();
+    if(loaded!==true)await loaded;
+    if(id!==revision)return;
+    const expression=expressionReading(text);
+    if(expression){complete(job,expression.text,expression);return;}
+   }
+   const {scheduleReading,translationChecks}=await import('./translator/context.js');
+   if(id!==revision)return;
+   const answer=scheduleReading(text,source);
+   if(answer)complete(job,answer);
+   else await machineReading(job,translationChecks);
+  }catch(error){fail(job,error);}
+ }
+ function edit(lang,inComposition=false,immediate=false){
+  clearTimeout(timer);queued=null;
+  const id=++revision;
+  source=lang;composing=inComposition?lang:null;
+  fields[target()].value='';extras.replaceChildren();retry.hidden=true;status.textContent='';
+  unfinished=Boolean(fields[source].value.trim());
+  if(!unfinished || inComposition || !visible)return;
+  if(immediate)run(id);
+  else timer=setTimeout(()=>run(id),350);
+ }
+ function open(text){
+  if(!host.contains(pane))host.replaceChildren(pane);
+  visible=true;
+  if(text===undefined){
+   if(unfinished)edit(source,false,true);
+   return;
+  }
+  const result=interpret(text);
+  let lang=result?.source || 'en';
+  if(lang==='en' && !result?.complete && !result?.parts.some(part=>part.entry)){
+   const tokens=text.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[];
    const known=tokens.filter(word=>word.length>1 && model.byWord.has(word)).length;
-   if (model.byWord.has(input.value.trim().toLocaleLowerCase('az').replace(/[.!]$/u,'')) || known>=2 && known/tokens.length>=0.6 && !/\b(the|is|and|would|have|this|from|was|were|you|will|can|your)\b/iu.test(input.value)) result.source='az';
+   if(model.byWord.has(text.trim().toLocaleLowerCase('az').replace(/[.!]$/u,'')) ||
+      known>=2 && known/tokens.length>=0.6 && !/\b(the|is|and|would|have|this|from|was|were|you|will|can|your)\b/iu.test(text))lang='az';
   }
-  if (!result) {
-   status.textContent = 'Enter a sentence or phrase.';
-   input.focus();return;
-  }
-  if (result.complete) {
-   renderFull(result);
-   status.textContent = 'Interpretation ready.';
-  } else renderPartial(result,requestId);
+  fields[lang].value=text.slice(0,maxLength);edit(lang,false,true);
  }
- function open(text) {
-  if (!host.contains(pane)) host.replaceChildren(pane);
-  if (text === undefined) return;
-  input.value = text.slice(0,maxLength);language.value = 'auto';run();
+ function close(){
+  visible=false;revision++;clearTimeout(timer);queued=null;composing=null;
  }
- form.addEventListener('submit',event=>{event.preventDefault();run();});
- input.addEventListener('input',clear);language.addEventListener('change',clear);
- return {open};
+ return {open,close};
 }
 
 root.SozSentenceUI = {mount};
