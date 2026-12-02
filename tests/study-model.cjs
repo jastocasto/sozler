@@ -267,6 +267,21 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
 }
 
 {
+  const r=repo(), word='eyham', options={direct:true,selfReported:true};
+  for (const [level,direction,rating] of [[0,'meaning',0],[2,'meaning',2],[3,'headword',2],[0,'meaning',0],[3,'headword',2],[3,'meaning',3]]) {
+    const prompt=r.cardPrompt(word);
+    const recall=prompt.direction==='headword' ? level===3 : null;
+    assert(r.checkCard(prompt,'new',recall,level,options));
+    assert(!r.checkCard(prompt,'new',recall,level,options));
+    assert.equal(r.cardPrompt(word).direction,direction);
+    assert.equal(r.word(word).rating,rating);
+  }
+  const restored=repo();
+  restored.importJSON(r.exportJSON());
+  assert.deepEqual(restored.word(word),r.word(word));
+}
+
+{
   atDay('2026-12-20');
   const storage = new TestStorage(), r = repo(storage);
   r.setSettings({newWords:2});

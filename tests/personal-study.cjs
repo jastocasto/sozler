@@ -100,7 +100,7 @@ restored.model.ensureText();
 function reveal() {
  const card=restoredDoc.querySelector('.vocab-card');
  assert(!card.querySelector('textarea'));
- assert(card.querySelector('.vocab-arrow-ratings'));
+ assert(card.querySelector('.vocab-drop-targets'));
  const flip=card.querySelector('.vocab-reveal'),front=card.querySelector('.vocab-prompt'),back=card.querySelector('.vocab-answer');
  const counts=()=>[...restoredDoc.querySelectorAll('.vocab-session-bank strong')].map(b=>b.textContent);
  const before=counts();
@@ -113,12 +113,32 @@ function reveal() {
   assert.equal(flip.getAttribute('aria-pressed'),String(face));
  }
  assert.deepEqual(counts(),before,'Turning the card never grades it');
- assert(card.querySelector('.vocab-definition p[lang="az"]').textContent);
- assert.deepEqual([...card.querySelectorAll('.vocab-rate')].map(b=>b.textContent),['←  Still learning','Got it  →']);
+ assert(card.querySelector('.vocab-definition[lang="az"]').textContent);
+ assert.deepEqual([...card.querySelectorAll('.vocab-rate')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
 }
 function press(key) {
  const event=new restored.window.Event('keydown',{bubbles:true,cancelable:true});
  event.key=key;restoredDoc.querySelector('.vocab-card h2').dispatchEvent(event);
+}
+function dragToBank(level) {
+ const flip=restoredDoc.querySelector('.vocab-reveal');
+ const target=restoredDoc.querySelector('.vocab-rate[data-rating="'+level+'"]');
+ const hitTest=restoredDoc.elementFromPoint;
+ restoredDoc.elementFromPoint=()=>target;
+ function pointer(type,y) {
+  const event=new restored.window.Event(type,{bubbles:true,cancelable:true});
+  Object.assign(event,{pointerId:7,isPrimary:true,button:0,clientX:90,clientY:y});
+  flip.dispatchEvent(event);
+ }
+ try {
+  pointer('pointerdown',100);pointer('pointermove',240);
+  assert(target.hasAttribute('data-over'));
+  pointer('pointercancel',240);
+  assert(!target.hasAttribute('data-over'));
+  assert(restoredDoc.contains(flip),'A cancelled drag keeps the same card');
+  pointer('pointerdown',100);pointer('pointermove',240);pointer('pointerup',240);
+  assert(!restoredDoc.contains(flip),'Dropping advances to the next card');
+ } finally { restoredDoc.elementFromPoint=hitTest; }
 }
 const taught=[];
 for(let bank=1;bank<=3;bank++){
@@ -127,8 +147,9 @@ for(let bank=1;bank<=3;bank++){
   if(bank===1)taught.push(newWord);
   else assert.equal(newWord,taught[i]);
   if(i%2)reveal();
-  if(i%2)press('ArrowRight');
-  else restoredDoc.querySelector('.vocab-rate[data-rating="3"]').click();
+  if(i===0)dragToBank(bank);
+  else if(i%2)press('ArrowRight');
+  else restoredDoc.querySelector('.vocab-rate[data-rating="'+bank+'"]').click();
   const pile=restoredDoc.querySelector('.vocab-session-bank[data-rating="'+Math.min(2,bank)+'"] strong');
   assert(Number(pile.textContent)>=i+1||bank===3);
  }
@@ -252,7 +273,7 @@ for(let i=0;i<10;i++){
  assert(card.querySelector('.vocab-word-meta').textContent.includes('Usage rank #'+rank.toLocaleString('en')));
  card.querySelector('.vocab-reveal').click();
  assert.equal(card.querySelector('.vocab-word-level').textContent,'A2');
- assert(card.querySelector('.vocab-definition p[lang="en"]').textContent);
+ assert(card.querySelector('.vocab-definition[lang="en"]').textContent);
  a2Words.add(key);
  card.querySelector('.vocab-rate[data-rating="3"]').click();
 }

@@ -230,12 +230,12 @@ function applyFlashcard(item, event, day, stats) {
   stats.cardTurns.delete(key);
   stats.cardTurns.set(key, {id:event.id, deck, level:last?.deck === deck ? last.level : item.rating});
   if (value.direction === 'meaning') {
-    const grade = item.rating === null ? value.grade : Math.min(value.grade, item.rating + 1);
+    const grade = value.direct || item.rating === null ? value.grade : Math.min(value.grade, item.rating + 1);
     applyRating(item, {...event, value:Math.min(grade,2)}, day, stats, grade === 3);
   } else if (value.correct) {
     applyRating(item, {...event, value:3}, day, stats);
   } else if (value.selfReported) {
-    applyRating(item, {...event,value:Math.max(0,item.rating-1)},day,stats);
+    applyRating(item, {...event,value:value.direct ? value.grade : Math.max(0,item.rating-1)},day,stats);
   }
   if (value.correct !== null) {
     const channel = value.direction === 'headword' ? 'recall' : 'recognize';
@@ -268,6 +268,11 @@ function checkedFlashcard(raw) {
   const {direction,correct,previous,grade,selfReported} = raw ?? {};
   const value = {direction, correct, previous:previous === null ? null : checkedLabel(previous,400,'flashcard turn')};
   if (selfReported===true) value.selfReported=true;
+  if (raw?.direct === true) {
+    const validResult = direction === 'meaning' ? correct === null : direction === 'headword' && correct === (grade === 3);
+    if (selfReported !== true || checkedRating(grade) === null || !validResult) throw new Error('Invalid category selection');
+    return {...value, direct:true, grade};
+  }
   if (direction === 'meaning' && (typeof correct === 'boolean' || correct === null) && checkedRating(grade) !== null) {
     return {...value, grade};
   }
@@ -460,10 +465,10 @@ function create(options = {}) {
     return {key, day, rating:item?.rating ?? null, direction:item?.cardRecall ? 'headword' : 'meaning',
       previous:data.days.get(day)?.cardTurns.get(key)?.id ?? null};
   }
-  function checkCard(prompt, deck, correct, grade, {selfReported=false}={}) {
+  function checkCard(prompt, deck, correct, grade, {selfReported=false,direct=false}={}) {
     if (!cardDecks.includes(deck)) throw new Error('Invalid flashcard deck');
     const key = itemKey('word', prompt.key);
-    const event = {op:'flashcard',kind:'word',key,deck,value:checkedFlashcard({...prompt,correct,grade,selfReported})};
+    const event = {op:'flashcard',kind:'word',key,deck,value:checkedFlashcard({...prompt,correct,grade,selfReported,direct})};
     refresh();
     const data = current(), at = clock(), day = dayKey(at);
     if (prompt.day !== day || !canCheckCard(data,data.days.get(day),event)) return false;

@@ -223,11 +223,10 @@ function mount({host, study, model, navigate, discover, onChange}) {
  }
  function definitionsFor(sense) {
   const definitions = element('div','vocab-definitions');
-  for (const [label, lang] of [['Azərbaycan dilində','az'],['English','en']]) {
-   const text = sense?.[lang] || (lang === 'az' && sense?.en ? 'İzah hələ əlavə edilməyib.' : '');
-   if (!text) continue;
-   const line = element('div','vocab-definition'), meaning = element('p','',text);
-   meaning.lang = lang;line.append(element('span','',label),meaning);definitions.append(line);
+  for (const lang of ['en','az']) {
+   if (!sense?.[lang]) continue;
+   const line=element('p','vocab-definition',sense[lang]);
+   line.lang=lang;definitions.append(line);
   }
   return definitions;
  }
@@ -246,13 +245,62 @@ function mount({host, study, model, navigate, discover, onChange}) {
   return metadata;
  }
  function ratingButtons(rate) {
-  const actions=element('div','vocab-ratings vocab-arrow-ratings');
-  actions.setAttribute('role','group');actions.setAttribute('aria-label','Rate your recall');
-  const down=button('←  Still learning','vocab-rate',()=>rate(false));
-  const up=button('Got it  →','vocab-rate',()=>rate(true));
-  down.dataset.rating='0';up.dataset.rating='3';
-  down.setAttribute('aria-keyshortcuts','ArrowLeft N');up.setAttribute('aria-keyshortcuts','ArrowRight Y');
-  actions.append(down,up);return actions;
+  const actions=element('div','vocab-drop-targets');
+  actions.setAttribute('role','group');actions.setAttribute('aria-label','Choose a word bank');
+  levels.forEach((label,level)=>{
+   const control=button(label,'vocab-rate',()=>rate(level));
+   control.lang='az';control.dataset.rating=String(level);
+   control.setAttribute('aria-keyshortcuts',String(level+1));
+   // A fast tap after a touch drag can deliver pointerup without a click.
+   control.addEventListener('pointerup',event=>{
+    if (event.pointerType==='touch' && event.isPrimary && document.elementFromPoint(event.clientX,event.clientY)===control) rate(level);
+   });
+   actions.append(control);
+  });
+  return actions;
+ }
+ function enableCardDrag(flip,scene,targets,rate) {
+  let pointer=null, startX, startY, dragging=false, suppressClick=false, over=null;
+  function targetAt(event) {
+   const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest('.vocab-rate');
+   return hit && targets.contains(hit) ? hit : null;
+  }
+  function highlight(target) {
+   if (target===over) return;
+   over?.removeAttribute('data-over');over=target;
+   over?.setAttribute('data-over','');
+  }
+  function reset() {
+   pointer=null;dragging=false;highlight(null);
+   scene.classList.remove('is-dragging');
+   scene.style.removeProperty('--drag-x');scene.style.removeProperty('--drag-y');
+  }
+  flip.addEventListener('pointerdown',event=>{
+   if (!event.isPrimary || event.button!==0 || pointer!==null) return;
+   pointer=event.pointerId;startX=event.clientX;startY=event.clientY;suppressClick=false;
+   flip.setPointerCapture(pointer);
+  });
+  flip.addEventListener('pointermove',event=>{
+   if (event.pointerId!==pointer) return;
+   const dx=event.clientX-startX,dy=event.clientY-startY;
+   if (!dragging && Math.hypot(dx,dy)<9) return;
+   dragging=true;suppressClick=true;scene.classList.add('is-dragging');
+   scene.style.setProperty('--drag-x',dx+'px');scene.style.setProperty('--drag-y',dy+'px');
+   highlight(targetAt(event));
+  });
+  flip.addEventListener('pointerup',event=>{
+   if (event.pointerId!==pointer) return;
+   const target=dragging?targetAt(event):null;
+   reset();
+   if (target) rate(Number(target.dataset.rating),target.getBoundingClientRect());
+  });
+  for (const type of ['pointercancel','lostpointercapture']) {
+   flip.addEventListener(type,event=>{if(event.pointerId===pointer) reset();});
+  }
+  flip.addEventListener('click',event=>{
+   if (suppressClick && event.detail) { event.stopImmediatePropagation();event.preventDefault(); }
+   suppressClick=false;
+  },true);
  }
  function promptCard(body, node, prompt, cue) {
   const reverse = prompt.direction === 'headword';
@@ -272,7 +320,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const meanings=element('div','vocab-back-content');
   const backLabel=element('span','vocab-question',reverse?'Azərbaycan dili':node.w);backLabel.lang='az';
   meanings.id='vocab-card-meaning';
-  back.append(backLabel,meanings,element('span','vocab-turn-hint','Tap to turn back'));
+  back.append(backLabel,meanings,element('span','vocab-turn-hint','Tap to flip · Drag to rate'));
   back.setAttribute('aria-hidden','true');
   const flip=button('','vocab-reveal',turn);
   flip.setAttribute('aria-label',cue+' · Flip card');
@@ -284,17 +332,15 @@ function mount({host, study, model, navigate, discover, onChange}) {
   const more=element('details','vocab-more-senses');
   more.hidden=true;
   let showing=false, ready=false, waiting=false, requested=false;
-  function rate(known) {
+  function rate(grade,from=scene.getBoundingClientRect()) {
    if (!host.contains(body)||!deck) return;
-   const from=scene.getBoundingClientRect();
-   const grade=Math.max(0,Math.min(3,(prompt.rating??0)+(known?1:-1)));
-   if (!study.checkCard(prompt,deck.mode,reverse?known:null,reverse?undefined:grade,{selfReported:true})) {
+   if (!study.checkCard(prompt,deck.mode,reverse?grade===3:null,grade,{selfReported:true,direct:true})) {
     render(true,'This card was already updated.');return;
    }
    onChange();
    const updated=study.cardPrompt(node.w);
    render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]));
-   flyToBank(node.w,updated.rating,from,updated.rating!==prompt.rating);
+   flyToBank(node.w,grade,from,updated.rating===grade && grade!==prompt.rating);
   }
   function show(answer) {
    showing=answer;
@@ -345,8 +391,10 @@ function mount({host, study, model, navigate, discover, onChange}) {
    notice.textContent='Loading the definition…';
    if (!waiting) prepare();
   }
-  body.replaceChildren(scene,tools,more,notice,ratingButtons(rate));
-  cardKeys={reveal:turn,rate};
+  const targets=ratingButtons(rate);
+  body.replaceChildren(scene,targets,tools,more,notice);
+  enableCardDrag(flip,scene,targets,rate);
+  cardKeys={reveal:turn,rate,step:up=>rate(reverse && up ? 3 : Math.max(0,Math.min(3,(prompt.rating??0)+(up?1:-1))))};
   ready=fillAnswer();
   prepare();
  }
@@ -403,7 +451,8 @@ function mount({host, study, model, navigate, discover, onChange}) {
   if (!cardKeys||!deck||event.defaultPrevented||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
       event.target.closest?.('input,textarea,select,dialog,[contenteditable="true"]')||document.querySelector('dialog[open]')) return;
   const key=event.key.toLowerCase(), yes=key==='arrowright'||key==='y', no=key==='arrowleft'||key==='n';
-  if (cardKeys.rate&&(yes||no)) { event.preventDefault();cardKeys.rate(yes); }
+  if (/^[1-4]$/.test(key)) { event.preventDefault();cardKeys.rate(Number(key)-1); }
+  else if (yes||no) { event.preventDefault();cardKeys.step(yes); }
   else if (cardKeys.reveal&&key===' '&&!event.target.closest?.('button,a,summary')) {
    event.preventDefault();cardKeys.reveal();
   }
