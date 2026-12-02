@@ -1,0 +1,188 @@
+[
+ {
+  "title": "Söhbətgah 1",
+  "file": "sohbetgah1.txt",
+  "kind": "Podcast captions",
+  "genre": "spoken"
+ },
+ {
+  "title": "Söhbətgah 2",
+  "file": "sohbetgah2.txt",
+  "kind": "Podcast captions",
+  "genre": "spoken"
+ },
+ {
+  "title": "Farhad Parvizi",
+  "file": "farhad parvizi.txt",
+  "kind": "Interview captions",
+  "genre": "spoken"
+ },
+ {
+  "title": "İTV · Diqqət mərkəzi",
+  "file": "itv1.txt",
+  "kind": "Interview captions",
+  "genre": "spoken"
+ },
+ {
+  "title": "France 24 · Münxen",
+  "file": "france24-az.txt",
+  "kind": "Official Azerbaijani edition",
+  "url": "https://president.az/az/articles/view/71602/print",
+  "video": "https://www.youtube.com/watch?v=1m-OF_wSVRc",
+  "genre": "interview"
+ },
+ {
+  "title": "Euronews · WUF13",
+  "file": "euronews-az.txt",
+  "kind": "Official Azerbaijani edition",
+  "url": "https://president.az/az/articles/view/72414/print",
+  "genre": "interview"
+ },
+ {
+  "title": "AzTV · Naxçıvan",
+  "file": "aztv-az.txt",
+  "kind": "Published television transcript",
+  "url": "https://president.az/az/articles/view/73259/print",
+  "video": "https://www.youtube.com/watch?v=-FbHf0IzSsU",
+  "genre": "interview"
+ },
+ {
+  "title": "Modern.az · Dilşad Əliyarlı",
+  "file": "modern-az.txt",
+  "kind": "Edited interview",
+  "url": "https://modern.az/az/media/16137/dilsad-eliyarli-amerikalilar-meni-amerikanin-sesi-radiosunun-simasi-kimi-teqdim-edirler-fotomsahibe/",
+  "genre": "interview"
+ },
+ {
+  "title": "Report · Mirzə Ağabəyli",
+  "file": "report-az.txt",
+  "kind": "Edited interview",
+  "url": "https://report.az/incesenet-xeberleri/mirze-agabeyli-filmde-baladadasin-basindaki-papaq-menimdir-ozumu-beyenmediler-papagimi-cekdiler-musahibe",
+  "genre": "interview"
+ },
+ {
+  "title": "Teleqraf · Sözünü de · Sevinc Səfərova",
+  "kind": "Published video interview",
+  "file": "publika-az.txt",
+  "url": "https://publika.az/news/magazin1/398440.html",
+  "genre": "interview"
+ },
+ {
+  "title": "BakıBaku · Zöhrab Salamzadə",
+  "kind": "Published podcast interview",
+  "file": "bakibaku-az.txt",
+  "url": "https://baki-baku.az/yuxularin-rəssami-zohrab-salamzadə-ilə-baki-barəsində-sohbət/",
+  "video": "https://www.youtube.com/watch?v=6jFJavmewEU",
+  "genre": "interview"
+ },
+ {
+  "title": "Yerli televiziya kanalları · 2026-01-05",
+  "file": "2026-01-05-az.txt",
+  "genre": "interview",
+  "url": "https://president.az/az/articles/view/71213/print"
+ },
+ {
+  "title": "Beynəlxalq müsahibə · 2026-02-13",
+  "file": "2026-02-13-az.txt",
+  "genre": "interview",
+  "url": "https://president.az/az/articles/view/71601/print"
+ },
+ {
+  "title": "Ad oğrusunun adı",
+  "genre": "book",
+  "file": "Ad_ogrusunun_adi.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Ad_ogrusunun_adi.txt",
+  "sha256": "7b7a66b612959e32b1abd17c02bfbc0b98366d6b3b2f18fe03e47c001a6cf15f"
+ },
+ {
+  "title": "Azərbaycan iqtisadiyyatı",
+  "genre": "book",
+  "file": "Azerbaycan_Iqtisadiyyati.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_Iqtisadiyyati.txt",
+  "sha256": "eddfcaa28d6744272c78acf88954494f38add62fcc55328136c6eb9b042175b8"
+ },
+ {
+  "title": "Azərbaycan incəsənəti",
+  "genre": "book",
+  "file": "Azerbaycan_inceseneti.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_inceseneti.txt",
+  "sha256": "a93797736f68611d64ec71c9e662d75d9b17b9cac526709e1e80aa361d67b5c4"
+ },
+ {
+  "title": "Balaca qara balıq",
+  "genre": "book",
+  "file": "Balaca_qara_baliq.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Balaca_qara_baliq.txt",
+  "sha256": "e7e64213dfdabc72ad77bfb593563ef6f39e8aa4749179cf3434884ee221b788"
+ },
+ {
+  "title": "Cırtdan",
+  "genre": "book",
+  "file": "Cirtdan.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Cirtdan.txt",
+  "sha256": "7ac8e7a26275d46898d68acfeca652b2a80f229f8988479e8257a2bc4547588f"
+ },
+ {
+  "title": "Əli və Nino",
+  "genre": "book",
+  "file": "Eli_ve_Nino.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Eli_ve_Nino.txt",
+  "sha256": "fdd62305cde73604d5a0795dd3b169cef9b0a034f900fc17e34e7928bd4c88b0"
+ },
+ {
+  "title": "Fərhad və Şirin",
+  "genre": "book",
+  "file": "Ferhad_ve_SHirin.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Ferhad_ve_SHirin.txt",
+  "sha256": "5c0363f90cc001896b27b621affb4470c5159a0bffb527311679e5c4eb0a583d"
+ },
+ {
+  "title": "Gülməli adamın yuxusu",
+  "genre": "book",
+  "file": "Gulmeli_adamin_yuxusu.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Gulmeli_adamin_yuxusu.txt",
+  "sha256": "a394560abb6aa2349079ef4f20a3dcb72f5a0d0ccf1a9767dd665e73d796551c"
+ },
+ {
+  "title": "İdeal",
+  "genre": "book",
+  "file": "Ideal.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Ideal.txt",
+  "sha256": "bc0500f7908d579d6bf5a98ca6b40032d36c3d93b6bce8b8f5b89c0e3532f4b6"
+ },
+ {
+  "title": "İnam və şübhə",
+  "genre": "book",
+  "file": "Inam_ve_SHubhe.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Inam_ve_SHubhe.txt",
+  "sha256": "7da831e3058bfb93af172369d723a23aec437cdaee24b85b492cc10c1dd9cfe6"
+ },
+ {
+  "title": "İnfeksion xəstəliklər",
+  "genre": "book",
+  "file": "Infeksion_xestelikler.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Infeksion_xestelikler.txt",
+  "sha256": "bb76da326f84a5cf6ca32fcbe457bb3c357d77789415246ff9b5844310dcbfb9"
+ },
+ {
+  "title": "İnzibati hüquq",
+  "genre": "book",
+  "file": "Inzibati_huquq.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Inzibati_huquq.txt",
+  "sha256": "66d26ffe90bba1cc918b543112f9de83fe2b53fed04bb3c100707b8a96e6b7a7"
+ },
+ {
+  "title": "Leyli və Məcnun",
+  "genre": "book",
+  "file": "Leyli_ve_Mecnun.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Leyli_ve_Mecnun.txt",
+  "sha256": "b6ccc8851e84721fe769fdfef42a1d0df967049ca1dc4a5ba98401ef01e78bcd"
+ },
+ {
+  "title": "Sosial proqnozlaşdırma və layihələşdirmə",
+  "genre": "book",
+  "file": "Sosial_proqnazlashdirma_ve_layiheleshdirme.txt",
+  "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Sosial_proqnazlashdirma_ve_layiheleshdirme.txt",
+  "sha256": "b4c8e37312101cdd3397f8b92723bb914ef3ce301cd098e957cfc5f275ca1180"
+ }
+]

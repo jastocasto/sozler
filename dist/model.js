@@ -762,9 +762,9 @@ function restoreModel(core,{fetchJSON}={}){
  function nominalSearch(q=''){const s=normalize(q.trim());if(!s)return nominalRecords;return nominalRecords.filter(n=>n.key.includes(s)||n.baseKey.includes(s)||n.lemmaKey.includes(s)||(n.meaningKey||'').includes(s)).sort((a,b)=>Number(b.key===s)-Number(a.key===s)||Number(b.baseKey===s)-Number(a.baseKey===s)||collator.compare(a.lemma||a.base,b.lemma||b.base)||collator.compare(a.w,b.w));}
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')]);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
- function search(q,limit=10){
+ function search(q,limit=10,accept=null){
   prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
-  for(const n of nodes){const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
+  for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||(core.frequency?commonness(a)-commonness(b)||0:0)||a.w.length-b.w.length||rankById[a.id]-rankById[b.id]);results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
  function neighborhood(n,depth,filters){
@@ -815,12 +815,22 @@ function restoreModel(core,{fetchJSON}={}){
   'məncə':'A2','bayaq':'B1','axı':'B1','düzü':'B1','vallah':'B1','vəssalam':'B2',
   'həmçinin':'B1','saziş':'B2','bəyannamə':'C1','müddəa':'C1','paraflamaq':'C2','qonorar':'B2'
  }));
+ const supplement=(typeof module==='object'&&module.exports?require('./usage-evidence.js'):root.SozUsageEvidence);
+ for(const [word,level] of Object.entries(supplement?.levels||{}))studyLevels.set(word,level);
+ const usageSamples=new Map(Object.entries(supplement?.words||{}));
  function learnerLevel(node){
-  const corpus=frequency(node)||unranked,level=studyLevels.get(node?.w);
-  return level?{...corpus,level,reviewed:true}:corpus;
+  const corpus=frequency(node),review=studyLevels.get(node?.w),sample=usageSamples.get(node?.w);
+  if(!corpus&&sample)return {rank:null,band:sample[0],level:review||sample[1],reviewed:Boolean(review),sample};
+  return review?{...(corpus||unranked),level:review,reviewed:true}:corpus||unranked;
  }
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
- return {meta:core.meta,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
+ const levelGroups=new Map();
+ function levelWords(level){
+  if(!levelGroups.has(level))levelGroups.set(level,commonWords().filter(n=>learnerLevel(n).level===level)
+   .concat(nodes.filter(n=>!frequencyById[n.id]&&learnerLevel(n).level===level)));
+  return levelGroups.get(level);
+ }
+ return {meta:core.meta,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,levelWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }
 const api={normalize,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

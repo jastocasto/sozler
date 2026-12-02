@@ -221,14 +221,27 @@ function renderInterviewUsage(n){
 }
 function renderFrequency(n){
  const meter=$('meaningFrequency'),f=model.learnerLevel(n);
- const [az,en]=f.band?BAND_LABEL[f.band]:['tezlik qeydi yoxdur','no corpus frequency rank'];
+ const az=f.band?BAND_LABEL[f.band][0]:'tezlik balı məlum deyil';
  const level=html('span','frequency-level',f.level||'Səviyyə —');
  meter.hidden=false;meter.replaceChildren(...(f.band?[html('span','frequency-dots','●'.repeat(f.band)+'○'.repeat(5-f.band))]:[]),level);
- meter.title=f.rank?`${az} · tezlik sırası ${f.rank.toLocaleString('az')} · təxmini səviyyə ${f.level}\n${en} · frequency rank ${f.rank} · estimated level ${f.level}`:
-  'Korpusda tezlik qeydi yoxdur, səviyyə məlum deyil. / Level unknown. No corpus frequency rank.';
- if(f.reviewed)meter.title='Tədris üçün təxmini səviyyə '+f.level+' · '+(f.rank?'Korpus sırası '+f.rank:'Korpus sırası məlum deyil');
- meter.setAttribute('aria-label',f.level?`${az}, təxmini səviyyə ${f.level}`:'Səviyyə məlum deyil');
-
+ const info=[f.rank?'Korpus sırası '+f.rank.toLocaleString('az'):null,
+  f.band?az+' · '+f.band+'/5':az,
+  f.sample?'Əlavə mətnlər üzrə təxmin':null,f.level?'Təxmini səviyyə '+f.level:'Səviyyə məlum deyil'].filter(Boolean).join(' · ');
+ meter.title=info;meter.setAttribute('aria-label',info);
+ const details=$('usageEvidence');details.replaceChildren();details.hidden=!f.sample&&!f.reviewed;details.open=false;
+ if(details.hidden)return;
+ details.append(html('summary','','Səviyyə və tezlik'),html('small','',info));
+ if(f.reviewed)details.append(html('p','','Səviyyə bu sözün və ya ifadənin öyrənmə çətinliyinə görə təxmin edilib.'));
+ if(f.sample){
+  const [,,count,hits]=f.sample,list=html('ul','');
+  details.append(html('p','',Object.keys(hits).length+' mənbədə '+count+' işlənmə. Bal bu mətnlərdəki oxşar tezlikli sözlərlə müqayisəyə əsaslanır.'));
+  for(const [id,times] of Object.entries(hits)){
+   const src=window.SozUsageEvidence.sources[id],li=html('li',''),label=html(src.url?'a':'span','',src.title);
+   if(src.url){label.href=src.url;label.target='_blank';label.rel='noopener noreferrer';}
+   li.append(label,document.createTextNode(' · '+times));list.append(li);
+  }
+  details.append(list);
+ }
 }
 function renderDefinitionPair(n,info=window.WordInfo.describeWord(n,model.byWord)){
  const ready=model.primaryReady(n),current=wordRequest?.node===n?wordRequest:null;
@@ -322,7 +335,12 @@ function renderMeaning(n){
 
 function select(n,record=true,writeHash=true,viaEdge=null,initial=false,source='ordinary'){
  closePrinted();
- if(!n)return;const note=state.pendingForm;state.pendingForm=null;state.searchedForm=note&&note.node===n?note:null;if(race?.blocking&&!race.allow(n.w,source))return;if(activePage==='grammar'||activePage==='study')showMap(false);const previous=state.selected;state.arrival=null;
+ if(!n)return;
+ if(!initial&&atlasWordFilter&&!atlasWordFilter(n)&&!race?.blocking){
+  if(source==='map')return;
+  $('atlasResetWords').click();
+ }
+ const note=state.pendingForm;state.pendingForm=null;state.searchedForm=note&&note.node===n?note:null;if(race?.blocking&&!race.allow(n.w,source))return;if(activePage==='grammar'||activePage==='study')showMap(false);const previous=state.selected;state.arrival=null;
  state.viewName=Boolean(n.personalName&&(source==='name'||source==='map'&&galaxy?.atlas.names?.active));
  if(previous&&previous.id!==n.id){const relation=viaEdge?{edge:viaEdge}:model.related(previous).find(x=>x.node.id===n.id);if(relation)state.arrival={from:previous.w,type:relation.edge.type,edge:relation.edge};if(record)state.history.push(previous.id);}
  $('meaningCard').hidden=false;state.selected=n;if(!initial)atlasPage.dataset.hasWord='true';if(writeHash)history.replaceState(null,'','#w='+encodeURIComponent(n.w));
@@ -382,7 +400,7 @@ homeControl.addEventListener('touchend',event=>{
 }
 $('backButton').onclick=()=>{const id=state.history.pop();if(id!==undefined)select(model.byId.get(id),false,true,null,false,'back');};
 let interesting=null;
-$('randomButton').onclick=()=>{interesting??=model.nodes.filter(n=>['curated','wiktionary','editorial'].includes(n.quality)&&model.degree(n)>0);const options=interesting.filter(n=>n.id!==state.selected.id);select(options[Math.floor(Math.random()*options.length)]);};$('bookmarkButton').onclick=toggleSave;
+$('randomButton').onclick=()=>{interesting??=model.nodes.filter(n=>['curated','wiktionary','editorial'].includes(n.quality)&&model.degree(n)>0);const options=interesting.filter(n=>n!==state.selected&&(!atlasWordFilter||atlasWordFilter(n)));select(options[Math.floor(Math.random()*options.length)]);};$('bookmarkButton').onclick=toggleSave;
 // One search row for an analysed form (kitab·lar·ımız·dan), or the verb-wheel shortcut after it.
 function analysisOption(item,i){
  const a=item.analysis||item.conjugationOf,b=html('button',item.analysis?'search-option form-analysis':'wheel-shortcut');b.id='search-option-'+i;b.dataset.word=a.word;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);b.onpointerdown=e=>e.preventDefault();
@@ -400,22 +418,26 @@ for(const poem of window.SozPoems){
  option.value=poem.id;$('atlasPoem').append(option);
 }
 function applyAtlasWordFilter(){
- const level=$('atlasLevel').value, frequency=$('atlasFrequency').value;
+ const level=$('atlasLevel').value, frequency=$('atlasFrequency').value,band=Number($('atlasPopularity').value);
  poemForms=window.SozPoemIndex[$('atlasPoem').value]||null;
  const members=poemForms&&new Set(Object.values(poemForms));
- atlasWordFilter=level||frequency||members?node=>{
+ atlasWordFilter=level||frequency||band||members?node=>{
   if(members&&!members.has(node.w))return false;
-  if(!level&&!frequency)return true;
+  if(!level&&!frequency&&!band)return true;
   const entry=model.learnerLevel(node);
-  return (!level||entry.level===level)&&(!frequency||(frequency==='unranked'?entry.rank===null:entry.rank!==null&&entry.rank<=Number(frequency)));
+  return (!band||band===entry.band)&&(!level||entry.level===level)&&(!frequency||(frequency==='unranked'?entry.rank===null:entry.rank!==null&&entry.rank<=Number(frequency)));
  }:null;
  $('atlasWordFilters').toggleAttribute('data-filtered',Boolean(atlasWordFilter));
  galaxy?.setWordFilter(atlasWordFilter);
- if(state.selected)detail();
+ if(state.selected&&atlasWordFilter&&!atlasWordFilter(state.selected)){
+  setSheet(false);$('meaningCard').hidden=true;
+  if(atlasPage.dataset.mapView==='word')galaxy?.home();
+  if(location.hash.startsWith('#w='))history.replaceState(null,'','#kainat');
+ }else if(state.selected)detail();
  if(!$('searchResults').hidden)showSearch();
 }
-for(const id of ['atlasLevel','atlasFrequency','atlasPoem'])$(id).addEventListener('change',applyAtlasWordFilter);
-$('atlasResetWords').onclick=()=>{$('atlasLevel').value=$('atlasFrequency').value=$('atlasPoem').value='';applyAtlasWordFilter();};
+for(const id of ['atlasLevel','atlasFrequency','atlasPopularity','atlasPoem'])$(id).addEventListener('change',applyAtlasWordFilter);
+$('atlasResetWords').onclick=()=>{$('atlasLevel').value=$('atlasFrequency').value=$('atlasPopularity').value=$('atlasPoem').value='';applyAtlasWordFilter();};
 const nameBook=window.SozPersonalNames;
 const openNames=nameBook.mount({dialog:$('namesDialog'),list:$('namesList'),html,model,select:(node,entry)=>select(node,true,true,null,false,entry?'name':'ordinary')});
 function showNames(entry){closeMenu();closeSearch();openNames(entry);}
@@ -492,7 +514,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
    if(rank<3)ranks.set(node,Math.min(ranks.get(node)??3,rank));
   }
   state.searchItems=[...ranks.keys()].sort((a,b)=>ranks.get(a)-ranks.get(b)||a.w.localeCompare(b.w,'az')).slice(0,12);
-  if(!$('atlasLevel').value&&!$('atlasFrequency').value){
+  if(!$('atlasLevel').value&&!$('atlasFrequency').value&&!$('atlasPopularity').value){
    const additional=Object.keys(poem.glosses).filter(form=>!poemForms[form]&&normalize(form).startsWith(q))
     .sort((a,b)=>Number(normalize(b)===q)-Number(normalize(a)===q));
    for(const form of additional){
@@ -502,7 +524,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
    state.searchItems=state.searchItems.slice(0,12);
   }
  }else{
- state.searchItems=model.search(query,9);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===normalize(query.trim()));
+ state.searchItems=model.search(query,9,atlasWordFilter);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===normalize(query.trim()));
  if(forms.length&&!model.byWord.has(query.trim())){const bases=[...new Set(forms.map(f=>model.resolveWord(f.lemma||f.base)).filter(Boolean))];state.searchItems=[...bases,...state.searchItems.filter(n=>!bases.includes(n))].slice(0,9);}
  const analyses=(morphology?.analyze(query)||[]).filter(a=>a.node),exact=state.searchItems[0]?.lower===query.trim().toLocaleLowerCase('az');
  const analysisItems=analyses.flatMap(a=>a.kind==='verb'?[{analysis:a},{conjugationOf:a}]:[{analysis:a}]);
@@ -535,9 +557,25 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   else if(alternative)state.searchItems.splice(alternativeIndex++,0,node);
   else state.searchItems.push(node);
  }
+ if(!atlasWordFilter){
+  const phrase=window.SozUsageEvidence.phrases.find(p=>normalize(p.phrase)===normalize(printed));
+  if(phrase)state.searchItems.splice(state.searchItems[0]?.w===phrase.phrase?1:0,0,{studyPhrase:phrase});
+ }
+ }
+ if(atlasWordFilter&&!poemForms){
+  state.searchItems=state.searchItems.filter(item=>{
+   const node=item.analysis?.node||item.conjugationOf?.node||item;
+   return model.byId.get(node.id)===node&&atlasWordFilter(node);
+  });
+  forms=forms.filter(f=>{const base=model.resolveWord(f.lemma||f.base);return base&&atlasWordFilter(base);});
  }
  state.searchIndex=0;result.hidden=false;$('search').setAttribute('aria-expanded','true');
  for(const [i,n]of state.searchItems.entries()){
+  if(n.studyPhrase){
+   const p=n.studyPhrase,b=html('button','search-option');b.type='button';b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
+   b.append(html('strong','',p.phrase),html('small','preview-en','Gündəlik ifadələr · '+p.english));
+   b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{closeSearch();openStudy('phrases/'+encodeURIComponent(p.phrase));};result.append(b);continue;
+  }
   if(n.printedEntry){
    const entry=n.printedEntry,b=html('button','search-option');b.type='button';b.id='search-option-'+i;
    b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
@@ -570,7 +608,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   if(usageLabel)head.append(html('small','search-register',usageLabel));
   b.append(head,...preview(n));b.onpointerdown=e=>e.preventDefault();b.onclick=()=>select(n,true,true,null,false,n.personalName&&query.trim()===n.personalName.name?'name':'ordinary');result.append(b);}
  for(const mode of ['forms','grammar']){if(!forms.some(f=>(f.kind==='nominal'?'forms':'grammar')===mode))continue;const i=state.searchItems.length;state.searchItems.push({grammarQuery:query,archiveMode:mode});const b=html('button','grammar-shortcut',mode==='forms'?'hal / cəm forması · formalarda aç ↗':'təsrif forması · qrammatikada aç ↗');b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{closeSearch();library(mode,query);};result.append(b);}
- if(!state.searchItems.length&&!forms.length)result.append(html('div','empty-results',poemForms?'Bu süzgəclərə uyğun söz tapılmadı.':'Söz tapılmadı. “melumat”, “etmək” və ya “beautiful” ilə axtarın.'));
+ if(!state.searchItems.length&&!forms.length)result.append(html('div','empty-results',atlasWordFilter?'Bu süzgəclərə uyğun söz tapılmadı.':'Söz tapılmadı. “melumat”, “etmək” və ya “beautiful” ilə axtarın.'));
  if(state.searchItems.length)$('search').setAttribute('aria-activedescendant','search-option-0');else $('search').removeAttribute('aria-activedescendant');}
 $('search').addEventListener('input',()=>{heldEnglish=null;showSearch();});$('search').addEventListener('focus',()=>{if($('search').value)showSearch();});
 $('search').addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();return;}if($('searchResults').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const count=state.searchItems.length;if(!count)return;state.searchIndex=(state.searchIndex+(e.key==='ArrowDown'?1:-1)+count)%count;for(const[b,i]of [...$('searchResults').children].map((b,i)=>[b,i]))b.setAttribute('aria-selected',i===state.searchIndex);$('search').setAttribute('aria-activedescendant','search-option-'+state.searchIndex);$('search-option-'+state.searchIndex).scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&state.searchItems.length){e.preventDefault();const item=state.searchItems[state.searchIndex];if(item.sentenceQuery){lookupSentence(item.sentenceQuery);return;}if(item.printedEntry||item.poemId||item.bibleRef){$('search-option-'+state.searchIndex).click();return;}if(item.analysis){chooseAnalysis(item.analysis);return;}if(item.conjugationOf){openAnalysisForm(item.conjugationOf);return;}if(item.grammarQuery){closeSearch();library(item.archiveMode||'grammar',item.grammarQuery);}else $('search-option-'+state.searchIndex).click();}});
@@ -656,10 +694,11 @@ function mapFromStudy(word,readingPage){
  const back=$('mapReaderReturn');
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|review(?:\/[0-3])?)$/u.test(screen);
- back.hidden=!readingPage&&!deck;
- if(readingPage||deck){
+ const phraseRoute=screen?.startsWith('phrases');
+ back.hidden=!readingPage&&!deck&&!phraseRoute;
+ if(readingPage||deck||phraseRoute){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
-  back.textContent=readingPage?'← Back to book':'← Back to cards';
+  back.textContent=readingPage?'← Back to book':phraseRoute?'← İfadələr':'← Back to cards';
  }
  setRoute('#w='+encodeURIComponent(node.w));
  showMap(false);select(node,true,false);

@@ -251,11 +251,12 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   return heading;
  }
  function wordMetadata(node) {
-  const {rank,level,reviewed} = model.learnerLevel(node);
+  const {rank,level,reviewed,band,sample} = model.learnerLevel(node);
   const metadata = element('div','vocab-word-meta');
   const badge = element('span','vocab-word-level',level || 'Level unknown');
   badge.title = reviewed ? 'Estimated study level for this usage' : level ? 'Estimated CEFR level from corpus usage' : 'No level estimate is available without a corpus rank';
-  const popularity = element('span','',rank ? 'Usage rank #' + number.format(rank) : 'Usage unranked');
+  const popularity = element('span','',rank ? 'Usage rank #' + number.format(rank) : sample?'Sample frequency '+band+'/5':'Usage unranked');
+  if(sample)popularity.title=sample[2]+' occurrences across '+Object.keys(sample[3]).length+' texts';
   if (rank) popularity.title = 'Rank 1 is the most frequent word in the corpus';
   metadata.append(badge,popularity);
   return metadata;

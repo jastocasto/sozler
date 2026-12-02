@@ -18,7 +18,7 @@
  ],
  "method": "Lowercase Azerbaijani word tokens are counted in each corpus (Wikipedia markup removed). A token counts for the headword it spells, otherwise for the headword the site search analyser derives it from (inflected nouns and conjugated verbs). Counts below 3 in a corpus are ignored. Each corpus is scaled to occurrences per million words and the corpora are averaged with equal weight. Headwords are ranked by that average.",
  "levels": "A1 rank 1–500, A2 501–1500, B1 1501–3500, B2 3501–7000, C1 7001–15000, C2 above 15000. An approximation from frequency, not an official CEFR word list.",
- "published": "Only ranks are published in the site data; per-corpus counts are in scripts/content/frequency/headword-frequency.tsv. No corpus text is stored.",
+ "published": "The general corpus publishes headword ranks. Per-corpus counts are recorded in scripts/content/frequency/headword-frequency.tsv.",
  "limitations": "Homographs share one count (gəlir \"income\" and gəlir \"comes\" are both counted for the exact headword gəlir). The analyser chooses one reading per token. The subtitle corpus is small. Wikipedia over-represents names and technical vocabulary.",
  "summary": {
   "corpus_tokens": {
@@ -32,5 +32,6 @@
   "matched_by_analysis": 166624,
   "unmatched": 343193,
   "headwords_ranked": 36074
- }
+ },
+ "supplement": "Additional books and interviews have separate source-specific occurrence counts and five-point estimates in usage-evidence.js. These use at least five occurrences across at least two texts. Exact headwords and unambiguous inflected compound verbs count. Estimates are calibrated against ranked words with similar counts and source spread. The three-corpus ranking still defines the cumulative top-word filters. The teaching levels in the phrasebook and dictionary are approximate."
 }

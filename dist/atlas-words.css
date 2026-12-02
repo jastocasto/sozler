@@ -45,6 +45,6 @@
  padding:1rem; background:var(--app-ivory); color:var(--app-ink); border:1px solid currentColor; border-radius:1rem;
 }
 .printed-lookup h2 {margin:0;}
-#meaningInterviews { margin-block:.65rem; }
-#meaningInterviews summary { cursor:pointer; }
-#meaningInterviews a { color:inherit; }
+:is(#meaningInterviews,#usageEvidence) { margin-block:.65rem; }
+:is(#meaningInterviews,#usageEvidence) summary { cursor:pointer; }
+:is(#meaningInterviews,#usageEvidence) a { color:inherit; }
