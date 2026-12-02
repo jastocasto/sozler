@@ -1,5 +1,5 @@
-import {spokenForms,questionWeights} from './spoken-forms.js?v=3bcb52433de00188';
-import {questionCues} from './question-cues.js?v=de1b445b7d8bab6d';
+import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
+import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -109,13 +109,36 @@ function expandSpokenForms(text) {
  });
 }
 
+// In a scheduling question, locative neçədə asks for a clock time. Keep
+// quantities (neçə), prices (neçəyə) and embedded questions intact.
+const scheduleStem=/^(gəl|ged|get|çat|çıx|qayıt|qayıd|başla|bit|açıl|bağlan|görüş|iç)/u;
+const presentEnding=/^y?[ıiuü]r(?:[aə]m|s[əa]n|[ıiuü][qk]|s[ıiuü](?:n[ıiuü])?z|l[əa]r)?$/u;
+const pastEnding=/^d[ıiuü](?:m|n|[qk]|n[ıiuü]z|l[əa]r)?$/u;
+const futureEnding=/^y?(?:acaq|əcək)(?:l[əa]r)?$/u;
+function clarifyClockTime(text) {
+ const match=/(^|\s)(neçədə)\s+([^,;:.!?…]+?)(\??)$/iu.exec(text);
+ if(!match || /^bir(?:\s|$)/iu.test(match[3]))return text;
+ const bare=text.replace(/\?$/u,'');
+ const cues=questionCues(bare);
+ if(!canRestoreQuestion(bare,cues) || cues.includes('ki'))return text;
+ const prefix=text.slice(0,match.index);
+ if(/(?:^|\s)saat$/iu.test(prefix))return text;
+ const verb=match[3].trim().toLocaleLowerCase('az').split(/\s+/u).at(-1);
+ const stem=verb.match(scheduleStem)?.[0];
+ if(!stem)return text;
+ const ending=verb.slice(stem.length);
+ if(!presentEnding.test(ending) && !pastEnding.test(ending) &&
+    !futureEnding.test(ending) && !/^(?:aq|ək|yaq|yək)$/u.test(ending))return text;
+ const saat=match[2][0]==='N'?'Saat':'saat';
+ return prefix+match[1]+saat+' neçədə '+match[3]+'?';
+}
+
 function restoreQuestion(text){
- // Leave explicit punctuation, addresses, statement complements and multiple utterances alone.
- if(!/[\p{L}]$/u.test(text) || /[.!?…:;@/“”«»"\n]/u.test(text))return text;
+ if(!/\p{L}$/u.test(text))return text;
  const cues=questionCues(text);
- if(!cues.length || cues.includes('embedded') || cues.includes('report') || cues.includes('indirect'))return text;
+ if(!canRestoreQuestion(text,cues))return text;
  const score=cues.reduce((sum,cue)=>sum+(questionWeights[cue]||0),questionWeights.intercept);
- return score>=Math.log(9)?text+'?':text;
+ return score>=(questionWeights.decisionBoundary??Math.log(9))?text+'?':text;
 }
 
 const perfectForms=new Set([...spokenForms.values()].filter(word=>/m([ıiuü])s\1n\1z$/u.test(word)));
@@ -136,7 +159,7 @@ export function clarify(text,source) {
   text=text.replace(/(^|[^\p{L}\p{M}])(müzakir|fəhr)(?=[ \t]+(?:elə[mydsr]|ed[əi]|et(?:mə|mi|di|sə|sin))[\p{L}\p{M}]*(?![\p{L}\p{M}]))/giu,
    (_,prefix,head)=>{const fixed=head.toLocaleLowerCase('az')==='fəhr'?'fəxr':'müzakirə';
     return prefix+(head[0]===head[0].toLocaleUpperCase('az')?fixed[0].toLocaleUpperCase('az')+fixed.slice(1):fixed);});
-  text=markPerfectQuestion(expandSpokenForms(spokenCompounds(restoreQuestion(text))));
+  text=markPerfectQuestion(expandSpokenForms(spokenCompounds(restoreQuestion(clarifyClockTime(text)))));
  }
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
@@ -285,8 +308,32 @@ for (const [object,noun] of events) for (const [date,time] of dates) {
   schedule.az.set(az.toLocaleLowerCase('az'),en);
  }
 }
+// First-person plural proposals carry their subject and mood in -aq / -ək.
+// Match a complete scheduling question so complements and negatives stay with the model.
+const proposals=[
+ ['görüşək','meet'],['başlayaq','start'],['gedək','go'],['çıxaq','leave'],
+ ['yola düşək','set off'],['qayıdaq','come back'],['gələk','come'],['oyanaq','wake up']
+];
+const when=[
+ ['',''],['sabah','tomorrow'],['bu gün','today'],['bu axşam','this evening'],
+ ['sabah səhər','tomorrow morning'],['sabah axşam','tomorrow evening']
+];
+const proposalReadings={az:new Map(),en:new Map()};
+for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
+ const prefix=azTime?azTime+' ':'',suffix=enTime?' '+enTime:'';
+ const az=prefix+'saat neçədə '+azVerb;
+ const en='what time should we '+enVerb+suffix;
+ const azAnswer=az[0].toLocaleUpperCase('az')+az.slice(1)+'?';
+ const enAnswer=en[0].toUpperCase()+en.slice(1)+'?';
+ proposalReadings.az.set(az,enAnswer);
+ proposalReadings.az.set(prefix+'neçədə '+azVerb,enAnswer);
+ proposalReadings.en.set(en,azAnswer);
+ proposalReadings.en.set('what time shall we '+enVerb+suffix,azAnswer);
+}
 export function scheduleReading(text,source) {
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
+ const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));
+ if(proposal)return proposal;
  const match=schedule[source]?.get(key);
  return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
 }

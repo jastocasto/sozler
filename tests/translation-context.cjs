@@ -5,6 +5,20 @@ const assert=require('node:assert/strict');
  assert.equal(clarify('Sabah gedəcəm.','az'),'Sabah gedəcəyəm.');
  assert.equal(clarify('Paltaryuyan maşın almısız?','az'),'Paltaryuyan maşın almısınızmı?');
  assert.equal(clarify('Nə almısız?','az'),'Nə almısınız?');
+ for(const question of ['Sabahkı oyun haradadır','Açılış mərasimi neçədədir','Bu çanta neçəyədir']){
+  assert.equal(clarify(question,'az'),question+'?');
+ }
+ for(const input of ['Cədvəldə bir neçə vaxt var','Hər hansı cavab məqbuldur','Kim gəlsə, çay ver','Onun kimi işləyir','Qatarın neçədə gəldiyini bilirəm','Bu dərmanı neçədə bir içirsən.','Bilmirəm qatar neçədə gəlir','Mən soruşdum qatar neçədə gəlir','Bu avtobus neçədə bir gəlir']){
+  assert.equal(clarify(input,'az'),input);
+ }
+ assert.equal(clarify('Qatar neçədə gəlir','az'),'Qatar saat neçədə gəlir?');
+ assert.equal(clarify('Axşam neçədə qayıtdın?','az'),'Axşam saat neçədə qayıtdın?');
+ assert.equal(clarify('İşdən saat neçədə çıxırsan?','az'),'İşdən saat neçədə çıxırsan?');
+ assert.equal(scheduleReading('Sabah neçədə görüşək','az'),'What time should we meet tomorrow?');
+ assert.equal(scheduleReading('What time shall we set off tomorrow morning?','en'),'Sabah səhər saat neçədə yola düşək?');
+ assert.equal(scheduleReading('Bu axşam saat neçədə başlayaq?','az'),'What time should we start this evening?');
+ assert.equal(scheduleReading('What time did we set off tomorrow morning?','en'),'');
+ assert.equal(scheduleReading('Neçədə görüşməyək?','az'),'');
  assert.equal(clarify('Bu nədir','az'),'Bu nədir?');
  for(const input of ['Bu nədir.', 'Bilmək istəyirəm niyə', 'Bu qüsursuz və uğursuz işdir.', 'gəlirsiz ailə', 'Kod: A_edəcəm_2', 'https://example.org/almısınız?', 'edəcəm@example.org']){
   assert.equal(clarify(input,'az'),input);

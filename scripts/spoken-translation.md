@@ -1,6 +1,6 @@
 # Spoken Azerbaijani in Interpret
 
-Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input it first expands supported conversational verb endings and can restore a missing question mark. The current adaptation contains 154 spelling pairs and 43 punctuation coefficients. Interpret also uses bilingual interview evidence to recognize unusually short passages and repeated forms of address. Training runs locally. Inference adds no network service.
+Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input it first expands supported conversational verb endings and can restore a missing question mark. The current adaptation contains 154 spelling pairs and 57 punctuation coefficients. Interpret also uses bilingual interview evidence to recognize unusually short passages and repeated forms of address. Training runs locally. Inference adds no network service.
 
 ## Sources for this fit
 
@@ -12,11 +12,11 @@ Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input
 | Tatoeba contributors and Helsinki-NLP’s [Azerbaijani–English development split](https://github.com/Helsinki-NLP/Tatoeba-Challenge/blob/bd05f087e91e359a88594bd6d6c99a079e0ac621/data/dev/aze-eng/dev.txt) | Azerbaijani punctuation labels. English references are excluded from fitting. See the [publisher’s license and attribution notes](https://github.com/Helsinki-NLP/Tatoeba-Challenge/tree/bd05f087e91e359a88594bd6d6c99a079e0ac621#license). |
 | Amerikanın Səsi, [video interview with Rasim Musabəyov](https://www.amerikaninsesi.org/a/rasim-musabeyov/3279453.html) | Usage evidence for the editorial rule treating *arxa plana keçmək* as losing prominence with abstract subjects. |
 
-The first punctuation fit used 2,021 distinct utterances with question cues, including 312 questions. The December interview fit is documented below. A score above the 90% decision threshold permits marking a bare utterance as a question. Existing punctuation and recognizable embedded questions bypass this step. Source punctuation is a weak label, especially in automatic captions.
+The first punctuation fit used 2,021 distinct utterances with question cues, including 312 questions. The December interview fit is documented below. The first two fits used a fixed 90% decision threshold. The current fit selects its threshold using grouped validation. Existing punctuation and recognizable embedded questions bypass this step. Source punctuation is a weak label, especially in automatic captions.
 
 ## Reproduce the first fit
 
-Download the pinned text files above as UTF-8. With the two original timestamped transcript exports, run from the repository root:
+For the historical fit, use the trainer at commit `34db3c37`. Download the pinned text files above as UTF-8. With the two original timestamped transcript exports, run from the repository root:
 
 ```sh
 node scripts/train_spoken_forms.cjs \
@@ -58,7 +58,7 @@ The trainer uses speakers to align editions because paragraph breaks change with
 
 For the punctuation fit, 2,171,807 written tokens and the earlier 11,517 caption tokens yielded 2,158 examples with cues, including 353 questions. The Mozilla translation weights are the same. Training and evaluation ran locally.
 
-The January and February print editions, with speaker labels and attribution, are archived in the project workspace under `sozler-evaluations/interviews`. With those text files and the inputs for the first fit above, the current fit can be reproduced as follows.
+The January and February print editions, with speaker labels and attribution, are archived in the project workspace under `sozler-evaluations/interviews`. With those text files and the inputs for the first fit above, the interview update can be reproduced at commit `eae22249` as follows.
 
 ```sh
 python3 scripts/train_translation_coverage.py \
@@ -88,3 +88,33 @@ The comparison used the same local Bergamot packs before and after fitting, with
 In a separate browser fault test, the worker's first answer was deliberately replaced with only the first reference sentence, including its final period. On 12 long interview or declaration inputs, the updated engine recovered the independently translated final sentence in all 12. The previous engine recovered none. This measures response to a forced omission and does not estimate its frequency in normal use.
 
 With punctuation stripped from distinct Tatoeba test utterances and development duplicates excluded, detected questions rose from 13 to 24 of 317. False positives rose from zero to one among 2,307 statements. All 33 existing browser meaning checks passed.
+
+## Spoken question recognition
+
+The updated question classifier uses inflected forms such as *haradadır* and *neçəyədir*, alternatives with *yoxsa*, and explicit question particles. It distinguishes *neçə* in a question from the quantifier *bir neçə*. The trainer includes 96 original question and statement examples alongside the previously listed corpora. The Mozilla neural weights are unchanged.
+
+To reproduce this fit, run the January training commands above at this revision. The trainer loads [the contrast examples](content/translation/question-contrasts.txt) automatically. Of 929 distinct examples with recognized cues, 434 end in a question mark. The decision threshold uses five validation folds grouped by the final three words to keep common question templates together. The cutoff targets 95% precision on eligible out-of-fold corpus examples. The original examples are excluded from the cutoff calculation.
+
+For everyday time questions with scheduling verbs, Interpret can supply the understood *saat* in *neçədə*. It also translates first-person plural proposals such as *sabah neçədə görüşək* in both directions with their intended mood. Price questions use *neçəyə*. Statements with *bir neçə* retain the meaning “several.”
+
+### Evaluation
+
+The baseline for this comparison is `eae22249`. Each Tatoeba test input contained one utterance ending in a period or question mark. The evaluator removed its terminal punctuation and excluded normalized duplicates from the supplied training texts. It ran both versions of the same local browser engine on a fixed, hash-selected sample of 100 questions and 100 statements, and on any additional inputs whose preprocessing changed. References and test labels were excluded from training and threshold selection.
+
+```sh
+node scripts/evaluate_question_recovery.cjs http://localhost:3000 eae22249 \
+  tatoeba-test.txt tatoeba-dev.txt az-web.txt wiki.az.txt book_sentences_200k.txt \
+  january-az.txt scripts/content/translation/question-contrasts.txt \
+  sohbetgah1.txt sohbetgah2.txt > question-results.jsonl
+```
+
+The comparison measures punctuation recovery in written text as a proxy for undelimited speech. The balanced translation sample measures English reference overlap with SacreBLEU chrF++ (word order 2). The lexical comparison removes Unicode punctuation from hypotheses and references before scoring. Short inputs that depend on intonation can remain ambiguous even for a reader.
+
+| Measure | Previous | Updated |
+|---|---:|---:|
+| Questions marked, out of 308 | 23 | 62 |
+| Statements incorrectly marked, out of 2,175 | 1 | 1 |
+| English chrF++ on 200 balanced items | 65.98 | 66.42 |
+| English chrF++ with punctuation removed | 70.39 | 70.61 |
+
+The phone-sized Interpret page passed checks for scheduling, pricing, and an indefinite statement, including editing from the English side. All 38 engine meaning checks passed. The remaining 246 missed question marks describe this detector only. The neural engine can still produce English questions without an input question mark.
