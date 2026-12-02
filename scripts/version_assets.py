@@ -19,7 +19,8 @@ def version_imports(module, paths):
 translator=root/'translator'
 version_imports(translator/'clause-readings.js',['../name-spellings.js'])
 version_imports(translator/'register.js',['./clause-readings.js'])
-version_imports(translator/'context.js',['./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js'])
+version_imports(translator/'word-senses.js',['../morphology.js','../conjugation-engine.js'])
+version_imports(translator/'context.js',['./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js','./word-senses.js'])
 version_imports(translator/'modal-forms.js',['../conjugation-engine.js','../conjugation-data.js'])
 version_imports(translator/'engine.js',['./coverage.js','./context.js','./modal-forms.js'])
 ui=root/'sentence-ui.js'

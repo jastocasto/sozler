@@ -98,8 +98,9 @@ async function run(){
  try {
   const page=await browser.newPage();
   await page.goto(new URL('/translator/NOTICE.txt',base).href);
-  if(floresDirectory==='--modal'||floresDirectory==='--transfer'){
-   await focusedCases(page,floresDirectory==='--modal'?'modal-checks.tsv':'modal-transfer.tsv');return;
+  const checks={'--modal':'modal-checks.tsv','--transfer':'modal-transfer.tsv','--senses':'sense-checks.tsv'};
+  if(Object.hasOwn(checks,floresDirectory)){
+   await focusedCases(page,checks[floresDirectory]);return;
   }
   if (floresDirectory) {
    if(comparison&&!['--google-all','--google-sample'].includes(comparison))throw Error('Unknown comparison '+comparison);

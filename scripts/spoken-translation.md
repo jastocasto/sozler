@@ -137,7 +137,7 @@ The general comparison uses distinct English and Azerbaijani translations of the
 | Azerbaijani → English | 1,012 | 49.85 | 55.78 |
 | English → Azerbaijani | 1,012 | 43.49 | 45.01 |
 
-One remaining error is word sense in a list. Sozler translated *sığın* as “shelter” in a list of large animals. The English reference names a moose. A live DeepL comparison was unavailable from the background test environment.
+That release translated *sığın* as “shelter” in a list of large animals. The English reference names a moose. A live DeepL comparison was unavailable from the background test environment.
 
 Run the evaluator against a local server with the chosen revision's `dist/`. Pass a Mozilla checkout's `evaluation/` directory for the Google comparison. Each JSONL record includes the direction, hypothesis and reference. The general comparison also includes Google's translation and the original row ID.
 
@@ -149,3 +149,15 @@ python scripts/score_translation.py comparison.jsonl
 ```
 
 The scoring script uses SacreBLEU 2.6.0. Use `--google-sample` for the shorter comparison, or append `az` or `en` to evaluate one source language.
+
+## Word meanings in context
+
+Interpret reads nearby words to distinguish *sığın* in an animal list from the verb in *daxmaya sığın*. Other examples include *qaz* near wings or pipes, *çay* near a riverbank or a teacup, and English *crane* in a flock or on a construction site. Highlighting a word in the reader uses the surrounding sentence and returns the selected part. The correction runs on the device with the existing translation packs.
+
+The [39 focused checks](content/translation/sense-checks.tsv) include inflected forms, conflicting clues and sentences where the previous reading was correct. Release `4d699cca` passed 14 of 39. The updated engine passed 39. These checks measure the specified meanings and were used during development.
+
+We also inspected 23 Tatoeba sentence pairs in both directions. Six of the 46 translations changed the relevant word to match the reference, including “Is this river shallow?” and the bird sense of “cranes.” We used some of these examples to refine the context rules. A sentence such as *Çay təhlükəlidir* still gives little evidence for choosing between tea and a river. [Tatoeba sentence pairs](https://github.com/Helsinki-NLP/Tatoeba-Challenge/blob/bd05f087e91e359a88594bd6d6c99a079e0ac621/data/test/aze-eng/test.txt)
+
+```sh
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --senses
+```

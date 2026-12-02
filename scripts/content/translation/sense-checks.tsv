@@ -1,0 +1,40 @@
+# Direction, input, reference and checks for the particular meaning and relevant context.
+az	Maral, sığın və ayı eyni meşədə yaşayır.	Deer, moose and bears live in the same forest.	moose	deer	bear	forest|woods
+az	Qoruqda iki sığın gördük.	We saw two moose in the reserve.	two moose	reserve
+az	Sığının buynuzları çox böyük idi.	The moose's antlers were very large.	moose	horns|antlers
+az	Meşədə bir sığın gördük.	We saw a moose in the forest.	a moose	forest|woods
+az	Ayıdan qorunmaq üçün daxmaya sığın.	Take shelter in the hut to protect yourself from the bear.	shelter|refuge	hut|cabin	bear
+az	Üşüyürsənsə, evə sığın.	If you're cold, take shelter at home.	cold	shelter|refuge	hom|house
+az	Yağışdan qorunmaq üçün ağacın altına sığın.	Take shelter under the tree to protect yourself from the rain.	shelter|refuge	tree	rain
+az	Meşədə bir sığın gördük. Yağışdan qorunmaq üçün daxmaya sığın.	We saw a moose in the forest. Seek shelter in the hut to get out of the rain.	moose	refuge|shelter	hut|cabin	rain
+az	Ördəklər və qazlar göldə üzürdü.	The ducks and geese were swimming in the lake.	ducks	geese	lake
+az	Qazlar qanadlarını açıb göldən qalxdılar.	The geese spread their wings and took off from the lake.	geese	wings	lake
+az	Quşlar qaz borusunun üstündə oturmuşdular.	The birds were perched on the gas pipe.	birds	gas	pipe
+az	Qaz borusunu təmir etdilər.	They repaired the gas pipe.	gas	pipe	repair
+az	Kökü sürtgəcdən keçirib salata əlavə et.	Grate the carrot and add it to the salad.	grate	carrot	salad
+az	Ağacın kökü qurumuşdu.	The root of the tree had dried out.	tree	root
+az	Qayıq çayın sahilində idi. Çayı dəmlədim.	The boat was by the river. I brewed the tea.	boat	river	tea
+en	The crane spread its wings above the marsh.	Durna bataqlığın üzərində qanadlarını açdı.	durna	qanad	bataqlıq
+en	The crane lifted the steel beams at the construction site.	Kran tikinti sahəsində polad tirləri qaldırdı.	kran	tikinti	polad	qaldır
+en	Storks, cranes and geese flew over the lake.	Leyləklər, durnalar və qazlar gölün üstündən uçdular.	leylək	durnalar	qazlar	göl
+en	We saw a moose grazing in the forest.	Meşədə otlayan bir sığın gördük.	sığın	meşə	otla
+en	The seals were swimming under the ice.	Suitilər buzun altında üzürdülər.	suitilər	buz	üz
+en	The seal on the envelope was broken.	Zərfin möhürü qırılmışdı.	möhür	zərf
+en	Fresh water bubbled up from the spring.	Bulaqdan təmiz su qaynadı.	bulaqdan	su
+en	The students returned in spring.	Tələbələr yazda qayıtdılar.	yazda|baharda	tələbə
+en	The mechanic replaced the spring in the suspension.	Mexanik asqıdakı yayı dəyişdi.	yayı	mexanik
+en	He swung the bat at the baseball.	O, dəyənəyi beysbol topuna doğru yellədi.	dəyənə|dəyənəy	beysbol
+en	We watched the bat spread its wings.	Yarasanın qanadlarını açmasına baxdıq.	yarasa	qanad
+en	The bank hired a bird expert to count the cranes.	Bank durnaları saymaq üçün quşlar üzrə mütəxəssis işə götürdü.	bank	durna	say	quş
+az	Sığının balası anasının arxasınca getdi.	The moose calf followed its mother.	moose	calf|baby|young|cub	mother
+az	Üç sığın qoruqda otlayırdı.	Three moose were grazing in the reserve.	moose	three	graz
+az	Borunun yanında iki qaz üzürdü.	Two geese were swimming beside the pipe.	geese	two	pipe
+az	Fırtına başlayanda mağaraya sığındıq.	When the storm began, we took shelter in the cave.	we	shelter|refuge	cave
+az	Anam çayı fincanlara süzdü.	My mother poured the tea into the cups.	tea	cups
+az	Əkinçi bitkinin kökünü torpaqdan çıxardı.	The farmer pulled the plant's root from the ground.	root	plant
+en	There were three cranes in the flock.	Sürüdə üç durna var idi.	durna	üç
+en	The seal pup was swimming beside its mother.	Suiti balası anasının yanında üzürdü.	suiti	ana
+en	We stopped to drink from the spring.	Bulaqdan su içmək üçün dayandıq.	bulaq	iç
+en	The engineers inspected the crane at the construction site.	Mühəndislər tikinti sahəsindəki kranı yoxladılar.	kran	tikinti
+en	The stamp had left a seal on the document.	Sənədin üzərində möhürün izi qalmışdı.	möhür	sənəd
+en	The hikers photographed a moose grazing by the lake.	Yürüşçülər gölün yanında otlayan bir sığının şəklini çəkdilər.	sığın	göl

@@ -143,10 +143,10 @@ async function infer(texts,source,progress,beam,html=false) {
 }
 // Bergamot restores inline markup using source–target alignment. Keeping the
 // sentence intact lets the model disambiguate a fragment before projecting it.
-export function translateSelection(text,{before,after},progress){
+export function translateSelection(text,{before,after},progress=()=>{}){
  const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- const marked=escape(before)+'<em>'+escape(text)+'</em>'+escape(after);
- const job=queue.then(async()=>{
+ async function project(left,selected,right){
+  const marked=escape(left)+'<em>'+escape(selected)+'</em>'+escape(right);
   const [result]=await infer([marked],'az',progress,3,true);
   const pieces=Array.from(result.matchAll(/<em>([^<>]*)<\/em>/giu),m=>m[1].trim().replace(/^[,;:]\s*/u,'')).filter(Boolean);
   if(!pieces.length)return '';
@@ -155,6 +155,23 @@ export function translateSelection(text,{before,after},progress){
   const english=pieces.join(' … ').replace(/&(amp|lt|gt|quot|apos|#39);/gu,(_,entity)=>
    ({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",'#39':"'"})[entity]);
   return /[\p{L}\p{N}]$/u.test(text)?english.replace(/[.,;:!?]+$/u,''):english;
+ }
+ const job=queue.then(async()=>{
+  const ordinary=await project(before,text,after);
+  const context=await loadContext();
+  if(!context?.sensesFor)return ordinary;
+  const full=before+text+after,start=before.length,end=start+text.length;
+  const plans=(await context.sensesFor(full,'az')).filter(({token})=>token.start>=start&&token.end<=end);
+  for(let attempt=0;attempt<2;attempt++){
+   const retry=context.senseRetry(full,plans,ordinary,attempt);
+   if(!retry)break;
+   try{
+    const aligned=await project(retry.rewrite(0,start),retry.rewrite(start,end),retry.rewrite(end,full.length));
+    const corrected=retry.restore(aligned);
+    if(corrected)return context.formatSenseSelection(corrected,plans,text,before);
+   }catch{break;}
+  }
+  return context.formatSenseSelection(ordinary,plans,text,before);
  });
  queue=job.catch(()=>reset());
  return job;
@@ -335,8 +352,9 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
+const loadContext=()=>import('./context.js?v=a999032a83fe881d').catch(()=>null);
 export async function translate(text,source,progress,beam=3,reviewed,context) {
- if(context===undefined)context=await import('./context.js?v=c59c0b2f48fcc062').catch(()=>null);
+ if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
  if(!context)return (await translateParts([text],source,progress,beam))[0];
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
@@ -349,18 +367,21 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   const body=segment.trim();
   const steps=source==='en' && context.instructionSteps?.(body);
   if(steps){
-   steps.forEach((step,i)=>{
+   for(const [i,step] of steps.entries()){
     const spacing=i===0?segment.match(/^\s*/u)[0]+step+' ':step+segment.match(/\s*$/u)[0];
-    parts.push({segment:spacing,body:step,prepared:prepare(step,source,clarify,context.clauseReading,forms)});
-   });
+    const prepared=prepare(step,source,clarify,context.clauseReading,forms);
+    const sensePlans=await context.sensesFor?.(prepared.input,source);
+    parts.push({segment:spacing,body:step,prepared,sensePlans,senseInput:prepared.input});
+   }
    continue;
   }
   const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
   const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms);
+  const sensePlans=prepared&&context.sensesFor?await context.sensesFor(prepared.input,source):[];
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
   const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|təriflə|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
-  const plain=prepared && prepared.input===body && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body);
+  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body);
   const previous=parts.at(-1);
   if (plain && previous?.plain && !/[\r\n]\s*$/u.test(previous.segment)) {
    previous.segment+=segment;
@@ -368,7 +389,7 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
    previous.prepared.input=previous.body;
   } else {
    const name=prepared?.frame&&source==='az'?await context.namedSubject?.(body):null;
-   parts.push({segment,body,known,prepared,plain,name});
+   parts.push({segment,body,known,prepared,plain,name,sensePlans,senseInput:prepared?.input});
   }
  }
  const inputs=parts.filter(part=>part.prepared).map(part=>part.prepared.input);
@@ -405,6 +426,32 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
  if(ordinary.length){
   const original=await translateParts(ordinary.map(({part})=>part.body),source,progress,beam);
   ordinary.forEach(({part,i},j)=>{part.prepared={input:part.body};inputs[i]=part.body;answers[i]=original[j];});
+ }
+ // Substitute only a context-supported sense, preserving the first translation
+ // if the model omits the substitute or its grammatical form cannot be recovered.
+ let alternatives=[];
+ let answerIndex=0;
+ for(const part of parts){
+  if(!part.prepared)continue;
+  const i=answerIndex++;
+  if(!part.sensePlans?.length||inputs[i]!==part.senseInput)continue;
+  const retry=context.senseRetry(inputs[i],part.sensePlans,answers[i]);
+  if(retry)alternatives.push({i,retry,plans:part.sensePlans});
+ }
+ for(let attempt=0;alternatives.length&&attempt<2;attempt++){
+  try{
+   const variants=await translateParts(alternatives.map(({retry})=>retry.rewrite()),source,progress,beam);
+   const remaining=[];
+   alternatives.forEach(({i,retry,plans},j)=>{
+    const corrected=retry.restore(variants[j]);
+    if(corrected){answers[i]=corrected;return;}
+    if(attempt===0){
+     const next=context.senseRetry(inputs[i],plans,answers[i],1);
+     if(next)remaining.push({i,retry:next,plans});
+    }
+   });
+   alternatives=remaining;
+  }catch{break;} // The ordinary translations are still available.
  }
  const repairs=[];
  for (let i=0;i<inputs.length;i++) {

@@ -106,5 +106,33 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('O vaxt biz burada idik.','We were here at the time.','az'),'We were here at the time.');
  assert.equal(restoreTerms('Ünvanınızı yoxlayın.','Check your title.','az'),'Check your address.');
  assert.equal(restoreTerms('Kitabın başlığını yoxlayın.','Check the title.','az'),'Check the title.');
+ const {sensesFor,senseRetry,formatSenseSelection}=await import('../dist/translator/word-senses.js');
+ for(const [source,text] of [
+  ['az','Quşlar qaz borusunun üstündə oturmuşdular.'],
+  ['az','Zəncəfilin kökünü salata əlavə et.'],
+  ['az','Sığınmaq üçün yer axtarır.'],
+  ['en','The construction crane stood above the birds.'],
+  ['en','Please seal the container before swimming.'],
+  ['en','Dr. Crane described the wings.'],
+  ['en','Read https://site.example/cranes near the birds.'],
+  ['en','The crane was silent. The birds spread their wings.']
+ ])assert.deepEqual(await sensesFor(text,source),[],text);
+ const mixed='Qaz borusunun yanında iki qaz üzürdü.';
+ const geese=await sensesFor(mixed,'az');
+ assert.deepEqual(geese.map(p=>p.token.start),[mixed.lastIndexOf('qaz')]);
+ const gooseRetry=senseRetry(mixed,geese,'Two gases floated next to the gas pipe.');
+ assert.equal(gooseRetry.rewrite(),'Qaz borusunun yanında iki ördək üzürdü.');
+ assert.equal(gooseRetry.restore('Two ducks swam next to the gas pipe.'),'Two geese swam next to the gas pipe.');
+ assert.equal(gooseRetry.restore('They swam next to the gas pipe.'),null);
+ assert.equal(gooseRetry.restore('Two ducks swam past other ducks.'),null);
+ assert.equal(senseRetry(mixed,geese,'Two geese swam next to the gas pipe.'),null);
+ assert.equal(formatSenseSelection('and geese',geese,'qaz',''), 'geese');
+ const location='Daxmaya sığındıq.';
+ const shelter=senseRetry(location,await sensesFor(location,'az'),'We went to the hut.');
+ assert.equal(shelter.rewrite(),'Daxmada sığınacaq tapdıq.');
+ assert.equal(shelter.rewrite(8,location.length),'sığınacaq tapdıq.');
+ const price='We saw 12 seals swimming nearby.';
+ const seals=senseRetry(price,await sensesFor(price,'en'),'Yaxınlıqda üzən 12 möhür gördük.');
+ assert.equal(seals.restore('Yaxınlıqda üzən delfinləri gördük.'),null);
  console.log('PASS translation idioms, grammatical contrasts, currency, protected text, register and checks.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
