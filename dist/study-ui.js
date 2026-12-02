@@ -156,8 +156,8 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   leadTitle.append(element('h2','','Daily vocabulary'),element('span','study-tally',completed+' / '+target));
   const meter=element('progress');meter.max=target;meter.value=completed;meter.setAttribute('aria-label','New words mastered today');
   const actions=element('div','study-word-actions');
-  const start=button(started?'Continue flashcards':learnLabel,'study-cta',()=>navigate('vocab/new'));
-  if(completed<target)actions.append(start);
+  const start=button(completed>=target?'Daha 10 söz':started?'Continue flashcards':learnLabel,'study-cta',completed>=target?vocab.moreWords:()=>navigate('vocab/new'));
+  actions.append(start);
   const filter=vocab.levelPicker('homeNewWordLevel',()=>{if(!started)start.textContent=vocab.status(summary).learnLabel;});
   if(due)actions.append(button('Review '+due+' due','study-button',()=>navigate('vocab/review')));
   actions.append(button('Vocabulary & banks','study-text-link',()=>navigate('vocab')));

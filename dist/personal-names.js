@@ -10,6 +10,7 @@ const entries=[
  {name:'Gündüz', az:'Gecənin qarşılığı olan gündüz sözündən yaranmış kişi adıdır.', en:'Daytime, the light part of the day. The same word is used as a male given name.', words:['gündüz','gün'], source:azleks+'gunduz-3'},
  {name:'Lamiyə', aliases:['Lamiə'], az:'Lamiə adının bir formasıdır. Şəxs adları lüğəti iki ayrı ərəb kökü göstərir. Biri “parıldayan”, digəri “dodaqları tünd olan” mənasını verir.', en:'A form of Lamiə. The name dictionary traces it to two distinct Arabic roots. One means “shining” or “radiant.” The other describes a woman with dark lips.', words:['parıldamaq','dodaq'], source:azleks+'lamie'},
  {name:'Nəsib', az:'Nəsib sözü birinə düşən payı, qisməti bildirir. Kişi adı kimi həm “pay, qismət”, həm də “soylu, nəcabətli” yozumları qeydə alınıb.', en:'As a noun, nəsib is someone’s share, portion, or lot. The male name has two recorded readings: “share or destiny” and “of noble descent.”', words:['nəsib','pay','qismət'], source:'https://e-book.adpu.edu.az/rrs-web/db/MEDIA/2d4c7c65-3389-4d83-9e88-551d150e5678#page=651'},
+ {name:'Nəsibə', az:'Ərəb mənşəli bu adın iki yozumu var. Biri «əsilli, soylu, nəcabətli», digəri «qisməti, payı, bəhrəsi olan» deməkdir.', en:'An Arabic name with two recorded readings. One means “of noble descent.” The other describes someone blessed with a share or portion of good fortune.', words:['nəsib','qismət','pay','nəcib'], source:'https://e-book.adpu.edu.az/rrs-web/db/MEDIA/2d4c7c65-3389-4d83-9e88-551d150e5678#page=651'},
  {name:'Nəsibulla', az:'Nəsib və Allah sözlərindən yaranan kişi adıdır. “Allahın verdiyi pay” mənasını bildirir.', en:'A male name meaning “the share granted by God,” from nəsib (“allotted share”) and Allah.', words:['nəsib','pay','Allah'], source:'https://www.afadqurbanov.az/books/AZERBAYCAN%20SEXS%20ADLARI_izahli%20luget.pdf#page=513'},
  {name:'Sevgül', az:'Sev və gül sözləri ilə bağlı addır. “Sevilən gül” mənasını daşıyır.', en:'A beloved rose. The name brings together sev (“love”) and gül (“rose”).', words:['sevmək','gül'], source:azleks+'sevgul'},
  {name:'Sevinc', az:'Uşağın gəlişinin ailəyə gətirdiyi fərəhi ifadə edən addır.', en:'Joy, especially the joy a child brings to a family. Sevinc is also the ordinary word for joy.', words:['sevinc','sevinmək'], source:azleks+'sevinc-3'},
@@ -29,6 +30,11 @@ for(const [group,list] of Object.entries(root.SozNameSpellings)){
   const entry=bySpelling.get(key)||{name:spelling,source:sourceIndex};
   entry[group]=true;bySpelling.set(key,entry);catalog.add(entry);
  }
+}
+const nameSources=['https://opendata.az/en/%40azerbaycan-respublikasi-edliyye-nazirliyi/azerbaycan-adlari','https://e-book.adpu.edu.az/rrs-web/db/MEDIA/2d4c7c65-3389-4d83-9e88-551d150e5678'];
+for(const [spelling,[az,en,source]] of Object.entries(root.SozNameMeanings||{})){
+ const entry=bySpelling.get(strict(spelling));
+ if(entry&&!entry.az){entry.az=az;entry.en=en;entry.source=nameSources[source];}
 }
 const collator=new Intl.Collator('az');
 const sorted=[...catalog].sort((a,b)=>collator.compare(a.name,b.name));
@@ -55,10 +61,8 @@ function matches(text,limit=3){
  return [...hits].slice(0,limit);
 }
 function usage(entry){
- if(entry.female&&entry.male)return ['Qadın və kişi adı','Female and male given name'];
- if(entry.male)return ['Kişi adı','Male given name'];
- if(entry.female)return ['Qadın adı','Female given name'];
- return ['Şəxs adı','Given name'];
+ return [entry.az||'Adın yazılışı qeydə alınıb. Mənası hələ dəqiqləşdirilməyib.',
+  entry.en||(entry.az?'An English gloss for this meaning is still pending.':'This spelling is documented. Its meaning has yet to be verified.')];
 }
 function attach(model){
  const dictionary=new Map(model.nodes.map(n=>[strict(n.w),n]));
@@ -106,7 +110,7 @@ function mount({dialog,list,html,model,select}){
    }
    for(const target of new Set([node,...(entry.words||[]).map(w=>model.byWord.get(w)).filter(Boolean)])){
     const link=html('button','',target===node?'Kainatda aç':target.w);link.type='button';
-    link.onclick=()=>{dialog.close();select(target);};links.append(link);
+    link.onclick=()=>{dialog.close();select(target,target===node?entry:null);};links.append(link);
    }
    const src=html('a','name-source','Mənbə');src.href=entry.source;src.target='_blank';src.rel='noopener noreferrer';
    card.append(links,src);list.append(card);

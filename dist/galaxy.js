@@ -31,7 +31,7 @@ function addNamesRegion(regions,clusters,points,members){
   });
  }
  let active=false;
- return {region,activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};
+ return {region,get active(){return active;},activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};
 }
 function createAtlas(data,model){
  const regions=[...data.regions],clusters=[...data.clusters];

@@ -217,12 +217,16 @@ function inNewDrill(work, key) {
   return work?.cardTurns.get(key)?.deck === 'new';
 }
 
+function dailyCardTarget(state, dayStats) {
+  return Math.max(state.settings.newWords, dayStats?.extraTarget || 0, dayStats?.newCards.size || 0);
+}
+
 function canCheckCard(state, work, event) {
   const {key, deck, value} = event, word = state.words.get(key), rating = word?.rating;
   if ((work?.cardTurns.get(key)?.id ?? null) !== value.previous || rating === 3 ||
       Boolean(word?.cardRecall) !== (value.direction === 'headword')) return false;
   if (deck === 'review') return rating != null && !work?.reviewCards.has(key) && !inNewDrill(work, key);
-  return work?.newCards.has(key) || rating == null && (work?.newCards.size ?? 0) < state.settings.newWords;
+  return work?.newCards.has(key) || rating == null && (work?.newCards.size ?? 0) < dailyCardTarget(state,work);
 }
 
 function applyFlashcard(item, event, day, stats) {
@@ -249,6 +253,10 @@ function apply(state, event) {
   let stats = state.days.get(day);
   if (event.op === 'flashcard' && !canCheckCard(state, stats, event)) return;
   if (!stats) { stats = newDay(day); state.days.set(day, stats); }
+  if (event.op === 'extraCards') {
+    stats.extraTarget = Math.max(stats.extraTarget || 0, event.value);
+    return;
+  }
   const list = event.kind === 'lesson' ? state.lessons : state.words;
   let item = list.get(event.key);
   if (!item) {
@@ -323,6 +331,10 @@ function create(options = {}) {
     if (!Number.isSafeInteger(order) || order < 0) throw new Error('Invalid study event order');
     const header = {id, at, order, op};
     if (op === 'settings') return {...header, value:checkedSettings(raw.value)};
+    if (op === 'extraCards') {
+      if (!Number.isSafeInteger(raw.value) || raw.value < 1) throw new Error('Invalid word batch target');
+      return {...header,value:raw.value};
+    }
     const kind = raw.kind, key = itemKey(kind, raw.key, checkCatalog);
     if (op === 'answer') {
       const {channel, correct, condition = null, selfReported = channel === 'use'} = raw;
@@ -446,7 +458,7 @@ function create(options = {}) {
     const data = current(), day = today(), daily = data.days.get(day);
     const word = itemKey('word', key), rating = data.words.get(word)?.rating;
     if (deck === 'new') {
-      if (rating != null || (daily?.newCards.size ?? 0) >= data.settings.newWords) return false;
+      if (rating != null || (daily?.newCards.size ?? 0) >= dailyCardTarget(data,daily)) return false;
     } else if (rating == null || rating === 3 || daily?.reviewCards.has(word)) return false;
     return commit({op:'rating', kind:'word', key:word, value, deck});
   }
@@ -526,7 +538,7 @@ function create(options = {}) {
     const total = Number.isSafeInteger(totalWords) && totalWords >= 0 ? totalWords : tracked;
     return {day, totalWords:total, tracked, assessed, unassessed:Math.max(0, total - assessed), inLibraryUnrated:tracked - assessed,
       ratings, due:dueWords + dueLessons, dueWords, dueCards, dueLessons, lessonCount,
-      today:{...dailyTotals(work || newDay(day)),
+      today:{...dailyTotals(work || newDay(day)), cardTarget:dailyCardTarget(data,work),
         newMastered:[...work?.newCards ?? []].filter(key => available('word',key) && data.words.get(key)?.rating === 3).length},
       history:[...data.days.values()].map(dailyTotals).sort((a,b) => a.day.localeCompare(b.day))};
   }
@@ -570,6 +582,13 @@ function create(options = {}) {
   refresh();
   root.addEventListener?.('storage', onStorage);
   return {
+    extendNewCards() {
+      refresh();
+      const data=current(), at=clock(), day=dayKey(at), work=data.days.get(day);
+      const target=dailyCardTarget(data,work);
+      if (!work || work.newCards.size < target || [...work.newCards].some(key=>data.words.get(key)?.rating!==3)) return false;
+      return commit({op:'extraCards', value:target+10},at);
+    },
     day:today, plan, summary, reviewCards, rateCard, newCardQueue, cardPrompt, checkCard,
     refresh:() => {refresh(); persist();},
     wordRatings:() => new Map([...current().words.values()].filter(item => item.rating !== null && available('word', item.key)).map(item => [item.key,item.rating])),

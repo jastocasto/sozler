@@ -21,12 +21,12 @@ assert.equal(screen(),'map');
 const mapRatings=$('mapStudyRatings'),mapButtons=[...mapRatings.querySelectorAll('button')];
 assert.equal($('sheetToggle').getAttribute('aria-expanded'),'false');
 assert(!mapRatings.closest('[hidden]'));
-assert.deepEqual(mapButtons.map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
+assert.deepEqual(mapButtons.map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
 assert(!mapRatings.hasAttribute('data-rated'));
 mapButtons[0].click();
 assert.equal(mapButtons[0].getAttribute('aria-pressed'),'true');
 mapButtons[0].click();
-assert(!mapRatings.hasAttribute('data-rated'));
+assert.equal(mapButtons[0].getAttribute('aria-pressed'),'true');
 mapButtons[2].click();
 assert(mapRatings.hasAttribute('data-rated'));
 assert.deepEqual(mapButtons.map(b=>b.getAttribute('aria-pressed')),['false','false','true','false']);
@@ -95,7 +95,7 @@ assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textC
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
 restored.$('studyToday').querySelector('.study-cta').click();
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
-assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
+assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
 restored.model.ensureText();
 function reveal() {
  const card=restoredDoc.querySelector('.vocab-card');
@@ -115,7 +115,7 @@ function reveal() {
  }
  assert.deepEqual(counts(),before,'Turning the card never grades it');
  assert(card.querySelector('.vocab-definition[lang="az"]').textContent);
- assert.deepEqual([...card.querySelectorAll('.vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
+ assert.deepEqual([...card.querySelectorAll('.vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
 }
 function press(key) {
  const event=new restored.window.Event('keydown',{bubbles:true,cancelable:true});
@@ -148,7 +148,16 @@ for(let bank=1;bank<=3;bank++){
   if(bank===1)taught.push(newWord);
   else assert.equal(newWord,taught[i]);
   if(i%2)reveal();
-  if(i===0)dragToBank(bank);
+  if(bank===1)assert.equal(restoredDoc.querySelector('.vocab-drop-targets [aria-current="true"]'),null);
+  else assert.equal(restoredDoc.querySelector('.vocab-drop-targets [aria-current="true"]').dataset.rating,String(bank-1));
+  if(bank===1&&i===2){
+   // Touch browsers dispatch both events. A single tap must only rate one card.
+   const control=restoredDoc.querySelector('.vocab-rate[data-rating="1"]');
+   const up=new restored.window.Event('pointerup',{bubbles:true});
+   Object.assign(up,{pointerType:'touch',isPrimary:true,clientX:1,clientY:1});
+   control.dispatchEvent(up);assert(restoredDoc.contains(control));control.click();
+  }
+  else if(i===0)dragToBank(bank);
   else if(i%2)press('ArrowRight');
   else restoredDoc.querySelector('.vocab-rate[data-rating="'+bank+'"]').click();
   const pile=restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="'+Math.min(2,bank)+'"] strong');

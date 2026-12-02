@@ -1231,7 +1231,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
     const word=term&&model.byWord.get(term.word);
     if(word){selectWord({node:word,context:{az:term.az,en:gloss||term.en}});return;}
     if(gloss){
-     const base=exact&&!exact.nameOnly?exact:analyze(spelling).find(item=>item.node&&!item.node.nameOnly)?.node;
+     const base=model.byWord.get(window.SozPoemIndex?.[page.id]?.[spelling]);
      if(base)selectWord({node:base,context:{en:gloss}});
      else {result.replaceChildren(node('p','reader-english',gloss));keepSelectionVisible();}
      return;
@@ -1323,9 +1323,13 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  function poetryShelf(withHeading=true){
   const section=node('section','poetry-shelf'),grid=node('div','poetry-grid');
   if(withHeading)section.append(node('h2','','Şeirlər'));
+  const label=node('label','poetry-filter','Şeir seç'),filter=node('select','');
+  const all=node('option','','Bütün şeirlər');all.value='';filter.append(all);
+  label.append(filter);section.append(label);
   for(const poem of poems.values()){
+   const option=node('option','',poem.title+' · '+poem.author);option.value=poem.id;filter.append(option);
    const card=node('a','poetry-card'),route='read/'+poem.id;
-   card.href='#study/'+route;card.lang='az';
+   card.href='#study/'+route;card.lang='az';card.dataset.poem=poem.id;
    card.append(node('strong','',poem.title),node('small','',poem.author));
    card.addEventListener('click',event=>{
     if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
@@ -1333,6 +1337,9 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    });
    grid.append(card);
   }
+  filter.addEventListener('change',()=>{
+   for(const card of grid.children)card.hidden=Boolean(filter.value&&card.dataset.poem!==filter.value);
+  });
   section.append(grid);return section;
  }
  function openDesk(id) {

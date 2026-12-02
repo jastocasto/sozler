@@ -337,3 +337,24 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
 }
 
 console.log('PASS personal ratings, repeating flashcards, final recall, proficient-word retirement, evidence, spaced reviews, concurrent journals, backup recovery and storage failures.');
+
+{
+ const saved=new TestStorage(), r=repo(saved), initialDay=time;
+ const master=(store,key)=>{
+  assert(store.checkCard(store.cardPrompt(key),'new',null,3,{selfReported:true,direct:true}));
+  assert(store.checkCard(store.cardPrompt(key),'new',true,3,{selfReported:true,direct:true}));
+ };
+ for(let i=0;i<30;i++){
+  if(i%10===0&&i){
+   assert.equal(r.checkCard(r.cardPrompt('word'+i),'new',null,0,{selfReported:true,direct:true}),false);
+   assert.equal(r.extendNewCards(),true);
+   assert.equal(repo(saved).extendNewCards(),false);
+  }
+  master(r,'word'+i);
+ }
+ assert.equal(repo(saved).summary().today.newMastered,30);
+ const copy=repo();copy.importJSON(r.exportJSON());assert.equal(copy.summary().today.cardTarget,30);
+ time+=86400000;
+ assert.equal(r.summary().today.cardTarget,10);assert.equal(r.summary().today.newMastered,0);
+ time=initialDay;
+}

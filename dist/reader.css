@@ -250,3 +250,7 @@
 .poem-original p { white-space:pre-line; font-size:1.15em; }
 .poem-footer { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:2rem; font-size:.85rem; }
 .poem-footer a { color:inherit; }
+
+.poetry-filter { display:grid;gap:.35rem;margin:0 0 1rem;color:var(--app-muted);font:550 var(--meta-text-size)/1.35 var(--app-font); }
+.poetry-filter select {width:100%;min-height:44px;padding:.5rem .75rem;border:1px solid var(--app-line);border-radius:.45rem;color:var(--app-ink);background:var(--app-paper);font:500 1rem var(--app-font)}
+.poetry-card[hidden] {display:none}

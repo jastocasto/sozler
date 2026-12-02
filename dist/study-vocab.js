@@ -12,6 +12,12 @@ function mount({host, study, model, navigate, discover, onChange}) {
  try {
   for (const word of JSON.parse(root.sessionStorage.getItem(seenKey)||'[]')) if (typeof word==='string') seen.add(word);
  } catch {}
+ // A completed drag can dispatch a compatibility click into the next card.
+ let dropHandled=false;
+ host.addEventListener('pointerdown',()=>{dropHandled=false;},true);
+ host.addEventListener('click',event=>{
+  if(dropHandled&&event.detail){dropHandled=false;event.preventDefault();event.stopImmediatePropagation();}
+ },true);
  let deck = null, deckDay = null, skipped = new Set(), speaking = null, flight = null, cardKeys = null;
 
  function element(tag, className, text) {
@@ -35,8 +41,8 @@ function mount({host, study, model, navigate, discover, onChange}) {
   return control;
  }
  function status(summary = study.summary(model.nodes.length)) {
-  const {newWords,newWordLevel} = study.settings();
-  const started = summary.today.newCards, target = Math.max(newWords,started);
+  const {newWordLevel} = study.settings();
+  const started = summary.today.newCards, target = summary.today.cardTarget;
   const learnLabel = 'Learn ' + words(target,newWordLevel ? newWordLevel + ' word' : 'word');
   return {target, started, completed:summary.today.newMastered, due:summary.dueCards, newWordLevel, learnLabel};
  }
@@ -77,14 +83,17 @@ function mount({host, study, model, navigate, discover, onChange}) {
   filter.append(element('span', '', 'Level for new words'),select);
   return filter;
  }
+ function moreWords(){
+  study.extendNewCards();
+  navigate('vocab/new');
+ }
  function dailyDecks(summary) {
   const {target, started, completed, due, newWordLevel, learnLabel} = status(summary), grid = element('div', 'vocab-decks');
   const fresh = element('section', 'study-section vocab-deck-tile');
   fresh.append(element('h2', '', 'New words'), element('p', '', completed + ' / ' + target + ' mastered today'),
    wordMeter(completed, target, 'New words mastered today'));
-  const start = button(completed >= target ? 'Daily goal complete' : started ? 'Continue new words' : learnLabel,
-   'study-cta', () => navigate('vocab/new'));
-  start.disabled = completed >= target;
+  const start = button(completed >= target ? 'Daha 10 söz' : started ? 'Continue new words' : learnLabel,
+   'study-cta', completed >= target ? moreWords : () => navigate('vocab/new'));
   const filter = levelPicker('vocabNewWordLevel',()=>{if (!started && !start.disabled) start.textContent = status(summary).learnLabel;});
   fresh.append(filter,start);
   const review = element('section', 'study-section vocab-deck-tile');
@@ -160,6 +169,9 @@ function mount({host, study, model, navigate, discover, onChange}) {
   body.append(element('h2', '', title));
   if (deck.mode === 'new') body.append(element('p', '', completed + ' / ' + target + ' new words mastered today.'));
   const controls = element('div', 'vocab-card-actions');
+  if (deck.mode==='new' && completed>=target) controls.append(button('Daha 10 söz','study-cta',()=>{
+   study.extendNewCards();skipped=new Set();render(true);
+  }));
   controls.append(button('Back to vocabulary', 'study-cta', landFromDeck));
   if (deck.mode === 'new' && due) controls.append(button('Review due words', 'study-button', () => navigate('vocab/review')));
   body.append(controls);
@@ -236,10 +248,6 @@ function mount({host, study, model, navigate, discover, onChange}) {
    control.setAttribute('aria-label',label+' · '+words(count,'word'));
    control.disabled=!finished;
    if (!finished) control.setAttribute('aria-keyshortcuts',String(level+1));
-   // A fast tap after a touch drag can deliver pointerup without a click.
-   control.addEventListener('pointerup',event=>{
-    if (event.pointerType==='touch' && event.isPrimary && control.contains(document.elementFromPoint(event.clientX,event.clientY))) activate();
-   });
    actions.append(control);
   });
   return actions;
@@ -277,7 +285,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
    if (event.pointerId!==pointer) return;
    const target=dragging?targetAt(event):null;
    reset();
-   if (target) rate(Number(target.dataset.rating),target.getBoundingClientRect());
+   if (target) {dropHandled=true;rate(Number(target.dataset.rating),target.getBoundingClientRect());}
   });
   for (const type of ['pointercancel','lostpointercapture']) {
    flip.addEventListener(type,event=>{if(event.pointerId===pointer) reset();});
@@ -424,7 +432,11 @@ function mount({host, study, model, navigate, discover, onChange}) {
   content.append(feedback);host.replaceChildren(content);
   if (!node) { finished(body,counts);if (moveFocus) body.querySelector('button')?.focus?.({preventScroll:true});return; }
   const prompt = study.cardPrompt(node.w);
-  if (prompt.rating!==null) targets.children[prompt.direction==='headword'?3:prompt.rating].setAttribute('data-current','');
+  if (prompt.rating!==null) {
+   const current=targets.children[prompt.rating];
+   current.setAttribute('data-current','');
+   current.setAttribute('aria-current','true');
+  }
   if (prompt.direction === 'headword') reversePrompt(body,node,prompt,moveFocus,targets);
   else {
    promptCard(body,node,prompt,node.w,targets);
@@ -444,7 +456,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
    event.preventDefault();cardKeys.reveal();
   }
  });
- return {landing, open, status, coverage, levelPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
+ return {landing, open, status, moreWords, coverage, levelPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
 root.SozStudyVocab = {mount};

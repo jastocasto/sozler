@@ -32,3 +32,9 @@ for(const q of ['Arzu','nəsib','Nəsib','lamiyə','LAMİƏ','lamiye']){
 input('search','Nasib');assert.equal($('search-option-0').dataset.word,'Nasib');assert.equal($('search-option-1').dataset.word,'nəsib');
 assert.equal(model.prepareSearch(),true);
 console.log('PASS full names index, shared word identities, round-trip names world, aliases, senses and bounded directory');
+
+const nesibe=book.exact('Nəsibə');assert.match(nesibe.az,/qisməti/);assert.match(nesibe.en,/noble descent/);
+for(const [name,[az,en]] of Object.entries(window.SozNameMeanings)){
+ assert(az.trim()&&en.trim(),name);assert(book.exact(name),name);
+}
+console.log('Name coverage', [...model.nameMembers.keys()].filter(n=>n.az&&n.en).length,'/',model.nameMembers.size);

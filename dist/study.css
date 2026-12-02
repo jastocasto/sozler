@@ -146,7 +146,7 @@
 .vocab-bank-grid { margin:10px 0 5px; }
 .study-page :is(.vocab-bank,.vocab-rate) {
  display:grid; gap:4px 7px; grid-template-columns:auto minmax(0,1fr); align-items:center; min-width:0; min-height:48px;
- padding:10px 11px; border:1px solid var(--rating); border-radius:8px; background:var(--rating-paper); color:var(--app-ink);
+ padding:10px 11px; border:1px solid var(--rating); border-radius:8px; background:var(--rating); color:var(--mastery-ink);
  text-align:left; font-size:.875rem; font-weight:600;
 }
 .study-page .vocab-bank { min-height:80px; }
@@ -160,7 +160,7 @@
 .vocab-session-tools { color:var(--app-muted); font-size:.875rem; margin-bottom:8px; font-variant-numeric:tabular-nums; }
 .vocab-session-label { font-size:.75rem; font-weight:650; }
 .vocab-session-amount { font-size:1rem; line-height:1; font-variant-numeric:tabular-nums; }
-.vocab-flying-card { display:grid; place-items:center; position:fixed; pointer-events:none; z-index:20; padding:8px; border:2px solid var(--rating); border-radius:13px; background:var(--rating-paper); color:var(--app-ink); font:500 clamp(23px,5vw,40px)/1.12 Georgia,serif; overflow:hidden; overflow-wrap:anywhere; box-shadow:0 7px 20px #20171029; }
+.vocab-flying-card { display:grid; place-items:center; position:fixed; pointer-events:none; z-index:20; padding:8px; border:2px solid var(--rating); border-radius:13px; background:var(--rating); color:var(--mastery-ink); font:500 clamp(23px,5vw,40px)/1.12 Georgia,serif; overflow:hidden; overflow-wrap:anywhere; box-shadow:0 7px 20px #20171029; }
 .vocab-count-increase { position:absolute; top:0; right:4px; color:inherit; font:bold .8rem/1.1 var(--app-font); pointer-events:none; }
 .study-page .vocab-card { padding:0; background:transparent; border:0; }
 .study-page .vocab-card-content:has(> h2,> .study-note) { padding:clamp(16px,4vw,30px); }
@@ -212,8 +212,8 @@
  position:sticky; bottom:0; z-index:2; padding:8px 0 4px; background:var(--app-ivory);
 }
 .study-page .vocab-drop-targets .vocab-rate {
- position:relative; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:3px; min-height:52px; padding:6px 2px; border-color:#24231d55; background:var(--bank-fill);
- text-align:center; font-size:.875rem; font-weight:700; color:#242017;
+ position:relative; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:3px; min-height:52px; padding:6px 2px; border-color:#24231d55; background:var(--rating);
+ text-align:center; font-size:var(--action-text-size); font-weight:650; color:var(--mastery-ink);
 }
 .study-page .vocab-rate[data-current] { box-shadow:inset 0 0 0 1px currentColor; }
 .study-page .vocab-rate[data-over] { outline:2px solid var(--app-ink); outline-offset:1px; box-shadow:inset 0 0 0 2px var(--app-ink); }
@@ -221,20 +221,12 @@
  pointer-events:none; translate:var(--drag-x) var(--drag-y); scale:.86;
 }
 .vocab-flip-scene.is-dragging .vocab-reveal { cursor:grabbing; }
-.vocab-drop-targets [data-rating="0"] { --bank-fill:var(--red); }
-.vocab-drop-targets [data-rating="1"] { --bank-fill:#f59038; }
-.vocab-drop-targets [data-rating="2"] { --bank-fill:var(--gold); }
-.vocab-drop-targets [data-rating="3"] { --bank-fill:var(--green); }
-.study-map-rating [data-rating="0"] { --grade-fill:#ff969e; }
-.study-map-rating [data-rating="1"] { --grade-fill:#ffb273; }
-.study-map-rating [data-rating="2"] { --grade-fill:#f9df63; }
-.study-map-rating [data-rating="3"] { --grade-fill:#76d899; }
 .vocab-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .vocab-feedback:empty { display:none; }
 .study-map-rating { display:grid; flex:none; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:8px; }
 .study-map-rating button {
  min-width:0; min-height:44px; padding:4px 2px; border:1px solid var(--rating); border-radius:7px;
- background:var(--grade-fill); color:#1c1b17; font:650 .8125rem/1.2 var(--app-font); touch-action:manipulation;
+ background:var(--rating); color:var(--mastery-ink); font:650 var(--action-text-size)/1.2 var(--app-font); touch-action:manipulation;
 }
 .study-map-rating[data-rated] button[aria-pressed="false"] { background:var(--app-soft); border-color:var(--app-line); color:var(--app-muted); }
 .study-map-rating button[aria-pressed="true"] { box-shadow:inset 0 0 0 1px var(--rating); }
@@ -278,7 +270,7 @@
  color:var(--app-ivory); background:var(--app-ink);
 }
 :root[data-soz-theme="dark"] .study-page :is(.study-cta,.practice-primary):hover { background:#d9d2c1; }
-:root[data-soz-theme="dark"] .study-page :is(.study-storage-status,.vocab-rate,.vocab-bank,.vocab-flying-card) { color:#242017; }
+:root[data-soz-theme="dark"] .study-page :is(.study-storage-status,.vocab-rate,.vocab-bank,.vocab-flying-card) { color:var(--mastery-ink); }
 :root[data-soz-theme="dark"] .study-page .practice-feedback.practice-grammar-correct { background:#203b2d; }
 :root[data-soz-theme="dark"] .study-page .practice-grammar-correct h2 { color:#a9e3bd; }
 
