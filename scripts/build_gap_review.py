@@ -1,6 +1,7 @@
 """Compile pinpoint references for the dictionary gap review without external services."""
 from collections import defaultdict
-from build_print_definitions import print_source
+from urllib.parse import quote_plus
+from build_print_definitions import GRAMMAR, print_source
 
 GREETINGS = {'title':'Azerbaijani Language Learning · Greetings', 'url':'https://azerbaijani.edu.az/pages/greeting'}
 AZLEKS = 'https://azleks.az/dictionary/'
@@ -11,11 +12,28 @@ TALYSH = 'https://github.com/yusifmov/talysh-dataset/blob/36dcfb71f346c594892962
 
 
 def source(code):
+    if code == 'grammar':
+        return GRAMMAR
+    if code.startswith('wn:'):
+        term = code.removeprefix('wn:')
+        return {'title': 'Princeton WordNet · English sense of ' + term,
+                'url': 'https://wordnetweb.princeton.edu/perl/webwn?s=' + quote_plus(term)}
     if code == 'greetings':
         return GREETINGS
     if code == 'constitution':
         return CONSTITUTION
     specific = {
+        'm49': ('UN Statistics Division · M49 geographic regions', 'https://unstats.un.org/unsd/methodology/m49/'),
+        'katal': ('BIPM · SI unit of catalytic activity', 'https://www.bipm.org/en/-/resolution-cgpm-21-12'),
+        'itis': ('ITIS · Bos, Taxonomic Serial No. 183837', 'https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=183837'),
+        'ron': ('Eurostat · ISO currency codes', 'https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Tutorial:Symbols_and_abbreviations'),
+        'ilim': ('Azərbaycan dilinin frazeologiya lüğəti · ilim-ilim itmək', 'https://azleks.az/en/dictionary/ilim-ilim-itmek'),
+        'tak': ('Teymur Elçin · tak-tak', 'https://clb.az/elektron/ANA_VETEN/kitab/Teymur_Elcin-Konlum_Qarabagdadir.pdf#page=136'),
+        'child': ('Wiktionary · Azerbaijani usage and register', 'https://en.wiktionary.org/wiki/Thesaurus:penis#Azerbaijani'),
+        'thorium': ('Royal Society of Chemistry · thorium (Th)', 'https://periodic-table.rsc.org/element/90/thorium'),
+        'falcon': ('Azərbaycan dilinin izahlı lüğəti · şahin', 'https://azleks.az/az/dictionary/sahin'),
+        'slang': ('Wiktionary · aq, Turkish internet slang', 'https://en.wiktionary.org/wiki/aq#Turkish'),
+        'achaemenid': ('Encyclopaedia Iranica · Achaemenid dynasty', 'https://www.iranicaonline.org/articles/achaemenid-dynasty/'),
         'evezine': ('AZLEKS · əvəzinə', 'https://azleks.az/en/dictionary/evezine'),
         'sebet': ('Azərbaycan dilinin izahlı lüğəti · səbət', 'https://azleks.az/en/dictionary/sebet'),
         'yayim': ('Nitqin elmi üslubu · jurnalistika', 'https://azlib.org/media/books/Nitqin_elmi_uslubu_jurnalistika_temayulu.pdf#page=44'),
@@ -43,12 +61,14 @@ def records(path):
 
 def gap_review(directory):
     entries, evidence = {}, defaultdict(list)
-    def edge(a,b,kind,az,en,ref):
+    def edge(a,b,kind,az,en,ref,editorial=False):
         if not a or not b or a == b or kind not in ('topic','syn','ant','root') or not az or not en:
             raise ValueError(f'Invalid gap relation: {a}, {b}')
         # Keep the directed explanation even though the link can be followed in both directions.
         key = (*sorted((a,b)),kind)
-        proof = {'from':a,'scope':'sense','senseAz':az,'senseEn':en,'refs':[ref]}
+        proof = {'from':a,'scope':'sense','senseAz':az,'senseEn':en,'refs':[ref] if ref else []}
+        if editorial:
+            proof['editorial'] = True
         if proof not in evidence[key]:
             evidence[key].append(proof)
     for word,code,pos,az,en,links in records(directory/'gap-senses.tsv'):
@@ -78,6 +98,16 @@ def gap_review(directory):
         else:
             raise ValueError('Unsupported evidence: '+collection)
         edge(a,b,kind,az,en,ref)
+    for word,pos,code,az,en in records(directory/'ranked-readings.tsv'):
+        if word in entries or not all((word, pos, az.strip(), en.strip())):
+            raise ValueError('Duplicate or incomplete ranked reading: '+word)
+        refs = [] if code == '-' else [source(code)]
+        # A grammar or English concept reference doesn't independently verify the Azerbaijani sense.
+        editorial = not refs or code == 'grammar' or code.startswith('wn:')
+        entries[word] = {'word':word, 'pos':pos, 'senses':[{'az':az, 'en':en, 'refs':refs}],
+                         'sources':refs, 'editorial':editorial}
+    for word,kind,other,code,az,en in records(directory/'ranked-connections.tsv'):
+        edge(word,other,kind,az,en,None if code == '-' else source(code),editorial=True)
     actions = []
     for line in (directory/'print-gap-evidence.tsv').read_text().splitlines():
         a,b,rule,volume,page = line.split('\t')

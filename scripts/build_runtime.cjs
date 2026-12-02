@@ -338,6 +338,8 @@ if (restoredCore.frequency) {
   assert.equal(common[0], 'ev', 'exact headword still first');
   log('frequency ranks for', ranked, 'headwords; search prefers common words:', f.search('gö', 6).map(n => n.w).join(' '));
 }
+// Guard the published lookup and connection data whenever usage ranks or dictionary layers change.
+require('node:child_process').execFileSync('python3', [path.join(__dirname, 'audit_definition_coverage.py'), '--require-ranked'], {stdio:'inherit'});
 log('PASS: restored model matches createModel;', samples.length, 'search samples');
 
 // Publish current live totals alongside the historical layer counts.

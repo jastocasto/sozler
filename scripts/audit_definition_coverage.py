@@ -49,7 +49,7 @@ def audit_graph(nodes, edges):
     flat, types, notes = edges['flat'], edges['types'], edges['notes']
     if len(flat) % 4:
         raise ValueError('Incomplete relationship record')
-    connected, links = set(), set()
+    connected, meaningful, links = set(), set(), set()
     for i in range(0, len(flat), 4):
         a, b, kind, note = flat[i:i + 4]
         if not (0 <= a < nodes and 0 <= b < nodes and 0 <= kind < len(types) and 0 <= note < len(notes)):
@@ -58,11 +58,37 @@ def audit_graph(nodes, edges):
         if a == b or pair in links:
             raise ValueError(f'Self-link or duplicate relationship at row {i // 4}')
         connected.update((a, b))
+        if types[kind] in {'root', 'syn', 'ant', 'topic'}:
+            meaningful.update((a, b))
         links.add(pair)
-    return {'relationships': len(links), 'unlinked': nodes - len(connected)}
+    return {'relationships': len(links), 'unlinked': nodes - len(connected)}, meaningful
 
 
-def audit(dist, output=None, candidates=None):
+# Formation-only translations, as distinct from subject definitions such as “a compound of oxygen and iron”.
+FORM_GLOSS = re.compile(r'^(?:(?:first|second|third)[- ]person |present |past |singular |plural )*'
+                        r'(?:copular?|verbal noun|imperative|inflection|agent noun|alternative form|'
+                        r'(?:passive|recessive|causative|reciprocal|imperative|reflexive) form|'
+                        r'misspelling|dative|genitive|singular|plural) of\b|^compound of [“«"]', re.I)
+DOMAIN_PREFIX = re.compile(r'^(?:[\w-]+\.\s+)+')
+
+def ranked_coverage(words, ranks, az, en, meaningful, limit=10_000):
+    ranked = sorted((rank, i) for i, rank in enumerate(ranks) if 0 < rank <= limit)
+    if [rank for rank, _ in ranked] != list(range(1, limit + 1)) or len({words[i] for _, i in ranked}) != limit:
+        raise ValueError(f'Expected one distinct headword at each usage rank from 1 through {limit}')
+    missing, isolated = [], []
+    for rank, i in ranked:
+        native, english = (az[i] or '').strip(), (en[i] or '').strip()
+        if (not native or not english or FORMATION_ONLY.search(native) or FORM_GLOSS.search(english)
+                or repeats_headword(words[i], DOMAIN_PREFIX.sub('', native))
+                or repeats_headword(native, english)):
+            missing.append((rank, words[i]))
+        if i not in meaningful:
+            isolated.append((rank, words[i]))
+    return {'ranked-limit': limit, 'ranked-bilingual': limit - len(missing),
+            'ranked-connected': limit - len(isolated)}, missing, isolated
+
+
+def audit(dist, output=None, candidates=None, require_ranked=False):
     core = json.loads((dist / 'soz-core.json').read_text())
     raw = (dist / core['text']['file']).read_bytes()
     if hashlib.sha256(raw).hexdigest()[:16] != core['text']['hash']:
@@ -110,7 +136,12 @@ def audit(dist, output=None, candidates=None):
                 header.append('unverified_dictionary_headword_matches')
             writer.writerow(header)
             writer.writerows(queue)
-    return {'headwords': len(words), **audit_graph(len(words), core['edges']), **{state: counts[state] for state in STATES}}
+    graph, meaningful = audit_graph(len(words), core['edges'])
+    coverage, missing, isolated = ranked_coverage(words, ranks, az, en, meaningful)
+    if require_ranked and (missing or isolated):
+        raise ValueError(f'Ranked words needing definitions ({len(missing)}): {missing[:25]}. '
+                         f'Ranked words needing connections ({len(isolated)}): {isolated[:25]}')
+    return {'headwords': len(words), **graph, **coverage, **{state: counts[state] for state in STATES}}
 
 
 def word_list(words):
@@ -203,6 +234,16 @@ def update_report(dist, counts):
             + word_list(dict.fromkeys(items))
             + '</section>\n' + latest
         )
+    latest = (
+        '<section id="frequent-words"><h2>Ən işlək 10 000 söz · <span lang="en">Top 10,000 words</span></h2>'
+        f'<p>{counts["ranked-bilingual"]:,} sözün azərbaycanca və ingiliscə izahı, '
+        f'{counts["ranked-connected"]:,} sözün isə kainatda məna və ya kök əlaqəsi var.</p>'
+        f'<p lang="en">Of the first {counts["ranked-limit"]:,} headwords in the '
+        f'<a href="./frequency-attribution.json">corpus ranking</a>, {counts["ranked-bilingual"]:,} have '
+        f'meanings in both languages and {counts["ranked-connected"]:,} have a synonym, antonym, '
+        'word-family or topic connection. The check runs on the published dictionary data.</p></section>\n'
+        + latest
+    )
     start = '<!-- latest definitions -->'
     end = '<!-- end latest definitions -->'
     if html.count(start) != 1 or html.count(end) != 1 or html.index(start) > html.index(end):
@@ -214,12 +255,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dist', type=Path, default=ROOT / 'dist')
     parser.add_argument('--csv', type=Path, help='write all missing, formation-only and flagged entries')
+    parser.add_argument('--require-ranked', action='store_true', help='fail when a top-10,000 word lacks a meaning or semantic connection')
     parser.add_argument('--update-report', action='store_true', help='refresh coverage shown on the verification page')
     parser.add_argument('--dictionary-gzip', type=Path, help='include candidate print pages from the recorded dict-1.sqlite.gz extraction in the CSV')
     args = parser.parse_args()
     if args.dictionary_gzip and not args.csv:
         parser.error('--dictionary-gzip requires --csv')
-    counts = audit(args.dist, args.csv, print_candidates(args.dictionary_gzip) if args.dictionary_gzip else None)
+    counts = audit(args.dist, args.csv, print_candidates(args.dictionary_gzip) if args.dictionary_gzip else None, args.require_ranked)
     if args.update_report:
         update_report(args.dist, counts)
     print(json.dumps(counts, indent=2))

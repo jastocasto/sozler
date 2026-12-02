@@ -284,7 +284,8 @@ function applyGapReadings(review,byWord,englishRules){
   if(!node)continue;
   setReadings(node,[...entry.senses],entry.sources);
   if(node.quality==='generated'||node.quality==='wiktionary-form')node.retainedLexicalSense=true;
-  Object.assign(node,{pos:entry.pos,definitionMethod:'paraphrase',definitionAuditStatus:'source-compared',bilingualMethod:'edited'});
+  Object.assign(node,{pos:entry.pos,definitionMethod:entry.editorial?'authored':'paraphrase',
+   definitionAuditStatus:entry.editorial?'editorial':'source-compared',bilingualMethod:'edited'});
  }
  // A shared English gloss disambiguates the reading of a printed equivalent.
  const key=value=>(value||'').trim().toLowerCase().replace(/[.!]$/u,'');
@@ -578,7 +579,8 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   const existing=new Set(completeCandidates.map(edgeKey));
   const connected=new Set(completeCandidates.flatMap(e=>[e[0],e[1]]));
   function attach(a,b,kind,proofs){
-   const edge=[a,b,kind,'Lüğətdə göstərilən əlaqə'],key=edgeKey(edge);
+   const note=proofs.every(proof=>proof.editorial)?'Mənaya əsaslanan əlaqə':'Lüğətdə göstərilən əlaqə';
+   const edge=[a,b,kind,note],key=edgeKey(edge);
    if(!byWord.has(a)||!byWord.has(b)||blockedSemantic.has(key))return;
    if(!existing.has(key)){completeCandidates.push(edge);existing.add(key);}
    if(!redirectEvidence.has(key))redirectEvidence.set(key,[]);
