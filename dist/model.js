@@ -477,7 +477,7 @@ function restoreModel(core,{fetchJSON}={}){
   return loadMeanings(n);
  }
  function ensureCardSenses(n){
-  if(textLoaded||!core.text?.meaningSenses||!meaningHashes.length)return ensurePrimary(n);
+  if(n.nameOnly||textLoaded||!core.text?.meaningSenses||!meaningHashes.length)return ensurePrimary(n);
   return loadMeanings(n);
  }
  function loadMeanings(n){
@@ -520,11 +520,11 @@ function restoreModel(core,{fetchJSON}={}){
  const linkLists=new Map();
  const adjacency={get(id){
   if(linkLists.has(id))return linkLists.get(id);
-  const i=position.get(id);if(i===undefined)return undefined;
+  const i=position.get(id);if(i===undefined)return byId.get(id)?.nameOnly?NO_EVIDENCE:undefined;
   const list=[];for(let k=degree[i];k<degree[i+1];k++){const e=edges[edgesOf[k]];list.push({node:e.a.id===id?e.b:e.a,edge:e});}
   if(list.length>1)list.sort((a,b)=>types[a.edge.type].order-types[b.edge.type].order||rankById[a.node.id]-rankById[b.node.id]);
   linkLists.set(id,list);return list;
- },has:id=>position.has(id)};
+ },has:id=>position.has(id)||Boolean(byId.get(id)?.nameOnly)};
  const related=(n,filters=new Set(Object.keys(types)))=>(adjacency.get(n.id)||[]).filter(x=>filters.has(x.edge.type));
  const grammarRecords=core.grammarRecords;
  const nominalRecords=core.nominal.map(([w,base,lemma,kind,id])=>({w,base,lemma,kind,id,key:normalize(w),baseKey:normalize(base),lemmaKey:normalize(lemma)}));
@@ -570,7 +570,7 @@ function restoreModel(core,{fetchJSON}={}){
   }catch(error){return Promise.reject(error);}
  }
  // Returns true when the word's details are present, otherwise a promise.
- function ensureDetails(word){const i=shardOf(word,shardCount);return load('details/'+i+'.json?v='+shardHashes[i],data=>{applyShard(data);loadedShards.add(i);},()=>loadedShards.has(i),pendingShards,i);}
+ function ensureDetails(word){if(byWord.get(word)?.nameOnly)return true;const i=shardOf(word,shardCount);return load('details/'+i+'.json?v='+shardHashes[i],data=>{applyShard(data);loadedShards.add(i);},()=>loadedShards.has(i),pendingShards,i);}
  let formsLoaded=false;const pendingForms=new Map(),pendingText=new Map();
  // Definitions, senses and citations (soz-text.json). Returns true or a promise.
  function ensureText(){return load(core.text?core.text.file+'?v='+core.text.hash:'',data=>{
@@ -584,7 +584,7 @@ function restoreModel(core,{fetchJSON}={}){
  const unranked=Object.freeze({rank:null,level:null,band:null});
  const learnerLevel=node=>frequency(node)||unranked;
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
- return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>loadedShards.has(shardOf(word,shardCount))};
+ return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }
 const api={normalize,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

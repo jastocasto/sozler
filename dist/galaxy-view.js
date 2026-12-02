@@ -1039,11 +1039,13 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  }
  function visitArea(a,kind){
   if(navigationLocked)return;
+  if(!a)return;
+  atlas.names?.activate(kind==='region'?a.id==='personal-names':a.region===atlas.names.region.index);
   cancelGestures();const target=G.area(a,width,height);
   if(kind==='cluster'&&camera.zoom>=target.zoom*.9&&Math.hypot(camera.x-target.x,camera.y-target.y)<a.radius*.25){const word=a.featured[0];if(word)onSelect(model.byWord.get(word));return;}
   fly(target,kind);
  }
- function home(){if(navigationLocked)return;orbitMode=false;cancelGestures();fly(G.overview(atlas,width,height),'universe');}
+ function home(){if(navigationLocked)return;atlas.names?.activate(false);orbitMode=false;cancelGestures();fly(G.overview(atlas,width,height),'universe');}
  function focusSelected(){
   if(navigationLocked&&!raceMode||view!=='word')return;
   cancelGestures();interruptWordFlight();measureWordStage();fitPinned=true;
@@ -1052,8 +1054,9 @@ function mount({model,onSelect,onView,motionPreference='system'}){
  function setWordFilter(predicate){
   eligibleIds=predicate?new Set():null;
   filterCounts=predicate?{region:new Int32Array(atlas.regions.length),cluster:new Int32Array(atlas.clusters.length)}:null;
-  if(predicate)for(const {node,region,cluster} of atlas.points)if(predicate(node)){
+  if(predicate)for(const {node,region,cluster,nameCluster} of atlas.points)if(predicate(node)){
    eligibleIds.add(node.id);filterCounts.region[region]++;filterCounts.cluster[cluster]++;
+   if(nameCluster!==undefined){filterCounts.region[atlas.names.region.index]++;filterCounts.cluster[nameCluster]++;}
   }
   $('universeTotal').textContent=countFormat.format(eligibleIds?.size??atlas.points.length)+' söz';
   $('universeEdges').hidden=Boolean(eligibleIds);

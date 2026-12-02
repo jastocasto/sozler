@@ -3,6 +3,36 @@
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const baseGlyphRadius=36;
+// Shared words temporarily take their names-world coordinates while that region is open.
+function addNamesRegion(regions,clusters,points,members){
+ if(!members?.size)return null;
+ const existing=new Map(points.map(p=>[p.node.id,p]));
+ const groups=6,ring=Math.sqrt(members.size/groups)*170,radius=ring+Math.sqrt(members.size/groups)*76+240;
+ let center=null,best=Infinity;
+ for(let x=-65000;x<=65000;x+=2000)for(let y=-65000;y<=65000;y+=2000){
+  if(x*x+y*y>=best||regions.some(r=>Math.hypot(x-r.x,y-r.y)<radius+r.radius+1000))continue;
+  center={x,y};best=x*x+y*y;
+ }
+ center??={x:Math.max(...regions.map(r=>r.x+r.radius))+radius+1200,y:0};
+ const index=regions.length,region={...center,index,id:'personal-names',label:'Şəxs adları',en:'Personal names',color:'#ac92c5',radius,count:members.size,clusters:[]};
+ regions.push(region);
+ const all=[...members],per=Math.ceil(all.length/groups),shared=[];
+ for(let start=0;start<all.length;start+=per){
+  const rows=all.slice(start,start+per),angle=2*Math.PI*start/all.length,cx=center.x+ring*Math.cos(angle),cy=center.y+ring*Math.sin(angle);
+  const cluster=clusters.length,label=rows[0][0].name+' – '+rows[rows.length-1][0].name;
+  clusters.push({id:'names-'+cluster,index:cluster,region:index,x:cx,y:cy,z:0,label,en:label,radius:Math.sqrt(rows.length)*74+100,count:rows.length,featured:[rows[0][1].w]});
+  region.clusters.push(cluster);
+  rows.forEach(([,node],i)=>{
+   const a=i*Math.PI*(3-Math.sqrt(5)),d=Math.sqrt(i)*74;
+   const spot={x:cx+d*Math.cos(a),y:cy+d*Math.sin(a),z:Math.sin(i)*80,cluster,region:index};
+   const p=existing.get(node.id);
+   if(p){p.nameCluster=cluster;shared.push({p,home:{x:p.x,y:p.y,z:p.z},spot:{x:spot.x,y:spot.y,z:spot.z}});}
+   else points.push({...spot,node,word:node.w});
+  });
+ }
+ let active=false;
+ return {region,activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};
+}
 function createAtlas(data,model){
  const regions=[...data.regions],clusters=[...data.clusters];
  const points=data.points.map(([word,x,y,z,cluster])=>({word,x,y,z,cluster,node:model.byWord.get(word),region:clusters[cluster].region}));
@@ -31,14 +61,15 @@ function createAtlas(data,model){
   }
  }
  // Counts describe the words actually on this map (a model without the spelling layer has fewer).
+ const names=addNamesRegion(regions,clusters,points,model.nameMembers);
  const tally=new Map();for(const p of points)tally.set(p.cluster,(tally.get(p.cluster)||0)+1);
- for(const [i,c] of clusters.entries())clusters[i]={...c,count:tally.get(i)||0};
- for(const [i,r] of regions.entries())regions[i]={...r,count:r.clusters.reduce((n,c)=>n+(tally.get(c)||0),0)};
+ for(const [i,c] of clusters.entries())clusters[i]={...c,count:names?.region.index===c.region?c.count:tally.get(i)||0};
+ for(const [i,r] of regions.entries())regions[i]={...r,count:r.id==='personal-names'?r.count:r.clusters.reduce((n,c)=>n+(tally.get(c)||0),0)};
  const byWord=new Map(points.map(p=>[p.word,p]));
  if(points.some(p=>!p.node)||byWord.size!==model.nodes.length)throw Error('Galaxy and dictionary must have identical headwords.');
  const bounds=points.reduce((b,p)=>({minX:Math.min(b.minX,p.x),maxX:Math.max(b.maxX,p.x),minY:Math.min(b.minY,p.y),maxY:Math.max(b.maxY,p.y)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity});
  const edges=model.edges.map(e=>({...e,from:byWord.get(e.a.w),to:byWord.get(e.b.w)}));
- return {points,byWord,regions,clusters,bounds,edges};
+ return {points,byWord,regions,clusters,bounds,edges,names};
 }
 // Each camera row is a unit vector in world coordinates after vertical relief
 // is applied. Their transpose converts a drag on the screen into a 3D pan.
