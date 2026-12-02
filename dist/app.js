@@ -215,6 +215,15 @@ function renderMeaning(n){
  $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[n.orthographyPage&&n.pos==='word'?'orfoqrafiya':posNames[n.pos]||n.pos,info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
  showStudyRating();
  const grammar=$('meaningGrammar');grammar.replaceChildren();
+ const annotation=window.SozPoetryGlosses?.[n.w],poemSense=$('wordPoemSense');
+ poemSense.hidden=!annotation;
+ if(poemSense.dataset.word!==n.w){poemSense.open=false;poemSense.dataset.word=n.w;}
+ if(annotation){
+  const poem=window.SozPoems.find(p=>p.id===annotation.poem);
+  poemSense.querySelector('[lang=az]').textContent=annotation.az;
+  poemSense.querySelector('[lang=en]').textContent=annotation.en;
+  const source=poemSense.querySelector('a');source.textContent=poem.author+' · '+poem.title;source.href='#study/read/'+poem.id;
+ }
  const personalName=n.personalName,nameSense=$('wordNameSense');
  nameSense.hidden=!personalName||n.nameOnly;
  if(nameSense.dataset.word!==n.w){nameSense.open=false;nameSense.dataset.word=n.w;}

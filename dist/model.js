@@ -297,11 +297,11 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  // The later print review can add attested expressions as well as correct existing senses.
  // Allocate fresh IDs after the spelling entries, but keep that layer contiguous for serialization.
- const {dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,commonWordReview:commonReview}=verification;
- const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage].filter(Boolean);
+ const {dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,commonWordReview:commonReview}=verification;
+ const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry].filter(Boolean);
  const edition=editions.length?Object.fromEntries(['entries','revisions','edges'].map(field=>[field,editions.flatMap(layer=>layer[field])])):null;
  const sourceMethods=new Map();
- for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage'],[verbFamilies,'verb-family'],[spokenUsage,'phrase-usage']]) {
+ for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage'],[verbFamilies,'verb-family'],[spokenUsage,'phrase-usage'],[poetry,'poetry-context']]) {
   for (const item of [...(layer?.entries||[]),...(layer?.revisions||[])])sourceMethods.set(item.word,method);
  }
  if(edition){

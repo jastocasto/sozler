@@ -136,7 +136,7 @@ async function openPrivateLink(status,retry) {
   if (retry) retry.hidden=false;
  }
 }
-function wordsOnPage(text, model, matchName) {
+function wordsOnPage(text, model, matchName, singleWords=false) {
  const words = [...text.matchAll(/\d+(?:[-‐‑](?:cı|ci|cu|cü)(?![\p{L}\p{M}]))?|[\p{L}\p{M}]+(?:['’‐‑-][\p{L}\p{M}]+)*/gu)];
  const parts = [];
  let cursor = 0;
@@ -145,7 +145,7 @@ function wordsOnPage(text, model, matchName) {
   let last = first, matched = i, name=matchName?.(first[0]);
   if (start > cursor) parts.push(text.slice(cursor,start));
   // Prefer attested multiword entries within a sentence. Keep the original spacing on the page.
-  for (let j = i+1; j < Math.min(i+4,words.length); j++) {
+  for (let j = i+1; !singleWords && j < Math.min(i+4,words.length); j++) {
    const previous = words[j-1], after = words[j];
    const gap = text.slice(previous.index+previous[0].length,after.index);
    if (!/^(?:\s+|,\s*)$/.test(gap) || /\n\s*\n/.test(gap)) break;
@@ -276,6 +276,11 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  const book=root.SozReaderBook;
  const names=root.SozReaderNames.create(book?.names??[],root.SozMorphology,readingSpelling);
  const bookPages=new Map(validatePages(root.SozReaderBookPages ?? []).map(page=>[page.id,page]));
+ const poems=new Map((root.SozPoems||[]).map(poem=>[poem.id,poem]));
+ const poeticForms=new Map();
+ for(const [word,term] of Object.entries(root.SozPoetryGlosses||{})){
+  for(const form of [word,...term.forms])poeticForms.set(form,{...term,word});
+ }
  const printedFolios=new Map([...bookPages.values()].map(page=>[numericFolio(page.page),page]));
  const lexicon=new Map();
  for (const entry of book?.glossary ?? []) {
@@ -719,11 +724,12 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   return panel;
  }
  function showPage(entry) {
-  const all=libraryPages();
+  const poem=poems.get(entry.id);
+  const all=poem?[poem]:libraryPages();
   entry=all.find(page=>page.id===entry.id)||entry;
   scanJob?.abort();scanJob=null;releasePhoto();fields=null;current=entry;
   readerMode(true);
-  try { root.localStorage.setItem(placeKey,entry.id); } catch {}
+  try { if(!poem)root.localStorage.setItem(placeKey,entry.id); } catch {}
   const volume=all.filter(page=>readingSpelling(page.title)===readingSpelling(entry.title)).sort((a,b)=>pageOrder.compare(a.page,b.page));
   openVolume=volume;
   let start=volume.findIndex(page=>page.id===entry.id), end=start;
@@ -753,7 +759,8 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   }
   const smaller=button('A−','reader-tool',()=>resizeText(-1));smaller.setAttribute('aria-label','Smaller text');
   const larger=button('A+','reader-tool',()=>resizeText(1));larger.setAttribute('aria-label','Larger text');
-  tools.append(button('Shelf','reader-tool',()=>navigate('read')),button('Practice','reader-tool',()=>navigate('reading-practice')),smaller,larger,
+  if(poem)tools.append(button('Şeirlər','reader-tool',()=>navigate('read/poetry')),smaller,larger);
+  else tools.append(button('Shelf','reader-tool',()=>navigate('read')),button('Practice','reader-tool',()=>navigate('reading-practice')),smaller,larger,
    button('Edit','reader-tool',()=>{
    if (scroll) positions.set(entry.id,scroll.scrollTop);
    readerMode(false);closeLookup();
@@ -809,7 +816,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    more();
   });
   finder.append(search,summary,hits);
-  header.append(heading,tools,navigation,finder);
+  header.append(heading,tools);if(!poem)header.append(navigation);header.append(finder);
   if (end>start) scene.classList.add('reader-spread');
   const visible=volume.slice(start,end+1);
   for (const page of visible) scene.append(leaf(page,chapterFor(volume,page.title,page.page)?.chapter));
@@ -830,6 +837,13 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  function leaf(page,activeChapter) {
   const paper=node('article','reader-paper reader-leaf'), passage=node('div','reader-passage');
   paper.lang='az';paper.setAttribute('aria-label',page.page?'Page '+page.page:page.title);
+  if(poems.has(page.id)){
+   paper.classList.add('poem-leaf');
+   const title=node('header','poem-heading');
+   title.append(node('p','',page.author),node('h2','',page.title));
+   if(page.note)title.append(node('small','',page.note));
+   paper.append(title);
+  }
   if (page.chapter) {
    const chapter=node('header','reader-chapter');
    if (page.chapter.title) chapter.append(node('span','reader-chapter-number',page.chapter.number));
@@ -848,7 +862,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    if (!offset&&page.continuation) block.classList.add('reader-continuation');
    if (largeBreak) block.classList.add('reader-paragraph-separated');
    let local=0;
-   for (const part of wordsOnPage(segment,model,matchName)) {
+   for (const part of wordsOnPage(segment,model,matchName,poems.has(page.id))) {
     if (typeof part==='string') {appendStyled(block,part,offset+local);local+=part.length;continue;}
     const word=node('span','reader-word');
     appendStyled(word,part.text,offset+part.start);local=part.end;
@@ -861,6 +875,19 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   passages.set(passage,page);
   wireSelection(passage,page);
   paper.append(passage);
+  if(poems.has(page.id)){
+   if(page.original){
+    const details=node('details','poem-original'),original=node('p','',page.original);
+    original.lang=page.originalLang;original.dir=page.originalLang==='fa'?'rtl':'ltr';
+    details.append(node('summary','',page.originalLang==='fa'?'Farsca əsli':'Anadolu türkcəsində əsli'),original);paper.append(details);
+   }
+   const foot=node('footer','poem-footer'),source=node('a','',page.credit);
+   source.href=page.source;source.target='_blank';source.rel='noopener noreferrer';foot.append(source);
+   if(page.credit==='Vikimənbə'){
+    const license=node('a','','CC BY-SA');license.href='https://creativecommons.org/licenses/by-sa/4.0/';foot.append(license);
+   }
+   foot.append(button('Şeirlərə qayıt','reader-tool',()=>navigate('read/poetry')));paper.append(foot);
+  }
   if (page.page) {
    const footer=node('footer','reader-folio',page.page);
    if (!page.chapter&&activeChapter) {
@@ -1063,6 +1090,11 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  }
  function translateSelection(page,start,end) {
   const selected=page.text.slice(start,end).trim(),inBook=page.title===bookTitle;
+  const verse=poems.get(page.id)?.phrases?.[readingSpelling(selected).replace(/[.,!?]+$/u,'')];
+  if(verse){
+   const {result}=makeBubble('Verse translation',selected,'az');
+   result.append(node('p','reader-english',verse));keepSelectionVisible();return;
+  }
   const atClauseEnd=/^[.!?;…»”]|^$/u.test(page.text.slice(end).trimStart())||/[.!?;…]$/u.test(selected);
   const {box,result}=makeBubble('Selected text translation',selected,'az');
   result.append(node('p','reader-status','Looking up selection…'));
@@ -1179,12 +1211,13 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    function paint() {
     if (!result.contains(body)) return;
     definitions.replaceChildren();
-    if (word.en) { const meaning=node('p','reader-english',word.en);meaning.lang='en';definitions.append(meaning); }
-    if (word.az) { const meaning=node('p','reader-az',word.az);meaning.lang='az';definitions.append(meaning); }
-    if (!word.az&&!word.en) definitions.append(node('p','study-note','This headword has no published definition yet.'));
+    const context=candidate.context;
+    if (context?.en||word.en) { const meaning=node('p','reader-english',context?.en||word.en);meaning.lang='en';definitions.append(meaning); }
+    if (context ? context.az : word.az) { const meaning=node('p','reader-az',context?.az||word.az);meaning.lang='az';definitions.append(meaning); }
+    if (!context&&!word.az&&!word.en) definitions.append(node('p','study-note','This headword has no published definition yet.'));
     keepSelectionVisible();
    }
-   if (model.primaryReady(word)) paint();
+   if (candidate.context||model.primaryReady(word)) paint();
    else {
     definitions.textContent='Loading definition…';
     Promise.resolve(model.ensurePrimary(word)).then(paint,()=>{ if (result.contains(body)) definitions.textContent='The definition could not load.'; });
@@ -1193,6 +1226,17 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   function find(query, allowSearch) {
    if (allowSearch) box.setAttribute('aria-label','Reading dictionary');
    const spelling=readingSpelling(query), exact=model.resolveWord(spelling);
+   if(poems.has(page.id)&&!allowSearch){
+    const term=poeticForms.get(spelling), gloss=page.glosses?.[spelling];
+    const word=term&&model.byWord.get(term.word);
+    if(word){selectWord({node:word,context:{az:term.az,en:gloss||term.en}});return;}
+    if(gloss){
+     const base=exact&&!exact.nameOnly?exact:analyze(spelling).find(item=>item.node&&!item.node.nameOnly)?.node;
+     if(base)selectWord({node:base,context:{en:gloss}});
+     else {result.replaceChildren(node('p','reader-english',gloss));keepSelectionVisible();}
+     return;
+    }
+   }
    if (exact) { selectWord({node:exact});return; }
    const variants=analyze(spelling).filter((item,index,items)=>item.node&&items.findIndex(x=>x.node===item.node)===index);
    const candidates=variants.length?variants:allowSearch?model.search(spelling,5).map(node=>({node})):[];
@@ -1276,8 +1320,25 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   }
   drill();
  }
+ function poetryShelf(withHeading=true){
+  const section=node('section','poetry-shelf'),grid=node('div','poetry-grid');
+  if(withHeading)section.append(node('h2','','Şeirlər'));
+  for(const poem of poems.values()){
+   const card=node('a','poetry-card'),route='read/'+poem.id;
+   card.href='#study/'+route;card.lang='az';
+   card.append(node('strong','',poem.title),node('small','',poem.author));
+   card.addEventListener('click',event=>{
+    if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();navigate(route);
+   });
+   grid.append(card);
+  }
+  section.append(grid);return section;
+ }
  function openDesk(id) {
   close();const entries=libraryPages();
+  if(id==='poetry'){host.replaceChildren(poetryShelf(false));return;}
+  if(poems.has(id)){showPage(poems.get(id));return;}
   const resolved=currentId(id);
   const entry = id && entries.find(page=>page.id===resolved);
   if (entry) { showPage(entry);return; }
@@ -1285,7 +1346,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if (book&&id==='cover'&&bookPagesIn(entries).length) { showCover(entries);return; }
   const frame = node('div','reader-layout reader-start'), create = editor(null,id?'This page is available after restoring its reading shelf.':'');
   const sidebar=node('div','reader-sidebar');
-  sidebar.append(bibliographicCard(entries));const saved=shelf(entries);if(saved)sidebar.append(saved);
+  sidebar.append(bibliographicCard(entries),poetryShelf());const saved=shelf(entries);if(saved)sidebar.append(saved);
   sidebar.append(importCard());frame.append(sidebar,create);host.replaceChildren(frame);
  }
  wide?.addEventListener?.('change',()=>{

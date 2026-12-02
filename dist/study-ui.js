@@ -174,6 +174,7 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   const readingLinks=element('div','study-word-actions');
   readingLinks.append(button('Study resources','study-text-link',()=>navigate('resources')),
    button('Open reading desk','study-text-link',()=>navigate('read')),
+   button('Şeirlər · Poetry','study-text-link',()=>navigate('read/poetry')),
    button('Practice with your book','study-text-link',()=>navigate('reading-practice')));
   if(reading)readingLinks.prepend(button(reading.label,'study-button',()=>navigate(reading.route)));
   planned.append(practiceTitle,practiceList(rows.filter(r=>r.key!=='phrasing')),readingLinks);
@@ -283,6 +284,7 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   }
   else if(tab==='settings')settings();
   else if(tab==='read'){
+   if(key==='poetry')title='Şeirlər';
    if(key==='glossary')title='Book glossary';
    if(key==='names')title='Names and places';
    if(key==='cover')title='Qaranlıq günəş';

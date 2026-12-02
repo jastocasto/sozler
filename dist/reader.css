@@ -234,3 +234,19 @@
 .reader-find-hit b { flex:none; font-size:.82em; }
 .reader-find-hit span { font-family:Georgia,serif; }
 .book-controls-open .reader-volume-header { max-height:calc(100dvh - var(--app-tabs-height) - var(--reader-peek)); overflow:auto; }
+
+.poetry-shelf { max-width:48rem; margin:0 auto 1.5rem; width:100%; }
+.poetry-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.poetry-card { padding:1rem; border:1px solid currentColor; border-radius:.65rem; color:inherit; text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; gap:.85rem; }
+.poetry-card strong, .poem-heading h2 { font-family:Georgia,serif; font-weight:normal; }
+.poetry-card strong { font-size:1.24rem; line-height:1.2; }
+.poetry-card small,.poem-heading small,.poem-heading p { opacity:.78; }
+.poetry-card:active { background:color-mix(in srgb,currentColor 10%,transparent); }
+.poem-heading { margin:1.5rem 0 2rem; }
+.poem-heading h2 { font-size:clamp(2rem,6vw,3.4rem); line-height:1.07; margin:.35rem 0; }
+.study-page .poem-leaf .reader-paragraph { text-align:start; text-indent:0; padding-inline-start:.75em; }
+.study-page .poem-leaf .reader-paragraph + .reader-paragraph { margin-top:.9em; }
+.poem-original { margin:2rem 0 1rem; }
+.poem-original p { white-space:pre-line; font-size:1.15em; }
+.poem-footer { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:2rem; font-size:.85rem; }
+.poem-footer a { color:inherit; }

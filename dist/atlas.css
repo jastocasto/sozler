@@ -324,3 +324,6 @@
 #wordNameSense summary { cursor:pointer; color:var(--app-ink); }
 #wordNameSense p { margin:5px 0; color:var(--app-ink); }
 #wordNameSense p[lang=en] { color:var(--app-muted); }
+#wordPoemSense { margin-top:.55rem; font-size:.9rem; }
+#wordPoemSense summary { cursor:pointer; }
+#wordPoemSense a { color:inherit; }

@@ -36,7 +36,7 @@ const golden=Math.PI*(3-Math.sqrt(5));
 const points=baseline.points.filter(p=>model.byWord.has(p[0])).map(p=>[...p]);
 // Earlier additions occupy slots ordered by their 32-bit hash. Later dictionary
 // entries take consecutive slots after them, in the order they were published.
-const reviewedSlots=new Map([...(w.WORD_WEB_VERIFICATION.dictionaryEdition?.entries||[]),...(w.WORD_WEB_VERIFICATION.scripture?.entries||[]),...(w.WORD_WEB_VERIFICATION.readerPhrases?.entries||[]),...(w.WORD_WEB_VERIFICATION.verbFamilies?.entries||[])].map((entry,i)=>[entry.word,2**32+i]));
+const reviewedSlots=new Map([...(w.WORD_WEB_VERIFICATION.dictionaryEdition?.entries||[]),...(w.WORD_WEB_VERIFICATION.scripture?.entries||[]),...(w.WORD_WEB_VERIFICATION.readerPhrases?.entries||[]),...(w.WORD_WEB_VERIFICATION.verbFamilies?.entries||[]),...(w.WORD_WEB_VERIFICATION.poetry?.entries||[])].map((entry,i)=>[entry.word,2**32+i]));
 const placementOrder=node=>reviewedSlots.get(node.w)??hash(node.w);
 for(const c of clusters){
  const old=baseline.clusters[c.index];if(c.id!==old.id)throw Error('Baseline taxonomy mismatch');
@@ -50,6 +50,31 @@ for(const c of clusters){
  c.radius=Math.max(old.radius,Math.sqrt(c.count)*74+140);
 }
 for(const r of regions){const old=baseline.regions[r.index];r.x=old.x;r.y=old.y;const cs=r.clusters.map(i=>clusters[i]);r.count=cs.reduce((n,c)=>n+c.count,0);r.radius=Math.max(old.radius,...cs.map(c=>Math.hypot(c.x-r.x,c.y-r.y)+c.radius+300));}
+// Incremental editions keep published coordinates and leave spelling-layer slots in place.
+if(process.argv.includes('--extend-only')){
+ const file=path.join(root,'dist/galaxy-data.js'),old={window:{}};
+ vm.runInNewContext(fs.readFileSync(file,'utf8'),old);
+ const atlas=old.window.WORD_GALAXY_DATA,placed=new Set(atlas.points.map(row=>row[0]));
+ if([...placed].some(word=>!model.byWord.has(word)))throw Error('Removed headwords require a full rebuild');
+ for(const node of model.nodes){
+  if(placed.has(node.w))continue;
+  const {c:group,method}=assigned.get(node.w),c=atlas.clusters.find(item=>item.id===group.id);
+  if(!c)throw Error('Missing published cluster '+group.id);
+  const i=c.count++,angle=i*golden+(hash(c.id)%628)/100,distance=Math.sqrt(i)*74;
+  atlas.points.push([node.w,Math.round(c.x+Math.cos(angle)*distance),Math.round(c.y+Math.sin(angle)*distance),
+   Math.round(c.z+Math.sin(angle*2)*Math.min(distance*.08,100)+(hash(node.w)%90)-45),c.index]);
+  const r=atlas.regions[c.region];r.count++;atlas.meta.entries++;
+  c.radius=Math.max(c.radius,Math.ceil(distance+140));
+  r.radius=Math.max(r.radius,Math.ceil(Math.hypot(c.x-r.x,c.y-r.y)+c.radius+300));
+  atlas.extent=Math.max(atlas.extent,Math.ceil(Math.hypot(r.x,r.y)+r.radius));
+  atlas.meta.methods[method]=(atlas.meta.methods[method]||0)+1;
+ }
+ fs.writeFileSync(file,'window.WORD_GALAXY_DATA='+JSON.stringify(atlas)+';\n');
+ const creditFile=path.join(root,'dist/galaxy-attribution.json'),credit=JSON.parse(fs.readFileSync(creditFile,'utf8'));
+ Object.assign(credit,atlas.meta,{source_sha256:crypto.createHash('sha256').update(model.nodes.map(n=>n.w+'\t'+n.en).join('\n')).digest('hex')});
+ fs.writeFileSync(creditFile,JSON.stringify(credit,null,2)+'\n');
+ process.exit(0);
+}
 const spelling=placeSpellings();
 const extent=Math.max(...regions.map(r=>Math.hypot(r.x,r.y)+r.radius));
 const payload={version:1,regions:regions.map(({id,label,en,color,index,x,y,radius,count,clusters})=>({id,label,en,color,index,x:Math.round(x),y:Math.round(y),radius:Math.ceil(radius),count,clusters})),clusters:clusters.map(({id,label,en,index,region,x,y,z,radius,count,base,featured})=>({id,label,en,index,region,x:Math.round(x),y:Math.round(y),z,radius:Math.ceil(radius),count,base,featured})),points,spelling,extent:Math.ceil(extent),meta:{entries:points.length+spelling.count,policy:'Editorial navigation groups based on primary definitions, explicit anchors, parts of speech and documented neighbours. Proximity is not a synonym, root or etymology claim. Positions within each cluster are preserved; clusters and regions are packed apart. Spelling-dictionary words join the topic of their meaning or base word, else a word-formation group.',methods:Object.fromEntries([...new Set([...assigned.values()].map(a=>a.method))].map(method=>[method,[...assigned.values()].filter(a=>a.method===method).length])),spellingMethods:spelling.methods}};

@@ -5,8 +5,8 @@
   "archived_records": 21145,
   "retained_homonyms_and_derivatives": 131,
   "merged_capitalization_variants": 2,
-  "headwords": 91186,
-  "single_words": 87479,
+  "headwords": 91198,
+  "single_words": 87491,
   "multiword_entries": 3707,
   "preserved_files": {
     "data.js": "8a0c16c7eea3864cef98c2998a309429aedbd8b03b24aa999bedb4ce21c3dc2c",
@@ -40,5 +40,5 @@
   "verification_reviewed_entries": 22208,
   "verification_quarantined_entries": 1,
   "orthography_entries": 68642,
-  "connections": 237241
+  "connections": 237262
 }
