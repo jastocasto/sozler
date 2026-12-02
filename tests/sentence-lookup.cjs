@@ -69,6 +69,10 @@ assert.equal($('interpret-az').value,'Daha ənənəvi yanaşma');
 assert.equal(host.querySelectorAll('textarea').length,2);
 assert.equal(host.querySelector('select,form'),null);
 assert(!host.querySelector('.interpret-more').open);
+host.querySelector('.interpret-switch').click();
+assert.equal(host.querySelector('.interpret-panel textarea').id,'interpret-az');
+assert.equal($('interpret-en').value,examples[0]);
+assert.equal($('interpret-az').value,'Daha ənənəvi yanaşma');
 assert.equal(window.SozStudyUI.readRoute('#study/sentences'),'sentences');
 
 const { restoreModel }=require('../dist/model.js');

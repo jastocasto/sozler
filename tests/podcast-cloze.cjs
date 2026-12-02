@@ -11,7 +11,7 @@ for(const item of items){
 }
 const home=$('studyToday'),picker=$('homeNewWordLevel');
 picker.value='A2';picker.dispatchEvent(new window.Event('change'));
-home.querySelector('.study-cta').click();
+home.querySelector('.desk-vocab .desk-tile').click();
 assert.equal(window.location.hash,'#study/vocab/new');
 assert.match($('studyVocab').textContent,/A2/);
 go('#study');

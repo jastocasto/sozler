@@ -94,11 +94,19 @@ function mount({host,model,analyze,navigate,openWord}) {
 
  const pane=el('div','interpret');
  const panels=el('div','interpret-panels');
- const fields={}, variantSlots={};
- for (const [lang,name,hint] of [['en','English','Type in English…'],['az','Azərbaycan dili','Azərbaycanca yazın…']]) {
+ const fields={}, variantSlots={}, sheets={};
+ let first='en';
+ const swap=button('','interpret-switch',()=>{
+  first=first==='en'?'az':'en';
+  panels.replaceChildren(sheets[first],swap,sheets[first==='en'?'az':'en']);
+  swap.focus();
+ });
+ swap.setAttribute('aria-label','Dillərin yerini dəyiş');swap.title='Dillərin yerini dəyiş';
+ swap.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h16m-4-4 4 4-4 4M21 16H5m4-4-4 4 4 4"/></svg>';
+ for (const [lang,name,hint] of [['en','İngiliscə','Type in English…'],['az','Azərbaycanca','Azərbaycanca yazın…']]) {
   const panel=el('div','interpret-panel'), field=el('textarea'), label=el('label','',name);
   field.id='interpret-'+lang;field.lang=lang;field.rows=4;field.maxLength=maxLength;field.placeholder=hint;
-  label.setAttribute('for',field.id);label.lang=lang;
+  label.setAttribute('for',field.id);label.lang='az';panel.dataset.lang=lang;sheets[lang]=panel;
   fields[lang]=field;
   field.addEventListener('compositionstart',()=>edit(lang,true));
   field.addEventListener('input',event=>edit(lang,event.isComposing || composing===lang));
@@ -106,8 +114,9 @@ function mount({host,model,analyze,navigate,openWord}) {
   variantSlots[lang]=el('div','interpret-variants');
   panel.append(label,field,variantSlots[lang]);panels.append(panel);
  }
+ panels.replaceChildren(sheets.en,swap,sheets.az);
  const status=el('p','study-note sentence-status');status.setAttribute('role','status');
- const retry=button('Retry translation','study-text-link',()=>edit(source,false,true));
+ const retry=button('Yenidən tərcümə et','study-text-link',()=>edit(source,false,true));
  const extras=el('div','interpret-extras');
  retry.hidden=true;
  pane.append(panels,status,retry,extras);
@@ -117,7 +126,7 @@ function mount({host,model,analyze,navigate,openWord}) {
  function showVariants(job,answer,machine,context){
   const lang=target(),slot=variantSlots[lang];
   const list=el('ul','interpret-variant-list');
-  list.setAttribute('aria-label','Alternative translations');
+  list.setAttribute('aria-label','Başqa tərcümələr');
   slot.replaceChildren(list);
   // Compare wording without equating different sentence types or numbers.
   const normalize=text=>text.normalize('NFC').replace(/[’‘]/gu,"'").replace(/\s+/gu,' ').trim();
@@ -126,8 +135,9 @@ function mount({host,model,analyze,navigate,openWord}) {
   function add(label,text){
    if(!current() || !text || seen.has(normalize(text)) || list.childElementCount>=2)return;
    seen.add(normalize(text));
+   const labels={'Conversational':'Danışıq dili','More formal':'Daha rəsmi','Alternative':'Başqa variant','More literal':'Sözbəsöz'};
    const item=el('li'),phrase=el('span','',text);phrase.lang=lang;
-   item.append(el('span','interpret-variant-label',label),phrase);list.append(item);
+   item.append(el('span','interpret-variant-label',labels[label]||label),phrase);list.append(item);
   }
   job.result.alternatives.forEach((text,i)=>add(i?'More formal':'Conversational',text));
   if(list.childElementCount===2)return;
@@ -194,7 +204,7 @@ function mount({host,model,analyze,navigate,openWord}) {
  }
  function more(result,original,expression,machine,notes) {
   const disclosure=el('details','interpret-more');
-  disclosure.append(el('summary','','Explore wording'));
+  disclosure.append(el('summary','','İfadəni araşdır'));
   disclosure.addEventListener('toggle',async()=>{
    if(!disclosure.open || disclosure.childElementCount>1)return;
    const content=el('div','interpret-readings');disclosure.append(content);
@@ -276,7 +286,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   if(!result){unfinished=false;status.textContent='';return;}
   const job={id,text,result};
   if(result.complete){complete(job,result.translation);return;}
-  status.textContent='Interpreting…';
+  status.textContent='Tərcümə edilir…';
   try{
    if(source==='az' && text.includes(' ') && text.length<=60){
     try {await model.ensureText();} catch { /* The language pack also works without the dictionary. */ }

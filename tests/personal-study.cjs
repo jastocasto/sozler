@@ -12,7 +12,7 @@ function tab(id){doc.querySelector('[data-app-tab="'+id+'"]').click();}
 function openVocabulary(app){
  const nav=app.$('appTabs');
  nav.querySelector('[data-app-tab="home"]').click();
- [...app.$('studyToday').querySelectorAll('button')].find(b=>b.textContent==='Vocabulary & banks').click();
+ app.$('studyToday').querySelector('.desk-banks .desk-tile').click();
  assert.equal(nav.querySelector('[aria-current]').dataset.appTab,'home');
 }
 function go(hash){window.location.hash=hash;window.dispatchEvent(new window.Event('hashchange'));}
@@ -41,19 +41,18 @@ assert.equal($('studyHeading').textContent,'gözəl');
 assert($('studyPracticeContent').textContent.includes('What does this word mean?'));
 
 tab('home');
-const cards=[...$('studyToday').querySelectorAll('[data-study-task]')].map(x=>x.dataset.studyTask);
-assert.deepEqual(cards,['media','clips','speaking']);
-$('studyToday').querySelector('[data-study-task="media"]').click();
+assert.equal($('studyToday').querySelectorAll('.desk-tile').length,8);
+$('studyToday').querySelector('.desk-media .desk-tile').click();
 assert.equal($('studyMediaContent').querySelector('[target="_blank"]').rel,'noopener noreferrer');
 
 go('#study/media/akinchi-heritage');
 assert($('studyMediaContent').textContent.includes('Bakıda memarlıq irsinin taleyi'));
 tab('settings');$('studyMinutes').value='15';$('studySpeaking').checked=false;
-$('studyNewWords').value='6';$('studySaveSettings').click();
+$('studySaveSettings').click();
 assert($('studySettingsStatus').textContent.includes('updated'));
-tab('home');assert($('studyToday').textContent.includes('15 min planned'));
-assert($('studyToday').textContent.includes('Learn 6 words'));
-assert(!$('studyToday').querySelector('[data-study-task="speaking"]'));
+tab('home');assert($('studyToday').textContent.includes('15 dəqiqəlik plan'));
+assert($('studyToday').textContent.includes('0 / 10'));
+go('#study/resources');assert(!$('studyDaily').querySelector('[data-study-task="speaking"]'));
 
 const store=window.SozStudyUI.createStore(h.model);
 store.setContext('gözəl',{text:'Nə gözəl sualdır!',source:'https://www.youtube.com/watch?v=Y93NbcHsmHI',seconds:568});
@@ -89,11 +88,11 @@ assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTa
 assert(!restored.$('search').disabled);
 restored.$('appTabs').querySelector('[data-app-tab="home"]').click();
 assert.equal(restored.window.SozApp.inspect().page,'study');
-assert(restored.$('studyToday').textContent.includes('15 min planned'));
+assert(restored.$('studyToday').textContent.includes('15 dəqiqəlik plan'));
 const restoredDoc=restored.window.document;
-assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Home','Interpret','Settings']);
+assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Ana səhifə','Tərcümə','Ayarlar']);
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
-restored.$('studyToday').querySelector('.study-cta').click();
+restored.$('studyToday').querySelector('.desk-vocab .desk-tile').click();
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
 assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
 restored.model.ensureText();
@@ -143,7 +142,7 @@ function dragToBank(level) {
 }
 const taught=[];
 for(let bank=1;bank<=3;bank++){
- for(let i=0;i<6;i++){
+ for(let i=0;i<10;i++){
   const newWord=restoredDoc.querySelector('.vocab-prompt-heading h2').textContent;
   if(bank===1)taught.push(newWord);
   else assert.equal(newWord,taught[i]);
@@ -160,6 +159,7 @@ for(let bank=1;bank<=3;bank++){
   else if(i===0)dragToBank(bank);
   else if(i%2)press('ArrowRight');
   else restoredDoc.querySelector('.vocab-rate[data-rating="'+bank+'"]').click();
+  if(bank===1&&i===9)restoredDoc.querySelector('.vocab-repeat').click();
   const pile=restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="'+Math.min(2,bank)+'"] strong');
   assert(Number(pile.textContent)>=i+1||bank===3);
  }
@@ -173,7 +173,7 @@ reveal();
 press('y');
 assert.equal(restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="3"] strong').textContent,'1');
 openVocabulary(restored);
-assert(restored.$('studyVocab').textContent.includes('1 / 6 mastered today'));
+assert(restored.$('studyVocab').textContent.includes('10 / 10 yeni söz məşq etdin'));
 restoredDoc.querySelector('.vocab-bank[data-rating="3"]').click();
 assert(restoredDoc.querySelector(`[data-word="${taught[1]}"]`),'A successful final recall puts the word in the proficient bank');
 assert(!restoredDoc.querySelector(`[data-word="${taught[0]}"]`),'A failed final recall keeps the word in the deck');
@@ -185,7 +185,7 @@ assert.equal(restored.window.document.querySelector('.galaxy-studio').dataset.ma
 
 const reader=$('studyReadingContent');
 tab('home');
-const bookAction=[...$('studyToday').querySelectorAll('button')].find(button=>button.textContent==='Open Qaranlıq günəş');
+const bookAction=$('studyToday').querySelector('.desk-book button');
 assert(bookAction,'A fresh home screen offers the book directly');
 bookAction.click();
 assert(reader.querySelector('.reader-jacket-art').src.endsWith('/qaranliq-gunes-cover.jpg'));
@@ -233,7 +233,8 @@ go('#study/read');
 assert(reader.querySelector('.reader-book').textContent.includes('9 pages'));
 assert.equal(reader.querySelector('.reader-book .study-cta').textContent,'Open book · Page 17');
 tab('home');
-assert($('studyToday').textContent.includes('Continue Qaranlıq günəş'));
+assert($('studyToday').textContent.includes('Qaranlıq günəş'));
+$('studyToday').querySelector('.desk-book button').click();assert.equal(reader.querySelector('.reader-folio').textContent,'17');
 
 // A browser with the previous bundle and a personal OCR scan of a now-published
 // folio sees one corrected copy. Existing notes, other books and new edits survive.
@@ -268,10 +269,10 @@ store.setSettings({newWords:10});
 window.dispatchEvent(new window.Event('pageshow'));
 openVocabulary(h);
 choose('vocabNewWordLevel','A2');
-assert.equal($('studyVocab').querySelector('.study-cta').textContent,'Learn 10 A2 words');
+assert.equal($('studyVocab').querySelector('.study-cta').textContent,'10 söz öyrən');
 tab('home');
-assert.equal($('studyToday').querySelector('.study-cta').textContent,'Learn 10 A2 words');
-$('studyToday').querySelector('.study-cta').click();
+assert.equal($('homeNewWordLevel').value,'A2');
+$('studyToday').querySelector('.desk-vocab .desk-tile').click();
 h.model.ensureText();
 const a2Words=new Set();
 for(let i=0;i<10;i++){
@@ -291,6 +292,6 @@ assert.equal(a2Words.size,10);
 openVocabulary(h);
 assert.equal($('vocabNewWordLevel').value,'A2');
 choose('vocabNewWordLevel','A1');
-$('studyVocab').querySelector('.study-cta').click();
+$('studyVocab').querySelector('.vocab-repeat').click();
 assert.equal($('studyVocab').querySelector('.vocab-word-level').textContent,'A2','Changing the level preserves the cards already in today’s drill');
 console.log('PASS study navigation, daily card and bank flow, level-filtered decks, usage metadata, map mastery, and attached media and reading sources.');

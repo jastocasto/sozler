@@ -34,3 +34,24 @@
  .interpret-panels { grid-template-columns:minmax(0,1fr); }
  .study-page .interpret-panel textarea { min-height:110px; }
 }
+.interpret-panels {
+ grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); gap:0; align-items:stretch;
+ overflow:visible; border:0; background:none;
+}
+.interpret-panel {
+ padding:clamp(16px,3vw,30px); border:1px solid var(--app-line); border-radius:16px;
+}
+.interpret-panel label { display:flex; align-items:center; gap:.55em; color:var(--app-ink); }
+.interpret-panel label::before { content:""; width:.52em; height:.52em; border-radius:50%; background:#b48b48; }
+.interpret-panel[data-lang="az"] label::before { background:#4a9a83; }
+.interpret-switch {
+ align-self:center; justify-self:center; display:grid; place-items:center; width:44px; height:44px;
+ border:1px solid var(--app-line); border-radius:50%; background:var(--app-paper); color:var(--app-ink);
+}
+.interpret-switch:hover,.interpret-switch:focus-visible { color:var(--app-accent,var(--app-ink)); border-color:currentColor; }
+.interpret-panel:focus-within { border-color:var(--app-muted); }
+@media(max-width:640px){
+ .interpret-panels { grid-template-columns:minmax(0,1fr); }
+ .interpret-switch { z-index:1; margin-block:-10px; }
+ .interpret-switch svg { transform:rotate(90deg); }
+}

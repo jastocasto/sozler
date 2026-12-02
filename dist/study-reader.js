@@ -386,7 +386,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if (!entry) return null;
   const continuing=currentId(bookmark())===entry.id;
   const route=book&&entry.title===bookTitle&&!continuing?'read/cover':'read/'+entry.id;
-  return {route,label:(continuing?'Continue ':'Open ')+entry.title};
+  return {route,title:entry.title,label:(continuing?'Continue ':'Open ')+entry.title};
  }
  function showCover(entries) {
   const entry=resumeReading(bookPagesIn(entries));

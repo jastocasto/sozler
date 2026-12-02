@@ -293,3 +293,44 @@
 .cloze-options [data-result=correct] { background:#b4edc4; border-color:#398656; color:#10351e; }
 .cloze-options [data-result=incorrect] { background:#f9cecb; border-color:#b06965; color:#582422; }
 .cloze-feedback p { margin:.35em 0 1em; }
+
+/* The desk keeps two short columns at phone widths. Controls beneath a tile remain separate tap targets. */
+.desk-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.8vw,18px); max-width:800px; margin-inline:auto; }
+.study-page[data-desk="today"] .study-heading { max-width:800px; margin-inline:auto; }
+.desk-card { --tile-color:var(--app-muted); min-width:0; display:flex; flex-direction:column; background:var(--app-paper); border:1px solid var(--app-line); border-radius:14px; }
+.desk-vocab { --tile-color:#4c7963; }
+.desk-weekly { --tile-color:#81613f; }
+.desk-vocab,.desk-weekly { background:color-mix(in srgb,var(--tile-color) 7%,var(--app-paper)); border-color:color-mix(in srgb,var(--tile-color) 42%,var(--app-line)); }
+:root[data-soz-theme="dark"] .desk-vocab { --tile-color:#9ec7ad; }
+:root[data-soz-theme="dark"] .desk-weekly { --tile-color:#d9b583; }
+.study-page .desk-tile { flex:1; display:flex; flex-direction:column; align-items:stretch; text-align:start; padding:clamp(12px,2.8vw,23px); min-height:116px; width:100%; border:0; background:transparent; border-radius:13px; color:var(--app-ink); cursor:pointer; }
+.desk-tile:hover { background:color-mix(in srgb,var(--tile-color) 5%,transparent); }
+.desk-tile:active { transform:translateY(1px); }
+.desk-tile-top { display:flex; align-items:center; justify-content:space-between; color:var(--tile-color); margin-bottom:15px; }
+.desk-tile svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linejoin:round; stroke-linecap:round; }
+.desk-title,.desk-detail { display:block; }
+.desk-title { font:500 clamp(1.15rem,3.9vw,1.7rem)/1.12 var(--word-font); letter-spacing:-.025em; overflow-wrap:anywhere; }
+.desk-detail { font:500 .78rem/1.4 var(--app-font); color:var(--app-muted); margin-top:7px; }
+.desk-card .vocab-level-filter { display:block; padding:0 clamp(6px,1.8vw,14px); margin:0; }
+.desk-card .vocab-level-filter span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.desk-card .vocab-level-filter select { font:600 .75rem/1.35 var(--app-font); border:0; border-top:1px solid var(--app-line); border-radius:0; background:transparent; color:var(--app-ink); min-height:44px; width:100%; max-width:100%; margin:0; padding:4px; }
+.weekly-lesson { width:min(100%,700px); display:grid; gap:16px; }
+.weekly-rule,.weekly-work { padding:clamp(16px,4vw,30px); border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }
+.weekly-rule { background:color-mix(in srgb,#ad9465 8%,var(--app-paper)); }
+.weekly-rule h2,.weekly-work h3 { margin:7px 0 14px; }
+.weekly-kicker,.weekly-forms { color:var(--app-muted); font:600 .82rem/1.4 var(--app-font); }
+.weekly-line,.weekly-prompt,.weekly-own,.weekly-model { display:block; margin:14px 0; font:500 clamp(1.2rem,3vw,1.6rem)/1.5 var(--word-font); }
+.weekly-line mark { background:color-mix(in srgb,#bf9c40 25%,var(--app-paper)); color:inherit; border-radius:4px; padding:0 .13em; }
+.weekly-meaning summary { cursor:pointer; padding:10px 0; }
+.weekly-work :is(.study-cta,.study-button,.study-text-link) { margin:6px 7px 0 0; }
+.weekly-options { display:flex; flex-wrap:wrap; }
+.weekly-work .study-input { width:100%; }
+.weekly-work [data-result="correct"] { background:#c0e8cd; color:#173a26; opacity:1; }
+.weekly-work [data-result="incorrect"] { background:var(--app-soft); text-decoration:line-through; }
+.weekly-feedback:not(:empty) { margin-top:15px; }
+.weekly-feedback button { display:block; }
+.weekly-own { padding-inline-start:12px; border-inline-start:2px solid var(--app-line); }
+.vocab-fireworks { position:fixed; z-index:20; inset:0; pointer-events:none; overflow:hidden; }
+.vocab-fireworks i { position:absolute; top:calc(26% + var(--burst)*8%); left:calc(16% + var(--burst)*33%); width:4px; height:9px; border-radius:3px; background:var(--spark); opacity:0; animation:study-firework 850ms ease-out calc(var(--burst)*140ms) both; }
+@keyframes study-firework { 0% {opacity:0;transform:rotate(calc(var(--ray)*30deg)) translateY(-3px) scale(.4)} 20% {opacity:1} 100% {opacity:0;transform:rotate(calc(var(--ray)*30deg)) translateY(-74px) scale(.65)} }
+@media(prefers-reduced-motion:reduce){.vocab-fireworks{display:none}.desk-tile:active{transform:none}}

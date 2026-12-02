@@ -465,7 +465,7 @@ window.SozSiteWords?.holdDefinitions($('meaningCard'),(word,lang)=>{
   const analysis=morphology?.analyze(word).find(entry=>entry.node&&!entry.loose);
   if(analysis){chooseAnalysis(analysis);return;}
   const printed=window.SozSiteWords.find(word);
-  openPrinted(printed||{word,label:'Interpret'});return;
+  openPrinted(printed||{word,label:'Tərcümə'});return;
  }
  heldEnglish={word,hits:[]};
  const request=heldEnglish;
@@ -520,7 +520,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  if(printedEntry&&(printedEntry.en||!exact&&!analysisItems.length)){
   state.searchItems.splice(exact?1:0,0,{printedEntry});
  }else if(!exact&&!analysisItems.length&&!forms.length&&/^[\p{L}\p{M}’'-]+$/u.test(query.trim())){
-  state.searchItems.push({printedEntry:{word:query.trim(),label:'Interpret',lang:englishQuery?'en':'az'}});
+  state.searchItems.push({printedEntry:{word:query.trim(),label:'Tərcümə',lang:englishQuery?'en':'az'}});
  }
  const nameHits=nameBook.matches(query);
  const exactName=nameBook.exact(query),alternativeNames=nameBook.alternatives(query);
@@ -558,7 +558,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   if(n.sentenceQuery){
    const b=html('button','search-option sentence-search-option');b.id='search-option-'+i;
    b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
-   b.append(html('strong','','Cümləni təhlil et'),html('small','preview-en','Interpret ↗'));
+   b.append(html('strong','','Cümləni tərcümə et'),html('small','preview-en','Tərcümə ↗'));
    b.onpointerdown=e=>e.preventDefault();b.onclick=()=>lookupSentence(n.sentenceQuery);result.append(b);continue;
   }
   if(n.analysis||n.conjugationOf){result.append(analysisOption(n,i));continue;}

@@ -10,6 +10,7 @@ const intervals = [1, 3, 7, 14, 30, 60, 120, 180];
 const cardIntervals = [1, 3, 7];
 const cardDecks = ['new', 'review'];
 const newWordLevels = Object.freeze(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
+const rankTracks = Object.freeze(Array.from({length:10}, (_, i) => 'rank-' + (i + 1)));
 const dayMs = 86400000;
 const calendar = new Intl.DateTimeFormat('en-CA', {
   timeZone:'Asia/Baku', year:'numeric', month:'2-digit', day:'2-digit'
@@ -64,6 +65,10 @@ function checkedSettings(value) {
   if ('newWordLevel' in value) {
     if (value.newWordLevel !== '' && !newWordLevels.includes(value.newWordLevel)) throw new Error('Choose a vocabulary level from A1 to C2');
     result.newWordLevel = value.newWordLevel;
+  }
+  if ('vocabTrack' in value) {
+    if (!['auto', ...rankTracks, ...newWordLevels].includes(value.vocabTrack)) throw new Error('Unknown vocabulary track');
+    result.vocabTrack = value.vocabTrack;
   }
   if ('startPage' in value) {
     if (value.startPage !== 'atlas' && value.startPage !== 'today') throw new Error('Choose the atlas or today’s practice');
@@ -340,7 +345,8 @@ function create(options = {}) {
       const {channel, correct, condition = null, selfReported = channel === 'use'} = raw;
       if (!channels.includes(channel) || typeof correct !== 'boolean' || typeof selfReported !== 'boolean' ||
           (condition !== null && !conditions.includes(condition))) throw new Error('Invalid study answer');
-      return {...header, kind, key, channel, correct, condition, selfReported};
+      const response = raw.response === undefined ? null : checkedLabel(raw.response, 550, 'lesson response');
+      return {...header, kind, key, channel, correct, condition, selfReported, ...(response ? {response} : {})};
     }
     if (kind !== 'word') throw new Error('Only words can be added or rated manually');
     if (op === 'track') return {...header, kind, key};
@@ -586,7 +592,7 @@ function create(options = {}) {
       refresh();
       const data=current(), at=clock(), day=dayKey(at), work=data.days.get(day);
       const target=dailyCardTarget(data,work);
-      if (!work || work.newCards.size < target || [...work.newCards].some(key=>data.words.get(key)?.rating!==3)) return false;
+      if (!work || work.newCards.size < target) return false;
       return commit({op:'extraCards', value:target+10},at);
     },
     day:today, plan, summary, reviewCards, rateCard, newCardQueue, cardPrompt, checkCard,
@@ -612,7 +618,7 @@ function create(options = {}) {
   };
 }
 
-const api = {create, dayKey, channels:[...channels], newWordLevels};
+const api = {create, dayKey, channels:[...channels], newWordLevels, rankTracks};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SozStudyModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

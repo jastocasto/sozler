@@ -41,10 +41,10 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   return control;
  }
  function status(summary = study.summary(model.nodes.length)) {
-  const {newWordLevel} = study.settings();
+  const newWordLevel = study.settings().vocabTrack || 'auto';
   const started = summary.today.newCards, target = summary.today.cardTarget;
-  const learnLabel = 'Learn ' + words(target,newWordLevel ? newWordLevel + ' word' : 'word');
-  return {target, started, completed:summary.today.newMastered, due:summary.dueCards, newWordLevel, learnLabel};
+  const learnLabel = '10 söz öyrən';
+  return {target, started, completed:started, due:summary.dueCards, newWordLevel, learnLabel};
  }
  function wordMeter(value, maximum, label) {
   const meter = element('progress');
@@ -71,16 +71,20 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
  function levelPicker(id,changed) {
   const filter = element('label', 'vocab-level-filter');
   const select = element('select');select.id = id;
-  for (const value of ['',...root.SozStudyModel.newWordLevels]) {
-   const option = element('option', '', value || 'Any level');
-   option.value = value;option.selected = value === study.settings().newWordLevel;select.append(option);
+  const track=study.settings().vocabTrack||'auto';
+  const next=discover(study.day(),new Set(),'auto'),rank=next&&model.frequency(next)?.rank;
+  const bandName=band=>((band-1)*1000+1)+'–'+(band*1000);
+  const modes=[['auto','Sıra ilə'+(rank?' · '+bandName(Math.ceil(rank/1000)):'')]];
+  for(const [index,value] of root.SozStudyModel.rankTracks.entries())modes.push([value,bandName(index+1)]);
+  for(const value of root.SozStudyModel.newWordLevels)modes.push([value,value]);
+  for(const [value,label] of modes){
+   const option=element('option','',label);option.value=value;option.selected=value===track;select.append(option);
   }
-  select.addEventListener('change', () => {
-   study.setSettings({newWordLevel:select.value});
-   changed();
-   onChange();
+  select.setAttribute('aria-label','Yeni sözlərin seçimi');
+  select.addEventListener('change',()=>{
+   study.setSettings({vocabTrack:select.value});changed();onChange();
   });
-  filter.append(element('span', '', 'Level for new words'),select);
+  filter.append(element('span','','Söz seçimi'),select);
   return filter;
  }
  function moreWords(){
@@ -90,12 +94,13 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
  function dailyDecks(summary) {
   const {target, started, completed, due, newWordLevel, learnLabel} = status(summary), grid = element('div', 'vocab-decks');
   const fresh = element('section', 'study-section vocab-deck-tile');
-  fresh.append(element('h2', '', 'New words'), element('p', '', completed + ' / ' + target + ' mastered today'),
-   wordMeter(completed, target, 'New words mastered today'));
+  fresh.append(element('h2', '', 'New words'), element('p', '', completed + ' / ' + target + ' yeni söz məşq etdin'),
+   wordMeter(completed, target, 'Bu gün məşq etdiyin yeni sözlər'));
   const start = button(completed >= target ? 'Daha 10 söz' : started ? 'Continue new words' : learnLabel,
    'study-cta', completed >= target ? moreWords : () => navigate('vocab/new'));
   const filter = levelPicker('vocabNewWordLevel',()=>{if (!started && !start.disabled) start.textContent = status(summary).learnLabel;});
   fresh.append(filter,start);
+  if(study.newCardQueue().length)fresh.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
   const review = element('section', 'study-section vocab-deck-tile');
   review.append(element('h2', '', 'Review'), element('p', '', due ? words(due, 'word') + ' due today' : 'You’re caught up on reviews.'));
   const next = button('Review due words', 'study-button', () => navigate('vocab/review'));
@@ -153,27 +158,45 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
  }
  function nextWord(day, {target, started, newWordLevel}) {
   if (deck.mode === 'new') {
-   if (started < target) {
-    const fresh = discover(day,skipped,newWordLevel);
-    if (fresh) return fresh;
-   }
+   return started < target ? discover(day,skipped,newWordLevel) : null;
+  }
+  if(deck.mode==='repeat'){
    const word = study.newCardQueue().find(key => !skipped.has(key));
    return model.byWord.get(word) || null;
   }
   const word = study.reviewCards({level:deck.level, dueOnly:deck.level === undefined}).find(key => !skipped.has(key));
   return model.byWord.get(word) || null;
  }
- function finished(body, {target, completed, due, newWordLevel}) {
-  const unavailable = newWordLevel ? 'No more ' + newWordLevel + ' cards available' : 'No more available cards';
-  const title = deck.mode === 'new' ? (completed >= target ? 'Daily goal complete' : unavailable) : 'Review complete';
-  body.append(element('h2', '', title));
-  if (deck.mode === 'new') body.append(element('p', '', completed + ' / ' + target + ' new words mastered today.'));
-  const controls = element('div', 'vocab-card-actions');
-  if (deck.mode==='new' && completed>=target) controls.append(button('Daha 10 söz','study-cta',()=>{
+ function celebrate(){
+  if(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  const sky=element('div','vocab-fireworks');sky.setAttribute('aria-hidden','true');
+  for(let burst=0;burst<3;burst++){
+   for(let ray=0;ray<12;ray++){
+    const spark=element('i');spark.style.setProperty('--burst',burst);spark.style.setProperty('--ray',ray);
+    spark.style.setProperty('--spark',['var(--mastery-az)','#49a981','#8f82d4','#e1b740'][ray%4]);
+    sky.append(spark);
+   }
+  }
+  host.append(sky);setTimeout(()=>sky.remove(),1500);
+ }
+ function finished(body,{target,completed,due},justFinished){
+  const fresh=deck.mode==='new',goal=fresh&&completed>=target;
+  const title=goal?'Afərin!':fresh?'Bu seçimdə yeni söz qalmayıb':'Təkrar bitdi';
+  body.append(element('h2','vocab-finish-title',title));
+  if(goal){
+   body.append(element('p','',completed+' yeni sözlə məşq etdin. Daha 10 sözlə davam etmək istəyirsən?'));
+   if(justFinished)celebrate();
+  }else if(fresh){
+   body.append(element('p','study-note','Başqa söz qrupu seç.'));
+   body.append(levelPicker('nextWordTrack',()=>{skipped=new Set();render(true);}));
+  }
+  const controls=element('div','vocab-card-actions');
+  if(goal)controls.append(button('Daha 10 söz','study-cta',()=>{
    study.extendNewCards();skipped=new Set();render(true);
   }));
-  controls.append(button('Back to vocabulary', 'study-cta', landFromDeck));
-  if (deck.mode === 'new' && due) controls.append(button('Review due words', 'study-button', () => navigate('vocab/review')));
+  controls.append(button(goal?'Bu günlük kifayətdir':'Söz banklarına qayıt','study-button',goal?()=>navigate('today'):landFromDeck));
+  if(goal&&study.newCardQueue().length)controls.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
+  if(fresh&&due)controls.append(button('Sözləri təkrarla','study-text-link',()=>navigate('vocab/review')));
   body.append(controls);
  }
  function stopVoice() {
@@ -330,12 +353,12 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   let showing=false, ready=false, waiting=false, requested=false;
   function rate(grade,from=scene.getBoundingClientRect()) {
    if (!host.contains(body)||!deck) return;
-   if (!study.checkCard(prompt,deck.mode,reverse?grade===3:null,grade,{selfReported:true,direct:true})) {
+   if (!study.checkCard(prompt,deck.mode==='repeat'?'new':deck.mode,reverse?grade===3:null,grade,{selfReported:true,direct:true})) {
     render(true,'This card was already updated.');return;
    }
    onChange();
    const updated=study.cardPrompt(node.w);
-   render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]));
+   render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]),true);
    flyToBank(node.w,grade,from,updated.rating===grade && grade!==prompt.rating);
   }
   function show(answer) {
@@ -417,23 +440,23 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   }
   load();
  }
- function render(moveFocus = false, message = '') {
+ function render(moveFocus = false, message = '', afterRating = false) {
   stopVoice();flight?.cancel();cardKeys=null;
   const day=updateDay(), summary=study.summary(model.nodes.length),counts=status(summary),node=nextWord(day,counts);
   const content = element('div','vocab-session');
   const toolbar = element('div','vocab-session-tools'), {target, completed, due} = counts;
   toolbar.append(button('Vocabulary','study-text-link',landFromDeck));
-  if (deck.mode === 'new') toolbar.append(element('span','vocab-session-count',completed+' / '+target+' mastered'));
+  if (deck.mode === 'new') toolbar.append(element('span','vocab-session-count',completed+' / '+target+' yeni söz'));
   else if (deck.level === undefined) toolbar.append(element('span','vocab-session-count',words(due,'word')+' due'));
   const card=element('section','study-section vocab-card'), body=element('div','vocab-card-content');
   const targets=ratingButtons(summary.ratings,level=>{
    if (node) cardKeys?.rate(level);
    else navigate('vocab/bank/'+level);
   },!node);
-  card.append(body,targets);content.append(toolbar,card);
+  card.append(body);if(node)card.append(targets);content.append(toolbar,card);
   const feedback = element('p','vocab-feedback',message);feedback.setAttribute('role','status');
   content.append(feedback);host.replaceChildren(content);
-  if (!node) { finished(body,counts);if (moveFocus) body.querySelector('button')?.focus?.({preventScroll:true});return; }
+  if (!node) { finished(body,counts,afterRating);if (moveFocus) body.querySelector('button')?.focus?.({preventScroll:true});return; }
   const prompt = study.cardPrompt(node.w);
   if (prompt.rating!==null) {
    const current=targets.children[prompt.rating];
