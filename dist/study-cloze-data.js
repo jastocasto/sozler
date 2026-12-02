@@ -177,5 +177,17 @@ grammar('until','-ana / -ənə qədər','The dative form before qədər sets an 
  ['Yağış ___, kafedə qaldıq.','kəsmək · We stayed until the rain stopped.','kəsənə qədər','kəsən kimi','kəsdikcə'],
  ['Sən işi ___, mən yeməyi isti saxlayacağam.','bitirmək · I’ll keep the food warm until you finish.','bitirənə qədər','bitirən kimi','bitirsən də']
 ]);
+grammar('allow-action','…masına / …məsinə imkan vermək','In uşağın danışmasına, uşağın names the speaker. Danış-ma-sı names that child’s speaking. The last -na puts the action in the dative required by imkan vermək.',[
+ ['Uşağın fikrini ___ imkan ver.','bitirmək · Give the child a chance to finish their thought.','bitirməsinə','bitirməsini','bitirəndə'],
+ ['Müəllim hər şagirdin sual ___ imkan verdi.','vermək · Every pupil got a chance to ask a question.','verməsinə','verməsini','verdikcə'],
+ ['Səs-küy körpənin ___ imkan vermədi.','yatmaq · The noise kept the baby from sleeping.','yatmasına','yatmasını','yatarkən'],
+ ['Qoy əvvəlcə Leyla danışsın. Onun sözünü ___ imkan ver.','demək · Let Leyla have her say first.','deməsinə','deməsini','deyəndə']
+]);
+grammar('while-or-progress','oxuyarkən / oxuduqca','-arkən / -ərkən puts one event inside the time of another. -dıqca and its vowel variants link continued or repeated action to a result.',[
+ ['Kitabı ___ telefonuma zəng gəldi.','oxumaq · The phone rang once in the middle of my reading.','oxuyarkən','oxuduqca','oxuyana qədər'],
+ ['Eyni hekayəni təkrar-təkrar ___ əvvəllər gözdən qaçırdığım detalları daha yaxşı görürəm.','oxumaq · With each reading, I notice more.','oxuduqca','oxumazdan əvvəl','oxuyana qədər'],
+ ['Sahil boyunca ___ təsadüfən köhnə dostuma rast gəldim.','gəzmək · I happened to meet an old friend during a walk.','gəzərkən','gəzdikcə','gəzənə qədər'],
+ ['Daha çox adamla ___ Bakı ləhcəsini başa düşmək mənim üçün getdikcə asanlaşır.','danışmaq · Understanding the Baku accent gets easier with practice.','danışdıqca','danışmazdan əvvəl','danışana qədər']
+]);
 root.SozClozeItems=items;
 })(window);

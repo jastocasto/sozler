@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=61bb64579b80169d',engine:'./translator/engine.js?v=b653237b273e3a21',register:'./translator/register.js?v=b35698862593382e'};
+const runtimeFiles={context:'./translator/context.js?v=43616fe0ef9aa834',engine:'./translator/engine.js?v=be5a31860f4ea937',register:'./translator/register.js?v=b35698862593382e'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -217,13 +217,29 @@ function mount({host,model,analyze,navigate,openWord}) {
   });
   extras.replaceChildren(disclosure);
  }
+ function fitResult(field){
+  if(!field.classList.contains('interpret-result') || !field.clientWidth)return;
+  field.style.height='';
+  if(!root.CSS?.supports?.('field-sizing','content') || field.scrollHeight>field.clientHeight){
+   field.style.height='auto';
+   field.style.height=field.scrollHeight+'px';
+  }
+ }
+ // A phone can rewrap the same answer after rotation, zoom or a font change.
+ const widths=new WeakMap();
+ const resize=root.ResizeObserver && new root.ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+   if(widths.get(target)===contentRect.width)continue;
+   widths.set(target,contentRect.width);
+   fitResult(target);
+  }
+ });
+ document.fonts?.ready.then(()=>Object.values(fields).forEach(fitResult));
  function complete(job,answer,expression=null,machine=false,notes=[],context=null) {
   if(job.id!==revision || !visible)return;
   const field=fields[target()];
   field.value=answer;field.rows=1;field.classList.add('interpret-result');
-  if(!root.CSS?.supports?.('field-sizing','content')){
-   field.style.height='auto';field.style.height=field.scrollHeight+'px';
-  }
+  fitResult(field);
   status.textContent='';unfinished=false;
   showVariants(job,answer,machine,context);
   more(job.result,job.text,expression,machine,notes);
@@ -290,6 +306,7 @@ function mount({host,model,analyze,navigate,openWord}) {
  function open(text){
   if(!host.contains(pane))host.replaceChildren(pane);
   visible=true;
+  for(const field of Object.values(fields)){resize?.observe(field);fitResult(field);}
   if(text===undefined){
    if(unfinished)edit(source,false,true);
    return;
@@ -305,6 +322,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   fields[lang].value=text.slice(0,maxLength);edit(lang,false,true);
  }
  function close(){
+  resize?.disconnect();
   visible=false;revision++;clearTimeout(timer);clearTimeout(variantTimer);queued=null;composing=null;
  }
  return {open,close};

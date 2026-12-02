@@ -1,7 +1,17 @@
 const assert=require('node:assert/strict');
 (async()=>{
- const {clarify,restoreTerms,sentenceBoundaries,protectLiterals,translationChecks,scheduleReading}=await import('../dist/translator/context.js');
+ const {instructionSteps,clarify,restoreTerms,sentenceBoundaries,protectLiterals,translationChecks,scheduleReading}=await import('../dist/translator/context.js');
+ assert.deepEqual(instructionSteps('As you cook dinner, stir gently, allowing the sauce to thicken as you prepare the salad.'),[
+  'While you cook dinner, stir gently.','While you prepare the salad, allow the sauce to thicken.'
+ ]);
+ assert.deepEqual(instructionSteps('Pause here, allowing the visitors to catch up!'),['Pause here.','Allow the visitors to catch up!']);
+ for(const text of ['The driver paused, allowing the visitors to catch up.','Do not pause, allowing the visitors to catch up.','As you know, wait here, allowing the visitors to catch up.','Read the schedule, allowing for delays.']){
+  assert.equal(instructionSteps(text),null);
+ }
+ assert.deepEqual(instructionSteps('Pause here, allowing them to do as you promised.'),['Pause here.','Allow them to do as you promised.']);
  const {readings}=await import('../dist/translator/register.js');
+ assert.equal(clarify('I meditate on a mat.','en'),'I meditate on a mat.');
+ assert.equal(clarify('We meditate on their experience.','en'),'We reflect on their experience.');
  assert.equal(clarify('Dəvətinizə görə təşəkkür eləyirəm.','az'),'Dəvətinizə görə təşəkkür edirəm.');
  assert.equal(clarify('Bu sözü necə tələffüz eləyirlər?','az'),'Bu sözü necə tələffüz edirlər?');
  assert.equal(clarify('She gave them a hand with the suitcases.','en'),'She helped them with the suitcases.');

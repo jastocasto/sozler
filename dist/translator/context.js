@@ -5,6 +5,8 @@ function words(pattern, replacement) {
 }
 
 const english = [
+ // An abstract object is the subject of reflection. Leave a location such as “on a mat” intact.
+ words('meditate on(?= (?:the |this |that |my |your |his |her |our |their )?(?:words?|meaning|message|passage|teachings?|story|question|promises?|experience)(?![\\p{L}\\p{M}]))','reflect on'),
  words('raining cats and dogs','raining heavily'),
  words('rained cats and dogs','rained heavily'),
  words('rains cats and dogs','rains heavily'),
@@ -64,6 +66,25 @@ const az = [
  words('vaxtını almayım','çox vaxtını tutmaq istəmirəm'),
  words('vaxtınızı almayım','çox vaxtınızı tutmaq istəmirəm')
 ];
+
+// An affirmative instruction can end with a second instruction in an -ing clause.
+// Give each action its own model input, keeping its actor and complements together.
+export function instructionSteps(text) {
+ const match=/^([^.!?;“”"\n]+?),\s+allowing\s+([^,.!?;“”"\n]+?\s+to\s+[a-z]+\b[^,.!?;“”"\n]*)([.!]?)$/iu.exec(text);
+ if(!match)return null;
+ const [,head,complement,ending]=match;
+ const activity=/^(?:read|listen|walk|work|study|reflect|meditate|write|watch|clean|prepare|cook)\b/iu;
+ const lead=/^as you ([^,]+),\s*(.+)$/iu.exec(head);
+ const directive=lead?lead[2]:head;
+ if(lead && !activity.test(lead[1]))return null;
+ if(!/^(?:please\s+)?(?:read|listen|pause|wait|leave|hold|stir|pour|open|close|step|speak|work|write|move|stand|sit|walk|turn|look|press|stop)\b/iu.test(directive) || directive.includes(','))return null;
+ const first=(lead?'While you '+lead[1]+', '+directive:directive)+'.';
+ const simultaneous=/^(.+?) as you (.+)$/iu.exec(complement);
+ if(simultaneous && activity.test(simultaneous[2])){
+  return [first,'While you '+simultaneous[2]+', allow '+simultaneous[1]+(ending||'.')];
+ }
+ return [first,'Allow '+complement+(ending||'.')];
+}
 
 export function clarify(text,source) {
  const locale=source==='az'?'az':'en';

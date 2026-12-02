@@ -9,6 +9,9 @@ const {readFile}=require('node:fs/promises');
 const path=require('node:path');
 const cases={
  en:[
+  ["As you read today's Scriptures, read slowly and attentively, allowing the Holy Spirit to speak to you as you meditate on His Word.", /oxuyun/iu, /Ruh/iu, /Kəlam/iu, /düşün/iu, /danış/iu],
+  ['As you prepare dinner, pause briefly, allowing the children to ask questions.', /hazırla/iu, /uşaq/iu, /sual/iu],
+  ['Leave the window open, allowing fresh air to enter the kitchen.', /pəncərə/iu, /hava/iu, /mətbəx/iu],
   ['It rained cats and dogs all evening.', /yağış|leysan/iu, /axşam/iu, '!pişik'],
   ['The volunteers fed the cats and dogs.', /pişik/iu, /itlər/iu],
   ['She kept us in the loop during the move.', /məlumat|xəbər/iu, '!döngə'],

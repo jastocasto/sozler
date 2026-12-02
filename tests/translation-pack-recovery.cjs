@@ -14,12 +14,13 @@ const {createHash}=require('node:crypto');
   return new Response(status===200?bytes:'offline',{status});
  };
  let interrupt=false,compactStarts=0;
+ const forced=[];
  global.Worker=class {
   terminate() {}
   postMessage({id,name,args}) {
    if(name==='loadTranslationModel' && args[1].config.workspace===32)compactStarts++;
    if(name==='translate' && interrupt){interrupt=false;queueMicrotask(()=>this.onerror({message:'worker interrupted'}));return;}
-   queueMicrotask(()=>this.onmessage({data:{id,result:name==='translate'?[{target:{text:'translated'}}]:true}}));}
+   queueMicrotask(()=>this.onmessage({data:{id,result:name==='translate'?args[0].texts.map(()=>({target:{text:forced.shift()||'translated'}})):true}}));}
  };
  const engine=await import('../dist/translator/engine.js');
  const translate=(beam)=>engine.translateParts(['A new sentence.'],'en',()=>{},beam);
@@ -44,5 +45,10 @@ const {createHash}=require('node:crypto');
  assert.equal(compactStarts,1);
  assert.deepEqual(downloads,[]);
  assert.equal(await engine.translate('Why are you waiting?', 'en',()=>{},7,undefined,null),'translated');
+ const long='Please leave the door open so that the visitors can hear the music from the garden.';
+ forced.push('Qapını açıq','Qapını açıq qoyun ki, qonaqlar bağdan gələn musiqini eşidə bilsinlər.');
+ assert.match((await engine.translateParts([long],'en'))[0],/eşidə bilsinlər/);
+ forced.push('Qapını açıq','Qapını açıq');
+ await assert.rejects(engine.translateParts([long],'en'),e=>e.userMessage.includes('incomplete'));
  console.log('PASS cached pack integrity, selective repair, offline reuse, and download retry.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

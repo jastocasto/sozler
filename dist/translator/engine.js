@@ -139,10 +139,30 @@ async function infer(texts,source,progress,beam) {
   catch(cause){throw failure('The on-device model stopped while translating. Try a shorter passage or retry.',cause);}
  }
 }
+// A nonempty prefix can look successful to the worker. Retry only when a
+// long, punctuated sentence loses both its ending and much of its text.
+function looksCutOff(input,answer){
+ const closed=/[.!?…][”’"'»)]*$/u;
+ return closed.test(input.trimEnd()) && !closed.test(answer) &&
+  (input.match(/[\p{L}\p{N}]+/gu)||[]).length>=14 && answer.length<input.trim().length*0.65;
+}
 export function translateParts(texts,source,progress=()=>{},beam=3) {
  const job = queue.then(async()=>{
   const translated=[];
-  for (let i=0; i<texts.length; i+=12) translated.push(...await infer(texts.slice(i,i+12),source,progress,beam));
+  for (let i=0; i<texts.length; i+=12) {
+   const batch=texts.slice(i,i+12);
+   const answers=await infer(batch,source,progress,beam);
+   const suspect=[];
+   batch.forEach((input,j)=>{if(looksCutOff(input,answers[j]))suspect.push(j);});
+   if(suspect.length){
+    const retried=await infer(suspect.map(j=>batch[j]),source,progress,beam===1?3:1);
+    for(const [k,j] of suspect.entries()){
+     if(looksCutOff(batch[j],retried[k]))throw failure('The translation appears incomplete. Try translating the clauses separately.');
+     answers[j]=retried[k];
+    }
+   }
+   translated.push(...answers);
+  }
   return translated;
  });
  queue = job.catch(()=>reset());
@@ -236,6 +256,14 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
  const parts=[];
  for (const segment of segments(text,source,sentenceBoundaries)) {
   const body=segment.trim();
+  const steps=source==='en' && context.instructionSteps?.(body);
+  if(steps){
+   steps.forEach((step,i)=>{
+    const spacing=i===0?segment.match(/^\s*/u)[0]+step+' ':step+segment.match(/\s*$/u)[0];
+    parts.push({segment:spacing,body:step,prepared:prepare(step,source,clarify)});
+   });
+   continue;
+  }
   const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
   const prepared=body && !known && prepare(body,source,clarify);
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
