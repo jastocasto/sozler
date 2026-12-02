@@ -289,7 +289,12 @@ function renderMeaning(n){
   link.href=source.url+'#page='+n.orthographyPage;link.target='_blank';link.rel='noopener';
   sources.append(document.createTextNode('yazılış üçün mənbə: '),link);
  }
- if(n.definitionSources?.length){sources.append(document.createTextNode(sources.childNodes.length?' · izah mənbələri: ':'izah üçün mənbələr: '));for(const ref of n.definitionSources){const a=html('a','relation-source',(ref.title||'lüğət')+' ↗');a.href=ref.url;a.target='_blank';a.rel='noopener';sources.append(a);}}
+ function sourceLink(ref){
+  const a=html('a','relation-source',(ref.title||'lüğət')+' ↗');
+  a.href=ref.url;a.target='_blank';a.rel='noopener';return a;
+ }
+ const primaryRefs=n.bilingualSenses?.[0]?.refs||n.definitionSources;
+ if(primaryRefs?.length){sources.append(document.createTextNode(sources.childNodes.length?' · izah mənbələri: ':'izah üçün mənbələr: '));for(const ref of primaryRefs)sources.append(sourceLink(ref));}
  else if(info.source?.kind==='editorial'){const link=html('a','','SÖZ · izah qeydləri ↗');link.href=info.source.attribution||'expansion-attribution.json';link.target='_blank';link.rel='noopener';sources.append(link,html('span','translation-notice','Süni intellekt dəstəyi ilə hazırlanmış izah · AI-assisted definition'));}
  else if(info.source){const edition=info.source.edition||'en',link=html('a','','Wiktionary ('+edition+')');link.href=info.source.url||'https://'+edition+'.wiktionary.org/wiki/'+encodeURIComponent(info.source.head)+'#'+(({es:'Azerí',pl:'azerbejdżański',nl:'Azerbeidzjaans',fi:'Azeri',sv:'Azerbajdzjanska',it:'Azero',ja:'アゼルバイジャン語',pt:'Azerbaijano',en:'Azerbaijani',tr:'Azerice',ru:'Азербайджанский',fr:'Azéri',de:'Aserbaidschanisch',ku:'Azerî',az:'Azərbaycan_dili'})[edition]||'');link.target='_blank';link.rel='noopener';sources.append(document.createTextNode('mənbə: '),link,document.createTextNode((info.source.via==='mediawiki'?'':' · Kaikki')+' · CC BY-SA 4.0'));}
  const methodNotice={'phrase-usage':'Söz birləşməsinin işlənməsinə əsaslanan izah · Explained from usage','scripture-context':'Müqəddəs Kitabdakı işlənməyə əsaslanan izah · Explained from Biblical usage',paraphrase:'Lüğət əsasında süni intellekt dəstəyi ilə yazılmış izah · AI-assisted paraphrase of the cited dictionary',derivation:'İzahlı lüğətin törəmə qeydi əsasında · from the dictionary’s derivation note',['cross-reference']:'İzahlı lüğətin istinadı əsasında · from the dictionary’s cross-reference',rule:'Qayda ilə qurulub · rule-based definition from the base word',authored:'Süni intellektlə yazılıb · AI-written · yoxlanılmalıdır / needs review',meaning:'Mənası süni intellektlə yazılıb · AI-written meaning · yoxlanılmalıdır / needs review'}[n.definitionMethod];
@@ -304,7 +309,14 @@ function renderMeaning(n){
  if(n.definitionReview){const a=html('a','translation-notice','SÖZ · izahın dəqiqləşdirilməsi ↗');a.href=n.definitionReviewAttribution||'relations-attribution.json';a.target='_blank';a.rel='noopener';sources.append(a);}
  if(n.definitionAuditStatus==='needs-review')sources.append(html('span','translation-notice','Bu sözün bəzi mənaları hələ dəqiqləşdirilir · Some senses still need review'));
  if(info.translationMethod==='machine')sources.append(html('span','translation-notice','Avtomatik tərcümə · Machine translated'));
- const senses=$('otherSenses');senses.hidden=!info.extraSenses.length;senses.open=false;$('senseList').replaceChildren();for(const sense of info.extraSenses){const li=html('li'),az=html('span','sense-az',sense.az||pendingAz),en=html('span','sense-en',sense.en||pendingEn);az.lang='az';en.lang='en';li.append(az,en);$('senseList').append(li);}
+ const senses=$('otherSenses');senses.hidden=!info.extraSenses.length;senses.open=false;
+ const senseList=$('senseList');senseList.replaceChildren();
+ for(const sense of info.extraSenses){
+  const li=html('li'),az=html('span','sense-az',sense.az||pendingAz),en=html('span','sense-en',sense.en||pendingEn);
+  az.lang='az';en.lang='en';li.append(az,en);
+  for(const ref of sense.refs||[])li.append(sourceLink(ref));
+  senseList.append(li);
+ }
 
 }
 

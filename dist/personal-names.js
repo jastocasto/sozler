@@ -32,9 +32,9 @@ for(const [group,list] of Object.entries(root.SozNameSpellings)){
  }
 }
 const nameSources=['https://opendata.az/en/%40azerbaycan-respublikasi-edliyye-nazirliyi/azerbaycan-adlari','https://e-book.adpu.edu.az/rrs-web/db/MEDIA/2d4c7c65-3389-4d83-9e88-551d150e5678'];
-for(const [spelling,[az,en,source]] of Object.entries(root.SozNameMeanings||{})){
+for(const [spelling,[az,en,source,words]] of Object.entries(root.SozNameMeanings||{})){
  const entry=bySpelling.get(strict(spelling));
- if(entry&&!entry.az){entry.az=az;entry.en=en;entry.source=nameSources[source];}
+ if(entry&&!entry.az){entry.az=az;entry.en=en;entry.source=nameSources[source];if(words?.length)entry.words=words;}
 }
 const collator=new Intl.Collator('az');
 const sorted=[...catalog].sort((a,b)=>collator.compare(a.name,b.name));

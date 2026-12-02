@@ -1,0 +1,102 @@
+"""Compile pinpoint references for the dictionary gap review without external services."""
+from collections import defaultdict
+from build_print_definitions import print_source
+
+GREETINGS = {'title':'Azerbaijani Language Learning · Greetings', 'url':'https://azerbaijani.edu.az/pages/greeting'}
+AZLEKS = 'https://azleks.az/dictionary/'
+CONSTITUTION = {'title':'Azərbaycan Respublikasının Konstitusiyası, maddələr 103¹, 105',
+                'url':'https://president.az/az/pages/view/azerbaijan/constitution'}
+CLDR = 'https://github.com/unicode-org/cldr/blob/acd6d88ae493633240e19a87a721076a8a75c310/common/annotations/az.xml'
+TALYSH = 'https://github.com/yusifmov/talysh-dataset/blob/36dcfb71f346c59489296216ecc9a460b28825fd/talysh_dictionary.json'
+
+
+def source(code):
+    if code == 'greetings':
+        return GREETINGS
+    if code == 'constitution':
+        return CONSTITUTION
+    specific = {
+        'evezine': ('AZLEKS · əvəzinə', 'https://azleks.az/en/dictionary/evezine'),
+        'sebet': ('Azərbaycan dilinin izahlı lüğəti · səbət', 'https://azleks.az/en/dictionary/sebet'),
+        'yayim': ('Nitqin elmi üslubu · jurnalistika', 'https://azlib.org/media/books/Nitqin_elmi_uslubu_jurnalistika_temayulu.pdf#page=44'),
+        'hesabina': ('Wiktionary · hesabına · cited usage', 'https://en.wiktionary.org/wiki/hesab%C4%B1na'),
+        'expense': ('K. Məmmədzadə · İngiliscə–azərbaycanca–rusca frazeoloji lüğət',
+                    'https://kitabxana.nmi.edu.az/wp-content/uploads/2020/09/Az%C9%99rbaycanca-Ingilisc%C9%99-Frazeoloji-Lug%C9%99t-e-book-az.pdf#page=13'),
+        'virus': ('NHGRI · Virus', 'https://www.genome.gov/genetics-glossary/Virus'),
+    }
+    if code in specific:
+        title,url = specific[code]
+        return {'title':title, 'url':url}
+    if code in ('menecer','infrastruktur','makiyaj'):
+        return {'title':'AZLEKS · '+code, 'url':AZLEKS+code}
+    volume, page = map(int, code.split('.'))
+    if volume not in range(1,5) or page <= 0:
+        raise ValueError('Invalid print citation: '+code)
+    return print_source(volume, page)
+
+
+def records(path):
+    for line in path.read_text().splitlines():
+        if line and not line.startswith('#'):
+            yield line.split('|')
+
+
+def gap_review(directory):
+    entries, evidence = {}, defaultdict(list)
+    def edge(a,b,kind,az,en,ref):
+        if not a or not b or a == b or kind not in ('topic','syn','ant','root') or not az or not en:
+            raise ValueError(f'Invalid gap relation: {a}, {b}')
+        # Keep the directed explanation even though the link can be followed in both directions.
+        key = (*sorted((a,b)),kind)
+        proof = {'from':a,'scope':'sense','senseAz':az,'senseEn':en,'refs':[ref]}
+        if proof not in evidence[key]:
+            evidence[key].append(proof)
+    for word,code,pos,az,en,links in records(directory/'gap-senses.tsv'):
+        refs = [source(c) for c in code.split('+')]
+        if not az or not en:
+            raise ValueError('Incomplete bilingual reading: '+word)
+        item = entries.setdefault(word, {'word':word,'pos':pos,'senses':[],'sources':[]})
+        if pos != item['pos'] or any(s['az'] == az and s['en'] == en for s in item['senses']):
+            raise ValueError('Duplicate or conflicting reading: '+word)
+        item['senses'].append({'az':az,'en':en,'refs':refs})
+        for ref in refs:
+            if ref not in item['sources']:
+                item['sources'].append(ref)
+        for link in filter(None,links.split(',')):
+            kind,to = link.split('=')
+            for ref in refs:
+                edge(word,to,kind,word+' — '+az,word+' — '+en,ref)
+    for a,b,kind,collection,line,entry,az,en in records(directory/'gap-relationships.tsv'):
+        if collection == 'cldr' and kind == 'topic':
+            ref = {'title':'Unicode CLDR 48 · '+a, 'url':CLDR+'#L'+str(int(line))}
+            az = f'CLDR «{a}» işarəsinin axtarış sözləri arasında «{b}» sözünü göstərir.'
+            en = f'Unicode lists {b} as a search term for the {entry} symbol labelled {a} in Azerbaijani.'
+        elif collection == 'talysh' and kind == 'syn' and az and en:
+            ref = {'title':'Talışca–azərbaycanca lüğət (2013) · '+entry, 'url':TALYSH+'#L'+str(int(line))}
+            az += f' Lüğətdə «{entry}» üçün həm «{a}», həm də «{b}» verilir.'
+            en += f' The dictionary gives both {a} and {b} for Talysh {entry} in this sense.'
+        else:
+            raise ValueError('Unsupported evidence: '+collection)
+        edge(a,b,kind,az,en,ref)
+    actions = []
+    for line in (directory/'print-gap-evidence.tsv').read_text().splitlines():
+        a,b,rule,volume,page = line.split('\t')
+        if rule == 'action':
+            if b[:-1] != a or not b.endswith(('maq','mək')):
+                raise ValueError('Invalid action-noun evidence: '+a)
+            actions.append([a,b,int(volume),int(page)])
+            continue
+        if rule == 'field':
+            az = f'İzahlı lüğətdə «{a}» sözü «{b}» sahəsinə aid termin kimi verilir.'
+            en = f'The print dictionary marks the entry for {a} with the subject label {b}.'
+        elif rule == 'class':
+            az = f'Lüğətdə «{a}» sözü «{b}» növü kimi izah edilir.'
+            en = f'The definition classifies {a} as a kind of {b}.'
+        elif rule in ('see','equivalent'):
+            az = f'Lüğətdə «{a}» sözünün bir mənası «{b}» sözü ilə izah olunur.'
+            en = f'The dictionary gives {b} as an equivalent for one reading of {a}.'
+        else:
+            raise ValueError('Unknown print relationship '+rule)
+        edge(a,b,'syn' if rule in ('see','equivalent') else 'topic',az,en,source(volume+'.'+page))
+    return {'revisions':list(entries.values()),'actions':actions,
+            'links':[[a,b,kind,proofs] for (a,b,kind),proofs in sorted(evidence.items())]}

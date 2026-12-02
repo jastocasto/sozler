@@ -190,6 +190,9 @@ def semantic_readings(path):
    if word in readings: raise ValueError('Duplicate semantic reading: '+word)
    readings[word]=[az,en]
  return readings
+from build_gap_review import gap_review
+if (IN/'gap-senses.tsv').exists():
+ runtime['gapReview']=gap_review(IN)
 runtime['semanticReadings']=semantic_readings(ROOT/'scripts/content/verification/semantic-readings.tsv')
 redirects_path=IN/'dictionary-redirects.tsv'
 if redirects_path.exists():

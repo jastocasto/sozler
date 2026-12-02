@@ -41,3 +41,38 @@ assert(evidence.sources.every(s=>s.tokens>0&&s.title&&s.kind));
 assert.equal(model.learnerLevel(model.byWord.get('paraflamaq')).level,'C2');
 assert.equal(model.learnerLevel(model.byWord.get('paraflamaq')).rank,null);
 console.log('Checked primary and additional English readings on',model.nodes.length,'dictionary nodes');
+
+// No exchange between the distance, metalwork, and two distinct verb readings.
+for(const [word,readings] of [
+ ['mil',[/unit of distance/i,/metal rod/i]],
+ ['udmaq',[/swallow/i,/win a game/i]],
+ ['duş',[/sprays water/i,/dream/i]]
+]){
+ const entry=model.resolveWord(word);
+ for(const pattern of readings){
+  const sense=entry.bilingualSenses.find(row=>pattern.test(row.en));
+  assert(sense?.az&&sense.refs?.some(ref=>ref.url.includes('izahli_lugeti_')),word);
+ }
+}
+const cry=model.resolveWord('dad-aman');
+assert.match(cry.en,/cry for help/i);
+assert(![cry,...cry.bilingualSenses||[]].some(s=>/\btaste\b/i.test(s.en)));
+const noun=model.resolveWord('səhifələmə');
+assert.match(noun.en,/paginating/i);
+assert.match(noun.az,/səhifələrə bölmə/i);
+assert.equal(noun.definitionBase,'səhifələmək');
+assert(noun.definitionSources.some(s=>s.url.includes('pdf#page=')));
+
+for(const [a,b,type,source] of [
+ ['ananas','meyvə','topic','unicode-org/cldr'],
+ ['aybaay','aydan-aya','syn','talysh-dataset'],
+ ['voltmetr','cihaz','topic','izahli_lugeti_'],
+ ['səhifələmə','səhifələmək','root','izahli_lugeti_']
+]){
+ model.ensureDetails(a);
+ const from=model.byWord.get(a),to=model.byWord.get(b);
+ const edge=model.related(from).find(x=>x.node===to&&x.edge.type===type)?.edge;
+ assert(edge?.evidence.some(p=>p.senseAz&&p.senseEn&&p.refs.some(r=>r.url.includes(source))),a);
+ assert(model.related(to).some(x=>x.node===from&&x.edge===edge),b);
+}
+assert(!model.related(model.byWord.get('ananas')).some(x=>x.node.w==='meyvə'&&x.edge.type==='syn'));

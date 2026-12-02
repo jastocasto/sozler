@@ -264,6 +264,89 @@ function cleanDefinition(node) {
  if(senses)node.bilingualSenses=remaining;
  return true;
 }
+function applyGapReadings(review,byWord,englishRules){
+ const repaired=new Set();
+ const uniqueRefs=refs=>[...new Map(refs.map(ref=>[ref.url,ref])).values()];
+ function setReadings(node,senses,refs){
+  // Older sources can document a different sense of the same spelling.
+  const seen=new Set(senses.map(s=>s.az+'|'+s.en));
+  for(const old of node.bilingualSenses||[]){
+   const az=azerbaijaniGloss(old.az,glossKey(node.w)),en=englishGloss(old.en);
+   if(az&&en&&!(az===node.az&&en===node.en)&&!seen.has(az+'|'+en)){senses.push({...old,az,en});seen.add(az+'|'+en);}
+  }
+  Object.assign(node,{az:senses[0].az,en:senses[0].en,bilingualSenses:senses,
+   definitionSources:uniqueRefs([...refs,...(node.definitionSources||[])]),
+   english:normalize(senses.map(s=>s.en).join('; ')),azerbaijani:normalize(senses.map(s=>s.az).join('; '))});
+  delete node.definitionConfidence;
+ }
+ for(const entry of review.revisions){
+  const node=byWord.get(entry.word);
+  if(!node)continue;
+  setReadings(node,[...entry.senses],entry.sources);
+  if(node.quality==='generated'||node.quality==='wiktionary-form')node.retainedLexicalSense=true;
+  Object.assign(node,{pos:entry.pos,definitionMethod:'paraphrase',definitionAuditStatus:'source-compared',bilingualMethod:'edited'});
+ }
+ // A shared English gloss disambiguates the reading of a printed equivalent.
+ const key=value=>(value||'').trim().toLowerCase().replace(/[.!]$/u,'');
+ const recovered=new Map();
+ for(const [a,b,kind,proofs] of review.links){
+  if(kind!=='syn')continue;
+  for(const [word,other] of [[a,b],[b,a]]){
+   const node=byWord.get(word),target=byWord.get(other);
+   if(!node||node.az||!node.en||!target||target.pos!==node.pos||key(node.en)!==key(target.en))continue;
+   if(!target.definitionSources?.length||['authored','meaning','rule'].includes(target.definitionMethod)||target.definitionConfidence==='low')continue;
+   const head=glossKey(word);
+   const clauses=(target.az||'').split(/;\s*/u).filter(clause=>glossKey(clause)!==head);
+   const gloss=azerbaijaniGloss(clauses.join('; '),head);
+   if(!gloss||gloss.split(/\s+/u).length<3||!proofs.length||recovered.has(word))continue;
+   recovered.set(word,{node,gloss,other,refs:[...proofs.flatMap(p=>p.refs),...target.definitionSources]});
+  }
+ }
+ for(const {node,gloss,other,refs} of recovered.values()){
+  setReadings(node,[{az:gloss,en:node.en}],refs);
+  Object.assign(node,{definitionMethod:'cross-reference',definitionBase:other,bilingualMethod:'linked'});
+ }
+ for(const [word,baseWord,volume,page] of review.actions){
+  const node=byWord.get(word),base=byWord.get(baseWord);
+  if(!node||node.pos!=='noun'||node.az&&node.en||!base||base.pos!=='verb'||!base.definitionSources?.length)continue;
+  if(['rule','meaning','authored'].includes(base.definitionMethod)||base.definitionConfidence==='low'||base.definitionAuditStatus==='needs-review')continue;
+  // Use matching first senses when both languages explicitly mark sense boundaries.
+  const paired=base.az?.includes(';')&&base.en?.includes(';');
+  const az=(paired?base.az.split(';')[0]:base.az)?.replace(/[.!]$/u,'').trim();
+  const english=(paired?base.en.split(';')[0]:base.en)?.trim();
+  const en=english?.replace(/^to /iu,'').split(/,\s*to /u)[0].replace(/[.!]$/u,'').toLowerCase().trim();
+  if(!az||!en||!/m(?:aq|ək)$/u.test(az)||/[;():«»“”]/u.test(az)||!/^to /iu.test(base.en))continue;
+  if(/(?:verbal noun|passive of|form of|be been|cause to cause|make someone cause)/u.test(en)||/[;(),:]/u.test(en))continue;
+  // Only nominalize infinitives that end a complete phrase or precede a coordinating conjunction.
+  const nominal=az.replace(/m(aq|ək)(?=$|\s+(?:və ya|və|yaxud|ya da)\s)/gu,m=>m.slice(0,-1));
+  if(/m(?:aq|ək)(?![\p{L}])/u.test(nominal)||glossKey(nominal)===glossKey(word)||nominal===az)continue;
+  let gloss;
+  if(/\b(?:and|or)\b/u.test(en)){
+   const coordinated=en.match(/^([a-z]+) (and|or) ([a-z]+)( .*)?$/u);
+   if(!coordinated)continue;
+   const [,first,join,second,tail='']=coordinated;
+   const left=englishRules?.principal(first),right=englishRules?.principal(second);
+   if(!left||!right)continue;
+   gloss=left.ing+' '+join+' '+right.ing+tail;
+  }else gloss=englishRules?.principal(en)?.ing;
+  if(!gloss||/^(?:making|being|having|getting)$/u.test(gloss))continue;
+  // A dictionary may give a different lexicalized noun sense, e.g. an object.
+  // Only extend an existing English hint when it anchors the same action.
+  const hint=node.en?.toLowerCase().replace(/[.!]$/u,'').trim();
+  if(hint&&hint!==gloss&&!gloss.startsWith(hint+' '))continue;
+  if(node.az&&glossKey(node.az)!==glossKey(nominal))continue;
+  const ref=printedPage(volume,page);
+  setReadings(node,[{az:nominal+'.',en:gloss}], [ref,...base.definitionSources]);
+  Object.assign(node,{definitionBase:baseWord,definitionMethod:'derivation',bilingualMethod:'derived'});
+  repaired.add(word);
+ }
+ return repaired;
+}
+function printedPage(volume,page){
+ return {title:'Azərbaycan dilinin izahlı lüğəti (2006), cild '+volume+', s. '+page,
+  url:'https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_'+volume+'.pdf#page='+page};
+}
+
 function expandLinkedDefinitions(nodes,byWord,adjacency,redirects){
  const printTargets=new Map(redirects.map(([from,to])=>[from,to]));
 
@@ -438,6 +521,8 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   if(!references||node.az?.trim()&&node.en?.trim())continue;
   node.special=references;
  }
+ const gapReview=verification.gapReview;
+ const repairedActions=gapReview?applyGapReadings(gapReview,byWord,englishRules):new Set();
  const allEdges=[...raw.edges,...(extra.edges||[]),...(vocabulary.edges||[]),...(review.edges||[]),...(expansion.edges||[]),...(additions.edges||[]),...(relations.edges||[]),...(references.edges||[]),...(growth.edges||[]),...(verification.edges||[])];
  const edgeKey=e=>[e[0],e[1]].sort().join('|')+'|'+e[2],blockedSemantic=new Set([...(review.blocked||[]),...(relations.blocked||[]),...(growth.blocked||[]),...(verification.blocked||[]),...(commonReview?.blocked||[]),...(printDefinitions?.blocked||[])].map(edgeKey));
  const blocked=new Set([...(grammar.blockedEdges||[]),...(nominal.blockedEdges||[]).map(e=>[e[0],e[1],e[3].replace(/ · Wiktionary.*$/,'')])].map(e=>[e[0],e[1]].sort().join('|')+'|'+e[2]));
@@ -488,6 +573,23 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
     url:'https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_'+volume+'.pdf#page='+page}]};
   if(!redirectEvidence.has(key))redirectEvidence.set(key,[]);
   redirectEvidence.get(key).push(proof);
+ }
+ if(gapReview){
+  const existing=new Set(completeCandidates.map(edgeKey));
+  const connected=new Set(completeCandidates.flatMap(e=>[e[0],e[1]]));
+  function attach(a,b,kind,proofs){
+   const edge=[a,b,kind,'Lüğətdə göstərilən əlaqə'],key=edgeKey(edge);
+   if(!byWord.has(a)||!byWord.has(b)||blockedSemantic.has(key))return;
+   if(!existing.has(key)){completeCandidates.push(edge);existing.add(key);}
+   if(!redirectEvidence.has(key))redirectEvidence.set(key,[]);
+   redirectEvidence.get(key).push(...proofs);
+  }
+  for(const [a,b,kind,proofs] of gapReview.links)attach(a,b,kind,proofs);
+  for(const [a,b,volume,page] of gapReview.actions){
+   if(!repairedActions.has(a)&&connected.has(a)&&connected.has(b))continue;
+   attach(a,b,'root',[{from:a,scope:'sense',senseAz:'İzahlı lüğət «'+a+'» ismini «'+b+'» felinə bağlayır.',
+    senseEn:'The dictionary identifies '+a+' as the action named by the verb '+b+'.',refs:[printedPage(volume,page)]}]);
+  }
  }
  const edges=completeCandidates.map((e,id)=>({id,a:byWord.get(e[0]),b:byWord.get(e[1]),type:e[2],note:e[3],evidence:[...(commonReview?.evidence?.[edgeKey(e)]||[]),...(e[5]||[]),...(lexical.evidence?.[edgeKey(e)]||[]),...(verification.evidence?.[edgeKey(e)]||[]),...(growth.evidence?.[edgeKey(e)]||[]),...(references.evidence?.[edgeKey(e)]||[]),...(relations.evidence?.[edgeKey(e)]||[]),...(review.evidence?.[e[4]||edgeKey(e)]||[]),...(redirectEvidence.get(edgeKey(e))||[])]})).filter(e=>{const key=[e.a?.id,e.b?.id].sort().join('|')+'|'+e.type;if(!e.a||!e.b||!types[e.type]||e.a===e.b||unique.has(key))return false;unique.add(key);return true;});
  function connectionInfo(edge,word){

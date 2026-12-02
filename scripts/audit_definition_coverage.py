@@ -190,6 +190,19 @@ def update_report(dist, counts):
             '<h2 id="common-heading">Gündəlik sözlərin izahları · <span lang="en">Everyday word definitions</span></h2>\n'
             + word_list(reviewed_words) + '</section>\n' + latest
         )
+    gap_file = ROOT / 'scripts/content/verification/gap-senses.tsv'
+    if gap_file.exists():
+        items = [line.split('|')[0] for line in gap_file.read_text().splitlines() if line and not line.startswith('#')]
+        latest = (
+            '<section class="word-lists" id="gap-sources"><h2>Mənbəli izahlar və əlaqələr · '
+            '<span lang="en">Sourced meanings and connections</span></h2>\n'
+            '<p>«Mil» və «udmaq» kimi çoxmənalı sözlərin ayrı-ayrı izahlarını və onlara aid mənbələri söz kartında oxuya bilərsiniz.</p>\n'
+            '<p lang="en">Each reading has an Azerbaijani explanation and an English gloss. '
+            'The connections identify dictionary equivalents, word families or related topics. '
+            'Unicode search terms appear as topic links.</p>\n'
+            + word_list(dict.fromkeys(items))
+            + '</section>\n' + latest
+        )
     start = '<!-- latest definitions -->'
     end = '<!-- end latest definitions -->'
     if html.count(start) != 1 or html.count(end) != 1 or html.index(start) > html.index(end):

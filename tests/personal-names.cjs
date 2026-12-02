@@ -63,3 +63,10 @@ for(const p of namePoints){
 assert(Math.max(...centres.map(c=>c.z))-Math.min(...centres.map(c=>c.z))>500);
 atlas.names.activate(false);
 console.log('Name meaning links:',model.edges.filter(e=>e.note==='Şəxs adının lüğətdə verilən mənası').length);
+const aydan=book.exact('Aydan');
+assert.match(aydan.en,/halo around the moon/i);
+const moon=model.byWord.get('ay');
+const aydanNode=model.nameMembers.get(aydan);
+const lunarLink=model.related(aydanNode).find(x=>x.node===moon&&x.edge.type==='topic')?.edge;
+assert(lunarLink?.evidence.some(p=>p.refs.some(r=>r.url.includes('opendata.az'))));
+assert(model.related(moon).some(x=>x.node===aydanNode&&x.edge===lunarLink));

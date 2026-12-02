@@ -10,13 +10,13 @@
     "documented neighbour": 5
   },
   "spellingMethods": {
-    "primary meaning": 12178,
-    "base or neighbour": 33999,
-    "word formation": 21793,
+    "primary meaning": 12186,
+    "base or neighbour": 34084,
+    "word formation": 21700,
     "word class": 672
   },
   "regions": 10,
   "clusters": 74,
-  "source_sha256": "44f02b281be560e929fa8855a7de273b683dea32d9faf3a38052b5ecf2a06893",
+  "source_sha256": "c2e60541566a231202ec4ee34b5ed4835fae731a3394a1458f58ed95272a8b41",
   "notes": "Each word has one primary map location. Earlier dictionary words keep their depth and offset from the centre of their group as the groups move. Word cards give the documented relationship and its evidence. The map uses depth to help readers see the layers."
 }
