@@ -8,6 +8,7 @@ from html import escape
 import json
 import re
 import sqlite3
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote
@@ -44,6 +45,23 @@ def print_candidates(archive):
         db.close()
 
 
+def audit_graph(nodes, edges):
+    flat, types, notes = edges['flat'], edges['types'], edges['notes']
+    if len(flat) % 4:
+        raise ValueError('Incomplete relationship record')
+    connected, links = set(), set()
+    for i in range(0, len(flat), 4):
+        a, b, kind, note = flat[i:i + 4]
+        if not (0 <= a < nodes and 0 <= b < nodes and 0 <= kind < len(types) and 0 <= note < len(notes)):
+            raise ValueError(f'Invalid relationship endpoint or metadata at row {i // 4}')
+        pair = (min(a, b), max(a, b), kind)
+        if a == b or pair in links:
+            raise ValueError(f'Self-link or duplicate relationship at row {i // 4}')
+        connected.update((a, b))
+        links.add(pair)
+    return {'relationships': len(links), 'unlinked': nodes - len(connected)}
+
+
 def audit(dist, output=None, candidates=None):
     core = json.loads((dist / 'soz-core.json').read_text())
     raw = (dist / core['text']['file']).read_bytes()
@@ -70,6 +88,8 @@ def audit(dist, output=None, candidates=None):
             status, reason = 'formation-only', 'rule explains how the word is formed'
         elif repeats_headword(word, az[i]):
             status, reason = 'needs-review', 'Azerbaijani definition repeats the headword'
+        elif method == 'rule':
+            status, reason = 'needs-review', 'rule-based meaning pending dictionary comparison'
         elif method in ('meaning', 'authored'):
             status, reason = 'needs-review', 'AI-written meaning pending review'
         elif confidence.get(str(i)) == 'low' or flags.get(str(i)) == 'needs-review':
@@ -90,7 +110,7 @@ def audit(dist, output=None, candidates=None):
                 header.append('unverified_dictionary_headword_matches')
             writer.writerow(header)
             writer.writerows(queue)
-    return {'headwords': len(words), **{state: counts[state] for state in STATES}}
+    return {'headwords': len(words), **audit_graph(len(words), core['edges']), **{state: counts[state] for state in STATES}}
 
 
 def word_list(words):
@@ -101,7 +121,9 @@ def word_list(words):
 def update_report(dist, counts):
     report = dist / 'verification-report.html'
     html = report.read_text()
-    for state in ('headwords', 'missing', 'formation-only', 'needs-review'):
+    name_audit = subprocess.run(['node', ROOT / 'scripts/audit_names.cjs', dist], check=True, capture_output=True, text=True)
+    counts.update(json.loads(name_audit.stdout))
+    for state in ('names', 'bilingual-names', 'shared-names', 'headwords', 'missing', 'formation-only', 'needs-review', 'relationships', 'unlinked'):
         pattern = rf'(<strong data-coverage="{state}">)[^<]*(</strong>)'
         html, matches = re.subn(pattern, lambda m: m[1] + f'{counts[state]:,}'.replace(',', ' ') + m[2], html)
         if matches != 1:

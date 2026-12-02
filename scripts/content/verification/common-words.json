@@ -3519,6 +3519,1042 @@
         }
       ],
       "senses": []
+    },
+    {
+      "word": "etmə",
+      "pos": "noun",
+      "az": "Bir işi görmə, yerinə yetirmə.",
+      "en": "doing or carrying out a task",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 42",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=42"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "olma",
+      "pos": "noun",
+      "az": "Bir halda mövcudluq və ya müəyyən vəziyyətdə qalma.",
+      "en": "being or remaining in a particular state",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 521",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=521"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "edilmə",
+      "pos": "noun",
+      "az": "Bir işin görülməsi, həyata keçirilməsi.",
+      "en": "a task being done or carried out",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 5",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=5"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "olunma",
+      "pos": "noun",
+      "az": "Bir işin yerinə yetirilməsi.",
+      "en": "something being done or performed",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 522",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=522"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "çevrilmək",
+      "pos": "verb",
+      "az": "Əvvəlki halını itirib başqa bir şey olmaq.",
+      "en": "to turn into something else or become something different",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 458",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=458"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 457",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=457"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Üzünü və ya bədənini başqa tərəfə döndərmək.",
+          "en": "to turn around or turn to face another direction"
+        },
+        {
+          "az": "Mətn haqqında, başqa bir dildə ifadə edilmək.",
+          "en": "of a text, to be translated into another language"
+        }
+      ]
+    },
+    {
+      "word": "göstərilmək",
+      "pos": "verb",
+      "az": "Başqalarının görə bilməsi üçün təqdim edilmək.",
+      "en": "to be shown or displayed",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 267",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=267"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Film və ya tamaşa haqqında, ekrana və ya səhnəyə çıxarılmaq.",
+          "en": "of a film or play, to be screened or staged"
+        }
+      ]
+    },
+    {
+      "word": "yaradılma",
+      "pos": "noun",
+      "az": "Əvvəl olmayan bir şeyin meydana gətirilməsi.",
+      "en": "creation, or something being brought into existence",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 532",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=532"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 535",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=535"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "keçirilmə",
+      "pos": "noun",
+      "az": "Tədbirin təşkil olunub baş tutması.",
+      "en": "the holding of an event",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 654",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=654"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 655",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=655"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Bir yerdən və ya bölmədən başqasına köçürülmə.",
+          "en": "a transfer from one place or unit to another"
+        }
+      ]
+    },
+    {
+      "word": "saxlanılmaq",
+      "pos": "verb",
+      "az": "Sonradan istifadə üçün bir yerdə qorunmaq.",
+      "en": "to be kept or stored",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 20",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=20"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 19",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=19"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Sərbəst getməyə icazə verilməmək.",
+          "en": "to be held or detained"
+        }
+      ]
+    },
+    {
+      "word": "tikilmək",
+      "pos": "verb",
+      "az": "Ev və ya başqa bir tikili haqqında, inşa edilmək.",
+      "en": "of a building or structure, to be built",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 341",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=341"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 342",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=342"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Parça və ya geyim haqqında, iynə-sapla birləşdirilmək və ya hazırlanmaq.",
+          "en": "of fabric or clothing, to be stitched or sewn"
+        }
+      ]
+    },
+    {
+      "word": "qorunma",
+      "pos": "noun",
+      "az": "Təhlükənin və ya zərərin qarşısının alınması.",
+      "en": "protection against danger or harm",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 184",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=184"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "verilmə",
+      "pos": "noun",
+      "az": "Bir şeyin başqasına təqdim olunması və ya çatdırılması.",
+      "en": "something being given or handed over",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 471",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=471"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "çıxarılmaq",
+      "pos": "verb",
+      "az": "Olduğu yerdən götürülüb kənara aparılmaq.",
+      "en": "to be taken out or removed",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 473",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=473"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Ad və ya şəxs haqqında, siyahıdan silinmək.",
+          "en": "to be taken off a list"
+        },
+        {
+          "az": "Neft və başqa sərvətlər haqqında, yerin altından əldə edilmək.",
+          "en": "of oil or minerals, to be extracted"
+        }
+      ]
+    },
+    {
+      "word": "öldürülmək",
+      "pos": "verb",
+      "az": "Başqasının hərəkəti nəticəsində həyatını itirmək.",
+      "en": "to be killed",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 548",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=548"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "razılaşma",
+      "pos": "noun",
+      "az": "Tərəflərin bir məsələ barədə ortaq qərara gəlməsi və ya həmin qərar.",
+      "en": "reaching an agreement, or the agreement reached",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 638",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=638"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "qurulma",
+      "pos": "noun",
+      "az": "Bir sistemin, təşkilatın və ya qurğunun yaradılıb işə salınması.",
+      "en": "the establishment of an organization or the setting up of a system or device",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 222",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=222"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 217",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=217"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "opera",
+      "pos": "noun",
+      "az": "Əhvalatı səhnədə əsasən mahnı və musiqi ilə danışan əsər və ya onun tamaşası.",
+      "en": "an opera, a musical drama told on stage primarily through singing",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 524",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=524"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Belə tamaşaların göstərildiyi teatr.",
+          "en": "an opera house"
+        }
+      ]
+    },
+    {
+      "word": "əziyyət",
+      "pos": "noun",
+      "az": "İnsanı incidən ağrı, çətinlik və ya sıxıntı.",
+      "en": "suffering, hardship or distress",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 164",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=164"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Bir işə sərf edilən ağır zəhmət.",
+          "en": "toil or trouble taken to do something"
+        }
+      ]
+    },
+    {
+      "word": "xarakter",
+      "pos": "noun",
+      "az": "İnsanın davranışında görünən sabit xüsusiyyətlər.",
+      "en": "character or temperament, the traits that shape how someone behaves",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 426",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=426"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Ədəbi və ya səhnə əsərində canlandırılan insan surəti.",
+          "en": "a character portrayed in literature or drama"
+        },
+        {
+          "az": "Bir şeyin özünəməxsus təbiəti.",
+          "en": "the distinctive nature of something"
+        }
+      ]
+    },
+    {
+      "word": "ideal",
+      "pos": "noun",
+      "az": "İnsanın çatmağa çalışdığı ən yüksək məqsəd və ya nümunə.",
+      "en": "an ideal, a goal or standard one aspires to",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 502",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=502"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Sifət kimi, arzu edilən tələblərə tam uyğun gələn.",
+          "en": "as an adjective, ideal or perfectly suited"
+        }
+      ]
+    },
+    {
+      "word": "ədəbi",
+      "pos": "adjective",
+      "az": "Ədəbiyyatla, bədii əsərlə və ya yazıçı yaradıcılığı ilə bağlı.",
+      "en": "literary, relating to literature or creative writing",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 60",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=60"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Dil haqqında, qəbul edilmiş ümumi normalara uyğun olan.",
+          "en": "of language, standard"
+        }
+      ]
+    },
+    {
+      "word": "dördüncü",
+      "pos": "adjective",
+      "az": "Sırada üçüncüdən dərhal sonra gələn.",
+      "en": "fourth in a sequence",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 685",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=685"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "islahat",
+      "pos": "noun",
+      "az": "Bir sahənin işini yaxşılaşdırmaq üçün onun quruluşunda və ya qaydalarında edilən dəyişiklik.",
+      "en": "a reform intended to improve how a system works",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 576",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=576"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "tənqid",
+      "pos": "noun",
+      "az": "Bir əsərin, qərarın və ya fəaliyyətin güclü və zəif tərəflərinin təhlili.",
+      "en": "criticism or critique, an assessment of strengths and shortcomings",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 313",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=313"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Nöqsanı bildirən irad və ya narazılıq.",
+          "en": "criticism in the sense of fault-finding or disapproval"
+        }
+      ]
+    },
+    {
+      "word": "prospekt",
+      "pos": "noun",
+      "az": "Şəhərdə geniş əsas küçə.",
+      "en": "a broad city avenue",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 624",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=624"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Nəşrə və ya layihəyə dair yazılı plan və ya tanıtma kitabçası.",
+          "en": "a prospectus, outline or promotional brochure"
+        }
+      ]
+    },
+    {
+      "word": "psixologiya",
+      "pos": "noun",
+      "az": "Düşüncə, hiss və davranışı araşdıran elm.",
+      "en": "psychology, the study of the mind and behavior",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 625",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=625"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Bir insanın və ya qrupun düşüncə və davranış xüsusiyyətləri.",
+          "en": "the mindset or psychology of a person or group"
+        }
+      ]
+    },
+    {
+      "word": "tələsmək",
+      "pos": "verb",
+      "az": "Bir işi tez bitirməyə və ya bir yerə tez çatmağa çalışmaq.",
+      "en": "to hurry or rush",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 305",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=305"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Gözləməyə səbri çatmayıb vaxtından əvvəl hərəkət etmək.",
+          "en": "to act hastily or jump the gun"
+        }
+      ]
+    },
+    {
+      "word": "fürsət",
+      "pos": "noun",
+      "az": "Bir işi görmək üçün yaranan əlverişli məqam.",
+      "en": "an opportunity, a favorable moment to act",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 211",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=211"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "qalaktika",
+      "pos": "noun",
+      "az": "Cazibə qüvvəsi ilə bir yerdə qalan ulduzlar, qaz və toz sistemi.",
+      "en": "a galaxy, a system of stars, gas and dust held together by gravity",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 20",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=20"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "cədvəl",
+      "pos": "noun",
+      "az": "Məlumatın sətir və sütunlarla düzülüşü.",
+      "en": "a table of data arranged in rows and columns",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 397",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=397"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Dərs, gediş və ya tədbir vaxtlarını göstərən plan.",
+          "en": "a schedule or timetable"
+        }
+      ]
+    },
+    {
+      "word": "şam",
+      "pos": "noun",
+      "az": "Mumdan və ya oxşar maddədən hazırlanan, fitili yandıqca işıq verən vasitə.",
+      "en": "a candle",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 189",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=189"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 190",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=190"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Uzun iynəyarpaqları və qozaları olan həmişəyaşıl ağac.",
+          "en": "a pine tree"
+        },
+        {
+          "az": "Axşam yeyilən yemək.",
+          "en": "supper or the evening meal"
+        },
+        {
+          "az": "Köhnə və poetik işlənmədə, günün axşam çağı.",
+          "en": "in older or poetic usage, evening"
+        }
+      ]
+    },
+    {
+      "word": "əksinə",
+      "pos": "adverb",
+      "az": "Deyilənə zidd olaraq və ya tərs istiqamətdə.",
+      "en": "on the contrary, or the other way round",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 80",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=80"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "əvvəlcədən",
+      "pos": "adverb",
+      "az": "Hadisə baş verməmiş və ya iş başlamamış.",
+      "en": "beforehand or in advance",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 152",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=152"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "yarımada",
+      "pos": "noun",
+      "az": "Quruya bir tərəfdən bağlı, digər tərəflərdən su ilə əhatələnmiş torpaq sahəsi.",
+      "en": "a peninsula, land projecting into water while remaining joined to the mainland",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 538",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=538"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "körfəz",
+      "pos": "noun",
+      "az": "Dənizin, okeanın və ya gölün quruya doğru uzanan hissəsi.",
+      "en": "a gulf or bay, an inlet extending into the land",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 759",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=759"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "irsi",
+      "pos": "adjective",
+      "az": "Valideyndən övlada bioloji yolla ötürülən.",
+      "en": "hereditary, passed from parent to child",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 572",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=572"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Miras yolu ilə əldə olunan.",
+          "en": "inherited as property or a right"
+        }
+      ]
+    },
+    {
+      "word": "gətirilmək",
+      "pos": "verb",
+      "az": "Bir yerdən götürülüb başqa yerə çatdırılmaq.",
+      "en": "to be brought or delivered",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 239",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=239"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "evlilik",
+      "pos": "noun",
+      "az": "Nikahda olan şəxsin ailə vəziyyəti.",
+      "en": "marriage or the state of being married",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 46",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=46"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "idmançı",
+      "pos": "noun",
+      "az": "Müəyyən idman növü ilə məşğul olan şəxs.",
+      "en": "an athlete or sportsperson",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 504",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=504"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "folklor",
+      "pos": "noun",
+      "az": "Xalq arasında nəsildən-nəslə ötürülən nağıl, mahnı, adət və başqa ənənələr.",
+      "en": "folklore, including traditional stories, songs and customs",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 202",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=202"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "pilot",
+      "pos": "noun",
+      "az": "Uçuş zamanı hava gəmisini idarə edən şəxs.",
+      "en": "a pilot, the person who flies an aircraft",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 602",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=602"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "zabit",
+      "pos": "noun",
+      "az": "Silahlı qüvvələrdə zabit rütbəsi daşıyan hərbçi.",
+      "en": "a military officer",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 637",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=637"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "birləşmək",
+      "pos": "verb",
+      "az": "Ayrı hissələrdən bir bütöv əmələ gətirmək.",
+      "en": "to join together or merge",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 320",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=320"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Ortaq məqsəd üçün birlikdə hərəkət etməyə başlamaq.",
+          "en": "to unite or join forces"
+        }
+      ]
+    },
+    {
+      "word": "yüksəlmək",
+      "pos": "verb",
+      "az": "Daha yuxarı qalxmaq və ya daha yüksək səviyyəyə çatmaq.",
+      "en": "to rise, ascend or reach a higher level",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 632",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=632"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "fermer",
+      "pos": "noun",
+      "az": "Özünə məxsus və ya icarəyə götürdüyü təsərrüfatı işlədən şəxs.",
+      "en": "a farmer who runs a farm they own or rent",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 177",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=177"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "pianoçu",
+      "pos": "noun",
+      "az": "Pianoda ifa edən musiqiçi.",
+      "en": "a pianist",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 601",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=601"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "şamanizm",
+      "pos": "noun",
+      "az": "Şamanın ruhlarla əlaqə yaratmasına əsaslanan inanc və ayinlər.",
+      "en": "shamanism, beliefs and rituals centered on a shaman’s contact with spirits",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 190",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=190"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "təşəbbüskar",
+      "pos": "noun",
+      "az": "Bir işi öz təklifi ilə başladan adam.",
+      "en": "an initiator, someone who takes the lead in starting something",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 331",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=331"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "adsızlıq",
+      "pos": "noun",
+      "az": "Adın olmaması və ya adın məlum olmaması.",
+      "en": "namelessness or anonymity",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 50",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=50"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Tanınmama, şöhrət qazanmamış olma.",
+          "en": "obscurity or lack of renown"
+        }
+      ]
+    },
+    {
+      "word": "amirlik",
+      "pos": "noun",
+      "az": "Başqalarına əmr vermək səlahiyyəti və ya hökmran münasibət.",
+      "en": "authority to command or a domineering attitude",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 113",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=113"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "atributivlik",
+      "pos": "noun",
+      "az": "Qrammatikada bir sözün başqa sözün əlamətini bildirməsi.",
+      "en": "the grammatical function of modifying a word by describing an attribute",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 164",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=164"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "əliağırlıq",
+      "pos": "noun",
+      "az": "Güclü, ağır əllərə malik olma.",
+      "en": "heavy-handedness in the physical sense",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 102",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=102"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Xalq inancında, bir işə uğursuzluq gətirmə.",
+          "en": "in folk belief, bringing bad luck to an undertaking"
+        }
+      ]
+    },
+    {
+      "word": "əliyüngüllük",
+      "pos": "noun",
+      "az": "Xalq inancında, gördüyü işə və ya iştirak etdiyi hadisəyə uğur gətirmə.",
+      "en": "in folk belief, having a lucky touch",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 104",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=104"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "qaralama",
+      "pos": "noun",
+      "az": "Yazının sonradan düzəliş ediləcək ilk variantı.",
+      "en": "a rough draft",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 51",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=51"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Üzəri qara rənglə örtmə və ya cızma-qara etmə.",
+          "en": "blackening a surface or scribbling"
+        }
+      ]
+    },
+    {
+      "word": "əzmə",
+      "pos": "noun",
+      "az": "Bir şeyi basıb xırdalama və ya yastılama.",
+      "en": "crushing or flattening something",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 167",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=167"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Meyvə və ya tərəvəzdən hazırlanmış püre, yaxud ətdən hazırlanmış yumşaq yaxma.",
+          "en": "a fruit or vegetable purée, or a meat spread such as pâté"
+        },
+        {
+          "az": "Bəzi bölgələrdə alət itiləmək üçün daş.",
+          "en": "regionally, a whetstone"
+        }
+      ]
+    },
+    {
+      "word": "şişirtmə",
+      "pos": "noun",
+      "az": "Bir şeyi olduğundan artıq göstərmə.",
+      "en": "exaggeration or overstatement",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 231",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=231"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Hava ilə doldurub həcmini böyütmə.",
+          "en": "inflating something"
+        }
+      ]
+    },
+    {
+      "word": "dindirmə",
+      "pos": "noun",
+      "az": "Bir şəxsdən məlumat almaq üçün ona suallar verilməsi.",
+      "en": "questioning or interrogation",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 639",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=639"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "yetirmə",
+      "pos": "noun",
+      "az": "Bir müəllimin, məktəbin və ya mühitin yetişdirdiyi adam.",
+      "en": "a pupil, graduate or protégé",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 591",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=591"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 592",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=592"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "gətizdirmək",
+      "pos": "verb",
+      "az": "Bir şeyi gətirmək üçün başqasını göndərmək və ya ona tapşırmaq.",
+      "en": "to send for something or have someone bring it",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 240",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=240"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "buraxdırmaq",
+      "pos": "verb",
+      "az": "Bir şəxsin azad olunmasına və ya getməsinə icazə verilməsinə nail olmaq.",
+      "en": "to have someone released or get permission for them to leave",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 360",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=360"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "oxutdurmaq",
+      "pos": "verb",
+      "az": "Bir mətnin başqası tərəfindən oxunmasını təmin etmək.",
+      "en": "to have someone read a text",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 519",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=519"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Birinin təhsil almasına şərait yaratmaq.",
+          "en": "to put someone through school or see to their education"
+        }
+      ]
+    },
+    {
+      "word": "görüşdürmək",
+      "pos": "verb",
+      "az": "İki və ya daha çox adamın görüşünə vasitəçi olmaq.",
+      "en": "to arrange for people to meet or bring them together",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 266",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=266"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "uddurmaq",
+      "pos": "verb",
+      "az": "Kiminsə bir şeyi udmasına səbəb olmaq və ya onu buna məcbur etmək.",
+      "en": "to make someone swallow something",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 397",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=397"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Məcazi mənada, bir fikri və ya şərti kiməsə zorla qəbul etdirmək.",
+          "en": "figuratively, to force someone to accept an idea or condition"
+        }
+      ]
+    },
+    {
+      "word": "yanıltmaq",
+      "pos": "verb",
+      "az": "Birini səhv nəticəyə gətirib çıxarmaq, çaşdırmaq.",
+      "en": "to mislead someone or lead them into error",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 525",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=525"
+        }
+      ],
+      "senses": []
+    },
+    {
+      "word": "yağdırmaq",
+      "pos": "verb",
+      "az": "Yağışın və ya qarın düşməsinə səbəb olmaq.",
+      "en": "to cause rain or snow to fall",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 500",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=500"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Çoxlu sualı, sözü və ya zərbəni ard-arda yönəltmək.",
+          "en": "to shower someone with questions, words or blows"
+        }
+      ]
     }
   ],
   "connection_evidence": [

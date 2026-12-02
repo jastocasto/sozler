@@ -180,6 +180,8 @@
 .vocab-answer { transform:rotateY(180deg); }
 .vocab-prompt-top,.vocab-card-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .vocab-card-tools { margin:6px 0; }
+.vocab-card-tools .vocab-word-meta { margin-inline-end:auto; }
+.study-page .vocab-card-tools [hidden] { display:none; }
 .vocab-prompt-heading { display:grid; place-items:center; text-align:center; }
 .vocab-back-content { align-self:center; min-width:0; }
 .study-page .vocab-question,.vocab-turn-hint { color:var(--app-muted); font-size:.8125rem; }

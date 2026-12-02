@@ -642,8 +642,13 @@ window.SozStudyLibrary.levels.forEach((label,rating)=>{
 function mapFromStudy(word,readingPage){
  const node=model.resolveWord(word);if(!node)return;
  const back=$('mapReaderReturn');
- back.hidden=!readingPage;
- if(readingPage)back.href='#study/read/'+readingPage;
+ const screen=window.SozStudyUI.readRoute(location.hash);
+ const deck=screen&&/^vocab\/(?:new|review(?:\/[0-3])?)$/u.test(screen);
+ back.hidden=!readingPage&&!deck;
+ if(readingPage||deck){
+  back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
+  back.textContent=readingPage?'← Back to book':'← Back to cards';
+ }
  setRoute('#w='+encodeURIComponent(node.w));
  showMap(false);select(node,true,false);
 }

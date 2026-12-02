@@ -21,6 +21,20 @@ assert.match([fruit,...fruit.bilingualSenses].map(s=>s.en).join(' '),/apple/i);
 assert.match(fruit.bilingualSenses.map(s=>s.en).join(' '),/don't take/i);
 assert.equal(meaningText('recessive form of a word'),'');
 assert.equal(meaningText('a recessive genetic trait'),'a recessive genetic trait');
+const printed=model.byWord.get('tikilmək');
+assert.match(printed.en,/built/);
+assert(printed.bilingualSenses.some(s=>s.az.includes('iynə-sapla')&&s.en.includes('sewn')));
+assert(printed.definitionSources.some(s=>s.url.endsWith('4.pdf#page=341')));
+for(const [from,to] of [['fermer','fermaçı'],['pianoçu','pianinoçu']]){
+ model.ensureDetails(from);
+ const entry=model.resolveWord(from),target=model.resolveWord(to);
+ const edge=model.related(entry).find(link=>link.node===target&&link.edge.type==='syn')?.edge;
+ assert(edge?.evidence.some(proof=>proof.from===from&&proof.refs.some(ref=>ref.url.includes('izahli_lugeti_'))));
+ assert(model.related(target).some(link=>link.node===entry&&link.edge===edge));
+}
+assert.equal(meaningText('«zəncir» sözündən -cik şəkilçisi ilə düzələn kiçiltmə: kiçik zəncir.'),'kiçik zəncir.');
+assert.equal(meaningText('Məftildən düzəldilən alət.'),'Məftildən düzəldilən alət.');
+assert.equal(meaningText('passiv olmaq.'),'passiv olmaq.');
 const evidence=fetchJSON('interview-usage.json');
 assert(evidence.words['vallah']&&Object.keys(evidence.words['vallah']).length>=2);
 assert(evidence.sources.every(s=>s.tokens>0&&s.title&&s.kind));

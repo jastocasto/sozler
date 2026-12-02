@@ -40,13 +40,17 @@ function isPreferredSearchResult(query,node) {
  return node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
 }
 // Generated descriptions of a word's parts provide no lexical sense.
-const formationOnly=/^(?:(?:the )?(?:recessive|reflexive|reciprocal|middle)(?: voice)? form of|(?:reflexive|recessive) of)\b|^[«“][^»”]+[»”] (?:felinin|feilinin) (?:qayıdış|qarşılıq-birgəlik) (?:növü|forması)|sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət|zərf)(?:[.!?]|$)|^(?:\(?[\w /-]+: )?(?:paired compound of|compound of|compound (?:word )?(?:formed|made) (?:from|of)|phrase made of|combination of|(?:verbal|action) noun of|passive(?: form)? of|causative(?: form)? of|(?:past |present )?participle of|(?:forceful |imperative )?(?:imperative|forceful form) of|[a-z]+ formed from)\b|\b(?:verbal noun of|passive(?: form)? of|causative(?: form)? of)\b|\b(?:being|turn into|made of) (?:a )?compound of\b|felinin (?:məchul(?: və ya qayıdış)?|icbar) (?:növü|forması)|felindən düzələn feli (?:isim|sifət|bağlama)|felinin bildirdiyi hərəkət və ya proses|hərəkətinə (?:məruz qalmaq|səbəb olmaq)|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)|^(?:passiv |səbəbkarı )\S+m[əa][kq]\b|\S+m[əa][kq](?:[ıiuü]n)?(?:\s+\([^)]*\))? (?:passiv|səbəbkarı)\b/iu;
+const formationOnly=/^(?:(?:the )?(?:recessive|reflexive|reciprocal|middle)(?: voice)? form of|(?:reflexive|recessive) of)\b|^[«“][^»”]+[»”] (?:felinin|feilinin) (?:qayıdış|qarşılıq-birgəlik) (?:növü|forması)|sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət|zərf)(?:[.!?]|$)|^(?:\(?[\w /-]+: )?(?:paired compound of|compound of|compound (?:word )?(?:formed|made) (?:from|of)|phrase made of|combination of|(?:verbal|action) noun of|passive(?: form)? of|causative(?: form)? of|(?:past |present )?participle of|(?:forceful |imperative )?(?:imperative|forceful form) of|[a-z]+ formed from)\b|\b(?:verbal noun of|passive(?: form)? of|causative(?: form)? of)\b|\b(?:being|turn into|made of) (?:a )?compound of\b|felinin (?:məchul(?: və ya qayıdış)?|icbar) (?:növü|forması)|felindən düzələn feli (?:isim|sifət|bağlama)|felinin bildirdiyi hərəkət və ya proses|hərəkətinə (?:məruz qalmaq|səbəb olmaq)|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)|^(?:passiv (?!olmaq|qalmaq)|səbəbkarı )\S+m[əa][kq]\b|\S+m[əa][kq](?:[ıiuü]n)?(?:\s+\([^)]*\))? (?:passiv|səbəbkarı)\b/iu;
 const repeatedWord=/^\s*[«“][^»”]+[»”]\s+sözünün təkrarı ilə düzələn (?:qoşa söz|zərf|sifət|isim):\s*/iu;
 // A semicolon inside a quoted glossary gloss is not the start of a new sense.
 const senseBreak=/;\s*(?![^()]*\))/u;
+// Printed/generated layers sometimes put the actual meaning after a word-formation label.
+const formationLead=/^[«“][^»”]+[»”](?: və [«“][^»”]+[»”])? söz(?:ündən|lərindən)(?: -[\p{L}-]+ şəkilçisi ilə)? düzələn (?:sifət|fel|isim|zərf|kiçiltmə|söz):\s*/u;
+const bareAbstract=/^[«“][^»”]+[»”] sözündən düzələn mücərrəd isim[.]?$/u;
 function meaningText(value) {
  if (!value) return value;
- const text=value.replace(repeatedWord,'').trim()
+ if(bareAbstract.test(value.trim())||/^(?:abstract noun from\s|\S+m(?:aq|ək)(?:[ıiuü]n)? (?:fel[i]? adı|səbəbkarı)(?=[\s.:“(]|$))/iu.test(value.trim()))return '';
+ const text=value.replace(repeatedWord,'').replace(formationLead,'').trim()
   .replace(/^(?:the )?(?:act(?: or process)?|process) of\s+(?=[a-z-]+ing\b)/iu,'')
   .replace(/, with the (?:prefix|suffix) [a-z-]+\.?$/iu,'');
  if(!formationOnly.test(text))return text;
@@ -95,12 +99,15 @@ function semanticDerivations(nodes,byWord,englishRules){
    const base=byWord.get(baseWord)||byWord.get(baseWord&&lower(baseWord));
    if(base&&base!==node&&base.pos==='verb'){
     repair(base);
-    const en=meaningText(base.en),az=meaningText(base.az);
+    const en=meaningText(base.en),az=formationLead.test(base.az||'')?'':meaningText(base.az);
     const plain=lexicalVerbGloss(en,englishRules);
     const forms=plain&&englishRules?.principal(plain);
     const hasSense=language=>meaningText(node[language])||node.bilingualSenses?.some(sense=>meaningText(sense[language]));
     if(forms&&!hasSense('en')){
-     if(kind==='action')node.en=forms.ing;
+     if(kind==='action'){
+      const verbs=plain.match(/^([a-z-]+) (or|and) ([a-z-]+)$/u);
+      node.en=verbs?englishRules.principal(verbs[1]).ing+' '+verbs[2]+' '+englishRules.principal(verbs[3]).ing:forms.ing;
+     }
      else if(kind==='causative')node.en='to make '+(/^(?:become|dry|flow|melt|rise|sink|stop)$/u.test(forms.head)?'something ':'someone ')+forms.base;
      else if(forms.head!=='be'&&!/^(?:become|go|come|arrive|fall|die|happen|occur|seem|sleep|sneeze|faint)$/u.test(forms.head)){
       const made=plain.match(/^make (?:someone|something) (.+)$/u);
@@ -109,6 +116,15 @@ function semanticDerivations(nodes,byWord,englishRules){
        const participle=forms.participle.replace(/ (?:someone|something|somebody|it|them)(?= |$)/i,'');
        node.en='to be '+participle;
       }
+     }
+    }
+    // An action noun can inherit a whole verbal gloss. Use its first complete
+    // clause, preserving any argument or modifier (e.g. "iştahasını açmaq").
+    const sourceBacked=base.definitionSources?.length&&!['rule','meaning','authored'].includes(base.definitionMethod)&&base.definitionConfidence!=='low';
+    if(kind==='action'&&sourceBacked&&node.w===base.w.slice(0,-1)&&az&&!hasSense('az')){
+     const first=az.split(/[.,;:()]/u)[0].trim();
+     if(/m(?:aq|ək)$/iu.test(first)&&!/[«»“”]/u.test(first)&&!first.slice(0,-3).match(/m(?:aq|ək)\s/iu)&&lower(first)!==lower(base.w)){
+      node.az=cap(first.slice(0,-1))+'.';
      }
     }
     if(!hasSense('az')&&az){
@@ -225,38 +241,51 @@ function resolveSenseReferences(nodes,byWord,readings,englishRules){
  for(const node of nodes)repair(node);
 }
 
+function englishGloss(value) {
+ const text=meaningText(value);
+ if(!text)return text;
+ // Drop exact repeats. Keep capitalization contrasts such as God vs god.
+ return text.replace(/^turning into or become like /u,'turning into or becoming like ').replace(/^([^,;()]+)(?:, \1)+([.!?]?)$/u,'$1$2');
+}
 function cleanDefinition(node) {
  const headword=glossKey(node.w),cleanAz=value=>azerbaijaniGloss(value,headword);
- const az=cleanAz(node.az),en=meaningText(node.en),senses=node.bilingualSenses;
+ const az=cleanAz(node.az),en=englishGloss(node.en),senses=node.bilingualSenses;
  const cleaned=senses?.map(s=>{
-  const az=cleanAz(s.az),en=meaningText(s.en);
+  const az=cleanAz(s.az),en=englishGloss(s.en);
   return az===s.az&&en===s.en?s:{...s,az,en};
  });
  if(az===node.az&&en===node.en&&!cleaned?.some((s,i)=>s!==senses[i]))return false;
  const remaining=(cleaned||[]).filter(s=>s.az||s.en);
- node.az=az||remaining.find(s=>s.az&&(!en||s.en===en))?.az||'';
- node.en=en||remaining.find(s=>s.en)?.en||'';
+ // Fill from a single compatible sense so the two languages never describe different readings.
+ const fallback=remaining.find(s=>s.az&&s.en&&(!az||s.az===az)&&(!en||s.en===en))
+    ||(!az&&!en&&remaining[0]);
+ node.az=az||fallback?.az||'';
+ node.en=en||fallback?.en||'';
  if(senses)node.bilingualSenses=remaining;
  return true;
 }
-function expandLinkedDefinitions(nodes,byWord,adjacency){
+function expandLinkedDefinitions(nodes,byWord,adjacency,redirects){
+ const printTargets=new Map(redirects.map(([from,to])=>[from,to]));
+
  // Reuse a definition only when a sourced synonym supports the same English sense.
  const key=text=>text?.trim().replace(/[.!?]+$/u,'').toLocaleLowerCase('az');
  const updates=[];
  for(const node of nodes){
-  const target=byWord.get(key(node.az));
+  const target=byWord.get(key(node.az)||printTargets.get(node.w));
   if(!target||target===node||target.pos!==node.pos||!target.definitionSources?.length||!node.en||node.en.toLowerCase()!==target.en?.toLowerCase())continue;
   if(!target.az||target.az.trim().split(/\s+/u).length<4||byWord.has(key(target.az)))continue;
-  if(!adjacency.get(node.id).some(link=>link.node===target&&link.edge.type==='syn'&&link.edge.evidence.length))continue;
-  updates.push([node,target]);
+  const edge=adjacency.get(node.id).find(link=>link.node===target&&link.edge.type==='syn'&&link.edge.evidence.length)?.edge;
+  const gloss=azerbaijaniGloss(target.az,glossKey(node.w));
+  if(!edge||!gloss||gloss.split(/\s+/u).length<4)continue;
+  updates.push([node,target,gloss,edge]);
  }
- for(const [node,target] of updates){
+ for(const [node,target,gloss,edge] of updates){
   const previous=node.az;
-  node.az=target.az;
+  node.az=gloss;
   if(node.bilingualSenses)node.bilingualSenses=node.bilingualSenses.map(s=>s.az===previous&&s.en===node.en?{...s,az:node.az}:s);
   node.azerbaijani=normalize([node.az,...(node.bilingualSenses||[]).map(s=>s.az)].join('; '));
   node.definitionMethod='cross-reference';node.definitionBase=target.w;
-  node.definitionSources=[...new Map([...(node.definitionSources||[]),...target.definitionSources].map(ref=>[ref.url,ref])).values()];
+  node.definitionSources=[...new Map([...(node.definitionSources||[]),...target.definitionSources,...edge.evidence.flatMap(proof=>proof.refs||[])].map(ref=>[ref.url,ref])).values()];
  }
 }
 const types = {
@@ -445,7 +474,22 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   return false;
  };
  const completeCandidates=retainedCandidates.filter(keepCandidate).concat(componentEdges);
- const edges=completeCandidates.map((e,id)=>({id,a:byWord.get(e[0]),b:byWord.get(e[1]),type:e[2],note:e[3],evidence:[...(commonReview?.evidence?.[edgeKey(e)]||[]),...(e[5]||[]),...(lexical.evidence?.[edgeKey(e)]||[]),...(verification.evidence?.[edgeKey(e)]||[]),...(growth.evidence?.[edgeKey(e)]||[]),...(references.evidence?.[edgeKey(e)]||[]),...(relations.evidence?.[edgeKey(e)]||[]),...(review.evidence?.[e[4]||edgeKey(e)]||[])]})).filter(e=>{const key=[e.a?.id,e.b?.id].sort().join('|')+'|'+e.type;if(!e.a||!e.b||!types[e.type]||e.a===e.b||unique.has(key))return false;unique.add(key);return true;});
+ // A print cross-reference documents one shared reading. Retain independent
+ // family/topic relationships and any stronger editorial decisions on the pair.
+ const redirects=verification.dictionaryRedirects||[],redirectEvidence=new Map();
+ const existingSynonyms=new Set(completeCandidates.filter(e=>e[2]==='syn').map(edgeKey));
+ for(const [from,to,volume,page] of redirects){
+  const edge=[from,to,'syn','İzahlı lüğətdə qarşılıq'],key=edgeKey(edge);
+  if(!byWord.has(from)||!byWord.has(to)||blockedSemantic.has(key))continue;
+  if(!existingSynonyms.has(key)){completeCandidates.push(edge);existingSynonyms.add(key);}
+  const proof={from,scope:'sense',senseAz:'İzahlı lüğətdə «'+from+'» sözünün izahı üçün «'+to+'» göstərilir.',
+   senseEn:'The explanatory dictionary gives '+to+' as the equivalent of '+from+'.',
+   refs:[{title:'Azərbaycan dilinin izahlı lüğəti (2006), cild '+volume+', s. '+page,
+    url:'https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_'+volume+'.pdf#page='+page}]};
+  if(!redirectEvidence.has(key))redirectEvidence.set(key,[]);
+  redirectEvidence.get(key).push(proof);
+ }
+ const edges=completeCandidates.map((e,id)=>({id,a:byWord.get(e[0]),b:byWord.get(e[1]),type:e[2],note:e[3],evidence:[...(commonReview?.evidence?.[edgeKey(e)]||[]),...(e[5]||[]),...(lexical.evidence?.[edgeKey(e)]||[]),...(verification.evidence?.[edgeKey(e)]||[]),...(growth.evidence?.[edgeKey(e)]||[]),...(references.evidence?.[edgeKey(e)]||[]),...(relations.evidence?.[edgeKey(e)]||[]),...(review.evidence?.[e[4]||edgeKey(e)]||[]),...(redirectEvidence.get(edgeKey(e))||[])]})).filter(e=>{const key=[e.a?.id,e.b?.id].sort().join('|')+'|'+e.type;if(!e.a||!e.b||!types[e.type]||e.a===e.b||unique.has(key))return false;unique.add(key);return true;});
  function connectionInfo(edge,word){
   const proof=[...edge.evidence].filter(e=>e.sense||e.senseAz).sort((a,b)=>Number(Boolean(b.auditReviewed))-Number(Boolean(a.auditReviewed))||Number(b.scope==='reviewed')-Number(a.scope==='reviewed')||Number(Boolean(b.senseAz))-Number(Boolean(a.senseAz))||Number(b.from===word)-Number(a.from===word)||Number(b.scope==='sense')-Number(a.scope==='sense'))[0]||null;
   if(!proof)return null;
@@ -456,7 +500,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  const adjacency=new Map(nodes.map(n=>[n.id,[]]));
  for(const e of edges){adjacency.get(e.a.id).push({node:e.b,edge:e});adjacency.get(e.b.id).push({node:e.a,edge:e});}
- expandLinkedDefinitions(nodes,byWord,adjacency);
+ expandLinkedDefinitions(nodes,byWord,adjacency,redirects);
  for(const list of adjacency.values())list.sort((a,b)=>types[a.edge.type].order-types[b.edge.type].order||collator.compare(a.node.w,b.node.w));
  const related=(n,filters=new Set(Object.keys(types)))=>(adjacency.get(n.id)||[]).filter(x=>filters.has(x.edge.type));
  const alphabetical=[...nodes].sort((a,b)=>collator.compare(a.w,b.w));

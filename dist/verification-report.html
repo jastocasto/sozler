@@ -1,14 +1,26 @@
-<!doctype html><html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#30312d"><title>SÖZ · Məna yoxlaması</title><style>
-:root{color-scheme:dark;font:16px Georgia,serif;background:#30312d;color:#eeece2}*{box-sizing:border-box}body{margin:0 auto;max-width:960px;padding:24px 20px 64px}a{color:#d8c89f;text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #626257;padding-bottom:18px}.brand{font-size:30px;letter-spacing:.14em;text-decoration:none;color:inherit}h1{font-weight:400;font-size:34px;margin:30px 0 10px}p{line-height:1.5}.muted,small{color:#b9b9ab}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}.stat{padding:14px;border:1px solid #636357;border-radius:14px}.stat strong{display:block;font-weight:400;font-size:26px;color:#e5d6b1}.stat span{display:block;font-size:13px;margin-top:5px}input,button{font:inherit;color:inherit;background:#3a3b35;border:1px solid #737264;border-radius:24px;padding:12px 16px}input{width:100%;min-width:0}button{cursor:pointer}button[aria-pressed=true]{background:#ded0ab;color:#30312d}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tools input{flex:1 1 260px}.entry{border-top:1px solid #606154;padding:22px 0}.entry h2{font-size:24px;font-weight:400;margin:0 0 12px;overflow-wrap:normal;word-break:normal}.entry h2 a{text-decoration:none;color:inherit}.meaning{margin:5px 0}.old{opacity:.65}.reason{font-size:14px;color:#c9c9bb}.refs{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}#more{margin-top:20px}#count{font-size:14px;margin:18px 0}#error{color:#efb19b}footer{border-top:1px solid #626257;margin-top:32px;padding-top:16px;font-size:13px}mark{background:#d9ca9e;color:#30312d}@media(max-width:540px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}.stat strong{font-size:24px}body{padding:20px 16px 44px}}
+<!doctype html><html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f4"><title>SÖZ · Məna yoxlaması</title><link rel="stylesheet" href="app-shell.css?v=cdfd8a9c7a704dee"><script src="study-theme.js?v=4f784f41a26c82ad"></script><style>
+:root{font:16px var(--app-font);background:var(--app-ivory);color:var(--app-ink)}
+*{box-sizing:border-box}body{margin:0 auto;max-width:960px;padding:24px 20px 64px}
+a{color:inherit;text-underline-offset:4px}
+h1,h2,.brand,.stat strong{font-family:var(--word-font)}
+header nav{display:flex;align-items:center;gap:14px}header .study-theme-toggle{display:grid;place-items:center;width:44px;height:44px;padding:10px}
+.study-theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--app-line);padding-bottom:18px}.brand{font-size:30px;letter-spacing:.14em;text-decoration:none;color:inherit}h1{font-weight:400;font-size:34px;margin:30px 0 10px}p{line-height:1.5}.muted,small{color:var(--app-muted)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}.stat{background:var(--app-paper);padding:14px;border:1px solid var(--app-line);border-radius:14px}.stat strong{display:block;font-weight:400;font-size:26px;color:var(--app-ink)}.stat span{display:block;font-size:13px;margin-top:5px}input,button{font:inherit;color:inherit;background:var(--app-paper);border:1px solid var(--app-line);border-radius:24px;padding:12px 16px}input{width:100%;min-width:0}button{cursor:pointer}button[aria-pressed=true]{background:var(--app-ink);color:var(--app-ivory)}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tools input{flex:1 1 260px}.entry{border-top:1px solid var(--app-line);padding:22px 0}.entry h2{font-size:24px;font-weight:400;margin:0 0 12px;overflow-wrap:normal;word-break:normal}.entry h2 a{text-decoration:none;color:inherit}.meaning{margin:5px 0}.old{opacity:.65}.reason{font-size:14px;color:var(--app-muted)}.refs{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}#more{margin-top:20px}#count{font-size:14px;margin:18px 0}#error{color:#efb19b}footer{border-top:1px solid var(--app-line);margin-top:32px;padding-top:16px;font-size:13px}mark{background:var(--app-ink);color:var(--app-ivory)}@media(max-width:540px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}.stat strong{font-size:24px}body{padding:20px 16px 44px}}
 .word-lists ul{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;list-style:none;padding:0}.word-lists a{display:inline-block;padding:.35rem 0;overflow-wrap:anywhere}
-</style><header><a href="./" class="brand">SÖZ</a><a href="./">← xəritə</a></header><main><h1>İzah və əlaqə yoxlaması</h1><p class="muted">Mənbələrlə tutuşdurulan izahlar, düzəlişlər və hələ dəqiqləşdirilən mənalar.<br><span lang="en">Source comparisons, corrections and unresolved senses.</span></p><section aria-labelledby="coverage-heading">
+</style><header><a href="./" class="brand">SÖZ</a><nav aria-label="Kainat"><a href="./">← xəritə</a></nav></header><script>document.querySelector("header nav").append(SozTheme.button(document));</script><main><h1>İzah və əlaqə yoxlaması</h1><p class="muted">Mənbələrlə tutuşdurulan izahlar, düzəlişlər və hələ dəqiqləşdirilən mənalar.<br><span lang="en">Source comparisons, corrections and unresolved senses.</span></p><section aria-labelledby="coverage-heading">
 <h2 id="coverage-heading">Bütün atlas üzrə izahlar · Definition coverage</h2>
-<p><strong data-coverage="headwords">91 182</strong> baş söz / headwords</p>
+<p><strong data-coverage="headwords">91 198</strong> baş söz / headwords</p>
 <div class="stats">
-<div class="stat"><strong data-coverage="missing">10 496</strong><span>İzahı çatışmır / Missing bilingual definition</span></div>
+<div class="stat"><strong data-coverage="missing">9 084</strong><span>İzahı çatışmır / Missing bilingual definition</span></div>
 <div class="stat"><strong data-coverage="formation-only">0</strong><span>Yalnız sözün quruluşu / Word formation only</span></div>
-<div class="stat"><strong data-coverage="needs-review">25 711</strong><span>İzahı yoxlanılmalıdır / Meaning flagged for review</span></div>
-</div></section>
+<div class="stat"><strong data-coverage="needs-review">37 220</strong><span>İzahı yoxlanılmalıdır / Meaning flagged for review</span></div>
+</div>
+<p><strong data-coverage="relationships">237 707</strong> əlaqə · <span lang="en">dictionary connections</span><br>
+<strong data-coverage="unlinked">5 229</strong> söz hələ əlaqəsizdir · <span lang="en">headwords awaiting a connection</span></p>
+<p>Adlar · <span lang="en">Personal names</span><br>
+<strong data-coverage="bilingual-names">2 487</strong> / <strong data-coverage="names">14 944</strong> adın ikidilli izahı var · <span lang="en">names with a bilingual meaning</span><br>
+<strong data-coverage="shared-names">1 835</strong> ad həm də lüğətdəki sözə bağlıdır · <span lang="en">names sharing a dictionary entry</span></p>
+</section>
 <!-- latest definitions -->
 <section id="common-words" class="word-lists" aria-labelledby="common-heading">
 <h2 id="common-heading">Gündəlik sözlərin izahları · <span lang="en">Everyday word definitions</span></h2>
@@ -185,6 +197,71 @@
 <li><a href="./#w=v%C9%99sait">vəsait</a></li>
 <li><a href="./#w=h%C9%99bsxana">həbsxana</a></li>
 <li><a href="./#w=%C5%9F%C9%99rab">şərab</a></li>
+<li><a href="./#w=etm%C9%99">etmə</a></li>
+<li><a href="./#w=olma">olma</a></li>
+<li><a href="./#w=edilm%C9%99">edilmə</a></li>
+<li><a href="./#w=olunma">olunma</a></li>
+<li><a href="./#w=%C3%A7evrilm%C9%99k">çevrilmək</a></li>
+<li><a href="./#w=g%C3%B6st%C9%99rilm%C9%99k">göstərilmək</a></li>
+<li><a href="./#w=yarad%C4%B1lma">yaradılma</a></li>
+<li><a href="./#w=ke%C3%A7irilm%C9%99">keçirilmə</a></li>
+<li><a href="./#w=saxlan%C4%B1lmaq">saxlanılmaq</a></li>
+<li><a href="./#w=tikilm%C9%99k">tikilmək</a></li>
+<li><a href="./#w=qorunma">qorunma</a></li>
+<li><a href="./#w=verilm%C9%99">verilmə</a></li>
+<li><a href="./#w=%C3%A7%C4%B1xar%C4%B1lmaq">çıxarılmaq</a></li>
+<li><a href="./#w=%C3%B6ld%C3%BCr%C3%BClm%C9%99k">öldürülmək</a></li>
+<li><a href="./#w=raz%C4%B1la%C5%9Fma">razılaşma</a></li>
+<li><a href="./#w=qurulma">qurulma</a></li>
+<li><a href="./#w=opera">opera</a></li>
+<li><a href="./#w=%C9%99ziyy%C9%99t">əziyyət</a></li>
+<li><a href="./#w=xarakter">xarakter</a></li>
+<li><a href="./#w=ideal">ideal</a></li>
+<li><a href="./#w=%C9%99d%C9%99bi">ədəbi</a></li>
+<li><a href="./#w=d%C3%B6rd%C3%BCnc%C3%BC">dördüncü</a></li>
+<li><a href="./#w=islahat">islahat</a></li>
+<li><a href="./#w=t%C9%99nqid">tənqid</a></li>
+<li><a href="./#w=prospekt">prospekt</a></li>
+<li><a href="./#w=psixologiya">psixologiya</a></li>
+<li><a href="./#w=t%C9%99l%C9%99sm%C9%99k">tələsmək</a></li>
+<li><a href="./#w=f%C3%BCrs%C9%99t">fürsət</a></li>
+<li><a href="./#w=qalaktika">qalaktika</a></li>
+<li><a href="./#w=c%C9%99dv%C9%99l">cədvəl</a></li>
+<li><a href="./#w=%C5%9Fam">şam</a></li>
+<li><a href="./#w=%C9%99ksin%C9%99">əksinə</a></li>
+<li><a href="./#w=%C9%99vv%C9%99lc%C9%99d%C9%99n">əvvəlcədən</a></li>
+<li><a href="./#w=yar%C4%B1mada">yarımada</a></li>
+<li><a href="./#w=k%C3%B6rf%C9%99z">körfəz</a></li>
+<li><a href="./#w=irsi">irsi</a></li>
+<li><a href="./#w=g%C9%99tirilm%C9%99k">gətirilmək</a></li>
+<li><a href="./#w=evlilik">evlilik</a></li>
+<li><a href="./#w=idman%C3%A7%C4%B1">idmançı</a></li>
+<li><a href="./#w=folklor">folklor</a></li>
+<li><a href="./#w=pilot">pilot</a></li>
+<li><a href="./#w=zabit">zabit</a></li>
+<li><a href="./#w=birl%C9%99%C5%9Fm%C9%99k">birləşmək</a></li>
+<li><a href="./#w=y%C3%BCks%C9%99lm%C9%99k">yüksəlmək</a></li>
+<li><a href="./#w=fermer">fermer</a></li>
+<li><a href="./#w=piano%C3%A7u">pianoçu</a></li>
+<li><a href="./#w=%C5%9Famanizm">şamanizm</a></li>
+<li><a href="./#w=t%C9%99%C5%9F%C9%99bb%C3%BCskar">təşəbbüskar</a></li>
+<li><a href="./#w=ads%C4%B1zl%C4%B1q">adsızlıq</a></li>
+<li><a href="./#w=amirlik">amirlik</a></li>
+<li><a href="./#w=atributivlik">atributivlik</a></li>
+<li><a href="./#w=%C9%99lia%C4%9F%C4%B1rl%C4%B1q">əliağırlıq</a></li>
+<li><a href="./#w=%C9%99liy%C3%BCng%C3%BCll%C3%BCk">əliyüngüllük</a></li>
+<li><a href="./#w=qaralama">qaralama</a></li>
+<li><a href="./#w=%C9%99zm%C9%99">əzmə</a></li>
+<li><a href="./#w=%C5%9Fi%C5%9Firtm%C9%99">şişirtmə</a></li>
+<li><a href="./#w=dindirm%C9%99">dindirmə</a></li>
+<li><a href="./#w=yetirm%C9%99">yetirmə</a></li>
+<li><a href="./#w=g%C9%99tizdirm%C9%99k">gətizdirmək</a></li>
+<li><a href="./#w=buraxd%C4%B1rmaq">buraxdırmaq</a></li>
+<li><a href="./#w=oxutdurmaq">oxutdurmaq</a></li>
+<li><a href="./#w=g%C3%B6r%C3%BC%C5%9Fd%C3%BCrm%C9%99k">görüşdürmək</a></li>
+<li><a href="./#w=uddurmaq">uddurmaq</a></li>
+<li><a href="./#w=yan%C4%B1ltmaq">yanıltmaq</a></li>
+<li><a href="./#w=ya%C4%9Fd%C4%B1rmaq">yağdırmaq</a></li>
 </ul>
 </section>
 <section id="usage-edition" class="word-lists" aria-labelledby="usage-heading">

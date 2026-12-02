@@ -5,7 +5,7 @@
 const number = new Intl.NumberFormat('en');
 const words = (total, noun) => number.format(total) + ' ' + noun + (total === 1 ? '' : 's');
 
-function mount({host, study, model, navigate, discover, onChange}) {
+function mount({host, study, model, navigate, discover, openWord, onChange}) {
  const document = host.ownerDocument, levels = root.SozStudyLibrary.levels;
  const checker = root.SozStudyAnswer;
  const seenKey='soz-toxumasi:vocab-seen',seen=new Set();
@@ -181,6 +181,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
  }
  function iconButton(name, kind, action) {
   const paths = {
+   atlas:'M3 16c-2-3 2-8 7-11s10-3 11 0-2 8-7 11S4 19 3 16Zm12-5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
    audio:'M3 9v6h4l5 4V5L7 9H3m12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10'
   };
   const control = button('', 'study-button vocab-icon', action);
@@ -321,7 +322,9 @@ function mount({host, study, model, navigate, discover, onChange}) {
   rotor.append(front,back);scene.append(rotor,flip);
   const tools=element('div','vocab-card-tools'), notice=element('p','vocab-voice-status');
   notice.setAttribute('role','status');
-  tools.append(wordMetadata(node),iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
+  const atlas=iconButton('Explore '+node.w+' in Kainat','atlas',()=>openWord(node.w));
+  atlas.hidden=true;
+  tools.append(wordMetadata(node),atlas,iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
   const more=element('details','vocab-more-senses');
   more.hidden=true;
   let showing=false, ready=false, waiting=false, requested=false;
@@ -336,7 +339,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
    flyToBank(node.w,grade,from,updated.rating===grade && grade!==prompt.rating);
   }
   function show(answer) {
-   showing=answer;
+   showing=answer;atlas.hidden=!answer;
    rotor.classList.toggle('is-flipped',answer);
    front.setAttribute('aria-hidden',String(answer));back.setAttribute('aria-hidden',String(!answer));
    flip.setAttribute('aria-pressed',String(answer));
