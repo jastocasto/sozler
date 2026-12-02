@@ -1,0 +1,26 @@
+# Source, sentence, reference and diagnostic meaning checks.
+az	Biz yad adamlarla söhbət etməyə öyrəşmişik.	We're used to talking with strangers.	(?:are|'re) used to	(?:talk|speak|chat)	strangers|new people
+az	Sən evdən dərs keçməyə alışmısan?	Are you used to teaching from home?	are you used to	teach	home	\?
+az	Yeni evimdə tək yatmağa öyrəşirəm.	I'm getting used to sleeping alone in my new home.	getting used to sleeping	alone	new	(?:home|house)
+az	Bacım erkən oyanmağa öyrəşdi.	My sister got used to waking up early.	sister	got used to	(?:wak|gett)	early
+az	Artıq qaranlıqda maşın sürməyə alışmışam.	I'm already used to driving in the dark.	already used to driving	dark
+az	Tom tək yaşamağa öyrəşib.	Tom is used to living alone.	Tom	(?:is|'s) used to living alone
+az	Otaqda odun alışdı.	The wood caught fire in the room.	wood	fire|burn	room
+en	We didn't use to buy bread here.	Əvvəllər buradan çörək almırdıq.	bur	çörək	almırdıq
+en	Did she use to write letters?	Əvvəllər məktub yazırdımı?	məktub	yazırdı	\?
+en	I'm getting used to taking the train.	Qatara minməyə öyrəşirəm.	qatar	minməyə (?:alışıram|öyrəşirəm)
+en	They're used to reading aloud.	Ucadan oxumağa öyrəşiblər.	ucadan|yüksək səslə|səslə|hündürdən	oxumağa (?:öyrəşib|alışıb|öyrəşmiş|alışmış)
+en	She never used to call me.	O, əvvəllər mənə heç vaxt zəng etmirdi.	heç vaxt	zəng	etmirdi
+en	The brush is used to clean the floor.	Fırçadan döşəməni təmizləmək üçün istifadə olunur.	fırça	döşəmə|yer	təmizlə	üçün
+en	Are you used to waiting outside?	Çöldə gözləməyə öyrəşmisən?	çöldə|bayırda|kənarda	gözləməyə (?:öyrəşmi|alışmı)	\?
+# Additional checks, including the queue wording discovered in follow-up evaluation.
+az	Yavaş-yavaş qatarla səyahət etməyə öyrəşirik.	We are gradually getting used to travelling by train.	we(?: are|'re) (?:gradually|slowly) getting used to	train
+az	Mən növbədə gözləməyə öyrəşmişdim.	I had got used to waiting in line.	I had got used to waiting	line|queue
+az	Axşam yeməyini evdə hazırlamağa alışmışıq.	We're used to preparing dinner at home.	we(?: are|'re) used to	(?:mak|prepar|cook).*dinner	home
+az	Dostum tək işləməyə alışdı.	My friend got used to working alone.	friend	got used to working alone
+az	Tək gəzməyə öyrəşmisiniz?	Are you used to walking alone?	are you used to walking alone	\?
+en	Did they use to sell books here?	Əvvəllər burada kitab satırdılar?	bur	kitab	satırdılar
+en	I never used to swim in the sea.	Əvvəllər heç vaxt dənizdə üzmürdüm.	heç vaxt	dəniz	üzmürdüm
+en	We're getting used to waking up early.	Erkən oyanmağa öyrəşirik.	erkən|tez|tezdən	(?:oyanmağa|qalxmağa|durmağa) (?:alışırıq|öyrəşirik)
+en	She is used to reading in silence.	Səssiz oxumağa öyrəşib.	səssiz|sakit|sükut	oxumağa (?:alışıb|öyrəşib)
+en	The ladder is used to reach the roof.	Pilləkəndən dama çıxmaq üçün istifadə olunur.	nərdivan|pilləkən	dam	üçün

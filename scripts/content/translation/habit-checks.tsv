@@ -1,0 +1,26 @@
+# Source, sentence, reference and diagnostic meaning checks.
+az	Mən tez durmağa öyrəşmişəm.	I'm used to getting up early.	I(?: am|['’]m) (?:used|accustomed) to	getting up early|rising early
+az	O, gec işləməyə öyrəşib.	They are used to working late.	(?:is|are|'s|'re) used to working late
+az	Hələ tez durmağa öyrəşməmişəm.	I'm not used to getting up early yet.	(?:not|n't).*used to	(?:getting up|rising).*early	yet|still
+az	Yavaş-yavaş bu şəhərdə yaşamağa öyrəşirəm.	I'm gradually getting used to living in this city.	(?:gradually|slowly).*getting used to living	city
+az	Biz evdən işləməyə alışmışıq.	We're used to working from home.	(?:are|'re) used to working	from home
+az	Avtobusla getməyə öyrəşirsiniz?	Are you getting used to taking the bus?	are you getting used to	bus	\?
+az	Mən bu səsə öyrəşmişəm.	I'm used to this noise.	used to	(?:voice|sound|noise)
+az	O, Bakıda tək yaşamağa öyrəşib.	They are used to living alone in Baku.	(?:is|are|'s|'re) used to living alone	Baku
+az	Səhərlər çay içməyə öyrəşmişik.	We're used to drinking tea in the mornings.	(?:are|'re) used to	(?:having|drinking) tea	morning
+az	Əvvəllər Bakıda yaşayırdıq.	We used to live in Baku.	(?:used to live|lived .*before)	Baku
+az	Otağı qızdırmaq üçün sobadan istifadə edirlər.	They use the stove to heat the room.	(?:use|used)	(?:oven|stove|heater)	(?:heat|warm)
+en	I used to walk to work every day.	Əvvəllər hər gün işə piyada gedirdim.	hər gün	piyada	[iİ]ş	gedirdim
+en	I didn't use to drink coffee.	Əvvəllər qəhvə içmirdim.	qəhvə	içmirdim
+en	Did you use to work here?	Əvvəllər burada işləyirdiniz?	burada	işləyirdin(?:iz)?(?:mi)?	\?
+en	She used to live in Baku.	O, əvvəllər Bakıda yaşayırdı.	Bakıda	yaşayırdı
+en	I'm used to walking to work.	İşə piyada getməyə öyrəşmişəm.	piyada	[iİ]ş	getməyə (?:öyrəşmişəm|alışmışam)
+en	I'm getting used to walking to work.	İşə piyada getməyə öyrəşirəm.	piyada	[iİ]ş	getməyə (?:öyrəşirəm|alışıram)
+en	We aren't used to working at night.	Gecələr işləməyə öyrəşməmişik.	gecə	işləməyə (?:öyrəşməmişik|alışmamışıq)
+en	They are getting used to speaking Azerbaijani.	Azərbaycanca danışmağa öyrəşirlər.	Azərbaycan	danışmağa (?:alışırlar|öyrəşirlər)
+en	He is used to working late.	O, gec işləməyə öyrəşib.	işləməyə (?:öyrəşib|alışıb|alışmış|öyrəşmiş)	gec
+en	We used the key to open the door.	Qapını açmaq üçün açardan istifadə etdik.	açar	qapı	(?:istifadə et|açd)
+en	The knife is used to cut bread.	Bıçaq çörək kəsmək üçün istifadə olunur.	bıçaq	çörək	kəsmək üçün
+en	I never used to take the train.	Əvvəllər heç vaxt qatara minmirdim.	heç vaxt	qatar	minmirdim
+en	Are you getting used to living alone?	Tək yaşamağa öyrəşirsiniz?	tək yaşamağa (?:alışır|öyrəşir)s(?:ən|iniz|an|ınız)	\?
+en	I got used to being alone.	Tək olmağa öyrəşdim.	tək (?:olmağa|qalmağa) (?:öyrəşdim|alışdım)

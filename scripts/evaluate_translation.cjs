@@ -98,7 +98,10 @@ async function run(){
  try {
   const page=await browser.newPage();
   await page.goto(new URL('/translator/NOTICE.txt',base).href);
-  const checks={'--modal':'modal-checks.tsv','--transfer':'modal-transfer.tsv','--senses':'sense-checks.tsv'};
+  const checks={
+   '--modal':'modal-checks.tsv','--transfer':'modal-transfer.tsv','--senses':'sense-checks.tsv',
+   '--habits':'habit-checks.tsv','--habit-transfer':'habit-transfer.tsv'
+  };
   if(Object.hasOwn(checks,floresDirectory)){
    await focusedCases(page,checks[floresDirectory]);return;
   }

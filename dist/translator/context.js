@@ -1,6 +1,7 @@
 import {clockReading} from './clock-readings.js?v=154359c8498f46be';
+export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6e53dc73c91f2463';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';
-export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=2db5db98866bf43c';
+export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=a0de3b3a7f96a368';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 
@@ -195,6 +196,11 @@ export function restoreTerms(sourceText,target,source) {
   target=target.replace(/\b(?:right now|at the time)\b/iu,'in time');
  }
  if (source==='az') {
+  // Növbədə gözləmək locates the waiting person in a queue. A direct
+  // object such as növbəti avtobusu names what they are waiting for.
+  if(/(?:^|\s)növbədə gözlə/iu.test(sourceText)&&!/(?:növbəti|sonrakı|[,;:])/iu.test(sourceText)){
+   target=target.replace(/\b(wait(?:s|ed|ing)?) for the next(?: one)?(?=[.!?…]*$)/iu,'$1 in line');
+  }
   // In a verification or delivery request, ünvan identifies an address.
   // Do not change an actual title or a second entity in the same sentence.
   if(/(?:^|[^\p{L}])ünvan[ıi][\p{L}]*\s+(?:yoxla|dəqiqləşdir|təsdiq et|soruş)/iu.test(sourceText)&&

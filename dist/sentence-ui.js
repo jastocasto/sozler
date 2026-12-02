@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=a999032a83fe881d',engine:'./translator/engine.js?v=dcea78932a0b8ad3',register:'./translator/register.js?v=ce916a86b2a1326b'};
+const runtimeFiles={context:'./translator/context.js?v=3bb73a808c600564',engine:'./translator/engine.js?v=4b9dde45b43dc0f6',register:'./translator/register.js?v=feb95fb11ab2deba'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -131,7 +131,9 @@ function mount({host,model,analyze,navigate,openWord}) {
   }
   job.result.alternatives.forEach((text,i)=>add(i?'More formal':'Conversational',text));
   if(list.childElementCount===2)return;
-  loadRuntime('register').then(({readings})=>{
+  loadRuntime('register').then(async({readings})=>{
+   const habit=await context?.habitAlternative?.(answer,lang);
+   if(habit)add(habit.label,habit.text);
    for(const {label,text} of readings(answer,lang))add(label,text);
   }).catch(()=>{});
   if(machine)variantTimer=setTimeout(async()=>{

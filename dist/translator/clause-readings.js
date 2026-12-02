@@ -115,6 +115,18 @@ export function clauseReading(text,lang,forms){
  }
  const modal=modalReading(text,forms);
  if(modal)return modal;
+ // Intransitive alışmaq with a combustible subject means to catch fire.
+ // A dative experiencer's complement (soyuğa alışdı) cannot match here.
+ const ignition=/(?:^|\s)(?:odun|kağız|ot|kömür|saman|pərdə)(?: (?:birdən|dərhal|tez|gec))? (alışdı|alışmadı)([.!…]*)$/iu.exec(text);
+ if(ignition&&!/[,;:]/u.test(text)){
+  const negative=ignition[1].toLocaleLowerCase('az')==='alışmadı';
+  return {input:text.replace(/alış(?:ma)?dı(?=[.!…]*$)/iu,negative?'alovlanmadı':'alovlandı'),render:answer=>{
+   if(negative)return /\b(?:not|didn't|didn’t|never)\b/iu.test(answer)
+    ?answer.replace(/\bset fire(?=[.!…]*$)/iu,'catch fire'):null;
+   const event=answer.replace(/\b(?:was|were) ((?:immediately |quickly |suddenly )?)(?:burning|ignited|on fire)\b/iu,'$1caught fire');
+   return /\b(?:caught fire|ignited|caught alight|burst into flames|started (?:to burn|burning))\b/iu.test(event)?event:null;
+  }};
+ }
  let m=/^(?:nə yaxşı ki|yaxşı ki)\s*,?\s+(.+)$/iu.exec(text);
  if(m)return framed(m[1],'Luckily, ','en');
  // The same two words can mean “you, don't tell”. Only infer a discovery

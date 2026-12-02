@@ -134,5 +134,28 @@ const assert=require('node:assert/strict');
  const price='We saw 12 seals swimming nearby.';
  const seals=senseRetry(price,await sensesFor(price,'en'),'Yaxınlıqda üzən 12 möhür gördük.');
  assert.equal(seals.restore('Yaxınlıqda üzən delfinləri gördük.'),null);
+ const {habitGrammarFor,habitAlternative}=await import('../dist/translator/habit-readings.js');
+ const habit=await habitGrammarFor("I'm used to walking.",'en');
+ assert.ok(habit);
+ for(const input of ['The knife is used to cut bread.','I used the bus to get to school.',
+  'I am used to reading glasses.','I used to walk when it rained.']){
+  assert.equal(await habit(input,'en'),null,input);
+ }
+ const becoming=await habit("I'm getting used to living alone.",'en');
+ assert.equal(becoming.render('Tək yaşamaq istəyirəm.'),'Tək yaşamağa öyrəşirəm.');
+ assert.equal(becoming.render('Tək yaşamaq istəyirik.'),null);
+ assert.equal(becoming.render('Tək yaşayır.'),null);
+ assert.equal(await habit('Mən buna öyrəşmişəm.','az'),null);
+ assert.equal(await habit('Dedi ki, o tək yaşamağa öyrəşib.','az'),null);
+ const familiar=await habit('Tək yaşamağa öyrəşmişik.','az');
+ assert.equal(familiar.render('We want to live alone.'),'We are used to living alone.');
+ assert.equal(familiar.render('They want to live alone.'),null);
+ assert.equal(familiar.render('We want to quickly leave.'),null);
+ assert.equal((await habitAlternative('Tək yaşamağa öyrəşmisinizmi?','az')).text,'Tək yaşamağa alışmısınızmı?');
+ assert.equal((await habitAlternative('I am used to working late.','en')).text,'I am accustomed to working late.');
+ assert.equal(await habitAlternative('I used to work late.','en'),null);
+ assert.equal(await habitAlternative('Bu səsə alışdım.','az'),null);
+ assert.equal(restoreTerms('Burada növbədə gözlədik.','We waited for the next one.','az'),'We waited in line.');
+ assert.equal(restoreTerms('Növbəti avtobusu gözlədik.','We waited for the next bus.','az'),'We waited for the next bus.');
  console.log('PASS translation idioms, grammatical contrasts, currency, protected text, register and checks.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

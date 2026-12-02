@@ -161,3 +161,16 @@ We also inspected 23 Tatoeba sentence pairs in both directions. Six of the 46 tr
 ```sh
 node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --senses
 ```
+
+## Past habits and getting used to an activity
+
+*Əvvəllər burada işləyirdim* describes a former habit. *Evdən işləməyə öyrəşmişəm* describes something familiar now. *Evdən işləməyə öyrəşirəm* describes the adjustment in progress. Interpret uses the same inflection rules as the conjugation wheel to preserve these distinctions across persons, negation and questions. It translates the activity and its complements with the existing bilingual model. The usual translation handles unsupported constructions, including sentences with multiple subordinate clauses.
+
+For a supported activity, the Azerbaijani alternatives can show the matching form of *alışmaq* alongside *öyrəşmək*. English alternatives can show “accustomed to” for the same reading. Purpose clauses such as “the knife is used to cut bread” keep their ordinary reading.
+
+The previous release (`9c38101c`) passed 16 of 49 focused checks. This release passed all 49. The checks cover these meanings and include cases used to refine the implementation. They accept either familiar or polite second-person forms where English “you” allows both. The English and Azerbaijani inputs are in [habit-checks.tsv](content/translation/habit-checks.tsv) and [habit-transfer.tsv](content/translation/habit-transfer.tsv).
+
+```sh
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --habits
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --habit-transfer
+```
