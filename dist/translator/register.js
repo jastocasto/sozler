@@ -1,3 +1,4 @@
+import {speakingInstead} from './clause-readings.js?v=2db5db98866bf43c';
 // Each row is a meaning-preserving substitution in the stated context.
 // Inflected forms are explicit so a rewrite cannot break vowel harmony or agreement.
 const az = [
@@ -55,9 +56,14 @@ function rewrite(input,rows,style,language) {
    ? replacement[0].toLocaleUpperCase(language)+replacement.slice(1):replacement);
  })).join('');
 }
+function discourseStyle(text,style){
+ if(style==='formal')return text.replace(/^(?:Nə yaxşı ki|Yaxşı ki), /u,'Xoşbəxtlikdən, ')
+  .replace(/^Sən demə, (.+)$/u,(whole,clause)=>speakingInstead(clause)||/^qoy /iu.test(clause)?whole:'Məlum olur ki, '+clause);
+ return text.replace(/^Xoşbəxtlikdən, /u,'Yaxşı ki, ').replace(/^Məlum olur ki, /u,'Sən demə, ');
+}
 export function readings(text,language) {
  const rows=language==='az'?az:en;
  return [['spoken','Conversational'],['formal','More formal']].map(([style,label])=>({
-  label,text:rewrite(text,rows,style,language)
+  label,text:rewrite(language==='az'?discourseStyle(text,style):text,rows,style,language)
  })).filter(row=>row.text!==text);
 }

@@ -8,14 +8,20 @@ def version(match):
  digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:16]
  return f'{prefix}"{name}?v={digest}"'
 
-# Version lazy ES modules before hashing the sentence UI that requests them.
-context=root/'translator/context.js'
-for dependency in ('spoken-forms','question-cues'):
- digest=hashlib.sha256((root/f'translator/{dependency}.js').read_bytes()).hexdigest()[:16]
- context.write_text(re.sub(rf"'\./{dependency}\.js(?:\?v=[a-f0-9]+)?'",f"'./{dependency}.js?v={digest}'",context.read_text()))
-engine=root/'translator/engine.js'
-coverage_hash=hashlib.sha256((root/'translator/coverage.js').read_bytes()).hexdigest()[:16]
-engine.write_text(re.sub(r"'\./coverage\.js(?:\?v=[a-f0-9]+)?'",f"'./coverage.js?v={coverage_hash}'",engine.read_text()))
+# Hash dependencies before their parents so lazy modules also refresh offline.
+def version_imports(module, paths):
+ text=module.read_text()
+ for path in paths:
+  digest=hashlib.sha256((module.parent/path).read_bytes()).hexdigest()[:16]
+  text=re.sub("'"+re.escape(path)+r"(?:\?v=[a-f0-9]+)?'",f"'{path}?v={digest}'",text)
+ module.write_text(text)
+
+translator=root/'translator'
+version_imports(translator/'clause-readings.js',['../name-spellings.js'])
+version_imports(translator/'register.js',['./clause-readings.js'])
+version_imports(translator/'context.js',['./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js'])
+version_imports(translator/'modal-forms.js',['../conjugation-engine.js','../conjugation-data.js'])
+version_imports(translator/'engine.js',['./coverage.js','./context.js','./modal-forms.js'])
 ui=root/'sentence-ui.js'
 def module_url(match):
  name=match[1]

@@ -1,0 +1,33 @@
+# Source language, input, reference and the regular expressions for the targeted meaning. Each check must pass.
+az	Gərək qəbzi saxlayaydım.	I should have kept the receipt.	should (?:have|'ve)	receip
+az	Gərək uşaqlara əvvəlcədən xəbər verəydik.	We should have told the children beforehand.	we should have	(?:children|kids)	(?:beforehand|in advance|ahead|earlier)
+az	Gərək qovluğu silməyəydin.	You shouldn't have deleted the folder.	you should(?: not|n't) have	(?:folder|directory)
+az	Gərək mənə zəng edəydiniz.	You should have called me.	you should have	(?:call|phon)	me
+az	Gərək dünən ünvanı yoxlayaydılar.	They should have checked the address yesterday.	they should have	address	yesterday
+az	Az qaldı stəkanı sındırım.	I almost broke the glass.	(?:almost|nearly)	(?:glass|cup)	(?:break|brok)
+az	Az qaldı açarları itirim.	I nearly lost the keys.	(?:almost|nearly)	key	(?:los[et]|lost)
+az	Az qaldı gecikək.	We were nearly late.	we	(?:almost|nearly)	late
+az	Sən demə, çanta maşında imiş.	It turns out the bag was in the car.	(?:turns? out|turned out|apparently)	bag	car
+az	Sən demə, Aysel artıq qeydiyyatdan keçib.	It turns out Aysel has already registered.	(?:turns? out|turned out|apparently)	(?:regist|signed up)	Aysel
+az	Nə yaxşı ki, işıqları söndürdük.	It's a good thing we turned off the lights.	(?:luck|fortun|good thing|glad|thank goodness)	lights?	(?:off|out)
+az	Saat doqquza az qalıb.	It's almost nine o'clock.	(?:almost|nearly|just before)	(?:nine|9)
+az	Saat dördə on dəqiqə qalıb.	It's ten to four.	(?:ten|10)	(?:four|4|3:50)
+az	Az qala qırx nəfər gəldi.	Almost forty people came.	(?:almost|nearly|about|around|close to)	(?:forty|40)
+az	Mən heç kimə demədim.	I didn't tell anyone.	(?:did not|didn't|told no|never told)	(?:anyone|anybody|no one|nobody)
+az	Stansiyaya çatanda ona zəng et.	Call them when you get to the station.	call	station	when
+en	You mustn't touch the red button.	Qırmızı düyməyə toxunmaq qadağandır.	düym	(?:qadağan|icazə verilmir|toxunma(?!q)|olmaz)
+en	You must not share this password.	Bu şifrəni paylaşmaq qadağandır.	(?:şifrə|parol)	(?:qadağan|icazə verilmir|paylaşma(?!q)|olmaz)
+en	You don't have to share this password.	Bu şifrəni paylaşmağa məcbur deyilsən.	(?:şifrə|parol)	(?:lazım deyil|ehtiyac yoxdur|məcbur deyil|gərək deyil|məcburiyyətində deyil)
+en	You must not enter the building.	Binaya girmək qadağandır.	bina	(?:qadağan|icazə verilmir|girmə(?!k)|olmaz)
+en	I nearly left my jacket on the bus.	Az qala gödəkçəmi avtobusda qoyacaqdım.	(?:az qala|az qalsın|demək olar ki)	(?:gödəkçə|pencək|kurtka)	avtobus
+en	We almost forgot the tickets.	Az qala biletləri unudacaqdıq.	(?:az qala|az qalsın|demək olar ki)	bilet	(?:unut|unud|yad)
+en	It turns out that my cousin works here.	Sən demə, qohumum burada işləyir.	(?:sən demə|məlum|belə çıxır|üzə çıx|ortaya çıx)	(?:burada|burda)	işlə
+en	Fortunately, we found a seat.	Yaxşı ki, oturmağa yer tapdıq.	(?:yaxşı ki|xoşbəxtlikdən|bəxtimiz)	(?:yer|oturacaq)	tap
+en	I got to the office in time for the meeting.	İclasa çatmaq üçün ofisə vaxtında gəldim.	(?:vaxtında|gecikmə|çatdır)	(?:iclas|görüş|toplantı)
+en	It is almost eight o'clock.	Saat səkkizə az qalıb.	(?:səkkiz|8)	(?:az qalıb|yaxın|demək olar)
+en	It's a quarter to six.	Saat altıya on beş dəqiqə qalıb.	(?:altı|6)	(?:on beş|15|rüb)
+en	We have almost fifty receipts.	Təxminən əlli qəbzimiz var.	(?:əlli|50)	(?:qəbz|çek)
+en	Don't tell me the ending.	Sonunu mənə demə.	(?:son|axır)	(?:demə|söyləmə|danışma)
+en	He must not have seen my message.	Yəqin, mesajımı görməyib.	(?:yəqin|görmə|oxuma|görməyib)	(?:mesaj|ismarıc|xəbər)
+en	The door opens at ten.	Qapı saat onda açılır.	qapı	(?:onda|10|on )	açıl
+en	The shop is nearly empty.	Mağaza demək olar ki, boşdur.	mağaza	boş

@@ -296,7 +296,9 @@ function segments(text,source,sentenceBoundaries) {
  } catch {return [text];}
 }
 
-function prepare(text,source,clarify) {
+function prepare(text,source,clarify,clauseReading,forms) {
+ const frame=clauseReading?.(text,source,forms);
+ if(frame)return {input:clarify(frame.input,source),frame};
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
  const spoken=source==='az' && /^(mənə elə gəlir ki|düşünürəm ki|deyək ki|tutaq ki|çox güman ki)(?:,\s*|\s+)([\s\S]+)$/iu.exec(text.trim());
@@ -309,6 +311,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  if (!raw) throw Error('No translation returned.');
  const {intro,question}=prepared;
  let answer=restoreTerms(text,raw,source);
+ if (prepared.frame) return prepared.frame.render(answer);
  if (intro) {
   const clause=answer.replace(/^(The|My|Our|We|He|She|They|You|It|There|This|That)(?=\s)/u,word=>word.toLowerCase());
   return intro+(prepared.spoken?' ':', ')+clause;
@@ -333,10 +336,14 @@ function finish(text,source,prepared,raw,restoreTerms) {
 }
 
 export async function translate(text,source,progress,beam=3,reviewed,context) {
- if(context===undefined)context=await import('./context.js').catch(()=>null);
+ if(context===undefined)context=await import('./context.js?v=c59c0b2f48fcc062').catch(()=>null);
  // A missing optional wording module must not block the bilingual model.
  if(!context)return (await translateParts([text],source,progress,beam))[0];
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
+ let forms=null;
+ if(source==='az'&&context.needsModalForms?.(text)){
+  try {forms=await (await import('./modal-forms.js?v=ef9aac185b509200')).modalForms();}catch{}
+ }
  const parts=[];
  for (const segment of segments(text,source,sentenceBoundaries)) {
   const body=segment.trim();
@@ -344,22 +351,25 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   if(steps){
    steps.forEach((step,i)=>{
     const spacing=i===0?segment.match(/^\s*/u)[0]+step+' ':step+segment.match(/\s*$/u)[0];
-    parts.push({segment:spacing,body:step,prepared:prepare(step,source,clarify)});
+    parts.push({segment:spacing,body:step,prepared:prepare(step,source,clarify,context.clauseReading,forms)});
    });
    continue;
   }
   const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
-  const prepared=body && !known && prepare(body,source,clarify);
+  const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms);
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
   const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|təriflə|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
-  const plain=prepared && prepared.input===body && !prepared.intro && !prepared.question && !localTerms.test(body);
+  const plain=prepared && prepared.input===body && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body);
   const previous=parts.at(-1);
-  if (plain && previous?.plain) {
+  if (plain && previous?.plain && !/[\r\n]\s*$/u.test(previous.segment)) {
    previous.segment+=segment;
    previous.body=previous.segment.trim();
    previous.prepared.input=previous.body;
-  } else parts.push({segment,body,known,prepared,plain});
+  } else {
+   const name=prepared?.frame&&source==='az'?await context.namedSubject?.(body):null;
+   parts.push({segment,body,known,prepared,plain,name});
+  }
  }
  const inputs=parts.filter(part=>part.prepared).map(part=>part.prepared.input);
  const answers=inputs.length ? await translateParts(inputs,source,progress,beam) : [];
@@ -370,7 +380,7 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   let i=0;
   for(const part of parts){
    if(!part.prepared)continue;
-   if(!part.prepared.intro && part.body!==inputs[i]){
+   if(!part.prepared.intro && !part.prepared.frame && part.body!==inputs[i]){
     const missing=context.missingSpokenTerms(part.body,answers[i]);
     if(missing)retry.push({i,body:part.body,missing});
    }
@@ -382,6 +392,19 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
     if(context.missingSpokenTerms(body,original[k])<missing)answers[i]=original[k];
    });
   }
+ }
+ // A frame whose auxiliary was lost cannot safely supply the main reading.
+ // Retry the original sentence through the ordinary translation path.
+ const ordinary=[];
+ let candidate=0;
+ for(const part of parts){
+  if(!part.prepared)continue;
+  if(part.prepared.frame&&!part.prepared.frame.render(answers[candidate]))ordinary.push({part,i:candidate});
+  candidate++;
+ }
+ if(ordinary.length){
+  const original=await translateParts(ordinary.map(({part})=>part.body),source,progress,beam);
+  ordinary.forEach(({part,i},j)=>{part.prepared={input:part.body};inputs[i]=part.body;answers[i]=original[j];});
  }
  const repairs=[];
  for (let i=0;i<inputs.length;i++) {
@@ -395,9 +418,11 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   });
  }
  let index=0;
- return parts.map(({segment,body,known,prepared})=>{
+ return parts.map(({segment,body,known,prepared,name})=>{
   if (!body) return segment;
-  const translated=known || finish(body,source,prepared,answers[index++],restoreTerms);
+  let translated=known || finish(body,source,prepared,answers[index++],restoreTerms);
+  if(!known&&source==='en'&&context.deadlineWording)translated=context.deadlineWording(body,translated);
+  if(name)translated=context.retainName(translated,name);
   return segment.replace(body,()=>translated);
  }).join('').trim();
 }

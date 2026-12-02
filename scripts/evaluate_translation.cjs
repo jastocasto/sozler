@@ -7,6 +7,7 @@
 const {chromium}=require('playwright');
 const {readFile}=require('node:fs/promises');
 const path=require('node:path');
+const {createHash}=require('node:crypto');
 const cases={
  en:[
   ["As you read today's Scriptures, read slowly and attentively, allowing the Holy Spirit to speak to you as you meditate on His Word.", /oxuyun/iu, /Ruh/iu, /Kəlam/iu, /düşün/iu, /danış/iu],
@@ -51,29 +52,59 @@ const cases={
   ['Bunu nə vaxt öyrəndiniz?', /when/iu, /learn|find out|discover/iu]
  ]
 };
-async function flores(page,directory,source) {
+async function focusedCases(page,fileName) {
+ const file=path.join(__dirname,'content/translation',fileName);
+ const lines=(await readFile(file,'utf8')).trim().split(/\r?\n/u).filter(line=>line&&!line.startsWith('#'));
+ let passed=0;
+ for(const line of lines){
+  const [source,input,reference,...cues]=line.split('\t');
+  if(!reference||!cues.length)throw Error('Incomplete check for '+input);
+  const answer=await translate(page,input,source);
+  const pass=cues.every(cue=>new RegExp(cue,'iu').test(answer));
+  passed+=Number(pass);console.log(JSON.stringify({source,input,reference,answer,pass}));
+ }
+ console.error(passed+' of '+lines.length+' focused meaning checks passed.');
+}
+async function flores(page,directory,source,comparison) {
  const target=source==='en'?'az':'en';
  const prefix=path.join(directory,source+'-'+target,'flores-test.');
  const read=async lang=>(await readFile(prefix+lang,'utf8')).trimEnd().split(/\r?\n/u);
  const [inputs,references]=await Promise.all([read(source),read(target)]);
  if (inputs.length!==references.length) throw Error('The source and reference files have different lengths.');
- for (let i=0;i<inputs.length;i++) {
+ const google=comparison?await read('google.'+target):null;
+ if(google&&google.length!==inputs.length)throw Error('The comparator does not align with the references.');
+ let ids=inputs.map((_,i)=>i);
+ if(comparison==='--google-sample'){
+  const hash=i=>createHash('sha256').update('sozler-dec02/'+i).digest('hex');
+  ids.sort((a,b)=>hash(a).localeCompare(hash(b)));ids=ids.slice(0,48).sort((a,b)=>a-b);
+ }
+ for (const i of ids) {
   const output=await translate(page,inputs[i],source);
-  console.log(JSON.stringify({source,id:i+1,input:inputs[i],output,reference:references[i]}));
+  const archived=google&&await page.evaluate(value=>{
+   const element=document.createElement('textarea');
+   element.innerHTML=value.replaceAll('<','&lt;');
+   return element.value;
+  },google[i]);
+  console.log(JSON.stringify({source,id:i+1,input:inputs[i],output,reference:references[i],google:archived??undefined}));
  }
 }
 function translate(page,input,source) {
  return page.evaluate(async({source,input})=>(await import('/translator/engine.js')).translate(input,source),{source,input});
 }
 async function run(){
- const [base,executablePath,floresDirectory]=process.argv.slice(2);
+ const [base,executablePath,floresDirectory,comparison,direction]=process.argv.slice(2);
  if (!base) throw Error('Pass the local URL serving dist/.');
  const browser=await chromium.launch({executablePath});
  try {
   const page=await browser.newPage();
   await page.goto(new URL('/translator/NOTICE.txt',base).href);
+  if(floresDirectory==='--modal'||floresDirectory==='--transfer'){
+   await focusedCases(page,floresDirectory==='--modal'?'modal-checks.tsv':'modal-transfer.tsv');return;
+  }
   if (floresDirectory) {
-   for (const source of ['en','az']) await flores(page,floresDirectory,source);
+   if(comparison&&!['--google-all','--google-sample'].includes(comparison))throw Error('Unknown comparison '+comparison);
+   if(direction&&!['en','az'].includes(direction))throw Error('Use en or az as the source language.');
+   for (const source of direction?[direction]:['en','az']) await flores(page,floresDirectory,source,comparison);
    return;
   }
   let passes=0,total=0;

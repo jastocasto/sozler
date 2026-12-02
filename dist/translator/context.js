@@ -1,3 +1,5 @@
+import {clockReading} from './clock-readings.js?v=154359c8498f46be';
+export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=2db5db98866bf43c';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 
@@ -187,7 +189,17 @@ export function missingSpokenTerms(source,translation){
 const onlyOne = (text,pattern)=>Array.from(text.matchAll(pattern)).length===1;
 
 export function restoreTerms(sourceText,target,source) {
+ if(source==='az'&&/(?:^|\s)vaxtında\s+(?:xəbər ver|çat|gəl|qayıt|göndər|bildir|de[mdy])/iu.test(sourceText)&&
+    !/(?:^|\s)(?:indi|o vaxt|həmin vaxt)(?=\s|[.!?]|$)/iu.test(sourceText)){
+  target=target.replace(/\b(?:right now|at the time)\b/iu,'in time');
+ }
  if (source==='az') {
+  // In a verification or delivery request, ünvan identifies an address.
+  // Do not change an actual title or a second entity in the same sentence.
+  if(/(?:^|[^\p{L}])ünvan[ıi][\p{L}]*\s+(?:yoxla|dəqiqləşdir|təsdiq et|soruş)/iu.test(sourceText)&&
+     !/başlı[ğq]|sərlövhə|titul|fəxri ad|rütbə|əsərin adı/iu.test(sourceText)&&onlyOne(target,/\b(?:title|headline)\b/giu)){
+   target=target.replace(/(\b(?:check(?:ed|ing)?|verif(?:y|ied|ying)|confirm(?:ed|ing)?|ask(?:ed|ing)? for) (?:the |an? |my |your |his |her |their |our )?)(?:title|headline)\b/iu,'$1address');
+  }
   // The model sometimes confuses praising oneself with expressing oneself.
   // Keep the pronoun and inflection, and leave actual self-expression alone.
   if(/(?:^|[^\p{L}])öz(?:ünü|lərini|ümü|ümüzü|ünüzü) təriflə/iu.test(sourceText) && !/ifadə/iu.test(sourceText)){
@@ -331,6 +343,8 @@ for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
  proposalReadings.en.set('what time shall we '+enVerb+suffix,azAnswer);
 }
 export function scheduleReading(text,source) {
+ const clock=clockReading(text,source);
+ if(clock)return clock;
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));
  if(proposal)return proposal;

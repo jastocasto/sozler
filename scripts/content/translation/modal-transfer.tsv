@@ -1,0 +1,13 @@
+# Frozen after engine development. Source language, sentence, reference and required meaning cues.
+az	Gərək qiyməti əvvəlcədən soruşaydım.	I should have asked the price beforehand.	I should have	ask	price	(?:beforehand|in advance|before|earlier)
+az	Gərək körpünü keçməyəydik.	We shouldn't have crossed the bridge.	we should(?: not|n't) have	cross	bridge
+az	Sən demə, mağaza bazar günləri bağlıdır.	It turns out the shop is closed on Sundays.	(?:turns? out|apparently)	(?:shop|store)	closed	Sunday
+az	Az qaldı pəncərəni sındırım.	I almost broke the window.	(?:almost|nearly)	I	(?:broke|broken)	window
+az	Gərək biz xəritəni özümüzlə aparaq.	We should take the map with us.	we (?:should|must|have to|need to)	(?:take|bring|carry)	map
+az	Saat on birə iyirmi üç dəqiqə qalıb.	It's twenty-three minutes to eleven.	(?:twenty[- ]three|23)	minutes? (?:to|until|before)	(?:eleven|11)
+en	You mustn't feed the horses.	Atlara yem vermək olmaz.	atlar	(?:qadağan|olmaz|icazə verilmir|vermə(?!k))
+en	You don't have to feed the horses.	Atlara yem verməyinizə ehtiyac yoxdur.	atlar	(?:ehtiyac yoxdur|lazım deyil|məcbur deyil|məcburiyyətində deyil)
+en	It turned out that both tickets were valid.	Məlum oldu ki, hər iki bilet etibarlı idi.	(?:məlum oldu|üzə çıxdı|sən demə)	(?:hər iki|hər ikisi|hər ikisi də)	bilet	(?:etibarlı|qüvvədə|keçərli)
+en	I nearly dropped my camera.	Az qala kameramı yerə salacaqdım.	(?:az qala|az qalsın)	(?:kameramı|fotoaparatımı)	yerə sal
+en	The café is nearly empty.	Kafe demək olar ki, boşdur.	kafe	(?:demək olar|az qala|təxminən)	boş
+en	It's seventeen minutes to four.	Saat dördə on yeddi dəqiqə qalıb.	dördə	(?:on yeddi|17) dəqiqə	qal

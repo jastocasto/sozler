@@ -118,3 +118,34 @@ The comparison measures punctuation recovery in written text as a proxy for unde
 | English chrF++ with punctuation removed | 70.39 | 70.61 |
 
 The phone-sized Interpret page passed checks for scheduling, pricing, and an indefinite statement, including editing from the English side. All 38 engine meaning checks passed. The remaining 246 missed question marks describe this detector only. The neural engine can still produce English questions without an input question mark.
+
+## Conversational meaning in both directions
+
+Interpret uses the conjugation wheel's verb forms to distinguish present advice from retrospective regret. *Gərək qiyməti əvvəlcədən soruşaydım* now yields “I should have asked the price in advance.” The same engine handles surprise with *sən demə*, relief with *yaxşı ki*, near misses, and the difference between a prohibition and an optional action. These changes run on the device with the existing translation packs.
+
+| Checks | Previous release `64a6f0b2` | Updated |
+|---|---:|---:|
+| Meaning checks used during development, 16 per direction | 20/32 | 32/32 |
+| Fresh sentences exercising the same constructions after implementation, 6 per direction | 2/12 | 12/12 |
+
+The checks look for specific pieces of meaning. A sentence that conveys surprise can pass that check while still mistranslating a family relationship. The 12 fresh examples were written for this project and received no independent human rating.
+
+The general comparison uses distinct English and Azerbaijani translations of the same 1,012 FLORES passages in both directions. Google hypotheses come from Mozilla's archived files. SacreBLEU corpus chrF++ with word order 2 measures overlap with the reference translation. A 48-passage reproducible sample in each direction produced identical Sozler outputs before and after the update. LocalDoc documents terminology errors in some Azerbaijani FLORES references. [Mozilla evaluation files](https://github.com/mozilla/firefox-translations-models/tree/e7957fc407441a5e3e35bbcbf9d60d9b35764618/evaluation) · [LocalDoc benchmark notes](https://huggingface.co/datasets/LocalDoc/en_az_translate_benchmark)
+
+| Full FLORES test | Passages | Sozler chrF++ | Archived Google chrF++ |
+|---|---:|---:|---:|
+| Azerbaijani → English | 1,012 | 49.85 | 55.78 |
+| English → Azerbaijani | 1,012 | 43.49 | 45.01 |
+
+One remaining error is word sense in a list. Sozler translated *sığın* as “shelter” in a list of large animals. The English reference names a moose. A live DeepL comparison was unavailable from the background test environment.
+
+Run the evaluator against a local server with the chosen revision's `dist/`. Pass a Mozilla checkout's `evaluation/` directory for the Google comparison. Each JSONL record includes the direction, hypothesis and reference. The general comparison also includes Google's translation and the original row ID.
+
+```sh
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --modal
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --transfer
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium "$MOZILLA_EVALUATION_DIR" --google-all > comparison.jsonl
+python scripts/score_translation.py comparison.jsonl
+```
+
+The scoring script uses SacreBLEU 2.6.0. Use `--google-sample` for the shorter comparison, or append `az` or `en` to evaluate one source language.
