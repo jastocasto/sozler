@@ -245,19 +245,6 @@ function mount({host, study, model, navigate, discover, onChange}) {
   metadata.append(badge,popularity);
   return metadata;
  }
- function revealCard(body,node,rate) {
-  const answer=element('div','vocab-answer'), title=resultHeading(node.w,'az');
-  const [sense,...extra]=checker.sensePairs(node);
-  answer.append(title,wordMetadata(node),definitionsFor(sense));
-  if (extra.length) {
-   const more=element('details','vocab-more-senses');
-   more.append(element('summary','','Other dictionary senses'));
-   for (const pair of extra) more.append(definitionsFor(pair));
-   answer.append(more);
-  }
-  answer.append(ratingButtons(rate));body.replaceChildren(answer);
-  cardKeys={rate};title.focus?.({preventScroll:true});
- }
  function ratingButtons(rate) {
   const actions=element('div','vocab-ratings vocab-arrow-ratings');
   actions.setAttribute('role','group');actions.setAttribute('aria-label','Rate your recall');
@@ -268,23 +255,38 @@ function mount({host, study, model, navigate, discover, onChange}) {
   actions.append(down,up);return actions;
  }
  function promptCard(body, node, prompt, cue) {
-  const reverse = prompt.direction === 'headword', view = element('div','vocab-prompt');
-  const promptLabel = element('p','vocab-question',reverse ? 'Recall the Azerbaijani word' : 'What does this word mean?');
-  const top = element('div','vocab-prompt-top');top.append(promptLabel);
-  if (reverse) top.append(element('span','vocab-stage','Final check'));
-  else if (prompt.rating === null && !prompt.previous && !seen.has(node.w)) {
+  const reverse = prompt.direction === 'headword';
+  const scene=element('div','vocab-flip-scene'), rotor=element('div','vocab-flip-rotor');
+  const front=element('div','vocab-face vocab-prompt'), back=element('div','vocab-face vocab-answer');
+  const top=element('div','vocab-prompt-top');
+  top.append(element('span','vocab-question',reverse?'Final check · English':'Azərbaycan dili'));
+  if (!reverse && prompt.rating === null && !prompt.previous && !seen.has(node.w)) {
    seen.add(node.w);
    try { root.sessionStorage.setItem(seenKey,JSON.stringify([...seen].slice(-100))); } catch {}
    const badge=element('span','vocab-stage vocab-new','Yeni');badge.lang='az';top.append(badge);
   }
-  const title = resultHeading(cue,reverse?'en':'az');
+  const title=resultHeading(cue,reverse?'en':'az');
   if (reverse) title.classList.add('vocab-english-cue');
-  const notice = element('p','vocab-voice-status');notice.setAttribute('role','status');
-  const heading = element('div','vocab-prompt-heading');
-  heading.append(title,iconButton('Read prompt aloud','audio',() => say(cue,reverse?'en':'az',notice)));
+  const heading=element('div','vocab-prompt-heading');heading.append(title);
+  front.append(top,heading,element('span','vocab-turn-hint',reverse?'Tap for the word':'Tap for meaning'));
+  const meanings=element('div','vocab-back-content');
+  const backLabel=element('span','vocab-question',reverse?'Azərbaycan dili':node.w);backLabel.lang='az';
+  meanings.id='vocab-card-meaning';
+  back.append(backLabel,meanings,element('span','vocab-turn-hint','Tap to turn back'));
+  back.setAttribute('aria-hidden','true');
+  const flip=button('','vocab-reveal',turn);
+  flip.setAttribute('aria-label',cue+' · Flip card');
+  flip.setAttribute('aria-pressed','false');
+  rotor.append(front,back);scene.append(rotor,flip);
+  const tools=element('div','vocab-card-tools'), notice=element('p','vocab-voice-status');
+  notice.setAttribute('role','status');
+  tools.append(wordMetadata(node),iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
+  const more=element('details','vocab-more-senses');
+  more.hidden=true;
+  let showing=false, ready=false, waiting=false, requested=false;
   function rate(known) {
    if (!host.contains(body)||!deck) return;
-   const from=body.getBoundingClientRect(), reverse=prompt.direction==='headword';
+   const from=scene.getBoundingClientRect();
    const grade=Math.max(0,Math.min(3,(prompt.rating??0)+(known?1:-1)));
    if (!study.checkCard(prompt,deck.mode,reverse?known:null,reverse?undefined:grade,{selfReported:true})) {
     render(true,'This card was already updated.');return;
@@ -294,22 +296,59 @@ function mount({host, study, model, navigate, discover, onChange}) {
    render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]));
    flyToBank(node.w,updated.rating,from,updated.rating!==prompt.rating);
   }
-  const flip=button('Show answer','study-cta vocab-reveal',reveal);
-  flip.setAttribute('aria-keyshortcuts','Space');
-  function reveal() {
-   if (flip.disabled||!host.contains(view)||!deck) return;
-   stopVoice();
-   if (reverse) {revealCard(body,node,rate);return;}
-   flip.disabled=true;notice.textContent='Loading the definition…';
-   withCardText(node,() => {
-    if (!host.contains(view)) return;
-    if (checker.sensePairs(node).length===0) { unavailable(body,node,'A definition is unavailable for this word.');return; }
-    revealCard(body,node,rate);
-   },() => { if (host.contains(view)) { notice.textContent='The definition couldn’t load. Try again.';flip.disabled=false; } });
+  function show(answer) {
+   showing=answer;
+   rotor.classList.toggle('is-flipped',answer);
+   front.setAttribute('aria-hidden',String(answer));back.setAttribute('aria-hidden',String(!answer));
+   flip.setAttribute('aria-pressed',String(answer));
+   flip.setAttribute('aria-label',answer?'Turn card back':cue+' · Flip card');
+   if (answer) flip.setAttribute('aria-describedby',meanings.id);
+   else flip.removeAttribute('aria-describedby');
+   more.hidden=!answer||!more.childElementCount;
   }
-  view.append(top,heading,wordMetadata(node),flip,notice,ratingButtons(rate));body.replaceChildren(view);
-  cardKeys={reveal,rate};
-
+  function fillAnswer() {
+   const [primary,...extra]=checker.sensePairs(node);
+   if (!primary && !reverse) return false;
+   meanings.replaceChildren();
+   if (reverse) {
+    meanings.append(resultHeading(node.w,'az'));
+    if (primary?.az) meanings.append(definitionsFor({az:primary.az}));
+   } else meanings.append(definitionsFor(primary));
+   more.replaceChildren();
+   if (extra.length) {
+    more.append(element('summary','','Other dictionary senses'));
+    for (const pair of extra) more.append(definitionsFor(pair));
+   }
+   more.hidden=!showing||!extra.length;
+   return true;
+  }
+  function prepare() {
+   waiting=true;
+   withCardText(node,()=>{
+    if (!host.contains(scene)) return;
+    waiting=false;ready=fillAnswer();
+    if (!requested) return;
+    requested=false;
+    if (!ready) { unavailable(body,node,'A definition is unavailable for this word.');return; }
+    notice.textContent='';show(true);
+   },()=>{
+    if (!host.contains(scene)) return;
+    waiting=false;
+    if (requested) { requested=false;notice.textContent='The definition couldn’t load. Tap the card to retry.'; }
+   });
+  }
+  function turn() {
+   if (!host.contains(scene)||!deck) return;
+   stopVoice();notice.textContent='';
+   if (ready) { show(!showing);return; }
+   requested=true;
+   notice.textContent='Loading the definition…';
+   if (!waiting) prepare();
+  }
+  body.replaceChildren(scene,tools,more,notice,ratingButtons(rate));
+  cardKeys={reveal:turn,rate};
+  ready=fillAnswer();
+  prepare();
  }
  function unavailable(body, node, message) {
   cardKeys=null;
@@ -324,7 +363,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
     const cue=checker.englishCue(node);
     if (!cue) { unavailable(body,node,'An English cue is unavailable for this word.');return; }
     promptCard(body,node,prompt,cue);
-    if (moveFocus) body.querySelector('h2')?.focus?.({preventScroll:true});
+    if (moveFocus) body.querySelector('.vocab-reveal')?.focus?.({preventScroll:true});
    };
    if (checker.englishCue(node)) { show();return; }
    withCardText(node,show,() => {
@@ -354,8 +393,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
   if (prompt.direction === 'headword') reversePrompt(body,node,prompt,moveFocus);
   else {
    promptCard(body,node,prompt,node.w);
-   try { Promise.resolve(loadCardText(node)).catch(()=>{}); } catch {}
-   if (moveFocus) body.querySelector('h2')?.focus?.({preventScroll:true});
+   if (moveFocus) body.querySelector('.vocab-reveal')?.focus?.({preventScroll:true});
   }
  }
  function open(mode, level) {
@@ -366,7 +404,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
       event.target.closest?.('input,textarea,select,dialog,[contenteditable="true"]')||document.querySelector('dialog[open]')) return;
   const key=event.key.toLowerCase(), yes=key==='arrowright'||key==='y', no=key==='arrowleft'||key==='n';
   if (cardKeys.rate&&(yes||no)) { event.preventDefault();cardKeys.rate(yes); }
-  else if (cardKeys.reveal&&key===' '&&event.target.tagName!=='BUTTON') {
+  else if (cardKeys.reveal&&key===' '&&!event.target.closest?.('button,a,summary')) {
    event.preventDefault();cardKeys.reveal();
   }
  });

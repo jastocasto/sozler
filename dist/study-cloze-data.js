@@ -189,5 +189,17 @@ grammar('while-or-progress','oxuyarkən / oxuduqca','-arkən / -ərkən puts one
  ['Sahil boyunca ___ təsadüfən köhnə dostuma rast gəldim.','gəzmək · I happened to meet an old friend during a walk.','gəzərkən','gəzdikcə','gəzənə qədər'],
  ['Daha çox adamla ___ Bakı ləhcəsini başa düşmək mənim üçün getdikcə asanlaşır.','danışmaq · Understanding the Baku accent gets easier with practice.','danışdıqca','danışmazdan əvvəl','danışana qədər']
 ]);
+grammar('asking-when-how-much','neçədə / neçəyə','Saat neçədə asks for the time of an event. Neçəyə with a verb such as almaq asks the price paid. Neçə counts things and takes a singular noun.',[
+ ['Sabahkı müsahibə saat ___ başlayır?','Ask for the interview’s starting time.','neçədə','neçəyə','neçə'],
+ ['Bu kitabı ___ almısan?','Ask a friend what they paid for this book.','neçəyə','neçəni','neçəsi'],
+ ['Verilişin saat ___ bitəcəyini bilirsən?','Ask if someone knows what time the programme will end.','neçədə','neçəni','neçəsi'],
+ ['Bu mövzuda ___ nəfərlə danışmısınız?','Ask an interviewer how many people they spoke to.','neçə','neçədə','neçəyə']
+]);
+grammar('embedded-questions','nə vaxt gələcəyini / gəlib-gəlmədiyini','A question inside a sentence can serve as the object of bilmək. In gələcəyini the future form carries a possessive ending and the object ending. Gəlib-gəlmədiyini asks whether the person came.',[
+ ['Leylanın sabah nə vaxt ___ bilirsən?','gəlmək · Do you know when Leyla will arrive tomorrow?','gələcəyini','gəldiyini','gələcəyinə'],
+ ['Qonağın artıq studiyaya ___ yoxla.','çatmaq · Check whether the guest has already arrived at the studio.','çatıb-çatmadığını','çatıb-çatmadığına','çatıb-çatmayacağını'],
+ ['Sən dünən iclasdan niyə tez ___ mənə demədin.','çıxmaq · You didn’t tell me why you left the meeting early.','çıxdığını','çıxdığımı','çıxacağını'],
+ ['Hələ sabah harada ___ qərar verməmişik.','görüşmək · We haven’t decided where we’ll meet tomorrow. Choose the form that goes with qərar vermək.','görüşəcəyimizə','görüşəcəyimizi','görüşdüyümüzə']
+]);
 root.SozClozeItems=items;
 })(window);

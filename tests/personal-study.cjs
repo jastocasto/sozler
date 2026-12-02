@@ -101,7 +101,18 @@ function reveal() {
  const card=restoredDoc.querySelector('.vocab-card');
  assert(!card.querySelector('textarea'));
  assert(card.querySelector('.vocab-arrow-ratings'));
- card.querySelector('.vocab-reveal').click();
+ const flip=card.querySelector('.vocab-reveal'),front=card.querySelector('.vocab-prompt'),back=card.querySelector('.vocab-answer');
+ const counts=()=>[...restoredDoc.querySelectorAll('.vocab-session-bank strong')].map(b=>b.textContent);
+ const before=counts();
+ for(const face of [true,false,true]){
+  flip.click();
+  assert.equal(card.querySelector('.vocab-reveal'),flip);
+  assert.equal(card.querySelector('.vocab-flip-rotor').classList.contains('is-flipped'),face);
+  assert.equal(front.getAttribute('aria-hidden'),String(face));
+  assert.equal(back.getAttribute('aria-hidden'),String(!face));
+  assert.equal(flip.getAttribute('aria-pressed'),String(face));
+ }
+ assert.deepEqual(counts(),before,'Turning the card never grades it');
  assert(card.querySelector('.vocab-definition p[lang="az"]').textContent);
  assert.deepEqual([...card.querySelectorAll('.vocab-rate')].map(b=>b.textContent),['←  Still learning','Got it  →']);
 }
