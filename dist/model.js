@@ -526,6 +526,17 @@ function restoreModel(core,{fetchJSON}={}){
   linkLists.set(id,list);return list;
  },has:id=>position.has(id)||Boolean(byId.get(id)?.nameOnly)};
  const related=(n,filters=new Set(Object.keys(types)))=>(adjacency.get(n.id)||[]).filter(x=>filters.has(x.edge.type));
+ // Personal-name senses arrive with the name index, after the compact graph.
+ // Put their evidence in the same bidirectional graph used by cards and the atlas.
+ function addNameMeaningEdge(name,word,proof){
+  if(name===word||adjacency.get(name.id).some(link=>link.node===word))return;
+  const edge={id:edges.length,a:name,b:word,type:'topic',note:'Şəxs adının lüğətdə verilən mənası',evidence:[proof]};
+  edges.push(edge);
+  for(const [from,to] of [[name,word],[word,name]]){
+   const list=linkLists.get(from.id)||[...adjacency.get(from.id)];
+   list.push({node:to,edge});linkLists.set(from.id,list);
+  }
+ }
  const grammarRecords=core.grammarRecords;
  const nominalRecords=core.nominal.map(([w,base,lemma,kind,id])=>({w,base,lemma,kind,id,key:normalize(w),baseKey:normalize(base),lemmaKey:normalize(lemma)}));
  const formsByWord=new Map();for(const n of [...nominalRecords,...grammarRecords]){if(!formsByWord.has(n.w))formsByWord.set(n.w,[]);formsByWord.get(n.w).push(n);}
@@ -584,7 +595,7 @@ function restoreModel(core,{fetchJSON}={}){
  const unranked=Object.freeze({rank:null,level:null,band:null});
  const learnerLevel=node=>frequency(node)||unranked;
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
- return {meta:core.meta,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
+ return {meta:core.meta,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }
 const api={normalize,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

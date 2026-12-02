@@ -38,3 +38,28 @@ for(const [name,[az,en]] of Object.entries(window.SozNameMeanings)){
  assert(az.trim()&&en.trim(),name);assert(book.exact(name),name);
 }
 console.log('Name coverage', [...model.nameMembers.keys()].filter(n=>n.az&&n.en).length,'/',model.nameMembers.size);
+
+const nameNode=spelling=>model.nameMembers.get(book.exact(spelling));
+for(const [name,meaning] of [['Nəsibə','qismət'],['Nəsibə','pay'],['Aysel','ay'],['Elnur','nur'],['Afayət','sağlamlıq']]){
+ const from=nameNode(name),to=model.byWord.get(meaning);
+ const links=model.related(from).filter(link=>link.node===to);
+ assert.equal(links.length,1,name+' → '+meaning);
+ const edge=links[0].edge;assert.equal(edge.type,'topic');
+ assert(model.related(to).some(link=>link.edge===edge&&link.node===from));
+ assert.equal(model.degree(from),model.related(from).length);
+ assert.equal(model.connectionInfo(edge,from.w).refs[0].url,book.exact(name).source);
+ assert(atlas.edges.some(e=>e.id===edge.id&&e.from.node===from&&e.to.node===to));
+}
+const aftab=nameNode('Aftab'),sun=model.byWord.get('günəş');
+assert.equal(model.related(aftab).filter(x=>x.node===sun).map(x=>x.edge.type).join(','),'syn');
+const group=atlas.names.region,centres=group.clusters.map(i=>atlas.clusters[i]);
+atlas.names.activate(true);
+const namePoints=[...model.nameMembers.values()].map(n=>atlas.byWord.get(n.w));
+assert(namePoints.every(p=>Math.hypot(p.x-group.x,p.y-group.y)<=group.radius));
+for(const p of namePoints){
+ const c=atlas.clusters[p.nameCluster??p.cluster];
+ assert(Math.hypot(p.x-c.x,p.y-c.y)<=c.radius);
+}
+assert(Math.max(...centres.map(c=>c.z))-Math.min(...centres.map(c=>c.z))>500);
+atlas.names.activate(false);
+console.log('Name meaning links:',model.edges.filter(e=>e.note==='Şəxs adının lüğətdə verilən mənası').length);

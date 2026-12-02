@@ -3,32 +3,68 @@
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const baseGlyphRadius=36;
-// Shared words temporarily take their names-world coordinates while that region is open.
+// Alphabetical neighbours occupy successive stretches of a single curved band.
+// The centreline, its depth and its width change together as the reader orbits.
 function addNamesRegion(regions,clusters,points,members){
  if(!members?.size)return null;
- const existing=new Map(points.map(p=>[p.node.id,p]));
- const groups=6,ring=Math.sqrt(members.size/groups)*170,radius=ring+Math.sqrt(members.size/groups)*76+240;
+ const existing=new Map(points.map(p=>[p.node.id,p])),shared=[],all=[...members];
+ const scale=Math.sqrt(all.length),span=scale*205,width=scale*34,groupSize=Math.ceil(all.length/7);
+ const turn=Math.PI*2,tilt=-.36,cos=Math.cos(tilt),sin=Math.sin(tilt);
+ function grain(seed){
+  let bits=Math.imul(seed^(seed>>>16),0x45d9f3b);
+  bits=Math.imul(bits^(bits>>>16),0x45d9f3b);
+  return ((bits^(bits>>>16))>>>0)/4294967296;
+ }
+ function spine(t,across=0){
+  const phase=(t-.5)*turn, bend=span*.15*Math.sin(phase);
+  const slope=.15*turn*Math.cos(phase), normal=across/Math.hypot(1,slope);
+  const x=span*(t-.5)-slope*normal, y=bend+normal;
+  return {x:x*cos-y*sin,y:x*sin+y*cos,z:360*Math.sin(phase+.5)+.09*across};
+ }
+ const regionIndex=regions.length,sections=[];
+ let regionRadius=0;
+ for(let start=0;start<all.length;start+=groupSize){
+  const rows=all.slice(start,start+groupSize),middle=spine((start+rows.length/2)/all.length);
+  const spots=rows.map(([,node],i)=>{
+   const t=(start+i+.5)/all.length;
+   // Stable scatter breaks up the hard rims of the former circular groups.
+   const phase=turn*grain(node.id);
+   const spread=grain(node.id+60899)-.5;
+   const taper=(.22+.78*Math.sin(Math.PI*t)**.7)*(.85+.15*Math.cos(4*turn*t));
+   const across=width*taper*(1.5*spread+.38*Math.sin(phase));
+   const spot=spine(t,across);
+   spot.z+=Math.sin(phase+across/width*3)*125;
+   regionRadius=Math.max(regionRadius,Math.hypot(spot.x,spot.y));
+   return {node,spot};
+  });
+  const radius=spots.reduce((r,{spot})=>Math.max(r,Math.hypot(spot.x-middle.x,spot.y-middle.y)),0)+110;
+  sections.push({middle,radius,rows,spots});
+ }
+ const radius=regionRadius+300;
+ // Fit the actual occupied stretches between existing clusters, close to people
+ // and culture. The wider circular camera frame may include adjacent territory.
+ const neighbours=regions.filter(r=>['people','culture'].includes(r.id));
+ const anchor=neighbours.length?{x:neighbours.reduce((s,r)=>s+r.x,0)/neighbours.length,y:neighbours.reduce((s,r)=>s+r.y,0)/neighbours.length}:{x:0,y:0};
  let center=null,best=Infinity;
  for(let x=-65000;x<=65000;x+=2000)for(let y=-65000;y<=65000;y+=2000){
-  if(x*x+y*y>=best||regions.some(r=>Math.hypot(x-r.x,y-r.y)<radius+r.radius+1000))continue;
-  center={x,y};best=x*x+y*y;
+  const score=Math.hypot(x-anchor.x,y-anchor.y)+.35*Math.hypot(x,y);
+  if(score>=best||regions.some(r=>Math.hypot(x-r.x,y-r.y)<6200))continue;
+  if(sections.some(({middle,radius})=>clusters.some(c=>Math.hypot(x+middle.x-c.x,y+middle.y-c.y)<radius+c.radius+700)))continue;
+  center={x,y};best=score;
  }
  center??={x:Math.max(...regions.map(r=>r.x+r.radius))+radius+1200,y:0};
- const index=regions.length,region={...center,index,id:'personal-names',label:'Şəxs adları',en:'Personal names',color:'#ac92c5',radius,count:members.size,clusters:[]};
+ const region={...center,index:regionIndex,id:'personal-names',label:'Şəxs adları',en:'Personal names',color:'#ac92c5',radius,count:all.length,clusters:[]};
  regions.push(region);
- const all=[...members],per=Math.ceil(all.length/groups),shared=[];
- for(let start=0;start<all.length;start+=per){
-  const rows=all.slice(start,start+per),angle=2*Math.PI*start/all.length,cx=center.x+ring*Math.cos(angle),cy=center.y+ring*Math.sin(angle);
+ for(const {middle,radius,rows,spots} of sections){
   const cluster=clusters.length,label=rows[0][0].name+' – '+rows[rows.length-1][0].name;
-  clusters.push({id:'names-'+cluster,index:cluster,region:index,x:cx,y:cy,z:0,label,en:label,radius:Math.sqrt(rows.length)*74+100,count:rows.length,featured:[rows[0][1].w]});
+  clusters.push({id:'names-'+cluster,index:cluster,region:regionIndex,x:center.x+middle.x,y:center.y+middle.y,z:middle.z,label,en:label,radius,count:rows.length,featured:[rows[0][1].w]});
   region.clusters.push(cluster);
-  rows.forEach(([,node],i)=>{
-   const a=i*Math.PI*(3-Math.sqrt(5)),d=Math.sqrt(i)*74;
-   const spot={x:cx+d*Math.cos(a),y:cy+d*Math.sin(a),z:Math.sin(i)*80,cluster,region:index};
+  for(const {node,spot} of spots){
+   spot.x+=center.x;spot.y+=center.y;
    const p=existing.get(node.id);
-   if(p){p.nameCluster=cluster;shared.push({p,home:{x:p.x,y:p.y,z:p.z},spot:{x:spot.x,y:spot.y,z:spot.z}});}
-   else points.push({...spot,node,word:node.w});
-  });
+   if(p){p.nameCluster=cluster;shared.push({p,home:{x:p.x,y:p.y,z:p.z},spot});}
+   else points.push({...spot,node,word:node.w,cluster,region:regionIndex});
+  }
  }
  let active=false;
  return {region,get active(){return active;},activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};

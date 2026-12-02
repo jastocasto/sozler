@@ -64,7 +64,21 @@ function usage(entry){
  return [entry.az||'Adın yazılışı qeydə alınıb. Mənası hələ dəqiqləşdirilməyib.',
   entry.en||(entry.az?'An English gloss for this meaning is still pending.':'This spelling is documented. Its meaning has yet to be verified.')];
 }
+// Recurring images in name-dictionary glosses. Match complete phrases, including
+// their recorded possessives. A string inside the name itself is no evidence.
+const images=[
+ ['ay',/(?:^| )(?:ay kimi|ay işığı|ay haləsi|günəş və ay)(?= |$)/u],
+ ['işıq',/(?:^| )(?:işığı|işıq haləsi|ay işığının)(?= |$)/u],
+ ['nur',/(?:^| )(?:elin nuru|dinin nuru|günəşin nuru)(?= |$)/u],
+ ['günəş',/(?:^| )(?:günəş kimi|günəş və ay|günəşin nuru|günəş övladı)(?= |$)/u],
+ ['gül',/(?:^| )(?:gül kimi|gülün|gül ətri|qırmızı gül|ağ gül)(?= |$)/u],
+ ['qızıl',/(?:^| )(?:qızıl kimi|qızıl tac|qızıldan)(?= |$)/u],
+ ['mirvari',/(?:^| )(?:mirvari kimi|mirvariyə bənzər)(?= |$)/u],
+ ['inci',/(?:^| )inci kimi(?= |$)/u],
+ ['din',/^dinin /u],
+];
 function attach(model){
+ if(model.nameMembers)return;
  const dictionary=new Map(model.nodes.map(n=>[strict(n.w),n]));
  const members=new Map();
  let nextId=0;for(const node of model.allByWord.values())nextId=Math.max(nextId,node.id);
@@ -78,6 +92,21 @@ function attach(model){
    model.alphabetical.push(node);
   }
   node.personalName=entry;members.set(entry,node);
+ }
+ // Whole glosses can identify a word in their own right. For a list, require
+ // all the items to be dictionary-shaped glosses before treating any as a link.
+ for(const [entry,node] of members){
+  if(!entry.az||!entry.en)continue;
+  const glosses=entry.az.replace(/[.!]$/u,'').split(/[,;]/u).map(w=>w.trim());
+  const literal=entry.words||((glosses.length===1||glosses.every(w=>/^\p{L}+$/u.test(w)))?glosses:[]);
+  const gloss=strict(entry.az).replace(/[.,;:«»!?]+/gu,' ').replace(/ +/g,' ').trim();
+  const targets=new Set(literal);
+  for(const [word,pattern] of images)if(pattern.test(gloss))targets.add(word);
+  const proof={from:entry.name,senseAz:entry.az,senseEn:entry.en,refs:[{title:'Şəxs adları lüğəti',url:entry.source}]};
+  for(const w of targets){
+   const target=dictionary.get(strict(w));
+   if(target)model.addNameMeaningEdge(node,target,proof);
+  }
  }
  model.alphabetical.sort((a,b)=>collator.compare(a.w,b.w));
  model.nameMembers=members;
