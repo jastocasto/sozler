@@ -155,6 +155,27 @@ const assert=require('node:assert/strict');
  assert.equal((await habitAlternative('I am used to working late.','en')).text,'I am accustomed to working late.');
  assert.equal(await habitAlternative('I used to work late.','en'),null);
  assert.equal(await habitAlternative('Bu səsə alışdım.','az'),null);
+ const {timeFrame,timeAlternative}=await import('../dist/translator/time-readings.js');
+ globalThis.window=globalThis; // The shared conjugation-data asset uses the browser global.
+ const arrival=await timeFrame('Wait here until I get back.','en');
+ assert.equal(arrival.review('Mən qayıdana qədər burada gözləyin.'),'Mən qayıdana qədər burada gözləyin.');
+ assert.equal(arrival.review('Qayıdana qədər burada gözləyin.'),null);
+ assert.equal(arrival.render('Burada gözləyin.'),'Mən qayıdana qədər burada gözləyin.');
+ const named=await timeFrame('Leyla will wait here until I arrive.','en');
+ assert.equal(named.render('Leyla burada gözləyəcək.'),'Mən gələnə qədər Leyla burada gözləyəcək.');
+ const rain=await timeFrame('Yağış kəsən kimi evdən çıxdıq.','az');
+ assert.equal(rain.review('We left the house as soon as it rained.'),null);
+ assert.equal(rain.render('We left the house.'),'We left the house as soon as the rain stopped.');
+ const ordinary=await timeFrame('Sən qayıdana kimi kitabı oxuyacağam.','az');
+ assert.equal(ordinary.review("I'll read the book when you come back."),"I'll read the book until you come back.");
+ for(const [s,lang] of [['He works until six.','en'],['Call me as soon as possible.','en'],['O, müəllim kimi işləyir.','az'],
+  ['O, qaçan kimi görünür.','az'],['İstər-istəməz güldük.','az'],['Gələn kimi nə vaxt gedəcəyini soruş.','az']]){
+  assert.equal(await timeFrame(s,lang),null,s);
+ }
+ assert.equal((await timeAlternative('Evə çatan kimi mənə xəbər ver.','az')).text,'Evə çatar-çatmaz mənə xəbər ver.');
+ assert.equal((await timeAlternative('Qayıdana qədər gözlə.','az')).text,'Qayıdana kimi gözlə.');
+ assert.equal((await timeAlternative('Call me as soon as you get home.','en')).text,'Call me the moment you get home.');
+ assert.equal(await timeAlternative('As soon as possible.','en'),null);
  assert.equal(restoreTerms('Burada növbədə gözlədik.','We waited for the next one.','az'),'We waited in line.');
  assert.equal(restoreTerms('Növbəti avtobusu gözlədik.','We waited for the next bus.','az'),'We waited for the next bus.');
  console.log('PASS translation idioms, grammatical contrasts, currency, protected text, register and checks.');

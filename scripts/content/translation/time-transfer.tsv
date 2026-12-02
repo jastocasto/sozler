@@ -1,0 +1,15 @@
+# Follow-up cases with different clause orders, complements and actors.
+az	Qatar yola düşən kimi biz evə qayıtdıq.	We went home as soon as the train left.	we	home	as soon as the train (?:left|departed)
+az	Qonaqlar gələnə kimi burada qal.	Stay here until the guests arrive.	stay	here	until the guests (?:arrive|come)
+az	Qar dayanan kimi çölə çıxdılar.	They went outside as soon as the snow stopped.	they	(?:outside|out)	as soon as the snow stopped
+az	Günəş çıxar-çıxmaz oyandım.	I woke up as soon as the sun rose.	I woke	as soon as the sun (?:rose|came out)
+az	Mağaza açılana qədər qapıda gözlədim.	I waited at the door until the shop opened.	I waited	door	until the (?:shop|store) opened
+az	Uşaqlar yuxuya gedən kimi işə başladıq.	We started work as soon as the children fell asleep.	we	(?:began|started)	(?:work|working)	as soon as the (?:children|kids) fell asleep
+az	O, bacısı kimi danışır.	She talks like her sister.	(?:talk|speak)	like	(?:her|his) sister
+en	Please stay here until they get home.	Onlar evə çatana qədər burada qalın.	onlar evə (?:çatana|gələnə) (?:kimi|qədər)	burada	qal
+en	As soon as the film ends, we'll go home.	Film bitən kimi evə gedəcəyik.	film (?:bitən|başa çatan) kimi	evə	gedəc
+en	Don't start until we get there.	Biz ora çatana qədər başlama.	biz ora çatana (?:kimi|qədər)	başlama
+en	Send me a message as soon as the train leaves.	Qatar yola düşən kimi mənə mesaj göndər.	qatar yola düşən kimi	mənə	mesaj	göndər
+en	As soon as you get back, can we talk?	Sən qayıdan kimi danışa bilərikmi?	(?:sən|siz) qayıdan kimi	danışa bilərik	\?
+en	I waited until the snow stopped.	Qar dayanana qədər gözlədim.	qar (?:dayanana|kəsənə) (?:kimi|qədər)	gözlədim
+en	We stayed until Friday.	Cümə gününə qədər qaldıq.	cümə	(?:qədər|kimi)	qaldıq

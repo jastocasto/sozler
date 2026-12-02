@@ -174,3 +174,14 @@ The previous release (`9c38101c`) passed 16 of 49 focused checks. This release p
 node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --habits
 node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --habit-transfer
 ```
+
+## Immediate events and waiting for an event
+
+In *Mən qayıdana qədər burada gözlə*, the speaker returns and the listener waits. In *Evə çatan kimi mənə zəng et*, the listener makes the call upon arriving home. Interpret checks the connective and the participants in the whole translation. For supported everyday events it can also translate the main clause separately and rebuild the time clause using the conjugation wheel. The reader can see alternatives such as *çatar-çatmaz* and *qayıdana kimi* in Interpret. Comparisons with *kimi*, clock deadlines and “as soon as possible” use the existing translation path.
+
+Run both sets against the same local browser and language packs to compare revisions. The 38 checks cover immediacy, waiting, changes of subject, negation and several non-temporal uses. They check particular meanings and include examples used during development.
+
+```sh
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --time
+node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --time-transfer
+```

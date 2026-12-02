@@ -358,3 +358,4 @@ export function scheduleReading(text,source) {
  const match=schedule[source]?.get(key);
  return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
 }
+export {timeFrame,timeAlternative} from './time-readings.js?v=69c3d7bd7f317a3a';

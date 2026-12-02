@@ -313,8 +313,9 @@ function segments(text,source,sentenceBoundaries) {
  } catch {return [text];}
 }
 
-function prepare(text,source,clarify,clauseReading,forms,habit) {
- const frame=habit||clauseReading?.(text,source,forms);
+function prepare(text,source,clarify,clauseReading,forms,construction) {
+ const frame=construction||clauseReading?.(text,source,forms);
+ if(frame?.review)return {input:clarify(text,source),time:frame};
  if(frame)return {input:clarify(frame.input,source),frame};
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
@@ -352,13 +353,14 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=3bb73a808c600564').catch(()=>null);
+const loadContext=()=>import('./context.js?v=68024f69e7b78f78').catch(()=>null);
 export async function translate(text,source,progress,beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
  if(!context)return (await translateParts([text],source,progress,beam))[0];
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const habit=await context.habitGrammarFor?.(text,source);
+ const construction=async body=>(await habit?.(body,source))||context.timeFrame?.(body,source);
  let forms=null;
  if(source==='az'&&context.needsModalForms?.(text)){
   try {forms=await (await import('./modal-forms.js?v=ef9aac185b509200')).modalForms();}catch{}
@@ -370,19 +372,19 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   if(steps){
    for(const [i,step] of steps.entries()){
     const spacing=i===0?segment.match(/^\s*/u)[0]+step+' ':step+segment.match(/\s*$/u)[0];
-    const prepared=prepare(step,source,clarify,context.clauseReading,forms,await habit?.(step,source));
+    const prepared=prepare(step,source,clarify,context.clauseReading,forms,await construction(step));
     const sensePlans=await context.sensesFor?.(prepared.input,source);
     parts.push({segment:spacing,body:step,prepared,sensePlans,senseInput:prepared.input});
    }
    continue;
   }
   const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
-  const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms,await habit?.(body,source));
+  const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms,await construction(body));
   const sensePlans=prepared&&context.sensesFor?await context.sensesFor(prepared.input,source):[];
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
   const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|təriflə|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
-  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body);
+  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.time && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body);
   const previous=parts.at(-1);
   if (plain && previous?.plain && !/[\r\n]\s*$/u.test(previous.segment)) {
    previous.segment+=segment;
@@ -395,6 +397,22 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
  }
  const inputs=parts.filter(part=>part.prepared).map(part=>part.prepared.input);
  const answers=inputs.length ? await translateParts(inputs,source,progress,beam) : [];
+ // Prefer the whole-sentence translation. A second pass on the main clause
+ // is useful only when the first loses the timing, the actor or the action.
+ const timeRetries=[];
+ const translatedParts=parts.filter(part=>part.prepared);
+ translatedParts.forEach(({prepared},i)=>{
+  if(!prepared.time)return;
+  const checked=prepared.time.review(answers[i]);
+  if(checked)answers[i]=checked;
+  else if(prepared.time.input)timeRetries.push({i,time:prepared.time});
+ });
+ if(timeRetries.length){
+  try{
+   const matrix=await translateParts(timeRetries.map(({time})=>time.input),source,progress,beam);
+   timeRetries.forEach(({i,time},j)=>{answers[i]=time.render(matrix[j])||answers[i];});
+  }catch{ /* Keep the complete first translation if the optional retry fails. */ }
+ }
  // Retry the original speech only if a normalization lost a recognizable
  // content word. Keep the original reading when it recovers more concepts.
  if(source==='az' && context.missingSpokenTerms){

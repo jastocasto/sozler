@@ -1,0 +1,25 @@
+# Check the two events, the participant and the timing. Case and politeness may vary.
+az	Evə çatan kimi sənə zəng edəcəyəm.	I'll call you as soon as I get home.	call you	as soon as I (?:get|arrive|come) home
+az	Evə çatan kimi mənə zəng et.	Call me as soon as you get home.	call me	as soon as you (?:get|come|arrive) home
+az	Avtobus gələn kimi uşaqlar ayağa qalxdılar.	The children stood up as soon as the bus arrived.	(?:children|kids)	(?:stood|got) up	as soon as the bus (?:arrived|came)
+az	Yağış kəsən kimi evdən çıxdıq.	We left the house as soon as the rain stopped.	we	(?:left|went out)	as soon as the rain (?:stopped|let up)
+az	Yağış kəsənə qədər evdə qaldıq.	We stayed home until the rain stopped.	we stayed	home|house	until the rain (?:stopped|let up)
+az	Yemək hazır olan kimi məni çağır.	Call me as soon as the food is ready.	call me	as soon as the food is ready
+az	Onlar gələnə qədər başlama.	Don't start until they arrive.	(?:don't|do not) (?:start|begin)	until they (?:arrive|come)
+az	Siz gələn kimi başlaya bilərik.	We can start as soon as you arrive.	we can (?:start|begin)	as soon as you (?:arrive|come)
+az	Sən qayıdana kimi mən gedə bilmərəm.	I can't leave until you return.	I (?:cannot|can't|can not) (?:go|leave)	until you (?:return|come back|get back)
+az	Biz çatan kimi qapını aç.	Open the door as soon as we arrive.	open the door	as soon as we (?:arrive|get there)
+az	Dərs bitənə kimi gözlə.	Wait until the lesson ends.	wait	until	(?:lesson|class)	(?:ends?|over|finish)
+az	Mən gələnə qədər qapını açma.	Don't open the door until I arrive.	(?:don't|do not) open the door	until I (?:arrive|come)
+az	O, müəllim kimi işləyir.	He works as a teacher.	work	as a teacher
+en	Call me as soon as you get home.	Evə çatan kimi mənə zəng et.	evə (?:çatan|gələn) kimi	mənə zəng (?:et|ed)
+en	Wait here until I get back.	Mən qayıdana qədər burada gözlə.	mən qayıdana (?:qədər|kimi)	burada	gözlə
+en	Wait until we arrive.	Biz gələnə qədər gözlə.	biz (?:gələnə|çatana) (?:qədər|kimi)	gözlə
+en	Call me as soon as the guests arrive.	Qonaqlar gələn kimi mənə zəng edin.	qonaqlar gələn kimi	mənə zəng (?:et|ed)
+en	Let me know as soon as the bus leaves.	Avtobus yola düşən kimi mənə xəbər ver.	avtobus yola düşən kimi	(?:bildir|xəbər ver|məlumat ver)
+en	Don't leave until the rain stops.	Yağış dayanana qədər getmə.	yağış (?:dayanana|kəsənə) (?:qədər|kimi)	getmə
+en	As soon as the children fall asleep, we can talk.	Uşaqlar yuxuya gedən kimi danışa bilərik.	uşaqlar yuxuya gedən kimi	danışa bilərik
+en	I will wait here until you come back.	Sən qayıdana qədər burada gözləyəcəyəm.	(?:sən|siz) qayıdana (?:qədər|kimi)	burada	gözləy
+en	I stayed there until the shop opened.	Mağaza açılana qədər orada qaldım.	mağaza açılana (?:qədər|kimi)	ora	qaldım
+en	The office is open until six.	Ofis altıya qədər açıqdır.	altıya qədər	açıq
+en	Call me as soon as possible.	Mümkün qədər tez mənə zəng edin.	mümkün qədər tez	(?:çağır|zəng)
