@@ -25,3 +25,12 @@ https://github.com/common-voice/common-voice/tree/2e5d326e8e34e2365b80d6ff216d77
 Tatoeba contributors, development data distributed by the Tatoeba Translation
 Challenge. Attribution and license details accompany the corpus.
 https://github.com/Helsinki-NLP/Tatoeba-Challenge#license
+
+Official website of the President of the Republic of Azerbaijan, January 5, 2026.
+Azerbaijani and English interview editions were aligned by speaker for local
+coverage calibration and opening phrases. Azerbaijani utterances also
+contributed to punctuation training. Sources licensed under CC BY 4.0.
+https://president.az/az/articles/view/71213/print
+https://president.az/en/articles/view/71213/print
+https://president.az/en/pages/view/site_info/about
+https://creativecommons.org/licenses/by/4.0/

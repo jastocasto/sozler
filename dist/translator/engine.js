@@ -1,3 +1,5 @@
+import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
+
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
 const cacheName = 'soz-translation-packs-v1';
@@ -146,6 +148,58 @@ function looksCutOff(input,answer){
  return closed.test(input.trimEnd()) && !closed.test(answer) &&
   (input.match(/[\p{L}\p{N}]+/gu)||[]).length>=14 && answer.length<input.trim().length*0.65;
 }
+// A split abbreviation can make the decoder emit an address twice.
+function repairOpening(input,answer,source) {
+ const comma=input.indexOf(',');
+ if(comma<1 || comma>48)return answer;
+ const lead=input.slice(0,comma).trim().toLocaleLowerCase(source);
+ for(const [az,en] of openings){
+  const [original,target]=source==='az'?[az,en]:[en,az];
+  if(lead!==original.toLocaleLowerCase(source))continue;
+  // Preserve deliberately repeated openings on the source side.
+  if(input.slice(comma+1).trimStart().toLocaleLowerCase(source).startsWith(lead))return answer;
+  const first=target.split(' ')[0];
+  const output=answer.toLocaleLowerCase(source==='az'?'en':'az');
+  for(const separator of [' ', ', ']){
+   const excess=first+separator;
+   if(output.startsWith((excess+target+',').toLocaleLowerCase(source==='az'?'en':'az')))
+    return answer.slice(excess.length);
+  }
+ }
+ return answer;
+}
+
+function unusuallyShort(input,answer,source) {
+ const tokens=input.match(/[\p{L}\p{N}]+/gu) || [];
+ if(tokens.length<14)return false;
+ const letters=tokens.join('').length;
+ const output=answer.replace(/[^\p{L}\p{N}]/gu,'').length;
+ // Allow additional variation beyond the observed first percentile.
+ return output < letters*shortOutputRatio[source]*0.75;
+}
+
+function independentParts(input,source) {
+ // Punctuation inside codes, URLs, or quotations can be part of the literal.
+ if(/https?:\/\/|@|[`“”«»"]/u.test(input))return [];
+ const sentences=segments(input,source,t=>t);
+ const units=sentences.length>1?sentences:input.split(/(?<=;)\s+(?=\p{L})/u);
+ const parts=units.map(part=>part.trim()).filter(Boolean);
+ return parts.length>1 && parts.every(part=>(part.match(/\p{L}+/gu)||[]).length>=3)?parts:[];
+}
+
+async function recoverPassage(input,answer,source,progress,beam) {
+ const parts=independentParts(input,source);
+ if(!parts.length)return null;
+ const recovered=[];
+ for(let i=0;i<parts.length;i+=12){
+  const batch=parts.slice(i,i+12);
+  const outputs=await infer(batch,source,progress,beam);
+  if(outputs.some((out,j)=>looksCutOff(batch[j],out) || unusuallyShort(batch[j],out,source)))return null;
+  recovered.push(...outputs);
+ }
+ const result=recovered.join(' ');
+ return result.length>answer.length && !unusuallyShort(input,result,source)?result:null;
+}
 export function translateParts(texts,source,progress=()=>{},beam=3) {
  const job = queue.then(async()=>{
   const translated=[];
@@ -153,15 +207,27 @@ export function translateParts(texts,source,progress=()=>{},beam=3) {
    const batch=texts.slice(i,i+12);
    const answers=await infer(batch,source,progress,beam);
    const suspect=[];
-   batch.forEach((input,j)=>{if(looksCutOff(input,answers[j]))suspect.push(j);});
+   for(const [j,input] of batch.entries()){
+    if(looksCutOff(input,answers[j]))suspect.push(j);
+    else if(unusuallyShort(input,answers[j],source)){
+     // Length alone cannot invalidate an idiomatic translation. Only replace
+     // it when separately translating complete units recovers missing text.
+     answers[j]=await recoverPassage(input,answers[j],source,progress,beam) || answers[j];
+    }
+   }
    if(suspect.length){
     const retried=await infer(suspect.map(j=>batch[j]),source,progress,beam===1?3:1);
     for(const [k,j] of suspect.entries()){
-     if(looksCutOff(batch[j],retried[k]))throw failure('The translation appears incomplete. Try translating the clauses separately.');
-     answers[j]=retried[k];
+     const retry=retried[k];
+     if(looksCutOff(batch[j],retry) || unusuallyShort(batch[j],retry,source)){
+      const recovered=await recoverPassage(batch[j],retry,source,progress,beam);
+      if(recovered){answers[j]=recovered;continue;}
+      if(looksCutOff(batch[j],retry))throw failure('The translation appears incomplete. Try translating the clauses separately.');
+     }
+     answers[j]=retry;
     }
    }
-   translated.push(...answers);
+   translated.push(...answers.map((answer,j)=>repairOpening(batch[j],answer,source)));
   }
   return translated;
  });

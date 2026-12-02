@@ -1,6 +1,6 @@
 # Spoken Azerbaijani in Interpret
 
-Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input it first expands supported conversational verb endings and can restore a missing question mark. The shipped adaptation consists of 154 spelling pairs and 41 logistic regression coefficients. Training runs locally. Inference adds no network service.
+Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input it first expands supported conversational verb endings and can restore a missing question mark. The current adaptation contains 154 spelling pairs and 43 punctuation coefficients. Interpret also uses bilingual interview evidence to recognize unusually short passages and repeated forms of address. Training runs locally. Inference adds no network service.
 
 ## Sources for this fit
 
@@ -12,9 +12,9 @@ Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input
 | Tatoeba contributors and Helsinki-NLP’s [Azerbaijani–English development split](https://github.com/Helsinki-NLP/Tatoeba-Challenge/blob/bd05f087e91e359a88594bd6d6c99a079e0ac621/data/dev/aze-eng/dev.txt) | Azerbaijani punctuation labels. English references are excluded from fitting. See the [publisher’s license and attribution notes](https://github.com/Helsinki-NLP/Tatoeba-Challenge/tree/bd05f087e91e359a88594bd6d6c99a079e0ac621#license). |
 | Amerikanın Səsi, [video interview with Rasim Musabəyov](https://www.amerikaninsesi.org/a/rasim-musabeyov/3279453.html) | Usage evidence for the editorial rule treating *arxa plana keçmək* as losing prominence with abstract subjects. |
 
-The punctuation classifier fits 2,021 distinct utterances with question cues, including 312 questions. A score above the 90% decision threshold permits marking a bare utterance as a question. Existing punctuation and recognizable embedded questions bypass this step. Source punctuation is a weak label, especially in automatic captions.
+The first punctuation fit used 2,021 distinct utterances with question cues, including 312 questions. The December interview fit is documented below. A score above the 90% decision threshold permits marking a bare utterance as a question. Existing punctuation and recognizable embedded questions bypass this step. Source punctuation is a weak label, especially in automatic captions.
 
-## Reproduce the fit
+## Reproduce the first fit
 
 Download the pinned text files above as UTF-8. With the two original timestamped transcript exports, run from the repository root:
 
@@ -49,3 +49,42 @@ Scores below use SacreBLEU corpus chrF++ (word order 2, default character order 
 | Combined | 170 | 66.31 | 67.08 |
 
 In the broadcast sample the interpreter still missed a programme title. The clause-level comparison and the broader bilingual meaning checks measure different things. Use a fresh recording and independent bilingual review before making claims about spontaneous speech generally.
+
+## December 2 interview update
+
+The [January Azerbaijani interview](https://president.az/az/articles/view/71213/print) and [official English edition](https://president.az/en/articles/view/71213/print) contain 51 corresponding speaker turns. Both editions are published by the Office of the President of the Republic of Azerbaijan under [CC BY 4.0](https://president.az/en/pages/view/site_info/about). The publisher credits no individual translation reviewer.
+
+The trainer uses speakers to align editions because paragraph breaks change within answers. It measures 44 longer turns and 18 distinct Tatoeba development examples in both directions. Their lower-tail length ratios prompt another reading when an output for multiple sentences or semicolon-separated clauses is unusually short. Recovery translates those units individually, checks them, and only then joins them. It also learns three recurring bilingual openings. An opening can repair a doubled title when the input contains it once.
+
+For the punctuation fit, 2,171,807 written tokens and the earlier 11,517 caption tokens yielded 2,158 examples with cues, including 353 questions. The Mozilla translation weights are the same. Training and evaluation ran locally.
+
+The January and February print editions, with speaker labels and attribution, are archived in the project workspace under `sozler-evaluations/interviews`. With those text files and the inputs for the first fit above, the current fit can be reproduced as follows.
+
+```sh
+python3 scripts/train_translation_coverage.py \
+  ../sozler-evaluations/interviews/2026-01-05-az.txt \
+  ../sozler-evaluations/interviews/2026-01-05-en.txt \
+  tatoeba-dev.txt dist/translator/coverage.js --spoken-text january-az.txt
+node scripts/train_spoken_forms.cjs \
+  --written book_sentences_200k.txt --written az-web.txt --written wiki.az.txt \
+  --written january-az.txt --captions 'sohbetgah1.txt@60' --captions 'sohbetgah2.txt@42' \
+  --parallel tatoeba-dev.txt
+python3 scripts/version_assets.py
+python3 scripts/build_offline.py
+```
+
+### Browser evaluation
+
+The comparison used the same local Bergamot packs before and after fitting, with 91 inputs in each direction. The bilingual February interview was excluded from fitting and used for diagnosing a duplicated form of address. It shares an interviewee with January. English-to-Azerbaijani chrF++ on the eight February turns moved from 62.72 to 62.73. Azerbaijani-to-English stayed at 68.24. All other comparison outputs were identical. The checks used the following sources.
+
+| Source | Pairs | Selection |
+|---|---:|---|
+| [Munich TV interview](https://president.az/en/articles/view/71601/print) | 8 | Each question and answer as a complete turn, without the speaker label |
+| [FLORES test files distributed by Mozilla](https://github.com/mozilla/firefox-translations-models/tree/e7957fc407441a5e3e35bbcbf9d60d9b35764618/evaluation/az-en) | 48 | First 48 paired rows sorted by SHA-256 of the Azerbaijani text. chrF++ was 44.96 into English and 41.46 into Azerbaijani. |
+| [Unicode UDHR XML](https://github.com/unicode-org/udhr/tree/e6a1b6f8cb048fba115d6b81bab47875a4eca0d8/data/udhr) | 30 | All articles, aligned by number and excluding the preamble. The Azerbaijani edition traces to OHCHR. |
+| [Pro Git Azerbaijani](https://github.com/progit2-aze/progit2/tree/9f5e87d19b622e05fd9f7cc215bcd39c79d5995b) and [English](https://github.com/progit/progit2/tree/a013e3230a1207cfa5ae94d28ba7d2021063c337) | 3 | Corresponding explanatory paragraphs from “About Version Control”, private evaluation |
+| [Chai Khana](https://chaikhana.media/az/stories/1496/whispers-of-the-past-secrets-of-azerbaijani-families) and [Anar, translated by Vafa Talyshly](https://www.azeri.org/Azeri/az_latin/latin_lit/az_literature/short_stories/Anar/anar_telephone/anar_telephone_text/anar_telephone_eng.pdf) | 1 each | Brief personal study checks. Neither work is included in training or distributed with the app. |
+
+In a separate browser fault test, the worker's first answer was deliberately replaced with only the first reference sentence, including its final period. On 12 long interview or declaration inputs, the updated engine recovered the independently translated final sentence in all 12. The previous engine recovered none. This measures response to a forced omission and does not estimate its frequency in normal use.
+
+With punctuation stripped from distinct Tatoeba test utterances and development duplicates excluded, detected questions rose from 13 to 24 of 317. False positives rose from zero to one among 2,307 statements. All 33 existing browser meaning checks passed.

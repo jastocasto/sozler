@@ -1,4 +1,4 @@
-import {spokenForms,questionWeights} from './spoken-forms.js?v=2de5e00c7e3d5967';
+import {spokenForms,questionWeights} from './spoken-forms.js?v=3bcb52433de00188';
 import {questionCues} from './question-cues.js?v=de1b445b7d8bab6d';
 
 // Translate clear idioms through plainer wording in the source language. The

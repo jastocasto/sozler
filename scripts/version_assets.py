@@ -13,6 +13,9 @@ context=root/'translator/context.js'
 for dependency in ('spoken-forms','question-cues'):
  digest=hashlib.sha256((root/f'translator/{dependency}.js').read_bytes()).hexdigest()[:16]
  context.write_text(re.sub(rf"'\./{dependency}\.js(?:\?v=[a-f0-9]+)?'",f"'./{dependency}.js?v={digest}'",context.read_text()))
+engine=root/'translator/engine.js'
+coverage_hash=hashlib.sha256((root/'translator/coverage.js').read_bytes()).hexdigest()[:16]
+engine.write_text(re.sub(r"'\./coverage\.js(?:\?v=[a-f0-9]+)?'",f"'./coverage.js?v={coverage_hash}'",engine.read_text()))
 ui=root/'sentence-ui.js'
 def module_url(match):
  name=match[1]
