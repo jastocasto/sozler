@@ -121,6 +121,8 @@ def audit(dist, output=None, candidates=None, require_ranked=False):
         elif confidence.get(str(i)) == 'low' or flags.get(str(i)) == 'needs-review':
             status, reason = 'needs-review', 'low confidence or flagged sense'
         counts[status] += 1
+        if status == 'needs-review' and 0 < (ranks[i] or 0) <= 10_000:
+            counts['ranked-needs-review'] += 1
         if output and status != 'other-bilingual':
             refs = [text['refs'][j]['url'] for j in (cols['definitionSources']['values'][i] or [])]
             row = (status, word, reason, az[i], en[i], method, ranks[i] or '', ' '.join(refs))
@@ -141,7 +143,8 @@ def audit(dist, output=None, candidates=None, require_ranked=False):
     if require_ranked and (missing or isolated):
         raise ValueError(f'Ranked words needing definitions ({len(missing)}): {missing[:25]}. '
                          f'Ranked words needing connections ({len(isolated)}): {isolated[:25]}')
-    return {'headwords': len(words), **graph, **coverage, **{state: counts[state] for state in STATES}}
+    return {'headwords': len(words), **graph, **coverage, 'ranked-needs-review': counts['ranked-needs-review'],
+            **{state: counts[state] for state in STATES}}
 
 
 def word_list(words):

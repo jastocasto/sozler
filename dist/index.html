@@ -6,7 +6,7 @@
 <title>SÖZ — Söz kainatı</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=0060e8b718985fb3"><link rel="preload" href="soz-core.json?v=b853cbc046ba127e" as="fetch" crossorigin id="sozCore">
 <link rel="stylesheet" href="style.css?v=9d49b554ce33aa24"><link rel="stylesheet" href="galaxy.css?v=b798309ab58a7de8">
 <link rel="stylesheet" href="atlas.css?v=35907c3207199303"><link rel="stylesheet" href="atlas-words.css?v=c9802c8b4163b035"><link rel="stylesheet" href="atlas-route-panel.css?v=3f9fe144d2b0ca29">
-<link rel="stylesheet" href="reader.css?v=0f56c205262cfb63"><link rel="stylesheet" href="study.css?v=0d3dce832cce95d0"><link rel="stylesheet" href="study-patterns.css?v=93c33f48ed9cae28"><link rel="stylesheet" href="sentence.css?v=f476e14d3388c29a"><link rel="stylesheet" href="picture-quiz.css?v=148f13cb5e6de706"><link rel="stylesheet" href="conjugation.css?v=afa2c3d76ec9a56f"><link rel="stylesheet" href="app-shell.css?v=cdfd8a9c7a704dee"><link rel="manifest" href="manifest.webmanifest?v=60c491caa15abf0a"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=ce619a12def03125"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SÖZ"></head><body>
+<link rel="stylesheet" href="reader.css?v=0f56c205262cfb63"><link rel="stylesheet" href="study.css?v=93dc9278878982d5"><link rel="stylesheet" href="study-patterns.css?v=93c33f48ed9cae28"><link rel="stylesheet" href="sentence.css?v=f476e14d3388c29a"><link rel="stylesheet" href="picture-quiz.css?v=148f13cb5e6de706"><link rel="stylesheet" href="conjugation.css?v=afa2c3d76ec9a56f"><link rel="stylesheet" href="app-shell.css?v=cdfd8a9c7a704dee"><link rel="manifest" href="manifest.webmanifest?v=60c491caa15abf0a"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=ce619a12def03125"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SÖZ"></head><body>
 <main class="studio galaxy-studio" data-map-view="universe">
 <section class="map" id="map" aria-label="Söz kainatı">
 <canvas id="universeCanvas" aria-hidden="true"></canvas>
@@ -102,6 +102,31 @@
   <p id="studyStorageStatus" class="study-storage-status" role="status" hidden></p>
   <div id="studyToday" hidden></div><div id="studyVocab" hidden></div><div id="studyReadingContent" hidden></div><div id="studyPhrases" lang="az" hidden></div><div id="studyWeekly" lang="az" hidden></div><div id="studyCloze" hidden></div><div id="studyDaily" hidden></div><div id="studyGrammarPatterns" hidden></div><div id="studySentences" hidden></div><div id="studyLibraryContent" hidden></div><div id="studyMediaContent" hidden></div><div id="studyPracticeContent" hidden></div>
   <section id="studySettings" class="study-settings" aria-label="Study settings" hidden>
+   <section class="study-section dictionary-coverage" aria-labelledby="coverageTitle">
+    <h2 id="coverageTitle">Dictionary coverage</h2>
+    <!-- dictionary-coverage:start -->
+    <p class="study-note">91,198 dictionary headwords. Compare the whole dictionary with the 10,000 most common words.</p>
+    <table aria-label="Dictionary gaps"><thead><tr><th scope="col">Gap</th><th scope="col">All words</th><th scope="col">Top 10,000</th></tr></thead><tbody>
+      <tr><th scope="row">No definition in either language</th><td>2,878</td><td>0</td></tr>
+      <tr><th scope="row">No bilingual definition</th><td>7,804</td><td>0</td></tr>
+      <tr><th scope="row">No dictionary connections</th><td>4,792</td><td>0</td></tr>
+      <tr><th scope="row">No estimated A1–C2 level</th><td>54,663</td><td>0</td></tr>
+      <tr><th scope="row">No popularity score</th><td>54,565</td><td>0</td></tr>
+    </tbody></table>
+    <details><summary>More coverage details</summary>
+    <table aria-label="Additional dictionary gaps"><thead><tr><th scope="col">Gap</th><th scope="col">All words</th><th scope="col">Top 10,000</th></tr></thead><tbody>
+      <tr><th scope="row">No Azerbaijani definition</th><td>7,676</td><td>0</td></tr>
+      <tr><th scope="row">No English definition</th><td>3,006</td><td>0</td></tr>
+      <tr><th scope="row">Main definition missing a language</th><td>7,859</td><td>0</td></tr>
+      <tr><th scope="row">Definition awaiting review</th><td>38,069</td><td>1,673</td></tr>
+      <tr><th scope="row">Connected only by word endings</th><td>0</td><td>0</td></tr>
+      <tr><th scope="row">No exact frequency rank</th><td>55,124</td><td>0</td></tr>
+    </tbody></table>
+    <p class="study-note">A word can appear in several rows. A bilingual definition pairs Azerbaijani and English for the same sense. Popularity uses a five-point scale and can include words outside the ranked corpus.</p>
+    <p><strong>Personal names</strong> · 12,340 of 14,944 still need a bilingual name meaning. The name count includes names that are also ordinary words.</p>
+    <a href="verification-report.html#frequent-words">Open the dictionary verification report</a></details>
+    <!-- dictionary-coverage:end -->
+   </section>
    <div class="study-section"><h2>Daily routine</h2><label class="study-setting-field" for="studyMinutes">Time for practice in minutes<input id="studyMinutes" class="study-input" type="number" inputmode="numeric" min="5" max="90" step="1"></label>
     <label class="study-check"><input type="checkbox" id="studySpeaking"> Include speaking in my daily plan</label>
     <button type="button" class="study-cta" id="studySaveSettings">Save settings</button></div>

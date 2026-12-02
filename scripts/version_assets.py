@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Give every browser asset a content-specific cache key at publication."""
 from pathlib import Path
-import hashlib,re
+import hashlib,re,subprocess
 root=Path(__file__).resolve().parent.parent/'dist'
+subprocess.run(['node', root.parent/'scripts/build_settings_coverage.cjs'], check=True)
+
 def version(match):
  prefix,name=match.groups()
  digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:16]

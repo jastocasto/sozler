@@ -98,6 +98,13 @@
 .study-library-toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; max-width:750px; margin:12px 0; }
 .study-empty { padding:15px 0; }
 .study-settings { max-width:750px; }
+.dictionary-coverage table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.91rem; line-height:1.35; }
+.dictionary-coverage th,.dictionary-coverage td { padding:9px 0; border-bottom:1px solid var(--app-line); text-align:right; font-variant-numeric:tabular-nums; }
+.dictionary-coverage th:first-child { width:52%; padding-right:8px; text-align:left; font-weight:500; }
+.dictionary-coverage thead th { color:var(--app-muted); font-size:.8rem; }
+.dictionary-coverage td { font-weight:650; }
+.dictionary-coverage summary { cursor:pointer; padding:12px 0; font-weight:650; }
+.dictionary-coverage details p { margin-top:12px; }
 .study-setting-field,.study-check { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:12px 0; }
 .study-setting-field { justify-content:space-between; }
 #studyMinutes,#studyNewWords { width:86px; }
