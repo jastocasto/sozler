@@ -42,7 +42,7 @@ for(const [width,height,reduced]of [[390,844,true],[1440,900,false]]){
   assert(s().cameraTravelling,'One delayed first frame still leaves a visible flight to play');
  }
  const first=JSON.stringify(s().particles);runFrames(30,()=>geometry(s()),8);if(!reduced)assert.notEqual(JSON.stringify(s().particles),first,'Gathering visibly animates');h.runUntilIdle(()=>geometry(s()));assert(s().settled);assert.equal(frames.size,0);complete();const still=JSON.stringify(s().particles),paths=JSON.stringify(s().lines);runFrames(120);assert.equal(JSON.stringify(s().particles),still);assert.equal(JSON.stringify(s().lines),paths,'Selected edges remain colored and still');
- const radius=s().particles[1].visualRadius;h.zoom(1);h.runUntilIdle(()=>geometry(s()));assert(s().particles[1].visualRadius>radius);assert.equal(s().particles.length,s().relatedWords.length+1);assert.equal(s().relatedWords.length,model.related(model.byWord.get(focus)).length);complete();
+ const radius=s().particles[1].visualRadius;h.zoom(1);h.runUntilIdle(()=>geometry(s()));assert(s().particles[1].visualRadius>radius);assert.equal(s().particles.length,s().relatedWords.length+1);assert.deepEqual(new Set(s().relatedWords),new Set(model.related(model.byWord.get(focus)).map(link=>link.node.w)));complete();
  pointer('pointerdown',1,20,180);pointer('pointermove',1,85,215);pointer('pointerup',1,85,215);runFrames(3);assert.notEqual(s().detailPan.x,0);$('fitButton').click();h.runUntilIdle(()=>geometry(s()));
  assert(reduced?s().detailScale<1:s().detailScale===1);
  assert.equal(s().detailPan.x,0);assert(s().contained);complete();

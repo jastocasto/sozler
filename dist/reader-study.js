@@ -60,7 +60,32 @@ async function onDevice(text) {
  finally { translator?.destroy?.(); }
 }
 
-async function translate(page,start,end,{dictionary}={}) {
+function reviewedGroups(page,start,end,phrases){
+ if(!phrases?.length)return null;
+ const [first,last]=textRange(page.text,start,end);
+ const options=phrases.filter(([a,b])=>a>=first&&b<=last).sort((a,b)=>b[1]-a[1]);
+ const groups=[];
+ let at=first;
+ while(at<last){
+  const group=options.find(([a,b])=>a===at&&b>at);
+  if(!group)return null;
+  groups.push(group[2]);
+  at=group[1]+page.text.slice(group[1],last).match(/^[\s\p{P}]*/u)[0].length;
+ }
+ return groups.length>1?groups.join(' … '):null;
+}
+
+function surroundingText(page,start,end,rows){
+ const text=page.text;
+ // Published sentence offsets include dialogue punctuation. Imported pages
+ // still get bounded context without sending the whole page to the worker.
+ const before=rows.length?text.slice(rows[0][0],start):text.slice(Math.max(0,start-400),start).split(/[.!?…\n]/u).at(-1);
+ const after=rows.length?text.slice(end,rows.at(-1)[1]):text.slice(end,end+400).split(/(?<=[.!?…\n])/u)[0];
+ if((before||'').length+(after||'').length+end-start>1200||!/[\p{L}\p{N}]/u.test(before+after))return null;
+ return {before,after:after||''};
+}
+
+async function translate(page,start,end,{dictionary,progress=()=>{},active=()=>true,machine=root.SozSentenceUI?.translatePassage}={}) {
  const data=await reference(page),rows=sentenceRows(data,start,end);
  const [a,b]=textRange(page.text,start,end),source=page.text.slice(a,b);
  if (!source) return null;
@@ -74,16 +99,46 @@ async function translate(page,start,end,{dictionary}={}) {
  const exact=data?.phrases?.find(([p,q])=>sameText(page.text,start,end,p,q));
  if (exact) return {english:exact[2],note:exact[3],headword:exact[4],sentence:exact[4]?sentence:null,kind:'phrase'};
 
- const headword=await dictionary?.(source);
+ const groups=rows.length===1&&reviewedGroups(page,start,end,data?.phrases);
+ if(groups)return {english:groups,note:'Readings of the highlighted expressions, in Azerbaijani order.',sentence,kind:'phrase'};
+
+ // Preserve reviewed sentences or clauses inside a selection that begins or
+ // ends mid-sentence. Only the uncovered fragments need inference.
+ if(rows.length>1&&start>=rows[0][0]&&end<=rows.at(-1)[1]){
+  const spans=rows.map(([p,q])=>[Math.max(start,p),Math.min(end,q)]);
+  const reviewed=spans.some(([p,q],i)=>sameText(page.text,p,q,rows[i][0],rows[i][1])||
+   data.phrases?.some(([x,y])=>sameText(page.text,p,q,x,y)));
+  if(reviewed){
+   const parts=[];
+   for(const [p,q] of spans){
+    if(!active())return null;
+    const part=await translate(page,p,q,{dictionary,progress,active,machine});
+    if(!part?.english)return {error:part?.error,sentence};
+    const ending=page.text.slice(p,q).match(/[.!?…]$/u)?.[0];
+    parts.push({...part,english:part.english+(ending&&!/[.!?…][”']?$/u.test(part.english)?ending:'')});
+   }
+   return {english:parts.map(p=>p.english).join(' '),machine:parts.some(p=>p.machine),kind:'passage',sentence};
+  }
+ }
+ const headword=await Promise.resolve().then(()=>dictionary?.(source)).catch(()=>null);
  if (headword) return {...headword,sentence,kind:'dictionary'};
- const english=await onDevice(page.text.slice(start,end));
+ if (!active()) return null;
+ const fragment=page.text.slice(start,end).trim();
+ const span=surroundingText(page,start,end,rows);
+ let english,error;
+ if(!span||!machine)english=await onDevice(fragment);
+ if (!english&&machine&&active()) {
+  try {english=await machine(fragment,progress,'az',span);}
+  catch (cause) {error=cause?.userMessage||'The translation pack could not finish. Reconnect and try again.';}
+ }
+ if(!english&&span&&machine&&active())english=await onDevice(fragment);
  if (english) return {english,sentence,machine:true,kind:'phrase'};
 
  const related=(data?.phrases ?? []).filter(([p,q])=>a<=p&&q<=b)
   .sort((left,right)=>(right[1]-right[0])-(left[1]-left[0]))
   .find(([p,q])=>/\s/u.test(page.text.slice(p,q)));
  const part=related && {text:page.text.slice(related[0],related[1]),english:related[2],headword:related[4]};
- return {part,sentence};
+ return {part,sentence,error};
 }
 
 async function exercises(pages,day) {

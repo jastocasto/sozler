@@ -227,10 +227,10 @@ function mount({host, study, model, navigate, discover, onChange}) {
   return heading;
  }
  function wordMetadata(node) {
-  const {rank,level} = model.learnerLevel(node);
+  const {rank,level,reviewed} = model.learnerLevel(node);
   const metadata = element('div','vocab-word-meta');
   const badge = element('span','vocab-word-level',level || 'Level unknown');
-  badge.title = level ? 'Estimated CEFR level from corpus usage' : 'No level estimate is available without a corpus rank';
+  badge.title = reviewed ? 'Estimated study level for this usage' : level ? 'Estimated CEFR level from corpus usage' : 'No level estimate is available without a corpus rank';
   const popularity = element('span','',rank ? 'Usage rank #' + number.format(rank) : 'Usage unranked');
   if (rank) popularity.title = 'Rank 1 is the most frequent word in the corpus';
   metadata.append(badge,popularity);

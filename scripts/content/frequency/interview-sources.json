@@ -1,0 +1,67 @@
+[
+  {
+    "title": "Söhbətgah 1",
+    "file": "sohbetgah1.txt",
+    "kind": "Podcast captions"
+  },
+  {
+    "title": "Söhbətgah 2",
+    "file": "sohbetgah2.txt",
+    "kind": "Podcast captions"
+  },
+  {
+    "title": "Farhad Parvizi",
+    "file": "farhad parvizi.txt",
+    "kind": "Interview captions"
+  },
+  {
+    "title": "İTV · Diqqət mərkəzi",
+    "file": "itv1.txt",
+    "kind": "Interview captions"
+  },
+  {
+    "title": "France 24 · Münxen",
+    "file": "france24-az.txt",
+    "kind": "Official Azerbaijani edition",
+    "url": "https://president.az/az/articles/view/71602/print",
+    "video": "https://www.youtube.com/watch?v=1m-OF_wSVRc"
+  },
+  {
+    "title": "Euronews · WUF13",
+    "file": "euronews-az.txt",
+    "kind": "Official Azerbaijani edition",
+    "url": "https://president.az/az/articles/view/72414/print"
+  },
+  {
+    "title": "AzTV · Naxçıvan",
+    "file": "aztv-az.txt",
+    "kind": "Published television transcript",
+    "url": "https://president.az/az/articles/view/73259/print",
+    "video": "https://www.youtube.com/watch?v=-FbHf0IzSsU"
+  },
+  {
+    "title": "Modern.az · Dilşad Əliyarlı",
+    "file": "modern-az.txt",
+    "kind": "Edited interview",
+    "url": "https://modern.az/az/media/16137/dilsad-eliyarli-amerikalilar-meni-amerikanin-sesi-radiosunun-simasi-kimi-teqdim-edirler-fotomsahibe/"
+  },
+  {
+    "title": "Report · Mirzə Ağabəyli",
+    "file": "report-az.txt",
+    "kind": "Edited interview",
+    "url": "https://report.az/incesenet-xeberleri/mirze-agabeyli-filmde-baladadasin-basindaki-papaq-menimdir-ozumu-beyenmediler-papagimi-cekdiler-musahibe"
+  },
+  {
+    "title": "Teleqraf · Sözünü de · Sevinc Səfərova",
+    "kind": "Published video interview",
+    "file": "publika-az.txt",
+    "url": "https://publika.az/news/magazin1/398440.html"
+  },
+  {
+    "title": "BakıBaku · Zöhrab Salamzadə",
+    "kind": "Published podcast interview",
+    "file": "bakibaku-az.txt",
+    "url": "https://baki-baku.az/yuxularin-rəssami-zohrab-salamzadə-ilə-baki-barəsində-sohbət/",
+    "video": "https://www.youtube.com/watch?v=6jFJavmewEU"
+  }
+]

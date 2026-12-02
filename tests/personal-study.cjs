@@ -277,7 +277,7 @@ const a2Words=new Set();
 for(let i=0;i<10;i++){
  const card=$('studyVocab').querySelector('.vocab-card');
  const key=card.querySelector('h2').textContent;
- const {rank,level}=h.model.frequency(h.model.byWord.get(key));
+ const {rank,level}=h.model.learnerLevel(h.model.byWord.get(key));
  assert.equal(level,'A2');
  assert.equal(card.querySelector('.vocab-word-level').textContent,'A2');
  assert(card.querySelector('.vocab-word-meta').textContent.includes('Usage rank #'+rank.toLocaleString('en')));

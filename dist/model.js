@@ -40,7 +40,7 @@ function isPreferredSearchResult(query,node) {
  return node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
 }
 // Generated descriptions of a word's parts provide no lexical sense.
-const formationOnly=/sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət|zərf)(?:[.!?]|$)|^(?:\(?[\w /-]+: )?(?:paired compound of|compound of|compound (?:word )?(?:formed|made) (?:from|of)|phrase made of|combination of|(?:verbal|action) noun of|passive(?: form)? of|causative(?: form)? of|(?:past |present )?participle of|(?:forceful |imperative )?(?:imperative|forceful form) of|[a-z]+ formed from)\b|\b(?:verbal noun of|passive(?: form)? of|causative(?: form)? of)\b|\b(?:being|turn into|made of) (?:a )?compound of\b|felinin (?:məchul(?: və ya qayıdış)?|icbar) (?:növü|forması)|felindən düzələn feli (?:isim|sifət|bağlama)|felinin bildirdiyi hərəkət və ya proses|hərəkətinə (?:məruz qalmaq|səbəb olmaq)|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)|^(?:passiv |səbəbkarı )\S+m[əa][kq]\b|\S+m[əa][kq](?:[ıiuü]n)?(?:\s+\([^)]*\))? (?:passiv|səbəbkarı)\b/iu;
+const formationOnly=/^(?:(?:the )?(?:recessive|reflexive|reciprocal|middle)(?: voice)? form of|(?:reflexive|recessive) of)\b|^[«“][^»”]+[»”] (?:felinin|feilinin) (?:qayıdış|qarşılıq-birgəlik) (?:növü|forması)|sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət|zərf)(?:[.!?]|$)|^(?:\(?[\w /-]+: )?(?:paired compound of|compound of|compound (?:word )?(?:formed|made) (?:from|of)|phrase made of|combination of|(?:verbal|action) noun of|passive(?: form)? of|causative(?: form)? of|(?:past |present )?participle of|(?:forceful |imperative )?(?:imperative|forceful form) of|[a-z]+ formed from)\b|\b(?:verbal noun of|passive(?: form)? of|causative(?: form)? of)\b|\b(?:being|turn into|made of) (?:a )?compound of\b|felinin (?:məchul(?: və ya qayıdış)?|icbar) (?:növü|forması)|felindən düzələn feli (?:isim|sifət|bağlama)|felinin bildirdiyi hərəkət və ya proses|hərəkətinə (?:məruz qalmaq|səbəb olmaq)|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)|^(?:passiv |səbəbkarı )\S+m[əa][kq]\b|\S+m[əa][kq](?:[ıiuü]n)?(?:\s+\([^)]*\))? (?:passiv|səbəbkarı)\b/iu;
 const repeatedWord=/^\s*[«“][^»”]+[»”]\s+sözünün təkrarı ilə düzələn (?:qoşa söz|zərf|sifət|isim):\s*/iu;
 // A semicolon inside a quoted glossary gloss is not the start of a new sense.
 const senseBreak=/;\s*(?![^()]*\))/u;
@@ -159,6 +159,72 @@ function azerbaijaniGloss(value,headword){
  }
  return kept.length===keys.length?text:kept.join('');
 }
+// Change only the referenced sense. For example, the imperative at! and the noun at
+// share a spelling. Neither should replace the other in the bilingual sense list.
+const equivalentSense=/^(?:(?:alternative(?: letter-case)?|nonstandard|standard|obsolete|archaic|dialectal(?: or colloquial)?|dated|pronunciation|Yañalif|Derbent|Hamamlı and Qakh|superseded) (?:spelling|form)|misspelling|synonym|abbreviation|initialism|ellipsis|clipping|contraction|form) of (.+?)(?:\s*\([“"](.+?)[”"]\))?[.!]?$/iu;
+const editorialForm=/^(?:.*?\b(?:compound of|intensive form of|diminutive (?:of|or endearing form of)|(?:broken )?plural of|agent noun of|alternative form of)|alternativing form of|the singular imperative of|a variant spelling of|(?:subject |second-person ).*(?:participle|imperative) of)/iu;
+function resolveSenseReferences(nodes,byWord,readings,englishRules){
+ const finished=new Set(),visiting=new Set();
+ function repair(node){
+  if(finished.has(node)||visiting.has(node))return;
+  visiting.add(node);
+  function reading(pair){
+   const en=pair.en||'',az=pair.az||'',match=en.match(equivalentSense);
+   if(Object.hasOwn(readings,node.w)&&/; colloquially, a shortened form of /iu.test(en)){
+    const [spokenAz,spokenEn]=readings[node.w];
+    return {az:az.split(';')[0]+'; '+spokenAz,en:en.split(';')[0]+'; '+spokenEn};
+   }
+   if(Object.hasOwn(readings,node.w)&&(match||editorialForm.test(en)||
+      /^(?:a colloquial shortened form|an informal short form) of|synonym(?:ing)? of|repeatedly, as in .+? \((?:passive|causative) of/iu.test(en))){
+    const [az,en]=readings[node.w];return {az,en};
+   }
+   if(match){
+    const base=byWord.get(match[1]),quoted=match[2];
+    if(base&&base!==node&&!visiting.has(base)){
+     repair(base);
+     const source=[base,...(base.bilingualSenses||[])].find(s=>s.en&&quoted&&s.en.toLowerCase().split(/[,;]/).some(t=>t.trim()===quoted.toLowerCase()));
+     const target=source||base;
+     if(target.en&&!equivalentSense.test(target.en)){
+      // A quoted gloss identifies this particular use of a polysemous base.
+      return {az:source?.az||(!quoted?target.az:'')||match[1],en:quoted||target.en};
+     }
+    }
+    if(quoted)return {az:match[1],en:quoted};
+   }
+   const verb=az.match(/^[«“]([^»”]+m[əa][kq])[»”] (?:felindən|felinin)/u)?.[1];
+   if(verb){
+    const stem=verb.slice(0,-3),form=node.w.split('-');
+    if(form.length===2&&form[0]===form[1]&&/[aə]$/u.test(form[0])){
+     const manner=form[0]+(form[0].endsWith('a')?'raq':'rək');
+     const printed=en.match(/^repeatedly, as in .+? \((.+)\)$/iu);
+     let english=en;
+     if(printed){const phrase=printed[1].replace(/^to /iu,'');english=englishRules?.principal(phrase)?.ing;
+      english=english?'while '+english:'to '+phrase+' repeatedly';}
+     return {az:'Davamlı və ya təkrar '+manner+'.',en:english};
+    }
+    if(/bu işi görən şəxs və ya vasitə/u.test(az)){
+     const front=verb.endsWith('mək');
+     const alternant=({'et':'ed','get':'ged','güt':'güd','dad':'dad','eşit':'eşid','qayıt':'qayıd','yarat':'yarad'})[stem]||stem;
+     return {az:alternant.charAt(0).toLocaleUpperCase('az')+alternant.slice(1)+(/[aeəıioöuü]$/u.test(stem)?'y':'')+(front?'ən':'an')+' şəxs və ya vasitə.',en};
+    }
+    if(/bu hərəkət və ya onun tərzi/u.test(az))return {az:verb.slice(0,-1)+(verb.endsWith('maq')?'ğın':'yin')+' özü və ya tərzi.',en};
+    if(/bu hərəkətin nəticəsi və ya qalığı/u.test(az))return {az:verb.slice(0,-1)+(verb.endsWith('maq')?'ğın':'yin')+' nəticəsində yaranan və ya qalan şey.',en};
+    if(/bu hərəkəti etməyən və ya ona uğramayan/u.test(az))return {az:stem+(verb.endsWith('maq')?'mayan':'məyən')+'.',en};
+   }
+   return pair;
+  }
+  const main=reading(node),senses=node.bilingualSenses?.map(reading);
+  if(main!==node||senses?.some((row,i)=>row!==node.bilingualSenses[i])){
+   node.az=main.az;node.en=main.en;
+   if(senses)node.bilingualSenses=senses;
+   node.english=normalize([node.en,...(senses||[]).map(s=>s.en)].join('; '));
+   node.azerbaijani=normalize([node.az,...(senses||[]).map(s=>s.az)].join('; '));
+  }
+  visiting.delete(node);finished.add(node);
+ }
+ for(const node of nodes)repair(node);
+}
+
 function cleanDefinition(node) {
  const headword=glossKey(node.w),cleanAz=value=>azerbaijaniGloss(value,headword);
  const az=cleanAz(node.az),en=meaningText(node.en),senses=node.bilingualSenses;
@@ -331,7 +397,9 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   if(usage)node.definitionUsage=usage;
   delete node.definitionConfidence;
  }
- semanticDerivations(nodes,byWord,root.ConjugationEnglish||(typeof module!=='undefined'?require('./conjugation-english.js'):null));
+ const englishRules=root.ConjugationEnglish||(typeof module!=='undefined'?require('./conjugation-english.js'):null);
+ semanticDerivations(nodes,byWord,englishRules);
+ resolveSenseReferences(nodes,byWord,verification.semanticReadings||{},englishRules);
  for(const node of nodes){
   if(cleanDefinition(node)){
    node.english=normalize([node.en,...(node.bilingualSenses||[]).map(s=>s.en)].join('; '));
@@ -593,7 +661,16 @@ function restoreModel(core,{fetchJSON}={}){
  const LEVELS=[[500,'A1'],[1500,'A2'],[3500,'B1'],[7000,'B2'],[15000,'C1'],[Infinity,'C2']],BANDS=[[1000,5],[3000,4],[10000,3],[25000,2],[Infinity,1]];
  function frequency(n){const rank=n&&frequencyById[n.id];if(!rank)return null;return {rank,level:LEVELS.find(([max])=>rank<=max)[1],band:BANDS.find(([max])=>rank<=max)[1]};}
  const unranked=Object.freeze({rank:null,level:null,band:null});
- const learnerLevel=node=>frequency(node)||unranked;
+ // Teaching estimates for reviewed interview vocabulary. These describe the
+ // learning task (everyday discourse, institutional texts, specialist usage).
+ const studyLevels=new Map(Object.entries({
+  'məncə':'A2','bayaq':'B1','axı':'B1','düzü':'B1','vallah':'B1','vəssalam':'B2',
+  'həmçinin':'B1','saziş':'B2','bəyannamə':'C1','müddəa':'C1','paraflamaq':'C2','qonorar':'B2'
+ }));
+ function learnerLevel(node){
+  const corpus=frequency(node)||unranked,level=studyLevels.get(node?.w);
+  return level?{...corpus,level,reviewed:true}:corpus;
+ }
  let byFrequency=null;const commonWords=()=>byFrequency??=nodes.filter(n=>frequencyById[n.id]).sort((a,b)=>frequencyById[a.id]-frequencyById[b.id]);
  return {meta:core.meta,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }

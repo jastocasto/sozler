@@ -318,7 +318,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  }
  function storeShelf() {
   if (!readShelf()) return false;
-  try { root.localStorage.setItem(shelfKey,JSON.stringify([...pages.values()]));shelfStatus='';return true; }
+  try { root.localStorage.setItem(shelfKey,JSON.stringify([...pages.values()]));shelfStatus='';root.dispatchEvent?.(new Event('soz-reading-changed'));return true; }
   catch { shelfStatus='This browser could not save the page. It is available in this session and in a backup.';return false; }
  }
  function savedPages() { readShelf();return [...pages.values()].sort((a,b) => b.updated-a.updated); }
@@ -354,9 +354,15 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   for (const word of highlighted) word.removeAttribute('data-reader-active');
   highlighted=[];
  }
+ function inRange(passage,start,end){
+  return [...passage.querySelectorAll('.reader-word,.reader-token')].filter(word=>{
+   const a=Number(word.dataset.start),b=Number(word.dataset.end);
+   return word.dataset.compound?start<=a&&b<=end:a<end&&b>start;
+  });
+ }
  function mark(passage,start,end) {
   for (const word of highlighted) word.removeAttribute('data-reader-active');
-  highlighted=[...passage.querySelectorAll('.reader-word')].filter(word=>Number(word.dataset.start)<end&&Number(word.dataset.end)>start);
+  highlighted=inRange(passage,start,end);
   for (const word of highlighted) word.setAttribute('data-reader-active','');
  }
  function releasePhoto() {
@@ -865,7 +871,16 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    for (const part of wordsOnPage(segment,model,matchName,poems.has(page.id))) {
     if (typeof part==='string') {appendStyled(block,part,offset+local);local+=part.length;continue;}
     const word=node('span','reader-word');
-    appendStyled(word,part.text,offset+part.start);local=part.end;
+    const absolute=offset+part.start;
+    if(/\s/u.test(part.text)){
+     word.dataset.compound='true';let cursor=absolute;
+     for(const token of wordsOnPage(part.text,model,null,true)){
+      if(typeof token==='string'){appendStyled(word,token,cursor);cursor+=token.length;continue;}
+      const span=node('span','reader-token');span.dataset.start=absolute+token.start;span.dataset.end=absolute+token.end;
+      appendStyled(span,token.text,absolute+token.start);word.append(span);cursor=absolute+token.end;
+     }
+    }else appendStyled(word,part.text,absolute);
+    local=part.end;
     word.setAttribute('role','button');word.tabIndex=0;
     word.dataset.start=String(offset+part.start);word.dataset.end=String(offset+part.end);
     block.append(word);
@@ -906,8 +921,38 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if (word||!/\s/u.test(text.trim())||page.title===bookTitle&&names.match(text)) lookup(page,{start,end,text});
   else translateSelection(page,start,end);
  }
+ // Use printed-text offsets on both leaves so running headers, chapter titles
+ // and folios never get into a translation when a selection crosses the gutter.
+ function across(passage,a,lastPassage,b,finish){
+  if(passage===lastPassage){
+   if(finish)choose(passages.get(passage),passage,a,b);
+   else mark(passage,Math.min(a.start,b.start),Math.max(a.end,b.end));
+   return;
+  }
+  const leaves=[...host.querySelectorAll('.reader-passage')];
+  let first=leaves.indexOf(passage),last=leaves.indexOf(lastPassage);
+  if(first<0||last<0)return;
+  if(first>last){[first,last]=[last,first];[a,b]=[b,a];}
+  const ranges=leaves.slice(first,last+1).map((el,i,list)=>{
+   const page=passages.get(el);
+   return {el,page,start:i===0?a.start:0,end:i===list.length-1?b.end:page.text.length};
+  });
+  closeLookup();
+  let text='',previous=null;
+  for(const {el,page,start,end} of ranges){
+   const words=inRange(el,start,end);
+   for(const w of words)w.setAttribute('data-reader-active','');
+   highlighted.push(...words);
+   const join=pageBreakWord(previous,page),fragment=page.text.slice(start,end);
+   if(join&&text.endsWith(previous.text.slice(join.start))&&end>=join.end)
+    text=text.slice(0,-(previous.text.length-join.start))+join.word+fragment.slice(join.end);
+   else text+=(previous?' ':'')+fragment;
+   previous=page;
+  }
+  if(finish&&text.trim())translateSelection({...ranges[0].page,id:'reader-spread-selection',text},0,text.length);
+ }
  function wireSelection(passage,page) {
-  const wordAt=event=>event.target.closest?.('.reader-word');
+  const wordAt=event=>event.target.closest?.('.reader-token,.reader-word');
   passage.addEventListener('click',event=>{
    const word=wordAt(event);
    if (!word || Date.now()<quietUntil || document.getSelection?.()?.toString().trim()) return;
@@ -946,9 +991,10 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
     return;
    }
    event.preventDefault();
-   const word=document.elementFromPoint(finger.clientX,finger.clientY)?.closest('.reader-word');
-   if (word&&passage.contains(word)) touch.end=position(word);
-   mark(passage,Math.min(touch.start.start,touch.end.start),Math.max(touch.start.end,touch.end.end));
+   const word=document.elementFromPoint(finger.clientX,finger.clientY)?.closest('.reader-token,.reader-word');
+   const leaf=word?.closest('.reader-passage');
+   if (leaf&&passages.has(leaf)&&host.contains(leaf)) {touch.end=position(word);touch.lastPassage=leaf;}
+   across(passage,touch.start,touch.lastPassage||passage,touch.end,false);
   },{passive:false});
   passage.addEventListener('touchend',event=>{
    if (touch?.passage!==passage) return;
@@ -956,7 +1002,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    if (!press.held) return;
    event.preventDefault();quietUntil=Date.now()+360;
    document.getSelection?.()?.removeAllRanges();
-   choose(page,passage,press.start,press.end,press.start.start===press.end.start);
+   across(passage,press.start,press.lastPassage||passage,press.end,true);
   },{passive:false});
   passage.addEventListener('touchcancel',()=>{
    if (touch?.passage!==passage) return;
@@ -972,14 +1018,16 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    if (!selected?.rangeCount || selected.isCollapsed) return;
    const range=selected.getRangeAt(0), first=range.startContainer;
    const passage=(first.nodeType===1?first:first.parentElement)?.closest('.reader-passage');
+   const stop=range.endContainer;
+   const last=(stop.nodeType===1?stop:stop.parentElement)?.closest('.reader-passage');
    const page=passages.get(passage);
-   if (!page || !host.contains(passage) || !passage.contains(range.endContainer)) return;
+   if (!page||!passages.get(last)||!host.contains(passage)||!host.contains(last))return;
    const prefix=document.createRange();prefix.selectNodeContents(passage);
    prefix.setEnd(first,range.startOffset);const start=prefix.toString().length;
-   prefix.setEnd(range.endContainer,range.endOffset);const end=Math.min(prefix.toString().length,page.text.length);
-   if (!page.text.slice(start,end).trim()) return;
-   selected.removeAllRanges();
-   choose(page,passage,{start,end},{start,end});
+   prefix.selectNodeContents(last);prefix.setEnd(stop,range.endOffset);
+   const end=Math.min(prefix.toString().length,passages.get(last).text.length);
+   if (passage===last&&!page.text.slice(start,end).trim())return;
+   across(passage,{start,end:start},last,{start:end,end},true);
   },170);
  });
  document.addEventListener('keydown',event=>{
@@ -988,7 +1036,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   else if (document.documentElement.classList.contains('book-controls-open')) host.querySelector('.reader-top-target')?.click();
  });
  host.addEventListener('click',event=>{
-  if (bubble&&!bubble.contains(event.target)&&!event.target.closest?.('.reader-word')) closeLookup();
+  if (bubble&&!bubble.contains(event.target)&&!event.target.closest?.('.reader-word')&&!document.getSelection?.()?.toString().trim()) closeLookup();
  });
  function makeBubble(label,title,lang) {
   const box=node('aside','reader-lookup');bubble=box;box.tabIndex=-1;
@@ -996,7 +1044,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const head=node('header','reader-lookup-header'), heading=node('h2','',title);
   heading.lang=lang;
   const close=button('×','reader-close',()=>{
-   const word=highlighted[0];closeLookup();word?.focus({preventScroll:true});
+   const word=highlighted[0];document.getSelection?.()?.removeAllRanges();closeLookup();word?.focus({preventScroll:true});
   });
   close.setAttribute('aria-label','Close');
   const result=node('div','reader-result');result.setAttribute('aria-live','polite');
@@ -1098,7 +1146,11 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const atClauseEnd=/^[.!?;…»”]|^$/u.test(page.text.slice(end).trimStart())||/[.!?;…]$/u.test(selected);
   const {box,result}=makeBubble('Selected text translation',selected,'az');
   result.append(node('p','reader-status','Looking up selection…'));
-  root.SozReaderStudy.translate(page,start,end,{dictionary:query=>dictionaryPhrase(query,inBook,atClauseEnd)}).then(output=>{
+  const active=()=>bubble===box;
+  const progress=message=>{if(active())result.textContent=message;};
+  function run(){
+   progress('Looking up selection…');
+   root.SozReaderStudy.translate(page,start,end,{dictionary:query=>dictionaryPhrase(query,inBook,atClauseEnd),progress,active}).then(output=>{
    if (bubble!==box) return;
    const parts=[];
    if (output?.english) {
@@ -1109,7 +1161,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
     } else if (output.headword) parts.push(node('small','reader-selection-note','Dictionary form · '+output.headword));
     if (output.machine) parts.push(node('small','reader-selection-note','On-device translation'));
    } else {
-    parts.push(node('p','study-note','No English gloss for this exact selection.'));
+    parts.push(node('p','study-note',output?.error||'The translation pack is unavailable.'),button('Retry translation','reader-tool',run));
     if (output?.part) {
      const match=node('p','reader-selection-part'),label=node('strong','',output.part.text);label.lang='az';
      match.append(label,document.createTextNode(' · '+output.part.english));parts.push(match);
@@ -1126,8 +1178,10 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    }
    result.replaceChildren(...parts);keepSelectionVisible();
   },()=>{
-   if (bubble===box) result.replaceChildren(node('p','study-note','A translation could not be opened.'));
-  });
+   if (active()) result.replaceChildren(node('p','study-note','The translation could not load.'),button('Retry translation','reader-tool',run));
+   });
+  }
+  run();
  }
  function showName(form,surface) {
   const {entry,english,note}=form;
@@ -1186,6 +1240,24 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const submit=node('button','study-button','Look up');submit.type='submit';form.append(input,submit);
   form.addEventListener('submit',event=>{event.preventDefault();find(input.value,true);});
   details.append(more,extra,form);box.append(details);
+  function translateWord(target,text){
+   const active=()=>bubble===box&&box.contains(target);
+   const run=async()=>{
+    target.textContent='Looking up word…';
+    try {
+     const output=await root.SozReaderStudy.translate({id:'reader-word',text},0,text.length,{
+      active,progress:message=>{if(active())target.textContent=message;}
+     });
+     if(!active())return;
+     if(!output?.english)throw Error(output?.error||'The translation pack is unavailable.');
+     const english=node('p','reader-english',output.english);english.lang='en';
+     target.replaceChildren(english,node('small','reader-selection-note','On-device translation'));
+    } catch(error){
+     if(active())target.replaceChildren(node('p','study-note',error.message),button('Retry translation','reader-tool',run));
+    }
+   };
+   run();
+  }
   function selectWord(candidate) {
    const word=candidate.node;
    const body=node('div','reader-result-entry'), definitions=node('div','reader-definitions');
@@ -1212,9 +1284,11 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
     if (!result.contains(body)) return;
     definitions.replaceChildren();
     const context=candidate.context;
-    if (context?.en||word.en) { const meaning=node('p','reader-english',context?.en||word.en);meaning.lang='en';definitions.append(meaning); }
+    if (context?.en||candidate.english&&!candidate.loose||word.en) { const meaning=node('p','reader-english',context?.en||(!candidate.loose&&candidate.english)||word.en);meaning.lang='en';definitions.append(meaning); }
     if (context ? context.az : word.az) { const meaning=node('p','reader-az',context?.az||word.az);meaning.lang='az';definitions.append(meaning); }
-    if (!context&&!word.az&&!word.en) definitions.append(node('p','study-note','This headword has no published definition yet.'));
+    if (!context?.en&&!word.en&&(!candidate.english||candidate.loose)) {
+     const slot=node('div','reader-word-translation');definitions.prepend(slot);translateWord(slot,part.text);
+    }
     keepSelectionVisible();
    }
    if (candidate.context||model.primaryReady(word)) paint();
@@ -1237,7 +1311,10 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
      return;
     }
    }
-   if (exact) { selectWord({node:exact});return; }
+   if (exact) {
+    const inflected=exact.w.toLocaleLowerCase('az')!==spelling&&analyze(spelling).find(x=>x.node===exact&&!x.loose);
+    selectWord(inflected||{node:exact});return;
+   }
    const variants=analyze(spelling).filter((item,index,items)=>item.node&&items.findIndex(x=>x.node===item.node)===index);
    const candidates=variants.length?variants:allowSearch?model.search(spelling,5).map(node=>({node})):[];
    if (!candidates.length) {
@@ -1248,10 +1325,11 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
       box.setAttribute('aria-label',place?'Place in the passage':'Possible name');
       const context=node('p','reader-az',quote);context.lang='az';
       result.replaceChildren(node('p',place?'reader-english':'study-note',place?.english??'Possible name in this passage'),context);
+      if(!place){const slot=node('div','reader-word-translation');result.prepend(slot);translateWord(slot,part.text);}
       keepSelectionVisible();return;
      }
     }
-    result.replaceChildren(node('p','study-note','Headword unavailable. Look up a base form under More.'));
+    translateWord(result,allowSearch?query:part.text);
     return;
    }
    selectWord(candidates[0]);
@@ -1364,5 +1442,5 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  return {open:openDesk,openPractice,close,exportPages:savedPages,restore,readingShortcut};
 }
 
-root.SozStudyReader = {mount,validatePages,wordsOnPage,bookMatches,pageBreakWord,proofreadMatch,openPrivateLink,chapterFor,inferredFolio};
+root.SozStudyReader = {mount,storedPages,validatePages,wordsOnPage,bookMatches,pageBreakWord,proofreadMatch,openPrivateLink,chapterFor,inferredFolio};
 })(typeof window !== 'undefined' ? window : globalThis);

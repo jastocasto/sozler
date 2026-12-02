@@ -38,3 +38,13 @@
   .galaxy-studio #bubbles .word-node:focus-visible .bubble,
   .galaxy-studio #links.tracing-relations .traced-edge { stroke: Highlight; }
 }
+
+.printed-lookup {
+ position:absolute; z-index:12; bottom:1rem; left:50%; transform:translateX(-50%);
+ width:min(32rem,calc(100% - 2rem)); box-sizing:border-box; max-height:48%; overflow:auto;
+ padding:1rem; background:var(--app-ivory); color:var(--app-ink); border:1px solid currentColor; border-radius:1rem;
+}
+.printed-lookup h2 {margin:0;}
+#meaningInterviews { margin-block:.65rem; }
+#meaningInterviews summary { cursor:pointer; }
+#meaningInterviews a { color:inherit; }

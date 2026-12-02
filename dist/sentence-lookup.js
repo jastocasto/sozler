@@ -48,6 +48,15 @@ function add(en, az, note, {aliases = [], route, reverseEn = en, enVariants = []
  }
 }
 
+// Readings checked against the Munich interview and published arts interviews.
+add('Of course.',['Sözsüz ki.','Şübhəsiz.'],'In a short reply this expresses certainty.',{enVariants:['Certainly.','Without a doubt.']});
+add('What do you mean?',['Nəyi nəzərdə tutursunuz?','Nəyi nəzərdə tutursan?','Siz nəyi nəzərdə tutursunuz?'],
+ 'Nəzərdə tutmaq asks what the speaker has in mind.',{enVariants:['What do you have in mind?']});
+add('To be honest, I haven’t said anything.',['Düzü, heç nə deməmişəm.','Açığı, heç nə deməmişəm.'],
+ 'Düzü and açığı introduce a frank admission.');
+add('Let’s put it this way.',['Belə deyək.','Gəlin belə deyək.'],'Used to introduce a different way of stating an idea.');
+add('It seems to me that Baku has many faces.',['Mənə elə gəlir ki, Bakı çoxsimalıdır.','Məncə, Bakı çoxsimalıdır.'],
+ 'Mənə elə gəlir ki introduces a personal impression. The shorter məncə works in conversation too.');
 // In a question about a visit still awaited, the negative perfect preserves “yet”.
 for (const [object,accusative] of [['me','məni'],['us','bizi'],['them','onları']]) {
  add("Why haven't you come to see "+object+'?',[

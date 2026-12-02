@@ -181,6 +181,16 @@ from build_spoken_usage import spoken_usage_payload
 runtime['spokenUsage']=spoken_usage_payload()
 from build_poetry import poetry_payload
 runtime['poetry']=poetry_payload()
+def semantic_readings(path):
+ readings={}
+ for line in path.read_text().splitlines():
+  if not line or line.startswith('#'): continue
+  words,az,en=line.split('|')
+  for word in words.split():
+   if word in readings: raise ValueError('Duplicate semantic reading: '+word)
+   readings[word]=[az,en]
+ return readings
+runtime['semanticReadings']=semantic_readings(ROOT/'scripts/content/verification/semantic-readings.tsv')
 (DIST/'verification.js').write_text('window.WORD_WEB_VERIFICATION='+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n')
 attribution={'method':'AI-assisted entry-by-entry review against cached multilingual dictionary glosses, native Azerbaijani Wiktionary revisions, and targeted dictionary research. Correctness is sense-specific. Automatic graph checks do not constitute linguistic verification. This is not a professional linguistic certification.',
  'display_languages':['az','en'],'policy':'Source-compared means the displayed sense was compared with cited dictionary evidence, not that every possible sense is certified. Unresolved disputes remain labelled. Original dictionary layers and grammatical archives remain intact.',

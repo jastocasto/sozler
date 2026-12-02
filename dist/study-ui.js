@@ -97,7 +97,7 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
    return Boolean(node)&&!ratings.has(word)&&!skipped.has(word)&&
     (!model.primaryReady(node)||Boolean(node.az&&root.SozStudyAnswer.englishCue(node)));
   };
-  if(newWordLevel) return model.commonWords().find(node=>model.frequency(node).level===newWordLevel&&eligible(node.w))||null;
+  if(newWordLevel) return model.commonWords().find(node=>model.learnerLevel(node).level===newWordLevel&&eligible(node.w))||null;
   const ordinal=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);
   const fromReading=study.words().find(record=>record.reading&&eligible(record.key));
   if(fromReading)return model.byWord.get(fromReading.key);

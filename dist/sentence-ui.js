@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=b7b3e099f86a07c7',engine:'./translator/engine.js?v=a4571c09ace080b3',register:'./translator/register.js?v=b35698862593382e'};
+const runtimeFiles={context:'./translator/context.js?v=b7b3e099f86a07c7',engine:'./translator/engine.js?v=0624a4c6115bd873',register:'./translator/register.js?v=b35698862593382e'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -328,5 +328,14 @@ function mount({host,model,analyze,navigate,openWord}) {
  return {open,close};
 }
 
-root.SozSentenceUI = {mount};
+async function translatePassage(text,progress,source='az',span) {
+ const engine=await loadRuntime('engine');
+ if(span&&source==='az'){
+  const aligned=await engine.translateSelection(text,span,progress);
+  if(aligned)return aligned;
+ }
+ const context=await loadRuntime('context').catch(()=>null);
+ return engine.translate(text,source,progress,3,undefined,context);
+}
+root.SozSentenceUI = {mount,translatePassage};
 })(window);

@@ -116,10 +116,10 @@ async function start(pack,progress,beam,compact=false) {
  }
  current = pack.from;currentBeam = beam;
 }
-async function infer(texts,source,progress,beam) {
+async function infer(texts,source,progress,beam,html=false) {
  const pack=await packFor(source);
 
- const request={models:[{from:source,to:pack.to}],texts:texts.map(text=>({text,html:false,qualityScores:false}))};
+ const request={models:[{from:source,to:pack.to}],texts:texts.map(text=>({text,html,qualityScores:false}))};
  const run=async()=>{
   const results=await call('translate',[request]);
   if(results?.length!==texts.length || results.some(row=>!row?.target?.text?.trim()))
@@ -140,6 +140,24 @@ async function infer(texts,source,progress,beam) {
   try {return await run();}
   catch(cause){throw failure('The on-device model stopped while translating. Try a shorter passage or retry.',cause);}
  }
+}
+// Bergamot restores inline markup using source–target alignment. Keeping the
+// sentence intact lets the model disambiguate a fragment before projecting it.
+export function translateSelection(text,{before,after},progress){
+ const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const marked=escape(before)+'<em>'+escape(text)+'</em>'+escape(after);
+ const job=queue.then(async()=>{
+  const [result]=await infer([marked],'az',progress,3,true);
+  const pieces=Array.from(result.matchAll(/<em>([^<>]*)<\/em>/giu),m=>m[1].trim().replace(/^[,;:]\s*/u,'')).filter(Boolean);
+  if(!pieces.length)return '';
+  // A tag that swallowed the entire translation supplies no local alignment.
+  if((before.trim()||after.trim())&&!/[\p{L}\p{N}]/u.test(result.replace(/<em>[^<>]*<\/em>/giu,'')))return '';
+  const english=pieces.join(' … ').replace(/&(amp|lt|gt|quot|apos|#39);/gu,(_,entity)=>
+   ({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",'#39':"'"})[entity]);
+  return /[\p{L}\p{N}]$/u.test(text)?english.replace(/[.,;:!?]+$/u,''):english;
+ });
+ queue=job.catch(()=>reset());
+ return job;
 }
 // A nonempty prefix can look successful to the worker. Retry only when a
 // long, punctuated sentence loses both its ending and much of its text.
