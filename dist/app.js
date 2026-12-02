@@ -214,6 +214,8 @@ function renderMeaning(n){
  $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[n.orthographyPage&&n.pos==='word'?'orfoqrafiya':posNames[n.pos]||n.pos,info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
  showStudyRating();
  const grammar=$('meaningGrammar');grammar.replaceChildren();
+ const personalName=nameBook.exact(n.w);
+ if(personalName){const b=html('button','meaning-base','Şəxs adı · '+personalName.name);b.onclick=()=>showNames(personalName);grammar.append(b);}
  if(state.searchedForm){const f=state.searchedForm,line=html('span','searched-form');line.append(html('strong','',f.form),document.createTextNode(' — '+f.parts.map(x=>x.az).join(' · ')));if(f.english){const en=html('span','searched-form-en',' · '+f.english);en.lang='en';line.append(en);}grammar.append(line);}
  if(info.base){const label=html('span','',info.form?info.form.label+' · əsas söz: ':'əsas söz: '),base=html('button','meaning-base',info.base.w);base.onclick=()=>select(info.base);grammar.append(label,base);if(info.suffix)grammar.append(html('span','suffix-note',` + -${info.suffix}`));grammar.append(html('span','base-gloss',` (${info.base.en})`));}
  // How the word is built (istək + arzulu), kept apart from its meaning.
@@ -336,6 +338,10 @@ function applyAtlasWordFilter(){
 }
 for(const id of ['atlasLevel','atlasFrequency'])$(id).addEventListener('change',applyAtlasWordFilter);
 $('atlasResetWords').onclick=()=>{$('atlasLevel').value=$('atlasFrequency').value='';applyAtlasWordFilter();};
+const nameBook=window.SozPersonalNames;
+const openNames=nameBook.mount({dialog:$('namesDialog'),list:$('namesList'),html,model,select});
+function showNames(entry){closeMenu();closeSearch();openNames(entry);}
+$('namesButton').onclick=()=>showNames();
 function closeSearch(){$('searchResults').hidden=true;$('search').setAttribute('aria-expanded','false');$('search').removeAttribute('aria-activedescendant');}
 function lookupSentence(text){
  closeSearch();$('search').blur();openStudy('sentences');studyDesk?.openSentence(text);
@@ -362,8 +368,20 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   const tag={sentenceQuery:query};
   if(exact||explicit.length||analysisItems.length||forms.length)state.searchItems.push(tag);else state.searchItems.unshift(tag);
  }
+ const names=nameBook.matches(query),nameExact=nameBook.exact(query);
+ for(const entry of names){
+  const item={personalName:entry};
+  if(entry===nameExact)state.searchItems.splice(exact&&query.trim()!==entry.name?1:0,0,item);
+  else state.searchItems.push(item);
+ }
  state.searchIndex=0;result.hidden=false;$('search').setAttribute('aria-expanded','true');
  for(const [i,n]of state.searchItems.entries()){
+  if(n.personalName){
+   const entry=n.personalName,b=html('button','search-option');
+   b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
+   b.append(html('strong','',entry.name),html('small','preview-az','Şəxs adı'),html('small','preview-en',entry.en));
+   b.onpointerdown=e=>e.preventDefault();b.onclick=()=>showNames(entry);result.append(b);continue;
+  }
   if(n.sentenceQuery){
    const b=html('button','search-option sentence-search-option');b.id='search-option-'+i;
    b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
@@ -381,7 +399,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  if(!state.searchItems.length&&!forms.length)result.append(html('div','empty-results','Söz tapılmadı. “melumat”, “etmək” və ya “beautiful” ilə axtarın.'));
  if(state.searchItems.length)$('search').setAttribute('aria-activedescendant','search-option-0');else $('search').removeAttribute('aria-activedescendant');}
 $('search').addEventListener('input',showSearch);$('search').addEventListener('focus',()=>{if($('search').value)showSearch();});
-$('search').addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();return;}if($('searchResults').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const count=state.searchItems.length;if(!count)return;state.searchIndex=(state.searchIndex+(e.key==='ArrowDown'?1:-1)+count)%count;for(const[b,i]of [...$('searchResults').children].map((b,i)=>[b,i]))b.setAttribute('aria-selected',i===state.searchIndex);$('search').setAttribute('aria-activedescendant','search-option-'+state.searchIndex);$('search-option-'+state.searchIndex).scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&state.searchItems.length){e.preventDefault();const item=state.searchItems[state.searchIndex];if(item.sentenceQuery){lookupSentence(item.sentenceQuery);return;}if(item.bibleRef){$('search-option-'+state.searchIndex).click();return;}if(item.analysis){chooseAnalysis(item.analysis);return;}if(item.conjugationOf){openAnalysisForm(item.conjugationOf);return;}if(item.grammarQuery){closeSearch();library(item.archiveMode||'grammar',item.grammarQuery);}else select(item);}});
+$('search').addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();return;}if($('searchResults').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const count=state.searchItems.length;if(!count)return;state.searchIndex=(state.searchIndex+(e.key==='ArrowDown'?1:-1)+count)%count;for(const[b,i]of [...$('searchResults').children].map((b,i)=>[b,i]))b.setAttribute('aria-selected',i===state.searchIndex);$('search').setAttribute('aria-activedescendant','search-option-'+state.searchIndex);$('search-option-'+state.searchIndex).scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&state.searchItems.length){e.preventDefault();const item=state.searchItems[state.searchIndex];if(item.sentenceQuery){lookupSentence(item.sentenceQuery);return;}if(item.bibleRef||item.personalName){$('search-option-'+state.searchIndex).click();return;}if(item.analysis){chooseAnalysis(item.analysis);return;}if(item.conjugationOf){openAnalysisForm(item.conjugationOf);return;}if(item.grammarQuery){closeSearch();library(item.archiveMode||'grammar',item.grammarQuery);}else select(item);}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap'))closeSearch();});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(race?.blocking)return;const open=document.querySelector('dialog[open]');if(open)open.close();if(activePage!=='map')openAtlas();$('search').focus();$('search').select();}});
 function library(mode,query=''){if(mode==='grammar'){openGrammar(query);return;}if(activePage==='grammar')showMap(true);restoreLibrary();closeMenu();state.libraryMode=mode;state.libraryLimit=60;$('libraryTitle').textContent=mode==='common'?'Ən çox işlənən sözlər':mode==='saved'?'Yadda saxlananlar':mode==='grammar'?'Qrammatika':mode==='forms'?'Hal və cəm formaları':mode==='special'?'Xüsusi sözlər · Special':'Sözlük';$('librarySearch').value=query;$('librarySearch').placeholder=mode==='grammar'?'Fel və ya təsrif forması ilə axtar…':mode==='forms'?'Əsas söz və ya forma ilə axtar…':'Söz və ya məna ilə axtar…';$('librarySearch').setAttribute('aria-label',mode==='grammar'?'Qrammatika arxivində axtar':mode==='forms'?'Formalar arxivində axtar':'Sözlükdə axtar');$('grammarIntro').hidden=mode!=='grammar';$('formsIntro').hidden=mode!=='forms';for(const b of document.querySelectorAll('[data-library-mode]'))b.setAttribute('aria-pressed',b.dataset.libraryMode===mode);renderLibrary();if(!$('libraryDialog').open&&!$('libraryDialog').hasAttribute('open'))$('libraryDialog').showModal();}
