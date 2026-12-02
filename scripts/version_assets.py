@@ -9,6 +9,10 @@ def version(match):
  return f'{prefix}"{name}?v={digest}"'
 
 # Version lazy ES modules before hashing the sentence UI that requests them.
+context=root/'translator/context.js'
+for dependency in ('spoken-forms','question-cues'):
+ digest=hashlib.sha256((root/f'translator/{dependency}.js').read_bytes()).hexdigest()[:16]
+ context.write_text(re.sub(rf"'\./{dependency}\.js(?:\?v=[a-f0-9]+)?'",f"'./{dependency}.js?v={digest}'",context.read_text()))
 ui=root/'sentence-ui.js'
 def module_url(match):
  name=match[1]

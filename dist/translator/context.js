@@ -1,3 +1,6 @@
+import {spokenForms,questionWeights} from './spoken-forms.js?v=2de5e00c7e3d5967';
+import {questionCues} from './question-cues.js?v=de1b445b7d8bab6d';
+
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
 function words(pattern, replacement) {
@@ -7,6 +10,8 @@ function words(pattern, replacement) {
 const english = [
  // An abstract object is the subject of reflection. Leave a location such as “on a mat” intact.
  words('meditate on(?= (?:the |this |that |my |your |his |her |our |their )?(?:words?|meaning|message|passage|teachings?|story|question|promises?|experience)(?![\\p{L}\\p{M}]))','reflect on'),
+ // A sentence-final duration excludes attributive phrases such as “all evening classes”.
+ words('all evening(?=\\s*[,;.!?…]|\\s*$)','all evening long'),
  words('raining cats and dogs','raining heavily'),
  words('rained cats and dogs','rained heavily'),
  words('rains cats and dogs','rains heavily'),
@@ -19,6 +24,9 @@ const english = [
  words('(give|gives|giving|gave|given) (me|us|him|her|them|you) a hand with', (match,verb,who)=>({
   give:'help',gives:'helps',giving:'helping',gave:'helped',given:'helped'
  })[verb.toLowerCase()]+' '+who+' with'),
+ // In reporting, an abstract subject takes a back seat when its priority falls.
+ words('(education|funding|research|negotiations|talks|discussions|reforms?|questions) ((?:(?:will|can|could|may|might|has|have|had) )?)(take|takes|took|taken) a back seat( to)?',
+  (_,subject,aux,verb,to)=>subject+' '+aux+({take:'receive',takes:'receives',took:'received',taken:'received'})[verb.toLowerCase()]+' less attention'+(to?' than':'')),
  // After "about", the beans refer to information and not to food.
  words('(spill|spills|spilled|spilt|spilling) the beans about', (match,verb)=>({
   spill:'reveal',spills:'reveals',spilled:'revealed',spilt:'revealed',spilling:'revealing'
@@ -47,6 +55,9 @@ function spokenCompounds(text) {
 
 const seriesEndings = {ni:'nı',nin:'nın',nə:'na',ndə:'nda',ndən:'ndan',dir:'dır'};
 const az = [
+ // An issue moving into the background means it receives less attention.
+ words('(məsələ|məsələlər|müzakirələr|danışıqlar|təhsil|[iİ]slahatlar) arxa plana keç(di|dilər|ir|irlər|əcək|əcəklər|mədi|mədilər|mir|mirlər|məyəcək|məyəcəklər)',
+  (_,subject,ending)=>subject+' daha az diqqət çək'+ending),
  words('evi? yığışdırmaq(?:da|la) məşğul','evi səliqəyə salmaqla məşğul'),
  // Within an adjective+noun phrase, preserve the judgment about money.
  words('pulgir(?=\\s+(?:qadın|kişi|adam|insan))', 'pula həris olan'),
@@ -62,7 +73,6 @@ const az = [
  // Ürəyinə alone can have either a second- or a third-person possessor.
  words('onun ürəyinə su səpildi','o rahatladı'),
  words('sənin ürəyinə su səpildi','sən rahatladın'),
- words('bir göz qırpımında','bir anda'),
  words('vaxtını almayım','çox vaxtını tutmaq istəmirəm'),
  words('vaxtınızı almayım','çox vaxtınızı tutmaq istəmirəm')
 ];
@@ -86,6 +96,38 @@ export function instructionSteps(text) {
  return [first,'Allow '+complement+(ending||'.')];
 }
 
+function expandSpokenForms(text) {
+ // A link, identifier or address can contain a real verb. Keep the whole literal together.
+ const tokens=/https?:\/\/[^\s]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{M}\p{N}_]+/gu;
+ return text.replace(tokens,word=>{
+  const lower=word.toLocaleLowerCase('az');
+  const full=spokenForms.get(lower);
+  if(!full)return word;
+  if(word===lower)return full;
+  if(word===lower[0].toLocaleUpperCase('az')+lower.slice(1))return full[0].toLocaleUpperCase('az')+full.slice(1);
+  return word;
+ });
+}
+
+function restoreQuestion(text){
+ // Leave explicit punctuation, addresses, statement complements and multiple utterances alone.
+ if(!/[\p{L}]$/u.test(text) || /[.!?…:;@/“”«»"\n]/u.test(text))return text;
+ const cues=questionCues(text);
+ if(!cues.length || cues.includes('embedded') || cues.includes('report') || cues.includes('indirect'))return text;
+ const score=cues.reduce((sum,cue)=>sum+(questionWeights[cue]||0),questionWeights.intercept);
+ return score>=Math.log(9)?text+'?':text;
+}
+
+const perfectForms=new Set([...spokenForms.values()].filter(word=>/m([ıiuü])s\1n\1z$/u.test(word)));
+function markPerfectQuestion(text){
+ if(!text.endsWith('?') || /[,;:“”«»"]/u.test(text) ||
+    /(?:^|[^\p{L}])(?:niyə|nə[\p{L}]*|necə[\p{L}]*|neçə[\p{L}]*|kim[\p{L}]*|hara[\p{L}]*|hansı[\p{L}]*|hanı|yoxsa)(?!\p{L})/iu.test(text))return text;
+ return text.replace(/(^|\s)([\p{L}]+)\?$/u,(original,space,word)=>{
+  const lower=word.toLocaleLowerCase('az');
+  return perfectForms.has(lower)?space+word+'m'+lower.at(-2)+'?':original;
+ });
+}
+
 export function clarify(text,source) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
@@ -94,7 +136,7 @@ export function clarify(text,source) {
   text=text.replace(/(^|[^\p{L}\p{M}])(müzakir|fəhr)(?=[ \t]+(?:elə[mydsr]|ed[əi]|et(?:mə|mi|di|sə|sin))[\p{L}\p{M}]*(?![\p{L}\p{M}]))/giu,
    (_,prefix,head)=>{const fixed=head.toLocaleLowerCase('az')==='fəhr'?'fəxr':'müzakirə';
     return prefix+(head[0]===head[0].toLocaleUpperCase('az')?fixed[0].toLocaleUpperCase('az')+fixed.slice(1):fixed);});
-  text=spokenCompounds(text);
+  text=markPerfectQuestion(expandSpokenForms(spokenCompounds(restoreQuestion(text))));
  }
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {

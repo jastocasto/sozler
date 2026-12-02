@@ -12,6 +12,8 @@ const cases={
   ["As you read today's Scriptures, read slowly and attentively, allowing the Holy Spirit to speak to you as you meditate on His Word.", /oxuyun/iu, /Ruh/iu, /Kəlam/iu, /düşün/iu, /danış/iu],
   ['As you prepare dinner, pause briefly, allowing the children to ask questions.', /hazırla/iu, /uşaq/iu, /sual/iu],
   ['Leave the window open, allowing fresh air to enter the kitchen.', /pəncərə/iu, /hava/iu, /mətbəx/iu],
+  ['Education took a back seat this year.', /təhsil/iu, /diqqət|prioritet|əhəmiyyət/iu, '!oturacaq'],
+  ['My daughter took a back seat in the car.', /maşın|avtomobil/iu, /oturacaq/iu],
   ['It rained cats and dogs all evening.', /yağış|leysan/iu, /axşam/iu, '!pişik'],
   ['The volunteers fed the cats and dogs.', /pişik/iu, /itlər/iu],
   ['She kept us in the loop during the move.', /məlumat|xəbər/iu, '!döngə'],
@@ -27,6 +29,8 @@ const cases={
   ['Take the scarf out of the blue box.', /mavi|göy/iu, /qutu/iu]
  ],
  az:[
+  ['Danışıqlar arxa plana keçəcək.', /talks|negotiations/iu, /less attention|lower priority|less important/iu],
+  ['Məktub almısız?', /(?:have you (?:bought|got|received)|did you (?:buy|get|receive))/iu, /letter/iu],
   ['Cavab gələndə ürəyimizə su səpildi.', /relie(?:ved|f)|at ease/iu, /we|our|us/iu],
   ['O, güllərə su səpdi.', /water/iu, /flowers|roses/iu],
   ['Yeni məşqçi komandanın qalibiyyət silsiləsindən danışdı.', /winning streak|series of (?:victories|wins)/iu],

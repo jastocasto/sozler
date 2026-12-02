@@ -1,6 +1,17 @@
 const assert=require('node:assert/strict');
 (async()=>{
  const {instructionSteps,clarify,restoreTerms,sentenceBoundaries,protectLiterals,translationChecks,scheduleReading}=await import('../dist/translator/context.js');
+ assert.equal(clarify('Bunu siz də görürsüz?','az'),'Bunu siz də görürsünüz?');
+ assert.equal(clarify('Sabah gedəcəm.','az'),'Sabah gedəcəyəm.');
+ assert.equal(clarify('Paltaryuyan maşın almısız?','az'),'Paltaryuyan maşın almısınızmı?');
+ assert.equal(clarify('Nə almısız?','az'),'Nə almısınız?');
+ assert.equal(clarify('Bu nədir','az'),'Bu nədir?');
+ for(const input of ['Bu nədir.', 'Bilmək istəyirəm niyə', 'Bu qüsursuz və uğursuz işdir.', 'gəlirsiz ailə', 'Kod: A_edəcəm_2', 'https://example.org/almısınız?', 'edəcəm@example.org']){
+  assert.equal(clarify(input,'az'),input);
+ }
+ assert.equal(clarify('İslahatlar arxa plana keçməyəcək.','az'),'İslahatlar daha az diqqət çəkməyəcək.');
+ assert.equal(clarify('Education took a back seat to tourism.','en'),'Education received less attention than tourism.');
+ assert.equal(clarify('He took a back seat in the car.','en'),'He took a back seat in the car.');
  assert.deepEqual(instructionSteps('As you cook dinner, stir gently, allowing the sauce to thicken as you prepare the salad.'),[
   'While you cook dinner, stir gently.','While you prepare the salad, allow the sauce to thicken.'
  ]);
@@ -10,6 +21,9 @@ const assert=require('node:assert/strict');
  }
  assert.deepEqual(instructionSteps('Pause here, allowing them to do as you promised.'),['Pause here.','Allow them to do as you promised.']);
  const {readings}=await import('../dist/translator/register.js');
+ assert.equal(clarify('All evening classes are full.','en'),'All evening classes are full.');
+ assert.equal(clarify('We danced all evening.','en'),'We danced all evening long.');
+ assert.equal(clarify('Bir göz qırpımında qayıtdı.','az'),'Bir göz qırpımında qayıtdı.');
  assert.equal(clarify('I meditate on a mat.','en'),'I meditate on a mat.');
  assert.equal(clarify('We meditate on their experience.','en'),'We reflect on their experience.');
  assert.equal(clarify('Dəvətinizə görə təşəkkür eləyirəm.','az'),'Dəvətinizə görə təşəkkür edirəm.');
