@@ -107,33 +107,13 @@ function mount({host, study, model, navigate, discover, onChange}) {
   banks.append(heading, grid, button('All my words', 'study-text-link', () => navigate('words')));
   content.append(dailyDecks(summary), banks, coverage(summary));host.replaceChildren(content);
  }
- function sessionBanks(summary) {
-  const row = element('nav','vocab-session-banks');
-  row.setAttribute('aria-label','Vocabulary banks');
-  levels.forEach((label,level) => {
-   const bank = button('', 'vocab-session-bank', () => navigate('vocab/bank/'+level));
-   bank.dataset.rating=String(level);
-   bank.append(element('span','vocab-session-label',label),element('strong','vocab-session-amount'));
-   row.append(bank);
-  });
-  updateBanks(row,summary);
-  return row;
- }
- function updateBanks(row, summary, current) {
-  for (const bank of row.children) {
-   const level=Number(bank.dataset.rating), count=summary.ratings[level];
-   bank.toggleAttribute('data-current',current===level);
-   bank.setAttribute('aria-label',levels[level]+' bank · '+words(count,'word'));
-   bank.querySelector('strong').textContent=number.format(count);
-  }
- }
  function flyToBank(word, level, from, added) {
-  const bank=host.querySelector('.vocab-session-bank[data-rating="'+level+'"]');
+  const bank=host.querySelector('.vocab-drop-targets [data-rating="'+level+'"]');
   if (!bank?.animate || !from.width || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   flight?.cancel();
   const to=bank.getBoundingClientRect(), width=Math.min(from.width,412), height=Math.min(from.height,110);
-  const x=from.left+from.width/2, y=Math.max(to.bottom+height*.52,Math.min(from.top+from.height/2,root.innerHeight-height*.6));
-  const dx=to.left+to.width*.69-x, dy=to.top+to.height*.63-y;
+  const x=from.left+from.width/2, y=Math.max(height/2,Math.min(from.top+from.height/2,root.innerHeight-height/2));
+  const dx=to.left+to.width/2-x, dy=to.top+to.height/2-y;
   const slip=element('div','vocab-flying-card',word);
   slip.dataset.rating=String(level);slip.lang='az';slip.setAttribute('aria-hidden','true');
   Object.assign(slip.style,{left:(x-width/2)+'px',top:(y-height/2)+'px',width:width+'px',height:height+'px'});
@@ -244,16 +224,21 @@ function mount({host, study, model, navigate, discover, onChange}) {
   metadata.append(badge,popularity);
   return metadata;
  }
- function ratingButtons(rate) {
+ function ratingButtons(counts,choose,finished) {
   const actions=element('div','vocab-drop-targets');
-  actions.setAttribute('role','group');actions.setAttribute('aria-label','Choose a word bank');
+  actions.setAttribute('role','group');actions.setAttribute('aria-label',finished?'Word banks':'Rate this card');
   levels.forEach((label,level)=>{
-   const control=button(label,'vocab-rate',()=>rate(level));
-   control.lang='az';control.dataset.rating=String(level);
-   control.setAttribute('aria-keyshortcuts',String(level+1));
+   const count=counts[level], control=button('','vocab-rate',activate);
+   function activate() { if (host.contains(control)) choose(level); }
+   const name=element('span','vocab-session-label',label);name.lang='az';
+   control.append(name,element('strong','vocab-session-amount',number.format(count)));
+   control.dataset.rating=String(level);
+   control.setAttribute('aria-label',label+' · '+words(count,'word'));
+   control.disabled=!finished;
+   if (!finished) control.setAttribute('aria-keyshortcuts',String(level+1));
    // A fast tap after a touch drag can deliver pointerup without a click.
    control.addEventListener('pointerup',event=>{
-    if (event.pointerType==='touch' && event.isPrimary && document.elementFromPoint(event.clientX,event.clientY)===control) rate(level);
+    if (event.pointerType==='touch' && event.isPrimary && control.contains(document.elementFromPoint(event.clientX,event.clientY))) activate();
    });
    actions.append(control);
   });
@@ -302,7 +287,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
    suppressClick=false;
   },true);
  }
- function promptCard(body, node, prompt, cue) {
+ function promptCard(body, node, prompt, cue, targets) {
   const reverse = prompt.direction === 'headword';
   const scene=element('div','vocab-flip-scene'), rotor=element('div','vocab-flip-rotor');
   const front=element('div','vocab-face vocab-prompt'), back=element('div','vocab-face vocab-answer');
@@ -375,7 +360,7 @@ function mount({host, study, model, navigate, discover, onChange}) {
     waiting=false;ready=fillAnswer();
     if (!requested) return;
     requested=false;
-    if (!ready) { unavailable(body,node,'A definition is unavailable for this word.');return; }
+    if (!ready) { unavailable(body,targets,node,'A definition is unavailable for this word.');return; }
     notice.textContent='';show(true);
    },()=>{
     if (!host.contains(scene)) return;
@@ -391,26 +376,27 @@ function mount({host, study, model, navigate, discover, onChange}) {
    notice.textContent='Loading the definition…';
    if (!waiting) prepare();
   }
-  const targets=ratingButtons(rate);
-  body.replaceChildren(scene,targets,tools,more,notice);
+  body.replaceChildren(scene,tools,more,notice);
+  for (const control of targets.children) control.disabled=false;
   enableCardDrag(flip,scene,targets,rate);
   cardKeys={reveal:turn,rate,step:up=>rate(reverse && up ? 3 : Math.max(0,Math.min(3,(prompt.rating??0)+(up?1:-1))))};
   ready=fillAnswer();
   prepare();
  }
- function unavailable(body, node, message) {
+ function unavailable(body, targets, node, message) {
   cardKeys=null;
+  for (const control of targets.children) control.disabled=true;
   const status = element('p','study-note',message);status.setAttribute('role','status');
   body.replaceChildren(status,button('Try another word','study-button',() => { skipped.add(node.w);render(true); }));
  }
- function reversePrompt(body, node, prompt, moveFocus) {
+ function reversePrompt(body, node, prompt, moveFocus, targets) {
   body.replaceChildren(element('p','study-note','Loading the English meaning…'));
   function load() {
    const show=() => {
     if (!host.contains(body)) return;
     const cue=checker.englishCue(node);
-    if (!cue) { unavailable(body,node,'An English cue is unavailable for this word.');return; }
-    promptCard(body,node,prompt,cue);
+    if (!cue) { unavailable(body,targets,node,'An English cue is unavailable for this word.');return; }
+    promptCard(body,node,prompt,cue,targets);
     if (moveFocus) body.querySelector('.vocab-reveal')?.focus?.({preventScroll:true});
    };
    if (checker.englishCue(node)) { show();return; }
@@ -428,19 +414,20 @@ function mount({host, study, model, navigate, discover, onChange}) {
   toolbar.append(button('Vocabulary','study-text-link',landFromDeck));
   if (deck.mode === 'new') toolbar.append(element('span','vocab-session-count',completed+' / '+target+' mastered'));
   else if (deck.level === undefined) toolbar.append(element('span','vocab-session-count',words(due,'word')+' due'));
-  const body = element('section','study-section vocab-card');
-  const banks=sessionBanks(summary);
-  content.append(toolbar,banks,body);
+  const card=element('section','study-section vocab-card'), body=element('div','vocab-card-content');
+  const targets=ratingButtons(summary.ratings,level=>{
+   if (node) cardKeys?.rate(level);
+   else navigate('vocab/bank/'+level);
+  },!node);
+  card.append(body,targets);content.append(toolbar,card);
   const feedback = element('p','vocab-feedback',message);feedback.setAttribute('role','status');
   content.append(feedback);host.replaceChildren(content);
   if (!node) { finished(body,counts);if (moveFocus) body.querySelector('button')?.focus?.({preventScroll:true});return; }
   const prompt = study.cardPrompt(node.w);
-  if (prompt.rating !== null) updateBanks(banks,summary,prompt.direction==='headword'?3:prompt.rating);
-  const bankBottom=banks.getBoundingClientRect().bottom;
-  if (moveFocus && bankBottom && body.getBoundingClientRect().top<bankBottom-1) banks.scrollIntoView?.({block:'start'});
-  if (prompt.direction === 'headword') reversePrompt(body,node,prompt,moveFocus);
+  if (prompt.rating!==null) targets.children[prompt.direction==='headword'?3:prompt.rating].setAttribute('data-current','');
+  if (prompt.direction === 'headword') reversePrompt(body,node,prompt,moveFocus,targets);
   else {
-   promptCard(body,node,prompt,node.w);
+   promptCard(body,node,prompt,node.w,targets);
    if (moveFocus) body.querySelector('.vocab-reveal')?.focus?.({preventScroll:true});
   }
  }

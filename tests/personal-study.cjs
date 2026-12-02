@@ -95,14 +95,15 @@ assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textC
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
 restored.$('studyToday').querySelector('.study-cta').click();
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
-assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-session-bank .vocab-session-label')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
+assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
 restored.model.ensureText();
 function reveal() {
  const card=restoredDoc.querySelector('.vocab-card');
  assert(!card.querySelector('textarea'));
- assert(card.querySelector('.vocab-drop-targets'));
+ assert.equal(card.querySelector('.vocab-drop-targets'),card.lastElementChild);
+ assert.equal(restoredDoc.querySelectorAll('.vocab-session [data-rating]').length,4);
  const flip=card.querySelector('.vocab-reveal'),front=card.querySelector('.vocab-prompt'),back=card.querySelector('.vocab-answer');
- const counts=()=>[...restoredDoc.querySelectorAll('.vocab-session-bank strong')].map(b=>b.textContent);
+ const counts=()=>[...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate strong')].map(b=>b.textContent);
  const before=counts();
  for(const face of [true,false,true]){
   flip.click();
@@ -114,7 +115,7 @@ function reveal() {
  }
  assert.deepEqual(counts(),before,'Turning the card never grades it');
  assert(card.querySelector('.vocab-definition[lang="az"]').textContent);
- assert.deepEqual([...card.querySelectorAll('.vocab-rate')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
+ assert.deepEqual([...card.querySelectorAll('.vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Tanış','Az-çox','Rahat']);
 }
 function press(key) {
  const event=new restored.window.Event('keydown',{bubbles:true,cancelable:true});
@@ -150,7 +151,7 @@ for(let bank=1;bank<=3;bank++){
   if(i===0)dragToBank(bank);
   else if(i%2)press('ArrowRight');
   else restoredDoc.querySelector('.vocab-rate[data-rating="'+bank+'"]').click();
-  const pile=restoredDoc.querySelector('.vocab-session-bank[data-rating="'+Math.min(2,bank)+'"] strong');
+  const pile=restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="'+Math.min(2,bank)+'"] strong');
   assert(Number(pile.textContent)>=i+1||bank===3);
  }
 }
@@ -158,10 +159,10 @@ assert(restoredDoc.querySelector('.vocab-english-cue'));
 assert(!restoredDoc.querySelector('.vocab-new'));
 reveal();
 press('ArrowLeft');
-assert.equal(restoredDoc.querySelector('.vocab-session-bank[data-rating="1"] strong').textContent,'1');
+assert.equal(restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="1"] strong').textContent,'1');
 reveal();
 press('y');
-assert.equal(restoredDoc.querySelector('.vocab-session-bank[data-rating="3"] strong').textContent,'1');
+assert.equal(restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="3"] strong').textContent,'1');
 openVocabulary(restored);
 assert(restored.$('studyVocab').textContent.includes('1 / 6 mastered today'));
 restoredDoc.querySelector('.vocab-bank[data-rating="3"]').click();
