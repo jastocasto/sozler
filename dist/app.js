@@ -526,7 +526,8 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  }else{
  state.searchItems=model.search(query,9,atlasWordFilter);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===normalize(query.trim()));
  if(forms.length&&!model.byWord.has(query.trim())){const bases=[...new Set(forms.map(f=>model.resolveWord(f.lemma||f.base)).filter(Boolean))];state.searchItems=[...bases,...state.searchItems.filter(n=>!bases.includes(n))].slice(0,9);}
- const analyses=(morphology?.analyze(query)||[]).filter(a=>a.node),exact=state.searchItems[0]?.lower===query.trim().toLocaleLowerCase('az');
+ const reading=model.byWord.has(query.trim().toLocaleLowerCase('az'))?null:window.WordWeb.chatReading(query);
+ const analyses=(morphology?.analyze(reading||query)||[]).filter(a=>a.node),exact=state.searchItems[0]?.lower===query.trim().toLocaleLowerCase('az');
  const analysisItems=analyses.flatMap(a=>a.kind==='verb'?[{analysis:a},{conjugationOf:a}]:[{analysis:a}]);
  const explicit=state.searchItems.filter((node,index)=>index===0&&exact||window.WordWeb.isPreferredSearchResult(query,node));
  state.searchItems=[...explicit,...analysisItems,...state.searchItems.filter(node=>!explicit.includes(node))];
@@ -558,7 +559,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   else state.searchItems.push(node);
  }
  if(!atlasWordFilter){
-  const phrase=window.SozUsageEvidence.phrases.find(p=>normalize(p.phrase)===normalize(printed));
+  const phrase=window.SozUsageEvidence.phrases.find(p=>normalize(p.phrase)===normalize(printed)||p.textings?.some(form=>normalize(form)===normalize(printed)));
   if(phrase)state.searchItems.splice(state.searchItems[0]?.w===phrase.phrase?1:0,0,{studyPhrase:phrase});
  }
  }

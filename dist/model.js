@@ -6,6 +6,16 @@
 // toLowerCase gives the same result (scripts/build_runtime.cjs checks this).
 const FOLD={'ı':'i','ə':'e','ö':'o','ü':'u','ğ':'g','ş':'s','ç':'c'};
 const normalize = s => {const folded=String(s || '').toLowerCase().replace(/[ıəöüğşç]/g,c=>FOLD[c]);return /[^\x00-\x7f]/.test(folded)?folded.normalize('NFKD').replace(/[\u0300-\u036f]/g,''):folded;};
+const usageEvidence=typeof module==='object'&&module.exports?require('./usage-evidence.js'):root.SozUsageEvidence;
+// Only offer whole spellings observed for a reviewed word. Literal dictionary entries keep priority.
+function chatReading(query) {
+ const text=query.trim().normalize('NFC'), forms=usageEvidence?.chatSpellings;
+ if(!forms)return null;
+ for(const key of [text.toLocaleLowerCase('az'),text.toLowerCase()]){
+  if(Object.hasOwn(forms,key))return forms[key];
+ }
+ return null;
+}
 // A lookup spelling points to an existing word without adding a dictionary entry or connection.
 const lookupSpellings=new Map([
  ['vehdeti-vucud','vəhdəti-vücud'],['guzel','gözəl'],['gozel','gözəl'],['geci tezi','geci-tezi'],['geci tezi olmaq','geci-tezi olmaq'],['gec tez','gec-tez'],
@@ -37,7 +47,7 @@ function actionPriority(node,action,otherAction) {
 }
 function isPreferredSearchResult(query,node) {
  const spelling=query.trim().toLocaleLowerCase('az'),folded=normalize(spelling);
- return node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
+ return node.w===chatReading(query)||node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
 }
 // Generated descriptions of a word's parts provide no lexical sense.
 const formationOnly=/^(?:(?:the )?(?:recessive|reflexive|reciprocal|middle)(?: voice)? form of|(?:reflexive|recessive) of)\b|^[«“][^»”]+[»”] (?:felinin|feilinin) (?:qayıdış|qarşılıq-birgəlik) (?:növü|forması)|sözlərindən\s+(?:düzələn|yaranan|əmələ gələn)\s+(?:mürəkkəb|qoşa)\s+söz\b|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət|zərf)(?:[.!?]|$)|^(?:\(?[\w /-]+: )?(?:paired compound of|compound of|compound (?:word )?(?:formed|made) (?:from|of)|phrase made of|combination of|(?:verbal|action) noun of|passive(?: form)? of|causative(?: form)? of|(?:past |present )?participle of|(?:forceful |imperative )?(?:imperative|forceful form) of|[a-z]+ formed from)\b|\b(?:verbal noun of|passive(?: form)? of|causative(?: form)? of)\b|\b(?:being|turn into|made of) (?:a )?compound of\b|felinin (?:məchul(?: və ya qayıdış)?|icbar) (?:növü|forması)|felindən düzələn feli (?:isim|sifət|bağlama)|felinin bildirdiyi hərəkət və ya proses|hərəkətinə (?:məruz qalmaq|səbəb olmaq)|şifahi (?:ad[ıi]|isim|ismi)(?=\W|$)|^(?:passiv (?!olmaq|qalmaq)|səbəbkarı )\S+m[əa][kq]\b|\S+m[əa][kq](?:[ıiuü]n)?(?:\s+\([^)]*\))? (?:passiv|səbəbkarı)\b/iu;
@@ -617,7 +627,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')]);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10){
-  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
+  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query)),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
   for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?4:n.english.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||a.w.length-b.w.length||collator.compare(a.w,b.w));results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
@@ -763,7 +773,7 @@ function restoreModel(core,{fetchJSON}={}){
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')]);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10,accept=null){
-  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
+  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query)),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
   for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||(core.frequency?commonness(a)-commonness(b)||0:0)||a.w.length-b.w.length||rankById[a.id]-rankById[b.id]);results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
@@ -815,7 +825,7 @@ function restoreModel(core,{fetchJSON}={}){
   'məncə':'A2','bayaq':'B1','axı':'B1','düzü':'B1','vallah':'B1','vəssalam':'B2',
   'həmçinin':'B1','saziş':'B2','bəyannamə':'C1','müddəa':'C1','paraflamaq':'C2','qonorar':'B2'
  }));
- const supplement=(typeof module==='object'&&module.exports?require('./usage-evidence.js'):root.SozUsageEvidence);
+ const supplement=usageEvidence;
  for(const [word,level] of Object.entries(supplement?.levels||{}))studyLevels.set(word,level);
  const usageSamples=new Map(Object.entries(supplement?.words||{}));
  function learnerLevel(node){
@@ -832,5 +842,5 @@ function restoreModel(core,{fetchJSON}={}){
  }
  return {meta:core.meta,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,levelWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }
-const api={normalize,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
+const api={normalize,chatReading,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -31,11 +31,15 @@ def summarize(inputs, download):
     ranks = dict(zip(words,core['frequency']))
     sources = json.loads((DATA/'usage-sources.json').read_text())
     phrases = list(csv.DictReader((DATA/'common-phrases.tsv').read_text().splitlines(),delimiter='\t'))
+    chat = json.loads((DATA/'chat-counts.json').read_text())
+    with (DATA/'chat-phrases.tsv').open() as stream:
+        phrases.extend(csv.DictReader(stream, delimiter='\t'))
     excerpts=list(csv.DictReader((DATA/'spoken-examples.tsv').read_text().splitlines(),delimiter='\t'))
     verified={}
     spell = defaultdict(dict)
     included = {w for w in words if w == lower(w) and len(w)>1}
-    for w in sorted(included | {p['phrase'] for p in phrases}):
+    phrase_surfaces = {tuple(p['phrase'].split()): p['phrase'] for p in phrases}
+    for w in sorted(included | set(phrase_surfaces.values())):
         parts = w.split()
         spell[parts[0]][tuple(parts)] = w
     # Ambiguous inflections are omitted by the conjugator; exact headwords win.
@@ -46,7 +50,10 @@ def summarize(inputs, download):
         if word not in included:continue
         key=tuple(surface.split())
         if len(key)<2:continue
-        spell[key[0]].setdefault(key,word)
+        # An attested teaching phrase can also be an inflection of a dictionary headword.
+        # Preserve both observations; a literal dictionary entry still takes precedence.
+        if spell[key[0]].get(key) not in included:
+            spell[key[0]][key]=word
         lengths.setdefault(key[0],set()).add(len(key))
     totals = defaultdict(dict)
     for i,source in enumerate(sources):
@@ -80,6 +87,8 @@ def summarize(inputs, download):
                         if len(surface)!=size:continue
                         word=spell[t].get(surface)
                         if word:counts[word]+=1
+                        phrase = phrase_surfaces.get(surface)
+                        if phrase and phrase != word:counts[phrase]+=1
         source['tokens']=token_count
         for word,count in counts.items():totals[word][i]=count
     # Peers with similar printed counts and dispersion calibrate the additional
@@ -114,12 +123,22 @@ def summarize(inputs, download):
         w=p['phrase']
         if p['anchor'] not in ranks or w not in lower(p['example']):raise ValueError('Invalid phrase card: '+w)
         if w in verified:p['quote']=verified[w]
-        hits=totals.get(w,{})
+        hits=dict(totals.get(w, {}))
+        variants=chat['forms'].get(w, {})
+        for i in range(len(chat['tokens'])):
+            count=sum(counts[i] for counts in variants.values())
+            if count:
+                hits[len(sources)+i]=count
+        if variants:
+            p['textings']=sorted((v for v in variants if v != w), key=lambda v: (-sum(variants[v]), v))
         if sum(hits.values())<2 or len(hits)<2:raise ValueError('Insufficient phrase evidence: '+w)
         p['sources']=hits
         if w in ranks:teaching[w]=p['level']
     visible=[{k:s[k] for k in ('title','genre','url','video','tokens') if k in s} for s in sources]
-    return {'words':extra,'levels':teaching,'sources':visible,'phrases':phrases}
+    visible.extend({'title':f'Yazışma {i+1}', 'genre':'chat', 'tokens':total}
+                   for i,total in enumerate(chat['tokens']))
+    chat_spellings={form:word for word in chat['headwords'] for form in chat['forms'][word] if form != word}
+    return {'words':extra,'levels':teaching,'sources':visible,'phrases':phrases,'chatSpellings':chat_spellings}
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('directories',nargs='+',type=Path)

@@ -4,7 +4,7 @@
 function mount({host,model,openWord}){
  const doc=host.ownerDocument,{phrases,sources}=root.SozUsageEvidence;
  const folded=text=>root.WordWeb.normalize(text);
- const genres={spoken:'Danışıq və podkast',interview:'Yazılı müsahibə',book:'Kitab'};
+ const genres={spoken:'Danışıq və podkast',interview:'Yazılı müsahibə',book:'Kitab',chat:'Yazışma'};
  function el(tag,cls,text){
   const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;
  }
@@ -30,6 +30,8 @@ function mount({host,model,openWord}){
   const body=el('div','phrase-body'),meta=el('small','study-note',p.level+' · '+p.function);
   const example=el('p','phrase-example',p.example),translation=el('p','phrase-gloss',p.translation);translation.lang='en';
   body.append(meta,el('h3','phrase-source-label','Məşq nümunəsi'),example,translation);
+  if(p.textings?.length && (!genre.value||genre.value==='chat'))
+   body.append(el('h3','phrase-source-label','Yazışmada rast gəlinən formalar'),el('p','phrase-gloss',p.textings.slice(0,4).join(' · ')));
   if(p.quote && (!genre.value||sources[p.quote[0]].genre===genre.value)){
    const [id,time,text,reading]=p.quote,quote=el('blockquote','phrase-caption');
    quote.append(el('p','',text),el('cite','',sources[id].title+' · '+time));
@@ -52,7 +54,7 @@ function mount({host,model,openWord}){
  function browse(selected=''){
   if(!host.contains(controls))host.replaceChildren(controls,status,results);
   const q=folded(query.value.trim());
-  rows=phrases.filter(p=>hits(p,genre.value).length && (!q||[p.phrase,p.english,p.function].some(t=>folded(t).includes(q))));
+  rows=phrases.filter(p=>hits(p,genre.value).length && (!q||[p.phrase,p.english,p.function,...(p.textings||[])].some(t=>folded(t).includes(q))));
   const score=p=>hits(p,genre.value||'spoken').length;
   rows.sort((a,b)=>Number(b.phrase===selected)-Number(a.phrase===selected)||score(b)-score(a)||hits(b,genre.value).length-hits(a,genre.value).length||a.phrase.localeCompare(b.phrase,'az'));
   results.replaceChildren(...rows.map(p=>card(p,p.phrase===selected)));
@@ -78,7 +80,11 @@ function mount({host,model,openWord}){
    if(check.disabled)return;
    const normalize=s=>s.trim().toLocaleLowerCase('az').normalize('NFC').replace(/\s+/gu,' ');
    check.disabled=true;input.disabled=true;
-   feedback.append(el('strong','',input.value&&normalize(input.value)===normalize(p.phrase)?'Düzdür!':'Nümunədəki ifadə: '+p.phrase),el('p','phrase-example',p.example));
+   const answer=normalize(input.value);
+   let response='Nümunədəki ifadə: '+p.phrase;
+   if(answer===normalize(p.phrase))response='Düzdür!';
+   else if(p.textings?.includes(answer))response='Yazışmada belə də yazılır. Standart yazılış: '+p.phrase;
+   feedback.append(el('strong','',response),el('p','phrase-example',p.example));
    const next=button('Davam et','study-cta',()=>{index++;showPrompt();});feedback.append(next);next.focus();
   }
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();reveal();}});
