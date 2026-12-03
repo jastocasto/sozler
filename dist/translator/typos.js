@@ -1,0 +1,50 @@
+// Correct an unknown token only if a single common spelling is one keyboard edit away.
+// All exact dictionary headwords and productive noun/verb forms outrank a correction.
+import {lexicon} from './lexicon-data.js?v=00acda968377bfa3';
+import {lower,knownAzForm,fromEnglish,english,verbs,nominal,profile} from './transfer-lexicon.js?v=c80ef73379720976';
+const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
+const indexes={},cache={az:new Map(),en:new Map()};
+function keys(s){const out=new Set([s]);for(let i=0;i<s.length;i++)out.add(s.slice(0,i)+s.slice(i+1));return out;}
+function oneEdit(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ let i=0;while(a[i]===b[i])i++;
+ if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+ return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+}
+function vocabulary(lang){
+ if(indexes[lang])return indexes[lang];
+ const words=new Set(functionWords[lang].split(' '));
+ for(const row of lexicon.slice(0,3500)){
+  const [az,kind,list]=row,base=list.split('|')[0];
+  if(lang==='az'){
+   words.add(az);
+   if(kind==='v'&&!az.includes(' '))for(const tense of ['present','past','future'])for(let p=0;p<6;p++)words.add(verbs.make(profile(row),tense,p,false));
+  }else{
+   words.add(base);
+   if(kind==='v'){const forms=english.principal(base);if(forms)for(const k of ['ing','past','third'])words.add(forms[k]);}
+   if(kind==='n')words.add(nominal.pluralize(base));
+  }
+ }
+ const index=new Map();
+ for(const w of words){
+  if(w.length<5||w.length>18||!/^[\p{Ll}]+$/u.test(w))continue;
+  for(const k of keys(w)){
+   if(!index.has(k))index.set(k,[]);index.get(k).push(w);
+  }
+ }
+ return indexes[lang]=index;
+}
+export function repairWord(word,lang){
+ const s=lower(word,lang);
+ if(word!==s||s.length<5||s.length>18||!/^[\p{Ll}]+$/u.test(s))return word;
+ const saved=cache[lang];
+ if(saved.has(s))return saved.get(s);
+ const valid=lang==='en'?fromEnglish(s):knownAzForm(s);
+ let result=s;
+ if(!valid){
+  const index=vocabulary(lang),near=new Set();
+  for(const k of keys(s))for(const other of index.get(k)||[])if(oneEdit(s,other))near.add(other);
+  if(near.size===1)result=near.values().next().value;
+ }
+ if(saved.size>3000)saved.clear();saved.set(s,result);return result;
+}

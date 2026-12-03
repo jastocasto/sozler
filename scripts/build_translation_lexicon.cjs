@@ -1,0 +1,106 @@
+// Build the deterministic interpreter's indexes from the shipped dictionary and lessons.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const dist = path.join(root,'dist');
+const read = name => fs.readFileSync(path.join(dist,name),'utf8');
+const fetchJSON = name => JSON.parse(read(name.split('?')[0]));
+const model = require('../dist/model.js').restoreModel(fetchJSON('soz-core.json'),{fetchJSON});
+model.ensureText();
+const window = {};
+for (const name of ['conjugation-data','conjugation-english-data','study-content','usage-evidence','name-spellings']) {
+ vm.runInNewContext(read(name+'.js'),{window});
+}
+const shapes = require('./content/nouns/stems.json');
+const kinds = {noun:'n',adjective:'j',adverb:'a',verb:'v'};
+function glosses(text,kind) {
+ if (!text) return [];
+ const parts=text.replace(/\([^()]*\)/g,'').replace(/[.]$/,'').split(/[,;]|\s+or\s+/i);
+ return parts.map(part=>part.trim().replace(kind==='v'?/^to /i:/^(a|an|the) /i,'').toLowerCase())
+  .filter(part=>/^[a-z]+(?:[-' ][a-z]+){0,2}$/.test(part) &&
+   !/^(?:act|state|form|quality|process|one|person|unit|kind|type|variety|action) of |^(?:something|someone|somebody|used to|relating|pertaining|having|same as|see |to |which |that )|\b(?:of the|something|someone|etc)\b/.test(part));
+}
+const rows=[];
+const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));
+for (const n of ranked) {
+ const kind=kinds[n.pos];
+ if (!kind || !n.en || !/^[a-zəğıöüşç]+(?:[- ][a-zəğıöüşç]+){0,2}$/u.test(n.w)) continue;
+ const profile=window.WORD_CONJUGATIONS.verbs[n.w];
+ if (kind==='v' && (!/m[əa][kq]$/u.test(n.w)||profile?.blocked)) continue;
+ const base=kind==='v' && window.CONJUGATION_ENGLISH_DATA[n.w]?.base;
+ const meanings=[...new Set([...glosses(base||'',kind),...glosses(n.en,kind)])].slice(0,4);
+ if (!meanings.length) continue;
+ const stem=kind==='v'?n.w.slice(0,-3):n.w;
+ const shape=kind==='v'?(profile?.vowelStem && profile.vowelStem!==stem ? profile.vowelStem : ''):(shapes[n.w]?.[0]||'');
+ const row=[n.w,kind,meanings.join('|')];
+ if (shape && shape!=='regular' && shape!=='plain') row.push(shape);
+ rows.push(row);
+}
+const pairs=new Map();
+function pair(az,en){
+ if(typeof az==='string'&&typeof en==='string'&&az.trim()&&en.trim())pairs.set(az+'\t'+en,[az,en]);
+}
+for(const line of fs.readFileSync(path.join(__dirname,'content/translation/tatoeba-dev.tsv'),'utf8').trim().split(/\r?\n/)){
+ const [from,to,az,en]=line.split('\t'); if(from==='aze_Latn'&&to==='eng')pair(az,en);
+}
+for (const n of ranked) if(Array.isArray(n.definitionExample)) pair(...n.definitionExample);
+for (const x of window.SozStudyContent) pair(x.az,x.en);
+for (const x of window.SozUsageEvidence.phrases){pair(x.phrase,x.english);pair(x.example,x.translation);}
+// Retain the fixed wording of an attested sentence around a replaceable noun.
+// Ambiguous alignments or repeated words are unsuitable for productive templates.
+const nominal=require('../dist/morphology.js');
+const common=new Map();
+const nounParadigms=new Map();
+for(const row of rows.slice(0,6500)){
+ if(row[1]!=='n'||row[0].includes(' '))continue;
+ for(const term of row[2].split('|'))for(const plural of [false,true]){
+  const form=plural?nominal.pluralize(term):term;
+  if(!/^[a-z]{3,}$/u.test(form))continue;
+  if(!common.has(form))common.set(form,[]);
+  common.get(form).push({row,plural});
+ }
+}
+const names={Tom:'Tom',Mary:'Meri',John:'Con',Alice:'Alisa'};
+const patternRows=new Set();
+const span=(text,token)=>text.slice(0,token.index)+'~'+text.slice(token.index+token[0].length);
+for(const [az,en] of pairs.values()){
+ const enTokens=[...en.matchAll(/[\p{L}\p{N}]+/gu)],azTokens=[...az.matchAll(/[\p{L}\p{N}]+/gu)];
+ if(enTokens.length<3||azTokens.length<2||az.includes('~')||en.includes('~'))continue;
+ for(const t of enTokens){
+  if(enTokens.filter(u=>u[0].toLowerCase()===t[0].toLowerCase()).length!==1)continue;
+  if(/^\d+$/u.test(t[0])){
+   const hits=azTokens.filter(a=>a[0]===t[0]);
+   if(hits.length===1&&!/[-’']/u.test(az[hits[0].index+hits[0][0].length]||''))patternRows.add(JSON.stringify([span(az,hits[0]),span(en,t),'number']));
+   continue;
+  }
+  const name=names[t[0]];
+  const candidates=name?[{row:[name,'n',''],plural:false}]:(common.get(t[0].toLowerCase())||[]);
+  const aligned=[];
+  for(const {row,plural} of candidates){
+   if(!nounParadigms.has(row[0])){
+    const forms=new Map();
+    for(const [owner,p] of nominal.declension(row[0],row[3]).entries())for(const r of p.rows)for(const number of ['singular','plural']){
+     const w=r[number];if(!forms.has(w))forms.set(w,[]);forms.get(w).push([owner,number,r.id]);
+    }
+    nounParadigms.set(row[0],forms);
+   }
+   const forms=nounParadigms.get(row[0]);
+   for(const a of azTokens){
+    const options=forms.get(a[0].toLocaleLowerCase('az'));
+    if(!options)continue;
+    const compatible=options.filter(([owner])=>!name||!owner);
+    if(compatible.length===1)aligned.push([a,compatible[0],plural]);
+   }
+  }
+  if(aligned.length!==1)continue;
+  const [[a,[owner,number,kase],plural]]=aligned;
+  patternRows.add(JSON.stringify([span(az,a),span(en,t),name?'name':'noun',owner,number,kase,plural]));
+ }
+}
+const nameForms=[...new Set([window.SozNameSpellings.female,window.SozNameSpellings.male].filter(v=>typeof v==='string').flatMap(v=>v.split(/\s+/u)).filter(n=>/^\p{Lu}[\p{L}-]{1,29}$/u.test(n)))].join(' ');
+const table=items=>items.map(row=>JSON.stringify(row)).join(',\n');
+fs.writeFileSync(path.join(dist,'translator/lexicon-data.js'),
+ '// Generated by scripts/build_translation_lexicon.cjs. See NOTICE.txt for sources.\n'+
+ 'export const lexicon=[\n'+table(rows)+'\n];\nexport const memory=[\n'+table([...pairs.values()])+'\n];\nexport const memoryPatterns=[\n'+[...patternRows].join(',\n')+'\n];\nexport const names='+JSON.stringify(nameForms)+';\n');
+console.log(rows.length+' dictionary entries, '+pairs.size+' bilingual expressions and sentences, '+patternRows.size+' aligned patterns');

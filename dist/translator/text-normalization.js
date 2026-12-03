@@ -1,0 +1,83 @@
+// Apply repairs only to whole words. Literal spans and intentional language switches
+// survive unchanged in the spelling suggestion displayed below the source.
+import * as nounModule from '../morphology.js?v=f9c5031e90a2835c';
+import {readChatText} from './chat-readings.js?v=e50d7b7aed40895e';
+const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
+const corrections={
+ en:{teh:'the',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
+ az:{kitba:'kitab',kitbı:'kitabı',məktəbdənn:'məktəbdən',məktb:'məktəb',sabha:'sabah',bilmirme:'bilmirəm',sağolun:'sağ olun',çoxsağol:'çox sağ ol',təşəkkurlər:'təşəkkürlər',təşəkkur:'təşəkkür',əlbətdə:'əlbəttə'}
+};
+function asTyped(word,original,lang){
+ if(original.length>1&&original===original.toLocaleUpperCase(lang))return word.toLocaleUpperCase(lang);
+ return original[0]===original[0].toLocaleUpperCase(lang)?word[0].toLocaleUpperCase(lang)+word.slice(1):word;
+}
+export async function spelling(text,lang){
+ const preserved=[];
+ let prefix='@SozDil';
+ while(text.includes(prefix))prefix+='X';
+ const protectedText=lang==='az'?codeSwitch(text,(_,raw)=>prefix+preserved.push(raw)+'Z'):text;
+ const fixed=protectedText.replace(token,(raw,word)=>{
+  const key=word&&word.toLocaleLowerCase(lang);
+  const replacement=key&&Object.hasOwn(corrections[lang],key)&&corrections[lang][key];
+  return replacement?asTyped(replacement,word,lang):raw;
+ });
+ const standard=lang==='az'?await readChatText(fixed):fixed;
+ const {repairWord}=await import('./typos.js?v=47729cd56f407328');
+ const repaired=standard.replace(token,(raw,word)=>{
+  if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5)return raw;
+  return repairWord(word,lang);
+ });
+ return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;
+}
+const groups=[
+ ['məncə','ya_dumayu ya_dumaiu ja_dumaju mne_kazhetsya mne_kajetsya'],['bilmirəm','ya_ne_znayu ya_ne_znaiu ya_ne_znaju ja_ne_znaju ne_znaju'],
+ ['başa düşmürəm','ne_ponimayu ya_ne_ponimayu ne_ponimaiu'],['başa düşdüm','ya_ponyal ya_ponyala ya_ponial ya_poniala'],
+ ['istəyirəm','ya_xochu ya_hochu ya_khochu'],['istəmirəm','ya_ne_xochu ya_ne_hochu ne_xochu ne_hochu'],
+ ['bacarmıram','ya_ne_mogu ne_mogu'],['evdəyəm','ya_doma ja_doma'],['işdə','na_rabote'],['işə','na_rabotu'],
+ ['işdən','s_raboty'],['tıxacda','v_probke'],['mən də','ya_tozhe ya_toje'],['dəqiq','tochno toçno'],
+ ['indicə','tolko_chto tolko_çto'],['bir az sonra','chut_pozzhe chut_pojje'],
+ ['dedi','skazal skazala'],['soruşdu','sprosil sprosila'],['heç nə','nichego niçeqo'],
+ ['xoş gəldin','dobro_pozhalovat'],['salam','privet privyet privetiki'],['sağ ol','spasibo spasiba'],['çox sağ ol','bolshoe_spasibo bolshoye_spasibo'],
+ ['dəyməz','ne_za_chto ne_za_çto'],['necəsən','kak_dela kak_delaş'],['hələlik','do_svidaniya do_svidania poka pokaa'],
+ ['yaxşı','ladno ladna xoroşo horosho khorosho xarasho'],['əlbəttə','konechno koneçno kaneşna koneşno'],
+ ['problem yoxdur','bez_problem bez_problemov'],['bilmirəm','ne_znayu ne_znaiu ne_znayu'],
+ ['artıq','uje uzhe ujeh'],['dərhal','srazu'],['sadəcə','prosto'],['ümumiyyətlə','voobshe voobşe vobşe vobshe'],
+ ['bir sözlə','koroche koroçe karoçe karoche v_obshem v_obşem v_obşemto'],
+ ['yəqin ki','navernoe navernoye naverno'],['əslində','na_samom_dele'],['yeri gəlmişkən','kstati'],
+ ['təxminən','primerno'],['tez','bystro bistro'],['təcili','srochno sroçno'],
+ ['gəl','davai davay davaj'],['tıxac','probka'],['tıxacda','probkada'],['tıxacdayam','probkadayam'],['tıxacdayıq','probkadayıq'],['tıxacdan','probkadan'],['danışarıq','na_svyazi na_sviazi'],['yeri gələndə','pri_sluchae']
+];
+const rus=new Map();
+for(const [az,variants] of groups)for(const v of variants.split(' '))rus.set(v.replaceAll('_',' '),az);
+const morphology=globalThis.SozMorphology||nounModule.default;
+const loanCases=[['probka','tıxac'],['ostanovka','dayanacaq','soft'],['spravka','arayış'],['zakaz','sifariş'],['pereriv','fasilə'],['rabota','iş']];
+for(const [typed,az,shape] of loanCases){
+ const from=morphology.declension(typed),to=morphology.declension(az,shape);
+ for(let p=0;p<from.length;p++)for(const [i,r] of from[p].rows.entries())for(const count of ['singular','plural']){
+  const key=r[count],v=to[p].rows[i][count];
+  if(!rus.has(key))rus.set(key,v);
+ }
+}
+const rusWords=new Set([...rus.keys(), 'po jizni','po zhizni','vorzakonam'].flatMap(k=>k.split(' ')));
+function codeSwitch(text,render){
+ const pieces=Array.from(text.matchAll(token));
+ let start=0,result='';
+ for(let i=0;i<pieces.length;i++){
+  const first=pieces[i];if(!first[1])continue;
+  let end=i,phrase=first[1].toLocaleLowerCase('az'),replacement=rus.get(phrase),matched=i;
+  while(end+1<pieces.length && end<i+3 && pieces[end+1][1] && /^[ \t]+$/u.test(text.slice(pieces[end].index+pieces[end][0].length,pieces[end+1].index))){
+   end++;phrase+=' '+pieces[end][1].toLocaleLowerCase('az');
+   if(rus.has(phrase)){replacement=rus.get(phrase);matched=end;}
+  }
+  if(!replacement)continue;
+  // Preserve capitalized names embedded in prose and ordinary ambiguous words such as da, ya, net.
+  if(first.index>0&&/\p{Lu}/u.test(first[1][0])&&!/[.!?\n,][ \t]*$/u.test(text.slice(0,first.index)))continue;
+  if(['poka','pokaa'].includes(first[1].toLowerCase()) && /\p{L}/u.test(text.slice(first.index+first[1].length)))continue;
+  const limit=pieces[matched].index+pieces[matched][0].length;
+  result+=text.slice(start,first.index)+render(asTyped(replacement,first[1],'az'),text.slice(first.index,limit));
+  start=limit;i=matched;
+ }
+ return result+text.slice(start);
+}
+
+export const nativeCodeSwitch=text=>codeSwitch(text,standard=>standard);

@@ -1,7 +1,7 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=e50d7b7aed40895e';
 export {messageSpans,chatClause,communityTitle} from './conversation.js?v=23c2abe3381a8867';
 import {clockReading} from './clock-readings.js?v=154359c8498f46be';
-export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6e53dc73c91f2463';
+export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cf06158cbe08b1c5';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=7fb9f993cd85c2c3';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
@@ -159,7 +159,7 @@ function markPerfectQuestion(text){
  });
 }
 
-export function clarify(text,source) {
+export function clarify(text,source,{inferQuestion=true}={}) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
  if(source==='az'){
@@ -167,7 +167,9 @@ export function clarify(text,source) {
   text=text.replace(/(^|[^\p{L}\p{M}])(müzakir|fəhr)(?=[ \t]+(?:elə[mydsr]|ed[əi]|et(?:mə|mi|di|sə|sin))[\p{L}\p{M}]*(?![\p{L}\p{M}]))/giu,
    (_,prefix,head)=>{const fixed=head.toLocaleLowerCase('az')==='fəhr'?'fəxr':'müzakirə';
     return prefix+(head[0]===head[0].toLocaleUpperCase('az')?fixed[0].toLocaleUpperCase('az')+fixed.slice(1):fixed);});
-  text=markPerfectQuestion(expandSpokenForms(spokenCompounds(restoreQuestion(clarifyClockTime(text)))));
+  text=clarifyClockTime(text);
+  if(inferQuestion)text=restoreQuestion(text);
+  text=markPerfectQuestion(expandSpokenForms(spokenCompounds(text)));
  }
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
@@ -362,4 +364,4 @@ export function scheduleReading(text,source) {
  const match=schedule[source]?.get(key);
  return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
 }
-export {timeFrame,timeAlternative} from './time-readings.js?v=69c3d7bd7f317a3a';
+export {timeFrame,timeAlternative} from './time-readings.js?v=01b4e2ac1f900846';

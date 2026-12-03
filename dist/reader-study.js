@@ -47,19 +47,6 @@ function fromSentences(page,rows) {
  };
 }
 
-async function onDevice(text) {
- const Translator=root.Translator;
- if (!Translator) return null;
- const languages={sourceLanguage:'az',targetLanguage:'en'};
- let translator;
- try {
-  if (await Translator.availability(languages)!=='available') return null;
-  translator=await Translator.create(languages);
-  return await translator.translate(text);
- } catch { return null; }
- finally { translator?.destroy?.(); }
-}
-
 function reviewedGroups(page,start,end,phrases){
  if(!phrases?.length)return null;
  const [first,last]=textRange(page.text,start,end);
@@ -86,6 +73,8 @@ function surroundingText(page,start,end,rows){
 }
 
 async function translate(page,start,end,{dictionary,progress=()=>{},active=()=>true,machine=root.SozSentenceUI?.translatePassage}={}) {
+ const limit=root.SozSentenceLookup;
+ if(limit&&limit.characterCount(page.text.slice(start,end))>limit.maxLength)return {error:'Selections can contain up to 3,000 characters.'};
  const data=await reference(page),rows=sentenceRows(data,start,end);
  const [a,b]=textRange(page.text,start,end),source=page.text.slice(a,b);
  if (!source) return null;
@@ -126,12 +115,10 @@ async function translate(page,start,end,{dictionary,progress=()=>{},active=()=>t
  const fragment=page.text.slice(start,end).trim();
  const span=surroundingText(page,start,end,rows);
  let english,error;
- if(!span||!machine)english=await onDevice(fragment);
  if (!english&&machine&&active()) {
   try {english=await machine(fragment,progress,'az',span);}
-  catch (cause) {error=cause?.userMessage||'The translation pack could not finish. Reconnect and try again.';}
+  catch (cause) {error=cause?.userMessage||'The local translator could not finish this selection.';}
  }
- if(!english&&span&&machine&&active())english=await onDevice(fragment);
  if (english) return {english,sentence,machine:true,kind:'phrase'};
 
  const related=(data?.phrases ?? []).filter(([p,q])=>a<=p&&q<=b)

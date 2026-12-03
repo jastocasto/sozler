@@ -44,5 +44,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/translate.mjs": {
+      "includeFiles": "dist/{translator/*,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js}"
+    }
+  }
 }

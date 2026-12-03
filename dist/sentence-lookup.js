@@ -2,7 +2,20 @@
 (function (root) {
 'use strict';
 
-const maxLength = 5000;
+const maxLength = 3000;
+const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('az',{granularity:'grapheme'}) : null;
+function characterCount(text) {
+ if (/^[\x00-\x7F]*$/u.test(text)) return text.length-(text.match(/\r\n/g)||[]).length;
+ if (graphemes) {let count=0; for (const _ of graphemes.segment(text)) count++; return count;}
+ return (text.match(/\r\n|\p{Regional_Indicator}{2}|[^]\p{M}*\p{Emoji_Modifier}?(?:\u200D[^]\p{M}*\p{Emoji_Modifier}?)*/gu)||[]).length;
+}
+function checkLength(text) {
+ if (typeof text !== 'string') throw new TypeError('Translation input must be text.');
+ if (characterCount(text)>maxLength) {
+  const error=new RangeError('Translation input exceeds 3,000 characters.');
+  error.userMessage='Mətn 3 000 işarədən uzun ola bilməz.';throw error;
+ }
+}
 const examples = [
  'A more traditional approach',
  'I fear that we may be too serious about this, instead we need a more traditional approach to the matter.'
@@ -429,7 +442,8 @@ function result(source, parts) {
 }
 
 function interpret(raw, requested = 'auto') {
- const text = raw.trim().slice(0,maxLength);
+ if (characterCount(raw)>maxLength) return {source:requested==='az'?'az':'en',overLimit:true,complete:false,parts:[],translation:null,alternatives:[],notes:[]};
+ const text = raw.trim();
  if (!text) return null;
  const azWords = /(?:^|\s)(?:bu|bir|biz|siz|var|yox|yoxdur|onlar|mən|sen|bunu|onu|sabah|hara|burada|amma|artıq|indi|olar|oldu|idi|sonra|kitab|lazım|ev|hava|bugun)(?=\s|[.,!?]|$)/iu;
  const englishWords = /(?:^|\s)(?:i|you|we|they|is|are|was|will|my|your|the|this|can|could|would|have|from|with|went|please)(?=\s|[.,!?]|$)/iu;
@@ -446,7 +460,11 @@ function interpret(raw, requested = 'auto') {
  return matches.reduce((best,next)=>next.parts.filter(part=>part.entry).length>best.parts.filter(part=>part.entry).length?next:best);
 }
 
-const api = {maxLength,examples,shouldOffer,interpret,key,captionText};
+function exactTranslation(text,source){
+ const entry=recordFor(text,source);
+ return entry?result(source,[{text,entry}]).translation:null;
+}
+const api = {maxLength,characterCount,checkLength,exactTranslation,examples,shouldOffer,interpret,key,captionText};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SozSentenceLookup = api;
 })(typeof window === 'undefined' ? globalThis : window);

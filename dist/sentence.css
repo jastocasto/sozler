@@ -58,3 +58,7 @@
  .interpret-switch { z-index:1; margin-block:-10px; }
  .interpret-switch svg { transform:rotate(90deg); }
 }
+
+.interpret-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.interpret-count{color:var(--app-muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+.interpret-count[hidden]{display:none}

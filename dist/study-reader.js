@@ -1161,7 +1161,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
     } else if (output.headword) parts.push(node('small','reader-selection-note','Dictionary form · '+output.headword));
     if (output.machine) parts.push(node('small','reader-selection-note','On-device translation'));
    } else {
-    parts.push(node('p','study-note',output?.error||'The translation pack is unavailable.'),button('Retry translation','reader-tool',run));
+    parts.push(node('p','study-note',output?.error||'A translation is unavailable for this selection.'),button('Retry translation','reader-tool',run));
     if (output?.part) {
      const match=node('p','reader-selection-part'),label=node('strong','',output.part.text);label.lang='az';
      match.append(label,document.createTextNode(' · '+output.part.english));parts.push(match);
@@ -1249,7 +1249,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
       active,progress:message=>{if(active())target.textContent=message;}
      });
      if(!active())return;
-     if(!output?.english)throw Error(output?.error||'The translation pack is unavailable.');
+     if(!output?.english)throw Error(output?.error||'A translation is unavailable for this selection.');
      const english=node('p','reader-english',output.english);english.lang='en';
      target.replaceChildren(english,node('small','reader-selection-note','On-device translation'));
     } catch(error){

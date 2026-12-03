@@ -1,10 +1,10 @@
 (function (root) {
 'use strict';
 
-const {interpret,maxLength,key} = root.SozSentenceLookup;
+const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=8ea4a9ff98e36a1a',engine:'./translator/engine.js?v=7c781a932e9f4517',register:'./translator/register.js?v=12b96e8d78b64edf'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=ff1835d5452e99ac',context:'./translator/context.js?v=f5e2ef383e75c5e4',engine:'./translator/engine.js?v=283bce13b0c5d334',register:'./translator/register.js?v=12b96e8d78b64edf'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -94,9 +94,9 @@ function mount({host,model,analyze,navigate,openWord}) {
 
  const pane=el('div','interpret');
  const panels=el('div','interpret-panels');
- const fields={}, variantSlots={}, sheets={};
+ const fields={}, variantSlots={}, sheets={}, counts={};
  const spelling=el('p','interpret-spelling');
- spelling.id='interpret-az-spelling';spelling.lang='az';
+ spelling.id='interpret-spelling';
  let first='en';
  const swap=button('','interpret-switch',()=>{
   first=first==='en'?'az':'en';
@@ -107,24 +107,28 @@ function mount({host,model,analyze,navigate,openWord}) {
  swap.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h16m-4-4 4 4-4 4M21 16H5m4-4-4 4 4 4"/></svg>';
  for (const [lang,name,hint] of [['en','İngiliscə','Type in English…'],['az','Azərbaycanca','Azərbaycanca yazın…']]) {
   const panel=el('div','interpret-panel'), field=el('textarea'), label=el('label','',name);
-  field.id='interpret-'+lang;field.lang=lang;field.rows=4;field.maxLength=maxLength;field.placeholder=hint;
+  field.id='interpret-'+lang;field.lang=lang;field.rows=4;field.placeholder=hint;
   label.setAttribute('for',field.id);label.lang='az';panel.dataset.lang=lang;sheets[lang]=panel;
   fields[lang]=field;
   field.addEventListener('compositionstart',()=>edit(lang,true));
   field.addEventListener('input',event=>edit(lang,event.isComposing || composing===lang));
   field.addEventListener('compositionend',()=>edit(lang,false));
   variantSlots[lang]=el('div','interpret-variants');
-  panel.append(label,field,variantSlots[lang]);panels.append(panel);
+  const counter=counts[lang]=el('small','interpret-count','0 / 3 000');
+  counter.id='interpret-count-'+lang;counter.hidden=lang!=='en';
+  field.setAttribute('aria-describedby',counter.id+' interpret-status');
+  const heading=el('div','interpret-heading');heading.append(label,counter);
+  panel.append(heading,field,variantSlots[lang]);panels.append(panel);
  }
  fields.az.after(spelling);
- fields.az.setAttribute('aria-describedby',spelling.id);
+
  panels.replaceChildren(sheets.en,swap,sheets.az);
- const status=el('p','study-note sentence-status');status.setAttribute('role','status');
+ const status=el('p','study-note sentence-status');status.id='interpret-status';status.setAttribute('role','status');
  const retry=button('Yenidən tərcümə et','study-text-link',()=>edit(source,false,true));
  const extras=el('div','interpret-extras');
  retry.hidden=true;
  pane.append(panels,status,retry,extras);
- let source='en',revision=0,timer,variantTimer,composing=null,visible=false,unfinished=false;
+ let source='en',revision=0,timer,composing=null,visible=false,unfinished=false;
  let busy=false,queued=null;
  function target(){return source==='en'?'az':'en';}
  function showVariants(job,answer,machine,context){
@@ -158,25 +162,15 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(wording)add(wording.label,wording.text);
    for(const {label,text} of readings(answer,lang))add(label,text);
   }).catch(()=>{});
-  if(machine)variantTimer=setTimeout(async()=>{
-   try{
-    if(!current() || list.childElementCount===2 || document.hidden)return;
-    const engine=await loadRuntime('engine');
-    for(const beam of [1,5]){
-     if(!current() || list.childElementCount===2 || document.hidden)return;
-     const reading=await engine.translate(job.text,job.result.source,()=>{},beam,reviewedSentence,context);
-     if(!context?.translationChecks(job.text,reading,job.result.source).length)add('Alternative',reading);
-    }
-   }catch { /* The main translation and existing variants remain available. */ }
-  },1200);
+
  }
 
- function literalReading(original,source,installed) {
+ function literalReading(original,source) {
   const section=el('details','study-section sentence-literal');
   const label=el('summary','','Literal · word by word');
   section.append(label,el('p','study-note','Words in their original order. An idiom or verb ending can change their meaning in the sentence.'));
   const list=el('ol','sentence-literal-words');
-  const go=button(installed?'Show word meanings':'Show word meanings · language pack may download','study-button',async()=>{
+  const go=button('Show word meanings','study-button',async()=>{
    go.disabled=true;
    try {
     const engine=await loadRuntime('engine');
@@ -223,7 +217,7 @@ function mount({host,model,analyze,navigate,openWord}) {
    for(const note of [...result.notes,...notes])content.append(el('p','study-note',note));
    if(result.route)content.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
    if(expression)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
-   content.append(literalReading(original,result.source,machine));
+   content.append(literalReading(original,result.source));
    if(!result.complete){
     try {
      await model.ensureText();
@@ -279,12 +273,15 @@ function mount({host,model,analyze,navigate,openWord}) {
   try{
    const engine=await loadRuntime('engine');
    if(job.id!==revision || !visible)return;
-   const answer=await engine.translate(job.text,job.result.source,message=>{
-    if(job.id===revision && visible)status.textContent=message;
-   },3,reviewedSentence,context);
-   let notes=[];
-   try {notes=context?.translationChecks(job.text,answer,job.result.source)||[];} catch {}
-   complete(job,answer,null,true,notes,context);
+   const reading=await engine.translateDetailed(job.original,job.result.source,undefined,reviewedSentence);
+   if(job.id!==revision||!visible)return;
+   if(reading.complete)complete(job,reading.text,null,true,[],context);
+   else {
+    const field=fields[target()];
+    field.value=reading.text;field.rows=1;field.classList.add('interpret-result');fitResult(field);
+    status.textContent='⟦ ⟧ içindəki hissələr üçün tərcümə tapılmadı.';
+    unfinished=false;more(job.result,job.text,null,false,[]);
+   }
   } catch(error){fail(job,error);}
   finally{
    busy=false;
@@ -297,10 +294,10 @@ function mount({host,model,analyze,navigate,openWord}) {
   const input=fields[source].value;
   const text=root.SozSentenceLookup.captionText(input).trim(),result=interpret(text,source);
   if(!result){unfinished=false;status.textContent='';return;}
-  const job={id,text,result};
-  if(result.complete){
+  const job={id,text,result,original:root.SozSentenceLookup.captionText(input)};
+  const reviewedWhole=result.complete&&!/[\r\n]/u.test(text);
+  if(reviewedWhole){
    complete(job,result.translation);
-   if(source!=='az')return;
    unfinished=true; // Resume the spelling check if the user leaves before it finishes.
   }else status.textContent='Tərcümə edilir…';
   try{
@@ -315,7 +312,10 @@ function mount({host,model,analyze,navigate,openWord}) {
     const words=s=>s.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[];
     const raw=words(text),fixed=words(restored);
     const changed=raw.filter((w,i)=>w!==fixed[i]).length;
-    if(context.spellingReadings?.(text)||changed>=2||raw.length===1&&changed===1){
+    const normalization=await loadRuntime('normalization').catch(()=>null);
+    if(id!==revision)return;
+    const mixed=normalization&&normalization.nativeCodeSwitch(text)!==text;
+    if(mixed||context.spellingReadings?.(text)||changed>=2||raw.length===1&&changed===1){
      fields.az.value=text;edit('az',false,true);return;
     }
    }
@@ -326,22 +326,30 @@ function mount({host,model,analyze,navigate,openWord}) {
      spelling.replaceChildren(el('span','interpret-variant-label','Mümkün yazılışlar '),options);
      complete(job,job.spellings[0][1]);return;
     }
-    const restored=await context?.readChatText?.(input) ?? input;
+    const normalize=await loadRuntime('normalization').catch(()=>null);
+    const restored=await normalize?.spelling(input,'az') ?? input;
     if(id!==revision)return;
     if(restored.normalize('NFC')!==input.normalize('NFC')){
      spelling.replaceChildren(el('span','interpret-variant-label','Yazılış təklifi '),restored);
     }
-    if(result.complete){unfinished=false;return;}
+    if(reviewedWhole){unfinished=false;return;}
     job.text=root.SozSentenceLookup.captionText(restored).trim();
     if(job.text!==text){
      job.result=interpret(job.text,source);
-     if(job.result?.complete){complete(job,job.result.translation);return;}
+     if(job.result?.complete&&!/[\r\n]/u.test(job.text)){complete(job,job.result.translation);return;}
     }
     const reply=context?.chatReply?.(job.text);
     if(reply){complete(job,reply);return;}
    }
+   if(source==='en'){
+    const normalize=await loadRuntime('normalization').catch(()=>null);
+    const fixed=await normalize?.spelling(input,'en')??input;
+    if(id!==revision)return;
+    if(fixed!==input)spelling.replaceChildren(el('span','interpret-variant-label','Yazılış təklifi '),fixed);
+    if(reviewedWhole){unfinished=false;return;}
+   }
    if(source==='az' && job.text.includes(' ') && job.text.length<=60){
-    try {await model.ensureText();} catch { /* The language pack also works without the dictionary. */ }
+    try {await model.ensureText();} catch { /* Continue with the static translator. */ }
     if(id!==revision)return;
     const expression=expressionReading(job.text);
     if(expression){complete(job,expression.text,expression);return;}
@@ -352,16 +360,24 @@ function mount({host,model,analyze,navigate,openWord}) {
   }catch(error){fail(job,error);}
  }
  function edit(lang,inComposition=false,immediate=false,detectChat=false){
-  clearTimeout(timer);clearTimeout(variantTimer);queued=null;
+  clearTimeout(timer);queued=null;
   const id=++revision;
   source=lang;composing=inComposition?lang:null;
-  spelling.replaceChildren();
+  spelling.replaceChildren();fields[lang].after(spelling);spelling.lang=lang;
   for(const lang of ['en','az']){
    variantSlots[lang].replaceChildren();fields[lang].classList.remove('interpret-result');
    fields[lang].rows=4;fields[lang].style.height='';
   }
   fields[target()].value='';extras.replaceChildren();retry.hidden=true;status.textContent='';
   unfinished=Boolean(fields[source].value.trim());
+  const count=characterCount(fields[source].value);
+  counts[source].hidden=false;counts[target()].hidden=true;
+  counts[source].textContent=count.toLocaleString('en-US')+' / 3,000';
+  fields[source].setAttribute('aria-describedby',counts[source].id+' '+spelling.id+' '+status.id);
+  fields[target()].setAttribute('aria-describedby',status.id);
+  fields[target()].removeAttribute('aria-invalid');
+  fields[source].setAttribute('aria-invalid',String(count>maxLength));
+  if(count>maxLength){unfinished=false;status.textContent='Mətn 3 000 işarədən uzun ola bilməz.';return;}
   if(!unfinished || inComposition || !visible)return;
   if(immediate)run(id,detectChat);
   else timer=setTimeout(()=>run(id),350);
@@ -376,6 +392,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   }
   const result=interpret(text);
   let lang=result?.source || 'en';
+  if(result?.overLimit){lang=/[əğıöüşç]/iu.test(text)?'az':'en';fields[lang].value=text;edit(lang,false,true);return;}
   if(lang==='en' && !result?.complete && !result?.parts.some(part=>part.entry)){
    const tokens=text.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[];
    const known=tokens.filter(word=>word.length>1 && (model.byWord.has(word)||root.WordWeb?.chatReading(word))).length;
@@ -386,11 +403,11 @@ function mount({host,model,analyze,navigate,openWord}) {
   }
   const detectChat=lang==='en'&&!result?.complete&&!result?.parts.some(part=>part.entry)&&
    !/\b(?:the|is|and|would|have|this|from|was|were|you|will|can|your|my|with|please)\b/iu.test(text);
-  fields[lang].value=text.slice(0,maxLength);edit(lang,false,true,detectChat);
+  fields[lang].value=text;edit(lang,false,true,detectChat);
  }
  function close(){
   resize?.disconnect();
-  visible=false;revision++;clearTimeout(timer);clearTimeout(variantTimer);queued=null;composing=null;
+  visible=false;revision++;clearTimeout(timer);queued=null;composing=null;
  }
  return {open,close};
 }
@@ -401,8 +418,13 @@ async function translatePassage(text,progress,source='az',span) {
   const aligned=await engine.translateSelection(text,span,progress);
   if(aligned)return aligned;
  }
- const context=await loadRuntime('context').catch(()=>null);
- return engine.translate(text,source,progress,3,undefined,context);
+ const reading=await engine.translateDetailed(text,source,progress);
+ if(!reading.complete){
+  const error=new Error('A full reading is unavailable for the marked text.');
+  error.userMessage=reading.unresolved.length&&reading.text!=='⟦'+text.trim()+'⟧'?reading.text+' · Bracketed text is unresolved.':'No complete reading for this selection.';
+  throw error;
+ }
+ return reading.text;
 }
 root.SozSentenceUI = {mount,translatePassage};
 })(window);

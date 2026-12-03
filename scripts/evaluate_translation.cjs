@@ -60,7 +60,7 @@ async function focusedCases(page,fileName) {
   const [source,input,reference,...cues]=line.split('\t');
   if(!reference||!cues.length)throw Error('Incomplete check for '+input);
   const answer=await translate(page,input,source);
-  const pass=cues.every(cue=>new RegExp(cue,'iu').test(answer));
+  const pass=!answer.includes('⟦')&&cues.every(cue=>new RegExp(cue,'iu').test(answer));
   passed+=Number(pass);console.log(JSON.stringify({source,input,reference,answer,pass}));
  }
  console.error(passed+' of '+lines.length+' focused meaning checks passed.');
@@ -88,6 +88,21 @@ async function flores(page,directory,source,comparison) {
   console.log(JSON.stringify({source,id:i+1,input:inputs[i],output,reference:references[i],google:archived??undefined}));
  }
 }
+async function coverageSample(page,directory,source){
+ const target=source==='az'?'en':'az';
+ const file=path.join(directory,source+'-'+target,'flores-dev.'+source);
+ const lines=(await readFile(file,'utf8')).trim().split(/\r?\n/u);
+ const hash=i=>createHash('sha256').update('soz-static-blind-dec03/'+i).digest('hex');
+ const ids=lines.map((_,i)=>i).sort((a,b)=>hash(a).localeCompare(hash(b))).slice(0,48);
+ const counts={source,full:0,partial:0,unresolved:0,total:ids.length};
+ for(const id of ids){
+  const result=await page.evaluate(async({text,source})=>(await import('/translator/engine.js')).translateDetailed(text,source),{text:lines[id],source});
+  if(result.complete)counts.full++;
+  else if(/[\p{L}\p{N}]/u.test(result.text.replace(/⟦[^⟧]*⟧/gu,'')))counts.partial++;
+  else counts.unresolved++;
+ }
+ console.log(JSON.stringify(counts));
+}
 function translate(page,input,source) {
  return page.evaluate(async({source,input})=>(await import('/translator/engine.js')).translate(input,source),{source,input});
 }
@@ -107,6 +122,10 @@ async function run(){
    await focusedCases(page,checks[floresDirectory]);return;
   }
   if (floresDirectory) {
+   if(comparison==='--coverage-sample'){
+    for(const source of ['en','az'])await coverageSample(page,floresDirectory,source);
+    return;
+   }
    if(comparison&&!['--google-all','--google-sample'].includes(comparison))throw Error('Unknown comparison '+comparison);
    if(direction&&!['en','az'].includes(direction))throw Error('Use en or az as the source language.');
    for (const source of direction?[direction]:['en','az']) await flores(page,floresDirectory,source,comparison);
@@ -116,7 +135,7 @@ async function run(){
   for (const [source,rows] of Object.entries(cases)) {
    for (const [input,...checks] of rows) {
     const output=await translate(page,input,source);
-    const pass=checks.every(check=>typeof check==='string'?!output.toLowerCase().includes(check.slice(1)):check.test(output));
+    const pass=!output.includes('⟦')&&checks.every(check=>typeof check==='string'?!output.toLowerCase().includes(check.slice(1)):check.test(output));
     console.log(JSON.stringify({source,input,output,pass}));
     passes+=Number(pass);total++;
    }

@@ -7,9 +7,9 @@ export function modalForms(){
  return loading;
 }
 async function build(){
- if(!globalThis.ConjugationEngine)await import('../conjugation-engine.js?v=8ced3bbdbca4ecaa');
- if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=6ea09b4e31ce37e8');
- const {make,harmony}=globalThis.ConjugationEngine,data=globalThis.WORD_CONJUGATIONS;
+ const engine=globalThis.ConjugationEngine||(await import('../conjugation-engine.js?v=8ced3bbdbca4ecaa')).default;
+ if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=03c5d75d8e812970');
+ const {make,harmony}=engine,data=globalThis.WORD_CONJUGATIONS;
  const profiles=new Map();
  for(const [word,vowelStem] of Object.entries(data.stemReview.vowelStems)){
   if(!word.includes(' '))profiles.set(word,{stem:word.slice(0,-3),vowelStem});

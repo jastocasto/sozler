@@ -1,6 +1,22 @@
-# Spoken Azerbaijani in Interpret
+# English–Azerbaijani translation
 
-Interpret runs the Mozilla bilingual engine on the device. For Azerbaijani input it first expands supported conversational verb endings and can restore a missing question mark. The current adaptation contains 154 spelling pairs and 57 punctuation coefficients. Interpret also uses bilingual interview evidence to recognize unusually short passages and repeated forms of address. Training runs locally. Inference adds no network service.
+Tərcümə runs the same deterministic translator in the browser and at `POST /api/translate`. The page loads static dictionaries and grammar tables. Its text stays on the device. The optional endpoint accepts JSON such as `{"source":"az","text":"Biz uje evdəyik."}` and returns the translation, completeness, unresolved spans, spelling suggestion and character count. It uses the Node.js runtime and keeps responses out of shared caches.
+
+Both entry points accept 3,000 Unicode graphemes, including spaces and paragraph breaks. The browser keeps an oversized paste available for editing. The endpoint returns HTTP 413. An unresolved span remains visible between ⟦ and ⟧. Ambiguous slang, idioms and complex clauses can still require a human reading.
+
+To rebuild the lexical tables after dictionary or lesson changes, run `python scripts/version_assets.py` and `python scripts/build_offline.py`. The pinned Tatoeba development pairs are used as translation memory and excluded from independent evaluation. Attribution is in `dist/translator/NOTICE.txt`.
+
+Run `node tests/translation-offline.cjs` for the two directions, code switching, input limits, API parity and local execution. `scripts/evaluate_translation.cjs` runs the separate meaning checks in Chromium. A pass checks selected elements of meaning. The checks reject bracketed source text.
+
+## December 3 audit
+
+The static engine passed 21 of the 38 existing sentence meaning checks. The earlier on-device neural engine passed 38 on the same inputs. On a separate deterministic sample of 48 FLORES development sentences per direction, the static engine returned one complete reading and 46 partial readings from English. From Azerbaijani, it returned 43 partial readings. Here, complete measures coverage of the input. Fluency and fidelity require a separate assessment.
+
+To reproduce the coverage sample, serve `dist` locally. Run `node scripts/evaluate_translation.cjs LOCAL_URL CHROMIUM_PATH FLORES_EVALUATION_DIR --coverage-sample`. The evaluation directory contains `en-az/flores-dev.en` and `az-en/flores-dev.az` from Mozilla's published evaluation data.
+
+## Historical neural-engine experiments
+
+The corpus and scores below describe the earlier Mozilla engine and its offline data preparation.
 
 ## Sources for this fit
 

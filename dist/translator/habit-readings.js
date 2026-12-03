@@ -68,7 +68,7 @@ async function build(){
   const reading=parseEnglish(text,gerunds);
   if(!reading)return null;
   if(reading.aspect==='habit'&&!profiles){
-   if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=6ea09b4e31ce37e8').catch(()=>null);
+   if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=03c5d75d8e812970').catch(()=>null);
    profiles=globalThis.WORD_CONJUGATIONS;
    if(!profiles)return null;
   }

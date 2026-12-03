@@ -45,7 +45,7 @@ async function grammar(){
 
 async function build(){
  const [azModule,enModule]=await Promise.all([import('../conjugation-engine.js?v=8ced3bbdbca4ecaa'),import('../conjugation-english.js?v=b33688c709094d57')]);
- if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=6ea09b4e31ce37e8');
+ if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=03c5d75d8e812970');
  const az=globalThis.ConjugationEngine||azModule.default,en=globalThis.ConjugationEnglish||enModule.default;
  const profiles=globalThis.WORD_CONJUGATIONS.verbs;
  const english=new Map(),azerbaijani=new Map(),phrases=new Map();

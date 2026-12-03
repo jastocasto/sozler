@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib,re,subprocess
 root=Path(__file__).resolve().parent.parent/'dist'
 subprocess.run(['node', root.parent/'scripts/build_settings_coverage.cjs'], check=True)
+subprocess.run(['node', root.parent/'scripts/build_translation_lexicon.cjs'], check=True)
 
 def version(match):
  prefix,name=match.groups()
@@ -28,13 +29,18 @@ version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-parad
 version_imports(translator/'chat-readings.js',['../usage-evidence.js','./keyboard.js'])
 version_imports(translator/'context.js',['./chat-readings.js','./conversation.js','./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js','./word-senses.js','./habit-readings.js','./time-readings.js'])
 version_imports(translator/'modal-forms.js',['../conjugation-engine.js','../conjugation-data.js'])
-version_imports(translator/'engine.js',['./coverage.js','./context.js','./modal-forms.js'])
+version_imports(translator/'transfer-lexicon.js',['./lexicon-data.js','../conjugation-engine.js','../conjugation-english.js','../morphology.js'])
+version_imports(translator/'example-transfer.js',['./lexicon-data.js','./transfer-lexicon.js'])
+version_imports(translator/'typos.js',['./lexicon-data.js','./transfer-lexicon.js'])
+version_imports(translator/'text-normalization.js',['../morphology.js','./chat-readings.js','./typos.js'])
+version_imports(translator/'transfer.js',['./transfer-lexicon.js'])
+version_imports(translator/'engine.js',['../conjugation-engine.js','../sentence-lookup.js','./context.js','./modal-forms.js','./text-normalization.js','./example-transfer.js','./transfer-lexicon.js','./transfer.js'])
 ui=root/'sentence-ui.js'
 def module_url(match):
  name=match[1]
  digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:16]
  return f"'./{name}?v={digest}'"
-ui.write_text(re.sub(r"'\./(translator/(?:context|engine|register)\.js)(?:\?v=[a-f0-9]+)?'",module_url,ui.read_text()))
+ui.write_text(re.sub(r"'\./(translator/(?:context|engine|register|text-normalization)\.js)(?:\?v=[a-f0-9]+)?'",module_url,ui.read_text()))
 
 app=root/'app.js'
 usage_hash=hashlib.sha256((root/'interview-usage.json').read_bytes()).hexdigest()[:16]
