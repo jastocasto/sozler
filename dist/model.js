@@ -257,6 +257,9 @@ function englishGloss(value) {
  // Drop exact repeats. Keep capitalization contrasts such as God vs god.
  return text.replace(/^turning into or become like /u,'turning into or becoming like ').replace(/^([^,;()]+)(?:, \1)+([.!?]?)$/u,'$1$2');
 }
+// Imported dictionaries sometimes list a grammatical instruction ahead of a
+// translation. Only prefer another sense when it supplies both languages.
+const grammarInstruction=/^(?:forms? (?:the |a )?|(?:is )?used to (?:form|mark) (?:the |a )?)(?:comparative|superlative|plural|past tense|present tense|future tense|imperative|conditional|possessive|genitive|dative|accusative)\b[^;]*$/iu;
 function cleanDefinition(node) {
  const headword=glossKey(node.w),cleanAz=value=>azerbaijaniGloss(value,headword);
  const az=cleanAz(node.az),en=englishGloss(node.en),senses=node.bilingualSenses;
@@ -264,6 +267,14 @@ function cleanDefinition(node) {
   const az=cleanAz(s.az),en=englishGloss(s.en);
   return az===s.az&&en===s.en?s:{...s,az,en};
  });
+ if(grammarInstruction.test(en)){
+  const lexical=cleaned?.find(s=>s.az&&s.en&&!grammarInstruction.test(s.en));
+  if(lexical){
+   node.az=lexical.az;node.en=lexical.en;
+   node.bilingualSenses=cleaned.filter(s=>(s.az||s.en)&&!grammarInstruction.test(s.en));
+   return true;
+  }
+ }
  if(az===node.az&&en===node.en&&!cleaned?.some((s,i)=>s!==senses[i]))return false;
  const remaining=(cleaned||[]).filter(s=>s.az||s.en);
  // Fill from a single compatible sense so the two languages never describe different readings.

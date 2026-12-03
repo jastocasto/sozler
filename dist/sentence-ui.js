@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=21e946e64e9d7c34',engine:'./translator/engine.js?v=a782a3082b5ae5f0',register:'./translator/register.js?v=12b96e8d78b64edf'};
+const runtimeFiles={context:'./translator/context.js?v=8ea4a9ff98e36a1a',engine:'./translator/engine.js?v=7c781a932e9f4517',register:'./translator/register.js?v=12b96e8d78b64edf'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -145,6 +145,10 @@ function mount({host,model,analyze,navigate,openWord}) {
   }
   if(job.spellings){
    for(const [word,meaning] of job.spellings.slice(1))add(word,meaning);
+   return;
+  }
+  if(job.community){
+   if(job.community.group)add('Qrup mənasında',job.community.group);
    return;
   }
   job.result.alternatives.forEach((text,i)=>add(i?'More formal':'Conversational',text));
@@ -302,6 +306,9 @@ function mount({host,model,analyze,navigate,openWord}) {
   try{
    const context=await loadRuntime('context').catch(()=>null);
    if(id!==revision)return;
+   if(source==='en' && (job.community=context?.communityTitle?.(text))){
+    complete(job,job.community.answer);return;
+   }
    if(detectChat && context?.readChatText){
     const restored=await context.readChatText(text);
     if(id!==revision)return;

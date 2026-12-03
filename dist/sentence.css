@@ -19,6 +19,7 @@
 .interpret-readings { display:grid; gap:12px; }
 .interpret-variant-list { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px; }
 .interpret-variant-list:empty { display:none; }
+.interpret-variant-list [lang] { white-space:pre-line; }
 :root[data-soz-theme="dark"] .interpret { --variant-ink:#b8b8b8; }
 .interpret-variant-list li,.study-page .interpret-spelling { color:var(--variant-ink,#626262); font:400 .88rem/1.45 var(--app-font); overflow-wrap:anywhere; }
 .study-page .interpret-spelling { margin:8px 0 0; white-space:pre-wrap; }

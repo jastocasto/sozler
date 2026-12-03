@@ -61,7 +61,7 @@ export function standardChatText(text) {
 // phrase reader still works if the optional download is interrupted.
 export async function readChatText(text){
  let keyboard;
- try {keyboard=await import('./keyboard.js?v=97797b4cc2f7d50c');} catch {return standardChatText(text);}
+ try {keyboard=await import('./keyboard.js?v=0d2ee7549ba0e9b9');} catch {return standardChatText(text);}
  // Restore each uninterrupted run of words independently. Punctuation, a new
  // message or an identifier ends the context used for choosing a spelling.
  const parts=Array.from(text.matchAll(tokens));
@@ -79,15 +79,19 @@ export async function readChatText(text){
    const matches=Array.from(exact.matchAll(tokens));
    const words=matches.map(p=>lower(p[0]));
    const context=keyboard.keyboardContext(words);
-   let pos=0;
-   output+=text.slice(cursor,parts[start].index);
+   let pos=0,restored='';
    for(const [i,part] of matches.entries()){
     const word=keyboard.keyboardWord(words[i],part[0],words,i,context);
     if(!word||word===words[i])continue;
-    output+=exact.slice(pos,part.index)+withCase(word,part[0]);
+    restored+=exact.slice(pos,part.index)+withCase(word,part[0]);
     pos=part.index+part[0].length;
    }
-   output+=exact.slice(pos);cursor=end;
+   restored+=exact.slice(pos);
+   // Restore a separated locative only when the shortage clause establishes
+   // its role. Otherwise da/də may mean “also” and must stay separate.
+   restored=restored.replace(/(^|[ \t])((?:hansısa|hər hansı bir) (komanda|qrup|klub|sinif)) d[aə](?= (?:bir )?(?:oyunçu|qapıçı|hakim|işçi|könüllü|müəllim|nəfər) (?:çatmasa|çatışmasa)(?!\p{L}))/giu,
+    (_,space,group,noun)=>space+group+withCase(noun.toLocaleLowerCase('az')==='sinif'?'də':'da',noun.at(-1)));
+   output+=text.slice(cursor,parts[start].index)+restored;cursor=end;
   }
   start=last;
  }

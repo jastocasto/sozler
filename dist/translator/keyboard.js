@@ -80,6 +80,11 @@ for(const [short,full] of [['harda','harada'],['burda','burada'],['orda','orada'
 for(const [short,full] of [['heçnə','heç nə'],['heçnəyi','heç nəyi'],['heçnəyə','heç nəyə'],['heçnədən','heç nədən'],
  ['yoxdu','yoxdur'],['sağol','sağ ol'],['sağolun','sağ olun'],['neynim','nə edim'],['neyniyək','nə edək'],
  ['bağlıdı','bağlıdır'],['maraqlıdı','maraqlıdır'],['lazımdı','lazımdır']])add(short,full);
+// In texting the unstressed vowel in eləmək is often written as it sounds.
+for(const [typed,standard] of [['eliyən','eləyən'],['eliyəndə','eləyəndə'],['eliyənlər','eləyənlər'],
+ ['eləmiyin','eləməyin'],['eləmiyək','eləməyək'],['eləmiyən','eləməyən']])add(typed,standard);
+for(const ending of ['','yam','san','dur','yuq','sunuz','lar','larım','nun','nu','ya','da','dan'])
+ add('oyuncu'+ending,'oyunçu'+ending);
 
 function plausible(raw){
  const k=key(raw);

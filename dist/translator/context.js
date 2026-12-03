@@ -1,4 +1,5 @@
-export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=cdf07fc1392acb5b';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=e50d7b7aed40895e';
+export {messageSpans,chatClause,communityTitle} from './conversation.js?v=23c2abe3381a8867';
 import {clockReading} from './clock-readings.js?v=154359c8498f46be';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6e53dc73c91f2463';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';
@@ -60,6 +61,8 @@ function spokenCompounds(text) {
 
 const seriesEndings = {ni:'nı',nin:'nın',nə:'na',ndə:'nda',ndən:'ndan',dir:'dır'};
 const az = [
+ // Arada before a recurring day means “sometimes”.
+ words('arada(?= (?:bazar|bazar ertəsi|çərşənbə|cümə|şənbə|həftə sonu) günləri)','bəzən'),
  // An issue moving into the background means it receives less attention.
  words('(məsələ|məsələlər|müzakirələr|danışıqlar|təhsil|[iİ]slahatlar) arxa plana keç(di|dilər|ir|irlər|əcək|əcəklər|mədi|mədilər|mir|mirlər|məyəcək|məyəcəklər)',
   (_,subject,ending)=>subject+' daha az diqqət çək'+ending),

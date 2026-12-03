@@ -1,6 +1,27 @@
 {
   "revisions": [
     {
+      "word": "daha",
+      "pos": "particle",
+      "az": "Əvvəlkinə və ya başqasına nisbətən artıq dərəcədə.",
+      "en": "more, to a greater degree",
+      "example": ["İndi özümü daha yaxşı hiss edirəm.", "I feel better now."],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · daha",
+          "url": "https://azleks.az/dictionary/daha"
+        }
+      ],
+      "senses": [
+        {"az": "Say və miqdarla işlənəndə əlavə, üstəlik. Məsələn, «daha iki gün».", "en": "another, additional, as in “two more days”"},
+        {"az": "Sualda başqa, bundan əlavə. Məsələn, «Daha nə lazımdır?»", "en": "else, as in “What else do we need?”"},
+        {"az": "«Bir daha» ifadəsində yenə, bir dəfə də.", "en": "again, once more (bir daha)"},
+        {"az": "İnkarla işlənəndə artıq, bundan belə. Məsələn, «Daha oynamıram».", "en": "anymore, any longer, as in “I don’t play anymore”"},
+        {"az": "Vəziyyət dəyişəndə artıq, indi.", "en": "already, by now"},
+        {"az": "Keçmiş vaxtdan danışanda hələ o vaxt, lap o zamandan.", "en": "as early as, while still, as in “while still a child”"}
+      ]
+    },
+    {
       "word": "şey",
       "pos": "noun",
       "az": "Adını ayrıca çəkmədən haqqında danışdığımız əşya, iş və ya hadisə.",

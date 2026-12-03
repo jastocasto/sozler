@@ -26,7 +26,7 @@ version_imports(translator/'habit-readings.js',['../conjugation-engine.js','../c
 version_imports(translator/'time-readings.js',['../conjugation-engine.js','../conjugation-english.js','../conjugation-data.js'])
 version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-paradigms.js','./spoken-forms.js'])
 version_imports(translator/'chat-readings.js',['../usage-evidence.js','./keyboard.js'])
-version_imports(translator/'context.js',['./chat-readings.js','./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js','./word-senses.js','./habit-readings.js','./time-readings.js'])
+version_imports(translator/'context.js',['./chat-readings.js','./conversation.js','./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js','./word-senses.js','./habit-readings.js','./time-readings.js'])
 version_imports(translator/'modal-forms.js',['../conjugation-engine.js','../conjugation-data.js'])
 version_imports(translator/'engine.js',['./coverage.js','./context.js','./modal-forms.js'])
 ui=root/'sentence-ui.js'

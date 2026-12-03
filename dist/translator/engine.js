@@ -176,8 +176,23 @@ export function translateSelection(text,{before,after},progress=()=>{}){
  queue=job.catch(()=>reset());
  return job;
 }
-// A nonempty prefix can look successful to the worker. Retry only when a
-// long, punctuated sentence loses both its ending and much of its text.
+// The worker can report success for a single byte of a title, or return
+// malformed text. Apply the same checks to every decoding, including variants.
+function brokenOutput(input,answer){
+ if(answer.includes('\uFFFD')&&!input.includes('\uFFFD'))return true;
+ if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(answer))return true;
+ const words=input.match(/[\p{L}\p{N}]+/gu)||[];
+ const letters=answer.replace(/[^\p{L}\p{N}]/gu,'');
+ if(words.length&&!letters)return true;
+ if(words.join('').length>=9&&letters.length<=3){
+  const short=letters.toLowerCase(),keys=words.map(w=>w.toLowerCase());
+  if(!keys.includes(short)&&(short.length===1||words.length>=2&&keys.some(w=>w.startsWith(short))))return true;
+ }
+ // Both target languages use Latin script. Allow names and quotations that
+ // already use Cyrillic in the source, as well as explicit language questions.
+ return /\p{Script=Cyrillic}{2,}/u.test(answer)&&!/\p{Script=Cyrillic}/u.test(input)&&
+  !/russ(?:ian|ki)|rusca|rus dil|cyrillic|kiril|ukrain|ukrayn/iu.test(input);
+}
 function looksCutOff(input,answer){
  const closed=/[.!?…][”’"'»)]*$/u;
  return closed.test(input.trimEnd()) && !closed.test(answer) &&
@@ -217,7 +232,7 @@ function independentParts(input,source) {
  // Punctuation inside codes, URLs, or quotations can be part of the literal.
  if(/https?:\/\/|@|[`“”«»"]/u.test(input))return [];
  const sentences=segments(input,source,t=>t);
- const units=sentences.length>1?sentences:input.split(/(?<=;)\s+(?=\p{L})/u);
+ const units=sentences.length>1?sentences:input.split(/(?<=;)\s+(?=\p{L})|(?<=,)\s+(?=(?:but|yet|amma|lakin)\s)/iu);
  const parts=units.map(part=>part.trim()).filter(Boolean);
  return parts.length>1 && parts.every(part=>(part.match(/\p{L}+/gu)||[]).length>=3)?parts:[];
 }
@@ -229,11 +244,11 @@ async function recoverPassage(input,answer,source,progress,beam) {
  for(let i=0;i<parts.length;i+=12){
   const batch=parts.slice(i,i+12);
   const outputs=await infer(batch,source,progress,beam);
-  if(outputs.some((out,j)=>looksCutOff(batch[j],out) || unusuallyShort(batch[j],out,source)))return null;
+  if(outputs.some((out,j)=>brokenOutput(batch[j],out) || looksCutOff(batch[j],out) || unusuallyShort(batch[j],out,source)))return null;
   recovered.push(...outputs);
  }
  const result=recovered.join(' ');
- return result.length>answer.length && !unusuallyShort(input,result,source)?result:null;
+ return (brokenOutput(input,answer)||result.length>answer.length)&&!unusuallyShort(input,result,source)?result:null;
 }
 export function translateParts(texts,source,progress=()=>{},beam=3) {
  const job = queue.then(async()=>{
@@ -243,7 +258,7 @@ export function translateParts(texts,source,progress=()=>{},beam=3) {
    const answers=await infer(batch,source,progress,beam);
    const suspect=[];
    for(const [j,input] of batch.entries()){
-    if(looksCutOff(input,answers[j]))suspect.push(j);
+    if(brokenOutput(input,answers[j]) || looksCutOff(input,answers[j]))suspect.push(j);
     else if(unusuallyShort(input,answers[j],source)){
      // Length alone cannot invalidate an idiomatic translation. Only replace
      // it when separately translating complete units recovers missing text.
@@ -254,10 +269,19 @@ export function translateParts(texts,source,progress=()=>{},beam=3) {
     const retried=await infer(suspect.map(j=>batch[j]),source,progress,beam===1?3:1);
     for(const [k,j] of suspect.entries()){
      const retry=retried[k];
-     if(looksCutOff(batch[j],retry) || unusuallyShort(batch[j],retry,source)){
+     const broken=brokenOutput(batch[j],retry);
+     if(broken || looksCutOff(batch[j],retry) || unusuallyShort(batch[j],retry,source)){
       const recovered=await recoverPassage(batch[j],retry,source,progress,beam);
       if(recovered){answers[j]=recovered;continue;}
-      if(looksCutOff(batch[j],retry))throw failure('The translation appears incomplete. Try translating the clauses separately.');
+      // Short headings and chat messages often have no sentence ending.
+      // Give a failing phrase its own request with an explicit end boundary.
+      if(broken && /\p{L}$/u.test(batch[j]) && !/[\/@\x60]/u.test(batch[j])){
+       const [isolated]=await infer([batch[j]+'.'],source,progress,beam===1?3:1);
+       if(!brokenOutput(batch[j],isolated)&&!unusuallyShort(batch[j],isolated,source)){
+        answers[j]=isolated.replace(/\.$/u,'');continue;
+       }
+      }
+      if(broken || looksCutOff(batch[j],retry))throw failure('The translation appears incomplete. Try translating the clauses separately.');
      }
      answers[j]=retry;
     }
@@ -353,7 +377,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=21e946e64e9d7c34').catch(()=>null);
+const loadContext=()=>import('./context.js?v=8ea4a9ff98e36a1a').catch(()=>null);
 export async function translate(text,source,progress,beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -371,7 +395,11 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
   try {forms=await (await import('./modal-forms.js?v=ef9aac185b509200')).modalForms();}catch{}
  }
  const parts=[];
- for (const segment of segments(text,source,sentenceBoundaries)) {
+ const spans=context.messageSpans?.(text,source)||[{text}];
+ const units=Array.from(spans).flatMap(span=>span.literal!==undefined?[span]:
+  segments(span.text,source,sentenceBoundaries).map(segment=>({segment})));
+ for (const {segment,literal} of units) {
+  if(literal!==undefined){parts.push({segment:literal});continue;}
   const body=segment.trim();
   const steps=source==='en' && context.instructionSteps?.(body);
   if(steps){
@@ -383,8 +411,9 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
    }
    continue;
   }
-  const known=body && (reviewed?.(body,source) || (source==='az' && context.chatReply?.(body)) || scheduleReading(body,source));
-  const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms,await construction(body));
+  const conversation=body&&context.chatClause?.(body,source);
+  const known=body && (reviewed?.(body,source) || conversation?.answer || (source==='az' && context.chatReply?.(body)) || scheduleReading(body,source));
+  const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms,conversation||await construction(body));
   const sensePlans=prepared&&context.sensesFor?await context.sensesFor(prepared.input,source):[];
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.

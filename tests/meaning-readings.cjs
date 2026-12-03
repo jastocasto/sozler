@@ -2,8 +2,23 @@
 const assert=require('node:assert/strict');
 const {restoreModel,meaningText}=require('../dist/model.js');
 const {fetchJSON}=require('./layers.cjs');
-const model=restoreModel(fetchJSON('soz-core.json'),{fetchJSON});
+const core=fetchJSON('soz-core.json');
+// A legacy card with grammar first must choose the whole bilingual lexical pair.
+const legacyId=core.text.starterMeanings[0][0],note='Used to form the superlative of an adjective';
+core.text.starterMeanings.push([legacyId,'Qrammatik qeyd',note,[{az:'Qrammatik qeyd',en:note},{az:'lap çox',en:'most'}]]);
+const model=restoreModel(core,{fetchJSON});
+const legacy=model.nodes.find(n=>n.id===legacyId);
+assert.deepEqual([legacy.az,legacy.en],['lap çox','most']);
+const {sensePairs,englishCue}=require('../dist/study-answer.js');
+const daha=model.byWord.get('daha');
+assert.equal(englishCue(daha),'more, to a greater degree');
+model.ensureCardSenses(daha);
+assert(sensePairs(daha).some(s=>s.en.includes('anymore')&&s.az.includes('artıq')));
+assert.deepEqual(daha.definitionExample,['İndi özümü daha yaxşı hiss edirəm.','I feel better now.']);
 model.ensureText();
+assert.equal(sensePairs(daha)[0].en,'more, to a greater degree');
+assert(sensePairs(daha).every(s=>s.az&&!/iştirakçı|forms the comparative/iu.test(s.az+' '+s.en)));
+assert.equal(model.frequency(daha).rank,34);
 const formOnly=/^(?:(?:alternative|obsolete|archaic|nonstandard|dated|pronunciation|Yañalif|Derbent|Hamamlı and Qakh|dialectal(?: or colloquial)?|recessive|reflexive|causative|passive|intensive) (?:form|spelling|voice) of|(?:verbal noun|agent noun|broken plural|diminutive|misspelling|clipping|synonym) of)|\b(?:passiving|causativing|synonyming) of|^(?:having|without) (?:paired )?compound of/iu;
 for(const n of model.nodes){
  for(const sense of [n,...n.bilingualSenses||[]])assert(!formOnly.test(sense.en||''),n.w+' · '+sense.en);
