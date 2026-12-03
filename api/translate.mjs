@@ -1,4 +1,4 @@
-// The browser calls the shared engine directly. This endpoint is for API clients.
+// API clients can use the bundled grammar and dictionary. The site translates on device.
 import * as lookupModule from '../dist/sentence-lookup.js';
 const {maxLength,checkLength,characterCount}=lookupModule.default||globalThis.SozSentenceLookup;
 const json=(body,status=200,headers={})=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store',...headers}});
@@ -13,9 +13,9 @@ export async function POST(request){
  }
  try{checkLength(body.text);}catch{return json({error:'Input exceeds 3,000 characters.',maxLength},413);}
  try{
-  const {translateDetailed,spelling}=await import('../dist/translator/engine.js');
+  const {translateDetailed,spelling}=await import('../dist/translator/rule-engine.js');
   const [reading,corrected]=await Promise.all([translateDetailed(body.text,body.source),spelling(body.text,body.source)]);
-  return json({source:body.source,target:body.source==='en'?'az':'en',...reading,
+  return json({source:body.source,target:body.source==='en'?'az':'en',method:'rules',...reading,
    spelling:corrected===body.text?null:corrected,characters:characterCount(body.text),maxLength});
  }catch{return json({error:'The translation resources could not load.'},503);}
 }

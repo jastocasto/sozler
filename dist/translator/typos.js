@@ -1,9 +1,10 @@
 // Correct an unknown token only if a single common spelling is one keyboard edit away.
 // All exact dictionary headwords and productive noun/verb forms outrank a correction.
-import {lexicon} from './lexicon-data.js?v=00acda968377bfa3';
-import {lower,knownAzForm,fromEnglish,english,verbs,nominal,profile} from './transfer-lexicon.js?v=c80ef73379720976';
+import {lexicon,englishSpellings} from './lexicon-data.js?v=e196050d2204eb04';
+import {lower,knownAzForm,fromEnglish,english,verbs,nominal,profile} from './transfer-lexicon.js?v=8278d8f9455423f6';
 const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
 const indexes={},cache={az:new Map(),en:new Map()};
+const attestedEnglish=new Set(englishSpellings.split(' '));
 function keys(s){const out=new Set([s]);for(let i=0;i<s.length;i++)out.add(s.slice(0,i)+s.slice(i+1));return out;}
 function oneEdit(a,b){
  if(a===b||Math.abs(a.length-b.length)>1)return false;
@@ -39,7 +40,7 @@ export function repairWord(word,lang){
  if(word!==s||s.length<5||s.length>18||!/^[\p{Ll}]+$/u.test(s))return word;
  const saved=cache[lang];
  if(saved.has(s))return saved.get(s);
- const valid=lang==='en'?fromEnglish(s):knownAzForm(s);
+ const valid=lang==='en'?(attestedEnglish.has(s)||fromEnglish(s)):knownAzForm(s);
  let result=s;
  if(!valid){
   const index=vocabulary(lang),near=new Set();

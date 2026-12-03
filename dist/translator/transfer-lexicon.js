@@ -1,5 +1,5 @@
 // Lexical transfer uses the same declensions and finite forms as the study screens.
-import {lexicon,memory,names} from './lexicon-data.js?v=00acda968377bfa3';
+import {lexicon,memory,names} from './lexicon-data.js?v=e196050d2204eb04';
 import * as azVerbs from '../conjugation-engine.js?v=8ced3bbdbca4ecaa';
 import * as enVerbs from '../conjugation-english.js?v=b33688c709094d57';
 import * as nouns from '../morphology.js?v=f9c5031e90a2835c';
@@ -122,6 +122,16 @@ export function readVerbs(word){
   const out=[];
   for(const row of candidates(s,'v')){
    const p=profile(row);
+   // The reported past also uses -ıb/-ib/-ub/-üb in the second and third persons.
+   // Keep its person and tense when a nearby present-tense spelling is more frequent.
+   if(/[ıiuü]b(?:s[aə]n|s[ıiuü]n[ıiuü]z|l[aə]r|d[ıiuü]r(?:l[aə]r)?)?$/u.test(s)){
+    for(const negative of [false,true]){
+     const base=verbs.make(p,'converb_ip',2,negative);
+     const {A,I}=verbs.harmony(base);
+     const endings=[[1,'s'+A+'n'],[2,''],[2,'d'+I+'r'],[4,'s'+I+'n'+I+'z'],[5,'l'+A+'r'],[5,'d'+I+'rl'+A+'r']];
+     for(const [person,ending] of endings)if(base+ending===s)out.push({row,tense:'perfect',negative,person});
+    }
+   }
    for(const tense of tenses)for(const negative of [false,true])for(let person=0;person<6;person++){
     const form=verbs.make(p,tense,person,negative);
     if(form===s)out.push({row,tense,negative,person});

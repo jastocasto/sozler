@@ -22,7 +22,7 @@ export async function spelling(text,lang){
   return replacement?asTyped(replacement,word,lang):raw;
  });
  const standard=lang==='az'?await readChatText(fixed):fixed;
- const {repairWord}=await import('./typos.js?v=47729cd56f407328');
+ const {repairWord}=await import('./typos.js?v=206ce033b06bae84');
  const repaired=standard.replace(token,(raw,word)=>{
   if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5)return raw;
   return repairWord(word,lang);

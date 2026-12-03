@@ -1,18 +1,28 @@
 # English–Azerbaijani translation
 
-Tərcümə runs the same deterministic translator in the browser and at `POST /api/translate`. The page loads static dictionaries and grammar tables. Its text stays on the device. The optional endpoint accepts JSON such as `{"source":"az","text":"Biz uje evdəyik."}` and returns the translation, completeness, unresolved spans, spelling suggestion and character count. It uses the Node.js runtime and keeps responses out of shared caches.
+Tərcümə translates in the browser using Mozilla's English–Azerbaijani Bergamot models. The browser downloads a same-origin pack the first time it needs each direction, verifies each file's size and SHA-256 digest, and stores it on the device. English to Azerbaijani uses 35.6 MB and Azerbaijani to English uses 37.2 MB. To reopen the site offline, save the app in settings and use each desired language direction while online. Browser storage eviction can require a new download.
 
-Both entry points accept 3,000 Unicode graphemes, including spaces and paragraph breaks. The browser keeps an oversized paste available for editing. The endpoint returns HTTP 413. An unresolved span remains visible between ⟦ and ⟧. Ambiguous slang, idioms and complex clauses can still require a human reading.
+The page keeps the user's text on the device. Reviewed translations, Azerbaijani keyboard restoration, spelling suggestions, Latin-script Russian expressions and contextual grammar work alongside the sentence model. Each paragraph keeps its own result and the original line breaks. If a pack is unavailable, the dictionary and grammar supply a fallback. Unresolved source text appears between ⟦ and ⟧.
 
-To rebuild the lexical tables after dictionary or lesson changes, run `python scripts/version_assets.py` and `python scripts/build_offline.py`. The pinned Tatoeba development pairs are used as translation memory and excluded from independent evaluation. Attribution is in `dist/translator/NOTICE.txt`.
+The optional `POST /api/translate` endpoint serves the bundled grammar and translation memory to API clients. It accepts JSON such as `{"source":"az","text":"Biz uje evdəyik."}` and returns `method: "rules"`, the translation, completeness, unresolved spans, spelling suggestion and character count. Responses use `private, no-store`.
 
-Run `node tests/translation-offline.cjs` for the two directions, code switching, input limits, API parity and local execution. `scripts/evaluate_translation.cjs` runs the separate meaning checks in Chromium. A pass checks selected elements of meaning. The checks reject bracketed source text.
+Both entry points accept up to 3,000 Unicode graphemes, including spaces and paragraph breaks. An oversized paste stays in the browser field for editing. The endpoint returns HTTP 413.
 
-## December 3 audit
+To regenerate the lexical tables and offline asset versions, run `python scripts/version_assets.py` followed by `python scripts/build_offline.py`. The build uses the site's English definitions and bilingual examples to protect attested spellings. The pinned Tatoeba development pairs supply translation memory. See the attributions in `dist/translator/NOTICE.txt`.
 
-The static engine passed 21 of the 38 existing sentence meaning checks. The earlier on-device neural engine passed 38 on the same inputs. On a separate deterministic sample of 48 FLORES development sentences per direction, the static engine returned one complete reading and 46 partial readings from English. From Azerbaijani, it returned 43 partial readings. Here, complete measures coverage of the input. Fluency and fidelity require a separate assessment.
+## December 3 evaluation
 
-To reproduce the coverage sample, serve `dist` locally. Run `node scripts/evaluate_translation.cjs LOCAL_URL CHROMIUM_PATH FLORES_EVALUATION_DIR --coverage-sample`. The evaluation directory contains `en-az/flores-dev.en` and `az-en/flores-dev.az` from Mozilla's published evaluation data.
+| Measure | Grammar and dictionary | Current browser translator |
+| --- | ---: | ---: |
+| Focused sentence meaning checks passed | 21/38 | 38/38 |
+| FLORES development passages returning a complete result, English → Azerbaijani | 1/48 | 48/48 |
+| FLORES development passages returning a complete result, Azerbaijani → English | 0/48 | 48/48 |
+
+A focused check looks for specified elements of meaning. A complete result indicates that the engine returned text for the whole passage. Translation fidelity is measured separately against human references. On a separate FLORES test sample of 48 passages per direction, the site's chrF++ was **43.17 into Azerbaijani** and **52.04 into English**. Mozilla's archived Google outputs scored **45.00** and **57.20**, respectively. These scores measure overlap with the reference wording.
+
+Mobile-sized Chromium tests covered the two editing fields, a cold offline reopen after saving the app and both packs, a first download interrupted and retried, spelling suggestions and the input limit. Both directions preserved every timestamp or year in two 3,000-character stress passages. Run `node tests/translation-pack-recovery.cjs` for worker and fallback regressions and `node tests/translation-offline.cjs` for spelling, grammar, and API checks.
+
+Serve `dist` locally to run `node scripts/evaluate_translation.cjs LOCAL_URL CHROMIUM_PATH`. Add `FLORES_EVALUATION_DIR --coverage-sample` for development coverage or `FLORES_EVALUATION_DIR --google-sample` for the comparison. Pass the comparison's JSONL output to `scripts/score_translation.py` with SacreBLEU installed.
 
 ## Historical neural-engine experiments
 

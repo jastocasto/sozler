@@ -5,7 +5,7 @@ const {characterCount,maxLength,interpret}=require('../dist/sentence-lookup.js')
  global.fetch=async()=>{unexpected.push('fetch');throw Error('Unexpected network request');};
  global.Worker=class {constructor(){unexpected.push('worker');throw Error('Unexpected worker');}};
  global.Translator={create(){unexpected.push('model');throw Error('Unexpected translation model');}};
- const {translateDetailed:read,translateParts,translateSelection,spelling}=await import('../dist/translator/engine.js');
+ const {translateDetailed:read,translateParts,translateSelection,spelling}=await import('../dist/translator/rule-engine.js');
  const {POST,GET}=await import('../api/translate.mjs');
  const cases=[
   ['en','My sister sent a letter to the teacher.','Mənim bacım müəllimə bir məktub göndərdi.'],
@@ -32,7 +32,10 @@ const {characterCount,maxLength,interpret}=require('../dist/sentence-lookup.js')
   const r=await read(source,lang);assert.equal(r.complete,true,source);assert.equal(r.text,target,source);
  }
  assert.equal(await spelling('təqaüdə çıxmış məşqçiyəm','az'),'təqaüdə çıxmış məşqçiyəm');
+ const reported='Dərsi gələn aya keçiriblər. Dünən görüblər, amma siz gəlməyibsiniz.';
+ assert.equal(await spelling(reported,'az'),reported);
  assert.equal(await spelling('a bicylce and a tickte','en'),'a bicycle and a ticket');
+ assert.equal(await spelling('The envelope contained a tickte.','en'),'The envelope contained a ticket.');
  assert.equal(await spelling('Ya ne znayu. @tommorow https://example.org/recieve','az'),'Ya ne znayu. @tommorow https://example.org/recieve');
  assert.equal(await spelling('dunen mektebe getdim','az'),'dünən məktəbə getdim');
  const literal='https://example.org/a?x=2';

@@ -1,208 +1,99 @@
-// Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=8ced3bbdbca4ecaa';
 import * as lookupModule from '../sentence-lookup.js?v=d0b2bbddd7cf7056';
-import * as context from './context.js?v=f5e2ef383e75c5e4';
-import {exampleReading} from './example-transfer.js?v=8caef79476661257';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=ff1835d5452e99ac';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=c80ef73379720976';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,reportingFrame,relativeReading,unfold} from './transfer.js?v=488af3c9be9b831d';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=7af33e701876cb4d';
+import {remembered} from './transfer-lexicon.js?v=8278d8f9455423f6';
+
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const target=lang=>lang==='az'?'en':'az';
-const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});
-const understood=text=>({text,unresolved:[]});
-const noPeriod=s=>s.replace(/[.!?…]+$/u,'');
-const firstLower=(s,lang)=>s.replace(lang==='en'?/^(?:The|A|An|We|They|You|It|My|Our|This|That|There|Do|Will|Can|Did|Is|Are|Come|Let|Send|Go|Help|Wait|Give|Please|She|He)\b/u:/^(?:Mən|Mənim|Biz|Bizim|Sən|Siz|O|Onlar|Bu|Bir|İndi|Sabah)(?!\p{L})/u,w=>w.toLocaleLowerCase(lang));
-const keepEnd=(value,end)=>end?noPeriod(value)+end:value;
-const standalone={az:{'sağ ol':'Thank you','çox sağ ol':'Thank you very much','dəyməz':"You're welcome",'bilmirəm':"I don't know",'əlbəttə':'Of course','hələlik':'Bye','problem yoxdur':'No problem','salam':'Hello','yaxşı':'Okay','necəsən':'How are you?','danışarıq':"We'll talk later",'gəl':'Come','yeri gəlmişkən':'By the way'},en:{'hello':'Salam','hi':'Salam','thank you':'Sağ olun','no problem':'Problem yoxdur','of course':'Əlbəttə','see you later':'Sonra görüşərik','goodbye':'Hələlik'}};
+const rules=()=>import('./rule-engine.js?v=a323fc2f6a4f5a1d');
+const neural=()=>import('./device.js?v=6f90dae7a627e7cf');
+const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
+
 function validate(text,source){
  lookup.checkLength(text);
  if(source!=='en'&&source!=='az')throw new RangeError('Choose English or Azerbaijani.');
 }
-function exact(text,lang,reviewed){
- let known=lookup.exactTranslation(text,lang);
- if(known && text.endsWith('?') && !known.endsWith('?'))known=null;
- return known||(reviewed&&text.length<=160?reviewed(text,lang):null)||null;
+function savedReading(text,source,reviewed){
+ const result=reviewed?.(text,source)||lookup.exactTranslation(text,source)||remembered(text,source);
+ if(!result||text.endsWith('?')&&!result.endsWith('?'))return '';
+ return /[.!?]$/u.test(text)&&!/[.!?]$/u.test(result)?result+text.at(-1):result;
 }
-function splitSentences(text,lang){
- const safe=context.sentenceBoundaries(text);
- if(typeof Intl.Segmenter==='function'){
-  return Array.from(new Intl.Segmenter(lang,{granularity:'sentence'}).segment(safe),m=>text.slice(m.index,m.index+m.segment.length));
- }
- return Array.from(safe.matchAll(/[^.!?…]*[.!?…]+[”"']*\s*|[^.!?…]+$/gu),m=>text.slice(m.index,m.index+m[0].length));
-}
-async function frameFor(s,lang,conversation){
- if(conversation?.input)return conversation;
- const habit=await context.habitGrammarFor(s,lang);
- const timed=await context.timeFrame(s,lang);
- if(timed?.input)return timed;
- const habitFrame=habit?.(s,lang);if(habitFrame)return habitFrame;
- let forms;
- if(lang==='az'&&context.needsModalForms(s))forms=await (await import('./modal-forms.js?v=e52cce154cb3aa4a')).modalForms();
- return context.clauseReading(s,lang,forms);
-}
-const joins={en:{but:'amma',because:'çünki',and:'və',or:'yaxud',so:'ona görə də'},az:{amma:'but',lakin:'but',çünki:'because',və:'and',yaxud:'or',ona_görə_də:'so'}};
-async function clause(text,lang,reviewed,depth=0,joinClauses=true){
- if(depth>8)return null;
- const end=text.match(/[.!?…]+$/u)?.[0]||'',body=end?text.slice(0,-end.length).trim():text.trim();
- if(!body)return text;
- const known=exact(text,lang,reviewed);if(known)return keepEnd(known,end);
- const conversation=context.chatClause(text,lang);
- if(conversation?.answer)return conversation.answer;
- const canonical=lang==='az'?nativeCodeSwitch(text):text;
- if(canonical!==text)return clause(canonical,lang,reviewed,depth+1);
- if(lang==='az'&&/^gəl(?:in)?,\s+/iu.test(text)){
-  const proposal=await clause(text.replace(/^gəl(?:in)?,\s+/iu,''),lang,reviewed,depth+1);
-  if(proposal&&/^let['’]s\b/iu.test(proposal))return proposal;
- }
- const reply=lang==='az'&&context.chatReply(text);
- if(reply)return reply;
- const schedule=context.scheduleReading(text,lang);if(schedule)return schedule;
- const saved=remembered(text,lang)||exampleReading(text,lang);if(saved)return saved;
- const phrase=Object.hasOwn(standalone[lang],lower(body,lang))&&standalone[lang][lower(body,lang)];
- if(phrase)return keepEnd(phrase,end);
- if(/^(?:https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|[@#][\p{L}\p{N}_]+|`[^`]*`|[\d.,:/+-]+)$/u.test(body))return text;
- const wrapped=/^(["“«(])([\s\S]+)(["”»)])$/u.exec(body);
- if(wrapped&&({'"':'"','“':'”','«':'»','(':')'})[wrapped[1]]===wrapped[3]){
-  const inner=await clause(wrapped[2],lang,reviewed,depth+1);if(inner)return wrapped[1]+inner+wrapped[3]+end;
- }
- const frame=await frameFor(text,lang,conversation);
- if(frame?.input&&frame.render&&lower(frame.input,lang)!==lower(text,lang)){
-  const inner=await clause(frame.input,lang,reviewed,depth+1);
-  if(inner){const value=frame.render(inner);if(value)return value;}
- }
- if(lang==='en'){
-  const steps=context.instructionSteps(text);
-  if(steps){const answers=[];for(const step of steps)answers.push(await clause(step,lang,reviewed,depth+1));if(answers.every(Boolean))return answers.join(' ');}
- }
- const report=reportingFrame(body,lang);
- if(report?.answer)return keepEnd(report.answer,end);
- if(report?.main){
-  const nested=await clause(report.main+end,lang,reviewed,depth+1);
-  if(nested)return report.render(nested);
- }
- const relative=relativeReading(body,lang);if(relative)return keepEnd(relative,end);
- const timed=timeComposition(body,lang);
- if(timed){
-  const main=await clause(timed.main+end,lang,reviewed,depth+1);
-  if(main)return timed.render(main);
- }
- const restText=lower(body,lang);
- for(const [prefix,label] of Object.entries(unfold[lang])){
-  if(!restText.startsWith(prefix+' ')&&!restText.startsWith(prefix+','))continue;
-  const child=body.slice(prefix.length).replace(/^[,\s]+/u,'');
-  if(!child)continue;
-  const inner=await clause(child+end,lang,reviewed,depth+1);
-  if(inner)return initial(label,target(lang))+' '+firstLower(inner,target(lang));
- }
- // Try the whole clause before splitting: “the teacher and my sister” belongs together.
- const protectedInput=/(?:https?:\/\/|www\.|[@#]\w|[\x60]|\S@\S)/iu.test(text);
- if(!protectedInput){
-  const clarified=context.clarify(text,lang,{inferQuestion:false});
-  if(clarified!==text){
-   const reading=await clause(clarified,lang,reviewed,depth+1,joinClauses);
-   if(reading)return context.restoreTerms(text,reading,lang);
-  }
- }
- const parsed=transfer(body,lang,end.includes('?'));
- if(parsed)return keepEnd(parsed,end);
- const conjunction=lang==='en'?/[, ]+\b(but|because|and|or|so)\s+/giu:/[, ]+(amma|lakin|çünki|və|yaxud|ona görə də)\s+/giu;
- if(joinClauses){
-  const matches=Array.from(body.matchAll(conjunction));
-  if(matches.length){
-   let cursor=0,output='';
-   for(const match of matches){
-    const left=await clause(body.slice(cursor,match.index),lang,reviewed,depth+1,false);
-    if(!left){output='';break;}
-    output+=(output?firstLower(noPeriod(left),target(lang)):noPeriod(left))+' '+joins[lang][lower(match[1],lang).replaceAll(' ','_')]+' ';
-    cursor=match.index+match[0].length;
-   }
-   if(output){const last=await clause(body.slice(cursor)+end,lang,reviewed,depth+1,false);if(last)return output+firstLower(last,target(lang));}
-  }
- }
- if(!end.includes('?')){
-  const phrase=nounPhrase(body,lang);
-  if(phrase)return keepEnd(phrase,end);
- }
- if(!body.includes(' ')||body.split(/\s+/u).length<=3){
-  const gloss=singleMeaning(body,lang);if(gloss)return keepEnd(gloss,end);
- }
- return null;
-}
-// A clause outside the grammar stays visible verbatim. Around punctuation we can
-// still render complete clauses on either side, retaining the original line layout.
-async function cover(original,lang,reviewed){
- const repaired=await spelling(original,lang);
- const inner=await clause(repaired,lang,reviewed);
- if(inner){
-  const plans=await context.sensesFor(repaired,lang);
-  if(plans.length){
-   for(let attempt=0;attempt<2;attempt++){
-    const retry=context.senseRetry(repaired,plans,inner,attempt);
-    if(!retry)break;
-    const candidate=await clause(retry.rewrite(),lang,reviewed);
-    if(candidate){const resolved=retry.restore(candidate);if(resolved)return understood(resolved);}
-   }
-  }
-  return understood(inner);
- }
- const chunks=original.split(/([,;:][ \t]+|[ \t]+[—–][ \t]+)/u);
- if(chunks.length>1){
-  const parts=[];
-  for(let i=0;i<chunks.length;i++)parts.push(i%2?understood(chunks[i]):await cover(chunks[i],lang,reviewed));
-  if(parts.some((p,i)=>i%2===0&&!p.unresolved.length))return {text:parts.map(p=>p.text).join(''),unresolved:parts.flatMap(p=>p.unresolved)};
- }
- const groups=partialGroups(original,lang);
- if(groups){
-  const unresolvedParts=[];
-  const text=groups.map(p=>{
-   if(p.text)return p.text;
-   const raw=p.source.trim();
-   if(!/[\p{L}\p{N}]/u.test(raw))return p.source;
-   unresolvedParts.push(raw);
-   return p.source.replace(raw,()=>unresolved(raw).text);
-  }).join('');
-  return {text,unresolved:unresolvedParts};
- }
- return unresolved(original);
-}
-export async function translateDetailed(text,source,progress=()=>{},reviewed){
+export async function translateDetailed(text,source,progress=()=>{},reviewed,beam=3){
  validate(text,source);
- const parts=[];
- for(const span of context.messageSpans(text,source)){
-  if(span.literal!==undefined){parts.push(understood(span.literal));continue;}
-  for(const segment of splitSentences(span.text,source)){
-   const body=segment.trim();
-   if(!body){parts.push(understood(segment));continue;}
-   const start=segment.indexOf(body);
-   const p=await cover(body,source,reviewed);
-   parts.push({...p,text:segment.slice(0,start)+p.text+segment.slice(start+body.length)});
+ let unavailable=supportsModel()?null:'unsupported-device',fallbackReason;
+ const parts=[],methods=new Set(),unresolved=[];
+ const saved=(part,lang)=>savedReading(part,lang,reviewed);
+ // Keep the exact line separators. A failing paragraph must not discard the
+ // successful translations on either side or retry a failed download for each line.
+ for(const line of text.split(/([\r\n]+)/u)){
+  if(!/\p{L}/u.test(line)){parts.push(line);continue;}
+  const body=line.trim();
+  let answer=saved(body,source),method='reviewed';
+  if(!answer&&!unavailable){
+   try{
+    const model=await neural();
+    answer=await model.translate(body,source,progress,beam,saved);
+    if(!answer?.trim())throw new Error('Empty translation result');
+    method='device';
+   }catch(error){
+    if(error.stage==='incomplete')fallbackReason='incomplete-output';
+    else unavailable='model-unavailable';
+   }
   }
+  if(!answer){
+   const fallback=await (await rules()).translateDetailed(body,source,progress,reviewed);
+   answer=fallback.text;unresolved.push(...fallback.unresolved);
+   fallbackReason=unavailable||fallbackReason;method='rules';
+  }
+  parts.push(line.replace(body,()=>answer));
+  methods.add(method);
  }
- const gaps=parts.flatMap(p=>p.unresolved);
- return {text:parts.map(p=>p.text).join(''),complete:gaps.length===0,unresolved:gaps};
+ let method='literal';
+ for(const candidate of ['reviewed','rules','device'])if(methods.has(candidate))method=candidate;
+ if(methods.has('rules')&&methods.has('device'))method='mixed';
+ return {text:parts.join(''),method,complete:!unresolved.length,unresolved,...(fallbackReason&&{fallbackReason})};
 }
-export async function translate(text,source,progress,legacyBeam,reviewed){
- return (await translateDetailed(text,source,progress,reviewed)).text;
+export async function translate(text,source,progress,beam,reviewed){
+ return (await translateDetailed(text,source,progress,reviewed,beam)).text;
 }
-export async function translateParts(texts,source,progress){
- if(!Array.isArray(texts))throw new TypeError('Expected text segments.');
+export async function translateParts(texts,source,progress,beam){
+ if(!Array.isArray(texts)||texts.some(text=>typeof text!=='string'))throw new TypeError('Expected text segments.');
  validate(texts.join(''),source);
- const outputs=[];for(const text of texts)outputs.push((await translateDetailed(text,source,progress)).text);
- return outputs;
+ const answers=texts.slice(),pending=[];
+ for(const [i,text] of texts.entries()){
+  if(!/\p{L}/u.test(text))continue;
+  const saved=savedReading(text,source);
+  if(saved)answers[i]=saved;
+  else pending.push(i);
+ }
+ if(!pending.length)return answers;
+ if(supportsModel()){
+  try{
+   const normalized=await Promise.all(pending.map(i=>spelling(texts[i],source)));
+   const inputs=source==='az'?normalized.map(nativeCodeSwitch):normalized;
+   const results=await (await neural()).translateParts(inputs,source,progress,beam);
+   pending.forEach((i,j)=>{answers[i]=results[j];});
+   return answers;
+  }catch{ /* Resolve the original segments with the bundled dictionary. */ }
+ }
+ const fallback=await (await rules()).translateParts(pending.map(i=>texts[i]),source,progress);
+ pending.forEach((i,j)=>{answers[i]=fallback[j];});
+ return answers;
 }
 export async function translateSelection(text,span,progress){
  validate(text,'az');
- if(span&&text.trim()&&lookup.characterCount((span.before||'')+text+(span.after||''))<=lookup.maxLength){
-  const full=(span.before||'')+text+(span.after||''),start=(span.before||'').length;
-  const plans=(await context.sensesFor(full,'az')).filter(p=>p.token.start>=start&&p.token.end<=start+text.length);
-  const plan=plans.find(p=>p.token.start===start&&p.token.end===start+text.length);
-  if(plan?.plainNoun){
-   const meaning=lower(text.trim(),'az')===plan.entry.word?plan.entry.singular:plan.entry.plural;
-   return context.formatSenseSelection(meaning,plans,text,span.before||'');
+ if(span&&text.trim()&&supportsModel()){
+  const before=span.before||'',after=span.after||'';
+  if(lookup.characterCount(before+text+after)<=lookup.maxLength){
+   try{
+    const projected=await (await neural()).translateSelection(text,{before,after},progress);
+    if(projected)return projected;
+   }catch{ /* The reader can still resolve a selection without the pack. */ }
   }
  }
- const reading=await translateDetailed(text,'az',progress);
- return reading.complete?reading.text:null;
+ return (await rules()).translateSelection(text,span,progress);
 }
-export function available(source){return Promise.resolve(source==='az'||source==='en');}
+export async function available(source){
+ if(!supportsModel()||!['en','az'].includes(source))return false;
+ try{return await (await neural()).available(source);}catch{return false;}
+}
 export {spelling};

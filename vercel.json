@@ -9,6 +9,15 @@
   ],
   "headers": [
     {
+      "source": "/translation-packs/:digest/:file",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/:page(index\\.html)?",
       "headers": [
         {
@@ -47,7 +56,7 @@
   ],
   "functions": {
     "api/translate.mjs": {
-      "includeFiles": "dist/{translator/*,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js}"
+      "includeFiles": "dist/{translator/*.js,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js}"
     }
   }
 }

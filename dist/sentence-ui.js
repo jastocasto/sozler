@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=ff1835d5452e99ac',context:'./translator/context.js?v=f5e2ef383e75c5e4',engine:'./translator/engine.js?v=283bce13b0c5d334',register:'./translator/register.js?v=12b96e8d78b64edf'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=7af33e701876cb4d',context:'./translator/context.js?v=f5e2ef383e75c5e4',engine:'./translator/engine.js?v=08cf389f3f883629',register:'./translator/register.js?v=12b96e8d78b64edf'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -273,7 +273,8 @@ function mount({host,model,analyze,navigate,openWord}) {
   try{
    const engine=await loadRuntime('engine');
    if(job.id!==revision || !visible)return;
-   const reading=await engine.translateDetailed(job.original,job.result.source,undefined,reviewedSentence);
+   const progress=message=>{if(job.id===revision&&visible)status.textContent=message;};
+   const reading=await engine.translateDetailed(job.original,job.result.source,progress,reviewedSentence);
    if(job.id!==revision||!visible)return;
    if(reading.complete)complete(job,reading.text,null,true,[],context);
    else {
@@ -281,6 +282,16 @@ function mount({host,model,analyze,navigate,openWord}) {
     field.value=reading.text;field.rows=1;field.classList.add('interpret-result');fitResult(field);
     status.textContent='⟦ ⟧ içindəki hissələr üçün tərcümə tapılmadı.';
     unfinished=false;more(job.result,job.text,null,false,[]);
+   }
+   if(reading.fallbackReason){
+    const notes={
+     'unsupported-device':'Bu brauzerdə lüğət və qrammatika ilə tərcümə edildi.',
+     'model-unavailable':'Dil paketi açıla bilmədi. Tərcümə üçün lüğət və qrammatikadan istifadə edildi.',
+     'incomplete-output':'Bəzi hissələr üçün lüğət və qrammatikadan istifadə edildi.'
+    };
+    const note=notes[reading.fallbackReason];
+    status.textContent=[note,status.textContent].filter(Boolean).join(' ');
+    retry.hidden=reading.fallbackReason==='unsupported-device';
    }
   } catch(error){fail(job,error);}
   finally{
@@ -349,7 +360,7 @@ function mount({host,model,analyze,navigate,openWord}) {
     if(reviewedWhole){unfinished=false;return;}
    }
    if(source==='az' && job.text.includes(' ') && job.text.length<=60){
-    try {await model.ensureText();} catch { /* Continue with the static translator. */ }
+    try {await model.ensureText();} catch { /* Continue with the sentence translator. */ }
     if(id!==revision)return;
     const expression=expressionReading(job.text);
     if(expression){complete(job,expression.text,expression);return;}
