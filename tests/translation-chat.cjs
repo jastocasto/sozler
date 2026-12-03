@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 (async()=>{
- const {standardChatText,chatReply}=await import('../dist/translator/chat-readings.js');
+ const {standardChatText,readChatText,spellingReadings,chatReply}=await import('../dist/translator/chat-readings.js');
  const {translate}=await import('../dist/translator/engine.js');
  const {clauseReading}=await import('../dist/translator/clause-readings.js');
  assert.equal(clauseReading('Görəsən, açar haradadır','az').input,'açar haradadır?');
@@ -29,6 +29,34 @@ const assert=require('node:assert/strict');
   'chox-yaxwi', 'Chox123', 'yaxwi_1', 'https://yaxwi.az/chox', 'cox@example.com',
   'www.chox.az', 'yaxwi.txt', '@yaxwi', '#chox', '`ferqi yoxdu`'])
   assert.equal(standardChatText(literal),literal);
+ // New letter combinations, inflections and spoken person endings use the same reader.
+ for(const [raw,expected] of [
+  ['Sen nece kitab oxumusan?', 'Sən neçə kitab oxumusan?'],
+  ['Bu soz nece yazilir?', 'Bu söz necə yazılır?'],
+  ['Neçə səhifə? O necə kitab oxuyur?', 'Neçə səhifə? O necə kitab oxuyur?'],
+  ['bir nece gun', 'bir neçə gün'], ['nece', 'nece'],
+  ['Nece yashiniz var?', 'Neçə yaşınız var?'],
+  ['Mende kitab var. Mende gelirem.', 'Məndə kitab var. Mən də gəlirəm.'],
+  ['Shekilleri gonder.', 'Şəkilləri göndər.'],
+  ['hediyyelerimi gonderdim', 'hədiyyələrimi göndərdim'],
+  ['Neynirsiz?', 'Nə edirsiniz?'], ['Neynirem?', 'Nə edirəm?'],
+  ['Goresen, ushaqlar hardadi?', 'Görəsən, uşaqlar haradadır?'],
+  ['eliyirik', 'eləyirik'], ['hardasiz?', 'haradasınız?'],
+  ['Men fayli WhatsApp ile gonderdim.', 'Mən faylı WhatsApp ilə göndərdim.'],
+  ['Ali Cox met Will at the show.', 'Ali Cox met Will at the show.'],
+  ['The men met at the show.', 'The men met at the show.'],
+  ['Qalib gəldi.', 'Qalib gəldi.'], ['qalib olmaq', 'qalib olmaq'],
+  ['Sizin kitabınızı dünən oxudum.', 'Sizin kitabınızı dünən oxudum.'],
+  ['De ki, razı ol.', 'De ki, razı ol.'],
+  ['@gonder https://gonder.az/fayli `yaxwi`', '@gonder https://gonder.az/fayli `yaxwi`']
+ ]){
+  assert.equal(await readChatText(raw),expected,raw);
+  assert.equal(await readChatText(expected),expected,'repeat: '+raw);
+ }
+ assert.deepEqual(spellingReadings('nece?'),[['necə','How?'],['neçə','How many?']]);
+ assert.equal(spellingReadings('nece kitab?'),null);
+ assert.equal(spellingReadings('Seher'),null);
+ assert.equal(await translate('Neynirsiz?', 'az'), 'What are you doing?');
  assert.equal(chatReply('Gələn var.'),'');
  assert.equal(chatReply('Fərqi yoxdur?'),'');
  assert.equal(chatReply('Onun üçün fərqi yoxdur.'),'');

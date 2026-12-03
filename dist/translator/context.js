@@ -1,4 +1,4 @@
-export {standardChatText,chatReply} from './chat-readings.js?v=3dd3fd0c8b663b54';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=6c860285e92087e5';
 import {clockReading} from './clock-readings.js?v=154359c8498f46be';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6e53dc73c91f2463';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';

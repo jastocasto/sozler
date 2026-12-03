@@ -57,7 +57,56 @@ export function standardChatText(text) {
  return cursor ? output + text.slice(cursor) : text;
 }
 
+// Only Azerbaijani translation needs the larger keyboard model. The reviewed
+// phrase reader still works if the optional download is interrupted.
+export async function readChatText(text){
+ let keyboard;
+ try {keyboard=await import('./keyboard.js?v=97797b4cc2f7d50c');} catch {return standardChatText(text);}
+ // Restore each uninterrupted run of words independently. Punctuation, a new
+ // message or an identifier ends the context used for choosing a spelling.
+ const parts=Array.from(text.matchAll(tokens));
+ let output='',cursor=0;
+ for(let start=0;start<parts.length;start++){
+  if(!parts[start][1])continue;
+  let last=start;
+  while(last+1<parts.length&&parts[last+1][1]&&
+   /^[ \t]+$/u.test(text.slice(parts[last].index+parts[last][0].length,parts[last+1].index)))last++;
+  const end=parts[last].index+parts[last][0].length;
+  const run=text.slice(parts[start].index,end);
+  const original=parts.slice(start,last+1).map(p=>lower(p[0]));
+  if(!keyboard.englishRun(original)){
+   const exact=standardChatText(run);
+   const matches=Array.from(exact.matchAll(tokens));
+   const words=matches.map(p=>lower(p[0]));
+   const context=keyboard.keyboardContext(words);
+   let pos=0;
+   output+=text.slice(cursor,parts[start].index);
+   for(const [i,part] of matches.entries()){
+    const word=keyboard.keyboardWord(words[i],part[0],words,i,context);
+    if(!word||word===words[i])continue;
+    output+=exact.slice(pos,part.index)+withCase(word,part[0]);
+    pos=part.index+part[0].length;
+   }
+   output+=exact.slice(pos);cursor=end;
+  }
+  start=last;
+ }
+ return cursor?output+text.slice(cursor):text;
+}
+
 // Natural English for a complete reply. Longer messages still go to the sentence model.
+const ambiguousWords=new Map([
+ ['nece',[['necə','How?'],['neçə','How many?']]],
+ ['seher',[['səhər','Morning'],['şəhər','City']]],
+ ['mende',[['məndə','With me'],['mən də','Me too']]],
+ ['sende',[['səndə','With you'],['sən də','You too']]]
+]);
+export function spellingReadings(text){
+ const word=text.trim().replace(/[?!.,]+$/u,'');
+ if(word!=='seher'&&word.toLowerCase()==='seher')return null;
+ return ambiguousWords.get(word.toLowerCase())||null;
+}
+
 const replies = new Map(Object.entries({
  'baş üstə':'Will do.', 'fərqi yoxdur':'It makes no difference.', 'mən də':'Me too.',
  'görüşərik':'See you later.', 'başa düşdüm':'I got it.', 'dəqiq bilmirəm':"I'm not sure.",
@@ -67,7 +116,8 @@ const replies = new Map(Object.entries({
  'narahat olma':"Don't worry.", 'başa düşmədim':"I didn't understand.",
  'sabahınız xeyir':'Good morning.', 'xoş gəldin':'Welcome.', 'təşəkkür edirəm':'Thank you.',
  'yadıma düşdü':'Now I remember.', 'yaxşıyam':"I'm fine.", 'əlbəttə':'Of course.',
- 'səncə':'What do you think?'
+ 'səncə':'What do you think?', 'nə edirsən':'What are you doing?', 'nə edirsiniz':'What are you doing?',
+ 'indi nə edirsən':'What are you doing now?', 'indi nə edirsiniz':'What are you doing now?'
 }));
 const meetingTimes = new Map(Object.entries({
  'sabah':'tomorrow', 'sabah səhər':'tomorrow morning', 'sabah axşam':'tomorrow evening',

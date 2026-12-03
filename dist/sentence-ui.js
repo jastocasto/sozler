@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=8769448fc3846f48',engine:'./translator/engine.js?v=fe23ed4453662088',register:'./translator/register.js?v=12b96e8d78b64edf'};
+const runtimeFiles={context:'./translator/context.js?v=99a2e59750eed88c',engine:'./translator/engine.js?v=1224975ea63bdaab',register:'./translator/register.js?v=12b96e8d78b64edf'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -138,6 +138,10 @@ function mount({host,model,analyze,navigate,openWord}) {
    const labels={'Conversational':'Danışıq dili','More formal':'Daha rəsmi','Alternative':'Başqa variant','More literal':'Sözbəsöz'};
    const item=el('li'),phrase=el('span','',text);phrase.lang=lang;
    item.append(el('span','interpret-variant-label',labels[label]||label),phrase);list.append(item);
+  }
+  if(job.spellings){
+   for(const [word,meaning] of job.spellings.slice(1))add(word,meaning);
+   return;
   }
   job.result.alternatives.forEach((text,i)=>add(i?'More formal':'Conversational',text));
   if(list.childElementCount===2)return;
@@ -280,7 +284,7 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(next)next();
   }
  }
- async function run(id){
+ async function run(id,detectChat=false){
   if(!visible || id!==revision)return;
   const text=root.SozSentenceLookup.captionText(fields[source].value).trim(),result=interpret(text,source);
   if(!result){unfinished=false;status.textContent='';return;}
@@ -290,8 +294,21 @@ function mount({host,model,analyze,navigate,openWord}) {
   try{
    const context=await loadRuntime('context').catch(()=>null);
    if(id!==revision)return;
+   if(detectChat && context?.readChatText){
+    const restored=await context.readChatText(text);
+    if(id!==revision)return;
+    const words=s=>s.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[];
+    const raw=words(text),fixed=words(restored);
+    const changed=raw.filter((w,i)=>w!==fixed[i]).length;
+    if(context.spellingReadings?.(text)||changed>=2||raw.length===1&&changed===1){
+     fields.az.value=text;edit('az',false,true);return;
+    }
+   }
    if(source==='az'){
-    job.text=context?.standardChatText?.(text) ?? text;
+    job.spellings=context?.spellingReadings?.(text);
+    if(job.spellings){complete(job,job.spellings[0][1]);return;}
+    job.text=await context?.readChatText?.(text) ?? text;
+    if(id!==revision)return;
     if(job.text!==text){
      job.result=interpret(job.text,source);
      if(job.result?.complete){complete(job,job.result.translation);return;}
@@ -310,7 +327,7 @@ function mount({host,model,analyze,navigate,openWord}) {
    else await machineReading(job,context);
   }catch(error){fail(job,error);}
  }
- function edit(lang,inComposition=false,immediate=false){
+ function edit(lang,inComposition=false,immediate=false,detectChat=false){
   clearTimeout(timer);clearTimeout(variantTimer);queued=null;
   const id=++revision;
   source=lang;composing=inComposition?lang:null;
@@ -321,7 +338,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   fields[target()].value='';extras.replaceChildren();retry.hidden=true;status.textContent='';
   unfinished=Boolean(fields[source].value.trim());
   if(!unfinished || inComposition || !visible)return;
-  if(immediate)run(id);
+  if(immediate)run(id,detectChat);
   else timer=setTimeout(()=>run(id),350);
  }
  function open(text){
@@ -342,7 +359,9 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(model.byWord.has(text.trim().toLocaleLowerCase('az').replace(/[.!]$/u,'')) ||
       chatPhrase || known>=2 && known/tokens.length>=0.6 && !/\b(the|is|and|would|have|this|from|was|were|you|will|can|your)\b/iu.test(text))lang='az';
   }
-  fields[lang].value=text.slice(0,maxLength);edit(lang,false,true);
+  const detectChat=lang==='en'&&!result?.complete&&!result?.parts.some(part=>part.entry)&&
+   !/\b(?:the|is|and|would|have|this|from|was|were|you|will|can|your|my|with|please)\b/iu.test(text);
+  fields[lang].value=text.slice(0,maxLength);edit(lang,false,true,detectChat);
  }
  function close(){
   resize?.disconnect();

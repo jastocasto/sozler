@@ -185,3 +185,11 @@ Run both sets against the same local browser and language packs to compare revis
 node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --time
 node scripts/evaluate_translation.cjs "$LOCAL_URL" /usr/bin/chromium --time-transfer
 ```
+
+## Azerbaijani texting in Tərcümə
+
+The on-device spelling model uses frequencies and neighboring words from the usage-source manifest. For new word endings it checks the same noun tables and verb profiles used by the study tools. The private chat input contributes capped counts for dictionary words and licensed inflections seen in at least two conversations. The two WhatsApp exports and the paginated Telegram conversation each count as one source. The app ships aggregate data and authored rules.
+
+Run `python scripts/build_keyboard_readings.py DIRECTORY [DIRECTORY ...]` with the usage-source files to reproduce both keyboard assets from the stored aggregates. To recompute those aggregates, pass each original ZIP with its own `--whatsapp` and the full set of HTML files for one conversation after a single `--telegram`. Version the assets and rebuild the offline package as for other translator changes.
+
+Run `node scripts/evaluate_keyboard_readings.cjs FILE [FILE ...]` on held-out Azerbaijani texts. The evaluator applies reproducible mixed keyboard spellings to words in context, compares exact-spelling and contextual recovery, and measures edits to the original input separately. It uses source tokens as references, so expanding colloquial *orda* to *orada* also counts as an edit. The check measures source spelling. The browser translation checks exercise the English output independently.

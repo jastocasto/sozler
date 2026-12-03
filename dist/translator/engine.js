@@ -353,12 +353,16 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=8769448fc3846f48').catch(()=>null);
+const loadContext=()=>import('./context.js?v=99a2e59750eed88c').catch(()=>null);
 export async function translate(text,source,progress,beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
  if(!context)return (await translateParts([text],source,progress,beam))[0];
- if(source==='az' && context.standardChatText)text=context.standardChatText(text);
+ if(source==='az'){
+  const readings=context.spellingReadings?.(text);
+  if(readings)return readings[0][1];
+  if(context.readChatText)text=await context.readChatText(text);
+ }
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const habit=await context.habitGrammarFor?.(text,source);
  const construction=async body=>(await habit?.(body,source))||context.timeFrame?.(body,source);
