@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=4ceb0867cf239d53',engine:'./translator/engine.js?v=3964b3fc6f725793',register:'./translator/register.js?v=feb95fb11ab2deba'};
+const runtimeFiles={context:'./translator/context.js?v=8769448fc3846f48',engine:'./translator/engine.js?v=fe23ed4453662088',register:'./translator/register.js?v=12b96e8d78b64edf'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -336,9 +336,11 @@ function mount({host,model,analyze,navigate,openWord}) {
   let lang=result?.source || 'en';
   if(lang==='en' && !result?.complete && !result?.parts.some(part=>part.entry)){
    const tokens=text.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[];
-   const known=tokens.filter(word=>word.length>1 && model.byWord.has(word)).length;
+   const known=tokens.filter(word=>word.length>1 && (model.byWord.has(word)||root.WordWeb?.chatReading(word))).length;
+   const typed=text.trim().toLocaleLowerCase('az').replace(/[.!?]+$/u,'');
+   const chatPhrase=root.SozUsageEvidence?.phrases.some(p=>p.textings?.includes(typed));
    if(model.byWord.has(text.trim().toLocaleLowerCase('az').replace(/[.!]$/u,'')) ||
-      known>=2 && known/tokens.length>=0.6 && !/\b(the|is|and|would|have|this|from|was|were|you|will|can|your)\b/iu.test(text))lang='az';
+      chatPhrase || known>=2 && known/tokens.length>=0.6 && !/\b(the|is|and|would|have|this|from|was|were|you|will|can|your)\b/iu.test(text))lang='az';
   }
   fields[lang].value=text.slice(0,maxLength);edit(lang,false,true);
  }

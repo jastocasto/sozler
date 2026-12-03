@@ -1,8 +1,8 @@
-export {standardChatText,chatReply} from './chat-readings.js?v=91512a950f031c88';
+export {standardChatText,chatReply} from './chat-readings.js?v=3dd3fd0c8b663b54';
 import {clockReading} from './clock-readings.js?v=154359c8498f46be';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6e53dc73c91f2463';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';
-export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=a0de3b3a7f96a368';
+export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=7fb9f993cd85c2c3';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 

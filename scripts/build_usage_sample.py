@@ -135,9 +135,9 @@ def summarize(inputs, download):
         p['sources']=hits
         if w in ranks:teaching[w]=p['level']
     visible=[{k:s[k] for k in ('title','genre','url','video','tokens') if k in s} for s in sources]
-    visible.extend({'title':f'Yazışma {i+1}', 'genre':'chat', 'tokens':total}
-                   for i,total in enumerate(chat['tokens']))
-    chat_spellings={form:word for word in chat['headwords'] for form in chat['forms'][word] if form != word}
+    visible.extend({'title':title, 'genre':'chat', 'tokens':total}
+                   for title,total in zip(chat['sources'],chat['tokens'],strict=True))
+    chat_spellings={form:word for word in chat['headwords'] for form in chat['forms'].get(word,{}) if form != word}
     return {'words':extra,'levels':teaching,'sources':visible,'phrases':phrases,'chatSpellings':chat_spellings}
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)

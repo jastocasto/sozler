@@ -1,3 +1,5 @@
+import {canRestoreQuestion,questionCues} from './question-cues.js?v=c859b5eff3357368';
+
 // Split off a stance marker only when it governs a complete clause. Translate
 // the variable clause with the same model, retaining its names, tense and actor.
 const lowerEnglish=/^(The|My|Your|His|Her|Our|Their|We|They|You|He|She|It|This|That|There|Nobody|No one|A|An)(?=\s|'|’)/u;
@@ -85,7 +87,24 @@ function modalReading(text,forms){
 }
 
 export function clauseReading(text,lang,forms){
- if(/[\n;“”«»"]/u.test(text)||/[?]\s*$/u.test(text))return null;
+ if(/[\n;“”«»"]/u.test(text))return null;
+ if(lang==='az'){
+  const lead=/^(zəhmət olmasa|deyəsən|görəsən)(?:,\s*|\s+)(?!ki(?:\s|,|$))([\p{L}][^.!?]*[.!?]?)$/iu.exec(text);
+  if(lead){
+   const marker=lead[1].toLocaleLowerCase('az'),input=lead[2];
+   if(marker==='zəhmət olmasa')return {input,render:answer=>{
+    if(/\bplease\b/iu.test(answer))return answer;
+    return answer.replace(/([.!?]?)$/u,(_,end)=>', please'+(end||'.'));
+   }};
+   if(marker==='deyəsən'&&!input.endsWith('?'))return framed(input,'It seems ','en');
+   if(marker==='görəsən'&&(input.endsWith('?')||canRestoreQuestion(input,questionCues(input))))return {input:input.replace(/\??$/u,'?'),render:answer=>{
+    // A direct question accepts a trailing “I wonder” without inverting its subject.
+    if(/\bI wonder\b/iu.test(answer))return answer;
+    return answer.replace(/[.!?]*$/u,', I wonder?');
+   }};
+  }
+ }
+ if(/[?]\s*$/u.test(text))return null;
  if(lang==='en'){
   if(/^(?:I|we|you|they|he|she) (?:arrived|got to|reached|returned|came)\b[^,;.!?]* in time for (?:the |our |my |your |his |her |their |a |an )?(?:meeting|interview|appointment|flight|class|lesson|concert|show|game|exam)\b/iu.test(text))
    return {input:text.replace(/ in time for /iu,' without being late for '),render:answer=>answer};

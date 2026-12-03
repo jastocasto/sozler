@@ -1,7 +1,13 @@
 {
+  "sources": [
+    "WhatsApp yazışması 1",
+    "WhatsApp yazışması 2",
+    "Telegram yazışması"
+  ],
   "tokens": [
-    132772,
-    104725
+    131426,
+    103586,
+    154117
   ],
   "headwords": [
     "yaxşı",
@@ -38,173 +44,284 @@
     "gələcəksən",
     "gedirəm",
     "gözləyirəm",
-    "gəlmisən"
+    "gəlmisən",
+    "deyəsən",
+    "görəsən",
+    "məsələn",
+    "mütləq",
+    "ümumiyyətlə",
+    "əlbəttə",
+    "həqiqətən",
+    "səncə",
+    "lazımdır",
+    "hamısı",
+    "gördüm",
+    "görünür",
+    "alınmır",
+    "kömək",
+    "maraqlıdır",
+    "yaxşıyam"
   ],
   "forms": {
+    "alınmır": {
+      "alinmir": [
+        11,
+        9,
+        22
+      ],
+      "alınmır": [
+        18,
+        15,
+        17
+      ]
+    },
     "axşam": {
       "axsam": [
         79,
-        27
+        27,
+        62
       ],
       "axsham": [
         5,
-        5
+        5,
+        13
       ],
       "axwam": [
         0,
-        1
+        1,
+        2
       ],
       "axşam": [
         86,
-        38
+        38,
+        126
       ]
     },
     "baxarıq": {
       "baxariq": [
         10,
-        7
+        7,
+        11
       ],
       "baxarıq": [
         5,
-        1
+        1,
+        4
       ]
     },
     "baş üstə": {
       "bash uste": [
         0,
-        2
+        2,
+        0
       ],
       "baş üstə": [
         4,
-        2
+        2,
+        4
       ]
     },
     "başa düşdüm": {
       "basa dusdum": [
         3,
-        0
+        0,
+        7
       ],
       "basha dushdum": [
+        1,
         1,
         1
       ],
       "bawa dusdum": [
         0,
-        1
+        1,
+        0
+      ],
+      "bawa duwdum": [
+        0,
+        0,
+        2
       ],
       "başa düşdüm": [
         12,
-        6
+        6,
+        5
+      ]
+    },
+    "başa düşmədim": {
+      "basa dusmedim": [
+        4,
+        1,
+        5
+      ],
+      "basha dushmedim": [
+        0,
+        2,
+        0
+      ],
+      "başa düşmədim": [
+        4,
+        3,
+        8
       ]
     },
     "başlayaq": {
       "bashlayaq": [
         2,
-        0
+        0,
+        2
       ],
       "baslayaq": [
         4,
-        2
+        2,
+        3
       ],
       "başlayaq": [
         6,
-        1
+        1,
+        11
       ]
     },
     "başqa": {
       "bashqa": [
         3,
-        14
+        14,
+        21
       ],
       "basqa": [
         108,
-        33
+        33,
+        106
       ],
       "bawqa": [
         0,
-        6
+        6,
+        1
       ],
       "başqa": [
         102,
-        106
+        106,
+        130
       ]
     },
     "belə çıxır ki": {
+      "bele cixir ki": [
+        0,
+        0,
+        2
+      ],
       "belə çıxır ki": [
         0,
-        1
+        1,
+        0
       ]
     },
     "bilmirəm": {
       "bilmirem": [
         54,
-        40
+        40,
+        55
       ],
       "bilmirəm": [
         103,
-        55
+        55,
+        86
       ]
     },
     "bir az": {
       "bir az": [
         80,
-        25
+        25,
+        110
       ]
     },
     "bir daha": {
       "bir daha": [
         4,
-        11
+        11,
+        17
       ]
     },
     "bir növ": {
       "bir nov": [
         3,
-        1
+        1,
+        6
       ]
     },
     "bir sözlə": {
-      "bir sözlə": [
+      "bir sozle": [
+        0,
         0,
         1
+      ],
+      "bir sözlə": [
+        0,
+        1,
+        2
       ]
     },
     "bir tərəfdən": {
       "bir terefden": [
         3,
-        0
+        0,
+        2
       ],
       "bir tərəfdən": [
         0,
-        1
+        1,
+        0
+      ]
+    },
+    "bəlkə də": {
+      "belke de": [
+        10,
+        5,
+        8
+      ],
+      "bəlkə də": [
+        9,
+        7,
+        18
       ]
     },
     "daha doğrusu": {
+      "daha dogrusu": [
+        0,
+        0,
+        2
+      ],
       "daha doğrusu": [
         1,
-        2
+        2,
+        1
       ]
     },
     "danışaq": {
       "danisaq": [
         4,
-        3
+        3,
+        5
       ],
       "danishaq": [
         0,
-        1
+        1,
+        4
       ],
       "danışaq": [
         7,
-        4
+        4,
+        6
       ]
     },
     "danışırıq": {
       "danisiriq": [
         3,
-        0
+        0,
+        2
       ],
       "danışırıq": [
+        2,
         2,
         2
       ]
@@ -212,711 +329,1222 @@
     "deyək ki": {
       "deyək ki": [
         1,
-        0
+        0,
+        5
+      ]
+    },
+    "deyəsən": {
+      "deyesen": [
+        87,
+        55,
+        98
+      ],
+      "deyəsən": [
+        80,
+        60,
+        92
       ]
     },
     "digər tərəfdən": {
       "digər tərəfdən": [
         1,
+        0,
         0
       ]
     },
     "düşünürəm": {
       "dushunurem": [
         0,
-        1
+        1,
+        2
       ],
       "dusunurem": [
         5,
-        4
+        4,
+        5
       ],
       "düşünurəm": [
         0,
-        1
+        1,
+        0
       ],
       "düşünürem": [
         0,
-        2
+        2,
+        0
       ],
       "düşünürəm": [
         9,
-        14
+        14,
+        26
       ]
     },
     "dəqiq bilmirəm": {
       "deqiq bilmirem": [
         2,
-        0
+        0,
+        2
       ],
       "dəqiq bilmirəm": [
         4,
-        2
+        2,
+        5
       ]
     },
     "elə bil": {
       "ele bil": [
         101,
-        46
+        46,
+        74
       ],
       "elə bil": [
         53,
-        48
+        48,
+        49
       ]
     },
     "eyni zamanda": {
       "eyni zamanda": [
         2,
-        2
+        2,
+        9
       ]
     },
     "fərqi yoxdur": {
       "ferqi yoxdu": [
         7,
+        5,
         5
       ],
       "ferqi yoxdur": [
         1,
-        1
+        1,
+        0
       ],
       "fərqi yoxdu": [
         6,
-        11
+        11,
+        2
       ],
       "fərqi yoxdur": [
         0,
+        3,
         3
       ]
     },
     "gedirəm": {
       "gedirem": [
         19,
-        9
+        9,
+        19
       ],
       "gedirəm": [
         20,
-        3
+        3,
+        18
       ]
     },
     "gedəcəm": {
       "gedecem": [
         10,
-        1
+        1,
+        12
       ],
       "gedəcəm": [
         19,
-        4
+        4,
+        16
       ]
     },
     "gedək": {
       "gedek": [
         24,
-        5
+        5,
+        29
       ],
       "gedək": [
         41,
-        21
+        21,
+        54
       ]
     },
     "göndərdim": {
       "gonderdim": [
         3,
-        4
+        4,
+        5
       ],
       "göndərdim": [
         3,
-        3
+        3,
+        9
       ]
     },
     "göndərərəm": {
       "gondererem": [
         1,
+        1,
         1
       ],
       "göndərərəm": [
         2,
+        1,
         1
+      ]
+    },
+    "gördüm": {
+      "gordum": [
+        26,
+        20,
+        34
+      ],
+      "gördum": [
+        0,
+        3,
+        0
+      ],
+      "gördüm": [
+        26,
+        31,
+        36
+      ]
+    },
+    "görünür": {
+      "gorunur": [
+        12,
+        15,
+        16
+      ],
+      "görünür": [
+        13,
+        12,
+        26
       ]
     },
     "görüşürük": {
       "gorusuruk": [
         2,
-        1
+        1,
+        2
       ],
       "görüşürük": [
         4,
-        0
+        0,
+        2
       ]
     },
     "görüşək": {
       "gorusek": [
         7,
-        0
+        0,
+        2
+      ],
+      "gorushek": [
+        0,
+        0,
+        1
       ],
       "görüşək": [
         6,
+        3,
         3
       ]
     },
     "görüşərik": {
       "goruserik": [
         1,
-        3
+        3,
+        2
+      ],
+      "gorusherik": [
+        0,
+        0,
+        1
       ],
       "göruşərik": [
+        0,
+        1,
+        0
+      ],
+      "görüşerik": [
+        0,
         0,
         1
       ],
       "görüşərik": [
         7,
-        1
+        1,
+        3
+      ]
+    },
+    "görəsən": {
+      "goresen": [
+        19,
+        12,
+        12
+      ],
+      "görəsən": [
+        13,
+        6,
+        12
       ]
     },
     "gözləyirəm": {
       "gozleyirem": [
         0,
-        1
+        1,
+        5
       ],
       "gözleyirem": [
         0,
-        1
+        1,
+        0
       ],
       "gözləyirəm": [
         6,
-        10
+        10,
+        12
       ]
     },
     "gəlirik": {
       "gelirik": [
         5,
-        5
+        5,
+        6
       ],
       "gəlirik": [
         3,
-        4
+        4,
+        20
       ]
     },
     "gəlirsən": {
       "gelirsen": [
         18,
-        5
+        5,
+        16
       ],
       "gəlirsən": [
         8,
-        6
+        6,
+        8
       ]
     },
     "gəlirəm": {
       "gelirem": [
         33,
-        9
+        9,
+        25
       ],
       "gəlirəm": [
         38,
-        8
+        8,
+        35
       ]
     },
     "gəlmisən": {
       "gelmisen": [
         1,
-        4
+        4,
+        5
       ],
       "gəlmisən": [
         5,
-        2
+        2,
+        13
       ]
     },
     "gəlməyəcəm": {
       "gelmeyecem": [
         2,
+        1,
+        1
+      ],
+      "gəlməyəcəm": [
+        0,
+        0,
         1
       ]
     },
     "gələ bilmirəm": {
       "gele bilmirem": [
         2,
+        1,
         1
       ],
       "gələ bilmirəm": [
         5,
+        4,
         4
       ]
     },
     "gələ bilərəm": {
       "gele bilerem": [
         2,
-        3
+        3,
+        1
       ],
       "gələ bilərəm": [
         7,
-        2
+        2,
+        7
       ]
     },
     "gələcəksən": {
       "geleceksen": [
         2,
-        1
+        1,
+        0
       ],
       "gələcəksən": [
         2,
-        3
+        3,
+        5
       ]
     },
     "gələcəm": {
       "gelecem": [
         36,
-        12
+        12,
+        27
       ],
       "gələcəm": [
         33,
-        11
+        11,
+        47
       ]
     },
     "gələk": {
       "gelek": [
         18,
-        9
+        9,
+        7
       ],
       "gələk": [
         6,
-        3
+        3,
+        18
       ]
     },
     "gələn var": {
       "gelen var": [
         6,
-        1
+        1,
+        3
       ],
       "gələn var": [
         2,
+        2,
+        6
+      ]
+    },
+    "hamısı": {
+      "hamisi": [
+        55,
+        30,
+        63
+      ],
+      "hamısı": [
+        42,
+        31,
+        43
+      ]
+    },
+    "heç kim": {
+      "hec kim": [
+        23,
+        24,
+        27
+      ],
+      "hech kim": [
+        0,
+        0,
         2
+      ],
+      "heç kim": [
+        16,
+        30,
+        30
       ]
     },
     "heç olmasa": {
       "hec olmasa": [
         7,
+        11,
         11
       ],
       "heç olmasa": [
         8,
-        6
+        6,
+        11
+      ]
+    },
+    "həqiqətən": {
+      "heqiqeten": [
+        1,
+        1,
+        2
+      ],
+      "həqiqətən": [
+        13,
+        3,
+        15
       ]
     },
     "hər halda": {
       "her halda": [
         1,
+        0,
         0
       ],
       "hər halda": [
         3,
-        0
+        0,
+        2
       ]
     },
     "ilk növbədə": {
+      "ilk novbede": [
+        0,
+        0,
+        1
+      ],
       "ilk növbədə": [
         0,
-        2
+        2,
+        1
       ]
     },
     "inşallah": {
       "insallah": [
         9,
-        2
+        2,
+        3
       ],
       "inshallah": [
         0,
-        3
+        3,
+        0
       ],
       "inwallah": [
         0,
-        1
+        1,
+        0
       ],
       "inşallah": [
         10,
-        12
+        12,
+        10
       ]
     },
     "istəyirsən": {
       "isteyirsen": [
         5,
-        7
+        7,
+        2
       ],
       "istəyirsən": [
         17,
-        4
+        4,
+        17
       ]
     },
     "istəyirəm": {
       "isteyirem": [
         3,
-        14
+        14,
+        15
       ],
       "istəyirəm": [
         31,
-        25
+        25,
+        48
+      ]
+    },
+    "kömək": {
+      "komek": [
+        8,
+        5,
+        18
+      ],
+      "kömək": [
+        21,
+        10,
+        20
+      ]
+    },
+    "lazımdır": {
+      "lazimdir": [
+        9,
+        14,
+        58
+      ],
+      "lazımdır": [
+        34,
+        30,
+        84
+      ]
+    },
+    "maraqlıdır": {
+      "maraqlidir": [
+        2,
+        2,
+        7
+      ],
+      "maraqlıdır": [
+        3,
+        7,
+        10
+      ]
+    },
+    "mütləq": {
+      "mutleq": [
+        10,
+        9,
+        9
+      ],
+      "mutləq": [
+        0,
+        2,
+        0
+      ],
+      "mütləq": [
+        21,
+        25,
+        51
       ]
     },
     "mən də": {
       "men de": [
         62,
-        35
+        35,
+        59
       ],
       "mən də": [
         106,
-        78
+        78,
+        141
       ]
     },
     "məncə": {
       "mence": [
         119,
-        97
+        97,
+        133
       ],
       "məncə": [
         106,
-        80
+        80,
+        167
       ]
     },
     "mənə elə gəlir": {
       "mene ele gelir": [
         1,
-        1
+        1,
+        0
       ],
       "mənə elə gəlir": [
         2,
-        0
+        0,
+        1
+      ]
+    },
+    "məsələn": {
+      "meselen": [
+        21,
+        9,
+        26
+      ],
+      "məsələn": [
+        20,
+        8,
+        43
+      ]
+    },
+    "narahat olma": {
+      "narahat olma": [
+        13,
+        20,
+        22
       ]
     },
     "necə deyərlər": {
       "necə deyərlər": [
         1,
+        0,
         0
       ]
     },
     "nə bilim": {
       "ne bilim": [
         3,
-        6
+        6,
+        11
       ],
       "nə bilim": [
         18,
+        9,
         9
       ]
     },
     "nə vaxt": {
       "ne vaxt": [
         29,
-        31
+        31,
+        28
       ],
       "nə vaxt": [
         29,
-        19
+        19,
+        38
       ]
     },
     "nəzərə alsaq ki": {
       "nəzərə alsaq ki": [
         0,
-        5
+        5,
+        3
       ]
     },
     "o vaxt": {
       "o vaxt": [
         25,
-        22
+        22,
+        18
       ]
     },
     "ola bilsin": {
       "ola bilsin": [
         7,
-        3
+        3,
+        9
       ]
     },
     "ola bilər": {
       "ola biler": [
         24,
-        19
+        19,
+        33
       ],
       "ola bilər": [
         24,
-        31
+        31,
+        36
       ]
     },
     "ona görə də": {
+      "ona gore de": [
+        0,
+        0,
+        3
+      ],
       "ona gorə də": [
         1,
+        0,
         0
       ],
       "ona görə də": [
         7,
-        4
+        4,
+        14
       ]
     },
     "ona görə ki": {
+      "ona gore ki": [
+        0,
+        0,
+        1
+      ],
       "ona görə ki": [
         1,
+        0,
         0
       ]
     },
     "ondan sonra": {
       "ondan sonra": [
         16,
-        2
+        2,
+        7
       ]
     },
     "problem deyil": {
       "problem deyil": [
         7,
+        3,
         3
       ]
     },
     "saat neçədə": {
       "saat necede": [
         4,
-        3
+        3,
+        8
       ],
       "saat nechede": [
         1,
+        0,
         0
       ],
       "saat necədə": [
         0,
-        1
+        1,
+        0
       ],
       "saat neçədə": [
         15,
-        2
+        2,
+        8
+      ]
+    },
+    "sabahınız xeyir": {
+      "sabahiniz xeyir": [
+        3,
+        0,
+        8
+      ],
+      "sabahınız xeyir": [
+        2,
+        4,
+        18
       ]
     },
     "sözsüz ki": {
       "sözsüz ki": [
         2,
-        3
+        3,
+        13
+      ]
+    },
+    "səncə": {
+      "sence": [
+        4,
+        4,
+        5
+      ],
+      "səncə": [
+        7,
+        2,
+        10
       ]
     },
     "tutaq ki": {
       "tutaq ki": [
         1,
+        2,
         2
+      ]
+    },
+    "təşəkkür edirəm": {
+      "tesekkur edirem": [
+        0,
+        1,
+        3
+      ],
+      "teşekkur edirem": [
+        0,
+        1,
+        0
+      ],
+      "teşekkür edirem": [
+        0,
+        0,
+        1
+      ],
+      "təşəkkür edirəm": [
+        1,
+        15,
+        8
       ]
     },
     "təəssüf ki": {
       "teessuf ki": [
         1,
-        2
+        2,
+        3
       ],
       "təəssüf ki": [
         1,
-        2
+        2,
+        3
       ]
     },
     "uşaqlar": {
       "usaqlar": [
         55,
-        35
+        35,
+        222
       ],
       "ushaqlar": [
         2,
-        4
+        4,
+        29
       ],
       "uwaqlar": [
         0,
-        1
+        1,
+        0
       ],
       "uşaqlar": [
         45,
-        190
+        190,
+        96
+      ]
+    },
+    "xoş gəldin": {
+      "xos geldin": [
+        1,
+        0,
+        5
+      ],
+      "xosh geldin": [
+        1,
+        0,
+        3
+      ],
+      "xoş gəldin": [
+        2,
+        3,
+        11
+      ]
+    },
+    "yadıma düşdü": {
+      "yadima dusdu": [
+        6,
+        2,
+        4
+      ],
+      "yadıma düşdü": [
+        6,
+        13,
+        8
       ]
     },
     "yaxşı": {
       "yaxshi": [
         10,
-        17
+        17,
+        23
       ],
       "yaxsi": [
         161,
-        66
+        66,
+        174
       ],
       "yaxwi": [
         0,
-        4
+        4,
+        6
+      ],
+      "yaxşi": [
+        0,
+        0,
+        1
       ],
       "yaxşı": [
         161,
-        171
+        171,
+        220
       ]
     },
     "yaxşı olar": {
       "yaxsi olar": [
         8,
-        1
+        1,
+        9
       ],
       "yaxşı olar": [
         6,
-        10
+        10,
+        9
+      ]
+    },
+    "yaxşıyam": {
+      "yaxshiyam": [
+        0,
+        0,
+        1
+      ],
+      "yaxsiyam": [
+        1,
+        0,
+        3
+      ],
+      "yaxwiyam": [
+        0,
+        0,
+        2
+      ],
+      "yaxşıyam": [
+        1,
+        0,
+        2
       ]
     },
     "yazmışam": {
       "yazmisam": [
         8,
-        5
+        5,
+        15
       ],
       "yazmisham": [
         2,
-        2
+        2,
+        4
       ],
       "yazmişam": [
         0,
-        1
+        1,
+        0
       ],
       "yazmışam": [
         5,
+        11,
+        6
+      ]
+    },
+    "yenə də": {
+      "yene de": [
+        10,
+        4,
         11
+      ],
+      "yene də": [
+        1,
+        0,
+        0
+      ],
+      "yenə də": [
+        23,
+        14,
+        30
+      ]
+    },
+    "zəhmət olmasa": {
+      "zehmet olmasa": [
+        3,
+        7,
+        26
+      ],
+      "zəhmət olmasa": [
+        7,
+        44,
+        26
       ]
     },
     "çatdım": {
       "catdim": [
         5,
-        0
+        0,
+        6
       ],
       "chatdim": [
         1,
-        0
+        0,
+        1
       ],
       "çatdım": [
         4,
-        0
+        0,
+        4
       ]
     },
     "çox": {
       "chox": [
         2,
-        16
+        16,
+        35
       ],
       "cox": [
         393,
-        205
+        205,
+        431
       ],
       "çox": [
         359,
-        389
+        389,
+        576
       ]
     },
     "çox güman ki": {
       "çox güman ki": [
         1,
-        0
+        0,
+        2
       ]
     },
     "çox sağ ol": {
       "chox sagol": [
         0,
-        3
+        3,
+        0
       ],
       "cox sag ol": [
         1,
-        0
+        0,
+        2
       ],
       "cox sagol": [
         13,
-        14
+        14,
+        25
       ],
       "çox sag ol": [
         0,
-        3
+        3,
+        0
       ],
       "çox sağ ol": [
         53,
-        31
+        31,
+        61
       ],
       "çox sağol": [
         3,
-        20
+        20,
+        29
       ]
     },
     "çox sağ olun": {
       "chox sagolun": [
         0,
-        4
+        4,
+        1
       ],
       "cox sag olun": [
         1,
-        1
+        1,
+        3
       ],
       "cox sagolun": [
+        6,
         6,
         6
       ],
       "çox sag olun": [
         0,
-        4
+        4,
+        0
       ],
       "çox sağ olun": [
         18,
-        6
+        6,
+        21
       ],
       "çox sağolun": [
         2,
-        11
+        11,
+        18
       ]
     },
     "çıxaq": {
       "cixaq": [
         12,
-        3
+        3,
+        5
       ],
       "çıxaq": [
         6,
-        3
+        3,
+        6
       ]
     },
     "çətin": {
       "cetin": [
         27,
-        21
+        21,
+        27
       ],
       "chetin": [
         0,
-        1
+        1,
+        0
       ],
       "çətin": [
         9,
-        25
+        25,
+        34
+      ]
+    },
+    "ümumiyyətlə": {
+      "umumiyyetle": [
+        3,
+        6,
+        3
+      ],
+      "ümumiyyetle": [
+        0,
+        1,
+        0
+      ],
+      "ümumiyyətlə": [
+        28,
+        19,
+        23
       ]
     },
     "üçün": {
       "uchun": [
         1,
-        2
+        2,
+        34
       ],
       "ucun": [
         166,
-        94
+        94,
+        225
+      ],
+      "uçun": [
+        0,
+        0,
+        1
       ],
       "ücün": [
         0,
-        2
+        2,
+        0
       ],
       "üçün": [
         166,
-        259
+        259,
+        334
+      ]
+    },
+    "əlbəttə": {
+      "elbette": [
+        9,
+        3,
+        12
+      ],
+      "əlbəttə": [
+        5,
+        9,
+        7
       ]
     },
     "ən azı": {
       "en azi": [
         12,
-        4
+        4,
+        15
       ],
       "ən azı": [
         6,
-        1
+        1,
+        15
       ]
     },
     "əslində": {
       "eslinde": [
         65,
-        35
+        35,
+        73
       ],
       "əslində": [
         44,
-        38
+        38,
+        75
       ]
     }
   }

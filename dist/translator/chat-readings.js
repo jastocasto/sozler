@@ -1,5 +1,5 @@
 // Exact spellings observed in the chat sample. Long phrases take priority over single words.
-const evidence = globalThis.SozUsageEvidence || (await import('../usage-evidence.js?v=113d946d08852be6')).default || globalThis.SozUsageEvidence;
+const evidence = globalThis.SozUsageEvidence || (await import('../usage-evidence.js?v=ae81b19d8abd68d6')).default || globalThis.SozUsageEvidence;
 const singles = new Map(Object.entries(evidence.chatSpellings || {}));
 const phrases = new Map();
 let width = 1;
@@ -63,7 +63,11 @@ const replies = new Map(Object.entries({
  'görüşərik':'See you later.', 'başa düşdüm':'I got it.', 'dəqiq bilmirəm':"I'm not sure.",
  'gələ bilmirəm':"I can't come.", 'gələ bilərəm':'I can come.', 'problem deyil':'No problem.',
  'çox sağ ol':'Thanks a lot.', 'çox sağ olun':'Thank you very much.', 'saat neçədə':'What time?',
- 'gələn var':'Is anyone coming?', 'yaxşı olar':'That would be good.', 'yaxşı':'Okay.'
+ 'gələn var':'Is anyone coming?', 'yaxşı olar':'That would be good.', 'yaxşı':'Okay.',
+ 'narahat olma':"Don't worry.", 'başa düşmədim':"I didn't understand.",
+ 'sabahınız xeyir':'Good morning.', 'xoş gəldin':'Welcome.', 'təşəkkür edirəm':'Thank you.',
+ 'yadıma düşdü':'Now I remember.', 'yaxşıyam':"I'm fine.", 'əlbəttə':'Of course.',
+ 'səncə':'What do you think?'
 }));
 const meetingTimes = new Map(Object.entries({
  'sabah':'tomorrow', 'sabah səhər':'tomorrow morning', 'sabah axşam':'tomorrow evening',

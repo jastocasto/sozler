@@ -353,7 +353,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=4ceb0867cf239d53').catch(()=>null);
+const loadContext=()=>import('./context.js?v=8769448fc3846f48').catch(()=>null);
 export async function translate(text,source,progress,beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.

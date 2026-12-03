@@ -1,4 +1,4 @@
-import {speakingInstead} from './clause-readings.js?v=a0de3b3a7f96a368';
+import {speakingInstead} from './clause-readings.js?v=7fb9f993cd85c2c3';
 // Each row is a meaning-preserving substitution in the stated context.
 // Inflected forms are explicit so a rewrite cannot break vowel harmony or agreement.
 const az = [

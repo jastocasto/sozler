@@ -19,7 +19,7 @@ def version_imports(module, paths):
  module.write_text(text)
 
 translator=root/'translator'
-version_imports(translator/'clause-readings.js',['../name-spellings.js'])
+version_imports(translator/'clause-readings.js',['../name-spellings.js','./question-cues.js'])
 version_imports(translator/'register.js',['./clause-readings.js'])
 version_imports(translator/'word-senses.js',['../morphology.js','../conjugation-engine.js'])
 version_imports(translator/'habit-readings.js',['../conjugation-engine.js','../conjugation-english.js','../conjugation-data.js'])
