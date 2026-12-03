@@ -101,10 +101,12 @@ const ambiguousWords=new Map([
  ['mende',[['məndə','With me'],['mən də','Me too']]],
  ['sende',[['səndə','With you'],['sən də','You too']]]
 ]);
-export function spellingReadings(text){
+export function spellingReadings(text,{preserveInput=false}={}){
  const word=text.trim().replace(/[?!.,]+$/u,'');
  if(word!=='seher'&&word.toLowerCase()==='seher')return null;
- return ambiguousWords.get(word.toLowerCase())||null;
+ const readings=ambiguousWords.get(word.toLowerCase());
+ if(!readings||!preserveInput)return readings||null;
+ return readings.map(([az,en])=>[text.replace(word,()=>withCase(az,word)),en]);
 }
 
 const replies = new Map(Object.entries({

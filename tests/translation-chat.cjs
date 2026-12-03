@@ -54,6 +54,8 @@ const assert=require('node:assert/strict');
   assert.equal(await readChatText(expected),expected,'repeat: '+raw);
  }
  assert.deepEqual(spellingReadings('nece?'),[['necə','How?'],['neçə','How many?']]);
+ assert.deepEqual(spellingReadings('Nece?',{preserveInput:true}),[['Necə?','How?'],['Neçə?','How many?']]);
+ assert.deepEqual(spellingReadings('MENDE!',{preserveInput:true}),[['MƏNDƏ!','With me'],['MƏN DƏ!','Me too']]);
  assert.equal(spellingReadings('nece kitab?'),null);
  assert.equal(spellingReadings('Seher'),null);
  assert.equal(await translate('Neynirsiz?', 'az'), 'What are you doing?');

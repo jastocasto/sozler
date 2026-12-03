@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=99a2e59750eed88c',engine:'./translator/engine.js?v=1224975ea63bdaab',register:'./translator/register.js?v=12b96e8d78b64edf'};
+const runtimeFiles={context:'./translator/context.js?v=21e946e64e9d7c34',engine:'./translator/engine.js?v=a782a3082b5ae5f0',register:'./translator/register.js?v=12b96e8d78b64edf'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -95,6 +95,8 @@ function mount({host,model,analyze,navigate,openWord}) {
  const pane=el('div','interpret');
  const panels=el('div','interpret-panels');
  const fields={}, variantSlots={}, sheets={};
+ const spelling=el('p','interpret-spelling');
+ spelling.id='interpret-az-spelling';spelling.lang='az';
  let first='en';
  const swap=button('','interpret-switch',()=>{
   first=first==='en'?'az':'en';
@@ -114,6 +116,8 @@ function mount({host,model,analyze,navigate,openWord}) {
   variantSlots[lang]=el('div','interpret-variants');
   panel.append(label,field,variantSlots[lang]);panels.append(panel);
  }
+ fields.az.after(spelling);
+ fields.az.setAttribute('aria-describedby',spelling.id);
  panels.replaceChildren(sheets.en,swap,sheets.az);
  const status=el('p','study-note sentence-status');status.setAttribute('role','status');
  const retry=button('Yenidən tərcümə et','study-text-link',()=>edit(source,false,true));
@@ -286,11 +290,15 @@ function mount({host,model,analyze,navigate,openWord}) {
  }
  async function run(id,detectChat=false){
   if(!visible || id!==revision)return;
-  const text=root.SozSentenceLookup.captionText(fields[source].value).trim(),result=interpret(text,source);
+  const input=fields[source].value;
+  const text=root.SozSentenceLookup.captionText(input).trim(),result=interpret(text,source);
   if(!result){unfinished=false;status.textContent='';return;}
   const job={id,text,result};
-  if(result.complete){complete(job,result.translation);return;}
-  status.textContent='Tərcümə edilir…';
+  if(result.complete){
+   complete(job,result.translation);
+   if(source!=='az')return;
+   unfinished=true; // Resume the spelling check if the user leaves before it finishes.
+  }else status.textContent='Tərcümə edilir…';
   try{
    const context=await loadRuntime('context').catch(()=>null);
    if(id!==revision)return;
@@ -305,10 +313,19 @@ function mount({host,model,analyze,navigate,openWord}) {
     }
    }
    if(source==='az'){
-    job.spellings=context?.spellingReadings?.(text);
-    if(job.spellings){complete(job,job.spellings[0][1]);return;}
-    job.text=await context?.readChatText?.(text) ?? text;
+    job.spellings=context?.spellingReadings?.(text,{preserveInput:true});
+    if(job.spellings){
+     const options=job.spellings.map(([word])=>word).join(' / ');
+     spelling.replaceChildren(el('span','interpret-variant-label','Mümkün yazılışlar '),options);
+     complete(job,job.spellings[0][1]);return;
+    }
+    const restored=await context?.readChatText?.(input) ?? input;
     if(id!==revision)return;
+    if(restored.normalize('NFC')!==input.normalize('NFC')){
+     spelling.replaceChildren(el('span','interpret-variant-label','Yazılış təklifi '),restored);
+    }
+    if(result.complete){unfinished=false;return;}
+    job.text=root.SozSentenceLookup.captionText(restored).trim();
     if(job.text!==text){
      job.result=interpret(job.text,source);
      if(job.result?.complete){complete(job,job.result.translation);return;}
@@ -331,6 +348,7 @@ function mount({host,model,analyze,navigate,openWord}) {
   clearTimeout(timer);clearTimeout(variantTimer);queued=null;
   const id=++revision;
   source=lang;composing=inComposition?lang:null;
+  spelling.replaceChildren();
   for(const lang of ['en','az']){
    variantSlots[lang].replaceChildren();fields[lang].classList.remove('interpret-result');
    fields[lang].rows=4;fields[lang].style.height='';
