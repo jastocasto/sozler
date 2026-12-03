@@ -11,7 +11,34 @@
     "üçün",
     "çətin",
     "inşallah",
-    "uşaqlar"
+    "uşaqlar",
+    "gəlirəm",
+    "gəlirsən",
+    "gəlirik",
+    "gələcəm",
+    "gedəcəm",
+    "gedək",
+    "görüşək",
+    "görüşürük",
+    "göndərdim",
+    "göndərərəm",
+    "yazmışam",
+    "düşünürəm",
+    "danışırıq",
+    "danışaq",
+    "baxarıq",
+    "bilmirəm",
+    "gəlməyəcəm",
+    "gələk",
+    "çıxaq",
+    "başlayaq",
+    "çatdım",
+    "istəyirəm",
+    "istəyirsən",
+    "gələcəksən",
+    "gedirəm",
+    "gözləyirəm",
+    "gəlmisən"
   ],
   "forms": {
     "axşam": {
@@ -30,6 +57,16 @@
       "axşam": [
         86,
         38
+      ]
+    },
+    "baxarıq": {
+      "baxariq": [
+        10,
+        7
+      ],
+      "baxarıq": [
+        5,
+        1
       ]
     },
     "baş üstə": {
@@ -60,6 +97,20 @@
         6
       ]
     },
+    "başlayaq": {
+      "bashlayaq": [
+        2,
+        0
+      ],
+      "baslayaq": [
+        4,
+        2
+      ],
+      "başlayaq": [
+        6,
+        1
+      ]
+    },
     "başqa": {
       "bashqa": [
         3,
@@ -82,6 +133,16 @@
       "belə çıxır ki": [
         0,
         1
+      ]
+    },
+    "bilmirəm": {
+      "bilmirem": [
+        54,
+        40
+      ],
+      "bilmirəm": [
+        103,
+        55
       ]
     },
     "bir az": {
@@ -124,6 +185,30 @@
         2
       ]
     },
+    "danışaq": {
+      "danisaq": [
+        4,
+        3
+      ],
+      "danishaq": [
+        0,
+        1
+      ],
+      "danışaq": [
+        7,
+        4
+      ]
+    },
+    "danışırıq": {
+      "danisiriq": [
+        3,
+        0
+      ],
+      "danışırıq": [
+        2,
+        2
+      ]
+    },
     "deyək ki": {
       "deyək ki": [
         1,
@@ -134,6 +219,28 @@
       "digər tərəfdən": [
         1,
         0
+      ]
+    },
+    "düşünürəm": {
+      "dushunurem": [
+        0,
+        1
+      ],
+      "dusunurem": [
+        5,
+        4
+      ],
+      "düşünurəm": [
+        0,
+        1
+      ],
+      "düşünürem": [
+        0,
+        2
+      ],
+      "düşünürəm": [
+        9,
+        14
       ]
     },
     "dəqiq bilmirəm": {
@@ -180,6 +287,76 @@
         3
       ]
     },
+    "gedirəm": {
+      "gedirem": [
+        19,
+        9
+      ],
+      "gedirəm": [
+        20,
+        3
+      ]
+    },
+    "gedəcəm": {
+      "gedecem": [
+        10,
+        1
+      ],
+      "gedəcəm": [
+        19,
+        4
+      ]
+    },
+    "gedək": {
+      "gedek": [
+        24,
+        5
+      ],
+      "gedək": [
+        41,
+        21
+      ]
+    },
+    "göndərdim": {
+      "gonderdim": [
+        3,
+        4
+      ],
+      "göndərdim": [
+        3,
+        3
+      ]
+    },
+    "göndərərəm": {
+      "gondererem": [
+        1,
+        1
+      ],
+      "göndərərəm": [
+        2,
+        1
+      ]
+    },
+    "görüşürük": {
+      "gorusuruk": [
+        2,
+        1
+      ],
+      "görüşürük": [
+        4,
+        0
+      ]
+    },
+    "görüşək": {
+      "gorusek": [
+        7,
+        0
+      ],
+      "görüşək": [
+        6,
+        3
+      ]
+    },
     "görüşərik": {
       "goruserik": [
         1,
@@ -191,6 +368,66 @@
       ],
       "görüşərik": [
         7,
+        1
+      ]
+    },
+    "gözləyirəm": {
+      "gozleyirem": [
+        0,
+        1
+      ],
+      "gözleyirem": [
+        0,
+        1
+      ],
+      "gözləyirəm": [
+        6,
+        10
+      ]
+    },
+    "gəlirik": {
+      "gelirik": [
+        5,
+        5
+      ],
+      "gəlirik": [
+        3,
+        4
+      ]
+    },
+    "gəlirsən": {
+      "gelirsen": [
+        18,
+        5
+      ],
+      "gəlirsən": [
+        8,
+        6
+      ]
+    },
+    "gəlirəm": {
+      "gelirem": [
+        33,
+        9
+      ],
+      "gəlirəm": [
+        38,
+        8
+      ]
+    },
+    "gəlmisən": {
+      "gelmisen": [
+        1,
+        4
+      ],
+      "gəlmisən": [
+        5,
+        2
+      ]
+    },
+    "gəlməyəcəm": {
+      "gelmeyecem": [
+        2,
         1
       ]
     },
@@ -212,6 +449,36 @@
       "gələ bilərəm": [
         7,
         2
+      ]
+    },
+    "gələcəksən": {
+      "geleceksen": [
+        2,
+        1
+      ],
+      "gələcəksən": [
+        2,
+        3
+      ]
+    },
+    "gələcəm": {
+      "gelecem": [
+        36,
+        12
+      ],
+      "gələcəm": [
+        33,
+        11
+      ]
+    },
+    "gələk": {
+      "gelek": [
+        18,
+        9
+      ],
+      "gələk": [
+        6,
+        3
       ]
     },
     "gələn var": {
@@ -266,6 +533,26 @@
       "inşallah": [
         10,
         12
+      ]
+    },
+    "istəyirsən": {
+      "isteyirsen": [
+        5,
+        7
+      ],
+      "istəyirsən": [
+        17,
+        4
+      ]
+    },
+    "istəyirəm": {
+      "isteyirem": [
+        3,
+        14
+      ],
+      "istəyirəm": [
+        31,
+        25
       ]
     },
     "mən də": {
@@ -466,6 +753,38 @@
         10
       ]
     },
+    "yazmışam": {
+      "yazmisam": [
+        8,
+        5
+      ],
+      "yazmisham": [
+        2,
+        2
+      ],
+      "yazmişam": [
+        0,
+        1
+      ],
+      "yazmışam": [
+        5,
+        11
+      ]
+    },
+    "çatdım": {
+      "catdim": [
+        5,
+        0
+      ],
+      "chatdim": [
+        1,
+        0
+      ],
+      "çatdım": [
+        4,
+        0
+      ]
+    },
     "çox": {
       "chox": [
         2,
@@ -536,6 +855,16 @@
       "çox sağolun": [
         2,
         11
+      ]
+    },
+    "çıxaq": {
+      "cixaq": [
+        12,
+        3
+      ],
+      "çıxaq": [
+        6,
+        3
       ]
     },
     "çətin": {

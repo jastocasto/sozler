@@ -353,11 +353,12 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=68024f69e7b78f78').catch(()=>null);
+const loadContext=()=>import('./context.js?v=4ceb0867cf239d53').catch(()=>null);
 export async function translate(text,source,progress,beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
  if(!context)return (await translateParts([text],source,progress,beam))[0];
+ if(source==='az' && context.standardChatText)text=context.standardChatText(text);
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const habit=await context.habitGrammarFor?.(text,source);
  const construction=async body=>(await habit?.(body,source))||context.timeFrame?.(body,source);
@@ -378,7 +379,7 @@ export async function translate(text,source,progress,beam=3,reviewed,context) {
    }
    continue;
   }
-  const known=body && (reviewed?.(body,source) || scheduleReading(body,source));
+  const known=body && (reviewed?.(body,source) || (source==='az' && context.chatReply?.(body)) || scheduleReading(body,source));
   const prepared=body && !known && prepare(body,source,clarify,context.clauseReading,forms,await construction(body));
   const sensePlans=prepared&&context.sensesFor?await context.sensesFor(prepared.input,source):[];
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can

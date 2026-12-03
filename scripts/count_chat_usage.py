@@ -18,8 +18,11 @@ SYSTEM = re.compile(r'omitted\s*$|this message was deleted|messages and calls ar
 LOWER = str.maketrans({'İ':'i', 'I':'ı'})
 KEYS = {'ə':('ə','e'), 'ı':('ı','i'), 'ö':('ö','o'), 'ü':('ü','u'), 'ğ':('ğ','g'),
         'ç':('ç','c','ch'), 'ş':('ş','s','sh','w')}
-# Reviewed whole tokens for dictionary lookup. Ambiguous conversions such as nece are excluded.
-HEADS = 'yaxşı başqa axşam çox üçün çətin inşallah uşaqlar'.split()
+# Reviewed lexical and inflected forms. Ambiguous conversions such as nece are excluded.
+HEADS = ('yaxşı başqa axşam çox üçün çətin inşallah uşaqlar '
+         'gəlirəm gəlirsən gəlirik gələcəm gedəcəm gedək görüşək görüşürük göndərdim göndərərəm '
+         'yazmışam düşünürəm danışırıq danışaq baxarıq bilmirəm gəlməyəcəm gələk çıxaq başlayaq '
+         'çatdım istəyirəm istəyirsən gələcəksən gedirəm gözləyirəm gəlmisən').split()
 EXTRAS = {'fərqi yoxdur':['fərqi yoxdu'], 'çox sağ ol':['çox sağol'], 'çox sağ olun':['çox sağolun']}
 
 

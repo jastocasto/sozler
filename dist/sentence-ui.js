@@ -4,7 +4,7 @@
 const {interpret,maxLength,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={context:'./translator/context.js?v=68024f69e7b78f78',engine:'./translator/engine.js?v=0918184ed68034b6',register:'./translator/register.js?v=feb95fb11ab2deba'};
+const runtimeFiles={context:'./translator/context.js?v=4ceb0867cf239d53',engine:'./translator/engine.js?v=3964b3fc6f725793',register:'./translator/register.js?v=feb95fb11ab2deba'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -288,15 +288,24 @@ function mount({host,model,analyze,navigate,openWord}) {
   if(result.complete){complete(job,result.translation);return;}
   status.textContent='Tərcümə edilir…';
   try{
-   if(source==='az' && text.includes(' ') && text.length<=60){
-    try {await model.ensureText();} catch { /* The language pack also works without the dictionary. */ }
-    if(id!==revision)return;
-    const expression=expressionReading(text);
-    if(expression){complete(job,expression.text,expression);return;}
-   }
    const context=await loadRuntime('context').catch(()=>null);
    if(id!==revision)return;
-   const answer=context?.scheduleReading(text,source);
+   if(source==='az'){
+    job.text=context?.standardChatText?.(text) ?? text;
+    if(job.text!==text){
+     job.result=interpret(job.text,source);
+     if(job.result?.complete){complete(job,job.result.translation);return;}
+    }
+    const reply=context?.chatReply?.(job.text);
+    if(reply){complete(job,reply);return;}
+   }
+   if(source==='az' && job.text.includes(' ') && job.text.length<=60){
+    try {await model.ensureText();} catch { /* The language pack also works without the dictionary. */ }
+    if(id!==revision)return;
+    const expression=expressionReading(job.text);
+    if(expression){complete(job,expression.text,expression);return;}
+   }
+   const answer=context?.scheduleReading(job.text,source);
    if(answer)complete(job,answer);
    else await machineReading(job,context);
   }catch(error){fail(job,error);}

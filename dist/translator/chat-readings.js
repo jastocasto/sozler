@@ -1,0 +1,87 @@
+// Exact spellings observed in the chat sample. Long phrases take priority over single words.
+const evidence = globalThis.SozUsageEvidence || (await import('../usage-evidence.js?v=113d946d08852be6')).default || globalThis.SozUsageEvidence;
+const singles = new Map(Object.entries(evidence.chatSpellings || {}));
+const phrases = new Map();
+let width = 1;
+const wordKey = word => singles.get(word) || word;
+for (const entry of evidence.phrases) {
+ if (!entry.textings?.length) continue;
+ for (const form of [entry.phrase, ...entry.textings]) {
+  const words = form.split(' ');
+  const key = words.map(wordKey).join(' ');
+  const previous = phrases.get(key);
+  phrases.set(key, previous === undefined || previous === entry.phrase ? entry.phrase : null);
+  width = Math.max(width, words.length);
+ }
+}
+
+// Keep handles, addresses, domains, code and identifiers intact. Horizontal spaces
+// may join a phrase; punctuation and separate messages cannot.
+const tokens = /`[^`\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}\p{N}_]+(?:[-'’][\p{L}\p{M}\p{N}_]+)*)/giu;
+function lower(word) {
+ // An English keyboard often supplies ASCII I when the writer uses Caps Lock.
+ return /^[A-Z]+$/u.test(word) ? word.toLowerCase() : word.normalize('NFC').toLocaleLowerCase('az');
+}
+function withCase(standard, original) {
+ if (original === original.toUpperCase()) return standard.toLocaleUpperCase('az');
+ if (original[0] !== original[0].toLowerCase()) return standard[0].toLocaleUpperCase('az') + standard.slice(1);
+ return standard;
+}
+
+export function standardChatText(text) {
+ const pieces = Array.from(text.matchAll(tokens), match => ({
+  raw:match[0], start:match.index, end:match.index + match[0].length,
+  key:match[1] ? wordKey(lower(match[1])) : null
+ }));
+ let output = '', cursor = 0;
+ for (let i = 0; i < pieces.length; i++) {
+  const first = pieces[i];
+  if (!first.key) continue;
+  // Cox is also a surname. A complete phrase like “Cox sag ol” provides context.
+  let standard = first.raw === 'Cox' || first.raw === 'COX' ? null : singles.get(lower(first.raw));
+  let last = i, key = '';
+  for (let j = i; j < Math.min(pieces.length, i + width); j++) {
+   const part = pieces[j];
+   if (!part.key || (j > i && !/^[ \t]+$/u.test(text.slice(pieces[j-1].end, part.start)))) break;
+   key += (j === i ? '' : ' ') + part.key;
+   const phrase = phrases.get(key);
+   if (phrase) { standard = phrase; last = j; }
+  }
+  if (!standard) continue;
+  const original = text.slice(first.start, pieces[last].end);
+  i = last;
+  if (original.normalize('NFC').toLocaleLowerCase('az').replace(/[ \t]+/gu,' ') === standard) continue;
+  output += text.slice(cursor, first.start) + withCase(standard, original);
+  cursor = pieces[last].end;
+ }
+ return cursor ? output + text.slice(cursor) : text;
+}
+
+// Natural English for a complete reply. Longer messages still go to the sentence model.
+const replies = new Map(Object.entries({
+ 'baş üstə':'Will do.', 'fərqi yoxdur':'It makes no difference.', 'mən də':'Me too.',
+ 'görüşərik':'See you later.', 'başa düşdüm':'I got it.', 'dəqiq bilmirəm':"I'm not sure.",
+ 'gələ bilmirəm':"I can't come.", 'gələ bilərəm':'I can come.', 'problem deyil':'No problem.',
+ 'çox sağ ol':'Thanks a lot.', 'çox sağ olun':'Thank you very much.', 'saat neçədə':'What time?',
+ 'gələn var':'Is anyone coming?', 'yaxşı olar':'That would be good.', 'yaxşı':'Okay.'
+}));
+const meetingTimes = new Map(Object.entries({
+ 'sabah':'tomorrow', 'sabah səhər':'tomorrow morning', 'sabah axşam':'tomorrow evening',
+ 'bu axşam':'this evening', 'sonra':'later', 'bir azdan':'in a bit', 'gələn həftə':'next week'
+}));
+const acknowledgments = new Map([['yaxşı','Okay'], ['oldu','All right'], ['çox sağ ol','Thanks'],
+ ['çox sağ olun','Thank you'], ['baş üstə','Will do']]);
+export function chatReply(text) {
+ // In a sign-off, sabah is tomorrow; an explicit səhər supplies “morning”.
+ const line = text.trim().toLocaleLowerCase('az').replace(/[ \t]+/gu, ' ');
+ const farewell = /^(?:([\p{L} ]+), *)?([\p{L} ]+) görüşərik([.!]?)$/u.exec(line);
+ if (farewell && meetingTimes.has(farewell[2]) && (!farewell[1] || acknowledgments.has(farewell[1]))) {
+  const intro = farewell[1] ? acknowledgments.get(farewell[1]) + ', see' : 'See';
+  return intro + ' you ' + meetingTimes.get(farewell[2]) + (farewell[3] || '.');
+ }
+ const match = /^([\p{L}\p{M} \t]+)([.!?]?)$/u.exec(text.trim());
+ if (!match) return '';
+ const reply = replies.get(match[1].toLocaleLowerCase('az').replace(/[ \t]+/gu,' '));
+ if (!reply || (match[2] && (match[2] === '?') !== reply.endsWith('?'))) return '';
+ return match[2] === '!' ? reply.slice(0,-1) + '!' : reply;
+}
