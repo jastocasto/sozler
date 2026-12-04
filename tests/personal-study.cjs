@@ -107,6 +107,10 @@ function reveal() {
  const menu=card.querySelector('.vocab-details-button'), dialog=card.querySelector('#vocab-word-details');
  const toolbarButtons=[...toolbar.querySelectorAll('button')];
  assert(!card.querySelector('.vocab-flip-scene').contains(dialog));
+ assert.equal(front.textContent, (front.querySelector('.vocab-new')?.textContent||'')+front.querySelector('h2').textContent);
+ assert(!/Azərbaycan dili|Tap to flip|Drag to rate/.test(back.textContent));
+ assert(back.querySelector('h2').textContent);
+ assert(back.querySelector('.vocab-answer-detail').contains(back.querySelector('.vocab-definition')));
  for(const face of [true,false,true]){
   flip.click();
   assert.equal(card.querySelector('.vocab-reveal'),flip);
@@ -155,7 +159,7 @@ function dragToBank(level) {
 const taught=[];
 for(let bank=1;bank<=3;bank++){
  for(let i=0;i<10;i++){
-  const newWord=restoredDoc.querySelector('.vocab-prompt-heading h2').textContent;
+  const newWord=restoredDoc.querySelector('.vocab-prompt h2').textContent;
   if(bank===1)taught.push(newWord);
   else assert.equal(newWord,taught[i]);
   if(i%2)reveal();
@@ -176,7 +180,7 @@ for(let bank=1;bank<=3;bank++){
   assert(Number(pile.textContent)>=i+1||bank===3);
  }
 }
-assert(restoredDoc.querySelector('.vocab-english-cue'));
+assert(restoredDoc.querySelector('.vocab-prompt h2[lang="en"]'));
 assert(!restoredDoc.querySelector('.vocab-new'));
 reveal();
 press('ArrowLeft');
@@ -296,7 +300,7 @@ for(let i=0;i<10;i++){
  assert(card.querySelector('.vocab-word-meta').textContent.includes('Usage rank #'+rank.toLocaleString('en')));
  card.querySelector('.vocab-reveal').click();
  assert.equal(card.querySelector('.vocab-word-level').textContent,'A2');
- assert(card.querySelector('.vocab-definition[lang="en"]').textContent);
+ assert(card.querySelector('.vocab-answer h2[lang="en"]').textContent);
  a2Words.add(key);
  card.querySelector('.vocab-rate[data-rating="3"]').click();
 }

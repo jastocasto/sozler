@@ -324,21 +324,16 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   const reverse = prompt.direction === 'headword';
   const scene=element('div','vocab-flip-scene'), rotor=element('div','vocab-flip-rotor');
   const front=element('div','vocab-face vocab-prompt'), back=element('div','vocab-face vocab-answer');
-  const top=element('div','vocab-prompt-top');
-  top.append(element('span','vocab-question',reverse?'Final check · English':'Azərbaycan dili'));
   if (!reverse && prompt.rating === null && !prompt.previous && !seen.has(node.w)) {
    seen.add(node.w);
    try { root.sessionStorage.setItem(seenKey,JSON.stringify([...seen].slice(-100))); } catch {}
-   const badge=element('span','vocab-stage vocab-new','Yeni');badge.lang='az';top.append(badge);
+   const badge=element('span','vocab-new','Yeni');badge.lang='az';front.append(badge);
   }
-  const title=resultHeading(cue,reverse?'en':'az');
-  if (reverse) title.classList.add('vocab-english-cue');
-  const heading=element('div','vocab-prompt-heading');heading.append(title);
-  front.append(top,heading,element('span','vocab-turn-hint',reverse?'Tap for the word':'Tap for meaning'));
-  const meanings=element('div','vocab-back-content');
-  const backLabel=element('span','vocab-question',reverse?'Azərbaycan dili':node.w);backLabel.lang='az';
-  meanings.id='vocab-card-meaning';
-  back.append(backLabel,meanings,element('span','vocab-turn-hint','Tap to flip · Drag to rate'));
+  front.append(resultHeading(cue,reverse?'en':'az'));
+  const answerTitle=resultHeading('',reverse?'az':'en');answerTitle.id='vocab-card-answer';
+  const answerDetail=element('div','vocab-answer-detail');answerDetail.id='vocab-card-meaning';
+  const definition=element('p','vocab-definition');definition.lang='az';answerDetail.append(definition);
+  back.append(answerTitle,answerDetail);
   back.setAttribute('aria-hidden','true');
   const flip=button('','vocab-reveal',turn);
   flip.setAttribute('aria-label',cue+' · Flip card');
@@ -369,9 +364,8 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   tools.append(wordMetadata(node),atlas,iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
   const patterns=root.SozVerbCases?.forWord(node);
   if(patterns){
-   const hint=back.lastElementChild;
-   hint.textContent=root.SozVerbCases.cue(patterns);
-   hint.lang='az';
+   const hint=element('p','vocab-case-cue',root.SozVerbCases.cue(patterns));
+   hint.lang='az';answerDetail.append(hint);
   }
   let showing=false, ready=false, waiting=false, requested=false;
   function rate(grade,from=scene.getBoundingClientRect()) {
@@ -390,7 +384,7 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    front.setAttribute('aria-hidden',String(answer));back.setAttribute('aria-hidden',String(!answer));
    flip.setAttribute('aria-pressed',String(answer));
    flip.setAttribute('aria-label',answer?'Turn card back':cue+' · Flip card');
-   if (answer) flip.setAttribute('aria-describedby',meanings.id);
+   if (answer) flip.setAttribute('aria-describedby',answerTitle.id+' '+answerDetail.id);
    else flip.removeAttribute('aria-describedby');
   }
   function fillAnswer(finished=false) {
@@ -398,17 +392,18 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    detailBody.replaceChildren();
    for(const pair of [primary,...extra])if(pair)detailBody.append(definitionsFor(pair));
    if(patterns)root.SozVerbCases.render(detailBody,patterns);
+   answerTitle.lang=!reverse&&primary?.en?'en':'az';
+   definition.textContent=reverse||primary?.en?primary?.az||'':'';
+   definition.hidden=!definition.textContent;
    if(!primary&&!reverse){
     const message=finished?'Bu sözün izahı hələ yoxdur.':'Mənalar yüklənir…';
     detailBody.append(element('p','study-note',message));
-    meanings.replaceChildren(element('p','study-note',message));
+    answerTitle.textContent=message;
+    answerTitle.classList.add('study-note');
     return finished;
    }
-   meanings.replaceChildren();
-   if (reverse) {
-    meanings.append(resultHeading(node.w,'az'));
-    if (primary?.az) meanings.append(definitionsFor({az:primary.az}));
-   } else meanings.append(definitionsFor(primary));
+   answerTitle.classList.remove('study-note');
+   answerTitle.textContent=reverse?node.w:primary.en||primary.az;
    return true;
   }
   function prepare() {
