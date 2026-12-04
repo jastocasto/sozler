@@ -5,6 +5,10 @@
     {
       "source": "/verification-report",
       "destination": "/verification-report.html"
+    },
+    {
+      "source": "/world-shapes",
+      "destination": "/world-shapes.html"
     }
   ],
   "headers": [
