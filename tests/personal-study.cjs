@@ -41,7 +41,7 @@ assert.equal($('studyHeading').textContent,'gözəl');
 assert($('studyPracticeContent').textContent.includes('What does this word mean?'));
 
 tab('home');
-assert.equal($('studyToday').querySelectorAll('.desk-tile').length,9);
+assert.equal($('studyToday').querySelectorAll('.desk-tile').length,10);
 $('studyToday').querySelector('.desk-media .desk-tile').click();
 assert.equal($('studyMediaContent').querySelector('[target="_blank"]').rel,'noopener noreferrer');
 

@@ -1,7 +1,7 @@
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=8ced3bbdbca4ecaa';
 import * as lookupModule from '../sentence-lookup.js?v=d0b2bbddd7cf7056';
-import * as context from './context.js?v=f5e2ef383e75c5e4';
+import * as context from './context.js?v=d2d3dc38b341d78d';
 import {exampleReading} from './example-transfer.js?v=75b5399e24dbcb9a';
 import {spelling,nativeCodeSwitch} from './text-normalization.js?v=8a4eef97a372a7ce';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=aeb83d193c510d73';

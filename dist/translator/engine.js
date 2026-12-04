@@ -4,8 +4,8 @@ import {spelling,nativeCodeSwitch} from './text-normalization.js?v=8a4eef97a372a
 import {remembered} from './transfer-lexicon.js?v=aeb83d193c510d73';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=aaef97914de46584');
-const neural=()=>import('./device.js?v=f7f493a8c192ef36');
+const rules=()=>import('./rule-engine.js?v=74bd26b07848bfb2');
+const neural=()=>import('./device.js?v=8b9d67abe5d35c67');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){

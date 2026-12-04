@@ -1,6 +1,6 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=e50d7b7aed40895e';
 export {messageSpans,chatClause,communityTitle} from './conversation.js?v=23c2abe3381a8867';
-import {clockReading} from './clock-readings.js?v=154359c8498f46be';
+import {clockReading} from './clock-readings.js?v=c4789054fcdbde23';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cf06158cbe08b1c5';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=7fb9f993cd85c2c3';

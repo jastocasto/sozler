@@ -328,6 +328,50 @@
 .desk-card .vocab-level-filter { display:block; padding:0 clamp(6px,1.8vw,14px); margin:0; }
 .desk-card .vocab-level-filter span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .desk-card .vocab-level-filter select { font:600 .75rem/1.35 var(--app-font); border:0; border-top:1px solid var(--app-line); border-radius:0; background:transparent; color:var(--app-ink); min-height:44px; width:100%; max-width:100%; margin:0; padding:4px; }
+.desk-time,.time-lesson { --time-accent:#276959; --tile-color:var(--time-accent); }
+:root[data-soz-theme="dark"] :is(.desk-time,.time-lesson) { --time-accent:#8dd2bb; }
+.study-page[data-desk="time"] .study-heading,.time-lesson { max-width:800px; margin-inline:auto; }
+.time-lesson:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(20px,4vw,42px); }
+.time-clock { padding:12px clamp(14px,3vw,26px) 16px; border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }
+.time-field-head,.time-entry { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.time-field-head label { font-weight:650; }
+.time-field-head .study-text-button { color:var(--time-accent); }
+.time-entry { border:1px solid var(--app-line); border-radius:8px; padding-right:12px; }
+.time-entry:focus-within { outline:2px solid var(--time-accent); outline-offset:1px; }
+.study-page .time-entry input { min-width:0; flex:1; width:100%; margin:0; border:0; outline:0; background:transparent; color:var(--app-ink); font:550 1.25rem/1.3 var(--app-font); font-variant-numeric:tabular-nums; }
+.time-entry span,.time-numbers { color:var(--app-muted); font-variant-numeric:tabular-nums; }
+.time-entry span { white-space:nowrap; font-size:var(--meta-text-size); }
+.time-dial { display:block; width:min(100%,260px); height:auto; aspect-ratio:1; margin:16px auto 10px; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+.time-dial:active { cursor:grabbing; }
+.time-rim { fill:var(--app-paper); stroke:var(--app-line); stroke-width:2; }
+.time-tick { stroke:var(--app-line); stroke-width:1.4; stroke-linecap:round; }
+.time-tick.major { stroke:var(--app-muted); stroke-width:2; }
+.time-dial text { fill:var(--app-ink); font:19px var(--word-font); }
+.time-hour { color:var(--app-ink); }
+.time-minute { color:var(--time-accent); }
+.time-hand line { stroke:currentColor; stroke-linecap:round; stroke-width:7; }
+.time-minute line { stroke-width:4; }
+.time-hand circle,.time-pin { fill:currentColor; }
+.time-pin { color:var(--app-ink); stroke:var(--app-paper); stroke-width:1.5; }
+.time-hand:focus-visible circle { r:9px; stroke:var(--app-paper); stroke-width:2; }
+.study-page .time-hint { text-align:center; font:400 var(--meta-text-size)/1.45 var(--app-font); color:var(--app-muted); margin:0; }
+.study-page .time-error { margin:8px 0 0; font-size:.875rem; }
+.time-details { display:grid; gap:22px; }
+.time-answer { padding-top:14px; }
+.time-answer h2,.time-calendar legend { display:block; margin:0 0 10px; padding:0; font:650 1rem/1.3 var(--app-font); letter-spacing:normal; }
+.time-calendar { border-top:1px solid var(--app-line); padding-top:20px; }
+.time-date-fields { display:grid; grid-template-columns:minmax(3.7rem,.75fr) minmax(6.9rem,1.6fr) minmax(4rem,1fr); gap:8px; border:0; min-width:0; margin:0 0 12px; padding:0; }
+.time-date-fields label { min-width:0; font-size:var(--meta-text-size); color:var(--app-muted); }
+.study-page .time-date-fields :is(input,select) { display:block; width:100%; min-width:0; margin:4px 0 0; padding-inline:8px; font:500 1rem/1.3 var(--app-font); }
+.study-page .time-reading { font:500 clamp(1.5rem,3.4vw,2.15rem)/1.2 var(--word-font); letter-spacing:-.02em; margin:0 0 6px; }
+.study-page .time-numbers { margin:0; font-size:.9375rem; }
+@media(max-width:620px) {
+ .time-lesson:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:14px; }
+ .time-dial { width:min(100%,224px); margin-block:10px; }
+ .time-answer { padding-top:0; }
+ .time-details { gap:16px; }
+ .time-calendar { padding-top:14px; }
+}
 .weekly-lesson { width:min(100%,700px); display:grid; gap:16px; }
 .weekly-rule,.weekly-work { padding:clamp(16px,4vw,30px); border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }
 .weekly-rule { background:color-mix(in srgb,#ad9465 8%,var(--app-paper)); }

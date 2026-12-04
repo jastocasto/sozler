@@ -383,7 +383,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=f5e2ef383e75c5e4').catch(()=>null);
+const loadContext=()=>import('./context.js?v=d2d3dc38b341d78d').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -423,7 +423,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // A borrowed word can carry Azerbaijani endings. Reuse a complete grammatical
    // reading when possible, then send the whole standardized clause to the model.
-   const rules=await import('./rule-engine.js?v=aaef97914de46584');
+   const rules=await import('./rule-engine.js?v=74bd26b07848bfb2');
    known=await rules.translateClause(standard,source,reviewed);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));

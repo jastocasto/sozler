@@ -1,14 +1,14 @@
 // In Azerbaijani the dative names the upcoming hour. Keep this reading
 // separate from how long an activity lasted or how much time is left for it.
+import '../time-language.js?v=ef9080b3a9c39be5';
+const {numberWords,hourForm}=globalThis.SozTimeLanguage;
 const hours=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
-const until=['','birə','ikiyə','üçə','dördə','beşə','altıya','yeddiyə','səkkizə','doqquza','ona','on birə','on ikiyə'];
-const units=['','bir','iki','üç','dörd','beş','altı','yeddi','səkkiz','doqquz'];
-const azTens=['','on','iyirmi','otuz','qırx','əlli'];
+const until=hours.map((_,i)=>i?hourForm(i,'dative'):'');
 const enTens=['','','twenty','thirty','forty','fifty'];
 const teens=['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 const minuteNames=Array.from({length:60},(_,n)=>{
  const unit=n%10,tens=Math.floor(n/10);
- const az=[azTens[tens],units[unit]].filter(Boolean).join(' ');
+ const az=n?numberWords(n):'';
  const en=tens===0?hours[unit]:tens===1?teens[unit]:[enTens[tens],hours[unit]].filter(Boolean).join('-');
  return {az,en};
 });
