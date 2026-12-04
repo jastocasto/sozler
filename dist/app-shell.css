@@ -163,3 +163,13 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 .vocab-drop-targets [data-current]::after,.study-map-rating [aria-pressed="true"]::after {
  content:'';position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--rating);outline:1px solid var(--app-muted);outline-offset:1px;pointer-events:none
 }
+
+.verb-pattern-panel { margin-block: .6rem; font: .9rem/1.45 var(--sans, system-ui, sans-serif); text-align: start; }
+.verb-pattern-panel > summary { cursor: pointer; color: var(--muted); }
+.verb-patterns { text-align: start; }
+.verb-patterns h3 { margin: .65rem 0 .35rem; font-size: 1rem; }
+.verb-pattern { padding: .65rem 0; border-block-start: 1px solid var(--line); }
+.verb-patterns small, .verb-patterns strong { display: block; line-height: 1.45; }
+.verb-patterns small, .verb-patterns a { color: var(--muted); font-size: .83rem; }
+.verb-patterns .verb-pattern-example p { margin: .45rem 0 0; font-size: 1rem; line-height: 1.4; }
+.verb-patterns a { display: inline-block; }

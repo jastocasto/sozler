@@ -26546,6 +26546,20 @@
           3
         ]
       }
+    },
+    {
+      "word": "ediləmək",
+      "pos": "verb",
+      "az": "Bölgə danışığında ölən adamın ardından ağı demək.",
+      "en": "In regional speech, to lament or sing a funeral dirge for someone who has died.",
+      "confidence": "high",
+      "reason": "The printed headword refers to singing a lament. Its previous gloss came from an unrelated reading.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 5 · EDİ və EDİLƏMƏK",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=5"
+        }
+      ]
     }
   ],
   "holds": [

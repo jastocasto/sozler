@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=7af33e701876cb4d';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=8a4eef97a372a7ce';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -423,7 +423,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // A borrowed word can carry Azerbaijani endings. Reuse a complete grammatical
    // reading when possible, then send the whole standardized clause to the model.
-   const rules=await import('./rule-engine.js?v=a323fc2f6a4f5a1d');
+   const rules=await import('./rule-engine.js?v=aaef97914de46584');
    known=await rules.translateClause(standard,source,reviewed);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));

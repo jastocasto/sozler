@@ -46,7 +46,8 @@ function glossForms(text, language) {
  const alternatives = clauses.flatMap(clause => {
   const parts = clause.split(/\s*,\s*|\s+(?:or|və ya)\s+/i)
    .map(part => part.trim().replace(/^(?:or|və ya)\s+/i,'')).filter(Boolean);
-  const shortList = parts.every(part => meaningKey(part,language).split(' ').length === 1);
+  // Hyphenated dictionary terms such as grown-up count as a single alternative.
+  const shortList = parts.every(part => !meaningKey(part.replace(/(\p{L})[-‐‑](?=\p{L})/gu,'$1'),language).includes(' '));
   const phraseList = language === 'en' && parts.every(part => /^(?:to|for|as)\s+\S/i.test(part));
   return parts.length > 1 && (shortList || phraseList) ? parts : [];
  });

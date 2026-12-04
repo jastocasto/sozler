@@ -47423,10 +47423,14 @@
     },
     {
       "word": "böyük",
-      "az": "Ölçüsü, miqdarı və ya əhəmiyyəti çox olan; yaşca böyük.",
-      "en": "Big or great; older or elder.",
+      "az": "İri və ya mühüm. Yaş bildirəndə daha yaşlı, isim kimi isə yetkin adam.",
+      "en": "Big, great, older or elder. As a noun, an adult or grown-up.",
       "pos": "adjective",
       "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycanca_Ingilisce_luget.pdf#page=136",
+          "title": "Azərbaycanca–ingiliscə lüğət · böyüklər, s. 136"
+        },
         {
           "url": "https://en.wiktionary.org/wiki/böyük",
           "title": "böyük — Wiktionary (en)",
@@ -47459,6 +47463,10 @@
         {
           "az": "Yaşı daha çox olan; yaşlı adam.",
           "en": "Older or elder; an elder."
+        },
+        {
+          "az": "Yetkin adam. Məsələn, uşaqlar və böyüklər.",
+          "en": "An adult or grown-up."
         }
       ]
     },

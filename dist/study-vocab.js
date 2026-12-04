@@ -343,14 +343,36 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   const flip=button('','vocab-reveal',turn);
   flip.setAttribute('aria-label',cue+' · Flip card');
   flip.setAttribute('aria-pressed','false');
-  rotor.append(front,back);scene.append(rotor,flip);
+  const details=element('dialog','learning-dialog vocab-sense-dialog');
+  details.id='vocab-word-details';details.setAttribute('aria-labelledby','vocab-details-title');
+  const detailTitle=element('h2','',node.w);detailTitle.id='vocab-details-title';detailTitle.lang='az';
+  const closeDetails=button('×','close-button',()=>details.close());
+  closeDetails.setAttribute('aria-label','Bağla');
+  const detailHeader=element('div','dialog-header');detailHeader.append(detailTitle,closeDetails);
+  const detailBody=element('div','vocab-sense-body');details.append(detailHeader,detailBody);
+  const menu=button('⋯','vocab-details-button',()=>{
+   if(!ready&&!waiting)prepare();
+   if(!details.open)details.showModal();
+  });
+  menu.setAttribute('aria-label','Sözün mənaları və işlənməsi');
+  menu.setAttribute('aria-haspopup','dialog');menu.setAttribute('aria-controls',details.id);
+  details.addEventListener('close',()=>menu.focus({preventScroll:true}));
+  details.addEventListener('click',event=>{
+   if(event.target!==details)return;
+   const r=details.getBoundingClientRect();
+   if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)details.close();
+  });
+  rotor.append(front,back);scene.append(rotor,flip,menu);
   const tools=element('div','vocab-card-tools'), notice=element('p','vocab-voice-status');
   notice.setAttribute('role','status');
   const atlas=iconButton('Explore '+node.w+' in Kainat','atlas',()=>openWord(node.w));
-  atlas.hidden=true;
   tools.append(wordMetadata(node),atlas,iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
-  const more=element('details','vocab-more-senses');
-  more.hidden=true;
+  const patterns=root.SozVerbCases?.forWord(node);
+  if(patterns){
+   const hint=back.lastElementChild;
+   hint.textContent=root.SozVerbCases.cue(patterns);
+   hint.lang='az';
+  }
   let showing=false, ready=false, waiting=false, requested=false;
   function rate(grade,from=scene.getBoundingClientRect()) {
    if (!host.contains(body)||!deck) return;
@@ -363,43 +385,44 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    flyToBank(node.w,grade,from,updated.rating===grade && grade!==prompt.rating);
   }
   function show(answer) {
-   showing=answer;atlas.hidden=!answer;
+   showing=answer;
    rotor.classList.toggle('is-flipped',answer);
    front.setAttribute('aria-hidden',String(answer));back.setAttribute('aria-hidden',String(!answer));
    flip.setAttribute('aria-pressed',String(answer));
    flip.setAttribute('aria-label',answer?'Turn card back':cue+' · Flip card');
    if (answer) flip.setAttribute('aria-describedby',meanings.id);
    else flip.removeAttribute('aria-describedby');
-   more.hidden=!answer||!more.childElementCount;
   }
-  function fillAnswer() {
+  function fillAnswer(finished=false) {
    const [primary,...extra]=checker.sensePairs(node);
-   if (!primary && !reverse) return false;
+   detailBody.replaceChildren();
+   for(const pair of [primary,...extra])if(pair)detailBody.append(definitionsFor(pair));
+   if(patterns)root.SozVerbCases.render(detailBody,patterns);
+   if(!primary&&!reverse){
+    const message=finished?'Bu sözün izahı hələ yoxdur.':'Mənalar yüklənir…';
+    detailBody.append(element('p','study-note',message));
+    meanings.replaceChildren(element('p','study-note',message));
+    return finished;
+   }
    meanings.replaceChildren();
    if (reverse) {
     meanings.append(resultHeading(node.w,'az'));
     if (primary?.az) meanings.append(definitionsFor({az:primary.az}));
    } else meanings.append(definitionsFor(primary));
-   more.replaceChildren();
-   if (extra.length) {
-    more.append(element('summary','','Other dictionary senses'));
-    for (const pair of extra) more.append(definitionsFor(pair));
-   }
-   more.hidden=!showing||!extra.length;
    return true;
   }
   function prepare() {
    waiting=true;
    withCardText(node,()=>{
     if (!host.contains(scene)) return;
-    waiting=false;ready=fillAnswer();
+    waiting=false;ready=fillAnswer(true);
     if (!requested) return;
     requested=false;
-    if (!ready) { unavailable(body,targets,node,'A definition is unavailable for this word.');return; }
     notice.textContent='';show(true);
    },()=>{
     if (!host.contains(scene)) return;
     waiting=false;
+    if(!ready)detailBody.replaceChildren(element('p','study-note','İzah yüklənmədi. Yenidən sınamaq üçün menyunu açın.'));
     if (requested) { requested=false;notice.textContent='The definition couldn’t load. Tap the card to retry.'; }
    });
   }
@@ -411,7 +434,7 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    notice.textContent='Loading the definition…';
    if (!waiting) prepare();
   }
-  body.replaceChildren(scene,tools,more,notice);
+  scene.append(notice);body.replaceChildren(scene,tools,details);
   for (const control of targets.children) control.disabled=false;
   enableCardDrag(flip,scene,targets,rate);
   cardKeys={reveal:turn,rate,step:up=>rate(reverse && up ? 3 : Math.max(0,Math.min(3,(prompt.rating??0)+(up?1:-1))))};

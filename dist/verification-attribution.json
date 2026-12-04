@@ -12,7 +12,7 @@
     "quarantined_entries": 1,
     "assessed_entries": 22208,
     "source_compared_entries": 19933,
-    "corrected_entries": 6962,
+    "corrected_entries": 6963,
     "uncertain_entries": 394,
     "blocked_connections": 3405,
     "added_or_retyped_connections": 1926,
@@ -2436,7 +2436,7 @@
       "shard": 1,
       "assessed": 4442,
       "source_compared": 3926,
-      "corrections": 948,
+      "corrections": 949,
       "holds": 32,
       "method": {
         "shard_entries": 4442,
@@ -58111,10 +58111,14 @@
     },
     {
       "word": "böyük",
-      "az": "Ölçüsü, miqdarı və ya əhəmiyyəti çox olan; yaşca böyük.",
-      "en": "Big or great; older or elder.",
+      "az": "İri və ya mühüm. Yaş bildirəndə daha yaşlı, isim kimi isə yetkin adam.",
+      "en": "Big, great, older or elder. As a noun, an adult or grown-up.",
       "pos": "adjective",
       "sources": [
+        {
+          "url": "https://www.urmu.eu/Azerbaycanca_Ingilisce_luget.pdf#page=136",
+          "title": "Azərbaycanca–ingiliscə lüğət · böyüklər, s. 136"
+        },
         {
           "url": "https://en.wiktionary.org/wiki/böyük",
           "title": "böyük — Wiktionary (en)",
@@ -58148,6 +58152,10 @@
         {
           "az": "Yaşı daha çox olan; yaşlı adam.",
           "en": "Older or elder; an elder."
+        },
+        {
+          "az": "Yetkin adam. Məsələn, uşaqlar və böyüklər.",
+          "en": "An adult or grown-up."
         }
       ],
       "before": {
@@ -89954,6 +89962,25 @@
         "az": "hazırdır",
         "en": "ready",
         "pos": "adjective"
+      }
+    },
+    {
+      "word": "ediləmək",
+      "pos": "verb",
+      "az": "Bölgə danışığında ölən adamın ardından ağı demək.",
+      "en": "In regional speech, to lament or sing a funeral dirge for someone who has died.",
+      "confidence": "high",
+      "reason": "The printed headword refers to singing a lament. Its previous gloss came from an unrelated reading.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 5 · EDİ və EDİLƏMƏK",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=5"
+        }
+      ],
+      "before": {
+        "az": "xatırlayın",
+        "en": "remember",
+        "pos": "verb"
       }
     },
     {

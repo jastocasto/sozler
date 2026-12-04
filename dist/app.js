@@ -259,6 +259,7 @@ function renderDefinitionPair(n,info=window.WordInfo.describeWord(n,model.byWord
  retryDefinition.hidden=ready||(!unavailable&&!current?.failed);
 }
 function renderMeaning(n){
+ window.SozVerbCases.showPanel($('wordVerbCases'),n);
  if($('meaningInterviews'))$('meaningInterviews').hidden=true;
  if(sheetOpen)renderInterviewUsage(n);
  const info=window.WordInfo.describeWord(n,model.byWord);$('meaningCard').querySelector('.sheet-scroll').scrollTop=0;

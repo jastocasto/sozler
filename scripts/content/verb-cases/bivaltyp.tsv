@@ -1,0 +1,117 @@
+# Bivalent patterns in Azerbaijani, Ayten Babaliyeva with Gilles Authier and Murad Suleymanov. BivalTyp (CC0).
+# https://bivaltyp.info/languages/descriptions/Azerbaijani.html
+# https://github.com/macleginn/bivaltyp/blob/de7ca796bf5363ee085acde8fefc1cf9c58d5f21/data/data_for_download.csv (language 27). The b-number identifies the elicitation predicate. Interlinear hyphens removed and Azerbaijani schwa normalized for reading.
+# lemma | argument pattern | Azerbaijani example | English reading | source
+ağrımaq|owner|Aslanın yaman başı ağrıyır.|Aslan has a terrible headache.|b1
+qorxmaq|abl|Aslan itdən qorxur.|Aslan is afraid of the dog.|b3
+atmaq|acc|Aslan daş atdı.|Aslan threw the stone.|b4
+çatmaq|owner|Aslanın bu saat pulu çatır.|Now Aslan has enough money.|b5
+oxşamaq|dat|Aslan Mixailə oxşayır.|Aslan resembles Mikhail.|b6
+inanmaq|dat|Aslan Rəsula inanır.|Aslan believes Rasul.|b7
+götürmək|acc|Aslan rəfdən kitab götürdü.|Aslan took a book from the shelf.|b8
+görmək|acc|Aslan ev görür.|Aslan sees a house.|b9
+təsir etmək|dat|Yaş yaddaşa təsir edir.|Age influences memory.|b10
+rastlaşmaq|with|Aslan Rəsulla rastlaşdı.|Aslan encountered Rasul.|b11
+girmək|dat|Aslan evə girdi.|Aslan entered the house.|b12
+qalib gəlmək|dat|Aslan Rəsula qalib gəldi.|Aslan beat Rasul.|b13
+çıxmaq|abl|Aslan evdən çıxdı.|Aslan went out of the house.|b14
+sürmək|acc|Aslan inəyi otlağa sürür.|Aslan is driving the cow to the pasture.|b15
+əymək|acc|Aslan budağı əydi.|Aslan bent the branch.|b16
+demək|dat|Aslan Rəsula dedi: “Bizə gəl.”|Aslan told Rasul: "Come and visit us!"|b17
+tutmaq|acc|Aslan əlində bir kitab tutub.|Aslan is holding a book.|b18
+çatmaq|dat|Aslan Leylaya çatdı.|Aslan caught up with Leyla.|b19
+sağmaq|acc|Aslan inəyi sağdı.|Aslan milked the cow.|b20
+çatmaq|dat|Aslan sahilə çatdı.|Aslan reached the bank.|b21
+toxunmaq|dat|Aslan divara toxundu.|Aslan touched the wall.|b22
+dalaşmaq|with|Aslan Rəsulla dalaşır.|Aslan is fighting with Rasul.|b23
+dostluq etmək|with|Aslan Rəsulla dostluq edir.|Aslan is friends with Rasul.|b24
+düşünmək|acc|Aslan Leylanı düşünür.|Aslan is thinking about Leyla.|b25
+yemək|acc|Aslan alma yedi.|Aslan ate an apple.|b26
+qızartmaq|acc|Aslan balığı qızartdı.|Aslan fried the fish.|b27
+gözləmək|acc|Aslan Rəsulu gözləyir.|Aslan is waiting for Rasul.|b28
+unutmaq|acc|Aslan digər yolu unudub.|Aslan forgot about the other road.|b29
+çağırmaq|acc|Aslan Rəsulu çağırdı.|Aslan called Rasul.|b31
+tanış olmaq|with|Aslan Rəsulla bir il bundan əvvəl tanış olub.|Aslan got to know Rasul a year ago.|b32
+tanımaq|acc|Aslan Rəsulu tanıyır.|Aslan knows Rasul.|b33
+çalmaq|acc|Aslan gitara çalır.|Aslan is playing the guitar.|b34
+çəkinmək|abl|Aslan Rəsuldan çəkinir.|Aslan avoids Rasul.|b35
+düzəltmək|acc|Aslan siçan tələsi düzəltdi.|Aslan made a mousetrap.|b36
+sataşmaq|dat|Aslan Rəsula sataşır.|Aslan is making fun of Rasul.|b37
+axtarmaq|acc|Aslan açarları axtarır.|Aslan is looking for the keys.|b39
+rəngləmək|acc|Aslan hasarı rənglədi.|Aslan painted the fence.|b40
+dişləmək|acc|It Aslanı dişlədi.|A dog bit Aslan.|b41
+tutmaq|acc|Aslan pişiyi tutur.|Aslan is trying to catch the cat.|b43
+sındırmaq|acc|Aslan çubuğu sındırdı.|Aslan broke the stick.|b44
+yaltaqlanmaq|dat|Aslan Leylaya yaltaqlanır.|Aslan is flattering Leyla.|b45
+sevmək|acc|Aslan Leylanı sevir.|Aslan loves Leyla.|b46
+yelləmək|acc|Aslan dəsmalını yelləyir.|Aslan is waving his towel.|b47
+yumaq|acc|Aslan fincanı yudu.|Aslan washed the cup.|b49
+geyinmək|acc|Aslan şalvarını geyindi.|Aslan put on his trousers.|b50
+adlanmaq|bare|Bu əşya kompas adlanır.|This thing is called a compass.|b51
+cəzalandırmaq|acc|Aslan oğlunu cəzalandırdı.|Aslan punished his son.|b52
+hücum etmək|dat|Ayı balıqçıya hücum etdi.|A bear attacked a fisherman.|b53
+dolmaq|with|Vedrə su ilə doldu.|The bucket filled with water.|b54
+tapmaq|acc|Aslan açarları tapdı.|Aslan found the keys.|b55
+çatmaq|owner|Aslanın bir dolları çatmır.|Aslan is one dollar short.|b56
+nifrət etmək|dat|Aslan Rəsula nifrət edir.|Aslan hates Rasul.|b57
+xoşu gəlmək|owner+abl|Aslanın bu köynəkdən xoşu gəlir.|Aslan likes this shirt.|b58
+əhatə etmək|acc|Divarlar şəhəri əhatə edir.|Walls surround the city.|b60
+qalmaq|owner|Aslanın sabaha cəmi on dolları qalıb.|Aslan has ten dollars left for tomorrow.|b61
+cavab vermək|dat|Aslan müəllimə cavab verdi.|Aslan answered the teacher.|b62
+açmaq|acc|Aslan bir bərni açdı.|Aslan opened a jar.|b63
+fərqlənmək|abl|Mənim köynəyim səninkindən fərqlənir.|My shirt is different from yours.|b64
+geri qalmaq|abl|Aslan Rəsuldan geri qaldı.|Aslan fell behind Rasul.|b65
+şumlamaq|acc|Aslan tarlanı şumlayır.|Aslan is ploughing the field.|b66
+qoxumaq|bare|Mənim əllərim benzin qoxuyur.|My hands smell of gasoline.|b67
+keçmək|acc|Aslan yolu keçdi və mağazaya girdi.|Aslan crossed the road and entered the shop.|b68
+oxumaq|acc|Aslan gözəl bir mahnı oxudu.|Aslan sang a beautiful song.|b69
+yazmaq|acc|Aslan məktub yazdı.|Aslan wrote a letter.|b70
+içmək|acc|Aslan südü içdi.|Aslan drank the milk.|b71
+əritmək|acc|Aslan bir qurğuşun parçası əritdi.|Aslan melted a piece of lead.|b72
+yaraşmaq|dat|Bu kəmər mənim paltarıma yaraşır.|This belt goes well with my dress.|b73
+tərk etmək|acc|Aslan doğma şəhərini tərk etdi.|Aslan left his native town.|b74
+örtmək|acc|Xalça bütün döşəməni örtür.|The carpet covers the whole floor.|b75
+kömək etmək|dat|Aslan Rəsula kömək etdi.|Aslan helped Rasul.|b77
+başa düşmək|acc|Aslan fransız dilini başa düşür.|Aslan understands French.|b78
+vurmaq|acc|Ildırım evi vurdu.|Lightning struck the house.|b79
+yaralanmaq|with|Aslan ülgüclə yaralandı.|Aslan cut himself with a razor.|b80
+yapışmaq|dat|Stəkan masaya yapışdı.|The glass got stuck to the table.|b81
+uduzmaq|dat|Aslan Rəsula uduzdu.|Aslan lost to Rasul.|b82
+sevinmək|dat|Aslan məktuba sevindi.|Aslan was glad about the letter.|b83
+danışmaq|with|Aslan Rəsulla danışır.|Aslan is speaking with Rasul.|b84
+doğmaq|acc|Leyla bir oğul doğdu.|Leyla gave birth to a son.|b85
+rəhbərlik etmək|dat|Aslan qəsəbəmizə rəhbərlik edir.|Aslan runs our place.|b87
+darıxmaq|for|Aslan Leyla üçün darıxır.|Aslan misses Leyla.|b88
+getmək|after|Aslan Rəsulun arxasınca gedir.|Aslan follows Rasul.|b89
+düşmək|abl|Aslan atdan düşdü.|Aslan got down from the horse.|b90
+qulaq asmaq|dat|Aslan radioya qulaq asır.|Aslan is listening to radio.|b91
+eşitmək|acc|Aslan musiqini eşidir.|Aslan hears the music.|b93
+qarışmaq|dat|Bal südə qarışdı.|The honey got mixed with milk.|b94
+baxmaq|dat|Aslan buludlara baxır.|Aslan is looking at the clouds.|b95
+soyunmaq|acc|Aslan köynəyini soyundu.|Aslan took off his shirt.|b96
+razılaşmaq|with|Aslan Leyla ilə razılaşdı.|Aslan agreed with Leyla.|b98
+dalaşmaq|with|Aslan Leyla ilə dalaşdı.|Aslan had a quarrel with Leyla.|b99
+atəş açmaq|dat|Aslan quşa atəş açdı.|Aslan shot at the bird.|b101
+tökmək|acc|Aslan şəkəri fincana tökdü.|Aslan poured the sugar into the cup.|b102
+itirmək|acc|Aslan açarlarını itirdi.|Aslan lost his keys.|b103
+batmaq|loc|Girdin suda batmışdı.|The log sank in the water.|b104
+öldürmək|acc|Aslan Rəsulu öldürdü.|Aslan killed Rasul.|b105
+vurmaq|acc|Aslan Rəsulu vurdu.|Aslan hit Rasul.|b106
+öpmək|acc|Aslan Leylanı öpdü.|Aslan kissed Leyla.|b107
+oxumaq|acc|Aslan maraqlı bir kitab oxudu.|Aslan read an interesting book.|b108
+tərpətmək|acc|Aslan barmağını tərpətdi.|Aslan moved his finger.|b109
+hörmət etmək|dat|Aslan Rəsula hörmət edir.|Aslan respects Rasul.|b110
+iyrənmək|abl|Aslan çirkli qablardan iyrənir.|Aslan is squeamish about dirty dishes.|b111
+razı olmaq|abl|Aslan oğlundan razıdır.|Aslan is satisfied with his son.|b112
+vurulmaq|dat|Aslan Leylaya vuruldu.|Aslan fell in love with Leyla.|b113
+etibar etmək|dat|Aslan Leylaya etibar edir.|Aslan trusts Leyla.|b114
+yazığı gəlmək|owner+dat|Aslanın öz anasına yazığı gəlir.|Aslan sympathises with his mother.|b115
+paxıllıq etmək|dat|Aslan Rəsula paxıllıq edir.|Aslan envies Rasul.|b116
+qəzəblənmək|dat|Aslan Rəsula qəzəblənib.|Aslan is angry with Rasul.|b117
+təəccüblənmək|dat|Aslan bu hədiyyəyə təəccübləndi.|Aslan was surprised at this gift.|b118
+xoşlamaq|acc|Aslan çay xoşlayır.|Aslan loves tea.|b119
+həzz almaq|abl|Aslan isti çaydan həzz alır.|Aslan enjoys hot tea.|b120
+istəmək|acc|Aslan yeni cib telefonu istəyir.|Aslan wants a new mobile phone.|b121
+incimək|abl|Aslan Rəsuldan incidi.|Aslan took offence at Rasul.|b123
+əsəbiləşmək|dat|Aslan qızına əsəbiləşir.|Aslan is getting irritated with his daughter.|b128
+utanmaq|abl|Aslan öz boyundan utanır.|Aslan is embarrassed about his height.|b130

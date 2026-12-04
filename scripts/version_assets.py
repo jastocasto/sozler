@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Give every browser asset a content-specific cache key at publication."""
 from pathlib import Path
-import hashlib,re,subprocess
+import hashlib,re,subprocess,sys
 root=Path(__file__).resolve().parent.parent/'dist'
+subprocess.run([sys.executable, root.parent/'scripts/build_verb_cases.py'], check=True)
 subprocess.run(['node', root.parent/'scripts/build_settings_coverage.cjs'], check=True)
 subprocess.run(['node', root.parent/'scripts/build_translation_lexicon.cjs'], check=True)
 

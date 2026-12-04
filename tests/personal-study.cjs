@@ -103,7 +103,10 @@ function reveal() {
  assert.equal(restoredDoc.querySelectorAll('.vocab-session [data-rating]').length,4);
  const flip=card.querySelector('.vocab-reveal'),front=card.querySelector('.vocab-prompt'),back=card.querySelector('.vocab-answer');
  const counts=()=>[...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate strong')].map(b=>b.textContent);
- const before=counts();
+ const before=counts(), toolbar=card.querySelector('.vocab-card-tools');
+ const menu=card.querySelector('.vocab-details-button'), dialog=card.querySelector('#vocab-word-details');
+ const toolbarButtons=[...toolbar.querySelectorAll('button')];
+ assert(!card.querySelector('.vocab-flip-scene').contains(dialog));
  for(const face of [true,false,true]){
   flip.click();
   assert.equal(card.querySelector('.vocab-reveal'),flip);
@@ -111,8 +114,17 @@ function reveal() {
   assert.equal(front.getAttribute('aria-hidden'),String(face));
   assert.equal(back.getAttribute('aria-hidden'),String(!face));
   assert.equal(flip.getAttribute('aria-pressed'),String(face));
+  assert.deepEqual([...toolbar.querySelectorAll('button')],toolbarButtons);
+  assert(toolbarButtons.every(b=>!b.hidden));
+  assert.equal(menu.closest('.vocab-flip-scene'),flip.closest('.vocab-flip-scene'));
  }
- assert.deepEqual(counts(),before,'Turning the card never grades it');
+ menu.click();
+ assert(dialog.hasAttribute('open'));
+ assert(dialog.querySelector('.vocab-definitions'));
+ press('ArrowRight');
+ dialog.querySelector('.close-button').click();
+ assert(!dialog.hasAttribute('open'));
+ assert.deepEqual(counts(),before,'Flipping the card or inspecting dictionary variants must never grade it');
  assert(card.querySelector('.vocab-definition[lang="az"]').textContent);
  assert.deepEqual([...card.querySelectorAll('.vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
 }

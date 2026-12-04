@@ -125,7 +125,7 @@ assert(Array.from({length:60},(_,i)=>learning.daily(new Date(Date.UTC(2026,10,19
 
 const h = boot({width:390,height:844,reduced:true,hash:'#w=abadan'});
 const inspect = () => h.window.SozApp.inspect();
-const total = model.nodes.length.toLocaleString('az')+' söz';
+const total = h.model.nodes.length.toLocaleString('az')+' söz';
 assert.equal(h.$('universeTotal').textContent,total);
 assert.equal(h.window.document.querySelector('.atlas-title').nextElementSibling,h.$('universeTotal'));
 assert.equal(h.$('graph').getAttribute('aria-describedby'),'universeTotal');
@@ -140,7 +140,7 @@ assert(!h.$('atlasLabels').querySelector('[data-region="orthography"]'));
 const regionLabel = h.$('atlasLabels').querySelector('[data-region]');
 assert(regionLabel);
 const visibleRegion = atlas.regions.find(region=>region.id===regionLabel.dataset.region);
-assert.equal(h.counts.arcs,atlas.points.length,'The overview draws the spelling entries as individual dots');
+assert.equal(h.counts.arcs,h.model.nodes.length,'The overview draws the spelling entries as individual dots');
 const visiblePairs=new Set(inspect().atlasLanes.map(l=>l.route.from+','+l.route.to));
 assert(atlas.edges.some(e=>spellingWords.has(e.from.word)!==spellingWords.has(e.to.word)&&
   visiblePairs.has(Math.min(e.from.region,e.to.region)+','+Math.max(e.from.region,e.to.region))),
