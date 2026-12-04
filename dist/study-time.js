@@ -22,7 +22,7 @@ function markDial(group) {
 function mount(host) {
  const bakuClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baku',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const get=id=>host.querySelector('#'+id);
- const entry=get('timeEntry'),alternate=get('timeAlternate'),error=get('timeError');
+ const entry=get('timeEntry'),time12Hour=get('time12Hour'),error=get('timeError');
  const dayInput=get('timeDay'),monthInput=get('timeMonth'),yearInput=get('timeYear');
  const dial=get('timeDial'),hands={hour:get('timeHour'),minute:get('timeMinute')};
  const words=get('timeWords'),digits=get('timeDigits'),dayWords=get('timeDateWords'),dayDigits=get('timeDateDigits'),weekday=get('timeWeekday');
@@ -33,7 +33,8 @@ function mount(host) {
   const clock12=(hour%12||12)+':'+pad(minute)+(hour<12?' AM':' PM');
   if(!keepInput&&entry.value!==clock24)entry.value=clock24;
   error.hidden=true;entry.removeAttribute('aria-invalid');
-  alternate.textContent=/[ap]/i.test(entry.value)?clock24:clock12;
+  time12Hour.textContent=clock12;
+  time12Hour.setAttribute('datetime',clock24);
   hands.hour.setAttribute('transform','rotate('+(hour%12*30+minute/2)+')');
   hands.minute.setAttribute('transform','rotate('+minute*6+')');
   hands.hour.setAttribute('aria-valuenow',hour);hands.minute.setAttribute('aria-valuenow',minute);
@@ -61,7 +62,7 @@ function mount(host) {
  function clearTimer(){root.clearTimeout(timer);timer=null;}
  function pause(){following=false;clearTimer();}
  function showNow() {
-  clearTimer();following=true;
+  clearTimer();
   const now=new Date();
   day=root.SozStudyModel.dayKey(now);minutes=parseTime(bakuClock.format(now));
   renderDate();renderTime();
@@ -112,7 +113,6 @@ function mount(host) {
  }
  yearInput.addEventListener('blur',finishYear);
  yearInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();finishYear();}});
- get('timeNow').addEventListener('click',showNow);
 
  function position(event) {
   const rect=dial.getBoundingClientRect(),scale=256/Math.min(rect.width,rect.height);

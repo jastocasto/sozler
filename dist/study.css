@@ -17,7 +17,6 @@
  display:inline-flex; align-items:center; min-height:44px; color:var(--app-ink); text-decoration:none;
  font:500 30px/1 Georgia,serif; letter-spacing:.08em;
 }
-.study-top-caption { color:var(--app-muted); font-size:.875rem; }
 .study-layout { padding-bottom:38px; }
 .study-heading { margin:clamp(24px,5vw,52px) 0 clamp(18px,3.5vw,30px); }
 .study-page .study-heading p { color:var(--app-muted); font-weight:550; font-size:.875rem; margin:0 0 6px; }
@@ -271,7 +270,6 @@
 }
 @media (prefers-reduced-motion:reduce) { .vocab-flip-rotor { transition:none; } .practice-grammar-pop .practice-checkmark { animation:none; } }
 
-.study-top-caption { margin-left:auto; }
 .study-page .study-theme-toggle {
  display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0;
  border:1px solid transparent; border-radius:8px; background:transparent; color:var(--app-ink);
@@ -332,15 +330,14 @@
 :root[data-soz-theme="dark"] :is(.desk-time,.time-lesson) { --time-accent:#8dd2bb; }
 .study-page[data-desk="time"] .study-heading,.time-lesson { max-width:800px; margin-inline:auto; }
 .time-lesson:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(20px,4vw,42px); }
-.time-clock { padding:12px clamp(14px,3vw,26px) 16px; border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }
-.time-field-head,.time-entry { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.time-field-head label { font-weight:650; }
-.time-field-head .study-text-button { color:var(--time-accent); }
-.time-entry { border:1px solid var(--app-line); border-radius:8px; padding-right:12px; }
-.time-entry:focus-within { outline:2px solid var(--time-accent); outline-offset:1px; }
-.study-page .time-entry input { min-width:0; flex:1; width:100%; margin:0; border:0; outline:0; background:transparent; color:var(--app-ink); font:550 1.25rem/1.3 var(--app-font); font-variant-numeric:tabular-nums; }
-.time-entry span,.time-numbers { color:var(--app-muted); font-variant-numeric:tabular-nums; }
-.time-entry span { white-space:nowrap; font-size:var(--meta-text-size); }
+.time-clock { padding:16px clamp(14px,3vw,26px); border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }
+.time-twelve-hour,.time-numbers { color:var(--app-muted); font-variant-numeric:tabular-nums; }
+.time-twelve-hour { display:block; margin:0 0 8px; text-align:center; font-size:1.125rem; font-weight:600; }
+.study-page input.time-entry {
+ display:block; width:100%; margin:0; border-color:var(--app-line); border-radius:8px; text-align:center;
+ font:600 1.5rem/1.2 var(--app-font); font-variant-numeric:tabular-nums;
+}
+.study-page input.time-entry:focus { outline:2px solid var(--time-accent); outline-offset:1px; }
 .time-dial { display:block; width:min(100%,260px); height:auto; aspect-ratio:1; margin:16px auto 10px; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
 .time-dial:active { cursor:grabbing; }
 .time-rim { fill:var(--app-paper); stroke:var(--app-line); stroke-width:2; }
@@ -355,7 +352,7 @@
 .time-pin { color:var(--app-ink); stroke:var(--app-paper); stroke-width:1.5; }
 .time-hand:focus-visible circle { r:9px; stroke:var(--app-paper); stroke-width:2; }
 .study-page .time-hint { text-align:center; font:400 var(--meta-text-size)/1.45 var(--app-font); color:var(--app-muted); margin:0; }
-.study-page .time-error { margin:8px 0 0; font-size:.875rem; }
+.study-page .time-error { margin:8px 0 0; text-align:center; font-size:.875rem; }
 .time-details { display:grid; gap:22px; }
 .time-answer { padding-top:14px; }
 .time-answer h2,.time-calendar legend { display:block; margin:0 0 10px; padding:0; font:650 1rem/1.3 var(--app-font); letter-spacing:normal; }

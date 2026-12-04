@@ -56,7 +56,7 @@
   ],
   "functions": {
     "api/translate.mjs": {
-      "includeFiles": "dist/{translator/*.js,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js}"
+      "includeFiles": "dist/{translator/*.js,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js,time-language.js}"
     }
   }
 }
