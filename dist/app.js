@@ -53,7 +53,20 @@ function loadText(){
  });
 }
 const posNames={name:'şəxs adı',word:'söz',noun:'isim',verb:'fel',adjective:'sifət',function:'qrammatik söz',form:'söz forması',adverb:'zərf',numeral:'say',pronoun:'əvəzlik',interjection:'nida',postposition:'qoşma',determiner:'təyinedici',conjunction:'bağlayıcı',particle:'ədat',preposition:'ön qoşma',phrase:'ifadə'};
-let saved;try{saved=new Set(JSON.parse(localStorage.getItem('soz-toxumasi:saved')||'[]').filter(w=>model.allByWord.has(w)).map(w=>model.aliases[w]||w));}catch{saved=new Set();}
+const bookmarkKey='soz-toxumasi:saved';
+const bookmarkHead=word=>Object.hasOwn(model.aliases,word)?model.aliases[word]:word;
+let saved=new Set();
+const pendingBookmarks=new Map();
+function refreshBookmarks(){
+ try{
+  const words=JSON.parse(localStorage.getItem(bookmarkKey));
+  if(Array.isArray(words))saved=new Set(words.filter(word=>typeof word==='string'&&word.trim()&&word.length<=300).map(bookmarkHead));
+ }catch{}
+ for(const [word,keep] of pendingBookmarks){
+  if(keep)saved.add(word);else saved.delete(word);
+ }
+}
+refreshBookmarks();
 const state={selected:null,filters:new Set(Object.keys(types)),history:[],arrival:null,searchItems:[],searchIndex:0,libraryMode:'all',libraryLimit:60};
 let conjugation=null,pictureQuiz=null,activePage='map',grammarFromStudy=false,routeOpening=false;
 let race=null,morphology=null,personalStudy=null,studyDesk=null;
@@ -103,8 +116,31 @@ for(const type of ['pointerup','pointercancel'])$('sheetToggle').addEventListene
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen&&!document.querySelector('dialog[open]'))setSheet(false);});
 $('menuButton').onclick=()=>{closeSearch();$('search').blur();$('menuDialog').showModal();};
 $('menuDialog').addEventListener('click',e=>{if(e.target.closest('.menu-actions button,.region-directory button,.menu-footer button'))closeMenu();},true);
-function updateSaved(){ $('savedCount').textContent=saved.size;const yes=saved.has(state.selected?.w);$('bookmarkButton').classList.toggle('saved',yes);$('bookmarkButton').setAttribute('aria-pressed',yes);$('bookmarkButton').setAttribute('aria-label',yes?'Yaddaşdan sil':'Sözü yadda saxla');}
-function toggleSave(){const word=state.selected.w;if(saved.has(word)){saved.delete(word);toast('Söz yaddaşdan silindi.');}else{saved.add(word);toast('Söz yadda saxlanıldı.');}try{localStorage.setItem('soz-toxumasi:saved',JSON.stringify([...saved]));}catch{toast('Brauzer yaddaşı əlçatan deyil; siyahı yalnız bu sessiyada qalacaq.');}updateSaved();}
+function updateSaved(){ $('savedCount').textContent=[...saved].filter(word=>model.allByWord.has(word)).length;const yes=saved.has(state.selected?.w);$('bookmarkButton').classList.toggle('saved',yes);$('bookmarkButton').setAttribute('aria-pressed',yes);$('bookmarkButton').setAttribute('aria-label',yes?'Yaddaşdan sil':'Sözü yadda saxla');}
+function storeBookmarks(){
+ try{localStorage.setItem(bookmarkKey,JSON.stringify([...saved]));pendingBookmarks.clear();return true;}
+ catch{return false;}
+}
+function setBookmark(word,keep){
+ if(keep)saved.add(word);else saved.delete(word);
+ pendingBookmarks.set(word,keep);
+}
+function restoreBookmarks(bookmarks){
+ if(!bookmarks.length)return {added:0,persistent:true};
+ refreshBookmarks();
+ const before=saved.size;
+ for(const word of bookmarks)setBookmark(bookmarkHead(word),true);
+ const persistent=storeBookmarks();
+ updateSaved();
+ return {added:saved.size-before,persistent};
+}
+function toggleSave(){
+ refreshBookmarks();
+ const word=state.selected.w,keep=!saved.has(word);
+ setBookmark(word,keep);
+ toast(storeBookmarks()?(keep?'Söz yadda saxlanıldı.':'Söz yaddaşdan silindi.'):'Brauzer yaddaşı əlçatan deyil; siyahı yalnız bu sessiyada qalacaq.');
+ updateSaved();
+}
 function detail(){
  const n=state.selected;
  const details=model.ensureDetails(n.w);if(details!==true)details.then(()=>{if(state.selected===n)refreshEvidence(n);},()=>{});
@@ -624,7 +660,13 @@ function levelFilters(){const bar=html('div','level-filters');bar.setAttribute('
 function renderLibrary(){const query=$('librarySearch').value,mode=state.libraryMode;
  if(mode==='forms'&&!model.formsLoaded()){const pending=model.ensureForms();if(pending!==true){$('libraryList').replaceChildren(html('p','empty-results','Formalar arxivi yüklənir…'));$('libraryMeta').textContent='';$('loadMore').hidden=true;pending.then(()=>{if(state.libraryMode==='forms')renderLibrary();},()=>{if(state.libraryMode==='forms')$('libraryList').replaceChildren(html('p','empty-results','Formalar arxivi yüklənmədi. İnternet bağlantısını yoxlayıb yenidən açın.'));});return;}}let list=mode==='grammar'?model.grammarSearch(query):mode==='forms'?model.nominalSearch(query):mode==='common'?commonList(query):query?model.search(query,model.nodes.length):model.alphabetical;
  if(mode==='special')list=query?list.filter(node=>node.special):model.specialNodes;
- if(mode==='saved'){list=list.filter(n=>saved.has(n.w));for(const w of saved){if(!model.byWord.has(w)&&(!query||normalize(w).includes(normalize(query))))list.push(model.allByWord.get(w));}}
+ if(mode==='saved'){
+  list=list.filter(node=>saved.has(node.w));
+  for(const word of saved){
+   const archived=model.allByWord.get(word);
+   if(archived&&!model.byWord.has(word)&&(!query||normalize(word).includes(normalize(query))))list.push(archived);
+  }
+ }
  const container=$('libraryList');container.replaceChildren();container.classList.toggle('grammar-list',mode==='grammar'||mode==='forms');$('libraryMeta').textContent=mode==='grammar'?`${list.length.toLocaleString('az')} təsrif forması · ${new Set(list.map(n=>n.base)).size.toLocaleString('az')} fel`:mode==='forms'?`${list.length.toLocaleString('az')} forma · ${new Set(list.map(n=>n.lemma||n.base)).size.toLocaleString('az')} əsas söz`:mode==='common'?`${list.length.toLocaleString('az')} söz · işlənmə tezliyinə görə`:`${list.length.toLocaleString('az')} söz və ifadə`;
  if(mode==='common'){const note=html('p','frequency-note','Sıra Vikipediya, veb mətnləri və film altyazılarında sözün və onun formalarının işlənmə tezliyinə əsaslanır. Səviyyələr təxminidir.');$('libraryMeta').append(levelFilters(),note);}
  if(!list.length)container.append(html('p','empty-results',mode==='saved'&&!saved.size?'Hələ yadda saxlanmış söz yoxdur. Xəritədə söz seçin və əlfəcin işarəsinə toxunun.':(mode==='grammar'||mode==='forms')?'Bu axtarışa uyğun saxlanmış forma yoxdur.':'Bu axtarışa uyğun söz tapılmadı.'));
@@ -678,6 +720,7 @@ function showStudyRating(){
  for(const button of row.children)button.setAttribute('aria-pressed',String(value===Number(button.dataset.rating)));
 }
 window.addEventListener('storage',event=>{
+ if(event.key===bookmarkKey){refreshBookmarks();updateSaved();}
  if(activePage==='map'&&event.key?.startsWith('soz-toxumasi:study:v1:')){studyStore().refresh();syncMapRatings();}
 });
 window.SozStudyLibrary.levels.forEach((label,rating)=>{
@@ -707,7 +750,7 @@ function mapFromStudy(word,readingPage){
 }
 function openStudy(screen='today',writeRoute=true,replace=false){
  if(race?.blocking){toast('Yarışı bitirdikdən sonra şəxsi məşqi aça bilərsiniz.');return;}
- if(!studyDesk)studyDesk=window.SozStudyUI.mount({study:studyStore(),model,savedWords:()=>saved,openWord:mapFromStudy,
+ if(!studyDesk)studyDesk=window.SozStudyUI.mount({study:studyStore(),model,savedWords:()=>{refreshBookmarks();return saved;},restoreBookmarks,openWord:mapFromStudy,
   navigate:(next,replace=false)=>openStudy(next,true,replace),
   engine:conjugation.engine,
   analyze:spelling=>morphology?.analyze(spelling)||[]});

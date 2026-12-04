@@ -107,7 +107,15 @@ function chapterLabel(chapter) {
  return 'Chapter '+chapter.number+(chapter.title?' · '+chapter.title:'');
 }
 function bookmark() {
- try { return root.localStorage.getItem(placeKey); } catch { return null; }
+ try { return validatePlace(root.localStorage.getItem(placeKey)); } catch { return null; }
+}
+function validatePlace(id) {
+ if(id==null)return null;
+ if(typeof id!=='string'||!idPattern.test(id))throw Error('This backup contains an invalid reading place.');
+ return id;
+}
+function savePlace(id) {
+ try { root.localStorage.setItem(placeKey,id);return true; } catch { return false; }
 }
 function resumeFrom(records) {
  const last=bookmark();
@@ -344,7 +352,15 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   for (const page of pages.values()) if (!replacement(page)) visible.set(page.id,page);
   return [...visible.values()].sort((a,b)=>b.updated-a.updated||pageOrder.compare(a.page,b.page));
  }
- function restore(records) { readShelf();const added=mergePages(pages,records);return {added,saved:!records.length || storeShelf()}; }
+ function restore(records,place=null) {
+  readShelf();
+  const added=mergePages(pages,records),saved=!records.length||storeShelf();
+  const previous=currentId(bookmark()),next=currentId(place);
+  if(saved&&next&&(bookPages.has(next)||pages.has(next))&&!bookPages.has(previous)&&!pages.has(previous)){
+   return {added,saved:savePlace(next)};
+  }
+  return {added,saved};
+ }
  function readerMode(active,controls=false) {
   document.documentElement.classList.toggle('book-reader-open',active);
   document.documentElement.classList.toggle('book-controls-open',active&&controls);
@@ -735,7 +751,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   entry=all.find(page=>page.id===entry.id)||entry;
   scanJob?.abort();scanJob=null;releasePhoto();fields=null;current=entry;
   readerMode(true);
-  try { if(!poem)root.localStorage.setItem(placeKey,entry.id); } catch {}
+  if(!poem)savePlace(entry.id);
   const volume=all.filter(page=>readingSpelling(page.title)===readingSpelling(entry.title)).sort((a,b)=>pageOrder.compare(a.page,b.page));
   openVolume=volume;
   let start=volume.findIndex(page=>page.id===entry.id), end=start;
@@ -1439,8 +1455,8 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if(scroll)positions.set(current.id,scroll.scrollTop);
   closeLookup();showPage(current);
  });
- return {open:openDesk,openPractice,close,exportPages:savedPages,restore,readingShortcut};
+ return {open:openDesk,openPractice,close,exportPages:savedPages,exportPlace:bookmark,restore,readingShortcut};
 }
 
-root.SozStudyReader = {mount,storedPages,validatePages,wordsOnPage,bookMatches,pageBreakWord,proofreadMatch,openPrivateLink,chapterFor,inferredFolio};
+root.SozStudyReader = {mount,storedPages,validatePages,validatePlace,wordsOnPage,bookMatches,pageBreakWord,proofreadMatch,openPrivateLink,chapterFor,inferredFolio};
 })(typeof window !== 'undefined' ? window : globalThis);

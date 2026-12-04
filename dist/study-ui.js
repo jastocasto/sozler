@@ -63,7 +63,7 @@ function createStore(model) {
  if(store.settings().newWords!==10)store.setSettings({newWords:10});
  return store;
 }
-function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
+function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,engine,analyze}) {
  const $=id=>document.getElementById(id);
  const lessons=root.SozStudyContent,clips=root.SozStudyListening;
  const lessonsById=new Map(lessons.map(x=>[x.id,x])),clipsById=new Map(clips.map(x=>[x.id,x]));
@@ -217,9 +217,14 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   storageFeedback();status.textContent='Your daily routine has been updated.';
  });
  $('studyExport').addEventListener('click',()=>{
-  const status=$('studySettingsStatus');
+  const status=$('studyBackupStatus');
   try {
-   const backup=JSON.parse(study.exportJSON()),pages=reader.exportPages();if(pages.length)backup.readingPages=pages;
+   study.refresh();
+   const backup=JSON.parse(study.exportJSON());
+   const bookmarks=[...savedWords()],pages=reader.exportPages(),place=reader.exportPlace();
+   if(bookmarks.length)backup.bookmarks=bookmarks;
+   if(pages.length)backup.readingPages=pages;
+   if(place)backup.readingPlace=place;
    const file=new Blob([JSON.stringify(backup)],{type:'application/json'}),url=URL.createObjectURL(file);
    const a=document.createElement('a');a.href=url;a.download='sozler-study-'+study.day()+'.json';
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -227,12 +232,21 @@ function mount({study,model,savedWords,openWord,navigate,engine,analyze}) {
   }catch{status.textContent='The backup download could not start. Try opening this page directly in your phone’s browser.';}
  });
  $('studyImport').addEventListener('change',async e=>{
-  const input=e.currentTarget,file=input.files?.[0],status=$('studySettingsStatus');if(!file)return;
+  const input=e.currentTarget,file=input.files?.[0],status=$('studyBackupStatus');if(!file)return;
   try{
-   const contents=await file.text(),data=JSON.parse(contents),pages=root.SozStudyReader.validatePages(data?.readingPages ?? []);
-   const result=study.importJSON(contents),restored=reader.restore(pages);if(study.settings().newWords!==10)study.setSettings({newWords:10});settings();storageFeedback();
-   status.textContent='Backup merged. '+result.added+' new '+(result.added===1?'record':'records')+' added. '+result.duplicates+' already on this device.'+
-    (pages.length?(restored.saved?' '+restored.added+' reading pages added.':' Reading pages are available for this session. Keep your backup.'):'');
+   const contents=await file.text(),data=JSON.parse(contents);
+   const bookmarks=data?.bookmarks??[];
+   if(!Array.isArray(bookmarks)||bookmarks.some(word=>typeof word!=='string'||!word.trim()||word.length>300))throw Error('This backup contains invalid bookmarks.');
+   const pages=root.SozStudyReader.validatePages(data?.readingPages??[]);
+   const place=root.SozStudyReader.validatePlace(data?.readingPlace);
+   study.refresh();
+   const result=study.importJSON(contents),saved=restoreBookmarks(bookmarks),reading=reader.restore(pages,place);
+   if(study.settings().newWords!==10)study.setSettings({newWords:10});
+   settings();storageFeedback();
+   const counts=[[result.added,'study record'],[saved.added,'bookmark'],[reading.added,'reading page']]
+    .map(([count,label])=>count+' '+label+(count===1?'':'s'));
+   const persisted=study.status().persistent&&saved.persistent&&reading.saved;
+   status.textContent='Backup merged. Added '+counts.join(', ')+'.'+(persisted?'':' Keep this file. This browser could not save all restored data.');
   }catch(err){status.textContent='Could not restore this backup. '+err.message;}
   input.value='';
  });
