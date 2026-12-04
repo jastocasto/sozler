@@ -69,8 +69,9 @@ function addNamesRegion(regions,clusters,points,members){
  let active=false;
  return {region,get active(){return active;},activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};
 }
-function createAtlas(data,model){
- const regions=[...data.regions],clusters=[...data.clusters];
+function createAtlas(data,model,layout){
+ const regions=layout?data.regions.map(region=>({...region})):[...data.regions];
+ const clusters=layout?data.clusters.map(cluster=>({...cluster})):[...data.clusters];
  const points=data.points.map(([word,x,y,z,cluster])=>({word,x,y,z,cluster,node:model.byWord.get(word),region:clusters[cluster].region}));
  const spellingEntries=model.orthographyNodes||[],spelling=data.spelling;
  const goldenAngle=Math.PI*(3-Math.sqrt(5)),hash=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;};
@@ -96,6 +97,7 @@ function createAtlas(data,model){
    points.push({word:node.w,x:Math.round(x+Math.cos(angle)*distance),y:Math.round(y+Math.sin(angle)*distance),z:0,cluster,region,node});
   }
  }
+ layout?.(regions,clusters,points);
  // Counts describe the words actually on this map (a model without the spelling layer has fewer).
  const names=addNamesRegion(regions,clusters,points,model.nameMembers);
  const tally=new Map();for(const p of points)tally.set(p.cluster,(tally.get(p.cluster)||0)+1);

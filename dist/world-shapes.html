@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="az">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Kainatın formaları — SÖZ</title>
+ <link rel="stylesheet" href="app-shell.css?v=29ea396ff13e6c23">
+ <script src="study-theme.js?v=4f784f41a26c82ad"></script>
+ <style>
+   * { box-sizing:border-box; }
+   body { margin:0; background:var(--app-ivory); color:var(--app-ink); font:400 1rem/1.45 var(--app-font); }
+   header { border-bottom:1px solid var(--app-line); background:var(--app-paper); }
+   .frame { width:min(1080px,calc(100% - clamp(28px,7vw,72px))); margin-inline:auto; }
+   .bar { min-height:62px; display:flex; align-items:center; gap:10px; }
+   .bar a { color:var(--app-ink); }
+   .brand { margin-right:auto; font:500 1.7rem/1 var(--word-font); letter-spacing:.08em; text-decoration:none; }
+   .whole-map { padding:9px 11px; border:1px solid var(--app-line); border-radius:8px; text-decoration:none; font-size:.875rem; font-weight:650; }
+   .whole-map:hover,.card:hover { border-color:var(--app-muted); }
+   .study-theme-toggle { width:42px; height:42px; display:grid; place-items:center; border:0; background:none; color:var(--app-ink); cursor:pointer; }
+   .study-theme-toggle svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; }
+   main { padding:clamp(20px,4vw,48px) 0 40px; }
+   h1 { margin:0 0 20px; font:500 clamp(2.35rem,6vw,4.35rem)/1.04 var(--word-font); letter-spacing:-.045em; }
+   .worlds { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+   .card { display:flex; flex-direction:column; min-width:0; padding:0 0 11px; overflow:hidden; border:1px solid var(--app-line);
+     border-radius:12px; background:var(--app-paper); color:var(--app-ink); text-decoration:none; }
+   .card:focus-visible,.bar :focus-visible { outline:2px solid var(--app-ink); outline-offset:3px; }
+   canvas { width:100%; aspect-ratio:256/138; display:block; background:#151b25; margin-bottom:9px; }
+   .card strong,.card small { display:block; padding-inline:10px; }
+   .card strong { font:500 clamp(1rem,3.6vw,1.28rem)/1.16 var(--word-font); }
+   .card small { margin-top:4px; color:var(--app-muted); font-size:.78rem; }
+   @media(max-width:780px) { .worlds { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } }
+ </style>
+</head>
+<body>
+ <header><div class="frame bar"><a href="./#kainat" class="brand">SÖZ</a><a href="./?layout=shapes#kainat" class="whole-map">Bütöv xəritə</a></div></header>
+ <main class="frame">
+  <h1>Kainatın formaları</h1>
+  <div id="worlds" class="worlds"></div>
+ </main>
+ <script src="world-shape-samples.js?v=7b582efa13f2bdfc"></script>
+ <script>
+  document.querySelector('.bar').append(SozTheme.button(document));
+  const grid = document.getElementById('worlds');
+  for (const world of SozWorldShapeSamples) {
+   const link = document.createElement('a');
+   link.className = 'card';
+   link.href = './?layout=shapes&world=' + encodeURIComponent(world.id) + '#kainat';
+   const canvas = document.createElement('canvas');
+   canvas.width = 512;
+   canvas.height = 276;
+   canvas.setAttribute('aria-hidden', 'true');
+   const title = document.createElement('strong');
+   title.textContent = world.label;
+   const shape = document.createElement('small');
+   shape.textContent = world.shape;
+   link.append(canvas, title, shape);
+   grid.append(link);
+   const ctx = canvas.getContext('2d');
+   if (!ctx) continue;
+   const dots = atob(world.dots);
+   ctx.scale(2, 2);
+   ctx.fillStyle = world.color;
+   ctx.globalAlpha = .085;
+   for (let i = 0; i < dots.length; i += 2) ctx.fillRect(dots.charCodeAt(i) - 1, dots.charCodeAt(i + 1) - 1, 2.7, 2.7);
+   for (let i = 0; i < dots.length; i += 2) {
+    ctx.globalAlpha = .31 + .64 * (i % 43) / 42;
+    ctx.fillRect(dots.charCodeAt(i), dots.charCodeAt(i + 1), .85, .85);
+   }
+  }
+ </script>
+</body>
+</html>
