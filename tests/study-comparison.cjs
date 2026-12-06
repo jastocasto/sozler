@@ -1,0 +1,73 @@
+const assert = require('node:assert/strict');
+const {boot} = require('./galaxy-harness.cjs');
+
+const app = boot({hash:'#study', width:390, height:844, reduced:true});
+const {$, window, storage} = app;
+const go = hash => {
+  window.location.hash = hash;
+  window.dispatchEvent(new window.Event('hashchange'));
+};
+const tile = key => $('studyToday').querySelector('.desk-' + key + ' button');
+const titles = [...$('studyToday').querySelectorAll('.desk-title')].map(item => item.textContent);
+assert.deepEqual(titles.slice(0, 5), ['Söz məşqi', 'Söz banklarım', 'Həftənin qrammatikası', 'Fel təsrifləri', 'Söz müqayisəsi']);
+tile('banks').click();
+assert.equal(window.location.hash, '#study/vocab');
+assert($('studyVocab').querySelector('.vocab-bank-grid'));
+go('#study');
+tile('conjugation').click();
+assert.match(window.location.hash, /^#grammar=/);
+assert.equal(window.SozApp.inspect().page, 'grammar');
+assert.match($('conjugationBack').textContent, /Ana səhifə/);
+$('conjugationBack').click();
+assert.equal(window.location.hash, '#study');
+tile('compare').click();
+assert.equal(window.location.hash, '#study/compare');
+assert.equal($('studyHeading').textContent, 'Söz müqayisəsi');
+
+const host = $('studyComparison');
+const headers = () => [...host.querySelectorAll('th[scope="col"]')].map(cell => cell.dataset.word);
+const cell = (field, word) => host.querySelector('.comparison-row-' + field + ' [data-word="' + word + '"]');
+const add = host.querySelector('.comparison-add');
+const picker = $('comparisonPicker'), query = picker.querySelector('input');
+const search = word => {
+  query.value = word;
+  query.dispatchEvent(new window.Event('input'));
+};
+assert.deepEqual(headers(), ['səfər', 'vaxt', 'zaman', 'dəfə']);
+assert.match(cell('en', 'səfər').textContent, /journey or trip/);
+assert.match(cell('az', 'vaxt').textContent, /müddət/);
+assert.match(cell('en', 'zaman').querySelector('details').textContent, /Grammatical tense/);
+assert.match(cell('example', 'dəfə').textContent, /iki dəfə.*twice/);
+assert.equal(cell('level', 'vaxt').textContent, 'A1');
+assert.equal(cell('frequency', 'vaxt').textContent, '#47');
+assert.equal(cell('pos', 'səfər').textContent, 'isim');
+assert.equal(cell('en', 'səfər').querySelector('p').lang, 'en');
+
+add.click();
+search('VAxT');
+assert.equal(host.querySelectorAll('.comparison-result').length, 0);
+assert.match(host.querySelector('.comparison-search-status').textContent, /artıq/);
+search('qelem');
+assert.match(host.querySelector('.comparison-result').textContent, /^qələm/);
+picker.dispatchEvent(new window.Event('submit', {cancelable:true}));
+assert(picker.hidden);
+assert.deepEqual(headers(), ['səfər', 'vaxt', 'zaman', 'dəfə', 'qələm']);
+host.querySelector('th[data-word="səfər"] .comparison-remove').click();
+assert.deepEqual(headers(), ['vaxt', 'zaman', 'dəfə', 'qələm']);
+assert.deepEqual(JSON.parse(storage.get('soz-toxumasi:compared-words')), headers());
+
+host.querySelector('th[data-word="zaman"] .comparison-word').click();
+assert.equal($('meaningWord').textContent, 'zaman');
+assert.equal($('mapReaderReturn').getAttribute('href'), '#study/compare');
+go('#study/compare');
+assert.deepEqual(headers(), ['vaxt', 'zaman', 'dəfə', 'qələm']);
+for (const drop of [...host.querySelectorAll('.comparison-remove')]) drop.click();
+assert.deepEqual(headers(), []);
+assert(host.querySelector('.comparison-scroll').hidden);
+add.click();
+search('getmək');
+host.querySelector('.comparison-result').click();
+assert.deepEqual(headers(), ['getmək']);
+assert.equal(cell('pos', 'getmək').textContent, 'fel');
+assert.deepEqual(app.errors, []);
+console.log('PASS exact Home card order, bank and verb shortcuts, bilingual comparison, adding and removing words, and Kainat return');

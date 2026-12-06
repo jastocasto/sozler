@@ -52,7 +52,7 @@ function loadText(){
   }
  });
 }
-const posNames={name:'şəxs adı',word:'söz',noun:'isim',verb:'fel',adjective:'sifət',function:'qrammatik söz',form:'söz forması',adverb:'zərf',numeral:'say',pronoun:'əvəzlik',interjection:'nida',postposition:'qoşma',determiner:'təyinedici',conjunction:'bağlayıcı',particle:'ədat',preposition:'ön qoşma',phrase:'ifadə'};
+const {posNames,partOfSpeech}=window.WordInfo;
 const bookmarkKey='soz-toxumasi:saved';
 const bookmarkHead=word=>Object.hasOwn(model.aliases,word)?model.aliases[word]:word;
 let saved=new Set();
@@ -68,7 +68,7 @@ function refreshBookmarks(){
 }
 refreshBookmarks();
 const state={selected:null,filters:new Set(Object.keys(types)),history:[],arrival:null,searchItems:[],searchIndex:0,libraryMode:'all',libraryLimit:60};
-let conjugation=null,pictureQuiz=null,activePage='map',grammarFromStudy=false,routeOpening=false;
+let conjugation=null,pictureQuiz=null,activePage='map',grammarStudyReturn=null,routeOpening=false;
 let race=null,morphology=null,personalStudy=null,studyDesk=null;
 let printedCard=null,interviewUsage=null,heldEnglish=null;
 let galaxy=null,sheetOpen=false,sheetGesture=null,suppressSheetClick=false;
@@ -299,7 +299,7 @@ function renderMeaning(n){
  if($('meaningInterviews'))$('meaningInterviews').hidden=true;
  if(sheetOpen)renderInterviewUsage(n);
  const info=window.WordInfo.describeWord(n,model.byWord);$('meaningCard').querySelector('.sheet-scroll').scrollTop=0;
- $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[n.orthographyPage&&n.pos==='word'?'orfoqrafiya':posNames[n.pos]||n.pos,info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
+ $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[partOfSpeech(n),info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
  showStudyRating();
  const grammar=$('meaningGrammar');grammar.replaceChildren();
  const annotation=window.SozPoetryGlosses?.[n.w],poemSense=$('wordPoemSense');
@@ -740,10 +740,12 @@ function mapFromStudy(word,readingPage){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|review(?:\/[0-3])?)$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- back.hidden=!readingPage&&!deck&&!phraseRoute;
- if(readingPage||deck||phraseRoute){
+ const comparison=screen==='compare';
+ back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison;
+ if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
-  back.textContent=readingPage?'← Back to book':phraseRoute?'← İfadələr':'← Back to cards';
+  back.lang=phraseRoute||comparison?'az':'en';
+  back.textContent=readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':'← Back to cards';
  }
  setRoute('#w='+encodeURIComponent(node.w));
  showMap(false);select(node,true,false);
@@ -752,6 +754,7 @@ function openStudy(screen='today',writeRoute=true,replace=false){
  if(race?.blocking){toast('Yarışı bitirdikdən sonra şəxsi məşqi aça bilərsiniz.');return;}
  if(!studyDesk)studyDesk=window.SozStudyUI.mount({study:studyStore(),model,savedWords:()=>{refreshBookmarks();return saved;},restoreBookmarks,openWord:mapFromStudy,
   navigate:(next,replace=false)=>openStudy(next,true,replace),
+  openConjugation:()=>openGrammar(),
   engine:conjugation.engine,
   analyze:spelling=>morphology?.analyze(spelling)||[]});
  if(activePage!=='study'){
@@ -778,13 +781,13 @@ for(const tab of appTabs){
 }
 function openGrammar(query='',writeRoute=true,config={}){
  if(race?.blocking){toast('Yarışı bitirdikdən sonra qrammatikanı aça bilərsiniz.');return;}
- if(activePage!=='grammar')grammarFromStudy=activePage==='study';
+ if(activePage!=='grammar')grammarStudyReturn=activePage==='study'?($('studyPage').dataset.desk==='today'?'today':'grammar'):null;
  leaveStudy();
  closeMenu();closeSearch();if($('libraryDialog').hasAttribute('open'))$('libraryDialog').close();
  if(activePage==='pictures'){pictureQuiz?.close();$('pictureQuizPage').hidden=true;}
  if(writeRoute&&activePage!=='grammar')setRoute('#grammar='+encodeURIComponent(query||'qaçmaq'));
  activePage='grammar';galaxy?.setPageHidden(true);atlasPage.hidden=true;$('conjugationPage').hidden=false;document.title='Fel təsrifləri — SÖZ';setAppTab('home');
- $('conjugationBack').querySelector('span').textContent=grammarFromStudy?'Study':'xəritə';
+ $('conjugationBack').querySelector('span').textContent=grammarStudyReturn==='today'?'Ana səhifə':grammarStudyReturn?'Study':'xəritə';
  for(const id of archiveNodes)$('conjugationArchiveBody').append($(id));
  state.libraryMode='grammar';state.libraryLimit=60;$('libraryTitle').textContent='Qrammatika';$('grammarIntro').hidden=false;$('librarySearch').value=query;$('librarySearch').placeholder='Fel və ya saxlanmış forma ilə axtar…';$('librarySearch').setAttribute('aria-label','Qrammatika arxivində axtar');$('conjugationArchiveCount').textContent=model.grammarRecords.length+' forma';renderLibrary();
  routeOpening=true;const supported=conjugation.open(query,config);routeOpening=false;$('conjugationArchive').open=!!query&&!supported;
@@ -792,7 +795,7 @@ function openGrammar(query='',writeRoute=true,config={}){
 }
 function writeGrammarRoute(c){if(activePage==='grammar'&&!routeOpening&&c.verb&&!c.pending)history.replaceState({page:'grammar'},'','#grammar='+encodeURIComponent(c.verb)+'&t='+c.tense+'&p='+c.person+'&n='+(c.negative?1:0)+'&q='+(c.question?1:0));}
 function readGrammarRoute(){if(!location.hash.startsWith('#grammar='))return null;try{const [word,...parts]=location.hash.slice(9).split('&'),params=Object.fromEntries(parts.map(p=>p.split('=')));return {word:decodeURIComponent(word),tense:params.t,person:params.p,negative:params.n===undefined?undefined:params.n==='1',question:params.q==='1'};}catch{return {word:'qaçmaq'};}}
-for(const id of ['conjugationBack','conjugationBrand'])$(id).onclick=e=>{e.preventDefault();if(grammarFromStudy)openStudy('grammar',true,true);else {showMap(true);$('menuButton').focus?.({preventScroll:true});}};
+for(const id of ['conjugationBack','conjugationBrand'])$(id).onclick=e=>{e.preventDefault();if(grammarStudyReturn)openStudy(grammarStudyReturn,true,true);else {showMap(true);$('menuButton').focus?.({preventScroll:true});}};
 // The picture quiz is its own page (#sekil). Pictures never appear in the word map.
 function openPictures(writeRoute=true){
  if(!pictureQuiz){loadText();if(writeRoute)toast('Şəkillər hazırlanır, bir anlıq gözləyin…');return;}

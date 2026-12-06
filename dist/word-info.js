@@ -21,6 +21,10 @@ const examples={
  'öyrətmək':['Uşaqlara oxumağı öyrətmək vacibdir.','It is important to teach children to read.'],
  'getmək':['Evə getmək vaxtıdır.','It is time to go home.'],
  'gəlmək':['Sabah gəlmək mümkündür?','Is it possible to come tomorrow?'],
+ 'səfər':['Bakıya səfərimiz üç gün çəkdi.','Our trip to Baku lasted three days.'],
+ 'vaxt':['Bu gün danışmağa vaxtım var.','I have time to talk today.'],
+ 'zaman':['Zaman keçdikcə hər şey dəyişir.','Everything changes as time passes.'],
+ 'dəfə':['Bu filmi iki dəfə izləmişəm.','I’ve watched this film twice.'],
  'görmək':['Səni görmək xoşdur.','It is nice to see you.'],
  'danışmaq':['Səninlə danışmaq istəyirəm.','I want to talk to you.'],
  'dinləmək':['Musiqi dinləmək xoşuma gəlir.','I like listening to music.'],
@@ -71,6 +75,7 @@ const usage={
 };
 const forms={plural:{label:'cəm forması',question:'birdən çox'},locative:{label:'yerlik hal',question:'harada?'},ablative:{label:'çıxışlıq hal',question:'haradan?'},'verb-form':{label:'felin təsrif forması',question:''}};
 const registers={conversation:'Söhbətdə yayğın',diplomatic:'Rəsmi · diplomatik',colloquial:'Danışıq dili',slang:'Loru danışıq',regional:'Bölgə danışığı',online:'Onlayn danışıq',formal:'Rəsmi dil',written:'Yazı dili',poetic:'Ədəbi / poetik',standard:'Neytral · yazıda geniş'};
+const posNames={name:'şəxs adı',word:'söz',noun:'isim',verb:'fel',adjective:'sifət',function:'qrammatik söz',form:'söz forması',adverb:'zərf',numeral:'say',pronoun:'əvəzlik',interjection:'nida',postposition:'qoşma',determiner:'təyinedici',conjunction:'bağlayıcı',particle:'ədat',preposition:'ön qoşma',phrase:'ifadə'};
 const usageLabels={
  'düzü':'conversation','bayaq':'conversation','məncə':'conversation','axı':'conversation','vallah':'colloquial','vəssalam':'conversation',
  'bəyannamə':'formal','paraflamaq':'diplomatic','saziş':'formal','müddəa':'formal','həmçinin':'written','qonorar':'standard',
@@ -79,6 +84,7 @@ const usageLabels={
  'habelə':'written','sözügedən':'written','müvafiq':'formal','müvafiq olaraq':'formal','qüvvəyə minmək':'formal'
 };
 function registerLabel(node){return registers[node.definitionRegister]||registers[usageLabels[node.w]]||'';}
+function partOfSpeech(node){return node.orthographyPage&&node.pos==='word'?'orfoqrafiya':posNames[node.pos]||node.pos;}
 function describeWord(node,byWord){
  const base=node.base?byWord.get(node.base):null,form=forms[node.form],meaning=root.WordWeb?.meaningText??(text=>text);
  let definition=meaning(node.az)||'';
@@ -96,5 +102,5 @@ const specialMeaning={
  az:'Xüsusi · İzah bütün hərflər tamamlandıqdan sonra araşdırılacaq.',
  en:'Special · Meaning set aside for review after all letters are covered.'
 };
-const api={examples,describeWord,registerLabel,specialMeaning};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordInfo=api;
+const api={examples,describeWord,registerLabel,specialMeaning,posNames,partOfSpeech};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordInfo=api;
 })(typeof window!=='undefined'?window:globalThis);
