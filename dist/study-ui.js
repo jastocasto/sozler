@@ -177,7 +177,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const focus=weekly.status();tile('weekly','Həftənin qrammatikası',focus.topic.form+' · '+focus.done+'/4',()=>navigate('weekly'));
   tile('conjugation','Fel təsrifləri','Zamanlar və şəkillər',openConjugation);
   tile('compare','Söz müqayisəsi','İngiliscə və azərbaycanca',()=>navigate('compare'));
-  tile('phrases','Gündəlik ifadələr','Danışıqda və mətnlərdə',()=>navigate('phrases'));
+  tile('phrases','İfadə kitabı','Gündəlik danışıq və yazışma',()=>navigate('phrases'));
   tile('time','Saat və tarix','Saat neçədir? Bu gün ayın neçəsidir?',()=>navigate('time'));
   const reading=reader.readingShortcut();
   tile('book','Kitabım',reading?.title||'Oxu rəfi',()=>navigate(reading?.route||'read'));
@@ -279,7 +279,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const bank=tab==='vocab'&&key.startsWith('bank/')?Number(key.slice(5)):null;
   const area=bank===null?boxes[tab]||boxes.today:boxes.words;
   for(const box of new Set(Object.values(boxes)))box.hidden=box!==area;
-  const titles={phrases:'Gündəlik ifadələr',weekly:'Həftənin qrammatikası',time:'Saat və tarix',compare:'Söz müqayisəsi',today:'Bu gün',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Vocabulary',words:'My words',progress:'My progress',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
+  const titles={phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',time:'Saat və tarix',compare:'Söz müqayisəsi',today:'Bu gün',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Vocabulary',words:'My words',progress:'My progress',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dateHeading(currentDay):'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;

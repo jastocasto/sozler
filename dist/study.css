@@ -451,3 +451,7 @@
 .phrase-body .phrase-example,.phrase-caption p { margin:0; }
 .phrase-caption { margin:6px 0; padding-left:12px; border-left:2px solid var(--app-line); }
 .phrase-caption cite { font:500 .82rem var(--app-font); color:var(--app-muted); }
+.study-page .phrase-meaning { margin:8px 0 10px; }
+.phrase-example mark { padding:0 .13em; border-radius:.2em; background:#eadcad; color:#272215; }
+.phrase-references { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:6px; font-size:.825rem; }
+.phrase-references a { min-height:36px; display:inline-flex; align-items:center; }

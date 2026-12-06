@@ -22,7 +22,7 @@ select.value='chat';change();
 page.querySelector('.phrase-controls button').click();
 const answer=page.querySelector('#phrase-answer');answer.value='bash uste';
 page.querySelector('.phrase-drill button.study-button').click();
-assert.match(page.querySelector('.weekly-feedback').textContent,/Standart yazılış: baş üstə/u);
+assert.match(page.querySelector('.weekly-feedback').textContent,/Standart yazılış «baş üstə»/u);
 const data=window.SozUsageEvidence;
 const sources=data.sources.map((s,i)=>s.genre==='chat'?i:null).filter(i=>i!==null);
 assert.deepEqual(Array.from(sources,i=>data.sources[i].title),['WhatsApp yazışması 1','WhatsApp yazışması 2','Telegram yazışması']);

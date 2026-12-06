@@ -596,7 +596,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   else state.searchItems.push(node);
  }
  if(!atlasWordFilter){
-  const phrase=window.SozUsageEvidence.phrases.find(p=>normalize(p.phrase)===normalize(printed)||p.textings?.some(form=>normalize(form)===normalize(printed)));
+  const phrase=window.SozPhraseBook.find(printed);
   if(phrase)state.searchItems.splice(state.searchItems[0]?.w===phrase.phrase?1:0,0,{studyPhrase:phrase});
  }
  }
@@ -611,7 +611,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  for(const [i,n]of state.searchItems.entries()){
   if(n.studyPhrase){
    const p=n.studyPhrase,b=html('button','search-option');b.type='button';b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
-   b.append(html('strong','',p.phrase),html('small','preview-en','Gündəlik ifadələr · '+p.english));
+   b.append(html('strong','',p.phrase),html('small','preview-en','İfadə kitabı · '+p.english));
    b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{closeSearch();openStudy('phrases/'+encodeURIComponent(p.phrase));};result.append(b);continue;
   }
   if(n.printedEntry){
@@ -828,12 +828,14 @@ function fromHash(){return model.resolveWord(hashWord());}
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 const initialStudy=window.SozStudyUI.readRoute(location.hash);
 const initialGrammar=readGrammarRoute();
+const atlasPreview=typeof URLSearchParams==='function'?new URLSearchParams(location.search):null;
+const shapeLayout=atlasPreview?.get('layout')==='shapes'?window.SozWorldShapes?.layout:undefined;
 let atlasTried=false;
 function ensureGalaxy() {
  if(atlasTried)return galaxy;
  atlasTried=true;
  try {
-  galaxy=window.GalaxyView.mount({model,motionPreference:'full',onSelect:n=>select(n,true,true,null,false,'map'),
+  galaxy=window.GalaxyView.mount({model,layout:shapeLayout,motionPreference:'full',onSelect:n=>select(n,true,true,null,false,'map'),
    onView:view=>{atlasPage.dataset.mapView=view;}});
   if(atlasWordFilter)galaxy.setWordFilter(atlasWordFilter);
   $('mapLoading').hidden=true;
@@ -874,6 +876,7 @@ function mountTextModules(){
 }
 $('pictureQuizButton').onclick=()=>openPictures(true);
 const initialWord=hashWord(),initialNode=fromHash();select(initialNode||model.byWord.get('gözəl'),false,!!initialNode,null,!initialNode);if(!initialNode&&model.formsByWord.has(initialWord))library(model.archiveMode(initialWord),initialWord);
+if(shapeLayout&&(!location.hash||location.hash==='#kainat'))galaxy?.visitRegion(atlasPreview.get('world'));
 if(initialGrammar)openGrammar(initialGrammar.word,false,initialGrammar);
 if(initialStudy)openStudy(initialStudy,false);
 else if(!initialGrammar){setAppTab('kainat');syncMapRatings();}

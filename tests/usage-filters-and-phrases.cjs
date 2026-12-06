@@ -5,6 +5,7 @@ function change(id,value){
  $(id).value=String(value);$(id).dispatchEvent(new window.Event('change',{bubbles:true}));
 }
 const data=window.SozUsageEvidence;
+const phraseBook=window.SozPhraseBook;
 const rankSelect=$('atlasFrequency');
 assert.deepEqual([...rankSelect.querySelectorAll('option')].slice(1,-1).map(o=>Number(o.value)),Array.from({length:10},(_,i)=>(i+1)*1000));
 for(let top=1000;top<=10000;top+=1000){
@@ -26,7 +27,7 @@ for(const p of data.phrases){
  assert(Object.keys(p.sources).every(id=>data.sources[id]));assert(p.example.toLocaleLowerCase('az').includes(p.phrase));
 }
 h.input('search','mene ele gelir');
-const shortcut=$('searchResults').firstElementChild;assert(shortcut.textContent.includes('Gündəlik ifadələr'));shortcut.click();
+const shortcut=$('searchResults').firstElementChild;assert(shortcut.textContent.includes('İfadə kitabı'));shortcut.click();
 const page=$('studyPhrases'),card=page.querySelector('.phrase-entry');assert(card.open);
 assert(card.textContent.includes('50:27'));assert.equal(page.querySelectorAll('.phrase-entry').length,1);
 page.querySelector('.phrase-controls button').click();assert(page.querySelector('label').textContent.includes('_____'));
@@ -36,7 +37,26 @@ page.querySelector('#phrase-answer').dispatchEvent(submit);assert(submit.default
 assert(page.querySelector('.weekly-feedback').textContent.includes('Düzdür!'));
 page.querySelector('.weekly-feedback button').click();assert(page.textContent.includes('Afərin!'));
 page.querySelector('.study-text-link').click();const box=page.querySelector('input');box.value='';box.dispatchEvent(new window.Event('input'));
-assert.equal(page.querySelectorAll('.phrase-entry').length,data.phrases.length);
+const entries=phraseBook.entries();
+assert.equal(page.querySelectorAll('.phrase-entry').length,entries.length);
+assert.deepEqual([...page.querySelectorAll('.phrase-entry strong')].slice(0,3).map(node=>node.textContent),['ab-hava','tez-bazar','sən öl']);
+assert.equal(new Set(entries.map(p=>phraseBook.key(p.phrase))).size,entries.length);
+for(const p of entries){
+ assert(model.byWord.has(p.anchor));assert(p.example.toLocaleLowerCase('az').includes(p.phrase.toLocaleLowerCase('az')));
+}
 const genre=page.querySelector('select');genre.value='spoken';genre.dispatchEvent(new window.Event('change'));
 assert.equal(page.querySelectorAll('.phrase-entry').length,data.phrases.filter(p=>Object.keys(p.sources).some(id=>data.sources[id].genre==='spoken')).length);
+genre.value='topic:conversation';genre.dispatchEvent(new window.Event('change'));
+assert(page.textContent.includes('sən öl'));assert(!page.textContent.includes('tez-bazar'));
+genre.value='';genre.dispatchEvent(new window.Event('change'));
+for(const [query,word] of [['ab hava','ab-hava'],['TEZ BAZAR','tez-bazar'],['sen ol','sən öl']]){
+ assert.equal(phraseBook.find(query).phrase,word);
+ h.input('search',query);
+ const option=[...$('searchResults').querySelectorAll('.search-option')].find(node=>node.textContent.includes('İfadə kitabı'));
+ assert(option);option.click();
+ const entry=[...page.querySelectorAll('.phrase-entry')].find(card=>card.open);
+ assert(entry);assert.equal(entry.querySelector('summary strong').textContent,word);
+ assert.equal(entry.querySelector('mark').textContent.toLocaleLowerCase('az'),word);
+ assert(entry.querySelector('.phrase-meaning'));assert(entry.querySelector('.phrase-references a'));
+}
 console.log('PASS ten cumulative map and search boundaries, intersecting popularity and level filters, source counts, cross-linked phrase search and fill-in practice.');

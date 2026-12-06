@@ -110,6 +110,7 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 :is(.learning-dialog .quiz-option,.picture-page .picture-option).correct { background:#e6f5e9; color:#1d552d; border-color:#2d6740; }
 :is(.learning-dialog .quiz-option,.picture-page .picture-option).incorrect { background:#faeeea; color:#842b23; border-color:#a84c3e; }
 .menu-dialog .region-directory button::before { background:var(--app-muted); }
+.menu-dialog .world-shapes-link { display:inline-flex; align-items:center; min-height:44px; color:var(--app-ink); text-underline-offset:3px; }
 .picture-header,.conjugation-notice { background:var(--app-paper); }
 .picture-page #pictureStart { box-shadow:0 0 0 8px var(--app-paper); }
 .picture-page #picturePrompt,.picture-page :is(.picture-stage,.review-picture) { color:var(--app-ink); }
