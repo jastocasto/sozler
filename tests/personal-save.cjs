@@ -13,7 +13,7 @@ class Storage{
  removeItem(k){this.data.delete(k);}
 }
 async function main(){
- const {ownerEndpoint,personalTable}=await import('../api/personal-save.mjs');
+ const {ownerEndpoint,personalTable,HEAD}=await import('../api/personal-save.mjs');
  const code=randomBytes(24).toString('base64url'),keys=await save.keysFor(code),ownerHash=sha(keys.token);
  let row=null,writes=0;
  let store={
@@ -34,6 +34,17 @@ async function main(){
  }
  const endpoint=ownerEndpoint({ownerHash,store});
  const request=opts=>endpoint(new Request('https://example.test/api/personal-save',opts));
+ const probe=new Request('https://example.test/api/personal-save',{method:'HEAD'});
+ const neverRead={read:()=>assert.fail('The Settings configuration check must not open the library.')};
+ const configured=await ownerEndpoint({ownerHash,store:neverRead})(probe);
+ assert.equal(configured.status,204);assert.equal(configured.headers.get('X-Soz-Library-State'),'configured');
+ const waiting=await ownerEndpoint({ownerHash:'',store:neverRead})(probe);
+ assert.equal(waiting.status,204);assert.equal(waiting.headers.get('X-Soz-Library-State'),'setup');
+ if(!process.env.SOZ_LIBRARY_DATABASE_URL&&!process.env.DATABASE_URL&&!process.env.POSTGRES_URL){
+  assert.equal((await HEAD(probe)).headers.get('X-Soz-Library-State'),'setup');
+ }
+ await assert.rejects(save.synchronize({keys,request:async()=>new Response(null,{status:503,headers:{'X-Soz-Library-State':'setup'}}),
+  reconcile:()=>assert.fail('An unconfigured database must not change the local library.')}),e=>e.kind==='setup');
  assert.equal((await request({method:'GET'})).status,401);
  const wrongKeys=await save.keysFor(randomBytes(24).toString('base64url'));
  assert.equal((await request({method:'GET',headers:{Authorization:'Bearer '+wrongKeys.token}})).status,401);

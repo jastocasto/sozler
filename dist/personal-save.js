@@ -132,6 +132,7 @@ async function synchronize({keys,request,reconcile,active=()=>true,authenticated
  for(let attempt=0;attempt<3;attempt++){
   const response=await request({method:'GET',headers,cache:'no-store'});
   if(!active())return;
+  if(response.headers.get('X-Soz-Library-State')==='setup')throw problem('setup');
   if(response.status===401)throw problem('code');
   if(![200,204].includes(response.status))throw problem('service');
   const revision=response.headers.get('ETag');
@@ -146,6 +147,7 @@ async function synchronize({keys,request,reconcile,active=()=>true,authenticated
   if(!active())return;
   const result=await request({method:'PUT',headers:{...headers,'Content-Type':'application/octet-stream',
    ...(revision?{'If-Match':revision}:{'If-None-Match':'*'})},body,cache:'no-store'});
+  if(result.headers.get('X-Soz-Library-State')==='setup')throw problem('setup');
   if(result.status===412)continue;
   if(result.status===413)throw problem('large');
   if(result.status===401)throw problem('code');
@@ -157,17 +159,36 @@ async function synchronize({keys,request,reconcile,active=()=>true,authenticated
 function mount({study,restored}){
  const doc=root.document,form=doc.getElementById('privateSaveForm'),input=doc.getElementById('privateSaveCode');
  const status=doc.getElementById('privateSaveStatus'),disconnect=doc.getElementById('privateSaveDisconnect');
+ const intro=doc.getElementById('privateSaveIntro'),settings=doc.getElementById('studySettings');
  let storage,code='',savedCode='',busy=false,epoch=0,changes=0,timer=null,retry=0,lastRead=0;
+ let availability='unknown',checkedAt=0,checking=false;
  try{storage=root.localStorage;savedCode=code=storage.getItem(codeKey)||'';}catch{}
  const messages={local:'Hazırda yalnız bu cihazda saxlanılır.',pending:'Dəyişikliklər saxlanmağı gözləyir.',working:'Şəxsi yaddaşla əlaqə qurulur…',
+  setup:'Bulud yaddaşı hələ qoşulmayıb. Məlumatlarınız bu cihazda saxlanılır.',
   offline:'Oflaynsınız. Bağlantı qayıdanda dəyişikliklər saxlanacaq.',code:'Şəxsi kod düzgün deyil.',
   service:'Şəxsi yaddaşa hazırda qoşulmaq olmur.',device:'Brauzer şəxsi məlumatları bu cihazda saxlaya bilmədi.',
   large:'Kitabxana bir dəfəyə göndərilə biləcək həcmdən böyükdür.',damaged:'Şəxsi nüsxə oxunmadı. Məlumatlarınızın üzərinə yazılmadı.',
   secure:'Şəxsi yaddaş üçün HTTPS və müasir brauzer lazımdır.',retry:'Dəyişikliklər yenidən yoxlanacaq.'};
  function show(state){
-  form.hidden=Boolean(savedCode);disconnect.hidden=!savedCode;
+  form.hidden=Boolean(savedCode)||availability!=='configured';intro.hidden=form.hidden;disconnect.hidden=!savedCode;
   form.querySelector('button').disabled=busy;
   status.textContent=state==='saved'?'Şəxsi yaddaşda saxlanıldı · '+new Date(lastRead).toLocaleString('az-AZ'):messages[state];
+ }
+ function request(opts){
+  return root.fetch('/api/personal-save',{...opts,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:root.AbortSignal?.timeout?.(30000)});
+ }
+ async function checkSettings(){
+  if(savedCode||checking||settings.hidden||root.navigator.onLine===false||Date.now()-checkedAt<60000)return;
+  checking=true;checkedAt=Date.now();
+  try{
+   const response=await request({method:'HEAD',cache:'no-store'});
+   const state=response.headers.get('X-Soz-Library-State');
+   if(response.ok&&(state==='configured'||state==='setup')){
+    availability=state;
+    if(!code)show(state==='setup'?'setup':'local');
+   }else if(!code)show('service');
+  }catch{if(!code)show('service');}
+  finally{checking=false;}
  }
  function schedule(delay){
   if(!code||timer!==null)return;
@@ -186,8 +207,8 @@ function mount({study,restored}){
   try{
    if(!storage)throw problem('device');
    const keys=await keysFor(thisCode);
-   await synchronize({keys,request:opts=>root.fetch('/api/personal-save',{...opts,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:root.AbortSignal?.timeout?.(30000)}),active:()=>epoch===turn,
-    authenticated:()=>{if(savedCode!==thisCode){storage.setItem(codeKey,thisCode);savedCode=thisCode;}},
+   await synchronize({keys,request,active:()=>epoch===turn,
+    authenticated:()=>{availability='configured';if(savedCode!==thisCode){storage.setItem(codeKey,thisCode);savedCode=thisCode;}},
     reconcile:library({storage,study,reader:root.SozStudyReader,restored})});
    if(turn!==epoch)return;
    lastRead=Date.now();storage.setItem(lastKey,String(lastRead));retry=0;
@@ -196,7 +217,8 @@ function mount({study,restored}){
   }catch(error){
    if(turn!==epoch)return;
    next=error.kind||(root.navigator.onLine===false?'offline':'service');
-   if(next==='code'){storage?.removeItem(codeKey);code=savedCode='';}
+   if(next==='code'){availability='configured';storage?.removeItem(codeKey);code=savedCode='';}
+   else if(next==='setup'){availability='setup';if(!savedCode)code='';}
    else if(savedCode&&['service','retry'].includes(next)&&root.navigator.onLine!==false){
     retry=Math.min(retry+1,6);schedule(Math.min(300000,10000*2**retry));
    }
@@ -213,8 +235,9 @@ function mount({study,restored}){
  disconnect.addEventListener('click',()=>{
   epoch++;code=savedCode='';root.clearTimeout(timer);timer=null;
   try{storage.removeItem(codeKey);storage.removeItem(lastKey);}catch{}
-  input.value='';show('local');
+  input.value='';show('local');void checkSettings();
  });
+ root.addEventListener('soz-private-settings',checkSettings);
  root.addEventListener('soz-personal-change',changed);
  root.addEventListener('soz-reading-changed',changed);
  root.addEventListener('soz-private-field',()=>{
@@ -227,12 +250,12 @@ function mount({study,restored}){
    code=savedCode=storage.getItem(codeKey)||'';epoch++;show(code?'pending':'local');if(code)schedule(0);
   }else if(watched.has(event.key)||event.key?.startsWith('soz-toxumasi:study:v1:'))changed();
  });
- root.addEventListener('online',()=>{if(code)void run();});
+ root.addEventListener('online',()=>{if(code)void run();else{checkedAt=0;void checkSettings();}});
  doc.addEventListener('visibilitychange',()=>{
   if(!code)return;
   if(doc.hidden&&timer!==null||!doc.hidden&&Date.now()-lastRead>300000){root.clearTimeout(timer);timer=null;void run();}
  });
- show(code?'pending':'local');if(code)schedule(0);
+ show(code?'pending':'local');if(code)schedule(0);else void checkSettings();
 }
 const api={keysFor,seal,unseal,library,synchronize,mount};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SozPersonalSave=api;

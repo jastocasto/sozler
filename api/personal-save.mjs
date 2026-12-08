@@ -4,6 +4,7 @@ import {neon} from '@neondatabase/serverless';
 const limit=4*1024*1024;
 const headers={'Cache-Control':'private, no-store','Vary':'Authorization','X-Content-Type-Options':'nosniff'};
 const reply=(status,extra={})=>new Response(null,{status,headers:{...headers,...extra}});
+const setupPending=method=>reply(method==='HEAD'?204:503,{'X-Soz-Library-State':'setup'});
 
 export function personalTable(query){
  const createTable='CREATE TABLE IF NOT EXISTS sozler_personal_save (slot smallint PRIMARY KEY CHECK(slot=1), revision text NOT NULL, contents bytea NOT NULL)';
@@ -34,7 +35,9 @@ export function personalTable(query){
 // receives the login token and an encrypted snapshot, never the recovery code.
 export function ownerEndpoint({ownerHash,store}){
  return async function handle(request){
-  if(!/^[a-f0-9]{64}$/.test(ownerHash||''))return reply(503);
+  if(!/^[a-f0-9]{64}$/.test(ownerHash||''))return setupPending(request.method);
+  // Opening Settings only checks configuration. It never opens the database or reads a library.
+  if(request.method==='HEAD')return reply(204,{'X-Soz-Library-State':'configured'});
   const token=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('authorization')||'')?.[1];
   if(!token||!timingSafeEqual(createHash('sha256').update(token).digest(),Buffer.from(ownerHash,'hex')))return reply(401);
   if(request.method==='GET'){
@@ -44,7 +47,7 @@ export function ownerEndpoint({ownerHash,store}){
     return new Response(item.bytes,{headers:{...headers,'Content-Type':'application/octet-stream','ETag':'"'+item.revision+'"'}});
    }catch{return reply(503);}
   }
-  if(request.method!=='PUT')return reply(405,{Allow:'GET, PUT'});
+  if(request.method!=='PUT')return reply(405,{Allow:'GET, HEAD, PUT'});
   if(request.headers.get('content-type')!=='application/octet-stream')return reply(415);
   const revision=request.headers.get('if-match'),first=request.headers.get('if-none-match')==='*';
   if((!first&&!revision)||(first&&revision))return reply(428);
@@ -65,10 +68,10 @@ export function ownerEndpoint({ownerHash,store}){
 }
 function handle(request){
  const url=process.env.SOZ_LIBRARY_DATABASE_URL||process.env.DATABASE_URL||process.env.POSTGRES_URL;
- if(!url)return reply(503);
+ if(!url)return setupPending(request.method);
  try{
   const sql=neon(url);
   return ownerEndpoint({ownerHash:process.env.SOZ_OWNER_AUTH_SHA256,store:personalTable((text,params)=>sql.query(text,params))})(request);
  }catch{return reply(503);}
 }
-export const GET=handle,PUT=handle;
+export const GET=handle,HEAD=handle,PUT=handle;

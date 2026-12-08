@@ -226,6 +226,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  function settings() {
   const prefs=study.settings();$('studyMinutes').value=String(prefs.minutes);$('studySpeaking').checked=prefs.speaking;
   $('studySettingsStatus').textContent='';
+  root.dispatchEvent?.(new Event('soz-private-settings'));
  }
  $('studySaveSettings').addEventListener('click',()=>{
   const n=Number($('studyMinutes').value),status=$('studySettingsStatus');
