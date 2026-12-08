@@ -29,7 +29,7 @@ const sources = [
 ];
 function dateHeading(day) {
  const date=root.SozTimeLanguage.dateReading(day);
- return date.day+' '+date.month+', '+date.weekday+' · Bakı';
+ return date.words+', '+date.weekday+' · Bakı';
 }
 const routeHash = route => route==='sentences'?'#interpret':route==='today'?'#study':'#study/'+route;
 function readRoute(hash) {
