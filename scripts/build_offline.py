@@ -54,6 +54,7 @@ async function cachedAsset(cached,request,file){
 self.addEventListener('fetch',event=>{const request=event.request,parsed=new URL(request.url);if(request.method!=='GET'||parsed.origin!==scope.origin||!parsed.pathname.startsWith(scope.pathname))return;
  // The translation worker verifies and caches each directional pack on first use.
  if(parsed.pathname.slice(scope.pathname.length).startsWith('translation-packs/'))return;
+ if(parsed.pathname.slice(scope.pathname.length).startsWith('api/'))return;
  event.respondWith((async()=>{
   // Cache the static translator by content hash, including its dictionary.
   const runtimeFile=decodeURIComponent(parsed.pathname.slice(scope.pathname.length));

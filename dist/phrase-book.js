@@ -113,6 +113,73 @@ const everyday = [
     az:'Qərarı qarşı tərəfə buraxır. Tonundan asılı olaraq bir az soyuq səslənə bilər.',
     english:'It’s up to you, suit yourself',
     example:'Özün bil, istəsən sabah gedərik.', translation:'It’s up to you. We can go tomorrow if you like.'
+  },
+  {
+    phrase:'hər vaxtınız xeyir olsun', variants:['hər vaxtınız xeyir'], topic:'greetings', level:'A2', anchor:'hər vaxtınız xeyir olsun', register:'Nəzakətli salam',
+    az:'Günün istənilən vaxtında bir neçə nəfərə və ya hörmətlə müraciət etdiyin bir şəxsə verilən salam.',
+    english:'Hello, good day',
+    example:'Hər vaxtınız xeyir olsun, əziz dinləyicilər!', translation:'Hello, dear listeners!'
+  },
+  {
+    phrase:'qismət olsa', topic:'plans', level:'B1', anchor:'qismət', register:'Danışıq dili',
+    az:'Ümid etdiyin bir planın baş tutacağını qəti söz vermədən bildirir.',
+    english:'If things work out, if it’s meant to be',
+    example:'Qismət olsa, yayda yenə görüşərik.', translation:'If things work out, we’ll see each other again in the summer.',
+    sourcesToRead:[['İzahlı lüğət · işlənmə nümunəsi','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=571']]
+  },
+  {
+    phrase:'nə olar', topic:'conversation', level:'A2', anchor:'olmaq', register:'Xahiş',
+    az:'Birindən nəyisə ürəkdən xahiş edəndə deyilir.',
+    english:'Please, won’t you…?',
+    example:'Nə olar, bir az da qal.', translation:'Please stay a little longer.',
+    senses:[{az:'Bir hərəkətin nəticəsini soruşmaq üçün də işlənir.',en:'What would happen? What if…?',example:'Bir gün gec getsək, nə olar?',translation:'What would happen if we went a day later?'}],
+    sourcesToRead:[['İzahlı lüğət · nə','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=469']]
+  },
+  {
+    phrase:'nə olur olsun', variants:['nə olursa olsun','hər nə olur olsun'], topic:'plans', level:'B1', anchor:'olmaq', register:'Qətiyyət',
+    az:'Nə baş versə də, deyilən qərarın dəyişməyəcəyini bildirir.',
+    english:'No matter what happens, come what may',
+    example:'Nə olur olsun, sabah sənin yanında olacağam.', translation:'No matter what happens, I’ll be there for you tomorrow.',
+    sourcesToRead:[['İzahlı lüğət · hər','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=365'],['«Nə olursa olsun» variantı','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=196']]
+  },
+  {
+    phrase:'nə olsun ki', topic:'conversation', level:'B1', anchor:'nə', register:'Etiraz',
+    az:'Deyilən bir şeyin nəticəyə təsir etmədiyini bildirir. Səs tonundan asılı olaraq sərt səslənə bilər.',
+    english:'So what? What difference does it make?',
+    example:'Nə olsun ki, yağış yağır? Çətirimiz var.', translation:'So what if it’s raining? We have an umbrella.',
+    sourcesToRead:[['İzahlı lüğət · işlənmə nümunəsi','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=399']]
+  },
+  {
+    phrase:'niyə olmur', topic:'conversation', level:'A2', anchor:'olmaq', register:'Sual',
+    az:'Bir şeyin niyə alınmadığını, mümkün olmadığını və ya baş vermədiyini soruşur.',
+    english:'Why doesn’t it work? Why can’t we?',
+    example:'Başqa kartla ödəmək niyə olmur?', translation:'Why can’t we pay with another card?'
+  },
+  {
+    phrase:'niyə olmasın', topic:'conversation', level:'B1', anchor:'olmaq', register:'Təklifə cavab',
+    az:'Bir təklifi həvəslə qəbul edəndə və ya mümkün sayanda deyilir.',
+    english:'Why not? Sure!',
+    example:'Birlikdə gedək? Niyə olmasın!', translation:'Shall we go together? Why not!'
+  },
+  {
+    phrase:'bomba kimi', topic:'conversation', level:'B1', anchor:'bomba', register:'Danışıq dili · jarqon',
+    az:'Dost söhbətində nəyinsə çox yaxşı, əla və ya təsirli olduğunu bildirir.',
+    english:'Awesome, fantastic',
+    example:'Dünənki konsert bomba kimi keçdi!', translation:'Yesterday’s concert was awesome!'
+  },
+  {
+    phrase:'göz kimi', topic:'conversation', level:'A2', anchor:'göz', register:'Bənzətmə',
+    az:'Bir şeyi görünüşünə və ya başqa xüsusiyyətinə görə gözə bənzədir. Məna cümlədən asılıdır.',
+    english:'Like an eye',
+    example:'Qaranlıqda iki yaşıl işıq göz kimi parıldayırdı.', translation:'In the dark, two green lights gleamed like eyes.',
+    sourcesToRead:[['İzahlı lüğət · şeirdən nümunə','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=83']]
+  },
+  {
+    phrase:'göz bəbəyi kimi', topic:'conversation', level:'B2', anchor:'bəbək', register:'Məcazi',
+    az:'«Qorumaq» və «saxlamaq» ilə işlənəndə çox əziz bir şeyi böyük qayğı ilə mühafizə etməyi bildirir.',
+    english:'With the greatest care, as something precious',
+    example:'Nənəmin məktublarını göz bəbəyi kimi qoruyuram.', translation:'I treasure my grandmother’s letters and guard them carefully.',
+    sourcesToRead:[['İzahlı lüğət · bəbək','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=262']]
   }
 ];
 
@@ -123,11 +190,19 @@ function key(text) {
 function entries() {
   return [...everyday, ...root.SozUsageEvidence.phrases];
 }
+let cards;
+function studyCards() {
+  if (!cards) cards = new Map(entries().map(p => [p.phrase, {
+    w:p.phrase, pos:'phrase', phraseEntry:p, az:p.az || '', en:p.english,
+    definitionExample:[p.example,p.translation], bilingualSenses:p.senses || []
+  }]));
+  return cards;
+}
 function find(text) {
   const wanted = key(text);
   if (!wanted) return null;
-  return entries().find(entry => key(entry.phrase) === wanted || entry.textings?.some(form => key(form) === wanted));
+  return entries().find(entry => key(entry.phrase) === wanted || entry.variants?.some(form => key(form) === wanted) || entry.textings?.some(form => key(form) === wanted));
 }
 
-root.SozPhraseBook = {entries, find, key};
+root.SozPhraseBook = {entries, find, key, studyCards};
 })(window);

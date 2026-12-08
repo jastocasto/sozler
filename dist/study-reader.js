@@ -115,7 +115,12 @@ function validatePlace(id) {
  return id;
 }
 function savePlace(id) {
- try { root.localStorage.setItem(placeKey,id);return true; } catch { return false; }
+ try {
+  if(root.localStorage.getItem(placeKey)!==id){
+   root.localStorage.setItem(placeKey,id);root.dispatchEvent?.(new Event('soz-private-field'));
+  }
+  return true;
+ } catch { return false; }
 }
 function resumeFrom(records) {
  const last=bookmark();
@@ -777,7 +782,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   function resizeText(delta) {
    fontSize=Math.max(-2,Math.min(3,fontSize+delta));
    frame.style.setProperty('--reader-font-step',String(fontSize));
-   try { root.localStorage.setItem('soz-toxumasi:reader-font',String(fontSize)); } catch {}
+   try { root.localStorage.setItem('soz-toxumasi:reader-font',String(fontSize));root.dispatchEvent?.(new Event('soz-private-field')); } catch {}
   }
   const smaller=button('A−','reader-tool',()=>resizeText(-1));smaller.setAttribute('aria-label','Smaller text');
   const larger=button('A+','reader-tool',()=>resizeText(1));larger.setAttribute('aria-label','Larger text');

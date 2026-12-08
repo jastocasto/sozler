@@ -70,6 +70,14 @@ function checkedSettings(value) {
     if (!['auto', ...rankTracks, ...newWordLevels].includes(value.vocabTrack)) throw new Error('Unknown vocabulary track');
     result.vocabTrack = value.vocabTrack;
   }
+  if ('vocabKind' in value) {
+    if (!['all', 'verbs', 'phrases'].includes(value.vocabKind)) throw new Error('Unknown flashcard type');
+    result.vocabKind = value.vocabKind;
+  }
+  if ('phraseTrack' in value) {
+    if (value.phraseTrack !== 'auto' && !newWordLevels.includes(value.phraseTrack)) throw new Error('Unknown phrase level');
+    result.phraseTrack = value.phraseTrack;
+  }
   if ('startPage' in value) {
     if (value.startPage !== 'atlas' && value.startPage !== 'today') throw new Error('Choose the atlas or today’s practice');
     result.startPage = value.startPage;
@@ -447,6 +455,7 @@ function create(options = {}) {
     include(event);
     pending.set(eventKey(event), event);
     persist();
+    if(root.dispatchEvent&&root.Event)root.dispatchEvent(new root.Event('soz-personal-change'));
     return true;
   }
   function editable(kind, key, op, value) {

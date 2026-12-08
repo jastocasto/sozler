@@ -6,6 +6,7 @@ function worker(version=null){const listeners={};let code=fs.readFileSync('dist/
 return {message:async type=>{const messages=[],waits=[];listeners.message({data:{type},ports:[{postMessage:m=>messages.push(m)}],waitUntil:p=>waits.push(p)});await Promise.all(waits);return messages;},get:async(file,navigate=false)=>{let result;const request=new Request('https://example.test/app/'+file);Object.defineProperty(request,'mode',{value:navigate?'navigate':'same-origin'});listeners.fetch({request,respondWith:p=>result=p});return result;}};}
 (async()=>{let w=worker();
 assert.equal(requests,0,'Opening app does not silently download the package');
+assert.equal(await w.get('api/personal-save'),undefined,'The offline cache leaves private library requests to the network.');
 const openStorage=caches.open;
 caches.open=async()=>{throw Error('Storage unavailable');};
 try{

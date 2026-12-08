@@ -42,7 +42,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
  syncLabels();
  labelsToggle.addEventListener('click',()=>{
   showZoneLabels=!showZoneLabels;syncLabels();
-  try{localStorage.setItem(labelsKey,showZoneLabels?'on':'off');}catch{}
+  try{localStorage.setItem(labelsKey,showZoneLabels?'on':'off');window.dispatchEvent(new Event('soz-private-field'));}catch{}
   dirty=true;wake();
  });
  let orbitMode=false,lastOrbitState=null;

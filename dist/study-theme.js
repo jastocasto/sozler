@@ -27,7 +27,7 @@ function button(owner,extra='') {
  paint(control);
  control.addEventListener('click',()=>{
   setTheme(html.dataset.sozTheme!=='dark');
-  try { root.localStorage.setItem(storageKey,html.dataset.sozTheme); } catch {}
+  try { root.localStorage.setItem(storageKey,html.dataset.sozTheme);root.dispatchEvent?.(new Event('soz-private-field')); } catch {}
  });
  return control;
 }

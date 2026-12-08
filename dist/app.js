@@ -118,7 +118,7 @@ $('menuButton').onclick=()=>{closeSearch();$('search').blur();$('menuDialog').sh
 $('menuDialog').addEventListener('click',e=>{if(e.target.closest('.menu-actions button,.region-directory button,.menu-footer button'))closeMenu();},true);
 function updateSaved(){ $('savedCount').textContent=[...saved].filter(word=>model.allByWord.has(word)).length;const yes=saved.has(state.selected?.w);$('bookmarkButton').classList.toggle('saved',yes);$('bookmarkButton').setAttribute('aria-pressed',yes);$('bookmarkButton').setAttribute('aria-label',yes?'Yaddaşdan sil':'Sözü yadda saxla');}
 function storeBookmarks(){
- try{localStorage.setItem(bookmarkKey,JSON.stringify([...saved]));pendingBookmarks.clear();return true;}
+ try{localStorage.setItem(bookmarkKey,JSON.stringify([...saved]));pendingBookmarks.clear();window.dispatchEvent(new Event('soz-private-field'));return true;}
  catch{return false;}
 }
 function setBookmark(word,keep){
@@ -880,6 +880,10 @@ if(shapeLayout&&(!location.hash||location.hash==='#kainat'))galaxy?.visitRegion(
 if(initialGrammar)openGrammar(initialGrammar.word,false,initialGrammar);
 if(initialStudy)openStudy(initialStudy,false);
 else if(!initialGrammar){setAppTab('kainat');syncMapRatings();}
+window.SozPersonalSave.mount({study:studyStore,restored:()=>{
+ refreshBookmarks();updateSaved();syncMapRatings();
+ window.dispatchEvent(new Event('soz-library-restored'));
+}});
 docRoot.classList.remove('app-launch');
 loading.textContent='';
 if(model.textLoaded())mountTextModules();

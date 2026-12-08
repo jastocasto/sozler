@@ -111,6 +111,11 @@
 .study-file-label input { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
 .study-file-label:focus-within { outline:2px solid var(--app-ink); outline-offset:3px; }
 .study-backup-actions { margin:14px 0; }
+.private-save-form:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; margin:12px 0; max-width:29rem; }
+.private-save-form label { grid-column:1/-1; font-size:.875rem; }
+.private-save-form input[type=password] { min-width:0; }
+.private-save-account { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.private-save-files { margin-top:12px; }
 .study-method summary { cursor:pointer; font-weight:650; min-height:28px; }
 .study-method[open] summary { margin-bottom:14px; }
 .practice-card,.study-media { max-width:850px; }
@@ -164,6 +169,9 @@
 .vocab-count:hover span:nth-child(2) { text-decoration:underline; }
 .vocab-session { max-width:690px; }
 .vocab-session-tools { color:var(--app-muted); font-size:.875rem; margin-bottom:8px; font-variant-numeric:tabular-nums; }
+.vocab-session-tools .vocab-kind-filter { min-width:0; align-self:center; margin:0; }
+.vocab-session-tools .vocab-kind-filter span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.vocab-session-tools .vocab-kind-filter select { font-size:.875rem; padding:4px 6px; }
 .vocab-session-label { font-size:.75rem; font-weight:650; }
 .vocab-session-amount { font-size:1rem; line-height:1; font-variant-numeric:tabular-nums; }
 .vocab-flying-card { display:grid; place-items:center; position:fixed; pointer-events:none; z-index:20; padding:8px; border:2px solid var(--rating); border-radius:13px; background:var(--rating); color:var(--mastery-ink); font:500 clamp(23px,5vw,40px)/1.12 Georgia,serif; overflow:hidden; overflow-wrap:anywhere; box-shadow:0 7px 20px #20171029; }
@@ -443,6 +451,7 @@
 .phrase-gloss { color:var(--app-muted); }
 .phrase-entry > summary .phrase-gloss { display:block; margin:3px 0 0 1rem; font-size:.88rem; }
 .phrase-body { padding-block:8px 14px; border-top:1px solid var(--app-line); }
+.phrase-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; margin-block:8px; }
 .phrase-example { margin:12px 0 2px; font:500 1.2rem/1.45 var(--word-font); }
 .phrase-body > .phrase-gloss { margin-top:0; }
 .phrase-evidence summary { padding-block:8px; cursor:pointer; }
