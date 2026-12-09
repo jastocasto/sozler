@@ -851,6 +851,56 @@ for(const r of [...window.WORD_GALAXY_DATA.regions,{id:'personal-names',label:'�
  b.append(html('span','',r.count.toLocaleString('az')));
  b.onclick=()=>{closeMenu();setSheet(false);ensureGalaxy()?.visitRegion(r.id);};$('regionDirectory').append(b);
 }
+// Kainat guide: browse regions and word groups by name, built from the mounted atlas on first use.
+{
+ const dialog=$('atlasGuide'),list=$('atlasGuideList'),search=$('atlasGuideSearch'),count=new Intl.NumberFormat('az');
+ let atlas=null,examples=null;
+ const guideExamples=()=>{
+  const samples=atlas.clusters.map((cluster,i)=>new Set((cluster.featured||[]).filter(word=>atlas.byWord.get(word)?.cluster===i).slice(0,3)));
+  for(const point of atlas.points){const group=samples[point.cluster];if(group&&group.size<3)group.add(point.word);}
+  return samples;
+ };
+ const guideNames=area=>{const names=html('span','guide-names'),english=html('small','',area.en||'');english.lang='en';names.append(html('strong','',area.label),english);return names;};
+ const groupRow=(cluster,i)=>{
+  const row=html('div','guide-group'),jump=html('button','guide-jump'),words=html('div','guide-words');
+  jump.type='button';jump.dataset.cluster=cluster.id;jump.setAttribute('aria-label',cluster.label+' qrupunu xəritədə aç');
+  jump.append(guideNames(cluster),html('span','guide-count',count.format(cluster.count)+' söz'));
+  for(const word of examples[i]){const b=html('button','',word);b.type='button';b.dataset.word=word;words.append(b);}
+  row.append(jump,words);return row;
+ };
+ function renderGuide(){
+  const terms=normalize(search.value.trim()).split(/\s+/).filter(Boolean),sections=[];
+  const here=state.selected?atlas.byWord.get(state.selected.w)?.region:null;
+  let groups=0;
+  for(const [r,region] of atlas.regions.entries()){
+   const matches=(region.clusters||[]).filter(i=>atlas.clusters[i]?.count&&terms.every(term=>normalize([region.label,region.en,atlas.clusters[i].label,atlas.clusters[i].en].join(' ')).includes(term)));
+   if(!matches.length)continue;
+   const section=html('details','guide-region'),summary=html('summary');
+   section.style.setProperty('--region-color',region.color);
+   if(terms.length||here===r)section.setAttribute('open','');
+   summary.append(guideNames(region),html('span','guide-count',matches.length+' qrup'));
+   section.append(summary,...matches.map(i=>groupRow(atlas.clusters[i],i)));
+   sections.push(section);groups+=matches.length;
+  }
+  list.replaceChildren(...sections);list.scrollTop=0;
+  $('atlasGuideStatus').textContent=groups?sections.length+' bölgə · '+groups+' qrup':'Uyğun bölgə və ya qrup tapılmadı.';
+ }
+ $('atlasGuideButton').onclick=()=>{
+  if(race?.blocking)return;
+  const map=ensureGalaxy();if(!map)return;
+  atlas=map.atlas;examples??=guideExamples();
+  search.value='';renderGuide();openDialog('atlasGuide');
+ };
+ search.oninput=renderGuide;
+ list.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button||race?.blocking)return;
+  dialog.close();
+  if(button.dataset.word)select(atlas.byWord.get(button.dataset.word).node);
+  else{setSheet(false);galaxy.visitCluster(button.dataset.cluster,{openFeatured:false});}
+  $('graph').focus({preventScroll:true});
+ });
+}
 for(const selector of ['#atlasHeaderActions','.conjugation-header','.picture-header']){
  const header=document.querySelector(selector);
  if(header)header.append(window.SozTheme.button(document,'shell-theme-toggle'));
