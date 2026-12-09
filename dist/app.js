@@ -829,7 +829,7 @@ window.addEventListener('hashchange',route);window.addEventListener('popstate',r
 const initialStudy=window.SozStudyUI.readRoute(location.hash);
 const initialGrammar=readGrammarRoute();
 const atlasPreview=typeof URLSearchParams==='function'?new URLSearchParams(location.search):null;
-const shapeLayout=atlasPreview?.get('layout')==='shapes'?window.SozWorldShapes?.layout:undefined;
+const shapeLayout=atlasPreview?.get('layout')==='classic'?undefined:window.SozWorldShapes?.layout;
 let atlasTried=false;
 function ensureGalaxy() {
  if(atlasTried)return galaxy;
@@ -926,7 +926,7 @@ function mountTextModules(){
 }
 $('pictureQuizButton').onclick=()=>openPictures(true);
 const initialWord=hashWord(),initialNode=fromHash();select(initialNode||model.byWord.get('gözəl'),false,!!initialNode,null,!initialNode);if(!initialNode&&model.formsByWord.has(initialWord))library(model.archiveMode(initialWord),initialWord);
-if(shapeLayout&&(!location.hash||location.hash==='#kainat'))galaxy?.visitRegion(atlasPreview.get('world'));
+if(shapeLayout&&atlasPreview?.get('world')&&(!location.hash||location.hash==='#kainat'))galaxy?.visitRegion(atlasPreview.get('world'));
 if(initialGrammar)openGrammar(initialGrammar.word,false,initialGrammar);
 if(initialStudy)openStudy(initialStudy,false);
 else if(!initialGrammar){setAppTab('kainat');syncMapRatings();}

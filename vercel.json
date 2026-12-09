@@ -5,10 +5,6 @@
     {
       "source": "/verification-report",
       "destination": "/verification-report.html"
-    },
-    {
-      "source": "/world-shapes",
-      "destination": "/world-shapes.html"
     }
   ],
   "headers": [
@@ -62,5 +58,17 @@
     "api/translate.mjs": {
       "includeFiles": "dist/{translator/*.js,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js,time-language.js}"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/world-shapes",
+      "destination": "/#kainat",
+      "permanent": false
+    },
+    {
+      "source": "/world-shapes.html",
+      "destination": "/#kainat",
+      "permanent": false
+    }
+  ]
 }

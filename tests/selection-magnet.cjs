@@ -27,7 +27,7 @@ for(const [width,height,reduced]of viewports){
  window.location.hash='#w='+encodeURIComponent('zorakılıq');window.dispatchEvent(new window.Event('hashchange'));runFrames(40,()=>geometry(),8);
  $('universeButton').click();runFrames(150);assert.equal(s().view,'universe');assert.equal(s().particles.length,0);
  // Tap a real point in the overview: it must enter the same magnetic path.
- const row=window.WORD_GALAXY_DATA.points.find(p=>p[0]==='zorakılıq'),p=window.WordGalaxy.transform(s().camera,width,height)({x:row[1],y:row[2],z:row[3]});pointer('pointerdown',7,p.x,p.y);pointer('pointerup',7,p.x,p.y);runFrames(40,()=>geometry(),8);assert.equal(s().selected,'zorakılıq');
+ const row=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,h.model,window.SozWorldShapes.layout).byWord.get('zorakılıq'),p=window.WordGalaxy.transform(s().camera,width,height)(row);pointer('pointerdown',7,p.x,p.y);pointer('pointerup',7,p.x,p.y);runFrames(40,()=>geometry(),8);assert.equal(s().selected,'zorakılıq');
  if(width===390&&!reduced){for(const word of ['eləmək','etmək','məlumat','təsvirat','gözəl','çirkin','dil','kitab','tibb','mineral','riyaziyyat']){window.SozApp.selectWord(word);geometry();const allowed=new Set([word,...s().relatedWords]);for(const p of s().particles)assert(allowed.has(p.word),'An unrelated atlas bubble entered a focused group');}}
  assert.equal(JSON.stringify(window.WORD_GALAXY_DATA.points),coordinates);assert.equal(h.errors.length,0);
  console.log(`PASS: ${width}×${height}${reduced?' reduced motion':''}; zorakılıq and its documented neighbors, exact centering, continuous attraction, shared line/bubble positions, zoom/pinch/wheel/jitter/pan/cancel/resize/visibility, rapid changes, search/bubble/history/hash/point selection.`);

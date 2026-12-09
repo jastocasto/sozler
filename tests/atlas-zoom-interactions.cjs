@@ -10,7 +10,7 @@ for(const [width,height,reduced]of (process.env.SOZ_TEST_VIEWPORTS?JSON.parse(pr
   console.log('PASS: reduced motion switches instantly between the fitted word and full atlas.');
   continue;
  }
- const original=JSON.stringify(window.WORD_GALAXY_DATA.points),points=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,h.model).byWord;
+ const original=JSON.stringify(window.WORD_GALAXY_DATA.points),points=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,h.model,window.SozWorldShapes.layout).byWord;
  function continuity(){const st=s(),project=window.WordGalaxy.transform(st.camera,width,height),glyphs=new Map(st.atlasGlyphs.map(v=>[v.word,v]));assert.equal(st.particles.length,0,'Zoom must not summon an unrelated physics layer');assert.equal(counts.arcs,glyphs.size,'Every canvas circle belongs to exactly one projected word');
   for(const v of glyphs.values()){const p=project(points.get(v.word));assert(Math.hypot(v.x-p.x,v.y-p.y)<1e-7);}
   for(const e of st.atlasLines){const a=project(points.get(e.a)),b=project(points.get(e.b));assert(a&&b);assert.equal(e.x1,a.x);assert.equal(e.y1,a.y);assert.equal(e.x2,b.x);assert.equal(e.y2,b.y);}

@@ -6,7 +6,7 @@ const dictionary = require('../dist/model.js');
 const {layout} = require('../dist/world-shapes.js');
 
 const context = vm.createContext({window:{WordWeb:dictionary}});
-for (const file of ['name-spellings', 'name-meanings', 'personal-names', 'galaxy-data', 'world-shape-samples']) {
+for (const file of ['name-spellings', 'name-meanings', 'personal-names', 'galaxy-data']) {
   vm.runInContext(fs.readFileSync(require.resolve('../dist/' + file + '.js'), 'utf8'), context);
 }
 const data = context.window.WORD_GALAXY_DATA;
@@ -72,10 +72,4 @@ for (const node of model.nameMembers.values()) {
 preview.names.activate(false);
 assert.deepEqual([shared.x, shared.y, shared.z], home);
 
-const samples = context.window.SozWorldShapeSamples;
-assert.equal(samples.length, preview.regions.length);
-for (const {id, label, shape, dots} of samples) {
-  assert.equal(preview.regions.find(region => region.id === id).label, label);
-  assert(shape && Buffer.from(dots, 'base64').length === 4400);
-}
-console.log('PASS eleven distinct world samples, unchanged dictionary identities and links, world fit and spacing, and the original Names wave');
+console.log('PASS eleven distinct worlds, unchanged dictionary identities and links, world fit and spacing, and the original Names wave');

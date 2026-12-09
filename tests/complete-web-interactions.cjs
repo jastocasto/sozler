@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{boot}=require('./galaxy-harness.cjs'),geometry=require('./assert-web-geometry.cjs');
 for(const [width,height,reduced]of [[390,844,true],[1440,900,false]]){
  const h=boot({width,height,reduced}),{window,$,runFrames,pointer,frames}=h,s=()=>window.SozApp.inspect();
- const model=h.model,atlas=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,model),original=JSON.stringify(window.WORD_GALAXY_DATA.points);
+ const model=h.model,atlas=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,model,window.SozWorldShapes.layout),original=JSON.stringify(window.WORD_GALAXY_DATA.points);
  const wide=s(), project=window.WordGalaxy.transform(wide.camera,width,height);
  assert.deepEqual([...window.document.querySelectorAll('.atlas-tools button')].map(b=>b.id),['orbitToggle','universeButton','fitButton','atlasLabelsToggle']);
  assert(!$('zoomIn')&&!$('zoomOut')&&!$('zoomLabel'));

@@ -17,6 +17,8 @@ const original = createModel(...args.slice(0,-1));
 const model = createModel(...args);
 const galaxy = require('../dist/galaxy.js');
 const atlas = galaxy.createAtlas(w.WORD_GALAXY_DATA,model);
+// The page draws the same atlas in its world shapes; camera checks use that arrangement.
+const shaped = galaxy.createAtlas(w.WORD_GALAXY_DATA,model,require('../dist/world-shapes.js').layout);
 
 assert.equal(model.nodes.length,original.nodes.length);
 assert.equal(model.byWord.size,atlas.points.length);
@@ -139,7 +141,7 @@ assert(!h.$('atlasLabels').querySelector('[data-region="orthography"]'));
 // Mobile labels depend on region size and available space as the dictionary grows.
 const regionLabel = h.$('atlasLabels').querySelector('[data-region]');
 assert(regionLabel);
-const visibleRegion = atlas.regions.find(region=>region.id===regionLabel.dataset.region);
+const visibleRegion = shaped.regions.find(region=>region.id===regionLabel.dataset.region);
 assert.equal(h.counts.arcs,h.model.nodes.length,'The overview draws the spelling entries as individual dots');
 const visiblePairs=new Set(inspect().atlasLanes.map(l=>l.route.from+','+l.route.to));
 assert(atlas.edges.some(e=>spellingWords.has(e.from.word)!==spellingWords.has(e.to.word)&&

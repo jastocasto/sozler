@@ -23,7 +23,7 @@ function canvasMock(window){
  };
  return counts;
 }
-function boot({width=390,height=844,hash='#kainat',saved=[],reduced=false,atlasMotion=reduced?'system':null,layers=false,configureWindow,fetchJSON=require('./layers.cjs').fetchJSON}={}){
+function boot({width=390,height=844,hash='#kainat',search='',saved=[],reduced=false,atlasMotion=reduced?'system':null,layers=false,configureWindow,fetchJSON=require('./layers.cjs').fetchJSON}={}){
  const dom=parseHTML(fs.readFileSync(path.join(dir,'index.html'),'utf8')).window,frames=new Map(),intervals=[],resizeObservers=[],errors=[];
  // Linkedom's window proxies writes to Node globals. Give each viewport its own browser globals.
  const window={};
@@ -34,7 +34,7 @@ function boot({width=390,height=844,hash='#kainat',saved=[],reduced=false,atlasM
  const motion={matches:reduced,addEventListener(type,fn){if(type==='change')motionListeners.add(fn);}};
  const setReducedMotion=value=>{motion.matches=value;for(const fn of motionListeners)fn({matches:value});};
  const storage=new Map([['soz-toxumasi:saved',JSON.stringify(saved)]]);
- Object.assign(window,{module:undefined,console:{...console,error:(...e)=>errors.push(e)},innerWidth:width,innerHeight:height,devicePixelRatio:1,performance:{now:()=>now},setTimeout,clearTimeout,setInterval:fn=>intervals.push(fn),clearInterval:id=>{delete intervals[id-1];},matchMedia:()=>motion,ResizeObserver:class{constructor(fn){resizeObservers.push(fn);}observe(){}},requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},location:{hash},history:{state:null,replaceState:(a,b,url)=>{window.history.state=a;window.location.hash=url;},pushState:(a,b,url)=>{window.history.state=a;window.location.hash=url;}}});
+ Object.assign(window,{module:undefined,console:{...console,error:(...e)=>errors.push(e)},innerWidth:width,innerHeight:height,devicePixelRatio:1,performance:{now:()=>now},setTimeout,clearTimeout,setInterval:fn=>intervals.push(fn),clearInterval:id=>{delete intervals[id-1];},matchMedia:()=>motion,ResizeObserver:class{constructor(fn){resizeObservers.push(fn);}observe(){}},requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URLSearchParams,location:{hash,search},history:{state:null,replaceState:(a,b,url)=>{window.history.state=a;window.location.hash=url;},pushState:(a,b,url)=>{window.history.state=a;window.location.hash=url;}}});
  const captures=new Map(),viewport={width,height,captures};viewports.set(window.document,viewport);
  Object.defineProperties(window.HTMLElement.prototype,{clientWidth:{configurable:true,get(){return viewports.get(this.ownerDocument)?.width||0;}},clientHeight:{configurable:true,get(){return viewports.get(this.ownerDocument)?.height||0;}}});
  const selectValue=Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype,'value');if(selectValue&&!selectValue.set)Object.defineProperty(window.HTMLSelectElement.prototype,'value',{configurable:true,get:selectValue.get,set(value){const options=[...this.querySelectorAll('option')];for(const option of options)option.removeAttribute('selected');options.find(option=>option.value===value)?.setAttribute('selected','');}});

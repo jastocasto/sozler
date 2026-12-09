@@ -1,4 +1,4 @@
-/* Experimental world geometry. Word IDs, connections and the source atlas stay canonical. */
+/* World geometry for the Kainat map. Word IDs, connections and the source atlas stay canonical. */
 (function (root) {
 'use strict';
 
