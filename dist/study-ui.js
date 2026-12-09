@@ -37,8 +37,8 @@ function readRoute(hash) {
  if(hash==='#study'||hash==='#study/'||hash==='#study/today')return 'today';
  if(!hash.startsWith('#study/'))return null;
  const path=hash.slice(7);
- if(['phrases','weekly','time','compare','words','words/find','progress','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
-  /^(?:patterns|grammar|signals)\/[a-z-]+$/.test(path) ||
+ if(['phrases','weekly','long','time','compare','words','words/find','progress','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
+  /^(?:patterns|grammar|signals|long)\/[a-z-]+$/.test(path) ||
   /^(?:phrases|vocab\/phrase)\/[^/]{1,180}$/.test(path) || /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|repeat|review(?:\/[0-2])?|bank\/[0-3])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
   /^(media\/)?word\/[^/]+$/.test(path) || sources.some(s=>path==='media/'+s.id))return path;
@@ -57,6 +57,7 @@ function createStore(model) {
  const lessonIds=new Set([...root.SozStudyContent,...root.SozStudyListening,...sources].map(x=>x.id));
  for(const pattern of root.SozStudyPatterns.patterns)lessonIds.add(root.SozStudyPatterns.lessonKey(pattern.id));
  for(const key of root.SozWeeklyGrammar.keys)lessonIds.add(key);
+ for(const key of root.SozLongSentences.keys)lessonIds.add(key);
  for(const item of root.SozCloze.items)lessonIds.add(root.SozCloze.key(item));
  const phraseCards=root.SozPhraseBook.studyCards();
  const store=root.SozStudyModel.create({validWord:w=>model.byWord.has(w)||phraseCards.has(w),validLesson:id=>lessonIds.has(id)});
@@ -74,7 +75,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  const wordsWithAudio=new Map();
  for(const clip of clips)if(clip.word&&!wordsWithAudio.has(clip.word))wordsWithAudio.set(clip.word,clip);
  let current=null,currentDay=null;
- const boxes={phrases:$('studyPhrases'),weekly:$('studyWeekly'),today:$('studyToday'),resources:$('studyDaily'),grammar:$('studyCloze'),signals:$('studyCloze'),vocab:$('studyVocab'),words:$('studyLibraryContent'),progress:$('studyLibraryContent'),media:$('studyMediaContent'),practice:$('studyPracticeContent'),word:$('studyPracticeContent'),read:$('studyReadingContent'),'reading-practice':$('studyReadingContent'),settings:$('studySettings')};
+ const boxes={phrases:$('studyPhrases'),weekly:$('studyWeekly'),long:$('studyLong'),today:$('studyToday'),resources:$('studyDaily'),grammar:$('studyCloze'),signals:$('studyCloze'),vocab:$('studyVocab'),words:$('studyLibraryContent'),progress:$('studyLibraryContent'),media:$('studyMediaContent'),practice:$('studyPracticeContent'),word:$('studyPracticeContent'),read:$('studyReadingContent'),'reading-practice':$('studyReadingContent'),settings:$('studySettings')};
  boxes.patterns=$('studyGrammarPatterns');
  boxes.sentences=$('studySentences');
  boxes.time=$('studyTime');
@@ -105,6 +106,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   study.setSettings({vocabKind:'phrases'});navigate('vocab/new');
  }});
  const weekly=root.SozWeeklyGrammar.mount({host:boxes.weekly,study,navigate,onChange:storageFeedback});
+ const long=root.SozLongSentences.mount({host:boxes.long,study,navigate,onChange:storageFeedback});
  let time,comparison;
  const cloze=root.SozCloze.mount({host:boxes.grammar,study,navigate,onChange:storageFeedback});
  const patterns=root.SozStudyPatterns.mount({host:boxes.patterns,engine,study,navigate,onChange:storageFeedback});
@@ -167,6 +169,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  }
  const icons={
   phrases:'M3 4h18v12H9l-5 4v-4H3z M7 8h10 M7 12h6',vocab:'M5 7h12v14H5z M9 3h12v14',weekly:'M4 18V5h6c2 0 3 1 3 2v13c0-2-2-2-4-2H4Zm9-11c0-2 2-2 4-2h4v13h-4c-2 0-4 0-4 2',
+  long:'M3 6h18 M3 11h10 M3 16h7 M13 16h3 M16 9h5v5 M21 9l-6 6',
   banks:'M3 8h18v12H3z M6 4h12 M7 12h10',book:'M5 4h13a1 1 0 0 1 1 1v15H7a3 3 0 0 1-3-3V6a2 2 0 0 1 1-2z M4 17c0-1 1-2 3-2h12 M9 4v6l2-1 2 1V4',
   media:'M4 14v-3a8 8 0 0 1 16 0v3 M4 13h3v7H5a2 2 0 0 1-2-2v-3z M20 13h-3v7h2a2 2 0 0 0 2-2v-3z',
   progress:'M4 4v16h17 M8 16v-4m5 4V9m5 7V5',translate:'M3 5c3-4 9-1 9 4 0 7-9 7-9 1h9 M12 21l5-12 5 12m-8-4h6',
@@ -189,6 +192,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
    completed>=target?vocab.moreWords:()=>navigate('vocab/new'));
   deck.append(vocab.kindPicker('homeVocabKind',()=>{renderToday();$('homeVocabKind').focus();}),vocab.levelPicker('homeNewWordLevel',()=>{}));
   tile('banks','Söz banklarım',due?due+' söz təkrara hazırdır':'Təkrar və söz siyahıları',()=>navigate('vocab'));
+  const longest=long.status();tile('long','Uzun cümlələr',(longest.review?'Təkrar · ':'')+longest.pattern.form+' · '+longest.done+'/5',()=>navigate('long'));
   const focus=weekly.status();tile('weekly','Həftənin qrammatikası',focus.topic.form+' · '+focus.done+'/4',()=>navigate('weekly'));
   tile('conjugation','Fel təsrifləri','Zamanlar və şəkillər',openConjugation);
   tile('compare','Söz müqayisəsi','İngiliscə və azərbaycanca',()=>navigate('compare'));
@@ -281,6 +285,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  function close() {
   if(current==='time')time.close();
   if(current==='compare')comparison.close();
+  if(current==='long'||current?.startsWith('long/'))long.close();
   if(current==='sentences')sentences.close();
   if(current?.startsWith('practice/')||current?.startsWith('word/'))practice.close();
   if(current?.startsWith('media'))media.close();
@@ -296,7 +301,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const bank=tab==='vocab'&&key.startsWith('bank/')?Number(key.slice(5)):null;
   const area=bank===null?boxes[tab]||boxes.today:boxes.words;
   for(const box of new Set(Object.values(boxes)))box.hidden=box!==area;
-  const titles={phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',time:'Saat və tarix',compare:'Söz müqayisəsi',today:'Bu gün',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Vocabulary',words:'My words',progress:'My progress',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
+  const titles={phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',today:'Bu gün',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Vocabulary',words:'My words',progress:'My progress',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dateHeading(currentDay):'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
@@ -320,6 +325,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   }
   else if(tab==='phrases'){let term='';try{term=decodeURIComponent(key);}catch{}phrases.open(term);}
   else if(tab==='weekly')weekly.open();
+  else if(tab==='long')long.open(key);
   else if(tab==='time'){time??=root.SozStudyTime.mount(boxes.time);time.open();}
   else if(tab==='compare'){comparison??=root.SozStudyComparison.mount({host:boxes.compare,model,openWord});comparison.open();}
   else if(tab==='grammar'||tab==='signals')cloze.open(tab,key);
@@ -355,7 +361,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
     sourceLink.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(dest);};
    }
   }else renderToday();
-  $('studyHeading').lang=['today','weekly','sentences','phrases','time','compare'].includes(tab)||key.startsWith('phrase/')?'az':'en';
+  $('studyHeading').lang=['today','weekly','long','sentences','phrases','time','compare'].includes(tab)||key.startsWith('phrase/')?'az':'en';
   $('studyPage').dataset.desk=tab;
   $('studyDate').lang='az';
   $('studyHeading').textContent=title;document.title=title+' — SÖZ';storageFeedback();
