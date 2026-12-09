@@ -62,6 +62,9 @@ function createStore(model) {
  const store=root.SozStudyModel.create({validWord:w=>model.byWord.has(w)||phraseCards.has(w),validLesson:id=>lessonIds.has(id)});
  // A settings event preserves the goal used when replaying older flashcard sessions.
  if(store.settings().newWords!==10)store.setSettings({newWords:10});
+ // Ask the browser to keep card ratings and progress instead of clearing them
+ // under storage pressure or after a period without visits.
+ try{const disk=root.navigator?.storage;if(disk?.persist)void disk.persisted().then(kept=>kept||disk.persist()).catch(()=>{});}catch{}
  return store;
 }
 function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openConjugation,engine,analyze}) {
