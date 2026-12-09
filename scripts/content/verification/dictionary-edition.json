@@ -457,6 +457,32 @@
         }
       ],
       "senses": []
+    },
+    {
+      "word": "yaxalamaq",
+      "pos": "verb",
+      "az": "Tutmaq, ələ keçirmək, həbs etmək; həmçinin paltarı, qabı və s. təmiz suda çalxalamaq.",
+      "en": "To catch, seize or arrest; to rinse (clothes, dishes and the like).",
+      "sources": [
+        {
+          "title": "Wiktionary (en) — yaxalamaq: to catch, arrest, take hold of; to rinse",
+          "url": "https://en.wiktionary.org/wiki/yaxalamaq#Azerbaijani"
+        }
+      ],
+      "senses": [
+        {
+          "az": "Birini və ya bir şeyi tutmaq, ələ keçirmək; cinayətkarı tutub həbs etmək.",
+          "en": "To catch or seize someone or something; to catch and arrest an offender."
+        },
+        {
+          "az": "Yuyulmuş paltarı, qabı və s. təmiz suda çalxalamaq; ağzı su ilə yaxalamaq.",
+          "en": "To rinse washed clothes, dishes and the like in clean water; to rinse one's mouth."
+        }
+      ],
+      "example": [
+        "Paltarları təmiz suda yaxaladı.",
+        "She rinsed the clothes in clean water."
+      ]
     }
   ],
   "connections": [

@@ -94,7 +94,7 @@ function describeWord(node,byWord){
   if(node.form==='ablative')definition=`“${base.w}” sözünün çıxışlıq halı. Çıxış nöqtəsini, mənbəni və ya ayrılmanı bildirir; “haradan?” sualına cavab verir.`;
  }
  const suffix=base&&node.form!=='verb-form'&&node.w.startsWith(base.w)?node.w.slice(base.w.length):'';
- const extraSenses=(node.quality==='wiktionary'||node.retainedLexicalSense||node.definitionSources?.length)?
+ const extraSenses=(node.personalEdit||node.quality==='wiktionary'||node.retainedLexicalSense||node.definitionSources?.length)?
   (node.bilingualSenses||node.source?.senses||[]).slice(1).filter(s=>typeof s==='string'?meaning(s):meaning(s.az)||meaning(s.en)):[];
  return {definition,definitionEnglish:meaning(node.en),definitionLanguage:node.az?'az':node.source?.language||'en',translationMethod:node.bilingualMethod,source:node.source,extraSenses,listedForm:node.quality==='wiktionary-form'&&!node.retainedLexicalSense,register:registerLabel(node),example:node.definitionExample||examples[node.w]||null,usage:node.definitionUsage||usage[node.w]||(node.source?.senseLimited?'Bu məna mənbədəki sinonim istinadına əsaslanır; sözün bütün işlənmələrini əhatə etmir.':''),base,form:form||null,suffix,generated:node.quality==='generated'&&!node.retainedLexicalSense};
 }

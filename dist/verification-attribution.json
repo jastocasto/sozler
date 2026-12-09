@@ -299541,9 +299541,9 @@
   },
   "dictionary_edition": {
     "entries": 7,
-    "revisions": 20,
+    "revisions": 21,
     "connections": 46,
-    "source_sha256": "4d98887e61be0249620f78735a013465a2ca2c8e1ae5e6ade63dd6f422834615"
+    "source_sha256": "2538ecfb0b05b209b597aeb3924c64a8eb348713b2397515a0f08635dae256eb"
   },
   "usage_edition": {
     "entries": 23,

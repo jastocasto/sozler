@@ -2,10 +2,10 @@
 (function(root){
 'use strict';
 const codeKey='sozler:personal-save:code',metaKey='sozler:personal-save:fields',lastKey='sozler:personal-save:last';
-const marksKey='soz-toxumasi:saved',pagesKey='soz-toxumasi:reader:v1';
+const marksKey='soz-toxumasi:saved',pagesKey='soz-toxumasi:reader:v1',editsKey='soz-toxumasi:word-edits';
 const preferences={place:'soz-toxumasi:reader-place',font:'soz-toxumasi:reader-font',theme:'soz-toxumasi:study-theme',
  comparison:'soz-toxumasi:compared-words',labels:'soz-toxumasi:zone-labels'};
-const watched=new Set([marksKey,pagesKey,...Object.values(preferences)]);
+const watched=new Set([marksKey,pagesKey,editsKey,...Object.values(preferences)]);
 const limit=4*1024*1024;
 const encode64=bytes=>root.btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 function problem(kind){return Object.assign(new Error(kind),{kind});}
@@ -47,7 +47,19 @@ function validFields(fields){
  const valid=(list,key,value)=>list.every(row=>Array.isArray(row)&&row.length===3&&key(row[0])&&Number.isSafeInteger(row[1])&&row[1]>=0&&value(row[2]));
  if(!valid(fields.marks,isWord,v=>typeof v==='boolean')||
     !valid(fields.prefs,k=>Object.hasOwn(preferences,k),v=>v===null||typeof v==='string'&&v.length<=12000))throw problem('damaged');
+ // Word edits arrived later; copies saved before them simply have none.
+ if(fields.edits!==undefined&&(!Array.isArray(fields.edits)||!valid(fields.edits,isWord,v=>typeof v==='string'&&v.length<=12000&&editValue(v))))throw problem('damaged');
  return fields;
+}
+// One word's edit, or a removal, as the stored JSON text.
+function editValue(text){
+ try{const edit=root.SozWordEdits?.checkedEdit?root.SozWordEdits.checkedEdit(JSON.parse(text)):JSON.parse(text);return Boolean(edit&&typeof edit==='object');}catch{return false;}
+}
+function readEdits(storage){
+ const raw=storage.getItem(editsKey);if(raw===null)return new Map();
+ const data=JSON.parse(raw);
+ if(!data||typeof data!=='object'||Array.isArray(data))throw problem('device');
+ return new Map(Object.entries(data).filter(([word])=>isWord(word)).map(([word,value])=>[word,JSON.stringify(value)]).filter(([,text])=>editValue(text)));
 }
 function combineRows(left,right){
  const map=new Map(left.map(row=>[row[0],row]));
@@ -60,6 +72,7 @@ function combineRows(left,right){
 }
 function captureFields(storage,now){
  const previous=storage.getItem(metaKey),base=validFields(previous?JSON.parse(previous):{marks:[],prefs:[]});
+ base.edits??=[];
  function observe(rows,values,absent,includeAbsent){
   const result=new Map(rows.map(row=>[row[0],row]));
   if(includeAbsent)for(const k of result.keys())if(!values.has(k))values.set(k,absent);
@@ -78,7 +91,7 @@ function captureFields(storage,now){
  }
  // A missing storage key on a fresh device carries no deletion intent.
  return {marks:observe(base.marks,new Map(marks.map(w=>[w,true])),false,raw!==null),
-  prefs:observe(base.prefs,prefs,null,false)};
+  prefs:observe(base.prefs,prefs,null,false),edits:observe(base.edits,readEdits(storage),null,false)};
 }
 function writeIfChanged(storage,key,value){
  if(storage.getItem(key)===value)return false;
@@ -95,7 +108,7 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
    local=captureFields(storage,now());
    localPages=reader.storedPages(storage);
   }catch{throw problem('device');}
-  let marks=local.marks,prefs=local.prefs,changed=false;
+  let marks=local.marks,prefs=local.prefs,edits=local.edits,changed=false;
   const pages=new Map(localPages.map(page=>[page.id,page]));
   if(remote){
    if(remote.version!==1)throw problem('damaged');
@@ -108,7 +121,7 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
     const imported=store.importJSON(JSON.stringify(remote.study));
     changed=Boolean(imported.added||imported.reconciled);
    }catch{throw problem('damaged');}
-   marks=combineRows(marks,fields.marks);prefs=combineRows(prefs,fields.prefs);
+   marks=combineRows(marks,fields.marks);prefs=combineRows(prefs,fields.prefs);edits=combineRows(edits,fields.edits||[]);
    for(const page of remotePages){
     const old=pages.get(page.id);
     if(!old||page.updated>old.updated||page.updated===old.updated&&JSON.stringify(page)<JSON.stringify(old))pages.set(page.id,page);
@@ -120,8 +133,13 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
    if(marks.length)changed=writeIfChanged(storage,marksKey,JSON.stringify(present))||changed;
    if(orderedPages.length)changed=writeIfChanged(storage,pagesKey,JSON.stringify(orderedPages))||changed;
    for(const [name,,value] of prefs)changed=writeIfChanged(storage,preferences[name],value)||changed;
+   if(edits.length){
+    const merged=Object.fromEntries(edits.map(([word,,value])=>[word,JSON.parse(value)]));
+    const current=storage.getItem(editsKey),same=current!==null&&JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(current)).sort(byKey)))===JSON.stringify(merged);
+    if(!same){storage.setItem(editsKey,JSON.stringify(merged));changed=true;}
+   }
   }
-  const fields={marks,prefs};writeIfChanged(storage,metaKey,JSON.stringify(fields));
+  const fields={marks,prefs,edits};writeIfChanged(storage,metaKey,JSON.stringify(fields));
   if(!store.status().persistent)throw problem('device');
   if(changed)restored();
   return {version:1,study:JSON.parse(store.exportJSON()),fields,pages:orderedPages};

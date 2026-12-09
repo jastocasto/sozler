@@ -1,5 +1,5 @@
 // Bidirectional grammatical transfer. Only a fully consumed clause is a complete reading.
-import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=aeb83d193c510d73';
+import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=f0cb497f6c87b389';
 const enPeople=['I','you','they','we','you','they'],azPeople=['mən','sən','o','biz','siz','onlar'];
 const enSubject={i:0,you:4,he:2,she:2,it:2,we:3,they:5};
 const enOwners={my:1,your:5,his:3,her:3,its:3,our:4,their:6};

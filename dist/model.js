@@ -688,21 +688,44 @@ function restoreModel(core,{fetchJSON}={}){
  function prepareSearch(limit=Infinity){
   let budget=limit;
   for(;preparedKeys<count&&budget>0;budget--){const n=nodes[preparedKeys++];n.lower=n.w.toLocaleLowerCase('az');n.key=normalize(n.w);}
-  if(textLoaded)for(;preparedText<count&&budget>0;budget--){const i=preparedText++,n=nodes[i];n.english=englishExceptions[i]??searchText(n.en,n.bilingualSenses,'en');n.azerbaijani=azerbaijaniExceptions[i]??searchText(n.az,n.bilingualSenses,'az');}
+  if(textLoaded)for(;preparedText<count&&budget>0;budget--){const i=preparedText++,n=nodes[i];if(personal.has(n.w))continue;n.english=englishExceptions[i]??searchText(n.en,n.bilingualSenses,'en');n.azerbaijani=azerbaijaniExceptions[i]??searchText(n.az,n.bilingualSenses,'az');}
   return preparedKeys===count&&(!textLoaded||preparedText===count);
  }
  const byWord=new Map(),byId=new Map();let maxId=0;
  for(const n of nodes){byWord.set(n.w,n);byId.set(n.id,n);if(n.id>maxId)maxId=n.id;}
  const meaningHashes=core.text?.meaningHashes||[],loadedMeanings=new Set(),pendingMeanings=new Map();
+ // The owner's own corrections stay on the device and are laid over the
+ // dictionary text, so later text loads never undo them.
+ const personal=new Map(),originals=new Map();
+ function unlay(n){const o=originals.get(n.w);if(o)Object.assign(n,o);}
+ function overlay(n){
+  const edit=personal.get(n.w);if(!edit)return;
+  originals.set(n.w,{az:n.az,en:n.en,bilingualSenses:n.bilingualSenses,bilingualMethod:n.bilingualMethod,personalEdit:n.personalEdit});
+  Object.assign(n,{az:edit.az,en:edit.en,bilingualSenses:[{az:edit.az,en:edit.en},...edit.senses],bilingualMethod:'personal',personalEdit:true});
+  n.azerbaijani=normalize([n.az,...edit.senses.map(s=>s.az)].join('; '));n.english=normalize([n.en,...edit.senses.map(s=>s.en)].join('; '));
+ }
+ function setPersonalDefinition(word,edit){
+  const n=byWord.get(word);if(!n)return false;
+  if(personal.has(word)){unlay(n);originals.delete(word);personal.delete(word);n.azerbaijani=searchText(n.az||'',n.bilingualSenses,'az');n.english=searchText(n.en||'',n.bilingualSenses,'en');}
+  if(edit){personal.set(word,{az:edit.az,en:edit.en,senses:(edit.senses||[]).map(s=>({az:s.az,en:s.en}))});overlay(n);}
+  return true;
+ }
+ function originalDefinition(word){
+  const n=byWord.get(word);if(!n)return null;
+  const o=personal.has(word)?originals.get(word):n;
+  return {az:o.az||'',en:o.en||'',senses:(o.bilingualSenses||[]).slice(1).filter(s=>s&&(s.az||s.en)).map(s=>({az:s.az||'',en:s.en||''}))};
+ }
  function applyPrimary(rows){
   for(const [id,az,en,senses,example] of rows){
    const n=byId.get(id);if(!n)continue;
+   unlay(n);
    if(az)n.az=az;
    if(en)n.en=en;
    if(senses)n.bilingualSenses=senses;
    cleanDefinition(n);
    n.azerbaijani=normalize(n.az);n.english=normalize(n.en);
    if(example)n.definitionExample=example;
+   overlay(n);
   }
  }
  applyPrimary(core.text?.starterMeanings||[]);
@@ -823,7 +846,9 @@ function restoreModel(core,{fetchJSON}={}){
  // Definitions, senses and citations (soz-text.json). Returns true or a promise.
  function ensureText(){return load(core.text?core.text.file+'?v='+core.text.hash:'',data=>{
   if(data.cols?.az?.values.length!==count||data.cols?.en?.values.length!==count)throw new Error('Dictionary text does not match the loaded map.');
+  for(const word of personal.keys()){const n=byWord.get(word);if(n)unlay(n);}
   assign(data.cols,data.sparse,data.refs||[],[]);englishExceptions=data.english||{};azerbaijaniExceptions=data.azerbaijani||{};cleanDefinitions();textLoaded=true;
+  for(const word of personal.keys()){const n=byWord.get(word);if(n)overlay(n);}
  },()=>textLoaded,pendingText,'text',{priority:'low',...(core.text?.integrity?{integrity:core.text.integrity}:{})});}
  function ensureForms(){return load('forms-archive.json?v='+core.formsArchive,data=>{for(let i=0;i<data.length;i++){const record=nominalRecords[i];Object.assign(record,data[i],{meaningKey:normalize(data[i].az+' '+data[i].en),definitions:data[i].analyses.map(a=>({az:a.az,en:a.en}))});}formsLoaded=true;},()=>formsLoaded,pendingForms,'forms');}
  // Approximate learner level from frequency rank (an estimate, not an official CEFR list).
@@ -851,7 +876,7 @@ function restoreModel(core,{fetchJSON}={}){
    .concat(nodes.filter(n=>!frequencyById[n.id]&&learnerLevel(n).level===level)));
   return levelGroups.get(level);
  }
- return {meta:core.meta,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,levelWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
+ return {meta:core.meta,setPersonalDefinition,originalDefinition,personalDefinition:word=>personal.get(word)||null,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,levelWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }
 const api={normalize,chatReading,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

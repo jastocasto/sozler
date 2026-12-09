@@ -282,7 +282,8 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   const paths = {
    atlas:'M3 16c-2-3 2-8 7-11s10-3 11 0-2 8-7 11S4 19 3 16Zm12-5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
    audio:'M3 9v6h4l5 4V5L7 9H3m12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10',
-   book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14'
+   book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14',
+   edit:'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4M14 20h6'
   };
   const control = button('', 'study-button vocab-icon', action);
   control.setAttribute('aria-label',name);control.title=name;
@@ -465,6 +466,10 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   if(!node.phraseEntry)tools.append(iconButton('Explore '+node.w+' in Kainat','atlas',()=>openWord(node.w)));
   else if(deck.mode!=='phrase')tools.append(iconButton('İfadə kitabında aç','book',()=>navigate('phrases/'+encodeURIComponent(node.w))));
   tools.append(iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
+  if(!node.phraseEntry&&root.SozWordEdits?.active){
+   const edit=iconButton('İzahı redaktə et · Edit meanings','edit',()=>root.SozWordEdits.active.open(node.w,{from:edit,onSaved:()=>{if(ready)fillAnswer(true);}}));
+   edit.setAttribute('aria-haspopup','dialog');tools.append(edit);
+  }
   const patterns=root.SozVerbCases?.forWord(node);
   if(patterns){
    const hint=element('p','vocab-case-cue',root.SozVerbCases.cue(patterns));

@@ -172,3 +172,23 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 .verb-patterns small, .verb-patterns a { color: var(--muted); font-size: .83rem; }
 .verb-patterns .verb-pattern-example p { margin: .45rem 0 0; font-size: 1rem; line-height: 1.4; }
 .verb-patterns a { display: inline-block; }
+/* Editing a word's meanings */
+.word-edit-trigger svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+.word-edit-button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--app-line,#8c8477);background:transparent;color:inherit;cursor:pointer;border-radius:0}
+.word-edit-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.word-edit-dialog{width:min(34rem,calc(100% - 24px));max-height:88dvh;overflow:auto}
+.word-edit-dialog .dialog-header{align-items:flex-start;gap:12px}
+.word-edit-dialog h2{margin:6px 0 14px;overflow-wrap:anywhere}
+.word-edit-field{display:grid;gap:6px;margin:0 0 14px}
+.word-edit-field span,.word-edit-senses legend{font-size:11px;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
+.word-edit-dialog textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.45;padding:8px 10px;border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;resize:vertical}
+.word-edit-senses{border:0;padding:0;margin:4px 0 12px}
+.word-edit-senses ol{margin:8px 0;padding-left:1.4em;display:grid;gap:10px}
+.word-edit-sense{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:start}
+@media (max-width:600px){.word-edit-sense{grid-template-columns:1fr 44px}.word-edit-sense textarea[data-part=en]{grid-column:1;grid-row:2}.word-edit-sense .close-button{grid-row:1/3;grid-column:2}}
+.word-edit-note{font-size:12px;opacity:.75;line-height:1.5}
+.word-edit-status:empty{display:none}
+.word-edit-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;margin-top:8px}
+.word-edit-actions [data-restore]{margin-right:auto}
+.word-edit-actions [data-restore][hidden]{display:none}
+.meaning-main .other-senses{margin-top:12px}

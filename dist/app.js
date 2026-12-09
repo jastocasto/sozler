@@ -35,6 +35,8 @@ if(window.SOZ_FETCH_JSON){
 function start(core){
 const model=restoreModel(core,{fetchJSON});
 window.SozPersonalNames.attach(model);
+// The owner's own corrections to a word's meanings, applied before any card opens.
+const wordEdits=window.SozWordEdits?.mount({model,onChange:word=>{if(state.selected&&(!word||state.selected.w===word))detail();}});
 let textStatus='idle',appStarted=false,retriedText=false,textRetryTimer,wordRequest=null,searchWarmPending=false;
 // Full-text search, sources and games share this download. Word cards can
 // already show the core's starter words or fetch a small group of meanings.
@@ -332,7 +334,8 @@ function renderMeaning(n){
  const example=$('meaningExample');example.replaceChildren();example.hidden=!info.example;
  if(info.example){example.append(html('span','example-label','məsələn'),html('q','example-az',info.example[0]));const en=html('span','example-en',info.example[1]);en.lang='en';example.append(en);}
  $('meaningUsage').textContent=info.usage;$('meaningUsage').hidden=!info.usage;
- const sources=$('meaningSource');sources.replaceChildren();sources.hidden=!n.orthographyPage&&!info.source&&!n.definitionSources?.length&&!n.special?.length&&n.definitionAuditStatus!=='needs-review';
+ const sources=$('meaningSource');sources.replaceChildren();sources.hidden=!n.orthographyPage&&!info.source&&!n.definitionSources?.length&&!n.special?.length&&n.definitionAuditStatus!=='needs-review'&&!n.personalEdit;
+ if(n.personalEdit)sources.append(html('span','translation-notice','Mənim redaktəm · My edit'));
  if(n.orthographyPage){
   const source=model.meta.orthography;
   const link=html('a','relation-source',source.title+' ('+source.year+'), s. '+n.orthographyPage+' ↗');
@@ -359,7 +362,7 @@ function renderMeaning(n){
  if(n.definitionReview){const a=html('a','translation-notice','SÖZ · izahın dəqiqləşdirilməsi ↗');a.href=n.definitionReviewAttribution||'relations-attribution.json';a.target='_blank';a.rel='noopener';sources.append(a);}
  if(n.definitionAuditStatus==='needs-review')sources.append(html('span','translation-notice','Bu sözün bəzi mənaları hələ dəqiqləşdirilir · Some senses still need review'));
  if(info.translationMethod==='machine')sources.append(html('span','translation-notice','Avtomatik tərcümə · Machine translated'));
- const senses=$('otherSenses');senses.hidden=!info.extraSenses.length;senses.open=false;
+ const senses=$('otherSenses');senses.hidden=!info.extraSenses.length;senses.open=true;
  const senseList=$('senseList');senseList.replaceChildren();
  for(const sense of info.extraSenses){
   const li=html('li'),az=html('span','sense-az',sense.az||pendingAz),en=html('span','sense-en',sense.en||pendingEn);
@@ -437,7 +440,7 @@ homeControl.addEventListener('touchend',event=>{
 }
 $('backButton').onclick=()=>{const id=state.history.pop();if(id!==undefined)select(model.byId.get(id),false,true,null,false,'back');};
 let interesting=null;
-$('randomButton').onclick=()=>{interesting??=model.nodes.filter(n=>['curated','wiktionary','editorial'].includes(n.quality)&&model.degree(n)>0);const options=interesting.filter(n=>n!==state.selected&&(!atlasWordFilter||atlasWordFilter(n)));select(options[Math.floor(Math.random()*options.length)]);};$('bookmarkButton').onclick=toggleSave;
+$('randomButton').onclick=()=>{interesting??=model.nodes.filter(n=>['curated','wiktionary','editorial'].includes(n.quality)&&model.degree(n)>0);const options=interesting.filter(n=>n!==state.selected&&(!atlasWordFilter||atlasWordFilter(n)));select(options[Math.floor(Math.random()*options.length)]);};$('bookmarkButton').onclick=toggleSave;$('editWordButton').onclick=()=>{if(state.selected)wordEdits?.open(state.selected.w,{from:$('editWordButton')});};
 // One search row for an analysed form (kitab·lar·ımız·dan), or the verb-wheel shortcut after it.
 function analysisOption(item,i){
  const a=item.analysis||item.conjugationOf,b=html('button',item.analysis?'search-option form-analysis':'wheel-shortcut');b.id='search-option-'+i;b.dataset.word=a.word;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);b.onpointerdown=e=>e.preventDefault();
