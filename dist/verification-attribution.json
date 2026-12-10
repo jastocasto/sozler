@@ -299678,6 +299678,16 @@
     "connections": 31,
     "source_sha256": "057dd35b995352ae597570cb7758d194a3b62de7a4849eb5bd8d2a6726042a07"
   },
+  "spoken_loanwords": {
+    "entries": 469,
+    "revisions": 0,
+    "connections": 198,
+    "source_sha256": "d12a2273841b5a6b8c6a84ef36e735920d1bffcd3843f2df4dca5c6ecdb19ccd",
+    "review": {
+      "method": "Corpus gap search over FineWeb-2 Azerbaijani web text (two shards), public Azerbaijani social-media and review datasets, and YouTube comments. Each candidate was checked against the atlas and defined by hand with its source word. Usage citations were read by hand; names, foreign-language passages, other senses and machine-translated sites were removed. Words without a written citation cite a dictionary or Wiktionary only. Spellings of words the atlas already defines are search lookups in the model, not entries.",
+      "status": "pending owner review"
+    }
+  },
   "common_words": {
     "revisions": 238,
     "explained_connections": 5,

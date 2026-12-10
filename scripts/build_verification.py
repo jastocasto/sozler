@@ -193,6 +193,10 @@ if traffic_law:
 compound_path=IN/'compound-verbs.json'
 if compound_path.exists():
  runtime['compoundVerbs']=compile_dictionary_edition(read(compound_path))
+loanword_path=IN/'spoken-loanwords.json'
+loanword_source=read(loanword_path) if loanword_path.exists() else None
+if loanword_source:
+ runtime['spokenLoanwords']=compile_dictionary_edition(loanword_source)
 def semantic_readings(path):
  readings={}
  for line in path.read_text().splitlines():
@@ -233,6 +237,11 @@ if 'compoundVerbs' in runtime:
  layer=runtime['compoundVerbs']
  attribution['compound_verbs']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),
                                 'connections':len(layer['edges']),'source_sha256':hashlib.sha256(compound_path.read_bytes()).hexdigest()}
+if 'spokenLoanwords' in runtime:
+ layer=runtime['spokenLoanwords']
+ attribution['spoken_loanwords']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),
+                                  'connections':len(layer['edges']),'source_sha256':hashlib.sha256(loanword_path.read_bytes()).hexdigest(),
+                                  'review':loanword_source['review']}
 if common_review:
  attribution['common_words']={'revisions':len(common_review['revisions']),'explained_connections':len(common_review['evidence']),
                               'retyped_connections':len(common_review['edges']),'source_sha256':hashlib.sha256(common_path.read_bytes()).hexdigest()}

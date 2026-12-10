@@ -38,7 +38,7 @@ const golden=Math.PI*(3-Math.sqrt(5));
 const points=baseline.points.filter(p=>model.byWord.has(p[0])).map(p=>[...p]);
 // Earlier additions occupy slots ordered by their 32-bit hash. Later dictionary
 // entries take consecutive slots after them, in the order they were published.
-const reviewedSlots=new Map(['dictionaryEdition','scripture','readerPhrases','verbFamilies','poetry','everydayTerms','trafficLaw','compoundVerbs']
+const reviewedSlots=new Map(['dictionaryEdition','scripture','readerPhrases','verbFamilies','poetry','everydayTerms','trafficLaw','compoundVerbs','spokenLoanwords']
  .flatMap(layer=>w.WORD_WEB_VERIFICATION[layer]?.entries||[]).map((entry,i)=>[entry.word,2**32+i]));
 const placementOrder=node=>reviewedSlots.get(node.w)??hash(node.w);
 for(const c of clusters){

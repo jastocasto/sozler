@@ -24,7 +24,22 @@ const lookupSpellings=new Map([
  ['elemik','eləmək'],['etmik','etmək'],['hemd elemik','həmd etmək'],['hemd elemek','həmd etmək'],['hemd etmik','həmd etmək'],
  ['haqq-talaa','Haqq-Taala'],['haqq teala','Haqq-Taala'],['haqq taala','Haqq-Taala'],['haqq-teala','Haqq-Taala'],
  ['haqq-taala','Haqq-Taala'],['xudavend rebb','Xudavənd Rəbb'],['yehova','Yahve'],['adonay','xudavənd'],
- ['el-sadday','Külli-İxtiyar Allah'],['elyon','Haqq-Taala'],['himdem','həmdəm']
+ ['el-sadday','Külli-İxtiyar Allah'],['elyon','Haqq-Taala'],['himdem','həmdəm'],
+ // Loanword spellings and spoken forms of words the atlas already defines.
+ ['meylli','meyilli'],['aksessuar','aksesuar'],['qoroskop','horoskop'],['kopyalamaq','kopiyalamaq'],['dietoloq','diyetoloq'],['stamm','ştam'],
+ ['ekspress','ekspres'],['sosse','şose'],['antioksidan','antioksidant'],['brokkoli','brokoli'],['tsikl','sikl'],['hissiyat','hissiyyat'],
+ ['atraksion','attraksion'],['xokkey','hokkey'],['itgi','itki'],['litsey','lisey'],['kurrikulum','kurikulum'],['kross','kros'],['cesus','casus'],
+ ['multimediya','multimedia'],['xaker','haker'],['kopiya','kopya'],['genefond','genofond'],['hesarat','həşərat'],['loqistika','logistika'],
+ ['eliptik','elliptik'],['kuryoz','kurioz'],['rominq','rouminq'],['nakaut','nokaut'],['kompress','kompres'],['kargo','karqo'],['istah','iştaha'],
+ ['stress','stres'],['router','ruter'],['spazm','spazma'],['eseblesdirmek','əsəbiləşdirmək'],['ayaquste','ayaqüstü'],['paqon','poqon'],
+ ['behmez','bəkməz'],['kist','kista'],['kabina','kabinə'],['epitel','epiteli'],['orientasiya','oriyentasiya'],['cagrilmaq','çağırılmaq'],
+ ['diqte','diktə'],['viklyucatel','vklyuçatel'],['udlinitel','udinitel'],['podval','padval'],
+ ['mikrovolnovka','mikrovalnovka'],['xolodilnik','xolodelnik'],['xoladilnik','xolodelnik'],['kalonka','kolonka'],['rastamojka','rastamoşka'],
+ ['buxqalter','buxalter'],['krossovka','krosovka'],['krasovka','krosovka'],['krossovki','krosovka'],['pamidor','pomidor'],['koment','komment'],
+ ['kament','komment'],['vloqer','vloger'],['bloger','bloqer'],['qantel','hantel'],['qutarmaq','qurtarmaq'],['asvalt','asfalt'],['yupka','yubka'],
+ ['kiprik','kirpik'],['biyabir','biabır'],['papagan','papaqan'],['mindar','mundar'],['savet','sovet'],['mator','motor'],['krovat','kravat'],
+ ['jaluzi','jalüz'],['trusi','trusu'],['deyqe','dəqiqə'],['seyfe','səhifə'],['mehle','məhəllə'],['qesey','qəşəng'],['razetka','rozetka'],
+ ['razekta','rozetka'],['razdvelka','razdevalka'],['yesla','yeşka'],['sehman','sahman']
 ]);
 // A misspelling can find the idiom without changing how a printed passage is read.
 const searchSpellings=new Map([
@@ -512,8 +527,8 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  // The later print review can add attested expressions as well as correct existing senses.
  // Allocate fresh IDs after the spelling entries, but keep that layer contiguous for serialization.
- const {dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,commonWordReview:commonReview}=verification;
- const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs].filter(Boolean);
+ const {dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,spokenLoanwords,commonWordReview:commonReview}=verification;
+ const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,spokenLoanwords].filter(Boolean);
  const edition=editions.length?Object.fromEntries(['entries','revisions','edges'].map(field=>[field,editions.flatMap(layer=>layer[field])])):null;
  const sourceMethods=new Map();
  for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage'],[verbFamilies,'verb-family'],[spokenUsage,'phrase-usage'],[poetry,'poetry-context'],[trafficLaw,'traffic-law']]) {

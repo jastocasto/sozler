@@ -2,10 +2,10 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
 import * as context from './context.js?v=c6722d63ba132187';
-import {exampleReading} from './example-transfer.js?v=b47201a9cbb4b5cd';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e17f8029b1ebb8fc';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=b3dd90ae41fbf0ee';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=9bfd8d8a0faaf86a';
+import {exampleReading} from './example-transfer.js?v=32b88b0dfbf5c3ef';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=c088b40a41fd4541';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=26d81890fdefc553';
+import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=d4903640048a7ded';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});
