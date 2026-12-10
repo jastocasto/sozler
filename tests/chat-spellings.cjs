@@ -12,7 +12,9 @@ for(const word of ['which','show','chat','Washington','nece','məndə','__proto_
 input('search','uwaqlar');assert.match($('searchResults').textContent,/uşaq/u);
 
 input('search','bash uste');
-const shortcut=$('searchResults').firstElementChild;assert.match(shortcut.textContent,/baş üstə/u);shortcut.click();
+// The chat spelling finds the headword first, as the standard spelling does, and keeps the phrase-book entry.
+assert.equal($('searchResults').firstElementChild.dataset.word,'baş üstə');
+const shortcut=[...$('searchResults').children].find(option=>/İfadə kitabı/u.test(option.textContent));assert.match(shortcut.textContent,/baş üstə/u);shortcut.click();
 const page=$('studyPhrases');
 const card=page.querySelector('.phrase-entry');
 assert(card.open);assert.match(card.textContent,/bash uste/u);
