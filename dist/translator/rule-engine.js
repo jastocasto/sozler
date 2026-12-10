@@ -1,11 +1,11 @@
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=c6722d63ba132187';
-import {exampleReading} from './example-transfer.js?v=32b88b0dfbf5c3ef';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=c088b40a41fd4541';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=26d81890fdefc553';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=d4903640048a7ded';
+import * as context from './context.js?v=255922103448268c';
+import {exampleReading} from './example-transfer.js?v=f0850a77ab20257f';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=5c484fb0e5b2cf9f';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=fa9c242b4f3b6dcd';
+import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=a294a0ce6356ef2f';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});
@@ -56,6 +56,13 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
  }
  const reply=lang==='az'&&context.chatReply(text);
  if(reply)return reply;
+ // A spoken particle closing the clause adds emphasis, not content:
+ // “atmışıq a” (we have, you see), “bilirəm axı” (I do know, after all).
+ const emphatic=lang==='az'&&/^(.*\S)[ \t]*,?[ \t]+(a|ha|ey|axı)$/iu.exec(body);
+ if(emphatic){
+  const inner=await clause(emphatic[1]+end,lang,reviewed,depth+1);
+  if(inner)return lower(emphatic[2],'az')==='axı'?keepEnd(noPeriod(inner)+', after all',end||'.'):inner;
+ }
  const schedule=context.scheduleReading(text,lang);if(schedule)return schedule;
  const saved=remembered(text,lang)||exampleReading(text,lang);if(saved)return saved;
  const phrase=Object.hasOwn(standalone[lang],lower(body,lang))&&standalone[lang][lower(body,lang)];

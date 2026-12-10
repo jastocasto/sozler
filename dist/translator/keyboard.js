@@ -3,6 +3,8 @@ import data from './keyboard-data.js?v=074b81a23babb7bf';
 import {spokenForms} from './spoken-forms.js?v=15694f4eaea0d028';
 
 import paradigms from './keyboard-paradigms.js?v=7591138e373b163c';
+import supplement from './keyboard-supplement.js?v=a548c49aa8fd5cd5';
+const typed=globalThis.SozTypedAzerbaijani||(await import('../typed-azerbaijani.js?v=423b2a054f75365d')).default||globalThis.SozTypedAzerbaijani;
 const alternatives={ə:'e',ı:'i',ö:'o',ü:'u',ğ:'g',ç:'c',ş:'s'};
 const fold=text=>text.replace(/[əıöüğçş]/gu,c=>alternatives[c]);
 const key=text=>fold(text.replace(/sh|ch|w/gu,c=>c==='ch'?'ç':'ş'));
@@ -14,12 +16,24 @@ for(const [bucket,row] of Object.entries(data.vocabulary)){
   families.get(k).push({word,weight:Number(bucket)});
  }
 }
+// Spellings observed in Azerbaijani web text (scripts/build_keyboard_supplement.py).
+// They only add words whose plain-keyboard spelling the chat vocabulary lacks.
+for(const [bucket,row] of Object.entries(supplement.vocabulary)){
+ for(const word of row.split(' ')){
+  const k=fold(word);
+  if(families.has(k)&&!families.get(k).supplement)continue;
+  if(!families.has(k)){const family=[];family.supplement=true;families.set(k,family);}
+  families.get(k).push({word,weight:Number(bucket)});
+ }
+}
 const neighbors=new Map(data.context.map(row=>{const [w,...cues]=row.split(' ');return [w,new Set(cues)];}));
 const possibleNames=new Set(data.names.split(' '));
 const literals=new Set(data.literal.split(' '));
 const stems=new Map();
 for(const [endings,bases] of paradigms){
  const suffixes=new Map();
+ // A paradigm with perfect or future forms conjugates verbs.
+ suffixes.verbal=/(?:^| )m[ıiuü]ş|(?:^| )[aə]c[aə][kq]/u.test(endings);
  for(const pair of endings.split(' ')){
   const [typed,full=typed]=pair.split('~'),k=fold(typed);
   if(!suffixes.has(k))suffixes.set(k,[]);
@@ -32,11 +46,14 @@ for(const [endings,bases] of paradigms){
  }
 }
 
-function inflection(raw,k){
+function inflection(raw,k,finite=false){
  const readings=new Set();
  for(let n=1;n<=k.length;n++){
   for(const {base,suffixes} of stems.get(k.slice(0,n))||[]){
+   if(finite&&!suffixes.verbal)continue;
    for(const [typed,full] of suffixes.get(k.slice(n))||[]){
+    // A finite verb ends in a personal ending or a third-person tense marker.
+    if(finite&&!/(?:[mnqkz]|l[aə]r|d[ıiuü]r?|[aəıiuü]r)$/u.test(full))continue;
     if(compatible(raw,base+typed))readings.add(base+full);
    }
   }
@@ -89,7 +106,8 @@ for(const ending of ['','yam','san','dur','yuq','sunuz','lar','larım','nun','nu
 function plausible(raw){
  const k=key(raw);
  return !english.has(raw)&&!collisions.has(raw)&&(azAnchor.has(k)||casual.has(k)||
-  /[əıöüğçş]/u.test(raw)||families.get(k)?.some(c=>c.word!==raw&&compatible(raw,c.word)));
+  /[əıöüğçş]/u.test(raw)||families.get(k)?.some(c=>c.word!==raw&&compatible(raw,c.word))||
+  !families.has(k)&&raw.length>=5&&/^[a-z]+$/u.test(raw)&&Boolean(predicate(raw)));
 }
 
 export function keyboardContext(words){
@@ -105,8 +123,108 @@ export function englishRun(words){
 }
 
 // A spelling with no decisive context can stay exactly as the writer typed it.
+// A spelling typed in the standard keyboard alphabet that names a known word.
+function known(form){
+ if(!/^[a-zəıöüğçş]{2,32}$/u.test(form))return null;
+ const k=key(form),family=families.get(k);
+ if(family){
+  const options=family.filter(c=>compatible(form,c.word)).sort((a,b)=>b.weight-a.weight);
+  if(!options.length)return null;
+  const exact=options.find(c=>c.word===form);
+  if(exact&&/[əıöüğçş]/u.test(form))return exact;
+  if(options.length>1&&options[0].weight-options[1].weight<3)return exact||null;
+  return options[0];
+ }
+ if(literals.has(form)||azAnchor.has(k))return {word:form,weight:3};
+ const inflected=form.length>=4?inflection(form,k):null;
+ return inflected?{word:inflected,weight:2}:null;
+}
+// A personal ending on a noun or adjective (evdəyəm, işdəyik, buradasan,
+// xəstədir): the stem is restored on its own and the ending follows its last
+// vowel, as Azerbaijani vowel harmony requires.
+const predicateEndings=[['am','əm','am','əm'],['ıq','ik','uq','ük'],['san','sən','san','sən'],
+ ['sınız','siniz','sunuz','sünüz'],['dır','dir','dur','dür']];
+function predicate(raw){
+ const readings=new Set();
+ for(const forms of predicateEndings){
+  for(const typedEnding of new Set(forms.map(fold))){
+   for(const glide of ['','y']){
+    const ending=glide+typedEnding;
+    if(!raw.endsWith(ending)||raw.length-ending.length<3)continue;
+    const found=known(raw.slice(0,-ending.length));
+    if(!found||found.word.includes(' '))continue;
+    const vowel=[...found.word].reverse().find(c=>'aıoueəiöü'.includes(c));
+    if(!vowel)continue;
+    const full=forms['aı'.includes(vowel)?0:'ou'.includes(vowel)?2:'eəi'.includes(vowel)?1:3];
+    const buffer=/[aıoueəiöü]$/u.test(found.word)&&forms!==predicateEndings[2]&&forms!==predicateEndings[3]&&forms!==predicateEndings[4];
+    if(buffer!==(glide==='y'))continue;
+    if(!compatible(ending,(buffer?'y':'')+full))continue;
+    readings.add(found.word+(buffer?'y':'')+full);
+   }
+  }
+ }
+ return readings.size===1?readings.values().next().value:null;
+}
+// Proposals from typed-azerbaijani.js for a word the keyboard reading does not
+// know: another alphabet's letters, texting habits, letters stretched for emphasis,
+// or a particle joined to the verb. Frequency decides, less the cost of each rule.
+function looseWord(raw,words,i){
+ if(raw.length<3||english.has(raw)||collisions.has(raw))return null;
+ const left=key(words[i-1]||''),right=key(words[i+1]||'');
+ const scored=[];
+ const consider=(word,weight,cost)=>{
+  const cues=neighbors.get(word.split(' ')[0]);
+  const hits=Number(!!left&&!!cues?.has('<'+left))+Number(!!right&&!!cues?.has('>'+right));
+  scored.push({word,score:weight-4*cost+hits*6});
+ };
+ for(const {form,cost} of typed.latinForms(raw)){
+  const found=known(form);
+  if(found)consider(found.word,found.weight,cost);
+ }
+ if(!scored.length&&/^[a-zəıöüğçş]+$/u.test(raw)){
+  const reading=predicate(raw);
+  if(reading)consider(reading,4,0.5);
+ }
+ if(!scored.length){
+  for(const {base,particle,cost} of typed.joinedParticles(raw)){
+   const reading=inflection(base,key(base),true);
+   if(reading)consider(reading+' '+particle,4,cost);
+  }
+ }
+ if(!scored.length)return null;
+ const best=new Map();
+ for(const item of scored)if(!best.has(item.word)||best.get(item.word).score<item.score)best.set(item.word,item);
+ const [first,second]=[...best.values()].sort((a,b)=>b.score-a.score);
+ if(first.score<1||second&&first.score-second.score<3)return null;
+ return first.word;
+}
+// Cyrillic Azerbaijani becomes the Latin alphabet before any other reading.
+// The Azerbaijani Cyrillic alphabet maps letter for letter. Typed on a Russian
+// keyboard, г, к and х each have two readings: the one naming a known word wins,
+// otherwise the standard value (q, k, x) stands.
+export function cyrillicText(text){
+ if(!typed.hasCyrillic(text))return text;
+ const proper=typed.properCyrillic(text);
+ return text.replace(/[\p{L}\p{M}]+/gu,word=>{
+  if(!typed.hasCyrillic(word))return word;
+  const forms=typed.cyrillicForms(word,proper);
+  let choice=forms[0];
+  const named=forms.map(form=>({form,found:known(form)})).filter(x=>x.found).sort((a,b)=>b.found.weight-a.found.weight);
+  if(named.length&&!(proper&&named[0].form!==forms[0]&&known(forms[0])))choice=named[0].found.word;
+  else if(forms.length>1){
+   // No reading is a known word: keep the one that begins with the longest
+   // known stem, as Azerbaijani adds its endings to an unchanged stem.
+   const stem=form=>{for(let n=form.length-1;n>=3;n--)if(known(form.slice(0,n)))return n;return 0;};
+   choice=forms.map((form,rank)=>({form,rank,stem:stem(form)})).sort((a,b)=>b.stem-a.stem||a.rank-b.rank)[0].form;
+  }
+  const upper=word!==word.toLocaleLowerCase('ru');
+  return word===word.toLocaleUpperCase('ru')&&word.length>1?choice.toLocaleUpperCase('az'):upper?choice[0].toLocaleUpperCase('az')+choice.slice(1):choice;
+ });
+}
+
 export function keyboardWord(raw,original,words,i,{supported,noisy}){
- if(!/^[a-zəıöüğçş]+$/u.test(raw)||raw.length>32)return null;
+ if(raw.length>32)return null;
+ if(!/^[a-zəıöüğçş]+$/u.test(raw))return /^[a-zəıöüğçşä4-6'’]+$/u.test(raw)&&/[a-zəıöüğçşä]/u.test(raw)?looseWord(raw,words,i):null;
  const left=words[i-1]||'',right=words[i+1]||'';
  const k=key(raw),l=key(left),r=key(right);
  const caps=original!==original.toLocaleLowerCase('az');
@@ -127,7 +245,7 @@ export function keyboardWord(raw,original,words,i,{supported,noisy}){
  if(supported&&raw==='ne'&&(words.length>1))return 'nə';
  const family=families.get(k);
  if(!family&&literals.has(raw))return raw;
- if(!family)return raw.length>=5&&!english.has(raw)&&!collisions.has(raw)?inflection(raw,k):null;
+ if(!family)return (raw.length>=5&&!english.has(raw)&&!collisions.has(raw)?inflection(raw,k):null)||looseWord(raw,words,i);
  const options=family.filter(form=>compatible(raw,form.word));
  if(!options.length)return null;
  // Explicit accents and digraphs narrow the choice. “neçe” unambiguously has ç.

@@ -16,10 +16,23 @@ const shapes = require('./content/nouns/stems.json');
 const kinds = {noun:'n',adjective:'j',adverb:'a',verb:'v'};
 function glosses(text,kind) {
  if (!text) return [];
- const parts=text.replace(/\([^()]*\)/g,'').replace(/[.]$/,'').split(/[,;]|\s+or\s+/i);
- return parts.map(part=>part.trim().replace(kind==='v'?/^to /i:/^(a|an|the) /i,'').toLowerCase())
+ // A fixed phrase with “or” in it is one meaning: “sooner or later”, “more or less”.
+ const parts=text.replace(/\([^()]*\)/g,'').replace(/[.]$/,'').replace(/\b(sooner|more|one|two|three|now|give|take|all) or (later|less|two|three|four|never|take|so|nothing)\b/gi,'$1\u00a0or\u00a0$2').split(/[,;]|[ \t]+or[ \t]+/i);
+ return parts.map(part=>part.trim().replace(/\u00a0/g,' ').replace(kind==='v'?/^to /i:/^(a|an|the) /i,'').toLowerCase())
   .filter(part=>/^[a-z]+(?:[-' ][a-z]+){0,2}$/.test(part) &&
    !/^(?:act|state|form|quality|process|one|person|unit|kind|type|variety|action) of |^(?:something|someone|somebody|used to|relating|pertaining|having|same as|see |to |which |that )|\b(?:of the|something|someone|etc)\b/.test(part));
+}
+// Hand-written translator glosses for entries whose English definition is a
+// sentence (“A warm-up before exercise or physical work.”).
+const reviewedGlosses=new Map(),spokenSpellings=[];
+const loanwordFile=path.join(__dirname,'content/verification/spoken-loanwords.json');
+if(fs.existsSync(loanwordFile)){
+ const layer=JSON.parse(fs.readFileSync(loanwordFile,'utf8'));
+ for(const entry of [...layer.entries,...layer.revisions])if(entry.gloss?.length){
+  reviewedGlosses.set(entry.word,entry.gloss);
+  // Spoken spellings (klyoka for klyonka) translate like their headword.
+  for(const alias of entry.aliases||[])spokenSpellings.push([alias,entry.word]);
+ }
 }
 const rows=[];
 const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));
@@ -29,13 +42,27 @@ for (const n of ranked) {
  const profile=window.WORD_CONJUGATIONS.verbs[n.w];
  if (kind==='v' && (!/m[əa][kq]$/u.test(n.w)||profile?.blocked)) continue;
  const base=kind==='v' && window.CONJUGATION_ENGLISH_DATA[n.w]?.base;
- const meanings=[...new Set([...glosses(base||'',kind),...glosses(n.en,kind)])].slice(0,4);
+ const reviewed=reviewedGlosses.get(n.w);
+ const meanings=[...new Set([...glosses(base||'',kind),...(reviewed||glosses(n.en,kind))])].slice(0,4);
  if (!meanings.length) continue;
  const stem=kind==='v'?n.w.slice(0,-3):n.w;
  const shape=kind==='v'?(profile?.vowelStem && profile.vowelStem!==stem ? profile.vowelStem : ''):(shapes[n.w]?.[0]||'');
  const row=[n.w,kind,meanings.join('|')];
  if (shape && shape!=='regular' && shape!=='plain') row.push(shape);
  rows.push(row);
+}
+const rowWords=new Map(rows.map(row=>[row[0],row]));
+// An alias that is also an English word (like, stories) would turn English
+// text into Azerbaijani; prikolnu is an adverb, not a spelling of the noun prikol.
+const english=new Set(rows.flatMap(row=>row[2].split('|')));
+const notSpellings=new Set(['prikolnu']);
+for(const [alias,word] of spokenSpellings){
+ const row=rowWords.get(word);
+ if(!row||rowWords.has(alias)||!/^[a-zəğıöüşç]+(?:[- ][a-zəğıöüşç]+){0,2}$/u.test(alias))continue;
+ if(notSpellings.has(alias)||english.has(alias)||english.has(alias.replace(/ies$/,'y'))||english.has(alias.replace(/s$/,'')))continue;
+ if(row[1]==='v'&&!/m[əa][kq]$/u.test(alias))continue;
+ const copy=[alias,row[1],row[2]];
+ rows.push(copy);rowWords.set(alias,copy);
 }
 const pairs=new Map();
 function pair(az,en){

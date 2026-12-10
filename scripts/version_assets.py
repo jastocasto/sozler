@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parent.parent/'dist'
 subprocess.run([sys.executable, root.parent/'scripts/build_verb_cases.py'], check=True)
 subprocess.run(['node', root.parent/'scripts/build_settings_coverage.cjs'], check=True)
 subprocess.run(['node', root.parent/'scripts/build_translation_lexicon.cjs'], check=True)
+subprocess.run([sys.executable, root.parent/'scripts/build_keyboard_supplement.py'], check=True)
 
 def version(match):
  prefix,name=match.groups()
@@ -26,7 +27,7 @@ version_imports(translator/'register.js',['./clause-readings.js'])
 version_imports(translator/'word-senses.js',['../morphology.js','../conjugation-engine.js'])
 version_imports(translator/'habit-readings.js',['../conjugation-engine.js','../conjugation-english.js','../conjugation-data.js'])
 version_imports(translator/'time-readings.js',['../conjugation-engine.js','../conjugation-english.js','../conjugation-data.js'])
-version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-paradigms.js','./spoken-forms.js'])
+version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-paradigms.js','./keyboard-supplement.js','../typed-azerbaijani.js','./spoken-forms.js'])
 version_imports(translator/'chat-readings.js',['../usage-evidence.js','./keyboard.js'])
 version_imports(translator/'clock-readings.js',['../time-language.js'])
 version_imports(translator/'context.js',['./chat-readings.js','./conversation.js','./spoken-forms.js','./question-cues.js','./clause-readings.js','./clock-readings.js','./word-senses.js','./habit-readings.js','./time-readings.js'])

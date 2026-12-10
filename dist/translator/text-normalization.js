@@ -1,7 +1,7 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
 import * as nounModule from '../morphology.js?v=a7e9dae75e67dd9c';
-import {readChatText} from './chat-readings.js?v=e50d7b7aed40895e';
+import {readChatText,latinText} from './chat-readings.js?v=4fc29dc083e8c4b3';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
@@ -12,6 +12,7 @@ function asTyped(word,original,lang){
  return original[0]===original[0].toLocaleUpperCase(lang)?word[0].toLocaleUpperCase(lang)+word.slice(1):word;
 }
 export async function spelling(text,lang){
+ if(lang==='az')text=await latinText(text);
  const preserved=[];
  let prefix='@SozDil';
  while(text.includes(prefix))prefix+='X';
@@ -23,7 +24,7 @@ export async function spelling(text,lang){
   return replacement?asTyped(replacement,word,lang):raw;
  });
  const standard=lang==='az'?await readChatText(fixed):fixed;
- const {repairWord}=await import('./typos.js?v=e8bdb6605051037b');
+ const {repairWord}=await import('./typos.js?v=8ff1c8c7cc510943');
  const repaired=standard.replace(token,(raw,word)=>{
   if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5)return raw;
   return repairWord(word,lang);

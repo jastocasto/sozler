@@ -35,6 +35,10 @@
    "usage": "Rus dilindən (печать). Ədəbi dildə: möhür. Başqa yazılışları: peçot.",
    "aliases": [
     "peçot"
+   ],
+   "gloss": [
+    "stamp",
+    "seal"
    ]
   },
   {
@@ -70,6 +74,10 @@
    "aliases": [
     "razdivalka",
     "razdevalke"
+   ],
+   "gloss": [
+    "changing room",
+    "locker room"
    ]
   },
   {
@@ -101,7 +109,10 @@
     "Məşqdən əvvəl on dəqiqə razminka edirik.",
     "We do a ten-minute warm-up before training."
    ],
-   "usage": "Rus dilindən (разминка). Ədəbi dildə: isinmə."
+   "usage": "Rus dilindən (разминка). Ədəbi dildə: isinmə.",
+   "gloss": [
+    "warm-up"
+   ]
   },
   {
    "word": "çeşka",
@@ -141,6 +152,11 @@
    "aliases": [
     "çeşki",
     "ceşka"
+   ],
+   "gloss": [
+    "canvas slipper",
+    "gym slipper",
+    "Mercedes C-Class"
    ]
   },
   {
@@ -171,6 +187,9 @@
    "usage": "Rus dilindən (ешка). Başqa yazılışları: eşka.",
    "aliases": [
     "eşka"
+   ],
+   "gloss": [
+    "Mercedes E-Class"
    ]
   },
   {
@@ -205,6 +224,10 @@
    "usage": "Rus dilindən (ремонт). Ədəbi dildə: təmir. Başqa yazılışları: ramont.",
    "aliases": [
     "ramont"
+   ],
+   "gloss": [
+    "repair",
+    "renovation"
    ]
   },
   {
@@ -232,7 +255,10 @@
     "Remontlu mənzil kirayə verilir.",
     "Renovated flat for rent."
    ],
-   "usage": "Rus dilindən (ремонт). Ədəbi dildə: təmirli."
+   "usage": "Rus dilindən (ремонт). Ədəbi dildə: təmirli.",
+   "gloss": [
+    "renovated"
+   ]
   },
   {
    "word": "təmirli",
@@ -253,6 +279,10 @@
    "example": [
     "Təmirli, əşyalı mənzil satılır.",
     "Renovated, furnished flat for sale."
+   ],
+   "gloss": [
+    "renovated",
+    "in good repair"
    ]
   },
   {
@@ -283,6 +313,9 @@
    "usage": "Rus dilindən (шпаклёвка). Başqa yazılışları: şpaklovka.",
    "aliases": [
     "şpaklovka"
+   ],
+   "gloss": [
+    "wall filler"
    ]
   },
   {
@@ -317,6 +350,9 @@
    "usage": "Rus dilindən (краска). Ədəbi dildə: boya. Başqa yazılışları: kıraska.",
    "aliases": [
     "kıraska"
+   ],
+   "gloss": [
+    "paint"
    ]
   },
   {
@@ -348,7 +384,10 @@
     "Tavanı valiklə boyamaq daha tez olur.",
     "Painting the ceiling with a roller is faster."
    ],
-   "usage": "Rus dilindən (валик)."
+   "usage": "Rus dilindən (валик).",
+   "gloss": [
+    "paint roller"
+   ]
   },
   {
    "word": "kistoçka",
@@ -371,7 +410,11 @@
     "Küncləri kistoçka ilə boya.",
     "Paint the corners with a small brush."
    ],
-   "usage": "Rus dilindən (кисточка). Ədəbi dildə: fırça."
+   "usage": "Rus dilindən (кисточка). Ədəbi dildə: fırça.",
+   "gloss": [
+    "small paintbrush",
+    "make-up brush"
+   ]
   },
   {
    "word": "dübel",
@@ -397,6 +440,9 @@
    "usage": "Alman dilindən (Dübel). Başqa yazılışları: dyubel.",
    "aliases": [
     "dyubel"
+   ],
+   "gloss": [
+    "wall plug"
    ]
   },
   {
@@ -424,7 +470,10 @@
     "Profili samorezlə bərkitdilər.",
     "They fixed the profile with self-tapping screws."
    ],
-   "usage": "Rus dilindən (саморез)."
+   "usage": "Rus dilindən (саморез).",
+   "gloss": [
+    "self-tapping screw"
+   ]
   },
   {
    "word": "otvyortka",
@@ -455,6 +504,9 @@
    "aliases": [
     "atvyortka",
     "otvertka"
+   ],
+   "gloss": [
+    "screwdriver"
    ]
   },
   {
@@ -477,6 +529,10 @@
    "usage": "Rus dilindən (ключ). Ədəbi dildə: açar. Başqa yazılışları: klyuç.",
    "aliases": [
     "klyuç"
+   ],
+   "gloss": [
+    "spanner",
+    "wrench"
    ]
   },
   {
@@ -508,7 +564,12 @@
     "Ütünün şnuru yanıb.",
     "The iron's cord has burnt out."
    ],
-   "usage": "Rus dilindən (шнур). Ədəbi dildə: kabel."
+   "usage": "Rus dilindən (шнур). Ədəbi dildə: kabel.",
+   "gloss": [
+    "cord",
+    "cable",
+    "lace"
+   ]
   },
   {
    "word": "provod",
@@ -534,6 +595,9 @@
    "usage": "Rus dilindən (провод). Ədəbi dildə: naqil. Başqa yazılışları: pravod.",
    "aliases": [
     "pravod"
+   ],
+   "gloss": [
+    "electrical wire"
    ]
   },
   {
@@ -565,6 +629,9 @@
    "aliases": [
     "sçotçik",
     "şçotçik"
+   ],
+   "gloss": [
+    "utility meter"
    ]
   },
   {
@@ -596,7 +663,10 @@
     "Mətbəxə təzə smesitel aldıq.",
     "We bought a new mixer tap for the kitchen."
    ],
-   "usage": "Rus dilindən (смеситель)."
+   "usage": "Rus dilindən (смеситель).",
+   "gloss": [
+    "mixer tap"
+   ]
   },
   {
    "word": "rakovina",
@@ -627,7 +697,11 @@
     "Rakovina tutulub, su getmir.",
     "The sink is blocked and the water won't drain."
    ],
-   "usage": "Rus dilindən (раковина). Ədəbi dildə: əlüzyuyan."
+   "usage": "Rus dilindən (раковина). Ədəbi dildə: əlüzyuyan.",
+   "gloss": [
+    "sink",
+    "washbasin"
+   ]
   },
   {
    "word": "duşkabina",
@@ -654,7 +728,10 @@
     "Hamama duşkabina qoydurduq.",
     "We had a shower cubicle fitted in the bathroom."
    ],
-   "usage": "Rus dilindən (душевая кабина)."
+   "usage": "Rus dilindən (душевая кабина).",
+   "gloss": [
+    "shower cubicle"
+   ]
   },
   {
    "word": "santexnika",
@@ -685,7 +762,10 @@
     "Santexnika təzədir, heç işlənməyib.",
     "The plumbing fixtures are new and unused."
    ],
-   "usage": "Rus dilindən (сантехника)."
+   "usage": "Rus dilindən (сантехника).",
+   "gloss": [
+    "plumbing"
+   ]
   },
   {
    "word": "svarka",
@@ -721,7 +801,10 @@
     "Qapının menteşəsini svarka ilə tutdurdu.",
     "He had the door hinge welded on."
    ],
-   "usage": "Rus dilindən (сварка). Ədəbi dildə: qaynaq."
+   "usage": "Rus dilindən (сварка). Ədəbi dildə: qaynaq.",
+   "gloss": [
+    "welding"
+   ]
   },
   {
    "word": "svarşik",
@@ -748,7 +831,10 @@
     "Svarşik çağırmaq lazımdır.",
     "We need to call a welder."
    ],
-   "usage": "Rus dilindən (сварщик). Ədəbi dildə: qaynaqçı."
+   "usage": "Rus dilindən (сварщик). Ədəbi dildə: qaynaqçı.",
+   "gloss": [
+    "welder"
+   ]
   },
   {
    "word": "ştukaturka",
@@ -779,7 +865,10 @@
     "Köhnə ştukaturka tökülür.",
     "The old plaster is falling off."
    ],
-   "usage": "Rus dilindən (штукатурка). Ədəbi dildə: suvaq."
+   "usage": "Rus dilindən (штукатурка). Ədəbi dildə: suvaq.",
+   "gloss": [
+    "plaster"
+   ]
   },
   {
    "word": "malyar",
@@ -810,7 +899,10 @@
     "Malyar sabah gəlib otaqları boyayacaq.",
     "The painter will come tomorrow to paint the rooms."
    ],
-   "usage": "Rus dilindən (маляр). Ədəbi dildə: boyaqçı."
+   "usage": "Rus dilindən (маляр). Ədəbi dildə: boyaqçı.",
+   "gloss": [
+    "house painter"
+   ]
   },
   {
    "word": "plotnik",
@@ -837,7 +929,10 @@
     "Damı plotnik düzəltdi.",
     "A carpenter fixed the roof."
    ],
-   "usage": "Rus dilindən (плотник). Ədəbi dildə: dülgər."
+   "usage": "Rus dilindən (плотник). Ədəbi dildə: dülgər.",
+   "gloss": [
+    "carpenter"
+   ]
   },
   {
    "word": "setka",
@@ -873,7 +968,12 @@
     "Pəncərələrə setka taxdırdıq.",
     "We had insect screens put on the windows."
    ],
-   "usage": "Rus dilindən (сетка). Ədəbi dildə: tor."
+   "usage": "Rus dilindən (сетка). Ədəbi dildə: tor.",
+   "gloss": [
+    "mesh",
+    "netting",
+    "wire mesh"
+   ]
   },
   {
    "word": "gipsokarton",
@@ -903,6 +1003,9 @@
    "usage": "Rus dilindən (гипсокартон). Başqa yazılışları: qipsokarton.",
    "aliases": [
     "qipsokarton"
+   ],
+   "gloss": [
+    "plasterboard"
    ]
   },
   {
@@ -933,6 +1036,9 @@
    "usage": "Rus dilindən (черепица). Ədəbi dildə: kirəmit. Başqa yazılışları: çerepisa.",
    "aliases": [
     "çerepisa"
+   ],
+   "gloss": [
+    "roof tile"
    ]
   },
   {
@@ -960,7 +1066,10 @@
     "Hasarı profnastildən çəkdilər.",
     "They built the fence from corrugated sheeting."
    ],
-   "usage": "Rus dilindən (профнастил)."
+   "usage": "Rus dilindən (профнастил).",
+   "gloss": [
+    "profiled sheeting"
+   ]
   },
   {
    "word": "teplitsa",
@@ -982,6 +1091,9 @@
    "usage": "Rus dilindən (теплица). Ədəbi dildə: istixana. Başqa yazılışları: teplisa.",
    "aliases": [
     "teplisa"
+   ],
+   "gloss": [
+    "greenhouse"
    ]
   },
   {
@@ -1013,7 +1125,11 @@
     "Çerdakda köhnə kitablar var.",
     "There are old books in the attic."
    ],
-   "usage": "Rus dilindən (чердак)."
+   "usage": "Rus dilindən (чердак).",
+   "gloss": [
+    "attic",
+    "loft"
+   ]
   },
   {
    "word": "podyezd",
@@ -1044,6 +1160,10 @@
    "aliases": [
     "padyezd",
     "podezd"
+   ],
+   "gloss": [
+    "entrance",
+    "stairwell"
    ]
   },
   {
@@ -1074,6 +1194,9 @@
    "usage": "Rus dilindən (хрущёвка). Başqa yazılışları: xruşşovka.",
    "aliases": [
     "xruşşovka"
+   ],
+   "gloss": [
+    "khrushchev-era block"
    ]
   },
   {
@@ -1101,7 +1224,10 @@
     "Mərkəzdə stalinka binada mənzil.",
     "A flat in a Stalin-era building in the centre."
    ],
-   "usage": "Rus dilindən (сталинка)."
+   "usage": "Rus dilindən (сталинка).",
+   "gloss": [
+    "stalin-era block"
+   ]
   },
   {
    "word": "novostroyka",
@@ -1128,7 +1254,11 @@
     "Novostroykada üç otaqlı mənzil axtarırıq.",
     "We're looking for a three-room flat in a new-build."
    ],
-   "usage": "Rus dilindən (новостройка)."
+   "usage": "Rus dilindən (новостройка).",
+   "gloss": [
+    "new-build",
+    "new block of flats"
+   ]
   },
   {
    "word": "kupça",
@@ -1155,7 +1285,10 @@
     "Evin kupçası var.",
     "The house has a title deed."
    ],
-   "usage": "Rus dilindən (купчая). Ədəbi dildə: çıxarış."
+   "usage": "Rus dilindən (купчая). Ədəbi dildə: çıxarış.",
+   "gloss": [
+    "property title deed"
+   ]
   },
   {
    "word": "kupçalı",
@@ -1182,7 +1315,10 @@
     "Kupçalı həyət evi satılır.",
     "House with title deed for sale."
    ],
-   "usage": "Rus dilindən (купчая)."
+   "usage": "Rus dilindən (купчая).",
+   "gloss": [
+    "with a title deed"
+   ]
   },
   {
    "word": "propiska",
@@ -1216,6 +1352,9 @@
    "usage": "Rus dilindən (прописка). Ədəbi dildə: qeydiyyat. Başqa yazılışları: prapiska.",
    "aliases": [
     "prapiska"
+   ],
+   "gloss": [
+    "residence registration"
    ]
   },
   {
@@ -1243,7 +1382,10 @@
     "Su borusu partlayıb, jekə zəng et.",
     "A water pipe has burst; call the housing office."
    ],
-   "usage": "Rus dilindən (ЖЭК)."
+   "usage": "Rus dilindən (ЖЭК).",
+   "gloss": [
+    "housing maintenance office"
+   ]
   },
   {
    "word": "tumboçka",
@@ -1277,6 +1419,10 @@
    "usage": "Rus dilindən (тумбочка). Başqa yazılışları: tumbuçka.",
    "aliases": [
     "tumbuçka"
+   ],
+   "gloss": [
+    "bedside table",
+    "low cabinet"
    ]
   },
   {
@@ -1307,6 +1453,10 @@
    "usage": "Rus dilindən (одеяло). Ədəbi dildə: yorğan. Başqa yazılışları: adeyal.",
    "aliases": [
     "adeyal"
+   ],
+   "gloss": [
+    "quilt",
+    "blanket"
    ]
   },
   {
@@ -1343,7 +1493,10 @@
     "Poduşkalar açılıb, maşın vurulub.",
     "The airbags went off; the car was in a crash."
    ],
-   "usage": "Rus dilindən (подушка). Ədəbi dildə: yastıq."
+   "usage": "Rus dilindən (подушка). Ədəbi dildə: yastıq.",
+   "gloss": [
+    "pillow"
+   ]
   },
   {
    "word": "prostına",
@@ -1373,6 +1526,9 @@
    "usage": "Rus dilindən (простыня). Ədəbi dildə: mələfə. Başqa yazılışları: prostina.",
    "aliases": [
     "prostina"
+   ],
+   "gloss": [
+    "bedsheet"
    ]
   },
   {
@@ -1400,7 +1556,10 @@
     "Mətbəxə yüngül zanaveska asdıq.",
     "We hung a light curtain in the kitchen."
    ],
-   "usage": "Rus dilindən (занавеска). Ədəbi dildə: pərdə."
+   "usage": "Rus dilindən (занавеска). Ədəbi dildə: pərdə.",
+   "gloss": [
+    "curtain"
+   ]
   },
   {
    "word": "kovyor",
@@ -1423,7 +1582,11 @@
     "Yerə təzə kovyor saldıq.",
     "We laid a new carpet on the floor."
    ],
-   "usage": "Rus dilindən (ковёр). Ədəbi dildə: xalça."
+   "usage": "Rus dilindən (ковёр). Ədəbi dildə: xalça.",
+   "gloss": [
+    "carpet",
+    "rug"
+   ]
   },
   {
    "word": "morozilnik",
@@ -1446,7 +1609,10 @@
     "Əti morozilnikə qoy.",
     "Put the meat in the freezer."
    ],
-   "usage": "Rus dilindən (морозильник). Ədəbi dildə: dondurucu."
+   "usage": "Rus dilindən (морозильник). Ədəbi dildə: dondurucu.",
+   "gloss": [
+    "freezer"
+   ]
   },
   {
    "word": "plita",
@@ -1482,7 +1648,10 @@
     "Qazanı plitanın üstünə qoy.",
     "Put the pot on the cooker."
    ],
-   "usage": "Rus dilindən (плита)."
+   "usage": "Rus dilindən (плита).",
+   "gloss": [
+    "cooker"
+   ]
   },
   {
    "word": "kastryul",
@@ -1508,6 +1677,9 @@
    "usage": "Rus dilindən (кастрюля). Ədəbi dildə: qazan. Başqa yazılışları: kastrulya.",
    "aliases": [
     "kastrulya"
+   ],
+   "gloss": [
+    "saucepan"
    ]
   },
   {
@@ -1534,6 +1706,9 @@
    "usage": "Rus dilindən (сковородка). Ədəbi dildə: tava. Başqa yazılışları: skavarodka.",
    "aliases": [
     "skavarodka"
+   ],
+   "gloss": [
+    "frying pan"
    ]
   },
   {
@@ -1570,7 +1745,10 @@
     "Tarelkaları masaya düz.",
     "Lay the plates on the table."
    ],
-   "usage": "Rus dilindən (тарелка). Ədəbi dildə: boşqab."
+   "usage": "Rus dilindən (тарелка). Ədəbi dildə: boşqab.",
+   "gloss": [
+    "plate"
+   ]
   },
   {
    "word": "vilka",
@@ -1602,7 +1780,10 @@
     "Vilkanı rozetkadan çıxart.",
     "Pull the plug out of the socket."
    ],
-   "usage": "Rus dilindən (вилка). Ədəbi dildə: çəngəl."
+   "usage": "Rus dilindən (вилка). Ədəbi dildə: çəngəl.",
+   "gloss": [
+    "fork"
+   ]
   },
   {
    "word": "pilesos",
@@ -1632,6 +1813,9 @@
    "usage": "Rus dilindən (пылесос). Ədəbi dildə: tozsoran. Başqa yazılışları: pılesos.",
    "aliases": [
     "pılesos"
+   ],
+   "gloss": [
+    "vacuum cleaner"
    ]
   },
   {
@@ -1659,7 +1843,10 @@
     "Utyuq qızmır, xarab olub.",
     "The iron won't heat up; it's broken."
    ],
-   "usage": "Rus dilindən (утюг). Ədəbi dildə: ütü."
+   "usage": "Rus dilindən (утюг). Ədəbi dildə: ütü.",
+   "gloss": [
+    "clothes iron"
+   ]
   },
   {
    "word": "stiralka",
@@ -1686,7 +1873,10 @@
     "Paltarları stiralkaya at.",
     "Put the clothes in the washing machine."
    ],
-   "usage": "Rus dilindən (стиралка). Ədəbi dildə: paltaryuyan."
+   "usage": "Rus dilindən (стиралка). Ədəbi dildə: paltaryuyan.",
+   "gloss": [
+    "washing machine"
+   ]
   },
   {
    "word": "podokonnik",
@@ -1720,6 +1910,9 @@
    "usage": "Rus dilindən (подоконник). Başqa yazılışları: padakonnik.",
    "aliases": [
     "padakonnik"
+   ],
+   "gloss": [
+    "windowsill"
    ]
   },
   {
@@ -1756,6 +1949,9 @@
    "aliases": [
     "karobka",
     "korobka"
+   ],
+   "gloss": [
+    "cardboard box"
    ]
   },
   {
@@ -1787,7 +1983,10 @@
     "Peredok təzə yığılıb.",
     "The front suspension has just been rebuilt."
    ],
-   "usage": "Rus dilindən (передок)."
+   "usage": "Rus dilindən (передок).",
+   "gloss": [
+    "front suspension"
+   ]
   },
   {
    "word": "xodovoy",
@@ -1818,6 +2017,9 @@
    "aliases": [
     "xadavoy",
     "xodovaya"
+   ],
+   "gloss": [
+    "running gear"
    ]
   },
   {
@@ -1849,7 +2051,10 @@
     "Podveska yumşaqdır, yolda rahat gedir.",
     "The suspension is soft and it rides comfortably."
    ],
-   "usage": "Rus dilindən (подвеска). Ədəbi dildə: asqı."
+   "usage": "Rus dilindən (подвеска). Ədəbi dildə: asqı.",
+   "gloss": [
+    "suspension"
+   ]
   },
   {
    "word": "udar",
@@ -1880,7 +2085,11 @@
     "Maşında heç bir udar yoxdur.",
     "The car has no crash damage."
    ],
-   "usage": "Rus dilindən (удар). Ədəbi dildə: zərbə."
+   "usage": "Rus dilindən (удар). Ədəbi dildə: zərbə.",
+   "gloss": [
+    "blow",
+    "dent"
+   ]
   },
   {
    "word": "kusok",
@@ -1911,7 +2120,10 @@
     "Maşının bir kusok rəngi var.",
     "One panel of the car has been repainted."
    ],
-   "usage": "Rus dilindən (кусок). Ədəbi dildə: parça."
+   "usage": "Rus dilindən (кусок). Ədəbi dildə: parça.",
+   "gloss": [
+    "piece"
+   ]
   },
   {
    "word": "probeq",
@@ -1941,6 +2153,9 @@
    "usage": "Rus dilindən (пробег). Ədəbi dildə: yürüş. Başqa yazılışları: probeg.",
    "aliases": [
     "probeg"
+   ],
+   "gloss": [
+    "mileage"
    ]
   },
   {
@@ -1977,7 +2192,10 @@
     "Dvornikləri dəyişmək lazımdır.",
     "The wipers need replacing."
    ],
-   "usage": "Rus dilindən (дворник)."
+   "usage": "Rus dilindən (дворник).",
+   "gloss": [
+    "windscreen wiper"
+   ]
   },
   {
    "word": "lobovoy",
@@ -1996,7 +2214,10 @@
     "Lobovoyda çat var.",
     "There is a crack in the windscreen."
    ],
-   "usage": "Rus dilindən (лобовое стекло)."
+   "usage": "Rus dilindən (лобовое стекло).",
+   "gloss": [
+    "windscreen"
+   ]
   },
   {
    "word": "krılo",
@@ -2026,6 +2247,10 @@
    "usage": "Rus dilindən (крыло). Ədəbi dildə: qanad. Başqa yazılışları: kırılo.",
    "aliases": [
     "kırılo"
+   ],
+   "gloss": [
+    "wing",
+    "fender"
    ]
   },
   {
@@ -2057,7 +2282,10 @@
     "Sveçaları təzələdim.",
     "I replaced the spark plugs."
    ],
-   "usage": "Rus dilindən (свеча)."
+   "usage": "Rus dilindən (свеча).",
+   "gloss": [
+    "spark plug"
+   ]
   },
   {
    "word": "tosol",
@@ -2084,7 +2312,10 @@
     "Tosol azalıb, üstünə tök.",
     "The coolant is low; top it up."
    ],
-   "usage": "Rus dilindən (тосол). Ədəbi dildə: antifriz."
+   "usage": "Rus dilindən (тосол). Ədəbi dildə: antifriz.",
+   "gloss": [
+    "engine coolant"
+   ]
   },
   {
    "word": "povorotnik",
@@ -2114,6 +2345,10 @@
    "usage": "Rus dilindən (поворотник). Başqa yazılışları: pavarotnik.",
    "aliases": [
     "pavarotnik"
+   ],
+   "gloss": [
+    "indicator",
+    "turn signal"
    ]
   },
   {
@@ -2148,6 +2383,10 @@
    "usage": "Rus dilindən (ГАЗель). Başqa yazılışları: qazelka.",
    "aliases": [
     "qazelka"
+   ],
+   "gloss": [
+    "gazelle minibus",
+    "minibus"
    ]
   },
   {
@@ -2178,6 +2417,9 @@
    "usage": "Rus dilindən (Жигули). Başqa yazılışları: jiguli.",
    "aliases": [
     "jiguli"
+   ],
+   "gloss": [
+    "zhiguli"
    ]
   },
   {
@@ -2206,7 +2448,10 @@
     "Semyorkanı ucuz satdı.",
     "He sold the 2107 cheaply."
    ],
-   "usage": "Rus dilindən (семёрка)."
+   "usage": "Rus dilindən (семёрка).",
+   "gloss": [
+    "vaz-2107"
+   ]
   },
   {
    "word": "şestyorka",
@@ -2238,7 +2483,10 @@
     "Şestyorka hələ də yolda gedir.",
     "The 2106 is still on the road."
    ],
-   "usage": "Rus dilindən (шестёрка)."
+   "usage": "Rus dilindən (шестёрка).",
+   "gloss": [
+    "vaz-2106"
+   ]
   },
   {
    "word": "taksist",
@@ -2269,7 +2517,10 @@
     "Taksist bizi düz qapıya qədər apardı.",
     "The taxi driver took us right to the door."
    ],
-   "usage": "Rus dilindən (таксист)."
+   "usage": "Rus dilindən (таксист).",
+   "gloss": [
+    "taxi driver"
+   ]
   },
   {
    "word": "zapçast",
@@ -2296,7 +2547,10 @@
     "Bu maşının zapçastı ucuzdur.",
     "Spare parts for this car are cheap."
    ],
-   "usage": "Rus dilindən (запчасть). Ədəbi dildə: ehtiyat hissəsi."
+   "usage": "Rus dilindən (запчасть). Ədəbi dildə: ehtiyat hissəsi.",
+   "gloss": [
+    "spare part"
+   ]
   },
   {
    "word": "zavodskoy",
@@ -2323,7 +2577,11 @@
     "Rəngi zavodskoydur.",
     "The paint is factory original."
    ],
-   "usage": "Rus dilindən (заводской). Ədəbi dildə: orijinal."
+   "usage": "Rus dilindən (заводской). Ədəbi dildə: orijinal.",
+   "gloss": [
+    "factory-fitted",
+    "original"
+   ]
   },
   {
    "word": "radnoy",
@@ -2355,7 +2613,10 @@
     "Rəngi radnoydur.",
     "The paint is original."
    ],
-   "usage": "Rus dilindən (родной). Ədəbi dildə: doğma."
+   "usage": "Rus dilindən (родной). Ədəbi dildə: doğma.",
+   "gloss": [
+    "original"
+   ]
   },
   {
    "word": "peredelka",
@@ -2386,7 +2647,11 @@
     "Dörd otaq üç otağa peredelka olunub.",
     "The four rooms have been converted into three."
    ],
-   "usage": "Rus dilindən (переделка)."
+   "usage": "Rus dilindən (переделка).",
+   "gloss": [
+    "conversion",
+    "rebuilding"
+   ]
   },
   {
    "word": "skvaznoy",
@@ -2413,7 +2678,10 @@
     "Mənzil skvaznoydur, yayda sərin olur.",
     "The flat is cross-ventilated and stays cool in summer."
    ],
-   "usage": "Rus dilindən (сквозной)."
+   "usage": "Rus dilindən (сквозной).",
+   "gloss": [
+    "cross-ventilated"
+   ]
   },
   {
    "word": "patalok",
@@ -2448,6 +2716,9 @@
    "usage": "Rus dilindən (потолок). Ədəbi dildə: tavan. Başqa yazılışları: potolok.",
    "aliases": [
     "potolok"
+   ],
+   "gloss": [
+    "ceiling"
    ]
   },
   {
@@ -2475,7 +2746,11 @@
     "Evro təmirli mənzil kirayə verilir.",
     "Flat with modern renovation for rent."
    ],
-   "usage": "Rus dilindən (евро-)."
+   "usage": "Rus dilindən (евро-).",
+   "gloss": [
+    "european-standard",
+    "modern"
+   ]
   },
   {
    "word": "sklad",
@@ -2506,7 +2781,11 @@
     "Malları sklada daşıdılar.",
     "They moved the goods to the warehouse."
    ],
-   "usage": "Rus dilindən (склад). Ədəbi dildə: anbar."
+   "usage": "Rus dilindən (склад). Ədəbi dildə: anbar.",
+   "gloss": [
+    "warehouse",
+    "storeroom"
+   ]
   },
   {
    "word": "spravka",
@@ -2540,6 +2819,9 @@
    "usage": "Rus dilindən (справка). Ədəbi dildə: arayış. Başqa yazılışları: sprafka.",
    "aliases": [
     "sprafka"
+   ],
+   "gloss": [
+    "official certificate"
    ]
   },
   {
@@ -2567,7 +2849,11 @@
     "Kvitansiyanı saxla.",
     "Keep the receipt."
    ],
-   "usage": "Rus dilindən (квитанция). Ədəbi dildə: qəbz."
+   "usage": "Rus dilindən (квитанция). Ədəbi dildə: qəbz.",
+   "gloss": [
+    "payment receipt",
+    "bill"
+   ]
   },
   {
    "word": "zayavleniye",
@@ -2597,6 +2883,9 @@
    "usage": "Rus dilindən (заявление). Ədəbi dildə: ərizə. Başqa yazılışları: zayavleniya.",
    "aliases": [
     "zayavleniya"
+   ],
+   "gloss": [
+    "written application"
    ]
   },
   {
@@ -2628,7 +2917,10 @@
     "Maşını doverennostla sürür.",
     "He drives the car under a power of attorney."
    ],
-   "usage": "Rus dilindən (доверенность). Ədəbi dildə: etibarnamə."
+   "usage": "Rus dilindən (доверенность). Ədəbi dildə: etibarnamə.",
+   "gloss": [
+    "power of attorney"
+   ]
   },
   {
    "word": "ştraf",
@@ -2659,7 +2951,10 @@
     "Sürət üçün ştraf gəlib.",
     "A speeding fine has arrived."
    ],
-   "usage": "Rus dilindən (штраф). Ədəbi dildə: cərimə."
+   "usage": "Rus dilindən (штраф). Ədəbi dildə: cərimə.",
+   "gloss": [
+    "fine"
+   ]
   },
   {
    "word": "zarplata",
@@ -2690,7 +2985,11 @@
     "Zarplata ayın əvvəlində verilir.",
     "Wages are paid at the start of the month."
    ],
-   "usage": "Rus dilindən (зарплата). Ədəbi dildə: maaş."
+   "usage": "Rus dilindən (зарплата). Ədəbi dildə: maaş.",
+   "gloss": [
+    "wages",
+    "salary"
+   ]
   },
   {
    "word": "premiya",
@@ -2717,7 +3016,11 @@
     "İl sonunda premiya verdilər.",
     "They gave a bonus at the end of the year."
    ],
-   "usage": "Rus dilindən (премия). Ədəbi dildə: mükafat."
+   "usage": "Rus dilindən (премия). Ədəbi dildə: mükafat.",
+   "gloss": [
+    "bonus",
+    "prize"
+   ]
   },
   {
    "word": "otpusk",
@@ -2747,6 +3050,10 @@
    "usage": "Rus dilindən (отпуск). Ədəbi dildə: məzuniyyət. Başqa yazılışları: atpusk.",
    "aliases": [
     "atpusk"
+   ],
+   "gloss": [
+    "annual leave",
+    "holiday from work"
    ]
   },
   {
@@ -2778,7 +3085,11 @@
     "Naçalnik bu gün işdə yoxdur.",
     "The boss isn't at work today."
    ],
-   "usage": "Rus dilindən (начальник). Ədəbi dildə: rəis."
+   "usage": "Rus dilindən (начальник). Ədəbi dildə: rəis.",
+   "gloss": [
+    "boss",
+    "chief"
+   ]
   },
   {
    "word": "zavxoz",
@@ -2809,7 +3120,11 @@
     "Stolu zavxozdan istə.",
     "Ask the facilities manager for a table."
    ],
-   "usage": "Rus dilindən (завхоз). Ədəbi dildə: təsərrüfat müdiri."
+   "usage": "Rus dilindən (завхоз). Ədəbi dildə: təsərrüfat müdiri.",
+   "gloss": [
+    "supply manager",
+    "facilities manager"
+   ]
   },
   {
    "word": "planyorka",
@@ -2832,7 +3147,10 @@
     "Səhər doqquzda planyorka var.",
     "There's a planning meeting at nine in the morning."
    ],
-   "usage": "Rus dilindən (планёрка)."
+   "usage": "Rus dilindən (планёрка).",
+   "gloss": [
+    "short planning meeting"
+   ]
   },
   {
    "word": "otçot",
@@ -2862,6 +3180,9 @@
    "usage": "Rus dilindən (отчёт). Ədəbi dildə: hesabat. Başqa yazılışları: otçyot.",
    "aliases": [
     "otçyot"
+   ],
+   "gloss": [
+    "report"
    ]
   },
   {
@@ -2893,7 +3214,10 @@
     "Dostavka pulsuzdur.",
     "Delivery is free."
    ],
-   "usage": "Rus dilindən (доставка). Ədəbi dildə: çatdırılma."
+   "usage": "Rus dilindən (доставка). Ədəbi dildə: çatdırılma.",
+   "gloss": [
+    "delivery"
+   ]
   },
   {
    "word": "skidka",
@@ -2924,7 +3248,10 @@
     "Bu həftə hər şeyə skidka var.",
     "Everything is discounted this week."
    ],
-   "usage": "Rus dilindən (скидка). Ədəbi dildə: endirim."
+   "usage": "Rus dilindən (скидка). Ədəbi dildə: endirim.",
+   "gloss": [
+    "discount"
+   ]
   },
   {
    "word": "sdaça",
@@ -2954,6 +3281,9 @@
    "usage": "Rus dilindən (сдача). Ədəbi dildə: qalıq. Başqa yazılışları: zdaça.",
    "aliases": [
     "zdaça"
+   ],
+   "gloss": [
+    "change"
    ]
   },
   {
@@ -2977,7 +3307,11 @@
     "Meloçun var?",
     "Do you have any change?"
    ],
-   "usage": "Rus dilindən (мелочь). Ədəbi dildə: xırda."
+   "usage": "Rus dilindən (мелочь). Ədəbi dildə: xırda.",
+   "gloss": [
+    "small change",
+    "coins"
+   ]
   },
   {
    "word": "perevod",
@@ -3017,7 +3351,10 @@
     "Pulu kartıma perevod elə.",
     "Transfer the money to my card."
    ],
-   "usage": "Rus dilindən (перевод). Ədəbi dildə: köçürmə."
+   "usage": "Rus dilindən (перевод). Ədəbi dildə: köçürmə.",
+   "gloss": [
+    "money transfer"
+   ]
   },
   {
    "word": "kvartplata",
@@ -3040,7 +3377,11 @@
     "Kvartplatanı ödədin?",
     "Did you pay the housing charges?"
    ],
-   "usage": "Rus dilindən (квартплата)."
+   "usage": "Rus dilindən (квартплата).",
+   "gloss": [
+    "rent",
+    "housing service charges"
+   ]
   },
   {
    "word": "svet",
@@ -3067,7 +3408,12 @@
     "Svet getdi, evdə hər şey söndü.",
     "The power went off and everything at home shut down."
    ],
-   "usage": "Rus dilindən (свет). Ədəbi dildə: işıq."
+   "usage": "Rus dilindən (свет). Ədəbi dildə: işıq.",
+   "gloss": [
+    "light",
+    "electricity",
+    "mains power"
+   ]
   },
   {
    "word": "simka",
@@ -3086,7 +3432,10 @@
     "Təzə simka aldım.",
     "I bought a new SIM card."
    ],
-   "usage": "Rus dilindən (симка). Ədəbi dildə: SIM kart."
+   "usage": "Rus dilindən (симка). Ədəbi dildə: SIM kart.",
+   "gloss": [
+    "sim card"
+   ]
   },
   {
    "word": "zaryadnik",
@@ -3108,6 +3457,9 @@
    "usage": "Rus dilindən (зарядник). Ədəbi dildə: adapter. Başqa yazılışları: zaradnik.",
    "aliases": [
     "zaradnik"
+   ],
+   "gloss": [
+    "charger"
    ]
   },
   {
@@ -3135,7 +3487,10 @@
     "Faylları fleşkaya yaz.",
     "Copy the files onto a flash drive."
    ],
-   "usage": "Rus dilindən (флешка)."
+   "usage": "Rus dilindən (флешка).",
+   "gloss": [
+    "usb flash drive"
+   ]
   },
   {
    "word": "rezinka",
@@ -3175,7 +3530,10 @@
     "Rezinkan var?",
     "Do you have an eraser?"
    ],
-   "usage": "Rus dilindən (резинка). Ədəbi dildə: pozan."
+   "usage": "Rus dilindən (резинка). Ədəbi dildə: pozan.",
+   "gloss": [
+    "eraser"
+   ]
   },
   {
    "word": "lineyka",
@@ -3202,6 +3560,9 @@
    "usage": "Rus dilindən (линейка). Ədəbi dildə: xətkeş. Başqa yazılışları: linyka.",
    "aliases": [
     "linyka"
+   ],
+   "gloss": [
+    "ruler"
    ]
   },
   {
@@ -3233,7 +3594,11 @@
     "Dnevnikini müəlimə göstər.",
     "Show your record book to the teacher."
    ],
-   "usage": "Rus dilindən (дневник). Ədəbi dildə: gündəlik."
+   "usage": "Rus dilindən (дневник). Ədəbi dildə: gündəlik.",
+   "gloss": [
+    "school diary",
+    "record book"
+   ]
   },
   {
    "word": "doska",
@@ -3269,7 +3634,10 @@
     "Doskaya çıx.",
     "Come up to the board."
    ],
-   "usage": "Rus dilindən (доска). Ədəbi dildə: lövhə."
+   "usage": "Rus dilindən (доска). Ədəbi dildə: lövhə.",
+   "gloss": [
+    "classroom board"
+   ]
   },
   {
    "word": "peremena",
@@ -3300,7 +3668,10 @@
     "Peremenada bufetə qaçdıq.",
     "We ran to the canteen at break."
    ],
-   "usage": "Rus dilindən (перемена). Ədəbi dildə: tənəffüs."
+   "usage": "Rus dilindən (перемена). Ədəbi dildə: tənəffüs.",
+   "gloss": [
+    "break between lessons"
+   ]
   },
   {
    "word": "kontrolnı",
@@ -3335,6 +3706,9 @@
    "usage": "Rus dilindən (контрольная). Ədəbi dildə: yoxlama işi. Başqa yazılışları: kontrolnıy.",
    "aliases": [
     "kontrolnıy"
+   ],
+   "gloss": [
+    "class test"
    ]
   },
   {
@@ -3357,6 +3731,9 @@
    "usage": "Rus dilindən (курсовая). Ədəbi dildə: kurs işi. Başqa yazılışları: kursovaya.",
    "aliases": [
     "kursovaya"
+   ],
+   "gloss": [
+    "term paper"
    ]
   },
   {
@@ -3379,6 +3756,9 @@
    "usage": "Rus dilindən (общежитие). Ədəbi dildə: yataqxana. Başqa yazılışları: obşaga.",
    "aliases": [
     "obşaga"
+   ],
+   "gloss": [
+    "dormitory"
    ]
   },
   {
@@ -3398,7 +3778,10 @@
     "Qara bruki geyin.",
     "Wear black trousers."
    ],
-   "usage": "Rus dilindən (брюки). Ədəbi dildə: şalvar."
+   "usage": "Rus dilindən (брюки). Ədəbi dildə: şalvar.",
+   "gloss": [
+    "trousers"
+   ]
   },
   {
    "word": "noski",
@@ -3429,7 +3812,10 @@
     "Noskilərini dəyiş.",
     "Change your socks."
    ],
-   "usage": "Rus dilindən (носки). Ədəbi dildə: corab."
+   "usage": "Rus dilindən (носки). Ədəbi dildə: corab.",
+   "gloss": [
+    "socks"
+   ]
   },
   {
    "word": "pidjak",
@@ -3455,6 +3841,9 @@
    "usage": "Rus dilindən (пиджак). Ədəbi dildə: pencək. Başqa yazılışları: pijak.",
    "aliases": [
     "pijak"
+   ],
+   "gloss": [
+    "jacket"
    ]
   },
   {
@@ -3486,7 +3875,10 @@
     "Qışda dublyonka geyinir.",
     "He wears a sheepskin coat in winter."
    ],
-   "usage": "Rus dilindən (дублёнка)."
+   "usage": "Rus dilindən (дублёнка).",
+   "gloss": [
+    "sheepskin coat"
+   ]
   },
   {
    "word": "şuba",
@@ -3522,7 +3914,10 @@
     "Nənəmin köhnə şubası var.",
     "My grandmother has an old fur coat."
    ],
-   "usage": "Rus dilindən (шуба). Ədəbi dildə: kürk."
+   "usage": "Rus dilindən (шуба). Ədəbi dildə: kürk.",
+   "gloss": [
+    "fur coat"
+   ]
   },
   {
    "word": "şarf",
@@ -3553,7 +3948,10 @@
     "Soyuqdur, şarfını bağla.",
     "It's cold; put on your scarf."
    ],
-   "usage": "Rus dilindən (шарф). Ədəbi dildə: şərf."
+   "usage": "Rus dilindən (шарф). Ədəbi dildə: şərf.",
+   "gloss": [
+    "scarf"
+   ]
   },
   {
    "word": "perçatka",
@@ -3576,7 +3974,10 @@
     "Perçatkalarını unutma.",
     "Don't forget your gloves."
    ],
-   "usage": "Rus dilindən (перчатка). Ədəbi dildə: əlcək."
+   "usage": "Rus dilindən (перчатка). Ədəbi dildə: əlcək.",
+   "gloss": [
+    "glove"
+   ]
   },
   {
    "word": "sapoq",
@@ -3603,7 +4004,10 @@
     "Qışda sapoq geyinir.",
     "She wears boots in winter."
    ],
-   "usage": "Rus dilindən (сапог). Ədəbi dildə: çəkmə."
+   "usage": "Rus dilindən (сапог). Ədəbi dildə: çəkmə.",
+   "gloss": [
+    "boot"
+   ]
   },
   {
    "word": "tapoçka",
@@ -3633,6 +4037,9 @@
    "usage": "Rus dilindən (тапочки). Ədəbi dildə: başmaq. Başqa yazılışları: tapoçki.",
    "aliases": [
     "tapoçki"
+   ],
+   "gloss": [
+    "slipper"
    ]
   },
   {
@@ -3664,7 +4071,10 @@
     "Mağazada lifçik və alt paltarı satılır.",
     "The shop sells bras and underwear."
    ],
-   "usage": "Rus dilindən (лифчик). Ədəbi dildə: büstqalter."
+   "usage": "Rus dilindən (лифчик). Ədəbi dildə: büstqalter.",
+   "gloss": [
+    "bra"
+   ]
   },
   {
    "word": "bluzka",
@@ -3695,7 +4105,10 @@
     "Ağ bluzka geyinmişdi.",
     "She was wearing a white blouse."
    ],
-   "usage": "Rus dilindən (блузка). Ədəbi dildə: bluz."
+   "usage": "Rus dilindən (блузка). Ədəbi dildə: bluz.",
+   "gloss": [
+    "blouse"
+   ]
   },
   {
    "word": "sosiska",
@@ -3726,7 +4139,10 @@
     "Səhər yeməyinə sosiska bişirdim.",
     "I cooked frankfurters for breakfast."
    ],
-   "usage": "Rus dilindən (сосиска)."
+   "usage": "Rus dilindən (сосиска).",
+   "gloss": [
+    "frankfurter"
+   ]
   },
   {
    "word": "pelmeni",
@@ -3760,6 +4176,9 @@
    "usage": "Rus dilindən (пельмени). Başqa yazılışları: pelmen.",
    "aliases": [
     "pelmen"
+   ],
+   "gloss": [
+    "pelmeni"
    ]
   },
   {
@@ -3794,6 +4213,9 @@
    "usage": "Rus dilindən (пирожки). Başqa yazılışları: pirojok.",
    "aliases": [
     "pirojok"
+   ],
+   "gloss": [
+    "pirozhki"
    ]
   },
   {
@@ -3829,6 +4251,10 @@
    "aliases": [
     "pirojnı",
     "pirojnoe"
+   ],
+   "gloss": [
+    "small cream cake",
+    "pastry"
    ]
   },
   {
@@ -3860,7 +4286,10 @@
     "Pelmeninin üstünə smetana tök.",
     "Put sour cream on the pelmeni."
    ],
-   "usage": "Rus dilindən (сметана). Ədəbi dildə: xama."
+   "usage": "Rus dilindən (сметана). Ədəbi dildə: xama.",
+   "gloss": [
+    "sour cream"
+   ]
   },
   {
    "word": "semiçka",
@@ -3891,6 +4320,9 @@
    "aliases": [
     "semeçka",
     "semeçki"
+   ],
+   "gloss": [
+    "roasted sunflower seeds"
    ]
   },
   {
@@ -3922,7 +4354,10 @@
     "Kabaçok qızartması bişirdim.",
     "I made fried courgettes."
    ],
-   "usage": "Rus dilindən (кабачок)."
+   "usage": "Rus dilindən (кабачок).",
+   "gloss": [
+    "courgette"
+   ]
   },
   {
    "word": "bulyon",
@@ -3953,7 +4388,11 @@
     "Toyuq bulyonu xəstəyə yaxşıdır.",
     "Chicken broth is good for someone who is ill."
    ],
-   "usage": "Rus dilindən (бульон)."
+   "usage": "Rus dilindən (бульон).",
+   "gloss": [
+    "broth",
+    "stock"
+   ]
   },
   {
    "word": "obed",
@@ -3984,7 +4423,11 @@
     "Saat birdə obed fasiləsi var.",
     "There's a lunch break at one o'clock."
    ],
-   "usage": "Rus dilindən (обед). Ədəbi dildə: nahar."
+   "usage": "Rus dilindən (обед). Ədəbi dildə: nahar.",
+   "gloss": [
+    "lunch",
+    "lunch break"
+   ]
   },
   {
    "word": "rümka",
@@ -4003,7 +4446,10 @@
     "Masaya rümkaları düzdülər.",
     "They set the shot glasses on the table."
    ],
-   "usage": "Rus dilindən (рюмка). Ədəbi dildə: qədəh."
+   "usage": "Rus dilindən (рюмка). Ədəbi dildə: qədəh.",
+   "gloss": [
+    "shot glass"
+   ]
   },
   {
    "word": "daça",
@@ -4037,6 +4483,9 @@
    "usage": "Rus dilindən (дача). Ədəbi dildə: bağ evi. Başqa yazılışları: dacha.",
    "aliases": [
     "dacha"
+   ],
+   "gloss": [
+    "summer house"
    ]
   },
   {
@@ -4064,7 +4513,12 @@
     "Davay, sabah görüşərik.",
     "OK, see you tomorrow."
    ],
-   "usage": "Rus dilindən (давай)."
+   "usage": "Rus dilindən (давай).",
+   "gloss": [
+    "come on",
+    "okay",
+    "bye"
+   ]
   },
   {
    "word": "koroçe",
@@ -4128,6 +4582,11 @@
    "usage": "Rus dilindən (нормально). Ədəbi dildə: normal. Başqa yazılışları: narmalno.",
    "aliases": [
     "narmalno"
+   ],
+   "gloss": [
+    "fine",
+    "ok",
+    "not bad"
    ]
   },
   {
@@ -4159,6 +4618,11 @@
    "aliases": [
     "voobşe",
     "vabşe"
+   ],
+   "gloss": [
+    "at all",
+    "in general",
+    "completely"
    ]
   },
   {
@@ -4186,7 +4650,11 @@
     "Prosto soruşdum.",
     "I was just asking."
    ],
-   "usage": "Rus dilindən (просто). Ədəbi dildə: sadəcə."
+   "usage": "Rus dilindən (просто). Ədəbi dildə: sadəcə.",
+   "gloss": [
+    "just",
+    "simply"
+   ]
   },
   {
    "word": "koneçno",
@@ -4221,6 +4689,9 @@
    "aliases": [
     "kaneşno",
     "kanyeşno"
+   ],
+   "gloss": [
+    "of course"
    ]
   },
   {
@@ -4516,6 +4987,10 @@
    "usage": "Rus dilindən (сейчас). Ədəbi dildə: indi. Başqa yazılışları: sayças.",
    "aliases": [
     "sayças"
+   ],
+   "gloss": [
+    "now",
+    "right away"
    ]
   },
   {
@@ -4547,7 +5022,11 @@
     "Gələn kimi srazu yatdı.",
     "He went straight to sleep when he got in."
    ],
-   "usage": "Rus dilindən (сразу). Ədəbi dildə: dərhal."
+   "usage": "Rus dilindən (сразу). Ədəbi dildə: dərhal.",
+   "gloss": [
+    "at once",
+    "straight away"
+   ]
   },
   {
    "word": "protiv",
@@ -4583,7 +5062,10 @@
     "Sürücü protiv gedirdi.",
     "The driver was going the wrong way."
    ],
-   "usage": "Rus dilindən (против). Ədəbi dildə: əleyhinə."
+   "usage": "Rus dilindən (против). Ədəbi dildə: əleyhinə.",
+   "gloss": [
+    "against"
+   ]
   },
   {
    "word": "tyotya",
@@ -4610,7 +5092,10 @@
     "Tyotya, bu avtobus Gənclikə gedir?",
     "Excuse me, ma'am, does this bus go to Ganjlik?"
    ],
-   "usage": "Rus dilindən (тётя). Ədəbi dildə: xala."
+   "usage": "Rus dilindən (тётя). Ədəbi dildə: xala.",
+   "gloss": [
+    "aunt"
+   ]
   },
   {
    "word": "dyadya",
@@ -4633,7 +5118,10 @@
     "Dyadya, saat neçədir?",
     "Excuse me, sir, what time is it?"
    ],
-   "usage": "Rus dilindən (дядя). Ədəbi dildə: dayı."
+   "usage": "Rus dilindən (дядя). Ədəbi dildə: dayı.",
+   "gloss": [
+    "uncle"
+   ]
   },
   {
    "word": "bratan",
@@ -4664,7 +5152,10 @@
     "Bratan, sağ ol.",
     "Thanks, bro."
    ],
-   "usage": "Rus dilindən (братан). Ədəbi dildə: qardaş."
+   "usage": "Rus dilindən (братан). Ədəbi dildə: qardaş.",
+   "gloss": [
+    "brother"
+   ]
   },
   {
    "word": "prikol",
@@ -4698,6 +5189,10 @@
    "usage": "Rus dilindən (прикол). Ədəbi dildə: zarafat. Başqa yazılışları: prikolnu.",
    "aliases": [
     "prikolnu"
+   ],
+   "gloss": [
+    "joke",
+    "prank"
    ]
   },
   {
@@ -4729,7 +5224,11 @@
     "İşə blatla düzəlib.",
     "He got the job through connections."
    ],
-   "usage": "Rus dilindən (блат). Ədəbi dildə: arxa."
+   "usage": "Rus dilindən (блат). Ədəbi dildə: arxa.",
+   "gloss": [
+    "pull",
+    "connections"
+   ]
   },
   {
    "word": "baraxlo",
@@ -4756,7 +5255,11 @@
     "Bu baraxlonu at getsin.",
     "Throw this junk away."
    ],
-   "usage": "Rus dilindən (барахло)."
+   "usage": "Rus dilindən (барахло).",
+   "gloss": [
+    "junk",
+    "worthless stuff"
+   ]
   },
   {
    "word": "otdıx",
@@ -4779,7 +5282,11 @@
     "Yayda otdıxa gedirik.",
     "We're going on holiday in summer."
    ],
-   "usage": "Rus dilindən (отдых). Ədəbi dildə: istirahət."
+   "usage": "Rus dilindən (отдых). Ədəbi dildə: istirahət.",
+   "gloss": [
+    "rest",
+    "holiday"
+   ]
   },
   {
    "word": "qruz",
@@ -4811,7 +5318,11 @@
     "Qruza düşmə, hər şey düzələcək.",
     "Don't get gloomy; everything will work out."
    ],
-   "usage": "Rus dilindən (груз)."
+   "usage": "Rus dilindən (груз).",
+   "gloss": [
+    "heavy thoughts",
+    "gloom"
+   ]
   },
   {
    "word": "lomka",
@@ -4847,7 +5358,10 @@
     "Telefonsuz bir gün lomka keçirdim.",
     "I had withdrawal after a day without my phone."
    ],
-   "usage": "Rus dilindən (ломка)."
+   "usage": "Rus dilindən (ломка).",
+   "gloss": [
+    "withdrawal symptoms"
+   ]
   },
   {
    "word": "razborka",
@@ -4883,7 +5397,11 @@
     "Həyətdə razborka düşüb.",
     "A fight has broken out in the yard."
    ],
-   "usage": "Rus dilindən (разборка). Ədəbi dildə: dava."
+   "usage": "Rus dilindən (разборка). Ədəbi dildə: dava.",
+   "gloss": [
+    "showdown",
+    "settling"
+   ]
   },
   {
    "word": "atkaz",
@@ -4910,7 +5428,10 @@
     "Banka müraciət etdim, atkaz verdilər.",
     "I applied to the bank and they refused."
    ],
-   "usage": "Rus dilindən (отказ). Ədəbi dildə: imtina."
+   "usage": "Rus dilindən (отказ). Ədəbi dildə: imtina.",
+   "gloss": [
+    "refusal"
+   ]
   },
   {
    "word": "alkaş",
@@ -4941,7 +5462,11 @@
     "Küçədə bir alkaş yatmışdı.",
     "A drunk was lying in the street."
    ],
-   "usage": "Rus dilindən (алкаш). Ədəbi dildə: əyyaş."
+   "usage": "Rus dilindən (алкаш). Ədəbi dildə: əyyaş.",
+   "gloss": [
+    "drunk",
+    "alcoholic"
+   ]
   },
   {
    "word": "srok",
@@ -4977,7 +5502,11 @@
     "Bu süd srokunu keçib.",
     "This milk is past its date."
    ],
-   "usage": "Rus dilindən (срок). Ədəbi dildə: müddət."
+   "usage": "Rus dilindən (срок). Ədəbi dildə: müddət.",
+   "gloss": [
+    "term",
+    "period"
+   ]
   },
   {
    "word": "stavka",
@@ -5013,7 +5542,10 @@
     "Bank faiz stavkasını qaldırıb.",
     "The bank has raised its interest rate."
    ],
-   "usage": "Rus dilindən (ставка). Ədəbi dildə: dərəcə."
+   "usage": "Rus dilindən (ставка). Ədəbi dildə: dərəcə.",
+   "gloss": [
+    "rate"
+   ]
   },
   {
    "word": "priyom",
@@ -5045,7 +5577,11 @@
     "Həkimin priyomuna yazıldım.",
     "I booked an appointment with the doctor."
    ],
-   "usage": "Rus dilindən (приём). Ədəbi dildə: üsul."
+   "usage": "Rus dilindən (приём). Ədəbi dildə: üsul.",
+   "gloss": [
+    "technique",
+    "hold"
+   ]
   },
   {
    "word": "putyovka",
@@ -5076,7 +5612,10 @@
     "Kurorta putyovka aldı.",
     "He got a voucher for the spa resort."
    ],
-   "usage": "Rus dilindən (путёвка). Ədəbi dildə: yollayış."
+   "usage": "Rus dilindən (путёвка). Ədəbi dildə: yollayış.",
+   "gloss": [
+    "voucher"
+   ]
   },
   {
    "word": "qlazok",
@@ -5108,7 +5647,10 @@
     "Qlazokdan baxdım, qonşu idi.",
     "I looked through the peephole; it was the neighbour."
    ],
-   "usage": "Rus dilindən (глазок)."
+   "usage": "Rus dilindən (глазок).",
+   "gloss": [
+    "door peephole"
+   ]
   },
   {
    "word": "klass",
@@ -5144,7 +5686,11 @@
     "Klass! Çox xoşuma gəldi.",
     "Great! I really liked it."
    ],
-   "usage": "Rus dilindən (класс). Ədəbi dildə: sinif."
+   "usage": "Rus dilindən (класс). Ədəbi dildə: sinif.",
+   "gloss": [
+    "class",
+    "category"
+   ]
   },
   {
    "word": "kubik",
@@ -5184,7 +5730,10 @@
     "Evin divarları kubikdəndir.",
     "The house walls are built from stone blocks."
    ],
-   "usage": "Rus dilindən (кубик)."
+   "usage": "Rus dilindən (кубик).",
+   "gloss": [
+    "small cube"
+   ]
   },
   {
    "word": "turba",
@@ -5211,7 +5760,10 @@
     "Sobanın turbası tüstü verir.",
     "The stove pipe is smoking."
    ],
-   "usage": "Rus dilindən (труба). Ədəbi dildə: boru."
+   "usage": "Rus dilindən (труба). Ədəbi dildə: boru.",
+   "gloss": [
+    "pipe"
+   ]
   },
   {
    "word": "komp",
@@ -5238,7 +5790,10 @@
     "Kompda oyun oynayır.",
     "He's playing games on the computer."
    ],
-   "usage": "Rus dilindən (комп). Ədəbi dildə: kompüter."
+   "usage": "Rus dilindən (комп). Ədəbi dildə: kompüter.",
+   "gloss": [
+    "computer"
+   ]
   },
   {
    "word": "zaryadka",
@@ -5270,7 +5825,10 @@
     "Telefonun zaryadkası bitib.",
     "The phone's battery has run out."
    ],
-   "usage": "Rus dilindən (зарядка)."
+   "usage": "Rus dilindən (зарядка).",
+   "gloss": [
+    "morning exercises"
+   ]
   },
   {
    "word": "arenda",
@@ -5301,7 +5859,11 @@
     "Mağazanı arendaya götürdük.",
     "We rented the shop."
    ],
-   "usage": "Rus dilindən (аренда). Ədəbi dildə: icarə."
+   "usage": "Rus dilindən (аренда). Ədəbi dildə: icarə.",
+   "gloss": [
+    "lease",
+    "rental"
+   ]
   },
   {
    "word": "çort",
@@ -5332,7 +5894,10 @@
     "Çort, açarı evdə qoymuşam.",
     "Damn, I've left the key at home."
    ],
-   "usage": "Rus dilindən (чёрт)."
+   "usage": "Rus dilindən (чёрт).",
+   "gloss": [
+    "damn"
+   ]
   },
   {
    "word": "layk",
@@ -5366,6 +5931,9 @@
    "usage": "İngilis dilindən (like). Başqa yazılışları: like.",
    "aliases": [
     "like"
+   ],
+   "gloss": [
+    "like"
    ]
   },
   {
@@ -5396,6 +5964,9 @@
    "usage": "İngilis dilindən (story). Başqa yazılışları: stories.",
    "aliases": [
     "stories"
+   ],
+   "gloss": [
+    "social media story"
    ]
   },
   {
@@ -5419,7 +5990,11 @@
     "Xəbəri repost etdi.",
     "He reposted the news."
    ],
-   "usage": "İngilis dilindən (repost)."
+   "usage": "İngilis dilindən (repost).",
+   "gloss": [
+    "repost",
+    "share"
+   ]
   },
   {
    "word": "vloq",
@@ -5446,7 +6021,10 @@
     "Səyahətindən vloq çəkir.",
     "She is filming a vlog of her trip."
    ],
-   "usage": "İngilis dilindən (vlog)."
+   "usage": "İngilis dilindən (vlog).",
+   "gloss": [
+    "video blog"
+   ]
   },
   {
    "word": "hayp",
@@ -5476,6 +6054,9 @@
    "usage": "İngilis dilindən (hype). Başqa yazılışları: xayp.",
    "aliases": [
     "xayp"
+   ],
+   "gloss": [
+    "hype"
    ]
   },
   {
@@ -5507,7 +6088,10 @@
     "Filmi skaçat elə.",
     "Download the film."
    ],
-   "usage": "Rus dilindən (скачать). Ədəbi dildə: yükləmək."
+   "usage": "Rus dilindən (скачать). Ədəbi dildə: yükləmək.",
+   "gloss": [
+    "download"
+   ]
   },
   {
    "word": "akkaunt",
@@ -5541,6 +6125,9 @@
    "usage": "İngilis dilindən (account). Başqa yazılışları: akaunt.",
    "aliases": [
     "akaunt"
+   ],
+   "gloss": [
+    "user account"
    ]
   },
   {
@@ -5572,7 +6159,11 @@
     "Trener bizə yeni məşq göstərdi.",
     "The coach showed us a new exercise."
    ],
-   "usage": "Rus dilindən (тренер). Ədəbi dildə: məşqçi."
+   "usage": "Rus dilindən (тренер). Ədəbi dildə: məşqçi.",
+   "gloss": [
+    "coach",
+    "trainer"
+   ]
   },
   {
    "word": "brusya",
@@ -5602,6 +6193,9 @@
    "usage": "Rus dilindən (брусья). Başqa yazılışları: bruslar.",
    "aliases": [
     "bruslar"
+   ],
+   "gloss": [
+    "parallel bars"
    ]
   },
   {
@@ -5621,7 +6215,10 @@
     "Abi, kömək edərsən?",
     "Bro, could you help?"
    ],
-   "usage": "Türk dilindən (abi). Ədəbi dildə: qardaş."
+   "usage": "Türk dilindən (abi). Ədəbi dildə: qardaş.",
+   "gloss": [
+    "elder brother"
+   ]
   },
   {
    "word": "abla",
@@ -5648,7 +6245,10 @@
     "Abla, bu sizindir?",
     "Sis, is this yours?"
    ],
-   "usage": "Türk dilindən (abla). Ədəbi dildə: bacı."
+   "usage": "Türk dilindən (abla). Ədəbi dildə: bacı.",
+   "gloss": [
+    "elder sister"
+   ]
   },
   {
    "word": "valla",
@@ -5717,7 +6317,11 @@
     "Harbi deyirsən?",
     "Are you serious?"
    ],
-   "usage": "Türk dilindən (harbi). Ədəbi dildə: həqiqətən."
+   "usage": "Türk dilindən (harbi). Ədəbi dildə: həqiqətən.",
+   "gloss": [
+    "really",
+    "seriously"
+   ]
   },
   {
    "word": "kanka",
@@ -5744,7 +6348,11 @@
     "Kanka, gəlirsən?",
     "Buddy, are you coming?"
    ],
-   "usage": "Türk dilindən (kanka). Ədəbi dildə: dost."
+   "usage": "Türk dilindən (kanka). Ədəbi dildə: dost.",
+   "gloss": [
+    "close friend",
+    "buddy"
+   ]
   },
   {
    "word": "fikrincə",
@@ -5765,6 +6373,9 @@
    "example": [
     "Fikrincə, bu düzdür?",
     "In your opinion, is this right?"
+   ],
+   "gloss": [
+    "in your opinion"
    ]
   },
   {
@@ -5786,6 +6397,10 @@
    "example": [
     "Bəyanatda sülhün vacibliyi vurğulanıb.",
     "The statement emphasised the importance of peace."
+   ],
+   "gloss": [
+    "be emphasised",
+    "highlighted"
    ]
   },
   {
@@ -5807,6 +6422,10 @@
    "example": [
     "Belə bir nəticəyə gəlinib ki, layihə davam etməlidir.",
     "The conclusion was reached that the project should continue."
+   ],
+   "gloss": [
+    "be arrived at",
+    "be reached"
    ]
   },
   {
@@ -5828,6 +6447,9 @@
    "example": [
     "Video sosial şəbəkələrdə geniş paylaşılıb.",
     "The video has been widely shared on social media."
+   ],
+   "gloss": [
+    "be shared"
    ]
   },
   {
@@ -5849,6 +6471,9 @@
    "example": [
     "Gəlmişkən, sabahkı görüş baş tutacaq?",
     "By the way, is tomorrow's meeting on?"
+   ],
+   "gloss": [
+    "by the way"
    ]
   },
   {
@@ -5891,6 +6516,9 @@
    "example": [
     "Səhər tezdən yola düşüldü.",
     "They set off early in the morning."
+   ],
+   "gloss": [
+    "be got off"
    ]
   },
   {
@@ -5912,6 +6540,9 @@
    "example": [
     "Bütün suallar cavablandırıldı.",
     "All the questions were answered."
+   ],
+   "gloss": [
+    "be answered"
    ]
   },
   {
@@ -5933,6 +6564,9 @@
    "example": [
     "Etirazçılar meydana toplaşıb.",
     "Protesters have gathered in the square."
+   ],
+   "gloss": [
+    "protester"
    ]
   },
   {
@@ -5954,6 +6588,11 @@
    "example": [
     "Serial milyonlarla adam tərəfindən izlənilir.",
     "The series is watched by millions."
+   ],
+   "gloss": [
+    "be watched",
+    "be viewed",
+    "be followed"
    ]
   },
   {
@@ -5975,6 +6614,10 @@
    "example": [
     "Karantin qaydaları yumşaldılıb.",
     "The quarantine rules have been eased."
+   ],
+   "gloss": [
+    "be softened",
+    "be eased"
    ]
   },
   {
@@ -5996,6 +6639,10 @@
    "example": [
     "Milli mətbəximiz xaricdə tanıdılır.",
     "Our national cuisine is being promoted abroad."
+   ],
+   "gloss": [
+    "be introduced",
+    "be made known"
    ]
   },
   {
@@ -6027,7 +6674,10 @@
     "Sərhədin delimitasiyası üzrə komissiya toplanıb.",
     "The border delimitation commission has met."
    ],
-   "usage": "Latın dilindən (delimitatio)."
+   "usage": "Latın dilindən (delimitatio).",
+   "gloss": [
+    "delimitation"
+   ]
   },
   {
    "word": "qəbil",
@@ -6053,7 +6703,11 @@
     "Bu qəbildən olan hadisələr tez-tez baş verir.",
     "Incidents of this kind happen often."
    ],
-   "usage": "Ərəb dilindən (قبيل)."
+   "usage": "Ərəb dilindən (قبيل).",
+   "gloss": [
+    "kind",
+    "sort"
+   ]
   },
   {
    "word": "sensasion",
@@ -6079,7 +6733,10 @@
     "Komanda sensasion qələbə qazandı.",
     "The team won a sensational victory."
    ],
-   "usage": "Fransız dilindən (sensationnel)."
+   "usage": "Fransız dilindən (sensationnel).",
+   "gloss": [
+    "sensational"
+   ]
   },
   {
    "word": "paylanılmaq",
@@ -6100,6 +6757,10 @@
    "example": [
     "Yardım ailələrə paylanılıb.",
     "The aid has been distributed to families."
+   ],
+   "gloss": [
+    "be distributed",
+    "handed out"
    ]
   },
   {
@@ -6121,6 +6782,10 @@
    "example": [
     "Məktəblər qazla isidilir.",
     "Schools are heated with gas."
+   ],
+   "gloss": [
+    "be warmed",
+    "heated"
    ]
   },
   {
@@ -6147,7 +6812,11 @@
     "Mətndə insanın nütfədən yarandığı deyilir.",
     "The text says that humans were created from a drop of seed."
    ],
-   "usage": "Ərəb dilindən (نطفة)."
+   "usage": "Ərəb dilindən (نطفة).",
+   "gloss": [
+    "seed",
+    "sperm"
+   ]
   },
   {
    "word": "yönləndirilmək",
@@ -6168,6 +6837,10 @@
    "example": [
     "Vəsait təhsilə yönləndiriləcək.",
     "The funds will be directed towards education."
+   ],
+   "gloss": [
+    "be directed",
+    "redirected"
    ]
   },
   {
@@ -6194,7 +6867,10 @@
     "Şirkətdə üç vakant yer var.",
     "The company has three vacancies."
    ],
-   "usage": "Fransız dilindən (vacant)."
+   "usage": "Fransız dilindən (vacant).",
+   "gloss": [
+    "vacant"
+   ]
   },
   {
    "word": "şaxələndirilmək",
@@ -6215,6 +6891,9 @@
    "example": [
     "İqtisadiyyat şaxələndirilməlidir.",
     "The economy must be diversified."
+   ],
+   "gloss": [
+    "be diversified"
    ]
   },
   {
@@ -6241,7 +6920,10 @@
     "Klub yeni çalışdırıcı ilə müqavilə imzalayıb.",
     "The club has signed a contract with a new coach."
    ],
-   "usage": "Türk dilindən (çalıştırıcı)."
+   "usage": "Türk dilindən (çalıştırıcı).",
+   "gloss": [
+    "manager"
+   ]
   },
   {
    "word": "sanuzel",
@@ -6272,7 +6954,10 @@
     "Mənzildə iki sanuzel var.",
     "The flat has two bathrooms."
    ],
-   "usage": "Rus dilindən (санузел)."
+   "usage": "Rus dilindən (санузел).",
+   "gloss": [
+    "bathroom"
+   ]
   },
   {
    "word": "hədəflənmək",
@@ -6293,6 +6978,9 @@
    "example": [
     "Mülki obyektlər hədəflənib.",
     "Civilian sites have been targeted."
+   ],
+   "gloss": [
+    "be targeted"
    ]
   },
   {
@@ -6323,7 +7011,10 @@
     "Panikaya düşməyin.",
     "Don't panic."
    ],
-   "usage": "Rus dilindən (паника)."
+   "usage": "Rus dilindən (паника).",
+   "gloss": [
+    "panic"
+   ]
   },
   {
    "word": "gerçəkləşdirilmək",
@@ -6344,6 +7035,10 @@
    "example": [
     "Layihə gələn il gerçəkləşdiriləcək.",
     "The project will be carried out next year."
+   ],
+   "gloss": [
+    "be carried out",
+    "realised"
    ]
   },
   {
@@ -6365,6 +7060,9 @@
    "example": [
     "Filmi sonadək izlədim.",
     "I watched the film to the end."
+   ],
+   "gloss": [
+    "until the end"
    ]
   },
   {
@@ -6388,7 +7086,10 @@
     "Başdan sonacan oxudum.",
     "I read it from start to finish."
    ],
-   "usage": "Ədəbi dildə: sonadək."
+   "usage": "Ədəbi dildə: sonadək.",
+   "gloss": [
+    "until the end"
+   ]
   },
   {
    "word": "buyurulmaq",
@@ -6413,6 +7114,10 @@
    "example": [
     "Hədisdə belə buyurulur.",
     "So it is said in the hadith."
+   ],
+   "gloss": [
+    "be said",
+    "enjoined"
    ]
   },
   {
@@ -6448,7 +7153,10 @@
     "Vegan menyu da var.",
     "There is also a vegan menu."
    ],
-   "usage": "İngilis dilindən (vegan)."
+   "usage": "İngilis dilindən (vegan).",
+   "gloss": [
+    "vegan"
+   ]
   },
   {
    "word": "seyreltilmək",
@@ -6469,6 +7177,9 @@
    "example": [
     "Şirə su ilə seyreltilir.",
     "The juice is diluted with water."
+   ],
+   "gloss": [
+    "be diluted"
    ]
   },
   {
@@ -6499,7 +7210,10 @@
     "Neftin kotirovkası artıb.",
     "Oil quotations have risen."
    ],
-   "usage": "Rus dilindən (котировка)."
+   "usage": "Rus dilindən (котировка).",
+   "gloss": [
+    "quotation"
+   ]
   },
   {
    "word": "parkinq",
@@ -6532,6 +7246,9 @@
    "usage": "İngilis dilindən (parking). Başqa yazılışları: parkinqi.",
    "aliases": [
     "parkinqi"
+   ],
+   "gloss": [
+    "car park"
    ]
   },
   {
@@ -6563,7 +7280,10 @@
     "Saytın skripti işləmir.",
     "The site's script isn't working."
    ],
-   "usage": "İngilis dilindən (script)."
+   "usage": "İngilis dilindən (script).",
+   "gloss": [
+    "script"
+   ]
   },
   {
    "word": "görüntülənmək",
@@ -6584,6 +7304,10 @@
    "example": [
     "Hadisə kameralar tərəfindən görüntülənib.",
     "The incident was captured on camera."
+   ],
+   "gloss": [
+    "be displayed",
+    "filmed"
    ]
   },
   {
@@ -6620,7 +7344,10 @@
     "Revanşist qüvvələr yenidən fəallaşıb.",
     "Revanchist forces have become active again."
    ],
-   "usage": "Fransız dilindən (revanchiste)."
+   "usage": "Fransız dilindən (revanchiste).",
+   "gloss": [
+    "revanchist"
+   ]
   },
   {
    "word": "bankçılıq",
@@ -6641,6 +7368,9 @@
    "example": [
     "Mobil bankçılıq geniş yayılıb.",
     "Mobile banking has become widespread."
+   ],
+   "gloss": [
+    "banking"
    ]
   },
   {
@@ -6662,6 +7392,10 @@
    "example": [
     "Havanın nəmliyi yüksəkdir.",
     "The air humidity is high."
+   ],
+   "gloss": [
+    "humidity",
+    "moisture"
    ]
   },
   {
@@ -6692,7 +7426,10 @@
     "Menstruasiya ağrıları üçün dərman.",
     "Medicine for period pain."
    ],
-   "usage": "Latın dilindən (menstruatio)."
+   "usage": "Latın dilindən (menstruatio).",
+   "gloss": [
+    "menstruation"
+   ]
   },
   {
    "word": "krossover",
@@ -6718,7 +7455,10 @@
     "Ailə üçün krossover aldı.",
     "He bought a crossover for the family."
    ],
-   "usage": "İngilis dilindən (crossover)."
+   "usage": "İngilis dilindən (crossover).",
+   "gloss": [
+    "crossover"
+   ]
   },
   {
    "word": "messenger",
@@ -6752,6 +7492,9 @@
    "usage": "İngilis dilindən (messenger). Başqa yazılışları: messencer.",
    "aliases": [
     "messencer"
+   ],
+   "gloss": [
+    "messaging app"
    ]
   },
   {
@@ -6783,7 +7526,10 @@
     "Qeyri-invaziv müayinə üsulu.",
     "A non-invasive examination method."
    ],
-   "usage": "İngilis dilindən (invasive)."
+   "usage": "İngilis dilindən (invasive).",
+   "gloss": [
+    "invasive"
+   ]
   },
   {
    "word": "çirkləndirici",
@@ -6809,6 +7555,9 @@
    "example": [
     "Havaya çirkləndirici maddələr atılır.",
     "Pollutants are released into the air."
+   ],
+   "gloss": [
+    "pollutant"
    ]
   },
   {
@@ -6840,7 +7589,11 @@
     "Lyukun qapağı oğurlanıb.",
     "The manhole cover has been stolen."
    ],
-   "usage": "Rus dilindən (люк)."
+   "usage": "Rus dilindən (люк).",
+   "gloss": [
+    "manhole",
+    "hatch"
+   ]
   },
   {
    "word": "qolkiper",
@@ -6870,7 +7623,10 @@
     "Qolkiper penaltini dəf etdi.",
     "The goalkeeper saved the penalty."
    ],
-   "usage": "İngilis dilindən (goalkeeper)."
+   "usage": "İngilis dilindən (goalkeeper).",
+   "gloss": [
+    "goalkeeper"
+   ]
   },
   {
    "word": "nəmləndirilmək",
@@ -6891,6 +7647,10 @@
    "example": [
     "Dəri hər gün nəmləndirilməlidir.",
     "The skin should be moisturised daily."
+   ],
+   "gloss": [
+    "be moistened",
+    "humidified"
    ]
   },
   {
@@ -6917,7 +7677,10 @@
     "Şirkət rəsmi distribyutordur.",
     "The company is the official distributor."
    ],
-   "usage": "İngilis dilindən (distributor)."
+   "usage": "İngilis dilindən (distributor).",
+   "gloss": [
+    "distributor"
+   ]
   },
   {
    "word": "sirop",
@@ -6943,7 +7706,10 @@
     "Uşağa öskürək siropu verdik.",
     "We gave the child cough syrup."
    ],
-   "usage": "Fransız dilindən (sirop)."
+   "usage": "Fransız dilindən (sirop).",
+   "gloss": [
+    "syrup"
+   ]
   },
   {
    "word": "komplikasiya",
@@ -6969,7 +7735,10 @@
     "Əməliyyatdan sonra komplikasiya olmayıb.",
     "There were no complications after the operation."
    ],
-   "usage": "Latın dilindən (complicatio)."
+   "usage": "Latın dilindən (complicatio).",
+   "gloss": [
+    "complication"
+   ]
   },
   {
    "word": "qaçınılmaz",
@@ -6995,7 +7764,10 @@
     "Dəyişiklik qaçınılmazdır.",
     "Change is inevitable."
    ],
-   "usage": "Türk dilindən (kaçınılmaz)."
+   "usage": "Türk dilindən (kaçınılmaz).",
+   "gloss": [
+    "inevitable"
+   ]
   },
   {
    "word": "bombardir",
@@ -7025,7 +7797,10 @@
     "Liqanın bombardiri on beş qol vurub.",
     "The league's top scorer has fifteen goals."
    ],
-   "usage": "Rus dilindən (бомбардир)."
+   "usage": "Rus dilindən (бомбардир).",
+   "gloss": [
+    "top goalscorer"
+   ]
   },
   {
    "word": "smaylik",
@@ -7052,7 +7827,10 @@
     "Mesajın sonuna smaylik qoydu.",
     "She put a smiley at the end of the message."
    ],
-   "usage": "İngilis dilindən (smiley)."
+   "usage": "İngilis dilindən (smiley).",
+   "gloss": [
+    "smiley"
+   ]
   },
   {
    "word": "özünüməşğulluq",
@@ -7073,6 +7851,9 @@
    "example": [
     "Özünüməşğulluq proqramına qoşuldu.",
     "He joined the self-employment programme."
+   ],
+   "gloss": [
+    "self-employment"
    ]
   },
   {
@@ -7109,7 +7890,10 @@
     "Maşının rasxodu azdır.",
     "The car has low fuel consumption."
    ],
-   "usage": "Rus dilindən (расход). Ədəbi dildə: xərc."
+   "usage": "Rus dilindən (расход). Ədəbi dildə: xərc.",
+   "gloss": [
+    "expense"
+   ]
   },
   {
    "word": "təfərrüatlı",
@@ -7130,6 +7914,9 @@
    "example": [
     "Təfərrüatlı hesabat hazırlandı.",
     "A detailed report was prepared."
+   ],
+   "gloss": [
+    "detailed"
    ]
   },
   {
@@ -7156,7 +7943,10 @@
     "Kitabda orqazmın fiziologiyası izah olunur.",
     "The book explains the physiology of orgasm."
    ],
-   "usage": "Fransız dilindən (orgasme)."
+   "usage": "Fransız dilindən (orgasme).",
+   "gloss": [
+    "orgasm"
+   ]
   },
   {
    "word": "maşinist",
@@ -7182,7 +7972,10 @@
     "Maşinist qatarı vaxtında saxladı.",
     "The train driver stopped the train in time."
    ],
-   "usage": "Rus dilindən (машинист)."
+   "usage": "Rus dilindən (машинист).",
+   "gloss": [
+    "train driver"
+   ]
   },
   {
    "word": "proqramlaşdırılmaq",
@@ -7203,6 +7996,9 @@
    "example": [
     "Robot təmizlik üçün proqramlaşdırılıb.",
     "The robot has been programmed for cleaning."
+   ],
+   "gloss": [
+    "be programmed"
    ]
   },
   {
@@ -7229,7 +8025,10 @@
     "Bağa insektisid vurdular.",
     "They sprayed the garden with insecticide."
    ],
-   "usage": "Latın dilindən (insecticida)."
+   "usage": "Latın dilindən (insecticida).",
+   "gloss": [
+    "insecticide"
+   ]
   },
   {
    "word": "geopolitik",
@@ -7255,7 +8054,10 @@
     "Regionun geopolitik əhəmiyyəti artır.",
     "The region's geopolitical importance is growing."
    ],
-   "usage": "İngilis dilindən (geopolitical)."
+   "usage": "İngilis dilindən (geopolitical).",
+   "gloss": [
+    "geopolitical"
+   ]
   },
   {
    "word": "modelyer",
@@ -7281,7 +8083,10 @@
     "Tanınmış modelyer yeni kolleksiyasını təqdim edib.",
     "A well-known designer has presented her new collection."
    ],
-   "usage": "Rus dilindən (модельер)."
+   "usage": "Rus dilindən (модельер).",
+   "gloss": [
+    "fashion designer"
+   ]
   },
   {
    "word": "yayımçı",
@@ -7302,6 +8107,9 @@
    "example": [
     "Yayımçı oyunları canlı göstərəcək.",
     "The broadcaster will show the matches live."
+   ],
+   "gloss": [
+    "broadcaster"
    ]
   },
   {
@@ -7328,6 +8136,9 @@
    "example": [
     "Sənədlər mətbuata sızdırılıb.",
     "The documents were leaked to the press."
+   ],
+   "gloss": [
+    "be leaked"
    ]
   },
   {
@@ -7349,6 +8160,9 @@
    "example": [
     "Marşrutlaşdırıcını yenidən işə sal.",
     "Restart the router."
+   ],
+   "gloss": [
+    "router"
    ]
   },
   {
@@ -7403,7 +8217,10 @@
     "Bu xəbər spekulyasiyadan başqa bir şey deyil.",
     "This news is nothing but speculation."
    ],
-   "usage": "Rus dilindən (спекуляция)."
+   "usage": "Rus dilindən (спекуляция).",
+   "gloss": [
+    "speculation"
+   ]
   },
   {
    "word": "dozaj",
@@ -7429,7 +8246,10 @@
     "Dozajı həkim təyin edir.",
     "The doctor sets the dosage."
    ],
-   "usage": "Fransız dilindən (dosage)."
+   "usage": "Fransız dilindən (dosage).",
+   "gloss": [
+    "dosage"
+   ]
   },
   {
    "word": "şərləmək",
@@ -7450,6 +8270,9 @@
    "example": [
     "Onu cinayətdə şərləyiblər.",
     "They framed him for the crime."
+   ],
+   "gloss": [
+    "frame"
    ]
   },
   {
@@ -7471,6 +8294,9 @@
    "example": [
     "Bu don bayramda geyinilir.",
     "This dress is worn on holidays."
+   ],
+   "gloss": [
+    "be worn"
    ]
   },
   {
@@ -7492,6 +8318,9 @@
    "example": [
     "Aylıq abunəlik on manatdır.",
     "A monthly subscription is ten manat."
+   ],
+   "gloss": [
+    "subscription"
    ]
   },
   {
@@ -7513,6 +8342,9 @@
    "example": [
     "Hovuz ilboyu açıqdır.",
     "The pool is open all year round."
+   ],
+   "gloss": [
+    "all year round"
    ]
   },
   {
@@ -7553,7 +8385,10 @@
     "Şüşələrə plyonka çəkdirib.",
     "He has had tint film put on the windows."
    ],
-   "usage": "Rus dilindən (плёнка)."
+   "usage": "Rus dilindən (плёнка).",
+   "gloss": [
+    "plastic film"
+   ]
   },
   {
    "word": "ayfon",
@@ -7584,7 +8419,10 @@
     "Təzə ayfon alıb.",
     "He has bought a new iPhone."
    ],
-   "usage": "İngilis dilindən (iPhone)."
+   "usage": "İngilis dilindən (iPhone).",
+   "gloss": [
+    "iphone"
+   ]
   },
   {
    "word": "sabitlənmək",
@@ -7605,6 +8443,9 @@
    "example": [
     "Manatın məzənnəsi sabitlənib.",
     "The manat exchange rate has stabilised."
+   ],
+   "gloss": [
+    "become stable"
    ]
   },
   {
@@ -7631,7 +8472,10 @@
     "Prekursorların dövriyyəsinə nəzarət edilir.",
     "The circulation of precursor chemicals is controlled."
    ],
-   "usage": "İngilis dilindən (precursor)."
+   "usage": "İngilis dilindən (precursor).",
+   "gloss": [
+    "precursor"
+   ]
   },
   {
    "word": "allah haqqı",
@@ -7674,6 +8518,9 @@
    "example": [
     "Ötənilki göstəricilər aşılıb.",
     "Last year's figures have been exceeded."
+   ],
+   "gloss": [
+    "last year's"
    ]
   },
   {
@@ -7695,6 +8542,9 @@
    "example": [
     "Hesabatlılıq və şəffaflıq artırılmalıdır.",
     "Accountability and transparency must be increased."
+   ],
+   "gloss": [
+    "accountability"
    ]
   },
   {
@@ -7721,7 +8571,10 @@
     "Sübh namazından sonra dua müstəhəbdir.",
     "A prayer after dawn prayer is recommended."
    ],
-   "usage": "Ərəb dilindən (مستحب)."
+   "usage": "Ərəb dilindən (مستحب).",
+   "gloss": [
+    "recommended"
+   ]
   },
   {
    "word": "zerdeçal",
@@ -7750,6 +8603,9 @@
    "usage": "Türk dilindən (zerdeçal). Başqa yazılışları: zerdəçal.",
    "aliases": [
     "zerdəçal"
+   ],
+   "gloss": [
+    "turmeric"
    ]
   },
   {
@@ -7771,6 +8627,9 @@
    "example": [
     "Faylın önizləməsi açılmır.",
     "The file preview won't open."
+   ],
+   "gloss": [
+    "preview"
    ]
   },
   {
@@ -7792,6 +8651,9 @@
    "example": [
     "Qələbə hamımızı qürurlandırdı.",
     "The victory made us all proud."
+   ],
+   "gloss": [
+    "make proud"
    ]
   },
   {
@@ -7813,6 +8675,9 @@
    "example": [
     "Stressli bir iş günü idi.",
     "It was a stressful working day."
+   ],
+   "gloss": [
+    "stressful"
    ]
   },
   {
@@ -7834,6 +8699,9 @@
    "example": [
     "Qlütensiz çörək satılır.",
     "Gluten-free bread for sale."
+   ],
+   "gloss": [
+    "gluten-free"
    ]
   },
   {
@@ -7860,7 +8728,10 @@
     "Qlütenə qarşı allergiyası var.",
     "He has a gluten intolerance."
    ],
-   "usage": "Latın dilindən (gluten)."
+   "usage": "Latın dilindən (gluten).",
+   "gloss": [
+    "gluten"
+   ]
   },
   {
    "word": "stabilləşmək",
@@ -7881,6 +8752,9 @@
    "example": [
     "Xəstənin vəziyyəti stabilləşib.",
     "The patient's condition has stabilised."
+   ],
+   "gloss": [
+    "stabilise"
    ]
   },
   {
@@ -7902,6 +8776,9 @@
    "example": [
     "Onun narahatlığı başadüşüləndir.",
     "Her concern is understandable."
+   ],
+   "gloss": [
+    "understandable"
    ]
   },
   {
@@ -7932,7 +8809,10 @@
     "Psixiatrik müayinədən keçib.",
     "He underwent a psychiatric examination."
    ],
-   "usage": "Rus dilindən (психиатрический)."
+   "usage": "Rus dilindən (психиатрический).",
+   "gloss": [
+    "psychiatric"
+   ]
   },
   {
    "word": "qorxuducu",
@@ -7953,6 +8833,9 @@
    "example": [
     "Qorxuducu səslər eşidilirdi.",
     "Frightening sounds could be heard."
+   ],
+   "gloss": [
+    "frightening"
    ]
   },
   {
@@ -7984,7 +8867,10 @@
     "Qardaşım motosikl sürür.",
     "My brother rides a motorcycle."
    ],
-   "usage": "Rus dilindən (мотоцикл). Ədəbi dildə: motosiklet."
+   "usage": "Rus dilindən (мотоцикл). Ədəbi dildə: motosiklet.",
+   "gloss": [
+    "motorcycle"
+   ]
   },
   {
    "word": "qütbləşmək",
@@ -8005,6 +8891,9 @@
    "example": [
     "Cəmiyyət qütbləşib.",
     "Society has become polarised."
+   ],
+   "gloss": [
+    "become polarised"
    ]
   },
   {
@@ -8037,7 +8926,10 @@
     "Sayt kukilərdən istifadə edir.",
     "The site uses cookies."
    ],
-   "usage": "İngilis dilindən (cookie)."
+   "usage": "İngilis dilindən (cookie).",
+   "gloss": [
+    "web cookie"
+   ]
   },
   {
    "word": "antitel",
@@ -8067,7 +8959,10 @@
     "Qanda antitel aşkarlanıb.",
     "Antibodies were found in the blood."
    ],
-   "usage": "Rus dilindən (антитело)."
+   "usage": "Rus dilindən (антитело).",
+   "gloss": [
+    "antibody"
+   ]
   },
   {
    "word": "nəhlət",
@@ -8090,7 +8985,11 @@
     "Şeytana nəhlət!",
     "Curse the devil!"
    ],
-   "usage": "Ədəbi dildə: lənət."
+   "usage": "Ədəbi dildə: lənət.",
+   "gloss": [
+    "curse",
+    "damnation"
+   ]
   },
   {
    "word": "borclanmaq",
@@ -8111,6 +9010,9 @@
    "example": [
     "Ev almaq üçün borclandı.",
     "He went into debt to buy a house."
+   ],
+   "gloss": [
+    "get into debt"
    ]
   },
   {
@@ -8138,7 +9040,10 @@
     "Bu ay stipendiyamı vaxtında aldım.",
     "I got my grant on time this month."
    ],
-   "usage": "Rus dilindən (стипендия). Ədəbi dildə: təqaüd."
+   "usage": "Rus dilindən (стипендия). Ədəbi dildə: təqaüd.",
+   "gloss": [
+    "student grant"
+   ]
   },
   {
    "word": "zımpara",
@@ -8160,7 +9065,10 @@
     "Taxtanı zımpara ilə hamarla.",
     "Smooth the wood with sandpaper."
    ],
-   "usage": "Türk dilindən (zımpara)."
+   "usage": "Türk dilindən (zımpara).",
+   "gloss": [
+    "sandpaper"
+   ]
   },
   {
    "word": "rəqəmsallaşdırılmaq",
@@ -8181,6 +9089,9 @@
    "example": [
     "Arxiv sənədləri rəqəmsallaşdırılır.",
     "Archive documents are being digitised."
+   ],
+   "gloss": [
+    "be digitised"
    ]
   },
   {
@@ -8202,6 +9113,10 @@
    "example": [
     "Bu fikir mediada tirajlanıb.",
     "This idea has been widely repeated in the media."
+   ],
+   "gloss": [
+    "be circulated",
+    "replicated widely"
    ]
   },
   {
@@ -8228,7 +9143,10 @@
     "Həkim analjezik yazdı.",
     "The doctor prescribed a painkiller."
    ],
-   "usage": "İngilis dilindən (analgesic)."
+   "usage": "İngilis dilindən (analgesic).",
+   "gloss": [
+    "painkiller"
+   ]
   },
   {
    "word": "aqressivlik",
@@ -8249,6 +9167,9 @@
    "example": [
     "Uşağın aqressivliyi artıb.",
     "The child has become more aggressive."
+   ],
+   "gloss": [
+    "aggressiveness"
    ]
   },
   {
@@ -8285,7 +9206,10 @@
     "Maşının remeni dəyişilib.",
     "The car's drive belt has been replaced."
    ],
-   "usage": "Rus dilindən (ремень). Ədəbi dildə: kəmər."
+   "usage": "Rus dilindən (ремень). Ədəbi dildə: kəmər.",
+   "gloss": [
+    "belt"
+   ]
   },
   {
    "word": "şəfaət",
@@ -8311,7 +9235,10 @@
     "Peyğəmbərin şəfaətini diləyirik.",
     "We pray for the Prophet's intercession."
    ],
-   "usage": "Ərəb dilindən (شفاعة)."
+   "usage": "Ərəb dilindən (شفاعة).",
+   "gloss": [
+    "intercession"
+   ]
   },
   {
    "word": "antirekord",
@@ -8337,7 +9264,10 @@
     "Manat antirekord qırıb.",
     "The manat has hit a record low."
    ],
-   "usage": "Rus dilindən (антирекорд)."
+   "usage": "Rus dilindən (антирекорд).",
+   "gloss": [
+    "record low"
+   ]
   },
   {
    "word": "restavrasiya",
@@ -8367,7 +9297,10 @@
     "Qala restavrasiyadan sonra açıldı.",
     "The fortress reopened after restoration."
    ],
-   "usage": "Rus dilindən (реставрация)."
+   "usage": "Rus dilindən (реставрация).",
+   "gloss": [
+    "restoration"
+   ]
   },
   {
    "word": "mililitr",
@@ -8393,7 +9326,10 @@
     "Gündə on mililitr için.",
     "Take ten millilitres a day."
    ],
-   "usage": "Fransız dilindən (millilitre)."
+   "usage": "Fransız dilindən (millilitre).",
+   "gloss": [
+    "millilitre"
+   ]
   },
   {
    "word": "loxma",
@@ -8414,6 +9350,10 @@
    "example": [
     "Bir loxma çörək ver.",
     "Give me a morsel of bread."
+   ],
+   "gloss": [
+    "morsel",
+    "mouthful"
    ]
   },
   {
@@ -8441,7 +9381,10 @@
     "Texpasportu maşında saxlama.",
     "Don't keep the registration certificate in the car."
    ],
-   "usage": "Rus dilindən (техпаспорт)."
+   "usage": "Rus dilindən (техпаспорт).",
+   "gloss": [
+    "vehicle registration certificate"
+   ]
   },
   {
    "word": "heşteq",
@@ -8471,6 +9414,9 @@
    "usage": "İngilis dilindən (hashtag). Başqa yazılışları: xeşteq.",
    "aliases": [
     "xeşteq"
+   ],
+   "gloss": [
+    "hashtag"
    ]
   },
   {
@@ -8502,7 +9448,11 @@
     "Telefonun bir il qarantiyası var.",
     "The phone has a one-year warranty."
    ],
-   "usage": "Rus dilindən (гарантия). Ədəbi dildə: zəmanət."
+   "usage": "Rus dilindən (гарантия). Ədəbi dildə: zəmanət.",
+   "gloss": [
+    "guarantee",
+    "warranty"
+   ]
   },
   {
    "word": "hemoroid",
@@ -8528,7 +9478,10 @@
     "Hemoroidin müalicəsi.",
     "Treatment of haemorrhoids."
    ],
-   "usage": "Latın dilindən (haemorrhois)."
+   "usage": "Latın dilindən (haemorrhois).",
+   "gloss": [
+    "haemorrhoids"
+   ]
   },
   {
    "word": "tizer",
@@ -8554,7 +9507,10 @@
     "Yeni filmin tizeri yayımlanıb.",
     "The teaser for the new film has been released."
    ],
-   "usage": "İngilis dilindən (teaser)."
+   "usage": "İngilis dilindən (teaser).",
+   "gloss": [
+    "teaser trailer"
+   ]
   },
   {
    "word": "çaşdırıcı",
@@ -8575,6 +9531,10 @@
    "example": [
     "Reklam çaşdırıcı idi.",
     "The advertisement was misleading."
+   ],
+   "gloss": [
+    "misleading",
+    "confusing"
    ]
   },
   {
@@ -8602,7 +9562,10 @@
     "İnauqurasiya mərasimi bu gün keçiriləcək.",
     "The inauguration ceremony will be held today."
    ],
-   "usage": "Latın dilindən (inauguratio)."
+   "usage": "Latın dilindən (inauguratio).",
+   "gloss": [
+    "inauguration"
+   ]
   },
   {
    "word": "parkovka",
@@ -8629,7 +9592,11 @@
     "Burada parkovka qadağandır.",
     "Parking is forbidden here."
    ],
-   "usage": "Rus dilindən (парковка). Ədəbi dildə: dayanacaq."
+   "usage": "Rus dilindən (парковка). Ədəbi dildə: dayanacaq.",
+   "gloss": [
+    "parking",
+    "car park"
+   ]
   },
   {
    "word": "modernizasiya",
@@ -8655,7 +9622,10 @@
     "Ordunun modernizasiyası davam edir.",
     "The modernisation of the army continues."
    ],
-   "usage": "Rus dilindən (модернизация)."
+   "usage": "Rus dilindən (модернизация).",
+   "gloss": [
+    "modernisation"
+   ]
   },
   {
    "word": "budilnik",
@@ -8682,7 +9652,10 @@
     "Budilniki altıya qur.",
     "Set the alarm for six."
    ],
-   "usage": "Rus dilindən (будильник). Ədəbi dildə: zəngli saat."
+   "usage": "Rus dilindən (будильник). Ədəbi dildə: zəngli saat.",
+   "gloss": [
+    "alarm clock"
+   ]
   },
   {
    "word": "formatlaşdırmaq",
@@ -8703,6 +9676,9 @@
    "example": [
     "Fleşkanı formatlaşdır.",
     "Format the flash drive."
+   ],
+   "gloss": [
+    "format"
    ]
   },
   {
@@ -8724,6 +9700,9 @@
    "example": [
     "Disk formatlandı, fayllar silindi.",
     "The disk was formatted and the files deleted."
+   ],
+   "gloss": [
+    "be formatted"
    ]
   },
   {
@@ -8745,6 +9724,9 @@
    "example": [
     "Ekofəallar aksiya keçirib.",
     "Environmental activists held a protest."
+   ],
+   "gloss": [
+    "environmental activist"
    ]
   },
   {
@@ -8771,7 +9753,10 @@
     "Kartofu fritözdə qızart.",
     "Fry the potatoes in the deep fryer."
    ],
-   "usage": "Fransız dilindən (friteuse)."
+   "usage": "Fransız dilindən (friteuse).",
+   "gloss": [
+    "deep fryer"
+   ]
   },
   {
    "word": "tilavət",
@@ -8797,7 +9782,10 @@
     "Məclisdə Quran tilavəti oldu.",
     "There was a Quran recitation at the gathering."
    ],
-   "usage": "Ərəb dilindən (تلاوة)."
+   "usage": "Ərəb dilindən (تلاوة).",
+   "gloss": [
+    "recitation"
+   ]
   },
   {
    "word": "lazanya",
@@ -8823,7 +9811,10 @@
     "Axşam lazanya bişirdim.",
     "I made lasagne for dinner."
    ],
-   "usage": "İtalyan dilindən (lasagna)."
+   "usage": "İtalyan dilindən (lasagna).",
+   "gloss": [
+    "lasagne"
+   ]
   },
   {
    "word": "doğaçlama",
@@ -8845,7 +9836,10 @@
     "Aktyor səhnədə doğaçlama etdi.",
     "The actor improvised on stage."
    ],
-   "usage": "Türk dilindən (doğaçlama)."
+   "usage": "Türk dilindən (doğaçlama).",
+   "gloss": [
+    "improvisation"
+   ]
   },
   {
    "word": "girovluq",
@@ -8866,6 +9860,9 @@
    "example": [
     "Otuz il girovluqda qalan torpaqlar.",
     "Lands held captive for thirty years."
+   ],
+   "gloss": [
+    "captivity"
    ]
   },
   {
@@ -8896,7 +9893,11 @@
     "Uşağın kaprizləri bitmir.",
     "The child's tantrums never end."
    ],
-   "usage": "Rus dilindən (каприз)."
+   "usage": "Rus dilindən (каприз).",
+   "gloss": [
+    "whim",
+    "tantrum"
+   ]
   },
   {
    "word": "kaprizli",
@@ -8917,6 +9918,10 @@
    "example": [
     "Kaprizli uşaq hər şeyə ağlayır.",
     "The fussy child cries at everything."
+   ],
+   "gloss": [
+    "capricious",
+    "fussy"
    ]
   },
   {
@@ -8944,7 +9949,10 @@
     "Təkərin rulmanı səs salır.",
     "The wheel bearing is making a noise."
    ],
-   "usage": "Türk dilindən (rulman)."
+   "usage": "Türk dilindən (rulman).",
+   "gloss": [
+    "ball bearing"
+   ]
   },
   {
    "word": "hipotetik",
@@ -8974,7 +9982,10 @@
     "Bu, hipotetik bir sualdır.",
     "That's a hypothetical question."
    ],
-   "usage": "İngilis dilindən (hypothetical)."
+   "usage": "İngilis dilindən (hypothetical).",
+   "gloss": [
+    "hypothetical"
+   ]
   },
   {
    "word": "repressiv",
@@ -9000,7 +10011,10 @@
     "Repressiv rejim.",
     "A repressive regime."
    ],
-   "usage": "Rus dilindən (репрессивный)."
+   "usage": "Rus dilindən (репрессивный).",
+   "gloss": [
+    "repressive"
+   ]
   },
   {
    "word": "simpatik",
@@ -9031,7 +10045,11 @@
     "Simpatik oğlandır.",
     "He's a nice-looking guy."
    ],
-   "usage": "Rus dilindən (симпатичный)."
+   "usage": "Rus dilindən (симпатичный).",
+   "gloss": [
+    "likeable",
+    "attractive"
+   ]
   },
   {
    "word": "kontrplak",
@@ -9057,7 +10075,10 @@
     "Rəfləri kontrplakdan düzəltdik.",
     "We made the shelves from plywood."
    ],
-   "usage": "Türk dilindən (kontrplak)."
+   "usage": "Türk dilindən (kontrplak).",
+   "gloss": [
+    "plywood"
+   ]
   },
   {
    "word": "plasebo",
@@ -9083,7 +10104,10 @@
     "Plasebo effekti.",
     "The placebo effect."
    ],
-   "usage": "Latın dilindən (placebo)."
+   "usage": "Latın dilindən (placebo).",
+   "gloss": [
+    "placebo"
+   ]
   },
   {
    "word": "futzalçı",
@@ -9104,6 +10128,9 @@
    "example": [
     "Futzalçılarımız qalib gəldi.",
     "Our futsal players won."
+   ],
+   "gloss": [
+    "futsal player"
    ]
   },
   {
@@ -9134,7 +10161,10 @@
     "Avtomobilin eksteryeri yenilənib.",
     "The car's exterior has been updated."
    ],
-   "usage": "Fransız dilindən (extérieur)."
+   "usage": "Fransız dilindən (extérieur).",
+   "gloss": [
+    "exterior"
+   ]
   },
   {
    "word": "intervyu",
@@ -9160,7 +10190,10 @@
     "Jurnalistə intervyu verdi.",
     "He gave an interview to a journalist."
    ],
-   "usage": "İngilis dilindən (interview)."
+   "usage": "İngilis dilindən (interview).",
+   "gloss": [
+    "interview"
+   ]
   },
   {
    "word": "salafan",
@@ -9191,6 +10224,10 @@
    "aliases": [
     "salofan",
     "salafon"
+   ],
+   "gloss": [
+    "plastic bag",
+    "cellophane"
    ]
   },
   {
@@ -9212,6 +10249,10 @@
    "example": [
     "Oyun heç-heçə sonlandı.",
     "The game ended in a draw."
+   ],
+   "gloss": [
+    "come to an end",
+    "end"
    ]
   },
   {
@@ -9242,7 +10283,10 @@
     "Spekulyativ qiymət artımı.",
     "A speculative price increase."
    ],
-   "usage": "İngilis dilindən (speculative)."
+   "usage": "İngilis dilindən (speculative).",
+   "gloss": [
+    "speculative"
+   ]
   },
   {
    "word": "rastlanmaq",
@@ -9263,6 +10307,10 @@
    "example": [
     "Bu bitkiyə dağlarda rastlanır.",
     "This plant is found in the mountains."
+   ],
+   "gloss": [
+    "be encountered",
+    "found"
    ]
   },
   {
@@ -9284,6 +10332,9 @@
    "example": [
     "Tədbirdə iştirakçılar şəbəkələşdi.",
     "At the event the participants networked."
+   ],
+   "gloss": [
+    "network"
    ]
   },
   {
@@ -9305,6 +10356,9 @@
    "example": [
     "Proqram güncəllənib.",
     "The app has been updated."
+   ],
+   "gloss": [
+    "be updated"
    ]
   },
   {
@@ -9326,6 +10380,9 @@
    "example": [
     "Valyuta dəyərsizləşib.",
     "The currency has depreciated."
+   ],
+   "gloss": [
+    "lose value"
    ]
   },
   {
@@ -9357,7 +10414,10 @@
     "Pleylistimə bu mahnını əlavə etdim.",
     "I added this song to my playlist."
    ],
-   "usage": "İngilis dilindən (playlist)."
+   "usage": "İngilis dilindən (playlist).",
+   "gloss": [
+    "playlist"
+   ]
   },
   {
    "word": "fiberqlas",
@@ -9383,7 +10443,10 @@
     "Qayıq fiberqlasdandır.",
     "The boat is made of fibreglass."
    ],
-   "usage": "İngilis dilindən (fibreglass)."
+   "usage": "İngilis dilindən (fibreglass).",
+   "gloss": [
+    "fibreglass"
+   ]
   },
   {
    "word": "krizis",
@@ -9413,7 +10476,10 @@
     "Maliyyə krizisi başladı.",
     "A financial crisis began."
    ],
-   "usage": "Rus dilindən (кризис)."
+   "usage": "Rus dilindən (кризис).",
+   "gloss": [
+    "crisis"
+   ]
   },
   {
    "word": "baget",
@@ -9439,7 +10505,10 @@
     "Səhər baget aldım.",
     "I bought a baguette in the morning."
    ],
-   "usage": "Fransız dilindən (baguette)."
+   "usage": "Fransız dilindən (baguette).",
+   "gloss": [
+    "baguette"
+   ]
   },
   {
    "word": "mazol",
@@ -9466,7 +10535,11 @@
     "Yeni ayaqqabı mazol saldı.",
     "The new shoes gave me blisters."
    ],
-   "usage": "Rus dilindən (мозоль). Ədəbi dildə: döyənək."
+   "usage": "Rus dilindən (мозоль). Ədəbi dildə: döyənək.",
+   "gloss": [
+    "callus",
+    "blister"
+   ]
   },
   {
    "word": "avtoqəza",
@@ -9487,6 +10560,9 @@
    "example": [
     "Avtoqəzada iki nəfər yaralanıb.",
     "Two people were injured in a car crash."
+   ],
+   "gloss": [
+    "car crash"
    ]
   },
   {
@@ -9518,7 +10594,11 @@
     "Bağda besedka tikdik.",
     "We built a gazebo in the garden."
    ],
-   "usage": "Rus dilindən (беседка). Ədəbi dildə: çardaq."
+   "usage": "Rus dilindən (беседка). Ədəbi dildə: çardaq.",
+   "gloss": [
+    "gazebo",
+    "summer-house"
+   ]
   },
   {
    "word": "animator",
@@ -9553,7 +10633,10 @@
     "Ad gününə animator dəvət etdik.",
     "We invited an entertainer to the birthday party."
    ],
-   "usage": "Rus dilindən (аниматор)."
+   "usage": "Rus dilindən (аниматор).",
+   "gloss": [
+    "entertainer"
+   ]
   },
   {
    "word": "anoreksiya",
@@ -9579,7 +10662,10 @@
     "Anoreksiya ciddi xəstəlikdir.",
     "Anorexia is a serious illness."
    ],
-   "usage": "Latın dilindən (anorexia)."
+   "usage": "Latın dilindən (anorexia).",
+   "gloss": [
+    "anorexia"
+   ]
   },
   {
    "word": "fləşmob",
@@ -9605,7 +10691,10 @@
     "Meydanda fləşmob keçirildi.",
     "A flash mob was held in the square."
    ],
-   "usage": "İngilis dilindən (flash mob)."
+   "usage": "İngilis dilindən (flash mob).",
+   "gloss": [
+    "flash mob"
+   ]
   },
   {
    "word": "hakaton",
@@ -9631,7 +10720,10 @@
     "Universitetdə hakaton keçirildi.",
     "A hackathon was held at the university."
    ],
-   "usage": "İngilis dilindən (hackathon)."
+   "usage": "İngilis dilindən (hackathon).",
+   "gloss": [
+    "hackathon"
+   ]
   },
   {
    "word": "proqramist",
@@ -9658,7 +10750,10 @@
     "Oğlum proqramist işləyir.",
     "My son works as a programmer."
    ],
-   "usage": "Rus dilindən (программист). Ədəbi dildə: proqramçı."
+   "usage": "Rus dilindən (программист). Ədəbi dildə: proqramçı.",
+   "gloss": [
+    "programmer"
+   ]
   },
   {
    "word": "moderasiya",
@@ -9688,7 +10783,10 @@
     "Şərhlər moderasiyadan sonra görünür.",
     "Comments appear after moderation."
    ],
-   "usage": "İngilis dilindən (moderation)."
+   "usage": "İngilis dilindən (moderation).",
+   "gloss": [
+    "moderation"
+   ]
   },
   {
    "word": "məğfirət",
@@ -9714,7 +10812,10 @@
     "Allah məğfirət eləsin.",
     "May God forgive him."
    ],
-   "usage": "Ərəb dilindən (مغفرة)."
+   "usage": "Ərəb dilindən (مغفرة).",
+   "gloss": [
+    "divine forgiveness"
+   ]
   },
   {
    "word": "ortoped",
@@ -9744,7 +10845,10 @@
     "Ortoped dizimi müayinə etdi.",
     "The orthopaedist examined my knee."
    ],
-   "usage": "Rus dilindən (ортопед)."
+   "usage": "Rus dilindən (ортопед).",
+   "gloss": [
+    "orthopaedist"
+   ]
   },
   {
    "word": "tonzillit",
@@ -9770,7 +10874,10 @@
     "Uşaqda tonzillit var.",
     "The child has tonsillitis."
    ],
-   "usage": "Latın dilindən (tonsillitis)."
+   "usage": "Latın dilindən (tonsillitis).",
+   "gloss": [
+    "tonsillitis"
+   ]
   },
   {
    "word": "paprika",
@@ -9800,7 +10907,10 @@
     "Kartofun üstünə paprika səp.",
     "Sprinkle paprika on the potatoes."
    ],
-   "usage": "Macar dilindən (paprika)."
+   "usage": "Macar dilindən (paprika).",
+   "gloss": [
+    "paprika"
+   ]
   },
   {
    "word": "dieta",
@@ -9834,6 +10944,9 @@
    "usage": "Rus dilindən (диета). Ədəbi dildə: pəhriz. Başqa yazılışları: diyeta.",
    "aliases": [
     "diyeta"
+   ],
+   "gloss": [
+    "diet"
    ]
   },
   {
@@ -9856,7 +10969,10 @@
     "Birinci taym heç-heçə bitdi.",
     "The first half ended in a draw."
    ],
-   "usage": "İngilis dilindən (time)."
+   "usage": "İngilis dilindən (time).",
+   "gloss": [
+    "half"
+   ]
   },
   {
    "word": "vizajist",
@@ -9886,7 +11002,10 @@
     "Gəlinin makiyajını vizajist edib.",
     "A make-up artist did the bride's make-up."
    ],
-   "usage": "Fransız dilindən (visagiste)."
+   "usage": "Fransız dilindən (visagiste).",
+   "gloss": [
+    "make-up artist"
+   ]
   },
   {
    "word": "sfinks",
@@ -9916,7 +11035,10 @@
     "Misirdə sfinksi gördük.",
     "We saw the Sphinx in Egypt."
    ],
-   "usage": "Yunan dilindən (Σφίγξ)."
+   "usage": "Yunan dilindən (Σφίγξ).",
+   "gloss": [
+    "sphinx"
+   ]
   },
   {
    "word": "rasxodnik",
@@ -9943,7 +11065,10 @@
     "Rasxodnikləri vaxtında dəyişilib.",
     "The consumables have been changed on time."
    ],
-   "usage": "Rus dilindən (расходник)."
+   "usage": "Rus dilindən (расходник).",
+   "gloss": [
+    "consumables"
+   ]
   },
   {
    "word": "basseyn",
@@ -9975,7 +11100,10 @@
     "Uşaqlar basseynə gedir.",
     "The children go to the pool."
    ],
-   "usage": "Rus dilindən (бассейн). Ədəbi dildə: hovuz."
+   "usage": "Rus dilindən (бассейн). Ədəbi dildə: hovuz.",
+   "gloss": [
+    "swimming pool"
+   ]
   },
   {
    "word": "nakladka",
@@ -10011,7 +11139,10 @@
     "Nakladkalar yeyilib.",
     "The brake pads are worn."
    ],
-   "usage": "Rus dilindən (накладка)."
+   "usage": "Rus dilindən (накладка).",
+   "gloss": [
+    "brake pad"
+   ]
   },
   {
    "word": "kolleqa",
@@ -10041,7 +11172,10 @@
     "Kolleqamla görüşə gedirəm.",
     "I'm going to a meeting with a colleague."
    ],
-   "usage": "Rus dilindən (коллега)."
+   "usage": "Rus dilindən (коллега).",
+   "gloss": [
+    "colleague"
+   ]
   },
   {
    "word": "otit",
@@ -10067,7 +11201,10 @@
     "Uşağa otit diaqnozu qoyuldu.",
     "The child was diagnosed with an ear infection."
    ],
-   "usage": "Rus dilindən (отит)."
+   "usage": "Rus dilindən (отит).",
+   "gloss": [
+    "otitis"
+   ]
   },
   {
    "word": "bullinq",
@@ -10093,7 +11230,10 @@
     "Məktəbdə bullinqə qarşı mübarizə.",
     "Fighting bullying at school."
    ],
-   "usage": "İngilis dilindən (bullying)."
+   "usage": "İngilis dilindən (bullying).",
+   "gloss": [
+    "bullying"
+   ]
   },
   {
    "word": "cahiliyyət",
@@ -10119,7 +11259,11 @@
     "Cahiliyyət dövrünün adətləri.",
     "The customs of the pre-Islamic era."
    ],
-   "usage": "Ərəb dilindən (جاهلية)."
+   "usage": "Ərəb dilindən (جاهلية).",
+   "gloss": [
+    "ignorance",
+    "pre-islamic era"
+   ]
   },
   {
    "word": "cımbız",
@@ -10145,7 +11289,10 @@
     "Qaşlarını cımbızla düzəldir.",
     "She shapes her eyebrows with tweezers."
    ],
-   "usage": "Türk dilindən (cımbız)."
+   "usage": "Türk dilindən (cımbız).",
+   "gloss": [
+    "tweezers"
+   ]
   },
   {
    "word": "empatik",
@@ -10171,7 +11318,10 @@
     "O, çox empatik insandır.",
     "She is a very empathetic person."
    ],
-   "usage": "İngilis dilindən (empathetic)."
+   "usage": "İngilis dilindən (empathetic).",
+   "gloss": [
+    "empathetic"
+   ]
   },
   {
    "word": "dadlandırıcı",
@@ -10192,6 +11342,9 @@
    "example": [
     "Süni dadlandırıcılar.",
     "Artificial flavourings."
+   ],
+   "gloss": [
+    "flavouring"
    ]
   },
   {
@@ -10219,7 +11372,10 @@
     "Trolların şərhlərinə fikir vermə.",
     "Don't pay attention to the trolls' comments."
    ],
-   "usage": "İngilis dilindən (troll)."
+   "usage": "İngilis dilindən (troll).",
+   "gloss": [
+    "internet troll"
+   ]
   },
   {
    "word": "qlikogen",
@@ -10249,7 +11405,10 @@
     "Əzələlərdə qlikogen azalır.",
     "Glycogen in the muscles is depleted."
    ],
-   "usage": "Rus dilindən (гликоген)."
+   "usage": "Rus dilindən (гликоген).",
+   "gloss": [
+    "glycogen"
+   ]
   },
   {
    "word": "manipulyator",
@@ -10284,7 +11443,10 @@
     "Maşını manipulyatorla apardılar.",
     "They towed the car away with a crane truck."
    ],
-   "usage": "Rus dilindən (манипулятор)."
+   "usage": "Rus dilindən (манипулятор).",
+   "gloss": [
+    "manipulator"
+   ]
   },
   {
    "word": "asimptomatik",
@@ -10310,7 +11472,10 @@
     "Asimptomatik daşıyıcılar.",
     "Asymptomatic carriers."
    ],
-   "usage": "İngilis dilindən (asymptomatic)."
+   "usage": "İngilis dilindən (asymptomatic).",
+   "gloss": [
+    "asymptomatic"
+   ]
   },
   {
    "word": "epoksid",
@@ -10336,7 +11501,10 @@
     "Masanın üstünə epoksid tökülüb.",
     "Epoxy resin has been poured over the tabletop."
    ],
-   "usage": "İngilis dilindən (epoxy)."
+   "usage": "İngilis dilindən (epoxy).",
+   "gloss": [
+    "epoxy resin"
+   ]
   },
   {
    "word": "naves",
@@ -10367,7 +11535,11 @@
     "Maşın üçün naves düzəltdik.",
     "We built a carport canopy."
    ],
-   "usage": "Rus dilindən (навес). Ədəbi dildə: talvar."
+   "usage": "Rus dilindən (навес). Ədəbi dildə: talvar.",
+   "gloss": [
+    "canopy",
+    "awning"
+   ]
   },
   {
    "word": "dubinka",
@@ -10398,7 +11570,10 @@
     "Polis dubinka ilə silahlanmışdı.",
     "The police were armed with truncheons."
    ],
-   "usage": "Rus dilindən (дубинка). Ədəbi dildə: dəyənək."
+   "usage": "Rus dilindən (дубинка). Ədəbi dildə: dəyənək.",
+   "gloss": [
+    "truncheon"
+   ]
   },
   {
    "word": "hacamat",
@@ -10424,7 +11599,10 @@
     "Hacamat etdirdi.",
     "He had cupping therapy."
    ],
-   "usage": "Ərəb dilindən (حجامة)."
+   "usage": "Ərəb dilindən (حجامة).",
+   "gloss": [
+    "cupping"
+   ]
   },
   {
    "word": "şirnikləndirici",
@@ -10445,6 +11623,10 @@
    "example": [
     "Şirnikləndirici təklif.",
     "A tempting offer."
+   ],
+   "gloss": [
+    "tempting",
+    "enticing"
    ]
   },
   {
@@ -10475,7 +11657,10 @@
     "Mausu sol tərəfə qoy.",
     "Put the mouse on the left."
    ],
-   "usage": "İngilis dilindən (mouse)."
+   "usage": "İngilis dilindən (mouse).",
+   "gloss": [
+    "computer mouse"
+   ]
   },
   {
    "word": "bipolyar",
@@ -10501,7 +11686,10 @@
     "Bipolyar pozuntu.",
     "Bipolar disorder."
    ],
-   "usage": "İngilis dilindən (bipolar)."
+   "usage": "İngilis dilindən (bipolar).",
+   "gloss": [
+    "bipolar"
+   ]
   },
   {
    "word": "həzmsizlik",
@@ -10522,6 +11710,9 @@
    "example": [
     "Ağır yeməkdən həzmsizlik oldu.",
     "Heavy food gave him indigestion."
+   ],
+   "gloss": [
+    "indigestion"
    ]
   },
   {
@@ -10548,7 +11739,10 @@
     "Bəzi meyvələr afrodizyak sayılır.",
     "Some fruits are considered aphrodisiacs."
    ],
-   "usage": "İngilis dilindən (aphrodisiac)."
+   "usage": "İngilis dilindən (aphrodisiac).",
+   "gloss": [
+    "aphrodisiac"
+   ]
   },
   {
    "word": "qadcet",
@@ -10578,7 +11772,10 @@
     "Yeni qadcetlərin təqdimatı.",
     "A launch of new gadgets."
    ],
-   "usage": "İngilis dilindən (gadget)."
+   "usage": "İngilis dilindən (gadget).",
+   "gloss": [
+    "gadget"
+   ]
   },
   {
    "word": "broş",
@@ -10604,7 +11801,10 @@
     "Gümüş broş taxmışdı.",
     "She was wearing a silver brooch."
    ],
-   "usage": "Fransız dilindən (broche)."
+   "usage": "Fransız dilindən (broche).",
+   "gloss": [
+    "brooch"
+   ]
   },
   {
    "word": "forklift",
@@ -10630,7 +11830,10 @@
     "Anbarda forklift sürür.",
     "He drives a forklift in the warehouse."
    ],
-   "usage": "İngilis dilindən (forklift)."
+   "usage": "İngilis dilindən (forklift).",
+   "gloss": [
+    "forklift truck"
+   ]
   },
   {
    "word": "tiktoker",
@@ -10657,7 +11860,10 @@
     "Tanınmış tiktoker reklama çəkilib.",
     "A well-known TikToker has appeared in an advert."
    ],
-   "usage": "İngilis dilindən (TikToker)."
+   "usage": "İngilis dilindən (TikToker).",
+   "gloss": [
+    "tiktoker"
+   ]
   },
   {
    "word": "çatbot",
@@ -10684,7 +11890,10 @@
     "Bankın çatbotu suallara cavab verir.",
     "The bank's chatbot answers questions."
    ],
-   "usage": "İngilis dilindən (chatbot)."
+   "usage": "İngilis dilindən (chatbot).",
+   "gloss": [
+    "chatbot"
+   ]
   },
   {
    "word": "endometrioz",
@@ -10714,7 +11923,10 @@
     "Endometriozun müalicəsi.",
     "Treatment of endometriosis."
    ],
-   "usage": "İngilis dilindən (endometriosis)."
+   "usage": "İngilis dilindən (endometriosis).",
+   "gloss": [
+    "endometriosis"
+   ]
   },
   {
    "word": "müraciətçi",
@@ -10735,6 +11947,9 @@
    "example": [
     "Müraciətçilər qəbul edildi.",
     "The applicants were received."
+   ],
+   "gloss": [
+    "applicant"
    ]
   },
   {
@@ -10771,7 +11986,11 @@
     "Tortu lopatka ilə götür.",
     "Lift the cake with a spatula."
    ],
-   "usage": "Rus dilindən (лопатка)."
+   "usage": "Rus dilindən (лопатка).",
+   "gloss": [
+    "small spade",
+    "spatula"
+   ]
   },
   {
    "word": "antihistamin",
@@ -10797,7 +12016,10 @@
     "Allergiya üçün antihistamin içdim.",
     "I took an antihistamine for my allergy."
    ],
-   "usage": "İngilis dilindən (antihistamine)."
+   "usage": "İngilis dilindən (antihistamine).",
+   "gloss": [
+    "antihistamine"
+   ]
   },
   {
    "word": "veloyürüş",
@@ -10818,6 +12040,9 @@
    "example": [
     "Şəhərdə veloyürüş keçirildi.",
     "A cycling rally was held in the city."
+   ],
+   "gloss": [
+    "cycling rally"
    ]
   },
   {
@@ -10844,7 +12069,10 @@
     "İdmançıda anabolik aşkarlanıb.",
     "Anabolic steroids were found in the athlete."
    ],
-   "usage": "İngilis dilindən (anabolic)."
+   "usage": "İngilis dilindən (anabolic).",
+   "gloss": [
+    "anabolic steroid"
+   ]
   },
   {
    "word": "bloklayıcı",
@@ -10865,6 +12093,9 @@
    "example": [
     "Reklam bloklayıcı proqram.",
     "An ad-blocker app."
+   ],
+   "gloss": [
+    "blocker"
    ]
   },
   {
@@ -10891,7 +12122,10 @@
     "Monomerlərdən polimer alınır.",
     "Polymers are made from monomers."
    ],
-   "usage": "İngilis dilindən (monomer)."
+   "usage": "İngilis dilindən (monomer).",
+   "gloss": [
+    "monomer"
+   ]
   },
   {
    "word": "kardamon",
@@ -10924,6 +12158,9 @@
    "usage": "Rus dilindən (кардамон). Başqa yazılışları: kardamom.",
    "aliases": [
     "kardamom"
+   ],
+   "gloss": [
+    "cardamom"
    ]
   },
   {
@@ -10946,7 +12183,10 @@
     "Müalicədən sonra relaps olmadı.",
     "There was no relapse after treatment."
    ],
-   "usage": "İngilis dilindən (relapse)."
+   "usage": "İngilis dilindən (relapse).",
+   "gloss": [
+    "relapse"
+   ]
   },
   {
    "word": "apnoe",
@@ -10975,6 +12215,9 @@
    "usage": "Latın dilindən (apnoea). Başqa yazılışları: apnoye.",
    "aliases": [
     "apnoye"
+   ],
+   "gloss": [
+    "apnoea"
    ]
   },
   {
@@ -11001,7 +12244,10 @@
     "Laparoskopik əməliyyat.",
     "Laparoscopic surgery."
    ],
-   "usage": "İngilis dilindən (laparoscopic)."
+   "usage": "İngilis dilindən (laparoscopic).",
+   "gloss": [
+    "laparoscopic"
+   ]
   },
   {
    "word": "steviya",
@@ -11027,7 +12273,10 @@
     "Çaya şəkər əvəzinə steviya qoyur.",
     "She puts stevia in her tea instead of sugar."
    ],
-   "usage": "Latın dilindən (stevia)."
+   "usage": "Latın dilindən (stevia).",
+   "gloss": [
+    "stevia"
+   ]
   },
   {
    "word": "qlikemik",
@@ -11053,7 +12302,10 @@
     "Qlikemik indeks.",
     "The glycaemic index."
    ],
-   "usage": "İngilis dilindən (glycaemic)."
+   "usage": "İngilis dilindən (glycaemic).",
+   "gloss": [
+    "glycaemic"
+   ]
   },
   {
    "word": "təəccübləndirici",
@@ -11074,6 +12326,9 @@
    "example": [
     "Nəticə təəccübləndirici idi.",
     "The result was surprising."
+   ],
+   "gloss": [
+    "surprising"
    ]
   },
   {
@@ -11104,7 +12359,10 @@
     "Məktəbi eksternat bitirdi.",
     "He finished school as an external student."
    ],
-   "usage": "Rus dilindən (экстернат)."
+   "usage": "Rus dilindən (экстернат).",
+   "gloss": [
+    "external study"
+   ]
   },
   {
    "word": "teryer",
@@ -11134,7 +12392,10 @@
     "Kiçik bir teryer saxlayırlar.",
     "They keep a little terrier."
    ],
-   "usage": "İngilis dilindən (terrier)."
+   "usage": "İngilis dilindən (terrier).",
+   "gloss": [
+    "terrier"
+   ]
   },
   {
    "word": "uretra",
@@ -11160,7 +12421,10 @@
     "Uretra iltihabı.",
     "Inflammation of the urethra."
    ],
-   "usage": "Yunan dilindən (οὐρήθρα)."
+   "usage": "Yunan dilindən (οὐρήθρα).",
+   "gloss": [
+    "urethra"
+   ]
   },
   {
    "word": "provokativ",
@@ -11186,7 +12450,10 @@
     "Provokativ bəyanat.",
     "A provocative statement."
    ],
-   "usage": "İngilis dilindən (provocative)."
+   "usage": "İngilis dilindən (provocative).",
+   "gloss": [
+    "provocative"
+   ]
   },
   {
    "word": "prodakşn",
@@ -11212,7 +12479,11 @@
     "Klipi tanınmış prodakşn çəkib.",
     "A well-known production company shot the video."
    ],
-   "usage": "İngilis dilindən (production)."
+   "usage": "İngilis dilindən (production).",
+   "gloss": [
+    "production company",
+    "production"
+   ]
   },
   {
    "word": "şokedici",
@@ -11233,6 +12504,9 @@
    "example": [
     "Şokedici görüntülər yayılıb.",
     "Shocking footage has spread."
+   ],
+   "gloss": [
+    "shocking"
    ]
   },
   {
@@ -11259,7 +12533,10 @@
     "Kolonizasiya tarixi.",
     "The history of colonisation."
    ],
-   "usage": "Rus dilindən (колонизация)."
+   "usage": "Rus dilindən (колонизация).",
+   "gloss": [
+    "colonisation"
+   ]
   },
   {
    "word": "səbəbiyyət",
@@ -11280,6 +12557,9 @@
    "example": [
     "Səbəbiyyət əlaqəsi sübut olunmalıdır.",
     "The causal link must be proven."
+   ],
+   "gloss": [
+    "causality"
    ]
   },
   {
@@ -11306,7 +12586,10 @@
     "Kompüterə troyan düşüb.",
     "The computer has a Trojan."
    ],
-   "usage": "İngilis dilindən (Trojan)."
+   "usage": "İngilis dilindən (Trojan).",
+   "gloss": [
+    "trojan"
+   ]
   },
   {
    "word": "uşaq pulu",
@@ -11353,7 +12636,10 @@
     "Qızdırma üçün parasetamol içdi.",
     "He took paracetamol for the fever."
    ],
-   "usage": "İngilis dilindən (paracetamol)."
+   "usage": "İngilis dilindən (paracetamol).",
+   "gloss": [
+    "paracetamol"
+   ]
   },
   {
    "word": "işəqəbul",
@@ -11374,6 +12660,10 @@
    "example": [
     "İşəqəbul müsabiqəsi elan olunub.",
     "A recruitment competition has been announced."
+   ],
+   "gloss": [
+    "recruitment",
+    "hiring"
    ]
   },
   {
@@ -11396,7 +12686,10 @@
     "İki kombo sifariş etdik.",
     "We ordered two combos."
    ],
-   "usage": "İngilis dilindən (combo)."
+   "usage": "İngilis dilindən (combo).",
+   "gloss": [
+    "combo"
+   ]
   },
   {
    "word": "maksimalist",
@@ -11426,7 +12719,10 @@
     "O, işdə maksimalistdir.",
     "She's a maximalist at work."
    ],
-   "usage": "Rus dilindən (максималист)."
+   "usage": "Rus dilindən (максималист).",
+   "gloss": [
+    "maximalist"
+   ]
   },
   {
    "word": "zamşa",
@@ -11457,7 +12753,10 @@
     "Zamşa ayaqqabı.",
     "Suede shoes."
    ],
-   "usage": "Rus dilindən (замша)."
+   "usage": "Rus dilindən (замша).",
+   "gloss": [
+    "suede"
+   ]
   },
   {
    "word": "qiqavat",
@@ -11483,7 +12782,10 @@
     "Stansiyanın gücü bir qiqavatdır.",
     "The station's capacity is one gigawatt."
    ],
-   "usage": "İngilis dilindən (gigawatt)."
+   "usage": "İngilis dilindən (gigawatt).",
+   "gloss": [
+    "gigawatt"
+   ]
   },
   {
    "word": "destinasiya",
@@ -11509,7 +12811,10 @@
     "Bakı populyar destinasiyadır.",
     "Baku is a popular destination."
    ],
-   "usage": "İngilis dilindən (destination)."
+   "usage": "İngilis dilindən (destination).",
+   "gloss": [
+    "destination"
+   ]
   },
   {
    "word": "retvit",
@@ -11536,7 +12841,10 @@
     "Postu retvit etdi.",
     "He retweeted the post."
    ],
-   "usage": "İngilis dilindən (retweet)."
+   "usage": "İngilis dilindən (retweet).",
+   "gloss": [
+    "retweet"
+   ]
   },
   {
    "word": "hipnotik",
@@ -11562,7 +12870,10 @@
     "Hipnotik musiqi.",
     "Hypnotic music."
    ],
-   "usage": "İngilis dilindən (hypnotic)."
+   "usage": "İngilis dilindən (hypnotic).",
+   "gloss": [
+    "hypnotic"
+   ]
   },
   {
    "word": "industriya",
@@ -11588,7 +12899,10 @@
     "Moda industriyası.",
     "The fashion industry."
    ],
-   "usage": "Rus dilindən (индустрия)."
+   "usage": "Rus dilindən (индустрия).",
+   "gloss": [
+    "industry"
+   ]
   },
   {
    "word": "psixoaktiv",
@@ -11614,7 +12928,10 @@
     "Psixoaktiv maddələr.",
     "Psychoactive substances."
    ],
-   "usage": "İngilis dilindən (psychoactive)."
+   "usage": "İngilis dilindən (psychoactive).",
+   "gloss": [
+    "psychoactive"
+   ]
   },
   {
    "word": "deeskalasiya",
@@ -11641,7 +12958,10 @@
     "Tərəflər deeskalasiyaya çağırılır.",
     "The sides are urged to de-escalate."
    ],
-   "usage": "İngilis dilindən (de-escalation)."
+   "usage": "İngilis dilindən (de-escalation).",
+   "gloss": [
+    "de-escalation"
+   ]
   },
   {
    "word": "aqressivləşmək",
@@ -11662,6 +12982,9 @@
    "example": [
     "İt birdən aqressivləşdi.",
     "The dog suddenly became aggressive."
+   ],
+   "gloss": [
+    "become aggressive"
    ]
   },
   {
@@ -11688,7 +13011,10 @@
     "Kikboks üzrə çempion.",
     "A kickboxing champion."
    ],
-   "usage": "İngilis dilindən (kickboxing)."
+   "usage": "İngilis dilindən (kickboxing).",
+   "gloss": [
+    "kickboxing"
+   ]
   },
   {
    "word": "sorğulanmaq",
@@ -11709,6 +13035,9 @@
    "example": [
     "Qərar sorğulanır.",
     "The decision is being questioned."
+   ],
+   "gloss": [
+    "be questioned"
    ]
   },
   {
@@ -11735,7 +13064,10 @@
     "Festivalın nominantları açıqlandı.",
     "The festival's nominees have been announced."
    ],
-   "usage": "Rus dilindən (номинант)."
+   "usage": "Rus dilindən (номинант).",
+   "gloss": [
+    "nominee"
+   ]
   },
   {
    "word": "lyuks",
@@ -11761,7 +13093,11 @@
     "Oteldə lyuks otaq.",
     "A deluxe hotel room."
    ],
-   "usage": "Fransız dilindən (luxe)."
+   "usage": "Fransız dilindən (luxe).",
+   "gloss": [
+    "luxury",
+    "deluxe"
+   ]
   },
   {
    "word": "işədüzəltmə",
@@ -11782,6 +13118,9 @@
    "example": [
     "İşədüzəltmə mərkəzi.",
     "A job placement centre."
+   ],
+   "gloss": [
+    "job placement"
    ]
   },
   {
@@ -11808,7 +13147,10 @@
     "Kalendula kremi.",
     "Calendula cream."
    ],
-   "usage": "Latın dilindən (calendula)."
+   "usage": "Latın dilindən (calendula).",
+   "gloss": [
+    "calendula"
+   ]
   },
   {
    "word": "stressiz",
@@ -11829,6 +13171,9 @@
    "example": [
     "Stressiz bir gün.",
     "A stress-free day."
+   ],
+   "gloss": [
+    "stress-free"
    ]
   },
   {
@@ -11859,7 +13204,10 @@
     "Antibiotikdən sonra disbakterioz yarandı.",
     "Dysbacteriosis developed after antibiotics."
    ],
-   "usage": "Rus dilindən (дисбактериоз)."
+   "usage": "Rus dilindən (дисбактериоз).",
+   "gloss": [
+    "dysbacteriosis"
+   ]
   },
   {
    "word": "nağdlaşdırılmaq",
@@ -11880,6 +13228,9 @@
    "example": [
     "Vəsait nağdlaşdırılıb.",
     "The funds have been cashed out."
+   ],
+   "gloss": [
+    "be cashed out"
    ]
   },
   {
@@ -11906,7 +13257,10 @@
     "Bulqur plovu.",
     "Bulgur pilaf."
    ],
-   "usage": "Türk dilindən (bulgur)."
+   "usage": "Türk dilindən (bulgur).",
+   "gloss": [
+    "bulgur wheat"
+   ]
   },
   {
    "word": "bilirubin",
@@ -11932,7 +13286,10 @@
     "Bilirubin yüksəkdir.",
     "The bilirubin level is high."
    ],
-   "usage": "İngilis dilindən (bilirubin)."
+   "usage": "İngilis dilindən (bilirubin).",
+   "gloss": [
+    "bilirubin"
+   ]
   },
   {
    "word": "korniş",
@@ -11959,7 +13316,10 @@
     "Kornişi divara bərkitdik.",
     "We fixed the curtain rod to the wall."
    ],
-   "usage": "Rus dilindən (карниз)."
+   "usage": "Rus dilindən (карниз).",
+   "gloss": [
+    "curtain rod"
+   ]
   },
   {
    "word": "raykom",
@@ -11989,7 +13349,10 @@
     "Atası raykomda işləyirdi.",
     "His father worked at the district party committee."
    ],
-   "usage": "Rus dilindən (райком)."
+   "usage": "Rus dilindən (райком).",
+   "gloss": [
+    "district party committee"
+   ]
   },
   {
    "word": "readmissiya",
@@ -12016,7 +13379,10 @@
     "Readmissiya sazişi imzalanıb.",
     "A readmission agreement has been signed."
    ],
-   "usage": "İngilis dilindən (readmission)."
+   "usage": "İngilis dilindən (readmission).",
+   "gloss": [
+    "readmission"
+   ]
   },
   {
    "word": "konvert",
@@ -12051,7 +13417,10 @@
     "Pulu konvertə qoydu.",
     "He put the money in an envelope."
    ],
-   "usage": "Rus dilindən (конверт)."
+   "usage": "Rus dilindən (конверт).",
+   "gloss": [
+    "envelope"
+   ]
   },
   {
    "word": "sezon",
@@ -12082,7 +13451,10 @@
     "Turizm sezonu başlayıb.",
     "The tourist season has begun."
    ],
-   "usage": "Rus dilindən (сезон). Ədəbi dildə: mövsüm."
+   "usage": "Rus dilindən (сезон). Ədəbi dildə: mövsüm.",
+   "gloss": [
+    "season"
+   ]
   },
   {
    "word": "silikon",
@@ -12112,7 +13484,10 @@
     "Silikon qəlib.",
     "A silicone mould."
    ],
-   "usage": "İngilis dilindən (silicone)."
+   "usage": "İngilis dilindən (silicone).",
+   "gloss": [
+    "silicone"
+   ]
   },
   {
    "word": "konsol",
@@ -12143,7 +13518,11 @@
     "Uşaqlar konsolda oyun oynayır.",
     "The kids are playing on the console."
    ],
-   "usage": "İngilis dilindən (console)."
+   "usage": "İngilis dilindən (console).",
+   "gloss": [
+    "games console",
+    "console"
+   ]
   },
   {
    "word": "tekstil",
@@ -12173,7 +13552,10 @@
     "Tekstil fabriki.",
     "A textile factory."
    ],
-   "usage": "Rus dilindən (текстиль)."
+   "usage": "Rus dilindən (текстиль).",
+   "gloss": [
+    "textiles"
+   ]
   },
   {
    "word": "köftə",
@@ -12199,7 +13581,10 @@
     "Qızardılmış köftə.",
     "Fried meatballs."
    ],
-   "usage": "Türk dilindən (köfte)."
+   "usage": "Türk dilindən (köfte).",
+   "gloss": [
+    "meatballs"
+   ]
   },
   {
    "word": "taksit",
@@ -12225,7 +13610,10 @@
     "Telefonu taksitlə aldım.",
     "I bought the phone in instalments."
    ],
-   "usage": "Türk dilindən (taksit)."
+   "usage": "Türk dilindən (taksit).",
+   "gloss": [
+    "instalment"
+   ]
   },
   {
    "word": "barbekü",
@@ -12254,6 +13642,9 @@
    "usage": "İngilis dilindən (barbecue). Başqa yazılışları: barbeku.",
    "aliases": [
     "barbeku"
+   ],
+   "gloss": [
+    "barbecue"
    ]
   },
   {
@@ -12280,7 +13671,10 @@
     "İkonik bina.",
     "An iconic building."
    ],
-   "usage": "İngilis dilindən (iconic)."
+   "usage": "İngilis dilindən (iconic).",
+   "gloss": [
+    "iconic"
+   ]
   },
   {
    "word": "flört",
@@ -12306,7 +13700,10 @@
     "Onlar arasında flört var.",
     "There's a flirtation between them."
    ],
-   "usage": "Fransız dilindən (flirt)."
+   "usage": "Fransız dilindən (flirt).",
+   "gloss": [
+    "flirtation"
+   ]
   },
   {
    "word": "striptiz",
@@ -12336,7 +13733,10 @@
     "Striptiz klubu bağlanıb.",
     "The strip club has been closed."
    ],
-   "usage": "İngilis dilindən (striptease)."
+   "usage": "İngilis dilindən (striptease).",
+   "gloss": [
+    "striptease"
+   ]
   },
   {
    "word": "maskot",
@@ -12362,7 +13762,10 @@
     "Oyunların maskotu təqdim edildi.",
     "The games' mascot was unveiled."
    ],
-   "usage": "Fransız dilindən (mascotte)."
+   "usage": "Fransız dilindən (mascotte).",
+   "gloss": [
+    "mascot"
+   ]
   },
   {
    "word": "asist",
@@ -12388,7 +13791,10 @@
     "Bu mövsüm beş asist edib.",
     "He has five assists this season."
    ],
-   "usage": "İngilis dilindən (assist)."
+   "usage": "İngilis dilindən (assist).",
+   "gloss": [
+    "assist"
+   ]
   },
   {
    "word": "skandal",
@@ -12418,7 +13824,10 @@
     "Seçkilərdə skandal yaşandı.",
     "There was a scandal at the elections."
    ],
-   "usage": "Rus dilindən (скандал)."
+   "usage": "Rus dilindən (скандал).",
+   "gloss": [
+    "scandal"
+   ]
   },
   {
    "word": "aktivist",
@@ -12444,7 +13853,10 @@
     "Gənc aktivistlər yığışıb.",
     "Young activists have gathered."
    ],
-   "usage": "İngilis dilindən (activist)."
+   "usage": "İngilis dilindən (activist).",
+   "gloss": [
+    "activist"
+   ]
   },
   {
    "word": "insta",
@@ -12471,7 +13883,10 @@
     "Şəkli instaya qoydum.",
     "I posted the photo on Insta."
    ],
-   "usage": "İngilis dilindən (Insta)."
+   "usage": "İngilis dilindən (Insta).",
+   "gloss": [
+    "instagram"
+   ]
   },
   {
    "word": "admin",
@@ -12502,7 +13917,10 @@
     "Qrupun admini mesajı sildi.",
     "The group admin deleted the message."
    ],
-   "usage": "İngilis dilindən (admin)."
+   "usage": "İngilis dilindən (admin).",
+   "gloss": [
+    "administrator"
+   ]
   },
   {
    "word": "emoji",
@@ -12532,6 +13950,9 @@
    "usage": "Yapon dilindən (絵文字). Başqa yazılışları: emoci.",
    "aliases": [
     "emoci"
+   ],
+   "gloss": [
+    "emoji"
    ]
   },
   {
@@ -12562,7 +13983,10 @@
     "Laptopunu çantaya qoydu.",
     "He put his laptop in his bag."
    ],
-   "usage": "İngilis dilindən (laptop)."
+   "usage": "İngilis dilindən (laptop).",
+   "gloss": [
+    "laptop"
+   ]
   },
   {
    "word": "mentor",
@@ -12592,7 +14016,10 @@
     "Gənclərə mentor dəstəyi verilir.",
     "Young people are given mentoring support."
    ],
-   "usage": "İngilis dilindən (mentor)."
+   "usage": "İngilis dilindən (mentor).",
+   "gloss": [
+    "mentor"
+   ]
   },
   {
    "word": "bekap",
@@ -12615,7 +14042,10 @@
     "Telefonun bekapını götür.",
     "Back up your phone."
    ],
-   "usage": "İngilis dilindən (backup)."
+   "usage": "İngilis dilindən (backup).",
+   "gloss": [
+    "backup"
+   ]
   },
   {
    "word": "torrent",
@@ -12646,7 +14076,10 @@
     "Filmi torrentdən yükləyib.",
     "He downloaded the film from a torrent."
    ],
-   "usage": "İngilis dilindən (torrent)."
+   "usage": "İngilis dilindən (torrent).",
+   "gloss": [
+    "torrent"
+   ]
   },
   {
    "word": "çiter",
@@ -12669,7 +14102,10 @@
     "Serverdə çiter var.",
     "There's a cheater on the server."
    ],
-   "usage": "İngilis dilindən (cheater)."
+   "usage": "İngilis dilindən (cheater).",
+   "gloss": [
+    "cheater"
+   ]
   },
   {
    "word": "viral",
@@ -12705,7 +14141,10 @@
     "Video viral oldu.",
     "The video went viral."
    ],
-   "usage": "İngilis dilindən (viral)."
+   "usage": "İngilis dilindən (viral).",
+   "gloss": [
+    "viral"
+   ]
   },
   {
    "word": "inboks",
@@ -12732,7 +14171,10 @@
     "Qiyməti inboksa yazın.",
     "Send the price by private message."
    ],
-   "usage": "İngilis dilindən (inbox)."
+   "usage": "İngilis dilindən (inbox).",
+   "gloss": [
+    "inbox"
+   ]
   },
   {
    "word": "tutorial",
@@ -12759,7 +14201,10 @@
     "Makiyaj tutorialına baxdım.",
     "I watched a make-up tutorial."
    ],
-   "usage": "İngilis dilindən (tutorial)."
+   "usage": "İngilis dilindən (tutorial).",
+   "gloss": [
+    "tutorial"
+   ]
   },
   {
    "word": "fidbek",
@@ -12786,7 +14231,10 @@
     "Müştərilərdən fidbek gözləyirik.",
     "We're waiting for feedback from customers."
    ],
-   "usage": "İngilis dilindən (feedback)."
+   "usage": "İngilis dilindən (feedback).",
+   "gloss": [
+    "feedback"
+   ]
   },
   {
    "word": "dedlayn",
@@ -12817,7 +14265,10 @@
     "Layihənin dedlayni sabahdır.",
     "The project deadline is tomorrow."
    ],
-   "usage": "İngilis dilindən (deadline)."
+   "usage": "İngilis dilindən (deadline).",
+   "gloss": [
+    "deadline"
+   ]
   },
   {
    "word": "keys",
@@ -12852,7 +14303,11 @@
     "Dərsdə real keysləri təhlil etdik.",
     "In class we analysed real cases."
    ],
-   "usage": "İngilis dilindən (case)."
+   "usage": "İngilis dilindən (case).",
+   "gloss": [
+    "case study",
+    "case"
+   ]
   },
   {
    "word": "kouç",
@@ -12878,7 +14333,10 @@
     "Karyera kouçu ilə işləyir.",
     "She works with a career coach."
    ],
-   "usage": "İngilis dilindən (coach)."
+   "usage": "İngilis dilindən (coach).",
+   "gloss": [
+    "coach"
+   ]
   },
   {
    "word": "naliçka",
@@ -12909,6 +14367,9 @@
    "aliases": [
     "nalik",
     "nalişka"
+   ],
+   "gloss": [
+    "cash"
    ]
   },
   {
@@ -12935,10 +14396,219 @@
    "usage": "Rus dilindən (рассрочка). Başqa yazılışları: rasroçka.",
    "aliases": [
     "rasroçka"
+   ],
+   "gloss": [
+    "payment by instalments"
+   ]
+  },
+  {
+   "word": "klyonka",
+   "pos": "noun",
+   "az": "Danışıqda: su keçirməyən nazik plastik örtük, polietilen təbəqə (pəncərəyə, istixanaya, damın üstünə çəkilən).",
+   "en": "Colloquial: plastic sheeting, a thin waterproof polythene covering (put over windows, greenhouses or roofs).",
+   "senses": [
+    {
+     "az": "Stolun üstünə salınan müşəmbə süfrə.",
+     "en": "An oilcloth tablecloth."
+    },
+    {
+     "az": "Qidanı və əşyaları bükmək üçün şəffaf nazik plyonka (qida klyonkası, streç klyonka).",
+     "en": "Cling film for wrapping food or other things."
+    },
+    {
+     "az": "Yeni əşyanın, telefonun və ya ekranın üstündəki qoruyucu plyonka.",
+     "en": "The protective film on a new item, phone or screen."
+    },
+    {
+     "az": "Plastik torba, paket.",
+     "en": "A plastic bag."
+    }
+   ],
+   "sources": [
+    {
+     "title": "azadliq.org · “klyoka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/yasamalda-evind%C9%99n-%C3%A7%C4%B1lpaq-%C3%A7%C4%B1xar%C4%B1lan-%C5%9F%C9%99xsin-anas%C4%B1-dan%C4%B1%C5%9Fd%C4%B1/30660585.html"
+    },
+    {
+     "title": "azadliq.org · “klyonka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/qaz-yoxdur-rovneq-abdullayev/28063368.html"
+    },
+    {
+     "title": "unimall.az · “klyonka” işlənmə nümunəsi",
+     "url": "https://unimall.az/sufreler/"
+    },
+    {
+     "title": "Vikilüğət · клеёнка (rus)",
+     "url": "https://ru.wiktionary.org/wiki/%D0%BA%D0%BB%D0%B5%D1%91%D0%BD%D0%BA%D0%B0"
+    }
+   ],
+   "register": "colloquial",
+   "example": [
+    "Xəmiri klyonkaya qoyub soyuducuda saxlayırıq.",
+    "We put the dough in a plastic bag and keep it in the fridge."
+   ],
+   "usage": "Rus dilindən (клеёнка). Ədəbi dildə: müşəmbə, polietilen. Başqa yazılışları: klyoka, kloka, klonka, kleyonka, kleonka.",
+   "aliases": [
+    "klyoka",
+    "kloka",
+    "klonka",
+    "kleyonka",
+    "kleonka"
+   ],
+   "gloss": [
+    "plastic bag",
+    "plastic sheeting",
+    "oilcloth",
+    "cling film"
+   ]
+  },
+  {
+   "word": "fərq atmaq",
+   "pos": "verb",
+   "az": "Yarışda, seçkidə və ya hesabda rəqibini müəyyən vaxt, xal və ya səs qədər qabaqlamaq, aradakı fərqi açmaq (kiməsə nə qədər fərq atmaq).",
+   "en": "To pull ahead of a rival by a margin in a race, a vote or a score, with the rival in the dative (to open up a lead over someone).",
+   "senses": [
+    {
+     "az": "Danışıqda: başqalarından xeyli irəli getmək, nəzərəçarpacaq dərəcədə irəliləmək.",
+     "en": "Colloquial: to get well ahead of others or make clear progress."
+    }
+   ],
+   "sources": [
+    {
+     "title": "f-1.az · “fərq atıb” işlənmə nümunəsi",
+     "url": "https://www.f-1.az/l-hemilton-azarkeslerin-protesti-meni-qamcilayir/"
+    },
+    {
+     "title": "aznews.az · “fərq ataraq” işlənmə nümunəsi",
+     "url": "https://www.aznews.az/news/fanatic/208073.html"
+    }
+   ],
+   "example": [
+    "Rəqiblərimizə əməlli fərq atmışıq.",
+    "We have pulled well ahead of our rivals."
+   ],
+   "gloss": [
+    "pull ahead",
+    "open a lead"
    ]
   }
  ],
- "revisions": [],
+ "revisions": [
+  {
+   "word": "əməlli-başlı",
+   "pos": "adverb",
+   "az": "Lazımınca, ciddi surətdə, tam mənası ilə; xeyli, bərk (əməlli-başlı qorxmaq, əməlli-başlı işləmək).",
+   "en": "Properly, thoroughly, in earnest; really, seriously (to be really scared, to work in earnest).",
+   "senses": [
+    {
+     "az": "Sifət kimi: əsl, lazımi səviyyədə olan, ciddi (əməlli-başlı iş, əməlli-başlı problem).",
+     "en": "As an adjective: real, proper, serious (a proper job, a real problem)."
+    }
+   ],
+   "sources": [
+    {
+     "title": "aznews.az · “əməlli-başlı” işlənmə nümunəsi",
+     "url": "https://www.aznews.az/news/cemiyyet/101903.html"
+    },
+    {
+     "title": "sport24.az · “əməlli-başlı” işlənmə nümunəsi",
+     "url": "https://sport24.az/boks/usik-menden-qorxur"
+    },
+    {
+     "title": "redaktor.az · “əməlli-başlı” işlənmə nümunəsi",
+     "url": "https://redaktor.az/news/country/171426-azal-dan-naxcivana-bilet-tapilmamasi-ile-bagli"
+    }
+   ],
+   "example": [
+    "Bu gün əməlli-başlı işlədik.",
+    "We worked really hard today."
+   ],
+   "usage": "Başqa yazılışları: əməlli başlı, əməllibaşlı.",
+   "aliases": [
+    "əməlli başlı",
+    "əməllibaşlı"
+   ],
+   "gloss": [
+    "properly",
+    "thoroughly",
+    "really"
+   ]
+  },
+  {
+   "word": "əməlli",
+   "pos": "adjective",
+   "az": "Lazımi qaydada olan, layiqli, düzgün (əməlli adam, əməlli iş).",
+   "en": "Decent, proper (a decent person, a proper job).",
+   "senses": [
+    {
+     "az": "Danışıqda: xeyli, kifayət qədər böyük (əməlli pul, əməlli fərq).",
+     "en": "Colloquial: considerable, a good deal of (a good bit of money, a big difference)."
+    },
+    {
+     "az": "Zərf kimi, danışıqda: yaxşıca, xeyli, bərk (əməlli fərq atmışıq).",
+     "en": "As an adverb, colloquially: well, a lot, really (we have pulled well ahead)."
+    }
+   ],
+   "sources": [
+    {
+     "title": "rafadarxalilov.com · “əməlli fərq” işlənmə nümunəsi",
+     "url": "https://rafadarxalilov.com/2023/04/06/eynek-taxanlar-hansi-problemlerle-uzlesirler/"
+    },
+    {
+     "title": "aznews.az · “əməlli iş” işlənmə nümunəsi",
+     "url": "https://www.aznews.az/news/writers/261299.html"
+    },
+    {
+     "title": "alpaninfo.com · “əməlli iş” işlənmə nümunəsi",
+     "url": "https://alpaninfo.com/indi-hami-q%C9%99l%C9%99t-ed%C9%99nd%C9%99-bel%C9%99-deyir/"
+    }
+   ],
+   "example": [
+    "Eynək taxanda əməlli fərq hiss edirlər.",
+    "They feel a considerable difference when they wear glasses."
+   ],
+   "gloss": [
+    "decent",
+    "proper",
+    "considerable"
+   ]
+  },
+  {
+   "word": "düz-əməlli",
+   "pos": "adjective",
+   "az": "Normal, layiqli, lazımi qaydada olan (düz-əməlli adam).",
+   "en": "Normal, decent, proper (a decent person).",
+   "senses": [
+    {
+     "az": "Zərf kimi: lazımınca, normal qaydada (düz-əməlli işləmir).",
+     "en": "As an adverb: properly, as it should (it does not work properly)."
+    }
+   ],
+   "sources": [
+    {
+     "title": "paralel.az · “düz-əməlli” işlənmə nümunəsi",
+     "url": "https://paralel.az/az/article/283044"
+    },
+    {
+     "title": "bildir.az · “düz əməlli” işlənmə nümunəsi",
+     "url": "https://www.bildir.az/baktelecom/gosterilen-xidmet-ve-sureti-tek-sozle-berbad/"
+    }
+   ],
+   "example": [
+    "Bu internet bir gün də düz-əməlli işləmir.",
+    "This internet never works properly, not even for a day."
+   ],
+   "usage": "Başqa yazılışları: düz əməlli.",
+   "aliases": [
+    "düz əməlli"
+   ],
+   "gloss": [
+    "decent",
+    "proper",
+    "normal"
+   ]
+  }
+ ],
  "connections": [
   {
    "a": "peçat",
@@ -16541,10 +18211,111 @@
      "url": "https://www.azadliq.org/a/26839182.html"
     }
    ]
+  },
+  {
+   "a": "klyonka",
+   "b": "müşəmbə",
+   "type": "syn",
+   "sense_az": "«klyonka» danışıqda «müşəmbə» mənasında işlənir.",
+   "sense_en": "In everyday speech klyonka is used to mean müşəmbə.",
+   "sources": [
+    {
+     "title": "azadliq.org · “klyoka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/yasamalda-evind%C9%99n-%C3%A7%C4%B1lpaq-%C3%A7%C4%B1xar%C4%B1lan-%C5%9F%C9%99xsin-anas%C4%B1-dan%C4%B1%C5%9Fd%C4%B1/30660585.html"
+    },
+    {
+     "title": "azadliq.org · “klyonka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/qaz-yoxdur-rovneq-abdullayev/28063368.html"
+    },
+    {
+     "title": "unimall.az · “klyonka” işlənmə nümunəsi",
+     "url": "https://unimall.az/sufreler/"
+    }
+   ]
+  },
+  {
+   "a": "klyonka",
+   "b": "polietilen",
+   "type": "syn",
+   "sense_az": "«klyonka» danışıqda «polietilen» mənasında işlənir.",
+   "sense_en": "In everyday speech klyonka is used to mean polietilen.",
+   "sources": [
+    {
+     "title": "azadliq.org · “klyoka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/yasamalda-evind%C9%99n-%C3%A7%C4%B1lpaq-%C3%A7%C4%B1xar%C4%B1lan-%C5%9F%C9%99xsin-anas%C4%B1-dan%C4%B1%C5%9Fd%C4%B1/30660585.html"
+    },
+    {
+     "title": "azadliq.org · “klyonka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/qaz-yoxdur-rovneq-abdullayev/28063368.html"
+    },
+    {
+     "title": "unimall.az · “klyonka” işlənmə nümunəsi",
+     "url": "https://unimall.az/sufreler/"
+    }
+   ]
+  },
+  {
+   "a": "klyonka",
+   "b": "salafan",
+   "type": "syn",
+   "sense_az": "«klyonka» danışıqda «salafan» mənasında işlənir.",
+   "sense_en": "In everyday speech klyonka is used to mean salafan.",
+   "sources": [
+    {
+     "title": "azadliq.org · “klyoka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/yasamalda-evind%C9%99n-%C3%A7%C4%B1lpaq-%C3%A7%C4%B1xar%C4%B1lan-%C5%9F%C9%99xsin-anas%C4%B1-dan%C4%B1%C5%9Fd%C4%B1/30660585.html"
+    },
+    {
+     "title": "azadliq.org · “klyonka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/qaz-yoxdur-rovneq-abdullayev/28063368.html"
+    },
+    {
+     "title": "unimall.az · “klyonka” işlənmə nümunəsi",
+     "url": "https://unimall.az/sufreler/"
+    }
+   ]
+  },
+  {
+   "a": "klyonka",
+   "b": "plyonka",
+   "type": "syn",
+   "sense_az": "«klyonka» danışıqda «plyonka» mənasında işlənir.",
+   "sense_en": "In everyday speech klyonka is used to mean plyonka.",
+   "sources": [
+    {
+     "title": "azadliq.org · “klyoka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/yasamalda-evind%C9%99n-%C3%A7%C4%B1lpaq-%C3%A7%C4%B1xar%C4%B1lan-%C5%9F%C9%99xsin-anas%C4%B1-dan%C4%B1%C5%9Fd%C4%B1/30660585.html"
+    },
+    {
+     "title": "azadliq.org · “klyonka” işlənmə nümunəsi",
+     "url": "https://www.azadliq.org/a/qaz-yoxdur-rovneq-abdullayev/28063368.html"
+    },
+    {
+     "title": "unimall.az · “klyonka” işlənmə nümunəsi",
+     "url": "https://unimall.az/sufreler/"
+    }
+   ]
+  },
+  {
+   "a": "fərq atmaq",
+   "b": "qabaqlamaq",
+   "type": "syn",
+   "sense_az": "«fərq atmaq» və «qabaqlamaq» eyni mənada işlənir.",
+   "sense_en": "fərq atmaq and qabaqlamaq are used with the same meaning.",
+   "sources": [
+    {
+     "title": "f-1.az · “fərq atıb” işlənmə nümunəsi",
+     "url": "https://www.f-1.az/l-hemilton-azarkeslerin-protesti-meni-qamcilayir/"
+    },
+    {
+     "title": "aznews.az · “fərq ataraq” işlənmə nümunəsi",
+     "url": "https://www.aznews.az/news/fanatic/208073.html"
+    }
+   ]
   }
  ],
  "review": {
-  "method": "Corpus gap search over FineWeb-2 Azerbaijani web text (two shards), public Azerbaijani social-media and review datasets, and YouTube comments. Each candidate was checked against the atlas and defined by hand with its source word. Usage citations were read by hand; names, foreign-language passages, other senses and machine-translated sites were removed. Words without a written citation cite a dictionary or Wiktionary only. Spellings of words the atlas already defines are search lookups in the model, not entries.",
+  "method": "Corpus gap search over FineWeb-2 Azerbaijani web text (two shards), public Azerbaijani social-media and review datasets, and YouTube comments. Each candidate was checked against the atlas and defined by hand with its source word. Usage citations were read by hand; names, foreign-language passages, other senses and machine-translated sites were removed. Words without a written citation cite a dictionary or Wiktionary only. Spellings of words the atlas already defines are search lookups in the model, not entries. Revisions extend existing entries with senses the citations show. Each entry and revision carries short English glosses for the translator (gloss).",
   "status": "pending owner review"
  }
 }

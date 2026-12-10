@@ -62,7 +62,39 @@ function actionPriority(node,action,otherAction) {
 }
 function isPreferredSearchResult(query,node) {
  const spelling=query.trim().toLocaleLowerCase('az'),folded=normalize(spelling);
- return node.w===chatReading(query)||node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0;
+ return node.w===chatReading(query)||node.w===searchSpellings.get(folded)||actionPriority(node,...actionSpellings(spelling,folded))>0||typedMatch(query,folded,node);
+}
+// The query names this headword in another script, with a keyboard habit, or
+// with its hyphen typed as a space or left out.
+function typedMatch(query,folded,node) {
+ if(node.key===folded)return false;
+ if(/[ -]/u.test(node.key)&&compactKey(node.key)===compactKey(folded))return true;
+ return Boolean(typedAzerbaijani)&&typedAzerbaijani.searchForms(query).some(form=>normalize(form)===node.key);
+}
+// Another way of typing a headword: another script or keyboard habit
+// (typed-azerbaijani.js), or a compound typed with a space or run together
+// instead of its hyphen (“əməlli başlı”, “əməllibaşlı” for əməlli-başlı).
+const typedAzerbaijani=typeof module==='object'&&module.exports?require('./typed-azerbaijani.js'):root.SozTypedAzerbaijani;
+const compactKey=key=>key.replace(/[ -]/gu,'');
+function compactEntryLookup(nodes){
+ let table=null;
+ return key=>{
+  if(!table){table=new Map();for(const node of nodes)if(/[ -]/u.test(node.key)){const k=compactKey(node.key);if(!table.has(k))table.set(k,node);}}
+  return table.get(key);
+ };
+}
+const noTypedForms={keys:new Set(),node:null,prefix:()=>false};
+function typedSearch(query,folded,lookupAlias,byWord,compactLookup){
+ const forms=typedAzerbaijani?typedAzerbaijani.searchForms(query):[];
+ const keys=new Set(forms.map(normalize).filter(key=>key&&key!==folded));
+ let node=compactLookup(compactKey(folded))||null;
+ for(const form of forms){
+  if(node)break;
+  node=lookupAlias(form)||byWord.get(lookupSpellings.get(normalize(form)))||compactLookup(compactKey(normalize(form)))||null;
+ }
+ if(!keys.size&&!node)return noTypedForms;
+ const starts=[...keys].filter(key=>key.length>=3).slice(0,4);
+ return {keys,node,prefix:key=>starts.some(start=>key.startsWith(start))};
 }
 function buildEntryLookup(nodes){
  const key=text=>normalize(text.trim().replace(/\s+/gu,' ')),aliases=new Map();
@@ -668,12 +700,12 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  const formsByWord=new Map();for(const n of [...nominalRecords,...grammarRecords]){if(!formsByWord.has(n.w))formsByWord.set(n.w,[]);formsByWord.get(n.w).push(n);}
  function grammarSearch(q=''){const s=normalize(q.trim());return grammarRecords.filter(n=>!s||n.key.includes(s)||n.baseKey.includes(s)||normalize(n.senses.join(' ')).includes(s)).sort((a,b)=>Number(b.key===s)-Number(a.key===s)||Number(b.baseKey===s)-Number(a.baseKey===s)||collator.compare(a.base,b.base)||collator.compare(a.w,b.w));}
  function nominalSearch(q=''){const s=normalize(q.trim());if(!s)return nominalRecords;return nominalRecords.filter(n=>n.key.includes(s)||n.baseKey.includes(s)||n.lemmaKey.includes(s)||n.meaningKey.includes(s)).sort((a,b)=>Number(b.key===s)-Number(a.key===s)||Number(b.baseKey===s)-Number(a.baseKey===s)||collator.compare(a.lemma||a.base,b.lemma||b.base)||collator.compare(a.w,b.w));}
- const lookupAlias=buildEntryLookup(nodes);
+ const lookupAlias=buildEntryLookup(nodes),compactLookup=compactEntryLookup(nodes);
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')])||lookupAlias(w);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10){
-  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query)),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
-  for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?4:n.english.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
+  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
+  for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?4:n.english.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||a.w.length-b.w.length||collator.compare(a.w,b.w));results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
  function neighborhood(n,depth,filters){
@@ -838,12 +870,12 @@ function restoreModel(core,{fetchJSON}={}){
  function grammarSearch(q=''){const s=normalize(q.trim());return grammarRecords.filter(n=>!s||n.key.includes(s)||n.baseKey.includes(s)||normalize(n.senses.join(' ')).includes(s)).sort((a,b)=>Number(b.key===s)-Number(a.key===s)||Number(b.baseKey===s)-Number(a.baseKey===s)||collator.compare(a.base,b.base)||collator.compare(a.w,b.w));}
  // Until the forms archive loads, records carry spellings and bases but not meanings.
  function nominalSearch(q=''){const s=normalize(q.trim());if(!s)return nominalRecords;return nominalRecords.filter(n=>n.key.includes(s)||n.baseKey.includes(s)||n.lemmaKey.includes(s)||(n.meaningKey||'').includes(s)).sort((a,b)=>Number(b.key===s)-Number(a.key===s)||Number(b.baseKey===s)-Number(a.baseKey===s)||collator.compare(a.lemma||a.base,b.lemma||b.base)||collator.compare(a.w,b.w));}
- const lookupAlias=buildEntryLookup(nodes);
+ const lookupAlias=buildEntryLookup(nodes),compactLookup=compactEntryLookup(nodes);
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')])||lookupAlias(w);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10,accept=null){
-  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query)),[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
-  for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
+  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
+  for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||(core.frequency?commonness(a)-commonness(b)||0:0)||a.w.length-b.w.length||rankById[a.id]-rankById[b.id]);results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
  function neighborhood(n,depth,filters){

@@ -196,6 +196,8 @@ if compound_path.exists():
 loanword_path=IN/'spoken-loanwords.json'
 loanword_source=read(loanword_path) if loanword_path.exists() else None
 if loanword_source:
+ # Translator glosses are read by build_translation_lexicon.cjs; the atlas does not need them.
+ for entry in loanword_source['entries']+loanword_source['revisions']:entry.pop('gloss',None)
  runtime['spokenLoanwords']=compile_dictionary_edition(loanword_source)
 def semantic_readings(path):
  readings={}

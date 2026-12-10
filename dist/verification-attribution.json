@@ -299679,12 +299679,12 @@
     "source_sha256": "057dd35b995352ae597570cb7758d194a3b62de7a4849eb5bd8d2a6726042a07"
   },
   "spoken_loanwords": {
-    "entries": 469,
-    "revisions": 0,
-    "connections": 198,
-    "source_sha256": "d12a2273841b5a6b8c6a84ef36e735920d1bffcd3843f2df4dca5c6ecdb19ccd",
+    "entries": 471,
+    "revisions": 3,
+    "connections": 203,
+    "source_sha256": "355fcf949193db1803f825765ae2776bb7234adc7669c1bbb37852aaa4985b7b",
     "review": {
-      "method": "Corpus gap search over FineWeb-2 Azerbaijani web text (two shards), public Azerbaijani social-media and review datasets, and YouTube comments. Each candidate was checked against the atlas and defined by hand with its source word. Usage citations were read by hand; names, foreign-language passages, other senses and machine-translated sites were removed. Words without a written citation cite a dictionary or Wiktionary only. Spellings of words the atlas already defines are search lookups in the model, not entries.",
+      "method": "Corpus gap search over FineWeb-2 Azerbaijani web text (two shards), public Azerbaijani social-media and review datasets, and YouTube comments. Each candidate was checked against the atlas and defined by hand with its source word. Usage citations were read by hand; names, foreign-language passages, other senses and machine-translated sites were removed. Words without a written citation cite a dictionary or Wiktionary only. Spellings of words the atlas already defines are search lookups in the model, not entries. Revisions extend existing entries with senses the citations show. Each entry and revision carries short English glosses for the translator (gloss).",
       "status": "pending owner review"
     }
   },

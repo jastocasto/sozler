@@ -1,6 +1,6 @@
 // Bidirectional grammatical transfer. Only a fully consumed clause is a complete reading.
 import '../time-language.js?v=ef9080b3a9c39be5';
-import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readShortConverb,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=26d81890fdefc553';
+import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readShortConverb,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=fa9c242b4f3b6dcd';
 const enPeople=['I','you','they','we','you','they'],azPeople=['mən','sən','o','biz','siz','onlar'];
 const enSubject={i:0,you:4,he:2,she:2,it:2,we:3,they:5};
 const enOwners={my:1,your:5,his:3,her:3,its:3,our:4,their:6};
@@ -498,6 +498,14 @@ function renderEnVerb(subject,finite,question,wh,components,adv,gerund=false){
 }
 const prepByCase={dat:'to',loc:'in',abl:'from',ins:'with',for:'for',about:'about',before:'before',after:'after',until:'until',as:'as',by:'by'};
 const bareObjectVerbs=new Set(['oxumaq','yazmaq','almaq','gətirmək','aparmaq','satmaq','içmək','yemək','görmək','sevmək','istəmək','tapmaq']);
+// Adjectives of degree read as adverbs before a verb, as Azerbaijani allows.
+const degree={'əməlli':'well','xeyli':'considerably','bərk':'really','ciddi':'seriously','yaxşıca':'thoroughly','lap':'really','tam':'completely','düzgün':'correctly','düz-əməlli':'properly','pis':'badly'};
+function mannerOf(word){
+ const low=lower(word,AZ);
+ if(Object.hasOwn(degree,low))return degree[low];
+ const adverb=fromAz(low,'a');
+ return adverb?firstMeaning(adverb):null;
+}
 function azClause(body,question,gerund=false){
  const tokens=tokenize(body);if(!tokens?.length)return null;
  const {rest:words,adjuncts}=detachAdverbs(tokens,AZ);
@@ -543,7 +551,24 @@ function azClause(body,question,gerund=false){
    if(infinitive){input=input.slice(0,-n);break;}
   }
  }
- const args=unpackAz(input);
+ let args=unpackAz(input);
+ // A word before the verb that names no participant describes the action:
+ // “əməlli-başlı işlədik” (we worked properly), “əməlli fərq atmışıq” (we have
+ // pulled well ahead). Only an adverb, or an adjective of degree, qualifies.
+ if(!args){
+  const before=input.slice();
+  while(before.length){
+   const manner=mannerOf(before.at(-1));
+   if(!manner)break;
+   before.pop();
+   const meaning=firstMeaning(finite.row),phrasal=/^(\S+) (ahead|up|down|out|off|away|back|over|behind|apart)$/u.exec(meaning);
+   const state=/^(get|become|feel) (\S+)$/u.exec(meaning);
+   if(phrasal&&/^(?:well|far|way)$/u.test(manner))finite={...finite,row:[finite.row[0],'v',phrasal[1]+' '+manner+' '+phrasal[2]]};
+   else if(state&&/^(?:really|completely|seriously|very)$/u.test(manner))finite={...finite,row:[finite.row[0],'v',state[1]+' '+manner+' '+state[2]]};
+   else adjuncts.push({en:manner,az:'',initial:false});
+  }
+  if(before.length<input.length){input=before;args=input.length?unpackAz(input):[];}
+ }
  if(!args)return null;
  const groups=args.slice(),components={object:[],other:[]};
  if(finite.row[0]==='almaq'&&groups.some(g=>['letter','message','reply','news','email','answer'].includes(g.lemma))){
