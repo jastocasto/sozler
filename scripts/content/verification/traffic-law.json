@@ -1,0 +1,2544 @@
+{
+  "source": {
+    "title": "Yol hərəkəti haqqında Azərbaycan Respublikasının Qanunu",
+    "law_no": "517-IQ",
+    "adopted": "1998-07-03",
+    "official_url": "https://e-qanun.az/framework/3423",
+    "snapshot": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/",
+    "snapshot_revision": "7a8578b47e18d746c527dde9ec5aa7374ef40bc4",
+    "snapshot_date": "2026-11-16",
+    "article_files_reviewed": 94,
+    "snapshot_sha256": "dcf77798a0a1d963060a6d9def5786ab966739033f105c1755529fb5255230f4",
+    "review": "Azerbaijani terms checked against the text and headings of the e-qanun snapshot. SÖZ supplies bilingual meanings and learner examples. Archive notes and archived article text were filtered out during lookup."
+  },
+  "entries": [
+    {
+      "word": "svetofor",
+      "pos": "noun",
+      "az": "Yolda sürücülərin və piyadaların hərəkətini rəngli işıq siqnalları ilə nizama salan qurğu.",
+      "en": "Traffic light, traffic signal",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 59",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-59.md"
+        }
+      ],
+      "aliases": [
+        "светофор"
+      ],
+      "usage": "Yol hərəkəti haqqında qanunda bu ad işlənir. «İşıqfor» da eyni qurğunu bildirir.",
+      "example": [
+        "Yollarda, yolayrıclarında və digər yerlərdə yol hərəkətini nizama salmaq üçün svetoforlardan istifadə olunur.",
+        "Traffic lights are used to regulate traffic on roads, at intersections, and elsewhere."
+      ]
+    },
+    {
+      "word": "yol hərəkəti qaydaları",
+      "pos": "noun",
+      "az": "Yol istifadəçilərinin necə hərəkət etməli olduğunu müəyyən edən qaydalar.",
+      "en": "Traffic rules, road rules",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 78",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-78.md"
+        }
+      ],
+      "example": [
+        "Stajçı yol hərəkəti qaydalarını öyrənir.",
+        "The trainee is learning the rules of the road."
+      ]
+    },
+    {
+      "word": "yol hərəkəti iştirakçısı",
+      "pos": "noun",
+      "az": "Yoldan sürücü, sərnişin, piyada, velosipedçi və ya başqa istifadəçi kimi yararlanan şəxs.",
+      "en": "Road user",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Velosipedçi də yol hərəkəti iştirakçısıdır.",
+        "A cyclist is a road user too."
+      ]
+    },
+    {
+      "word": "yol-nəqliyyat hadisəsi",
+      "pos": "noun",
+      "az": "Yolda nəqliyyat vasitəsinin hərəkəti zamanı baş verən, xəsarətə, ölümə və ya maddi zərərə səbəb olan hadisə.",
+      "en": "Road traffic accident, traffic accident",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "aliases": [
+        "yol nəqliyyat hadisəsi"
+      ],
+      "example": [
+        "Yol-nəqliyyat hadisəsi barədə məlumat verdilər.",
+        "They reported a traffic accident."
+      ]
+    },
+    {
+      "word": "avtomobil yolu",
+      "pos": "noun",
+      "az": "Avtomobillərin və digər yol nəqliyyat vasitələrinin hərəkəti üçün qurulmuş yol.",
+      "en": "Motor road, road",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Kəndi şəhərlə avtomobil yolu birləşdirir.",
+        "A road connects the village to the city."
+      ]
+    },
+    {
+      "word": "yolun hərəkət hissəsi",
+      "pos": "noun",
+      "az": "Yolun nəqliyyat vasitələrinin hərəkəti üçün ayrılmış hissəsi.",
+      "en": "Carriageway, roadway",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "aliases": [
+        "hərəkət hissəsi",
+        "carriageway"
+      ],
+      "example": [
+        "Yolun hərəkət hissəsi yaş idi.",
+        "The carriageway was wet."
+      ]
+    },
+    {
+      "word": "hərəkət zolağı",
+      "pos": "noun",
+      "az": "Yolun hərəkət hissəsində nəqliyyat vasitələrinin bir sıra ilə getməsi üçün ayrılan uzununa zolaq.",
+      "en": "Traffic lane, lane",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Avtobus sağ hərəkət zolağında gedirdi.",
+        "The bus was travelling in the right-hand lane."
+      ]
+    },
+    {
+      "word": "ayırıcı zolaq",
+      "pos": "noun",
+      "az": "Yanaşı yerləşən hərəkət hissələrini bir-birindən ayıran yol zolağı.",
+      "en": "Median strip, central reservation",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "aliases": [
+        "central reservation",
+        "median strip"
+      ],
+      "example": [
+        "Ayırıcı zolaqda ağaclar əkilib.",
+        "Trees have been planted in the median strip."
+      ]
+    },
+    {
+      "word": "yol çiyini",
+      "pos": "noun",
+      "az": "Hərəkət zolaqlarından kənarda, yolun hərəkət hissəsinin yanındakı kənar hissə.",
+      "en": "Road shoulder, shoulder",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "aliases": [
+        "road shoulder"
+      ],
+      "usage": "Məsələn, «yol çiynində dayanmaq» yolun kənar hissəsində dayanmaq deməkdir.",
+      "example": [
+        "Maşın yol çiynində dayanmışdı.",
+        "The car had stopped on the road shoulder."
+      ]
+    },
+    {
+      "word": "baş yol",
+      "pos": "noun",
+      "az": "Kəsişdiyi və ya birləşdiyi yola nisbətən hərəkət üstünlüyünə malik yol.",
+      "en": "Priority road, main road",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Bu nişan baş yolu göstərir.",
+        "This sign indicates the priority road."
+      ]
+    },
+    {
+      "word": "ikinci dərəcəli yol",
+      "pos": "noun",
+      "az": "Kəsişmədə baş yola nisbətən hərəkət üstünlüyü olmayan yol.",
+      "en": "Secondary road, side road",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 77",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-77.md"
+        }
+      ],
+      "example": [
+        "Maşın ikinci dərəcəli yoldan gəldi.",
+        "The car came from a side road."
+      ]
+    },
+    {
+      "word": "nizamlanan yolayrıcı",
+      "pos": "noun",
+      "az": "Keçid növbəsini svetoforun və ya nizamlayıcının siqnalı müəyyən edən yolayrıcı.",
+      "en": "Controlled intersection",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Burada nizamlanan yolayrıcı var.",
+        "There is a controlled intersection here."
+      ]
+    },
+    {
+      "word": "nizamlanmayan yolayrıcı",
+      "pos": "noun",
+      "az": "Keçid növbəsini işlək svetofor və ya nizamlayıcı müəyyən etməyən yolayrıcı.",
+      "en": "Uncontrolled intersection",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Bu, nizamlanmayan yolayrıcıdır.",
+        "This is an uncontrolled intersection."
+      ]
+    },
+    {
+      "word": "dairəvi hərəkət",
+      "pos": "noun",
+      "az": "Yolayrıcında nəqliyyat vasitələrinin mərkəzi hissənin ətrafı ilə eyni istiqamətdə dövr etməsi.",
+      "en": "Roundabout traffic",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ],
+      "example": [
+        "Nişan dairəvi hərəkəti göstərir.",
+        "The sign indicates traffic circulating around a roundabout."
+      ]
+    },
+    {
+      "word": "piyada keçidi",
+      "pos": "noun",
+      "az": "Piyadaların yolu keçməsi üçün ayrılmış sahə və ya tikilmiş keçid.",
+      "en": "Pedestrian crossing, crosswalk",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "aliases": [
+        "crosswalk",
+        "pedestrian crossing"
+      ],
+      "example": [
+        "Piyada keçidi məktəbin qarşısındadır.",
+        "The pedestrian crossing is in front of the school."
+      ]
+    },
+    {
+      "word": "yeraltı piyada keçidi",
+      "pos": "noun",
+      "az": "Piyadaların yolun altı ilə qarşı tərəfə keçdiyi tunel və ya dəhliz.",
+      "en": "Pedestrian underpass",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 9-1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-9-1.md"
+        }
+      ],
+      "example": [
+        "Biz yeraltı piyada keçidindən keçdik.",
+        "We used the pedestrian underpass."
+      ]
+    },
+    {
+      "word": "yerüstü piyada keçidi",
+      "pos": "noun",
+      "az": "Piyadaların yolun üzərindən qarşı tərəfə keçməsi üçün salınmış körpü və ya hündür keçid.",
+      "en": "Pedestrian overpass, footbridge",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 9-1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-9-1.md"
+        }
+      ],
+      "example": [
+        "Yerüstü piyada keçidinin pilləkəni var.",
+        "The pedestrian overpass has steps."
+      ]
+    },
+    {
+      "word": "velosiped zolağı",
+      "pos": "noun",
+      "az": "Yolun hərəkət hissəsində velosipedlər üçün xətt və nişanla ayrılmış zolaq.",
+      "en": "Bike lane, cycle lane",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Bu küçədə velosiped zolağı var.",
+        "This street has a bike lane."
+      ]
+    },
+    {
+      "word": "velosiped cığırı",
+      "pos": "noun",
+      "az": "Velosipedlər üçün yolun qalan hissəsindən fiziki olaraq ayrılmış cığır.",
+      "en": "Cycle track, bike path",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Velosiped cığırı parkın kənarı ilə uzanır.",
+        "The cycle track runs along the edge of the park."
+      ]
+    },
+    {
+      "word": "velosiped yolu",
+      "pos": "noun",
+      "az": "Velosipedlər üçün ayrılmış cığır və ya zolaq.",
+      "en": "Bicycle path, cycleway",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Velosiped yolu körpüyə qədər gedir.",
+        "The cycleway goes as far as the bridge."
+      ]
+    },
+    {
+      "word": "mexaniki nəqliyyat vasitəsi",
+      "pos": "noun",
+      "az": "Mühərriklə özü hərəkət edən relssiz yol nəqliyyat vasitəsi.",
+      "en": "Motor vehicle",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "register": "formal",
+      "example": [
+        "Avtomobil mexaniki nəqliyyat vasitəsidir.",
+        "A car is a motor vehicle."
+      ]
+    },
+    {
+      "word": "avtonom nəqliyyat vasitəsi",
+      "pos": "noun",
+      "az": "Birbaşa və daimi insan müdaxiləsi olmadan avtomatik idarəetmə sistemi ilə hərəkət edə bilən nəqliyyat vasitəsi.",
+      "en": "Autonomous vehicle, self-driving vehicle",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Avtonom nəqliyyat vasitəsi sınaqdan keçirilirdi.",
+        "The autonomous vehicle was being tested."
+      ]
+    },
+    {
+      "word": "kiçik elektrik nəqliyyat vasitəsi",
+      "pos": "noun",
+      "az": "Bir nəfərin hərəkəti üçün nəzərdə tutulan, kiçik və elektrik mühərrikli fərdi nəqliyyat vasitəsi.",
+      "en": "Small personal electric vehicle",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "register": "formal",
+      "example": [
+        "Elektrikli samokat kiçik elektrik nəqliyyat vasitəsinə misaldır.",
+        "An electric scooter is an example of a small personal electric vehicle."
+      ]
+    },
+    {
+      "word": "yarımqoşqu",
+      "pos": "noun",
+      "az": "Ağırlığının xeyli hissəsi onu çəkən avtomobilin üzərinə düşən qoşqu.",
+      "en": "Semi-trailer",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Yükü yarımqoşquya yığdılar.",
+        "They loaded the cargo onto the semi-trailer."
+      ]
+    },
+    {
+      "word": "məhdudiyyətli görünmə",
+      "pos": "noun",
+      "az": "Duman, yağıntı və ya başqa şərait üzündən yolun və ətrafın aydın görünməməsi.",
+      "en": "Limited visibility, poor visibility",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "register": "formal",
+      "example": [
+        "Dumana görə yolda məhdudiyyətli görünmə vardı.",
+        "There was poor visibility on the road because of the fog."
+      ]
+    },
+    {
+      "word": "yaşayış zonası",
+      "pos": "noun",
+      "az": "Yaşayış üçün ayrılmış, giriş və çıxışı xüsusi yol nişanları ilə göstərilən ərazi.",
+      "en": "Residential zone, residential area",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Bu nişan yaşayış zonasının girişindədir.",
+        "This sign is at the entrance to the residential zone."
+      ]
+    },
+    {
+      "word": "yol nişanı",
+      "pos": "noun",
+      "az": "Sürücüyə və piyadaya xəbərdarlıq, göstəriş və ya məlumat verən yol işarəsi.",
+      "en": "Road sign, traffic sign",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 61",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-61.md"
+        }
+      ],
+      "example": [
+        "Yeni yol nişanı quraşdırdılar.",
+        "They installed a new road sign."
+      ]
+    },
+    {
+      "word": "xəbərdarlıq nişanı",
+      "pos": "noun",
+      "az": "Qarşıdakı təhlükə və ya yol şəraiti barədə qabaqcadan məlumat verən yol nişanı.",
+      "en": "Warning sign",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 62",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-62.md"
+        }
+      ],
+      "example": [
+        "Döngədən əvvəl xəbərdarlıq nişanı var.",
+        "There is a warning sign before the bend."
+      ]
+    },
+    {
+      "word": "üstünlük nişanı",
+      "pos": "noun",
+      "az": "Yolun kəsişməsindən və ya dar hissəsindən kimin əvvəl keçdiyini göstərən yol nişanı.",
+      "en": "Priority sign",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 63",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-63.md"
+        }
+      ],
+      "example": [
+        "Sürücü üstünlük nişanını gördü.",
+        "The driver saw the priority sign."
+      ]
+    },
+    {
+      "word": "qadağan nişanı",
+      "pos": "noun",
+      "az": "Müəyyən hərəkəti qadağan edən və ya ona məhdudiyyət qoyan yol nişanı.",
+      "en": "Prohibitory sign, restriction sign",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 64",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-64.md"
+        }
+      ],
+      "example": [
+        "Küçənin girişində qadağan nişanı qoyulub.",
+        "A prohibitory sign has been put up at the entrance to the street."
+      ]
+    },
+    {
+      "word": "servis nişanı",
+      "pos": "noun",
+      "az": "Yaxınlıqdakı xidmət obyektinin yerini göstərən yol nişanı.",
+      "en": "Service sign",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 67",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-67.md"
+        }
+      ],
+      "example": [
+        "Servis nişanı yanacaqdoldurma məntəqəsini göstərirdi.",
+        "The service sign pointed to a petrol station."
+      ]
+    },
+    {
+      "word": "yolun nişanlanması",
+      "pos": "noun",
+      "az": "Yolda və yol qurğularında hərəkəti istiqamətləndirən xətlər, oxlar, yazılar və digər işarələr.",
+      "en": "Road markings, road marking",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 69",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-69.md"
+        }
+      ],
+      "aliases": [
+        "yol nişanlanması"
+      ],
+      "example": [
+        "Yolun nişanlanması təzələnib.",
+        "The road markings have been repainted."
+      ]
+    },
+    {
+      "word": "nişanlama xətti",
+      "pos": "noun",
+      "az": "Zolağı, yolun kənarını, dayanma yerini və ya başqa yol sərhədini göstərən xətt.",
+      "en": "Road marking line",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 69",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-69.md"
+        }
+      ],
+      "example": [
+        "Yağışda nişanlama xətti zəif görünür.",
+        "The road marking line is hard to see in the rain."
+      ]
+    },
+    {
+      "word": "stop-xətt",
+      "pos": "noun",
+      "az": "Dayanmaq lazım gəldikdə nəqliyyat vasitəsinin qarşısında saxlanıldığı eninə yol xətti.",
+      "en": "Stop line",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 60",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+        }
+      ],
+      "aliases": [
+        "stop xətt",
+        "stop xətti",
+        "stop line"
+      ],
+      "example": [
+        "Maşın stop-xəttin qarşısında dayandı.",
+        "The car stopped before the stop line."
+      ]
+    },
+    {
+      "word": "hərəkət üstünlüyü",
+      "pos": "noun",
+      "az": "Yol hərəkətində başqalarından əvvəl keçmək hüququ.",
+      "en": "Right of way, traffic priority",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ],
+      "aliases": [
+        "right of way"
+      ],
+      "example": [
+        "Bu nişan hansı istiqamətdə hərəkət üstünlüyü olduğunu göstərir.",
+        "This sign shows which direction has the right of way."
+      ]
+    },
+    {
+      "word": "manevr etmək",
+      "pos": "verb",
+      "az": "Nəqliyyat vasitəsinin istiqamətini və ya yoldakı mövqeyini məqsədli şəkildə dəyişdirmək.",
+      "en": "To manoeuvre, to maneuver",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ],
+      "example": [
+        "Sürücü dar yerdə manevr etdi.",
+        "The driver manoeuvred in the narrow space."
+      ]
+    },
+    {
+      "word": "dönmə göstəricisi",
+      "pos": "noun",
+      "az": "Sürücünün dönmək və ya zolağı dəyişmək niyyətini göstərən yanıb-sönən işıq.",
+      "en": "Turn signal, indicator",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ],
+      "example": [
+        "Sol dönmə göstəricisi yanıb-sönür.",
+        "The left turn signal is flashing."
+      ]
+    },
+    {
+      "word": "geriyə dönmə",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsini döndərib əks istiqamətə yönəldən manevr.",
+      "en": "U-turn",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ],
+      "usage": "Maşın dönüb əks istiqamətə yönəlir. «Geriyə hərəkət» maşının arxaya doğru sürülməsini bildirir.",
+      "example": [
+        "Burada geriyə dönmə yeri var.",
+        "There is a place to make a U-turn here."
+      ]
+    },
+    {
+      "word": "geriyə hərəkət",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsinin arxaya doğru getməsi.",
+      "en": "Reversing, backing up",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ],
+      "aliases": [
+        "arxaya hərəkət"
+      ],
+      "example": [
+        "Geriyə hərəkət edəndə kamera qoşuldu.",
+        "The camera came on when the car reversed."
+      ]
+    },
+    {
+      "word": "sürət məhdudiyyəti",
+      "pos": "noun",
+      "az": "Yolun müəyyən hissəsində nəqliyyat vasitəsinin gedə biləcəyi ən yüksək sürəti göstərən hədd.",
+      "en": "Speed limit",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 50",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-50.md"
+        }
+      ],
+      "aliases": [
+        "sürət həddi",
+        "speed limit"
+      ],
+      "example": [
+        "Bu yolda sürət məhdudiyyəti dəyişib.",
+        "The speed limit on this road has changed."
+      ]
+    },
+    {
+      "word": "ara məsafəsi",
+      "pos": "noun",
+      "az": "Eyni istiqamətdə gedən nəqliyyat vasitələrinin arasında saxlanılan boş məsafə.",
+      "en": "Following distance",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 50",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-50.md"
+        }
+      ],
+      "example": [
+        "Sürücü öndəki maşınla ara məsafəsini artırdı.",
+        "The driver increased the following distance."
+      ]
+    },
+    {
+      "word": "məcburi dayanma",
+      "pos": "noun",
+      "az": "Nasazlıq, maneə və ya başqa təhlükə üzündən nəqliyyat vasitəsinin hərəkətini dayandırmalı olma.",
+      "en": "Forced stop, emergency stop",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Texniki nasazlıq məcburi dayanmaya səbəb oldu.",
+        "A mechanical fault forced the vehicle to stop."
+      ]
+    },
+    {
+      "word": "parklanma yeri",
+      "pos": "noun",
+      "az": "Bir nəqliyyat vasitəsini saxlamaq üçün ayrılmış və işarələnmiş yer.",
+      "en": "Parking space, parking spot",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Boş parklanma yeri tapdıq.",
+        "We found an empty parking space."
+      ]
+    },
+    {
+      "word": "parklanma məntəqəsi",
+      "pos": "noun",
+      "az": "Bir neçə parklanma yerini əhatə edən ərazi.",
+      "en": "Parking area",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "register": "formal",
+      "example": [
+        "Parklanma məntəqəsi binanın yanındadır.",
+        "The parking area is beside the building."
+      ]
+    },
+    {
+      "word": "dövlət qeydiyyat nişanı",
+      "pos": "noun",
+      "az": "Qeydiyyata alınmış nəqliyyat vasitəsinin nömrəsini göstərən və onun üzərinə bərkidilən lövhə.",
+      "en": "Vehicle registration plate, license plate",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 29",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-29.md"
+        }
+      ],
+      "aliases": [
+        "maşının nömrəsi",
+        "license plate",
+        "number plate"
+      ],
+      "usage": "Gündəlik danışıqda «maşının nömrəsi» də deyilir.",
+      "register": "formal",
+      "example": [
+        "Dövlət qeydiyyat nişanı aydın görünür.",
+        "The license plate is clearly visible."
+      ]
+    },
+    {
+      "word": "qeydiyyat şəhadətnaməsi",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsinin rəsmi qeydiyyata alındığını göstərən sənəd.",
+      "en": "Vehicle registration certificate, registration certificate",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 28",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-28.md"
+        }
+      ],
+      "register": "formal",
+      "example": [
+        "Sürücü qeydiyyat şəhadətnaməsini göstərdi.",
+        "The driver showed the registration certificate."
+      ]
+    },
+    {
+      "word": "texniki baxış",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsinin texniki vəziyyətinin və əsas avadanlığının tələblərə uyğunluğunun yoxlanması.",
+      "en": "Vehicle inspection, roadworthiness inspection",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 30",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-30.md"
+        }
+      ],
+      "example": [
+        "Avtomobil texniki baxışdan keçdi.",
+        "The car passed its vehicle inspection."
+      ]
+    },
+    {
+      "word": "texniki nasazlıq",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsinin bir hissəsinin və ya sisteminin düzgün işləməməsi.",
+      "en": "Mechanical fault, technical malfunction",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 30",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-30.md"
+        }
+      ],
+      "example": [
+        "Avtomobildə texniki nasazlıq yarandı.",
+        "The car developed a mechanical fault."
+      ]
+    },
+    {
+      "word": "yedəyə almaq",
+      "pos": "verb",
+      "az": "Hərəkət edə bilməyən və ya çəkilməli olan nəqliyyat vasitəsini başqa vasitə ilə çəkib aparmaq.",
+      "en": "To tow",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ],
+      "example": [
+        "Nasaz avtomobili yedəyə aldılar.",
+        "They towed the broken-down car."
+      ]
+    },
+    {
+      "word": "qəza işıq siqnalı",
+      "pos": "noun",
+      "az": "Maşının eyni vaxtda yanıb-sönən dönmə işıqları ilə təhlükə barədə verdiyi xəbərdarlıq.",
+      "en": "Hazard lights, hazard warning lights",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ],
+      "aliases": [
+        "hazard lights"
+      ],
+      "example": [
+        "Sürücü qəza işıq siqnalını yandırdı.",
+        "The driver switched on the hazard lights."
+      ]
+    },
+    {
+      "word": "qəza dayanma nişanı",
+      "pos": "noun",
+      "az": "Yolda dayanmış nasaz və ya qəzalı maşın barədə yaxınlaşan sürücülərə xəbər verən daşınan xəbərdarlıq nişanı.",
+      "en": "Warning triangle, emergency warning sign",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ],
+      "example": [
+        "Qəza dayanma nişanı maşının arxasında idi.",
+        "The warning triangle was behind the car."
+      ]
+    },
+    {
+      "word": "yaxın işıq",
+      "pos": "noun",
+      "az": "Faraların yolun yaxın hissəsini işıqlandıran və qarşıdakı sürücünü az qamaşdıran rejimi.",
+      "en": "Low beam, dipped headlights",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 73",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-73.md"
+        }
+      ],
+      "example": [
+        "Sürücü yaxın işığı yandırdı.",
+        "The driver turned on the low beams."
+      ]
+    },
+    {
+      "word": "uzaq işıq",
+      "pos": "noun",
+      "az": "Faraların yola daha uzaqdan işıq salan güclü rejimi.",
+      "en": "High beam, main beam",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 73",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-73.md"
+        }
+      ],
+      "example": [
+        "Qarşıdan maşın gələndə sürücü uzaq işığı söndürdü.",
+        "The driver switched off the high beams when a car approached."
+      ]
+    },
+    {
+      "word": "səs siqnalı",
+      "pos": "noun",
+      "az": "Başqa yol istifadəçilərini xəbərdar etmək üçün nəqliyyat vasitəsinin çıxardığı səs.",
+      "en": "Audible signal, horn signal",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 73",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-73.md"
+        }
+      ],
+      "example": [
+        "Arxadan səs siqnalı eşitdim.",
+        "I heard a horn behind me."
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "word": "işıqfor",
+      "pos": "noun",
+      "az": "Yol hərəkətini rəngli işıqlarla idarə edən qurğu. Qanunda bu qurğuya «svetofor» deyilir.",
+      "en": "Traffic light, stoplight",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 59",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-59.md"
+        }
+      ],
+      "example": [
+        "İşıqfor yolayrıcındadır.",
+        "The traffic light is at the intersection."
+      ]
+    },
+    {
+      "word": "yol hərəkəti",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitələrinin və piyadaların yollarla hərəkəti.",
+      "en": "Road traffic, traffic",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Güclü qar yol hərəkətini çətinləşdirdi.",
+        "Heavy snow made road traffic difficult."
+      ]
+    },
+    {
+      "word": "avtomagistral",
+      "pos": "noun",
+      "az": "Əks istiqamətlər üçün ayrıca hərəkət hissələri olan və başqa yollarla eyni səviyyədə kəsişməyən, xüsusi nişanla göstərilən sürətli yol.",
+      "en": "Motorway, freeway",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Onlar avtomagistralla şəhərə getdilər.",
+        "They took the motorway to the city."
+      ]
+    },
+    {
+      "word": "yolayrıcı",
+      "pos": "noun",
+      "az": "Yolların eyni səviyyədə kəsişdiyi, birləşdiyi və ya ayrıldığı yer.",
+      "en": "Intersection, junction, crossroads",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Növbəti yolayrıcında sola dön.",
+        "Turn left at the next intersection."
+      ]
+    },
+    {
+      "word": "piyada",
+      "pos": "adverb",
+      "az": "Yeriyərək, ayaqla.",
+      "en": "On foot, afoot",
+      "senses": [
+        {
+          "az": "Nəqliyyat vasitəsindən kənarda yol hərəkətində iştirak edən şəxs.",
+          "en": "Pedestrian",
+          "refs": [
+            {
+              "title": "Yol hərəkəti haqqında · maddə 1",
+              "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+            }
+          ]
+        },
+        {
+          "az": "Quru qoşunun əsas döyüş hissəsi.",
+          "en": "Infantry"
+        },
+        {
+          "az": "Piyada qoşununda xidmət edən əsgər.",
+          "en": "Infantryman, foot soldier"
+        },
+        {
+          "az": "Şahmatda əsasən düz irəli hərəkət edən ən kiçik fiqur.",
+          "en": "Pawn"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "usage": "«Piyada getmək» yeriyərək getməkdir. Qanunda «piyada» isim kimi yolu istifadə edən şəxsi bildirir.",
+      "example": [
+        "Piyada keçidin yanında gözləyirdi.",
+        "The pedestrian was waiting by the crossing."
+      ]
+    },
+    {
+      "word": "nəqliyyat vasitəsi",
+      "pos": "noun",
+      "az": "Yolda hərəkət etmək üçün qurulmuş, insan və ya avtomatik sistem tərəfindən idarə edilən vasitə. Qanunda qoşqu da bu anlayışa daxildir.",
+      "en": "Vehicle, means of transport",
+      "senses": [
+        {
+          "az": "Adam və ya yük daşımaq üçün istifadə olunan hər hansı vasitə.",
+          "en": "Means of transport"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Nəqliyyat vasitəsi körpüyə yaxınlaşırdı.",
+        "The vehicle was approaching the bridge."
+      ]
+    },
+    {
+      "word": "qoşqu",
+      "pos": "noun",
+      "az": "Öz mühərriki olmadan başqa nəqliyyat vasitəsinin arxasına qoşularaq çəkilən nəqliyyat vasitəsi.",
+      "en": "Trailer",
+      "senses": [
+        {
+          "az": "Yük heyvanını arabaya və ya alətə birləşdirən qayış və ləvazimat.",
+          "en": "Harness"
+        },
+        {
+          "az": "Arabaya birlikdə qoşulan yük heyvanları.",
+          "en": "Team of draught animals"
+        },
+        {
+          "az": "Dəmir yolu vaqonlarını bir-birinə bağlayan qurğu.",
+          "en": "Railway coupler"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Sürücü qoşqunu avtomobilə birləşdirdi.",
+        "The driver attached the trailer to the car."
+      ]
+    },
+    {
+      "word": "nizamlayıcı",
+      "pos": "noun",
+      "az": "Yol hərəkətini əl işarələri və ya başqa siqnallarla idarə edən səlahiyyətli şəxs.",
+      "en": "Traffic controller, traffic officer",
+      "senses": [
+        {
+          "az": "Avadanlığın iş rejimini sabit saxlayan və ya tənzimləyən qurğu.",
+          "en": "Regulator, governor"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 58",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-58.md"
+        }
+      ],
+      "example": [
+        "Nizamlayıcı əlini qaldırdı.",
+        "The traffic officer raised a hand."
+      ]
+    },
+    {
+      "word": "yol vermək",
+      "pos": "verb",
+      "az": "Yol hərəkətində başqa sürücünün, velosipedçinin və ya piyadanın əvvəl keçməsinə imkan vermək.",
+      "en": "To give way, to yield",
+      "senses": [
+        {
+          "az": "Bir işin görülməsinə icazə vermək və ya bir hala dözmək.",
+          "en": "To allow, to permit, to tolerate"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "usage": "Yol hərəkətində kimə yol verildiyi yönlük halda olur. Məsələn, «piyadaya yol vermək».",
+      "example": [
+        "Sürücü piyada keçidində piyadaya yol verdi.",
+        "The driver yielded to the pedestrian at the crossing."
+      ]
+    },
+    {
+      "word": "ötmə",
+      "pos": "noun",
+      "az": "Zolağı dəyişərək öndə hərəkət edən nəqliyyat vasitəsinin yanından keçib onun qabağına çıxma.",
+      "en": "Overtaking, passing",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Bu hissədə ötmə qadağandır.",
+        "Overtaking is prohibited on this stretch."
+      ]
+    },
+    {
+      "word": "ötüb-keçmə",
+      "pos": "noun",
+      "az": "Hərəkətdə olan başqa nəqliyyat vasitəsinin yanından keçib qabağına çıxma.",
+      "en": "Overtaking, passing",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "word": "dayanma",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsini qısa müddətə, məsələn sərnişin mindirmək və ya yük boşaltmaq üçün hərəkətsiz saxlama.",
+      "en": "Stopping, temporary stop",
+      "senses": [
+        {
+          "az": "Bir hərəkətin və ya prosesin kəsilməsi.",
+          "en": "Stopping, a halt"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 52",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-52.md"
+        }
+      ],
+      "usage": "Qanunun yol hərəkəti mənasında «dayanma» sərnişin və ya yük əməliyyatı üçün lazım olan vaxtı əhatə edir.",
+      "example": [
+        "Avtobusun dayanması sərnişinlərin düşməsi üçün idi.",
+        "The bus stopped to let passengers off."
+      ]
+    },
+    {
+      "word": "durma",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsini sərnişin mindirmək, düşürmək və ya yük əməliyyatı üçün lazım olan müddətdən artıq yerdə saxlama.",
+      "en": "Standing, parking",
+      "senses": [
+        {
+          "az": "Bir yerdə qalma və ya ayaq üstə olma.",
+          "en": "Standing, staying in place"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 52",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-52.md"
+        }
+      ],
+      "usage": "Yol hərəkəti mətnində «dayanma», «durma» və «parklanma» ayrı anlayışlardır.",
+      "example": [
+        "Bu nişan durmanın qadağan olduğunu bildirir.",
+        "This sign indicates that standing or parking is prohibited."
+      ]
+    },
+    {
+      "word": "parklanma",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsini bunun üçün ayrılmış yerdə saxlayıb qoyma.",
+      "en": "Parking",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Burada parklanma üçün yer var.",
+        "There is room to park here."
+      ]
+    },
+    {
+      "word": "dayanacaq",
+      "pos": "noun",
+      "az": "Avtobus, tramvay və ya başqa ictimai nəqliyyat vasitəsinin sərnişin mindirib düşürdüyü yer.",
+      "en": "Transit stop, bus stop",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 54",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-54.md"
+        }
+      ],
+      "example": [
+        "Növbəti dayanacaqda düşəcəyəm.",
+        "I will get off at the next stop."
+      ]
+    },
+    {
+      "word": "dəmiryol keçidi",
+      "pos": "noun",
+      "az": "Avtomobil yolunun dəmir yolu ilə eyni səviyyədə kəsişdiyi keçid.",
+      "en": "Level crossing, railway crossing, railroad crossing",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 44",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-44.md"
+        }
+      ],
+      "aliases": [
+        "dəmir yolu keçidi",
+        "dəmiryolu keçidi"
+      ],
+      "example": [
+        "Dəmiryol keçidinin qarşısında gözlədik.",
+        "We waited in front of the level crossing."
+      ]
+    },
+    {
+      "word": "şlaqbaum",
+      "pos": "noun",
+      "az": "Yolu müvəqqəti bağlamaq və yenidən açmaq üçün qaldırılıb-endirilən üfüqi tir.",
+      "en": "Boom barrier, barrier gate",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 44",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-44.md"
+        }
+      ],
+      "example": [
+        "Qatar keçəndən sonra şlaqbaum qalxdı.",
+        "The barrier went up after the train passed."
+      ]
+    },
+    {
+      "word": "bordür",
+      "pos": "noun",
+      "az": "Səkini və ya yolun başqa bir hissəsini hərəkət hissəsindən ayıran daş, beton və ya başqa kənar haşiyə.",
+      "en": "Curb, kerb",
+      "senses": [
+        {
+          "az": "Səthin və ya əşyanın kənarı boyunca çəkilən zolaq və ya haşiyə.",
+          "en": "Edging strip, border"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ],
+      "example": [
+        "Avtomobil bordürün yanında dayandı.",
+        "The car stopped next to the curb."
+      ]
+    },
+    {
+      "word": "avtoqatar",
+      "pos": "noun",
+      "az": "Bir dartıcı avtomobildən və ona qoşulmuş bir və ya bir neçə qoşqudan ibarət nəqliyyat dəsti.",
+      "en": "Road train, vehicle combination",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Avtoqatar iki qoşqu çəkirdi.",
+        "The road train was pulling two trailers."
+      ]
+    },
+    {
+      "word": "taxoqraf",
+      "pos": "noun",
+      "az": "Nəqliyyat vasitəsinin sürətini, hərəkət vaxtını və sürücünün iş və istirahət müddətlərini qeydə alan cihaz.",
+      "en": "Tachograph",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ],
+      "example": [
+        "Taxoqraf sürəti və hərəkət müddətini qeyd etdi.",
+        "The tachograph recorded the speed and driving time."
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "svetofor",
+      "b": "işıqfor",
+      "type": "syn",
+      "sense_az": "Yol hərəkətini rəngli siqnallarla idarə edən qurğu.",
+      "sense_en": "Two names for a road traffic light.",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 59",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-59.md"
+        }
+      ]
+    },
+    {
+      "a": "yol hərəkəti",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitələrinin və piyadaların yollarla hərəkəti.",
+      "sense_en": "Road traffic, traffic",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yol hərəkəti qaydaları",
+      "b": "yol hərəkəti",
+      "type": "topic",
+      "sense_az": "Yol istifadəçilərinin necə hərəkət etməli olduğunu müəyyən edən qaydalar.",
+      "sense_en": "Traffic rules, road rules",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 78",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-78.md"
+        }
+      ]
+    },
+    {
+      "a": "yol hərəkəti iştirakçısı",
+      "b": "yol hərəkəti",
+      "type": "topic",
+      "sense_az": "Yoldan sürücü, sərnişin, piyada, velosipedçi və ya başqa istifadəçi kimi yararlanan şəxs.",
+      "sense_en": "Road user",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yol-nəqliyyat hadisəsi",
+      "b": "yol hərəkəti",
+      "type": "topic",
+      "sense_az": "Yolda nəqliyyat vasitəsinin hərəkəti zamanı baş verən, xəsarətə, ölümə və ya maddi zərərə səbəb olan hadisə.",
+      "sense_en": "Road traffic accident, traffic accident",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "avtomobil yolu",
+      "b": "yol",
+      "type": "topic",
+      "sense_az": "Avtomobillərin və digər yol nəqliyyat vasitələrinin hərəkəti üçün qurulmuş yol.",
+      "sense_en": "Motor road, road",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "avtomagistral",
+      "b": "avtomobil yolu",
+      "type": "topic",
+      "sense_az": "Əks istiqamətlər üçün ayrıca hərəkət hissələri olan və başqa yollarla eyni səviyyədə kəsişməyən, xüsusi nişanla göstərilən sürətli yol.",
+      "sense_en": "Motorway, freeway",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yolun hərəkət hissəsi",
+      "b": "avtomobil yolu",
+      "type": "topic",
+      "sense_az": "Yolun nəqliyyat vasitələrinin hərəkəti üçün ayrılmış hissəsi.",
+      "sense_en": "Carriageway, roadway",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "hərəkət zolağı",
+      "b": "yolun hərəkət hissəsi",
+      "type": "topic",
+      "sense_az": "Yolun hərəkət hissəsində nəqliyyat vasitələrinin bir sıra ilə getməsi üçün ayrılan uzununa zolaq.",
+      "sense_en": "Traffic lane, lane",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "ayırıcı zolaq",
+      "b": "yolun hərəkət hissəsi",
+      "type": "topic",
+      "sense_az": "Yanaşı yerləşən hərəkət hissələrini bir-birindən ayıran yol zolağı.",
+      "sense_en": "Median strip, central reservation",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yol çiyini",
+      "b": "yolun hərəkət hissəsi",
+      "type": "topic",
+      "sense_az": "Hərəkət zolaqlarından kənarda, yolun hərəkət hissəsinin yanındakı kənar hissə.",
+      "sense_en": "Road shoulder, shoulder",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "baş yol",
+      "b": "yolayrıcı",
+      "type": "topic",
+      "sense_az": "Kəsişdiyi və ya birləşdiyi yola nisbətən hərəkət üstünlüyünə malik yol.",
+      "sense_en": "Priority road, main road",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "ikinci dərəcəli yol",
+      "b": "baş yol",
+      "type": "topic",
+      "sense_az": "Kəsişmədə baş yola nisbətən hərəkət üstünlüyü olmayan yol.",
+      "sense_en": "Secondary road, side road",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 77",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-77.md"
+        }
+      ]
+    },
+    {
+      "a": "yolayrıcı",
+      "b": "avtomobil yolu",
+      "type": "topic",
+      "sense_az": "Yolların eyni səviyyədə kəsişdiyi, birləşdiyi və ya ayrıldığı yer.",
+      "sense_en": "Intersection, junction, crossroads",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "nizamlanan yolayrıcı",
+      "b": "yolayrıcı",
+      "type": "topic",
+      "sense_az": "Keçid növbəsini svetoforun və ya nizamlayıcının siqnalı müəyyən edən yolayrıcı.",
+      "sense_en": "Controlled intersection",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "nizamlanmayan yolayrıcı",
+      "b": "yolayrıcı",
+      "type": "topic",
+      "sense_az": "Keçid növbəsini işlək svetofor və ya nizamlayıcı müəyyən etməyən yolayrıcı.",
+      "sense_en": "Uncontrolled intersection",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "dairəvi hərəkət",
+      "b": "yolayrıcı",
+      "type": "topic",
+      "sense_az": "Yolayrıcında nəqliyyat vasitələrinin mərkəzi hissənin ətrafı ilə eyni istiqamətdə dövr etməsi.",
+      "sense_en": "Roundabout traffic",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ]
+    },
+    {
+      "a": "piyada",
+      "b": "yol hərəkəti iştirakçısı",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsindən kənarda yol hərəkətində iştirak edən şəxs.",
+      "sense_en": "Pedestrian",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "piyada keçidi",
+      "b": "piyada",
+      "type": "topic",
+      "sense_az": "Piyadaların yolu keçməsi üçün ayrılmış sahə və ya tikilmiş keçid.",
+      "sense_en": "Pedestrian crossing, crosswalk",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yeraltı piyada keçidi",
+      "b": "piyada keçidi",
+      "type": "topic",
+      "sense_az": "Piyadaların yolun altı ilə qarşı tərəfə keçdiyi tunel və ya dəhliz.",
+      "sense_en": "Pedestrian underpass",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 9-1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-9-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yerüstü piyada keçidi",
+      "b": "piyada keçidi",
+      "type": "topic",
+      "sense_az": "Piyadaların yolun üzərindən qarşı tərəfə keçməsi üçün salınmış körpü və ya hündür keçid.",
+      "sense_en": "Pedestrian overpass, footbridge",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 9-1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-9-1.md"
+        }
+      ]
+    },
+    {
+      "a": "velosiped zolağı",
+      "b": "hərəkət zolağı",
+      "type": "topic",
+      "sense_az": "Yolun hərəkət hissəsində velosipedlər üçün xətt və nişanla ayrılmış zolaq.",
+      "sense_en": "Bike lane, cycle lane",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "velosiped cığırı",
+      "b": "velosiped yolu",
+      "type": "topic",
+      "sense_az": "Velosipedlər üçün yolun qalan hissəsindən fiziki olaraq ayrılmış cığır.",
+      "sense_en": "Cycle track, bike path",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "velosiped yolu",
+      "b": "velosiped",
+      "type": "topic",
+      "sense_az": "Velosipedlər üçün ayrılmış cığır və ya zolaq.",
+      "sense_en": "Bicycle path, cycleway",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "nəqliyyat vasitəsi",
+      "b": "avtomobil",
+      "type": "topic",
+      "sense_az": "Yolda hərəkət etmək üçün qurulmuş, insan və ya avtomatik sistem tərəfindən idarə edilən vasitə. Qanunda qoşqu da bu anlayışa daxildir.",
+      "sense_en": "Vehicle, means of transport",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "mexaniki nəqliyyat vasitəsi",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Mühərriklə özü hərəkət edən relssiz yol nəqliyyat vasitəsi.",
+      "sense_en": "Motor vehicle",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "avtonom nəqliyyat vasitəsi",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Birbaşa və daimi insan müdaxiləsi olmadan avtomatik idarəetmə sistemi ilə hərəkət edə bilən nəqliyyat vasitəsi.",
+      "sense_en": "Autonomous vehicle, self-driving vehicle",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "kiçik elektrik nəqliyyat vasitəsi",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Bir nəfərin hərəkəti üçün nəzərdə tutulan, kiçik və elektrik mühərrikli fərdi nəqliyyat vasitəsi.",
+      "sense_en": "Small personal electric vehicle",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "qoşqu",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Öz mühərriki olmadan başqa nəqliyyat vasitəsinin arxasına qoşularaq çəkilən nəqliyyat vasitəsi.",
+      "sense_en": "Trailer",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yarımqoşqu",
+      "b": "qoşqu",
+      "type": "topic",
+      "sense_az": "Ağırlığının xeyli hissəsi onu çəkən avtomobilin üzərinə düşən qoşqu.",
+      "sense_en": "Semi-trailer",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "məhdudiyyətli görünmə",
+      "b": "yol hərəkəti",
+      "type": "topic",
+      "sense_az": "Duman, yağıntı və ya başqa şərait üzündən yolun və ətrafın aydın görünməməsi.",
+      "sense_en": "Limited visibility, poor visibility",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "yaşayış zonası",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Yaşayış üçün ayrılmış, giriş və çıxışı xüsusi yol nişanları ilə göstərilən ərazi.",
+      "sense_en": "Residential zone, residential area",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "nizamlayıcı",
+      "b": "svetofor",
+      "type": "topic",
+      "sense_az": "Yol hərəkətini əl işarələri və ya başqa siqnallarla idarə edən səlahiyyətli şəxs.",
+      "sense_en": "Traffic controller, traffic officer",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 58",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-58.md"
+        }
+      ]
+    },
+    {
+      "a": "yol nişanı",
+      "b": "yol hərəkəti qaydaları",
+      "type": "topic",
+      "sense_az": "Sürücüyə və piyadaya xəbərdarlıq, göstəriş və ya məlumat verən yol işarəsi.",
+      "sense_en": "Road sign, traffic sign",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 61",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-61.md"
+        }
+      ]
+    },
+    {
+      "a": "xəbərdarlıq nişanı",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Qarşıdakı təhlükə və ya yol şəraiti barədə qabaqcadan məlumat verən yol nişanı.",
+      "sense_en": "Warning sign",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 62",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-62.md"
+        }
+      ]
+    },
+    {
+      "a": "üstünlük nişanı",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Yolun kəsişməsindən və ya dar hissəsindən kimin əvvəl keçdiyini göstərən yol nişanı.",
+      "sense_en": "Priority sign",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 63",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-63.md"
+        }
+      ]
+    },
+    {
+      "a": "qadağan nişanı",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Müəyyən hərəkəti qadağan edən və ya ona məhdudiyyət qoyan yol nişanı.",
+      "sense_en": "Prohibitory sign, restriction sign",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 64",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-64.md"
+        }
+      ]
+    },
+    {
+      "a": "servis nişanı",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Yaxınlıqdakı xidmət obyektinin yerini göstərən yol nişanı.",
+      "sense_en": "Service sign",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 67",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-67.md"
+        }
+      ]
+    },
+    {
+      "a": "yolun nişanlanması",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Yolda və yol qurğularında hərəkəti istiqamətləndirən xətlər, oxlar, yazılar və digər işarələr.",
+      "sense_en": "Road markings, road marking",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 69",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-69.md"
+        }
+      ]
+    },
+    {
+      "a": "nişanlama xətti",
+      "b": "yolun nişanlanması",
+      "type": "topic",
+      "sense_az": "Zolağı, yolun kənarını, dayanma yerini və ya başqa yol sərhədini göstərən xətt.",
+      "sense_en": "Road marking line",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 69",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-69.md"
+        }
+      ]
+    },
+    {
+      "a": "stop-xətt",
+      "b": "nişanlama xətti",
+      "type": "topic",
+      "sense_az": "Dayanmaq lazım gəldikdə nəqliyyat vasitəsinin qarşısında saxlanıldığı eninə yol xətti.",
+      "sense_en": "Stop line",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 60",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+        }
+      ]
+    },
+    {
+      "a": "yol vermək",
+      "b": "hərəkət üstünlüyü",
+      "type": "topic",
+      "sense_az": "Yol hərəkətində başqa sürücünün, velosipedçinin və ya piyadanın əvvəl keçməsinə imkan vermək.",
+      "sense_en": "To give way, to yield",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "hərəkət üstünlüyü",
+      "b": "üstünlük",
+      "type": "topic",
+      "sense_az": "Yol hərəkətində başqalarından əvvəl keçmək hüququ.",
+      "sense_en": "Right of way, traffic priority",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ]
+    },
+    {
+      "a": "ötmə",
+      "b": "ötmək",
+      "type": "topic",
+      "sense_az": "Zolağı dəyişərək öndə hərəkət edən nəqliyyat vasitəsinin yanından keçib onun qabağına çıxma.",
+      "sense_en": "Overtaking, passing",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "ötüb-keçmə",
+      "b": "ötmə",
+      "type": "syn",
+      "sense_az": "Başqa nəqliyyat vasitəsini keçib qabağına çıxma.",
+      "sense_en": "Passing another vehicle on the road.",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "manevr etmək",
+      "b": "manevr",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsinin istiqamətini və ya yoldakı mövqeyini məqsədli şəkildə dəyişdirmək.",
+      "sense_en": "To manoeuvre, to maneuver",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ]
+    },
+    {
+      "a": "dönmə göstəricisi",
+      "b": "manevr etmək",
+      "type": "topic",
+      "sense_az": "Sürücünün dönmək və ya zolağı dəyişmək niyyətini göstərən yanıb-sönən işıq.",
+      "sense_en": "Turn signal, indicator",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ]
+    },
+    {
+      "a": "geriyə dönmə",
+      "b": "manevr etmək",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsini döndərib əks istiqamətə yönəldən manevr.",
+      "sense_en": "U-turn",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ]
+    },
+    {
+      "a": "geriyə hərəkət",
+      "b": "manevr etmək",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsinin arxaya doğru getməsi.",
+      "sense_en": "Reversing, backing up",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 42",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+        }
+      ]
+    },
+    {
+      "a": "sürət məhdudiyyəti",
+      "b": "yol hərəkəti qaydaları",
+      "type": "topic",
+      "sense_az": "Yolun müəyyən hissəsində nəqliyyat vasitəsinin gedə biləcəyi ən yüksək sürəti göstərən hədd.",
+      "sense_en": "Speed limit",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 50",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-50.md"
+        }
+      ]
+    },
+    {
+      "a": "ara məsafəsi",
+      "b": "hərəkət zolağı",
+      "type": "topic",
+      "sense_az": "Eyni istiqamətdə gedən nəqliyyat vasitələrinin arasında saxlanılan boş məsafə.",
+      "sense_en": "Following distance",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 50",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-50.md"
+        }
+      ]
+    },
+    {
+      "a": "dayanma",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsini qısa müddətə, məsələn sərnişin mindirmək və ya yük boşaltmaq üçün hərəkətsiz saxlama.",
+      "sense_en": "Stopping, temporary stop",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 52",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-52.md"
+        }
+      ]
+    },
+    {
+      "a": "durma",
+      "b": "dayanma",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsini sərnişin mindirmək, düşürmək və ya yük əməliyyatı üçün lazım olan müddətdən artıq yerdə saxlama.",
+      "sense_en": "Standing, parking",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 52",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-52.md"
+        }
+      ]
+    },
+    {
+      "a": "məcburi dayanma",
+      "b": "dayanma",
+      "type": "topic",
+      "sense_az": "Nasazlıq, maneə və ya başqa təhlükə üzündən nəqliyyat vasitəsinin hərəkətini dayandırmalı olma.",
+      "sense_en": "Forced stop, emergency stop",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "parklanma",
+      "b": "durma",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsini bunun üçün ayrılmış yerdə saxlayıb qoyma.",
+      "sense_en": "Parking",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "parklanma yeri",
+      "b": "parklanma",
+      "type": "topic",
+      "sense_az": "Bir nəqliyyat vasitəsini saxlamaq üçün ayrılmış və işarələnmiş yer.",
+      "sense_en": "Parking space, parking spot",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "parklanma məntəqəsi",
+      "b": "parklanma yeri",
+      "type": "topic",
+      "sense_az": "Bir neçə parklanma yerini əhatə edən ərazi.",
+      "sense_en": "Parking area",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "dayanacaq",
+      "b": "sərnişin",
+      "type": "topic",
+      "sense_az": "Avtobus, tramvay və ya başqa ictimai nəqliyyat vasitəsinin sərnişin mindirib düşürdüyü yer.",
+      "sense_en": "Transit stop, bus stop",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 54",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-54.md"
+        }
+      ]
+    },
+    {
+      "a": "dəmiryol keçidi",
+      "b": "yolayrıcı",
+      "type": "topic",
+      "sense_az": "Avtomobil yolunun dəmir yolu ilə eyni səviyyədə kəsişdiyi keçid.",
+      "sense_en": "Level crossing, railway crossing, railroad crossing",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 44",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-44.md"
+        }
+      ]
+    },
+    {
+      "a": "şlaqbaum",
+      "b": "dəmiryol keçidi",
+      "type": "topic",
+      "sense_az": "Yolu müvəqqəti bağlamaq və yenidən açmaq üçün qaldırılıb-endirilən üfüqi tir.",
+      "sense_en": "Boom barrier, barrier gate",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 44",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-44.md"
+        }
+      ]
+    },
+    {
+      "a": "dövlət qeydiyyat nişanı",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Qeydiyyata alınmış nəqliyyat vasitəsinin nömrəsini göstərən və onun üzərinə bərkidilən lövhə.",
+      "sense_en": "Vehicle registration plate, license plate",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 29",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-29.md"
+        }
+      ]
+    },
+    {
+      "a": "qeydiyyat şəhadətnaməsi",
+      "b": "dövlət qeydiyyat nişanı",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsinin rəsmi qeydiyyata alındığını göstərən sənəd.",
+      "sense_en": "Vehicle registration certificate, registration certificate",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 28",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-28.md"
+        }
+      ]
+    },
+    {
+      "a": "texniki baxış",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsinin texniki vəziyyətinin və əsas avadanlığının tələblərə uyğunluğunun yoxlanması.",
+      "sense_en": "Vehicle inspection, roadworthiness inspection",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 30",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-30.md"
+        }
+      ]
+    },
+    {
+      "a": "texniki nasazlıq",
+      "b": "texniki baxış",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsinin bir hissəsinin və ya sisteminin düzgün işləməməsi.",
+      "sense_en": "Mechanical fault, technical malfunction",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 30",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-30.md"
+        }
+      ]
+    },
+    {
+      "a": "yedəyə almaq",
+      "b": "qoşqu",
+      "type": "topic",
+      "sense_az": "Hərəkət edə bilməyən və ya çəkilməli olan nəqliyyat vasitəsini başqa vasitə ilə çəkib aparmaq.",
+      "sense_en": "To tow",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ]
+    },
+    {
+      "a": "qəza işıq siqnalı",
+      "b": "dönmə göstəricisi",
+      "type": "topic",
+      "sense_az": "Maşının eyni vaxtda yanıb-sönən dönmə işıqları ilə təhlükə barədə verdiyi xəbərdarlıq.",
+      "sense_en": "Hazard lights, hazard warning lights",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ]
+    },
+    {
+      "a": "qəza dayanma nişanı",
+      "b": "məcburi dayanma",
+      "type": "topic",
+      "sense_az": "Yolda dayanmış nasaz və ya qəzalı maşın barədə yaxınlaşan sürücülərə xəbər verən daşınan xəbərdarlıq nişanı.",
+      "sense_en": "Warning triangle, emergency warning sign",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ]
+    },
+    {
+      "a": "yaxın işıq",
+      "b": "fara",
+      "type": "topic",
+      "sense_az": "Faraların yolun yaxın hissəsini işıqlandıran və qarşıdakı sürücünü az qamaşdıran rejimi.",
+      "sense_en": "Low beam, dipped headlights",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 73",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-73.md"
+        }
+      ]
+    },
+    {
+      "a": "uzaq işıq",
+      "b": "fara",
+      "type": "topic",
+      "sense_az": "Faraların yola daha uzaqdan işıq salan güclü rejimi.",
+      "sense_en": "High beam, main beam",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 73",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-73.md"
+        }
+      ]
+    },
+    {
+      "a": "səs siqnalı",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Başqa yol istifadəçilərini xəbərdar etmək üçün nəqliyyat vasitəsinin çıxardığı səs.",
+      "sense_en": "Audible signal, horn signal",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 73",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-73.md"
+        }
+      ]
+    },
+    {
+      "a": "bordür",
+      "b": "səki",
+      "type": "topic",
+      "sense_az": "Səkini və ya yolun başqa bir hissəsini hərəkət hissəsindən ayıran daş, beton və ya başqa kənar haşiyə.",
+      "sense_en": "Curb, kerb",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 55",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+        }
+      ]
+    },
+    {
+      "a": "avtoqatar",
+      "b": "qoşqu",
+      "type": "topic",
+      "sense_az": "Bir dartıcı avtomobildən və ona qoşulmuş bir və ya bir neçə qoşqudan ibarət nəqliyyat dəsti.",
+      "sense_en": "Road train, vehicle combination",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "taxoqraf",
+      "b": "nəqliyyat vasitəsi",
+      "type": "topic",
+      "sense_az": "Nəqliyyat vasitəsinin sürətini, hərəkət vaxtını və sürücünün iş və istirahət müddətlərini qeydə alan cihaz.",
+      "sense_en": "Tachograph",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "svetofor",
+      "b": "yol nişanı",
+      "type": "topic",
+      "sense_az": "Svetofor və yol nişanları yoldakı hərəkəti nizamlayan vasitələrdir.",
+      "sense_en": "Traffic lights and road signs help regulate road traffic.",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 60",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+        }
+      ]
+    },
+    {
+      "a": "svetofor",
+      "b": "nizamlanan yolayrıcı",
+      "type": "topic",
+      "sense_az": "İşlək svetofor yolayrıcında keçid növbəsini tənzimləyə bilər.",
+      "sense_en": "A working traffic light can direct the order of passage at an intersection.",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+        }
+      ]
+    },
+    {
+      "a": "dövlət qeydiyyat nişanı",
+      "b": "sürücülük vəsiqəsi",
+      "type": "topic",
+      "sense_az": "Qeydiyyat nişanı nəqliyyat vasitəsini tanıdır. Sürücülük vəsiqəsi sürücünün idarəetmə hüququnu təsdiqləyir.",
+      "sense_en": "A plate identifies a vehicle. A driving licence identifies the holder’s entitlement to drive.",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 29",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-29.md"
+        }
+      ]
+    },
+    {
+      "a": "nəqliyyat vasitəsi",
+      "b": "təhlükəsizlik kəməri",
+      "type": "topic",
+      "sense_az": "Təhlükəsizlik kəməri nəqliyyat vasitəsindəki adamı oturacaqda saxlayır.",
+      "sense_en": "A seat belt restrains a vehicle occupant in their seat.",
+      "sources": [
+        {
+          "title": "Yol hərəkəti haqqında · maddə 37",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-37.md"
+        }
+      ]
+    }
+  ],
+  "translationPairs": [
+    {
+      "az": "svetoforun siqnalları",
+      "en": "traffic light signals",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 59",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-59.md"
+      }
+    },
+    {
+      "az": "svetoforun yaşıl işığında",
+      "en": "at a green traffic light",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 76",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-76.md"
+      }
+    },
+    {
+      "az": "dəmiryol keçidi",
+      "en": "railway crossing",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 60",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+      }
+    },
+    {
+      "az": "qırmızı rəngli işığın yanması",
+      "en": "the red light coming on",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 59",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-59.md"
+      }
+    },
+    {
+      "az": "piyada keçidi qarşısında",
+      "en": "in front of the pedestrian crossing",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 60",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+      }
+    },
+    {
+      "az": "nasaz nəqliyyat vasitələri",
+      "en": "broken-down vehicles",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 55",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+      }
+    },
+    {
+      "az": "yedəyə alınması",
+      "en": "being towed",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 55",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+      }
+    },
+    {
+      "az": "nəqliyyat vasitələrinin dövlət qeydiyyatı",
+      "en": "vehicle registration",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 27",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-27.md"
+      }
+    },
+    {
+      "az": "dairəvi hərəkət təşkil edilmiş yolayrıcında",
+      "en": "at a roundabout",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 42",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-42.md"
+      }
+    },
+    {
+      "az": "nəqliyyat vasitələri arasında ara məsafəsi",
+      "en": "following distance between vehicles",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 50",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-50.md"
+      }
+    },
+    {
+      "az": "texniki baxışdan keçirilməsi",
+      "en": "undergoing a vehicle inspection",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 30",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-30.md"
+      }
+    },
+    {
+      "az": "nəqliyyat vasitəsinin durması",
+      "en": "a vehicle standing or parked",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 1",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-1.md"
+      }
+    },
+    {
+      "az": "yaşayış məntəqələri daxilində",
+      "en": "within built-up areas",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 50",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-50.md"
+      }
+    },
+    {
+      "az": "dayanmanın qadağan edildiyi yerdə",
+      "en": "where stopping is prohibited",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 55",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-55.md"
+      }
+    },
+    {
+      "az": "nizamlayıcının siqnalları və göstərişləri",
+      "en": "the traffic officer’s signals and directions",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 60",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+      }
+    },
+    {
+      "az": "Svetoforun və nizamlayıcının siqnallarının yerinə yetirilməsi yol iştirakçıları üçün məcburidir.",
+      "en": "Road users must obey traffic light signals and the traffic officer’s signals.",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 60",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+      }
+    },
+    {
+      "az": "Sürücü nəqliyyat vasitəsini nizamlayıcının göstərdiyi yerdə dayandırmalıdır.",
+      "en": "The driver must stop the vehicle where the traffic officer directs.",
+      "source": {
+        "title": "Yol hərəkəti haqqında · maddə 60",
+        "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-60.md"
+      }
+    }
+  ]
+}

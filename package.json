@@ -1,0 +1,7 @@
+{
+  "name": "soz-toxumasi",
+  "private": true,
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  }
+}

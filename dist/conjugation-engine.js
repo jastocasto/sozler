@@ -104,6 +104,7 @@ function make(profile,id,p,n){
  case 'participle_past':return perfect;
  case 'participle_future':return future;
  case 'converb_ip':return converb;
+ case 'converb_a':return join(H.A);
  case 'converb_araq':return join(H.A+'r'+H.A+H.Q);
  case 'when':return join(H.A+'nd'+H.A);
  case 'while':return join(H.A+'r')+'kən';
@@ -143,18 +144,28 @@ function withDictionary(data,model){
  const nodes=model.nodes.filter(node=>(node.pos==='verb'||Object.hasOwn(evidence,node.w))&&/(maq|mək)$/.test(node.w));
  const order=nodes.map(node=>node.w).sort((a,b)=>a.localeCompare(b,'az'));
  const verbs=Object.create(null);
- for(const node of nodes){
-  const word=node.w;
-  if(data.verbs[word]){verbs[word]=data.verbs[word];continue;}
+ function profileFor(word,node){
+  if(data.verbs[word])return data.verbs[word];
   const stem=word.slice(0,-3),tail=word.split(/[- ]/).at(-1);
   const tailVowelStem=data.verbs[tail]?.vowelStem||vowelStems[tail]||evidence[tail]?.vowelStem;
   const inherited=tailVowelStem&&tail!==word?word.slice(0,-tail.length)+tailVowelStem:stem;
   const reviewed=vowelStems[word];
   const source=node.source;
   const citation=stemReview?.wordSources?.[word]||evidence[word]?.source||source?.url||(source?.head?'https://'+(source.edition||'en')+'.wiktionary.org/wiki/'+encodeURIComponent(source.head)+'#Azerbaijani':null);
-  verbs[word]={stem,vowelStem:reviewed||evidence[word]?.vowelStem||inherited,source:citation,stemSource:reviewed?stemReview.source:evidence[word]?.stemSource};
+  return {stem,vowelStem:reviewed||evidence[word]?.vowelStem||inherited,source:citation,stemSource:reviewed?stemReview.source:evidence[word]?.stemSource};
  }
+ for(const node of nodes)verbs[node.w]=profileFor(node.w,node);
  for(const word of order)verbs[word]=phraseProfile(word,verbs[word],verbs);
+ // A reviewed alternate infinitive can be conjugated for lookup. The study list
+ // and the learner's saved words continue to use the dictionary headword.
+ for(const node of nodes){
+  for(const alias of node.searchAliases||[]){
+   if(!/(maq|mək)$/u.test(alias)||model.byWord.has(alias)||model.lookupAlias?.(alias)!==node)continue;
+   const profile=phraseProfile(alias,profileFor(alias,node),verbs);
+   if(profile.blocked||verbs[node.w].blocked||(verbs[node.w].phrase&&!profile.phrase))continue;
+   verbs[alias]={...profile,headword:node.w};
+  }
+ }
  return {...data,order,verbs};
 }
 const api={create,make,rows,harmony,withDictionary};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ConjugationEngine=api;

@@ -12,7 +12,7 @@ deşik|noun|1.563|Bir səthdə açılmış dəlik.|hole
 təsadüf|noun|4.326|Qabaqcadan planlaşdırılmadan hadisələrin üst-üstə düşməsi.|coincidence
 ikiqat|adjective|2.517|İki dəfə çox və ya iki laydan ibarət.|double
 tərcüməçi|noun|4.319|Yazılı və ya şifahi nitqi başqa dilə çevirən şəxs.|translator or interpreter
-yarışma|noun|-|Üstün nəticə göstərmək üçün keçirilən müsabiqə.|a competition or contest
+yarışma|noun|4.543|Üstün nəticə göstərmək üçün keçirilən müsabiqə.|a competition or contest
 lüks|adjective|-|Dəbdəbəli, adi rahatlıqdan artıq imkanlara malik.|luxury, or luxurious and lavish
 istehlakçı|noun|2.580|Mal və ya xidmətdən istifadə edən şəxs.|consumer
 quldur|noun|3.207|Zor işlədərək başqasının malını alan adam.|robber or bandit
@@ -21,7 +21,6 @@ qazıntı|noun|-|Torpağı qazıb açma işi, xüsusən qədim qalıqları axtar
 doldurma|noun|-|Boş yerə və ya qaba bir şey yerləşdirib onu dolu hala gətirmə.|filling
 vitamin|noun|4.488|Bədənin az miqdarda ehtiyac duyduğu üzvi qida maddəsi.|a vitamin, a nutrient needed in small amounts
 künc|noun|2.778|İki divarın və ya kənarın birləşdiyi yer.|corner
-paralel|adjective|-|Müstəvidə eyni istiqamətdə uzanıb kəsişməyən, məcazi mənada yanaşı baş verən.|parallel, running side by side or happening alongside something else
 yeraltı|adjective|4.585|Torpağın səthindən aşağıda yerləşən.|underground, subterranean
 paslanmayan|adjective|wn:stainless|Pas tutmayan, korroziyaya davamlı.|rust-resistant or stainless
 beşinci|numeral|-|Sırada dördüncüdən sonra gələn.|fifth
@@ -31,7 +30,6 @@ infeksiya|noun|2.550|Xəstəlik törədə bilən amilin orqanizmə daxil olması
 fəth|noun|2.188|Bir şəhəri və ya ərazini zor gücünə ələ keçirmə.|conquest
 yara|noun|4.531|Bədən toxumasının zədələnmiş yeri.|wound
 yaymaq|verb|-|Bir şeyi daha geniş sahəyə və ya daha çox insana çatdırmaq.|to spread
-lif|noun|-|Maddənin nazik, sapabənzər hissəsi.|fiber
 orkestr|noun|3.528|Müxtəlif alətlərdə birlikdə çalan böyük musiqiçilər qrupu.|an orchestra, a large ensemble of instrumental musicians
 miqrasiya|noun|-|İnsanların və ya heyvanların bir ərazidən digərinə köçməsi.|migration
 daşıyıcı|noun|1.547|Bir şeyi bir yerdən başqa yerə aparan şəxs və ya vasitə.|carrier
@@ -62,15 +60,15 @@ filosof|noun|2.197|Varlıq, bilik və dəyərlər haqqında əsaslı sualları a
 vətəndaşlıq|noun|4.483|İnsanın bir dövlətə hüquqi mənsubiyyəti.|citizenship
 kokain|noun|2.719|Koka bitkisindən alınan güclü oyadıcı narkotik maddə.|cocaine, a stimulant drug derived from the coca plant
 zəhər|noun|4.651|Orqanizmə düşdükdə zərər yetirə bilən maddə.|poison
-tənqidçi|noun|-|Əsərləri və ya fikirləri təhlil edib qiymətləndirən şəxs.|critic
+tənqidçi|noun|4.313|Əsərləri və ya fikirləri təhlil edib qiymətləndirən şəxs.|critic
 inkar|noun|2.552|Bir şeyin doğru olduğunu qəbul etməmə.|denial
 milad|noun|3.367|Xristian ənənəsində İsanın doğulması və bununla bağlı bayram.|the Nativity or Christmas
 interfeys|noun|-|İstifadəçinin sistemlə və ya iki sistemin bir-biri ilə əlaqə vasitəsi.|interface
 xammal|noun|2.421|Hazır məhsul istehsal etmək üçün işlədilən ilkin material.|raw materials
 mexanika|noun|3.303|Cisimlərin hərəkətini və onlara təsir edən qüvvələri öyrənən fizika sahəsi.|mechanics, the study of motion and forces
 investor|noun|wn:investor|Gəlir gözləyərək bir işə sərmayə qoyan şəxs və ya qurum.|an investor, a person or organization that puts money into something hoping for a return
-dəqiqlik|noun|-|Ölçünün və ya məlumatın gerçək qiymətə uyğunluğu.|exactness, precision
-xoşbəxtlik|noun|-|Həyatdan dərin razılıq və sevinc hissi.|happiness
+dəqiqlik|noun|1.574|Ölçünün və ya məlumatın gerçək qiymətə uyğunluğu.|exactness, precision
+xoşbəxtlik|noun|2.477|Həyatdan dərin razılıq və sevinc hissi.|happiness
 proqnoz|noun|3.623|Məlum faktlara əsasən gələcək barədə verilən təxmin.|a prediction or forecast
 həyət|noun|2.382|Evin və ya binanın yanında ona aid açıq sahə.|yard
 yaralanmaq|verb|-|Bədənində zədə almaq.|to be wounded
@@ -81,7 +79,6 @@ kazino|noun|-|Pul qoyuluşu ilə oyunlar keçirilən yer.|casino
 xor|noun|2.471|Birlikdə mahnı oxuyan ifaçılar qrupu.|choir; chorus
 yem|noun|-|Heyvanları bəsləmək üçün verilən qida.|fodder
 planlaşdırmaq|verb|-|Görüləcək işlərin vaxtını və qaydasını qabaqcadan müəyyən etmək.|to plan
-varis|noun|-|Başqasından miras alan və ya onun yerini tutan şəxs.|heir
 lotereya|noun|-|Uduşun təsadüfi çəkilişlə müəyyən edildiyi oyun.|lottery
 üsyançı|noun|-|Hakimiyyətə qarşı qiyamda iştirak edən şəxs.|rebel
 təkamül|noun|4.295|Zaman keçdikcə baş verən inkişaf və dəyişmə.|evolution
@@ -93,8 +90,8 @@ kar|adjective|2.638|Eşitmə qabiliyyəti olmayan və ya çox zəif olan.|deaf
 kilo|noun|wn:kilo|Danışıqda min qrama bərabər çəki vahidi.|a kilo, short for kilogram
 əlil|noun|-|Əlilliyi olan şəxs üçün işlədilən ənənəvi söz.|a person with a disability (traditional wording)
 hesablanmaq|verb|-|Miqdarı rəqəmlərlə müəyyən edilmək və ya bir şey sayılmaq.|to be calculated or considered
-tərəqqi|noun|-|Daha yaxşı və qabaqcıl vəziyyətə doğru inkişaf.|progress
-tacir|noun|-|Mal alıb satmaqla məşğul olan şəxs.|merchant, trader
+tərəqqi|noun|4.321|Daha yaxşı və qabaqcıl vəziyyətə doğru inkişaf.|progress
+tacir|noun|4.253|Mal alıb satmaqla məşğul olan şəxs.|merchant, trader
 hormon|noun|2.397|Orqanizmdə hüceyrələrə siqnal ötürüb onların fəaliyyətini tənzimləyən maddə.|a hormone, a chemical messenger in the body
 tanınma|noun|-|Kimliyin müəyyən edilməsi və ya bir şəxsin, hüququn qəbul olunması.|recognition or identification
 qanunsuz|adjective|wn:illegal|Qanuna zidd olan və ya hüquqi əsası olmayan.|illegal

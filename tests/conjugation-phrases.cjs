@@ -19,6 +19,11 @@ for(const word of ['xoşu gəlmək','xoşuna gəlmək']){
 for(const [word,tense,person,expected] of [
  ['başına gəlmək','past',0,'başıma gəldi'],
  ['yadına gəlmək','perfect',3,'yadımıza gəlib'],
+ ['yadından çıxmaq','past',0,'yadımdan çıxdı'],
+ ['yadından çıxmaq','past',3,'yadımızdan çıxdı'],
+ ['ağlına gəlmək','past',3,'ağlımıza gəldi'],
+ ['özünə gəlmək','past',0,'özümə gəldim'],
+ ['özünə gəlmək','past',4,'özünüzə gəldiniz'],
  ['yadında düşmək','past',0,'yadıma düşdü'],
  ['yadında olmaq','present',0,'yadımda olur'],
  ['yazığı gəlmək','present',0,'yazığım gəlir'],

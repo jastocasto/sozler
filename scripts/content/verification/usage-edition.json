@@ -1768,6 +1768,25 @@
           "url": "https://plato.stanford.edu/entries/ibn-arabi/"
         }
       ]
+    },
+    {
+      "word": "sayğac",
+      "pos": "noun",
+      "az": "Bir şeyin sayını və ya işlədilən su, qaz, elektrik enerjisi kimi sərfiyyatı ölçüb göstərən cihaz.",
+      "en": "A counter or meter.",
+      "senses": [
+        {
+          "az": "Çərçivədəki millər üzərində dənələri sürüşdürməklə hesab aparılan alət.",
+          "en": "An abacus."
+        }
+      ],
+      "example": ["Su sayğacının göstəricisini qeyd etdim.", "I recorded the water meter reading."],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 4, PDF s. 50 · sayğac",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=50"
+        }
+      ]
     }
   ],
   "connections": [

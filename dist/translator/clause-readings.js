@@ -89,7 +89,7 @@ function modalReading(text,forms){
 export function clauseReading(text,lang,forms){
  if(/[\n;“”«»"]/u.test(text))return null;
  if(lang==='az'){
-  const lead=/^(zəhmət olmasa|deyəsən|görəsən)(?:,\s*|\s+)(?!ki(?:\s|,|$))([\p{L}][^.!?]*[.!?]?)$/iu.exec(text);
+  const lead=/^(zəhmət olmasa|deyəsən|görəsən)(?:,\s*|\s+)(?!ki(?:\s|,|$))([\p{L}\p{N}][^.!?]*[.!?]?)$/iu.exec(text);
   if(lead){
    const marker=lead[1].toLocaleLowerCase('az'),input=lead[2];
    if(marker==='zəhmət olmasa')return {input,render:answer=>{

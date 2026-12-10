@@ -80,7 +80,7 @@ function mount({host, model, openWord}) {
   }
 
   function save() {
-    try { root.localStorage.setItem(storageKey, JSON.stringify([...words])); } catch {}
+    try { root.localStorage.setItem(storageKey, JSON.stringify([...words]));root.dispatchEvent?.(new Event('soz-private-field')); } catch {}
   }
   function openPicker() {
     picker.hidden = false;

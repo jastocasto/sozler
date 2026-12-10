@@ -5,7 +5,67 @@
 const number = new Intl.NumberFormat('en');
 const words = (total, noun) => number.format(total) + ' ' + noun + (total === 1 ? '' : 's');
 
-function mount({host, study, model, navigate, discover, openWord, onChange}) {
+// These atlas headwords lead with another part of speech. Keep one bank identity
+// while teaching the attested verb reading in a verbs-only session.
+const verbReadings=new Map([
+ ['axmaq',['Bir istiqamətdə hərəkət etmək, cərəyan etmək.','to flow']], // İzahlı lüğət I, 81
+ ['oymaq',['Bir şeyin içini qazıb çuxur açmaq.','to hollow out, to carve out']], // III, 539
+ ['qarmaq',['Burmaq və ya geriyə əymək.','to twist or bend back']], // III, 64, qanırmaq
+ ['qartmaq',['Bərkimək, sərtləşmək.','to harden, to grow stiff']], // III, 69
+ ['dövlətləndirmək',['Birini varlandırmaq.','to make someone wealthy']], // I, 690
+ ['dürmək',['Şivələrdə bir şeyi bağlamaq.','to tie something up (dialectal)']], // atlas dialectal sense
+ ['sindirmək',['Qidanı həzm etmək.','to digest']] // atlas bilingual sense
+]);
+
+function catalog(model) {
+ const book=root.SozPhraseBook.studyCards();
+ const expressionClasses=new Set(['verb','adjective','adverb','interjection','conjunction','conj','particle','postposition','prep_phrase','function','pronoun','determiner','det']);
+ const variants=new Set([...book.values()].flatMap(card=>card.phraseEntry.variants||[]));
+ function matches(word,kind) {
+  if(kind==='all')return true;
+  const node=model.byWord.get(word);
+  if(kind==='verbs')return node?.pos==='verb'||Boolean(node&&verbReadings.has(word));
+  return (book.has(word)&&/[\s-]/u.test(word))||node?.pos==='phrase'||(word.includes(' ')&&expressionClasses.has(node?.pos));
+ }
+ function get(word,kind) {
+  const node=model.byWord.get(word);
+  if(kind==='phrases'&&book.has(word))return book.get(word);
+  if(kind==='verbs'&&node&&node.pos!=='verb'&&verbReadings.has(word)){
+   const [az,en]=verbReadings.get(word);
+   return {w:word,id:node.id,pos:'verb',az,en,studyVerbReading:true};
+  }
+  return node||book.get(word);
+ }
+ let expressions,verbs;
+ const byLevel=new Map();
+ function phraseList(track) {
+  if(!expressions)expressions=[...book.values()].filter(card=>matches(card.w,'phrases'))
+   .concat(model.nodes.filter(node=>!book.has(node.w)&&!variants.has(node.w)&&matches(node.w,'phrases')));
+  if(track==='auto')return expressions;
+  if(!byLevel.has(track))byLevel.set(track,expressions.filter(node=>(node.phraseEntry?.level||model.learnerLevel(node).level)===track));
+  return byLevel.get(track);
+ }
+ const verbTracks=new Map();
+ function verbList(track='auto') {
+  if(!verbs){
+   const ranked=model.commonWords().filter(node=>matches(node.w,'verbs'));
+   const rest=model.nodes.filter(node=>matches(node.w,'verbs')&&!model.frequency(node));
+   const observations=node=>model.learnerLevel(node).sample?.[2]||0;
+   const alphabet=new Intl.Collator('az');
+   rest.sort((a,b)=>observations(b)-observations(a)||alphabet.compare(a.w,b.w));
+   verbs=ranked.concat(rest);
+  }
+  if(track==='auto')return verbs;
+  if(!verbTracks.has(track)){
+   const band=track.startsWith('rank-')?Number(track.slice(5)):0;
+   verbTracks.set(track,verbs.filter(node=>band?Math.ceil((model.frequency(node)?.rank||0)/1000)===band:model.learnerLevel(node).level===track));
+  }
+  return verbTracks.get(track);
+ }
+ return {get,matches,phraseList,verbList};
+}
+
+function mount({host, study, model, catalog, navigate, discover, openWord, onChange}) {
  const document = host.ownerDocument, levels = root.SozStudyLibrary.levels;
  const checker = root.SozStudyAnswer;
  const seenKey='soz-toxumasi:vocab-seen',seen=new Set();
@@ -40,11 +100,15 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   control.append(dot, element('span', '', label));
   return control;
  }
+ const kind=()=>study.settings().vocabKind||'all';
+ const included=word=>catalog.matches(word,kind());
+ const repeats=()=>study.newCardQueue().filter(included);
  function status(summary = study.summary(model.nodes.length)) {
-  const newWordLevel = study.settings().vocabTrack || 'auto';
+  const settings=study.settings(),newWordLevel=(kind()==='phrases'?settings.phraseTrack:settings.vocabTrack)||'auto';
   const started = summary.today.newCards, target = summary.today.cardTarget;
   const learnLabel = '10 söz öyrən';
-  return {target, started, completed:started, due:summary.dueCards, newWordLevel, learnLabel};
+  const due=kind()==='all'?summary.dueCards:study.reviewCards().filter(included).length;
+  return {target, started, completed:started, due, newWordLevel, learnLabel};
  }
  function wordMeter(value, maximum, label) {
   const meter = element('progress');
@@ -56,9 +120,10 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
  function coverage(summary) {
   const panel = element('section', 'study-section vocab-coverage');
   const heading = element('div', 'study-section-heading');
+  const assessed=[...study.wordRatings().keys()].filter(word=>model.byWord.has(word)).length;
   heading.append(element('h2', '', 'Your atlas progress'),
-   element('p', '', number.format(summary.assessed) + ' of ' + number.format(summary.totalWords) + ' words rated'));
-  panel.append(heading, wordMeter(summary.assessed, summary.totalWords, 'Atlas words rated'));
+   element('p', '', number.format(assessed) + ' of ' + number.format(summary.totalWords) + ' words rated'));
+  panel.append(heading, wordMeter(assessed, summary.totalWords, 'Atlas words rated'));
   const bar = element('div', 'vocab-coverage-ratings');
   levels.forEach((label, level) => {
    const counter = rating(level, label, () => navigate('vocab/bank/' + level), 'vocab-count');
@@ -71,21 +136,31 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
  function levelPicker(id,changed) {
   const filter = element('label', 'vocab-level-filter');
   const select = element('select');select.id = id;
-  const track=study.settings().vocabTrack||'auto';
-  const next=discover(study.day(),new Set(),'auto'),rank=next&&model.frequency(next)?.rank;
+  const phrases=kind()==='phrases',setting=phrases?'phraseTrack':'vocabTrack',track=study.settings()[setting]||'auto';
+  const next=!phrases&&discover(study.day(),new Set(),'auto',kind()),rank=next&&model.frequency(next)?.rank;
   const bandName=band=>((band-1)*1000+1)+'–'+(band*1000);
-  const modes=[['auto','Sıra ilə'+(rank?' · '+bandName(Math.ceil(rank/1000)):'')]];
-  for(const [index,value] of root.SozStudyModel.rankTracks.entries())modes.push([value,bandName(index+1)]);
+  const rankedLabel=kind()==='verbs'?'Tezliyə görə':'Sıra ilə';
+  const modes=[['auto',phrases?'Bütün səviyyələr':rankedLabel+(rank?' · '+bandName(Math.ceil(rank/1000)):'')]];
+  if(!phrases)for(const [index,value] of root.SozStudyModel.rankTracks.entries())modes.push([value,bandName(index+1)]);
   for(const value of root.SozStudyModel.newWordLevels)modes.push([value,value]);
   for(const [value,label] of modes){
    const option=element('option','',label);option.value=value;option.selected=value===track;select.append(option);
   }
   select.setAttribute('aria-label','Yeni sözlərin seçimi');
   select.addEventListener('change',()=>{
-   study.setSettings({vocabTrack:select.value});changed();onChange();
+   study.setSettings({[setting]:select.value});changed();onChange();
   });
   filter.append(element('span','','Söz seçimi'),select);
   return filter;
+ }
+ function kindPicker(id,changed) {
+  const filter=element('label','vocab-level-filter vocab-kind-filter'),select=element('select');
+  select.id=id;select.setAttribute('aria-label','Kart növü');
+  for(const [value,label] of [['all','Bütün sözlər'],['verbs','Yalnız fellər'],['phrases','Yalnız ifadələr']]){
+   const option=element('option','',label);option.value=value;option.selected=value===kind();select.append(option);
+  }
+  select.addEventListener('change',()=>{study.setSettings({vocabKind:select.value});skipped.clear();changed();onChange();});
+  filter.append(element('span','','Kart növü'),select);return filter;
  }
  function moreWords(){
   study.extendNewCards();
@@ -99,8 +174,8 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   const start = button(completed >= target ? 'Daha 10 söz' : started ? 'Continue new words' : learnLabel,
    'study-cta', completed >= target ? moreWords : () => navigate('vocab/new'));
   const filter = levelPicker('vocabNewWordLevel',()=>{if (!started && !start.disabled) start.textContent = status(summary).learnLabel;});
-  fresh.append(filter,start);
-  if(study.newCardQueue().length)fresh.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
+  fresh.append(kindPicker('vocabKind',()=>{landing();host.querySelector('#vocabKind')?.focus();}),filter,start);
+  if(repeats().length)fresh.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
   const review = element('section', 'study-section vocab-deck-tile');
   review.append(element('h2', '', 'Review'), element('p', '', due ? words(due, 'word') + ' due today' : 'You’re caught up on reviews.'));
   const next = button('Review due words', 'study-button', () => navigate('vocab/review'));
@@ -157,15 +232,16 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   return day;
  }
  function nextWord(day, {target, started, newWordLevel}) {
+  if(deck.mode==='phrase')return catalog.get(deck.word,'phrases');
   if (deck.mode === 'new') {
-   return started < target ? discover(day,skipped,newWordLevel) : null;
+   return started < target ? discover(day,skipped,newWordLevel,kind()) : null;
   }
   if(deck.mode==='repeat'){
-   const word = study.newCardQueue().find(key => !skipped.has(key));
-   return model.byWord.get(word) || null;
+   const word = repeats().find(key => !skipped.has(key));
+   return catalog.get(word,kind()) || null;
   }
-  const word = study.reviewCards({level:deck.level, dueOnly:deck.level === undefined}).find(key => !skipped.has(key));
-  return model.byWord.get(word) || null;
+  const word = study.reviewCards({level:deck.level, dueOnly:deck.level === undefined}).find(key => included(key)&&!skipped.has(key));
+  return catalog.get(word,kind()) || null;
  }
  function celebrate(){
   if(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
@@ -195,7 +271,7 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    study.extendNewCards();skipped=new Set();render(true);
   }));
   controls.append(button(goal?'Bu günlük kifayətdir':'Söz banklarına qayıt','study-button',goal?()=>navigate('today'):landFromDeck));
-  if(goal&&study.newCardQueue().length)controls.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
+  if(goal&&repeats().length)controls.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
   if(fresh&&due)controls.append(button('Sözləri təkrarla','study-text-link',()=>navigate('vocab/review')));
   body.append(controls);
  }
@@ -205,7 +281,8 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
  function iconButton(name, kind, action) {
   const paths = {
    atlas:'M3 16c-2-3 2-8 7-11s10-3 11 0-2 8-7 11S4 19 3 16Zm12-5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-   audio:'M3 9v6h4l5 4V5L7 9H3m12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10'
+   audio:'M3 9v6h4l5 4V5L7 9H3m12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10',
+   book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14'
   };
   const control = button('', 'study-button vocab-icon', action);
   control.setAttribute('aria-label',name);control.title=name;
@@ -226,8 +303,25 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   synth.speak(utterance);
  }
  function loadCardText(node) {
+  if(node.phraseEntry||node.studyVerbReading)return true;
   if (root.navigator?.onLine === false) return model.ensureText();
   return model.ensureCardSenses(node);
+ }
+ function saveRating(prompt,grade) {
+  let mode=deck.mode;
+  if(mode==='phrase'){
+   study.refresh();
+   const current=study.cardPrompt(prompt.key);
+   if(current.day!==prompt.day||current.rating!==prompt.rating||current.previous!==prompt.previous||current.direction!==prompt.direction)return false;
+   const today=study.summary().today;
+   if(prompt.rating===null&&today.newCards<today.cardTarget||study.newCardQueue().includes(prompt.key))mode='new';
+   else if(study.reviewCards({dueOnly:false}).includes(prompt.key))mode='review';
+   else{
+    // Outside a scheduled turn this is a direct bank rating, like the word sheet.
+    study.rateWord(prompt.key,grade);return true;
+   }
+  }
+  return study.checkCard(prompt,mode==='repeat'?'new':mode,prompt.direction==='headword'?grade===3:null,grade,{selfReported:true,direct:true});
  }
  function withCardText(node, ready, fail) {
   const fallback=()=>model.primaryReady(node)?ready():fail();
@@ -251,11 +345,18 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   return heading;
  }
  function wordMetadata(node) {
-  const {rank,level,reviewed,band,sample} = model.learnerLevel(node);
+  const info=model.learnerLevel(model.byWord.get(node.w)||node),{rank,band,sample}=info;
+  const level=node.phraseEntry?.level||info.level,reviewed=node.phraseEntry||info.reviewed;
   const metadata = element('div','vocab-word-meta');
   const badge = element('span','vocab-word-level',level || 'Level unknown');
   badge.title = reviewed ? 'Estimated study level for this usage' : level ? 'Estimated CEFR level from corpus usage' : 'No level estimate is available without a corpus rank';
-  const popularity = element('span','',rank ? 'Usage rank #' + number.format(rank) : sample?'Sample frequency '+band+'/5':'Usage unranked');
+  const sources=Object.values(node.phraseEntry?.sources||{});
+  let usage='Usage unranked';
+  if(rank)usage='Usage rank #'+number.format(rank);
+  else if(sample)usage='Sample frequency '+band+'/5';
+  else if(sources.length)usage=sources.length+' mənbədə '+sources.reduce((total,n)=>total+n,0)+' işlənmə';
+  else if(node.phraseEntry?.register)usage=node.phraseEntry.register;
+  const popularity = element('span','',usage);
   if(sample)popularity.title=sample[2]+' occurrences across '+Object.keys(sample[3]).length+' texts';
   if (rank) popularity.title = 'Rank 1 is the most frequent word in the corpus';
   metadata.append(badge,popularity);
@@ -360,8 +461,10 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   rotor.append(front,back);scene.append(rotor,flip,menu);
   const tools=element('div','vocab-card-tools'), notice=element('p','vocab-voice-status');
   notice.setAttribute('role','status');
-  const atlas=iconButton('Explore '+node.w+' in Kainat','atlas',()=>openWord(node.w));
-  tools.append(wordMetadata(node),atlas,iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
+  tools.append(wordMetadata(node));
+  if(!node.phraseEntry)tools.append(iconButton('Explore '+node.w+' in Kainat','atlas',()=>openWord(node.w)));
+  else if(deck.mode!=='phrase')tools.append(iconButton('İfadə kitabında aç','book',()=>navigate('phrases/'+encodeURIComponent(node.w))));
+  tools.append(iconButton('Read prompt aloud','audio',()=>say(cue,reverse?'en':'az',notice)));
   const patterns=root.SozVerbCases?.forWord(node);
   if(patterns){
    const hint=element('p','vocab-case-cue',root.SozVerbCases.cue(patterns));
@@ -370,10 +473,11 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   let showing=false, ready=false, waiting=false, requested=false;
   function rate(grade,from=scene.getBoundingClientRect()) {
    if (!host.contains(body)||!deck) return;
-   if (!study.checkCard(prompt,deck.mode==='repeat'?'new':deck.mode,reverse?grade===3:null,grade,{selfReported:true,direct:true})) {
+   if (!saveRating(prompt,grade)) {
     render(true,'This card was already updated.');return;
    }
    onChange();
+   if(deck.mode==='phrase'){navigate('phrases/'+encodeURIComponent(node.w));return;}
    const updated=study.cardPrompt(node.w);
    render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]),true);
    flyToBank(node.w,grade,from,updated.rating===grade && grade!==prompt.rating);
@@ -391,9 +495,10 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    const [primary,...extra]=checker.sensePairs(node);
    detailBody.replaceChildren();
    for(const pair of [primary,...extra])if(pair)detailBody.append(definitionsFor(pair));
+   if(node.phraseEntry)detailBody.append(definitionsFor({az:node.phraseEntry.example,en:node.phraseEntry.translation}));
    if(patterns)root.SozVerbCases.render(detailBody,patterns);
    answerTitle.lang=!reverse&&primary?.en?'en':'az';
-   definition.textContent=reverse||primary?.en?primary?.az||'':'';
+   definition.textContent=reverse||primary?.en?primary?.az||node.phraseEntry?.example||'':'';
    definition.hidden=!definition.textContent;
    if(!primary&&!reverse){
     const message=finished?'Bu sözün izahı hələ yoxdur.':'Mənalar yüklənir…';
@@ -464,9 +569,11 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
   const day=updateDay(), summary=study.summary(model.nodes.length),counts=status(summary),node=nextWord(day,counts);
   const content = element('div','vocab-session');
   const toolbar = element('div','vocab-session-tools'), {target, completed, due} = counts;
-  toolbar.append(button('Vocabulary','study-text-link',landFromDeck));
+  if(deck.mode==='phrase')toolbar.append(button('İfadə kitabı','study-text-link',()=>navigate('phrases/'+encodeURIComponent(deck.word))));
+  else toolbar.append(button('Vocabulary','study-text-link',landFromDeck),kindPicker('deckVocabKind',()=>{render();host.querySelector('#deckVocabKind')?.focus();}));
   if (deck.mode === 'new') toolbar.append(element('span','vocab-session-count',completed+' / '+target+' yeni söz'));
-  else if (deck.level === undefined) toolbar.append(element('span','vocab-session-count',words(due,'word')+' due'));
+  else if (deck.mode === 'repeat') toolbar.append(element('span','vocab-session-count',repeats().length+' söz'));
+  else if (deck.mode === 'review'&&deck.level === undefined) toolbar.append(element('span','vocab-session-count',words(due,'word')+' due'));
   const card=element('section','study-section vocab-card'), body=element('div','vocab-card-content');
   const targets=ratingButtons(summary.ratings,level=>{
    if (node) cardKeys?.rate(level);
@@ -488,8 +595,8 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    if (moveFocus) body.querySelector('.vocab-reveal')?.focus?.({preventScroll:true});
   }
  }
- function open(mode, level) {
-  deck = {mode, level};skipped = new Set();render();
+ function open(mode, level, word) {
+  deck = {mode, level, word};skipped = new Set();render();
  }
  document.addEventListener('keydown',event=>{
   if (!cardKeys||!deck||event.defaultPrevented||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
@@ -501,8 +608,8 @@ function mount({host, study, model, navigate, discover, openWord, onChange}) {
    event.preventDefault();cardKeys.reveal();
   }
  });
- return {landing, open, status, moreWords, coverage, levelPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
+ return {landing, open, status, moreWords, coverage, levelPicker, kindPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
-root.SozStudyVocab = {mount};
+root.SozStudyVocab = {mount,catalog};
 })(typeof window !== 'undefined' ? window : globalThis);

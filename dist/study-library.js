@@ -7,7 +7,7 @@ const numbers=new Intl.NumberFormat('en');
 const pageSize=15;
 const count=(n,noun)=>numbers.format(n)+' '+noun+(n===1?'':'s');
 
-function mount({host,study,model,openWord,practiceWord,onChange,savedWords,openBanks,reviewBank,openReading}){
+function mount({host,study,model,openWord,getWord=word=>model.byWord.get(word),openPhrase,practiceWord,onChange,savedWords,openBanks,reviewBank,openReading}){
  const document=host.ownerDocument;
  const fold=root.WordWeb.normalize;
  let scope='mine',filter='all',sort='recent',mineQuery='',atlasQuery='',page=0,placing=false,activeBank=null;
@@ -126,9 +126,9 @@ function mount({host,study,model,openWord,practiceWord,onChange,savedWords,openB
   row.dataset.word=n.w;
   if(record?.rating!=null)row.dataset.rating=String(record.rating);
   const body=make('div','study-word-main');
-  const name=button(n.w,'study-word-name',()=>openWord(n.w));
+  const name=button(n.w,'study-word-name',()=>n.phraseEntry?openPhrase(n.w):openWord(n.w));
   name.lang='az';
-  name.setAttribute('aria-label','Open '+n.w+' in the atlas');
+  name.setAttribute('aria-label','Open '+n.w+(n.phraseEntry?' in the phrasebook':' in the atlas'));
   body.append(name,definition(n));
   if(record){
    appendContext(body,record.context);
@@ -211,7 +211,7 @@ function mount({host,study,model,openWord,practiceWord,onChange,savedWords,openB
   if(filter==='both'&&!(record.evidence.listen.unaided&&record.evidence.use.unaided))return false;
   if(/^\d$/.test(filter)&&record.rating!==Number(filter))return false;
   if(!query)return true;
-  const n=model.byWord.get(record.key);
+  const n=getWord(record.key);
   return [record.key,n?.en,n?.az,record.context?.text,record.context?.source,record.reading?.title,record.reading?.excerpt].some(x=>x&&fold(x).includes(query));
  }
  function paginate(total){
@@ -243,7 +243,7 @@ function mount({host,study,model,openWord,practiceWord,onChange,savedWords,openB
   }
   const first=page*pageSize,shown=entries.slice(first,first+pageSize);
   if(entries.length>pageSize)results.append(note((first+1)+'–'+(first+shown.length)+' of '+count(entries.length,'word')));
-  results.append(list(shown.map(r=>model.byWord.get(r.key)).filter(Boolean)));
+  results.append(list(shown.map(r=>getWord(r.key)).filter(Boolean)));
   if(entries.length>pageSize)results.append(paginate(entries.length));
  }
  function renderFind(results){
@@ -455,7 +455,8 @@ function mount({host,study,model,openWord,practiceWord,onChange,savedWords,openB
   container.append(confidence);
 
   const coverage=section('Your place in the atlas'),bars=make('div','study-coverage');
-  bars.append(progressRow('Atlas words rated',summary.assessed,model.nodes.length,count(summary.unassessed,'headword')+' still to assess'));
+  const atlasRated=records.filter(r=>r.rating!=null&&model.byWord.has(r.key)).length;
+  bars.append(progressRow('Atlas words rated',atlasRated,model.nodes.length,count(model.nodes.length-atlasRated,'headword')+' still to assess'));
   const ranked=model.commonWords();
   for(const limit of [1000,5000]){
    const top=ranked.slice(0,limit);

@@ -60,6 +60,11 @@ dictionary_edition=compile_dictionary_edition(read(edition_path)) if edition_pat
 usage_path=IN/'usage-edition.json'
 usage_source=read(usage_path) if usage_path.exists() else None
 usage_edition=compile_dictionary_edition(usage_source) if usage_source else None
+everyday_path=IN/'everyday-terms.json'
+everyday_terms=compile_dictionary_edition(read(everyday_path)) if everyday_path.exists() else None
+traffic_path=IN/'traffic-law.json'
+traffic_source=read(traffic_path) if traffic_path.exists() else None
+traffic_law=compile_dictionary_edition(traffic_source) if traffic_source else None
 common_path=IN/'common-words.json'
 common_review=None
 if common_path.exists():
@@ -181,6 +186,13 @@ from build_spoken_usage import spoken_usage_payload
 runtime['spokenUsage']=spoken_usage_payload()
 from build_poetry import poetry_payload
 runtime['poetry']=poetry_payload()
+if everyday_terms:
+ runtime['everydayTerms']=everyday_terms
+if traffic_law:
+ runtime['trafficLaw']=traffic_law
+compound_path=IN/'compound-verbs.json'
+if compound_path.exists():
+ runtime['compoundVerbs']=compile_dictionary_edition(read(compound_path))
 def semantic_readings(path):
  readings={}
  for line in path.read_text().splitlines():
@@ -210,6 +222,17 @@ if usage_edition:
  attribution['usage_edition']={'entries':len(usage_edition['entries']),'revisions':len(usage_edition['revisions']),
                                'connections':len(usage_edition['edges']),'source_sha256':hashlib.sha256(usage_path.read_bytes()).hexdigest(),
                                'review':usage_source['review']}
+if everyday_terms:
+ attribution['everyday_terms']={'entries':len(everyday_terms['entries']),'revisions':len(everyday_terms['revisions']),
+                                'connections':len(everyday_terms['edges']),'source_sha256':hashlib.sha256(everyday_path.read_bytes()).hexdigest()}
+if traffic_law:
+ attribution['traffic_law']={**traffic_source['source'],'entries':len(traffic_law['entries']),'revisions':len(traffic_law['revisions']),
+                              'connections':len(traffic_law['edges']),'translation_pairs':len(traffic_source['translationPairs']),
+                              'review_sha256':hashlib.sha256(traffic_path.read_bytes()).hexdigest()}
+if 'compoundVerbs' in runtime:
+ layer=runtime['compoundVerbs']
+ attribution['compound_verbs']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),
+                                'connections':len(layer['edges']),'source_sha256':hashlib.sha256(compound_path.read_bytes()).hexdigest()}
 if common_review:
  attribution['common_words']={'revisions':len(common_review['revisions']),'explained_connections':len(common_review['evidence']),
                               'retyped_connections':len(common_review['edges']),'source_sha256':hashlib.sha256(common_path.read_bytes()).hexdigest()}

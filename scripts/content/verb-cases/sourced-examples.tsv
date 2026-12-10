@@ -9,3 +9,36 @@ yaslamaq|acc+dat|Başını pəncərəyə yasladı.|She rested her head against t
 kaftarlamaq|change|O da illər keçdikcə kaftarlayıb.|Over the years he too has grown old and worn down.|age
 deşdəkləmək|acc|Gavalıları iynə ilə deşdəklədik.|We pricked the plums with a needle.|plums
 dürmək|acc|Kağızı dürdü.|She rolled up the paper.|fold
+manevr etmək|intr|Sürücü dar yerdə manevr etdi.|The driver manoeuvred in the narrow space.|road-manoeuvre
+yedəyə almaq|acc|Nasaz avtomobili yedəyə aldılar.|They towed the broken-down car.|road-towing
+əks etdirmək|acc|Hesabat nəticələri əks etdirir.|The report shows the results.|reflection
+əks olunmaq|loc|Nəticələr hesabatda əks olunub.|The results are shown in the report.|reflection
+əks olmaq|dat|Bunlar bir-birinə əks olan fikirlərdir.|These are opposing views.|opposition
+əks etdirilmək|loc|Məlumat etiketdə əks etdirilməlidir.|The information must appear on the label.|label-display
+əksini tapmaq|loc|Bu dəyişikliklər yeni qaydalarda öz əksini tapdı.|These changes were reflected in the new rules.|print-2-78
+əksinə getmək|owner|Bu məsələdə ailəmin istəyinin əksinə getdim.|On this issue I went against my family’s wishes.|print-2-80
+gözə çarpmaq|intr|Ağ divardakı qırmızı ləkə dərhal gözə çarpırdı.|The red mark on the white wall stood out immediately.|print-2-275
+gözə dəymək|intr|Bu gün həyətimizdə heç kim gözə dəymirdi.|There was nobody to be seen in our yard today.|print-2-275
+diqqəti cəlb etmək|owner|Vitrindəki köhnə radio diqqətimi cəlb etdi.|The old radio in the shop window caught my attention.|print-1-622
+gözdən qaçmaq|intr|Mətndəki kiçik bir səhv gözdən qaçdı.|A small error in the text went unnoticed.|print-2-275
+nəzər salmaq|dat|Bu xəritəyə bir nəzər sal.|Take a look at this map.|print-3-485
+nəzərdən qaçmaq|intr|Vacib bir təfərrüat nəzərdən qaçıb.|An important detail has been overlooked.|print-3-485
+nəzərdə tutulmaq|for|Bu yerlər sərnişinlər üçün nəzərdə tutulub.|These seats are intended for passengers.|print-3-485
+nəzərdən keçirilmək|passive|Təkliflər iclasda nəzərdən keçirildi.|The proposals were reviewed at the meeting.|print-3-485
+qərara gəlmək|clause|Qərara gəldik ki, bir gün də qalaq.|We decided to stay one more day.|print-3-117
+qərar qəbul etmək|about|Şura parkı açıq saxlamaq barədə qərar qəbul etdi.|The council decided to keep the park open.|print-3-117
+ayaq saxlamaq|intr|Adımı eşidəndə ayaq saxladım.|I stopped when I heard my name.|print-1-171
+özünə gəlmək|intr|Bir neçə dəqiqə sonra özümə gəldim.|I came to a few minutes later.|print-3-560
+yadından çıxmaq|owner|Görüşün saatı yadımdan çıxdı.|I forgot what time the meeting was.|print-4-498
+ağlına gəlmək|owner|Ağlıma başqa bir fikir gəldi.|Another idea occurred to me.|print-1-58
+ayağa qalxmaq|intr|Müəllim otağa girəndə hamı ayağa qalxdı.|Everyone stood up when the teacher entered the room.|print-3-22
+çölə çıxmaq|intr|Yağış kəsiləndə çölə çıxdıq.|When the rain stopped, we went outside.|print-1-496
+işə düşmək|intr|Düyməni basanda mühərrik işə düşdü.|The engine started when I pressed the button.|print-2-589
+işə salmaq|acc|Usta generatoru işə saldı.|The technician started the generator.|print-2-589
+qabağa düşmək|intr|Sən qabağa düş, biz də arxanca gələk.|You lead the way and we’ll follow.|print-3-5
+bayıra çıxmaq|intr|Bir az hava almaq üçün bayıra çıxdım.|I stepped outside for some fresh air.|print-1-250
+başı ağrımaq|owner|Səhərdən başım ağrıyır.|I’ve had a headache since this morning.|print-1-71
+yadda qalmaq|intr|Mahnının nəqarəti tez yadda qalır.|The chorus of the song is easy to remember.|print-2-433
+sıfırlamaq|acc|Sayğacı sıfırlayacağam.|I will reset the counter.|clock-reset
+sıfırlamaq|acc+dat|Telefonu zavod ayarlarına sıfırladım.|I reset the phone to its factory settings.|android-factory-reset
+sıfırlanmaq|passive|Şəbəkə ayarları sıfırlandı.|The network settings were reset.|android-reset-complete

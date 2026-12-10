@@ -1,9 +1,9 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=e50d7b7aed40895e';
-export {messageSpans,chatClause,communityTitle} from './conversation.js?v=23c2abe3381a8867';
+export {messageSpans,chatClause,communityTitle} from './conversation.js?v=d61f99f42c6d1c71';
 import {clockReading} from './clock-readings.js?v=c4789054fcdbde23';
-export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cf06158cbe08b1c5';
-export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=87acd9b87c454f74';
-export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=7fb9f993cd85c2c3';
+export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
+export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=18021b59e5a0ea7e';
+export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 
@@ -159,6 +159,22 @@ function markPerfectQuestion(text){
  });
 }
 
+const offTargetThrow=/(^|[^\p{L}\p{M}\p{N}_@#])((?:(?:elə|lap|birbaşa)[ \t]+)?bad[ıI]mcanl[ıI]ğa)[ \t]+(?:at|f[ıI]rlat|f[ıI]rlad)(maq|ma\p{L}*|d[ıI]\p{L}*|[ıI](?:r|b|n)\p{L}*|a(?:r|c|n|q)\p{L}*|s[aıI]\p{L}*)?(?![\p{L}\p{M}\p{N}_])/giu;
+const gardenCue=/(?:^|[^\p{L}\p{M}])(?:bağça|bağda|bağdakı|bostan|toxum|daş[ıI]|daşlar|gübrə|tərəvəz|alaq|lək|zibil|qab[ıI][ğq])/iu;
+export function clarifyOffTargetThrow(text){
+ if(!/bad[ıI]mcanl[ıI]ğa/iu.test(text))return text;
+ // In the Frisbee expression the destination describes a missed throw.
+ // Gardening and literal objects in the same clause keep the physical place.
+ const parts=text.split(/(\x60[^\x60\r\n]*\x60|(?:https?:\/\/|www\.)[^\s]+|\S+@\S+)/giu);
+ return parts.map((part,index)=>index%2?part:part.replace(/[^,.;:!?…()\r\n]+/gu,clause=>{
+  if(gardenCue.test(clause))return clause;
+  return clause.replace(offTargetThrow,(_,prefix,phrase,ending='')=>{
+   const direction=/^\p{Lu}/u.test(phrase)?'Hədəfdən':'hədəfdən';
+   return prefix+direction+' xeyli kənara at'+ending.toLocaleLowerCase('az');
+  });
+ })).join('');
+}
+
 export function clarify(text,source,{inferQuestion=true}={}) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
@@ -168,6 +184,7 @@ export function clarify(text,source,{inferQuestion=true}={}) {
    (_,prefix,head)=>{const fixed=head.toLocaleLowerCase('az')==='fəhr'?'fəxr':'müzakirə';
     return prefix+(head[0]===head[0].toLocaleUpperCase('az')?fixed[0].toLocaleUpperCase('az')+fixed.slice(1):fixed);});
   text=clarifyClockTime(text);
+  text=clarifyOffTargetThrow(text);
   if(inferQuestion)text=restoreQuestion(text);
   text=markPerfectQuestion(expandSpokenForms(spokenCompounds(text)));
  }
@@ -300,7 +317,8 @@ export function translationChecks(text,answer,source) {
  const explicitEnglish=/\bnot\b|n['’]t\b|\bnever\b|\bno longer\b|\bcannot\b/iu;
  const explicitAz=/(?:^|[^\p{L}])(?:deyil|yox|xeyr|heç vaxt)(?!\p{L})/iu;
  const negativeAz=/deyil|yox|m[ıiuü]r|m[əa](?:d[ıi]|y[əa]|mış|miş|z|y[ıi](?:b|n))|m[əa](?!\p{L})/iu;
- if (source==='az' && explicitAz.test(az) && !explicitEnglish.test(en) &&
+ const assertedAz=/\bwhether\b/iu.test(en)?az.replace(/(?:^|\s)(?:(?:və )?ya|yaxud) yox(?=[\s,.;:!?…]|$)/giu,''):az;
+ if (source==='az' && explicitAz.test(assertedAz) && !explicitEnglish.test(en) &&
      !/\b(?:no|none|without|absent|lack|unable|impossible|nothing|neither|nobody)\b/iu.test(en))
   notes.push('Check how the English wording expresses the negative.');
  if (source==='en' && explicitEnglish.test(en) && !negativeAz.test(az) && !/heç|qeyri|mümkünsüz|qadağan|olmadan/iu.test(az))
@@ -364,4 +382,4 @@ export function scheduleReading(text,source) {
  const match=schedule[source]?.get(key);
  return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
 }
-export {timeFrame,timeAlternative} from './time-readings.js?v=01b4e2ac1f900846';
+export {timeFrame,timeAlternative} from './time-readings.js?v=3b5a6386d83675e3';

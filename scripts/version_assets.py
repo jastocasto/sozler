@@ -35,10 +35,10 @@ version_imports(translator/'transfer-lexicon.js',['./lexicon-data.js','../conjug
 version_imports(translator/'example-transfer.js',['./lexicon-data.js','./transfer-lexicon.js'])
 version_imports(translator/'typos.js',['./lexicon-data.js','./transfer-lexicon.js'])
 version_imports(translator/'text-normalization.js',['../morphology.js','./chat-readings.js','./typos.js'])
-version_imports(translator/'transfer.js',['./transfer-lexicon.js'])
+version_imports(translator/'transfer.js',['./transfer-lexicon.js','../time-language.js'])
 version_imports(translator/'rule-engine.js',['../conjugation-engine.js','../sentence-lookup.js','./context.js','./modal-forms.js','./text-normalization.js','./example-transfer.js','./transfer-lexicon.js','./transfer.js'])
 version_imports(translator/'device.js',['./coverage.js','./context.js','./modal-forms.js','./text-normalization.js','./rule-engine.js'])
-version_imports(translator/'engine.js',['../conjugation-engine.js','../sentence-lookup.js','./text-normalization.js','./transfer-lexicon.js','./rule-engine.js','./device.js'])
+version_imports(translator/'engine.js',['../conjugation-engine.js','../sentence-lookup.js','./text-normalization.js','./transfer-lexicon.js','./conversation.js','./rule-engine.js','./device.js'])
 ui=root/'sentence-ui.js'
 def module_url(match):
  name=match[1]

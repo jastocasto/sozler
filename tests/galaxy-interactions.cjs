@@ -14,6 +14,25 @@ pointer('pointerdown',3,100,760,$('sheetToggle'));pointer('pointermove',3,100,71
 input('search','kompüter');$('searchResults').firstElementChild.click();assert.equal(inspect().selected,'kompüter');assert(!inspect().flight);h.runUntilIdle();assert(inspect().particles.some(p=>p.word==='kompüter'));separated();
 pointer('pointerdown',5,100,180);pointer('pointermove',5,145,205);pointer('pointerup',5,145,205);runFrames(8);assert.notEqual(inspect().detailPan.x,0);assert.equal(inspect().view,'word');separated();
 const zoom=inspect().camera.zoom;pointer('pointerdown',6,100,200);pointer('pointerdown',7,200,200);pointer('pointermove',7,280,200);pointer('pointerup',7,280,200);pointer('pointerup',6,100,200);runFrames(8);assert(inspect().camera.zoom>zoom);assert.equal(inspect().view,'word');assert.equal(inspect().selected,'kompüter');assert.equal(captures.size,0);separated();
+click('sheetToggle');const beforeClose=inspect().camera;
+click('dismissWord');
+assert($('meaningCard').hidden);assert($('sheetExtra').hidden);assert($('fitButton').disabled);
+assert.equal(window.location.hash,'#kainat');assert.equal(inspect().selected,undefined);assert.equal(inspect().view,'explore');
+assert.deepEqual(inspect().camera,beforeClose,'Dismissing a card keeps the current map position');
+assert.equal(inspect().particles.length,0);assert.equal(inspect().relatedWords.length,0);
+assert(!window.document.querySelector('.word-node.selected,.selected-edge'));
+click('resetFilters');h.runUntilIdle();assert.equal(inspect().selected,undefined);
+pointer('pointerdown',8,105,245);pointer('pointermove',8,170,270);pointer('pointerup',8,170,270);
+h.runUntilIdle();assert.notEqual(inspect().camera.x,beforeClose.x);
+for(let i=0;i<5;i++){
+ pointer('pointerdown',9,60,245);pointer('pointerdown',10,280,245);
+ pointer('pointermove',9,150,245);pointer('pointermove',10,190,245);
+ pointer('pointerup',10,190,245);pointer('pointerup',9,150,245);h.runUntilIdle();
+}
+const wide=inspect();assert.equal(wide.visible,headwords);
+assert(wide.screenPositions.every(p=>p.x>=0&&p.x<=390&&p.y>=0&&p.y<=844),'Pinching out fits all words into the viewport');
+assert.equal(wide.selected,undefined);assert.equal(captures.size,0);
+input('search','kompüter');$('searchResults').firstElementChild.click();assert(!$('meaningCard').hidden);assert.equal(inspect().selected,'kompüter');
 click('universeButton');runFrames(150);assert.equal(inspect().view,'universe');assert.equal(inspect().visible,headwords);assert.equal(inspect().particles.length,0);assert.equal(frames.size,0,'Distant atlas needs no permanent repaint loop');
 click('menuButton');assert($('menuDialog').hasAttribute('open'));$('regionDirectory').querySelector('[data-region="descriptions"]').click();runFrames(150);assert(!$('menuDialog').hasAttribute('open'));assert.equal(inspect().view,'region');
 click('menuButton');click('quizButton');assert(!$('menuDialog').hasAttribute('open'));assert($('quizDialog').hasAttribute('open'));$('quizDialog').close();click('menuButton');click('dictionaryTab');assert(!$('menuDialog').hasAttribute('open'));assert($('libraryDialog').hasAttribute('open'));$('libraryDialog').close();

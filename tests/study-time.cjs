@@ -48,7 +48,10 @@ function setDate(iso){
  const [year,month,num]=iso.split('-');input('timeYear',year);select('timeMonth',month);select('timeDay',num);
 }
 const key=(id,name)=>{const event=new window.Event('keydown',{cancelable:true});event.key=name;$(id).dispatchEvent(event);};
-const tile=$('studyToday').querySelector('.desk-time button');tile.click();
+const homeCards=$('studyToday').querySelectorAll('.desk-card');
+assert(homeCards[4].classList.contains('desk-compare'));
+assert(homeCards[5].classList.contains('desk-time'));
+homeCards[5].querySelector('button').click();
 assert.equal(window.location.hash,'#study/time');assert.equal($('studyPage').dataset.desk,'time');
 const clock12=$('time12Hour'),topBar=$('studyPage').querySelector('.study-top-inner');
 assert.equal(topBar.textContent.trim(),'SÖZ');assert(topBar.querySelector('.study-theme-toggle'));

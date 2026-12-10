@@ -75,7 +75,7 @@ const usage={
 };
 const forms={plural:{label:'cəm forması',question:'birdən çox'},locative:{label:'yerlik hal',question:'harada?'},ablative:{label:'çıxışlıq hal',question:'haradan?'},'verb-form':{label:'felin təsrif forması',question:''}};
 const registers={conversation:'Söhbətdə yayğın',diplomatic:'Rəsmi · diplomatik',colloquial:'Danışıq dili',slang:'Loru danışıq',regional:'Bölgə danışığı',online:'Onlayn danışıq',formal:'Rəsmi dil',written:'Yazı dili',poetic:'Ədəbi / poetik',standard:'Neytral · yazıda geniş'};
-const posNames={name:'şəxs adı',word:'söz',noun:'isim',verb:'fel',adjective:'sifət',function:'qrammatik söz',form:'söz forması',adverb:'zərf',numeral:'say',pronoun:'əvəzlik',interjection:'nida',postposition:'qoşma',determiner:'təyinedici',conjunction:'bağlayıcı',particle:'ədat',preposition:'ön qoşma',phrase:'ifadə'};
+const posNames={name:'şəxs adı',word:'söz',noun:'isim',verb:'fel',adjective:'sifət',function:'qrammatik söz',form:'söz forması',adverb:'zərf',numeral:'say',pronoun:'əvəzlik',interjection:'nida',suffix:'şəkilçi',postposition:'qoşma',determiner:'təyinedici',conjunction:'bağlayıcı',particle:'ədat',preposition:'ön qoşma',phrase:'ifadə'};
 const usageLabels={
  'düzü':'conversation','bayaq':'conversation','məncə':'conversation','axı':'conversation','vallah':'colloquial','vəssalam':'conversation',
  'bəyannamə':'formal','paraflamaq':'diplomatic','saziş':'formal','müddəa':'formal','həmçinin':'written','qonorar':'standard',

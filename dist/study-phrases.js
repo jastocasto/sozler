@@ -1,7 +1,7 @@
 /* An offline phrasebook. Counts are observations; example sentences are teaching material. */
 (function(root){
 'use strict';
-function mount({host,model,openWord}){
+function mount({host,model,openWord,openCard,openCards}){
  const doc=host.ownerDocument,{sources}=root.SozUsageEvidence,book=root.SozPhraseBook,phrases=book.entries();
  const genres={spoken:'Danışıq və podkast',interview:'Yazılı müsahibə',book:'Kitab',chat:'Yazışma'};
  const topics={greetings:'Salam və nəzakət',conversation:'Söhbət və reaksiya',plans:'Vaxt və plan',opinions:'Fikir və əlaqə'};
@@ -34,7 +34,7 @@ function mount({host,model,openWord}){
  const results=el('div','phrase-results'),controls=el('div','phrase-controls');
  const status=el('small','phrase-count');status.setAttribute('role','status');
  const practice=button('Özünü yoxla','study-button',startPractice);
- controls.append(query,filter,practice);
+ controls.append(query,filter,practice,button('Gündəlik ifadə kartları','study-text-link',openCards));
  let rows=[],index=0;
  const hits=(p,g)=>Object.entries(p.sources||{}).filter(([id])=>!g||sources[id].genre===g);
  const exampleStart=p=>p.example.toLocaleLowerCase('az').indexOf(p.phrase.toLocaleLowerCase('az'));
@@ -54,6 +54,12 @@ function mount({host,model,openWord}){
   body.append(meta);
   if(p.az)body.append(el('p','phrase-meaning',p.az));
   body.append(el('h3','phrase-source-label','Məşq nümunəsi'),exampleLine(p),translation);
+  if(p.variants?.length)body.append(el('h3','phrase-source-label','Digər variantlar'),el('p','phrase-gloss',p.variants.join(' · ')));
+  for(const sense of p.senses||[]){
+   const extra=el('p','phrase-gloss',sense.en);extra.lang='en';
+   const line=el('p','phrase-gloss',sense.translation);line.lang='en';
+   body.append(el('p','phrase-meaning',sense.az),extra,el('p','phrase-example',sense.example),line);
+  }
   const genre=Object.hasOwn(genres,filter.value)?filter.value:'';
   if(p.textings?.length && (!genre||genre==='chat'))
    body.append(el('h3','phrase-source-label','Yazışmada rast gəlinən formalar'),el('p','phrase-gloss',p.textings.slice(0,4).join(' · ')));
@@ -63,8 +69,10 @@ function mount({host,model,openWord}){
    const en=el('p','phrase-gloss',reading);en.lang='en';
    body.append(el('h3','phrase-source-label','Danışıqdan'),quote,en);
   }
-  const word=model.byWord.get(p.anchor);
-  if(word)body.append(button(p.anchor===p.phrase?'Kainatda aç':'Kainatda '+p.anchor,'study-text-link',()=>openWord(word.w)));
+  const word=model.byWord.get(p.anchor),actions=el('div','phrase-actions');
+  actions.append(button('Kartla məşq et','study-button phrase-flashcard',()=>openCard(p.phrase)));
+  if(word)actions.append(button(p.anchor===p.phrase?'Kainatda aç':'Kainatda '+p.anchor,'study-text-link',()=>openWord(word.w)));
+  body.append(actions);
   const observed=hits(p,genre).sort((a,b)=>b[1]-a[1]);
   if(observed.length){
    const evidence=el('details','phrase-evidence'),list=el('ul');
@@ -93,7 +101,7 @@ function mount({host,model,openWord}){
    if(value.startsWith('topic:')&&topic(p)!==value.slice(6))return false;
    if(genre&&!hits(p,genre).length)return false;
    if(value==='dictionary'&&!p.sourcesToRead?.length)return false;
-   return !q||[p.phrase,p.english,p.az,p.function,...(p.textings||[])].some(text=>book.key(text).includes(q));
+   return !q||[p.phrase,p.english,p.az,p.function,...(p.variants||[]),...(p.textings||[]),...(p.senses||[]).flatMap(s=>[s.az,s.en])].some(text=>book.key(text).includes(q));
   });
   const score=p=>hits(p,genre||'spoken').length;
   const order=p=>teachingOrder.get(p.phrase)??phrases.length;
@@ -119,12 +127,13 @@ function mount({host,model,openWord}){
   const check=button('Cavabı göstər','study-button',reveal);
   function reveal(){
    if(check.disabled)return;
-   const normalize=s=>s.trim().toLocaleLowerCase('az').normalize('NFC').replace(/\s+/gu,' ');
+   const normalize=s=>s.trim().toLocaleLowerCase('az').normalize('NFC').replace(/[.,!?…]+$/u,'').trim().replace(/\s+/gu,' ');
    check.disabled=true;input.disabled=true;
    const answer=normalize(input.value);
    let response='Nümunədə «'+p.phrase+'» işlənir.';
-   if(answer===normalize(p.phrase))response='Düzdür!';
-   else if(book.key(answer)===book.key(p.phrase)||p.textings?.some(form=>book.key(form)===book.key(answer)))response='Standart yazılış «'+p.phrase+'» şəklindədir.';
+   const readings=[p.phrase,...(p.variants||[])],equivalent=readings.find(form=>book.key(form)===book.key(answer));
+   if(readings.some(form=>normalize(form)===answer))response='Düzdür!';
+   else if(equivalent||p.textings?.some(form=>book.key(form)===book.key(answer)))response='Standart yazılış «'+(equivalent||p.phrase)+'» şəklindədir.';
    feedback.append(el('strong','',response),el('p','phrase-example',p.example));
    const next=button('Davam et','study-cta',()=>{index++;showPrompt();});feedback.append(next);next.focus();
   }

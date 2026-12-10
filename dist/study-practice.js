@@ -6,7 +6,7 @@ const labels={recognize:'Word meaning',recall:'Word recall',listen:'Listening',r
 function normalized(value){
  return String(value??'').normalize('NFC').toLocaleLowerCase('az').replace(/[\p{P}\p{Z}\s]+/gu,' ').trim();
 }
-function mount({host,study,model,lessons=root.SozStudyContent||[],clips=root.SozStudyListening||[],onChange=()=>{},onFinish=()=>{},storage}){
+function mount({host,study,model,getWord=word=>model.byWord.get(word),lessons=root.SozStudyContent||[],clips=root.SozStudyListening||[],onChange=()=>{},onFinish=()=>{},storage}){
  const doc=host.ownerDocument,lessonById=new Map(lessons.map(x=>[x.id,x])),clipById=new Map(clips.map(x=>[x.id,x]));
  const cache=new Map();
  if(storage===undefined){try{storage=root.localStorage;}catch{storage=null;}}
@@ -56,7 +56,7 @@ function mount({host,study,model,lessons=root.SozStudyContent||[],clips=root.Soz
  }
  function sourceFor(t){
   if(t.type==='listen'||t.source==='clip')return clipById.get(t.key);
-  if(t.type==='recognize'||t.type==='recall'||t.source==='word')return model.byWord.get(t.key);
+  if(t.type==='recognize'||t.type==='recall'||t.source==='word')return getWord(t.key);
   return lessonById.get(t.key);
  }
  function asTask(raw){
@@ -138,7 +138,7 @@ function mount({host,study,model,lessons=root.SozStudyContent||[],clips=root.Soz
  }
  function addLinkedWord(card,t){
   const word=sourceFor(t)?.word;
-  if(!word||!model.byWord.has(word))return;
+  if(!word||!getWord(word))return;
   const link=button('Add '+word+' to my library','practice-secondary',()=>{
    study.trackWord(word);link.disabled=true;link.textContent=word+' · in my library';onChange(counts(session));
   });
@@ -243,7 +243,7 @@ function mount({host,study,model,lessons=root.SozStudyContent||[],clips=root.Soz
   card.append(form);return form;
  }
  function vocabulary(card,t){
-  const node=model.byWord.get(t.key);
+  const node=getWord(t.key);
   card.append(element('h2','practice-prompt',t.type==='recall'?'Recall the Azerbaijani word':'What does this word mean?'));
   dictionaryReady(node,card,()=>{
    const info=dictionaryInfo(node);
@@ -317,7 +317,7 @@ function mount({host,study,model,lessons=root.SozStudyContent||[],clips=root.Soz
    button('I need to try it again','practice-secondary',()=>submit(t,false,'use','supported')));
  }
  function listening(card,t){
-  const clip=sourceFor(t),word=t.source==='word'?model.byWord.get(clip.word):null;
+  const clip=sourceFor(t),word=t.source==='word'?getWord(clip.word):null;
   if(t.source==='word'&&!word){unavailable(card);return;}
   if(word&&!clip.wordEn&&!word.en){
    dictionaryReady(word,card,()=>{if(word.en)listening(card,t);else unavailable(card);});

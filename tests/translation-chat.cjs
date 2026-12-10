@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 (async()=>{
  const {standardChatText,readChatText,spellingReadings,chatReply}=await import('../dist/translator/chat-readings.js');
- const {translate}=await import('../dist/translator/engine.js');
+ const {translate,translateDetailed,spelling}=await import('../dist/translator/engine.js');
  const {clauseReading}=await import('../dist/translator/clause-readings.js');
  assert.equal(clauseReading('Görəsən, açar haradadır','az').input,'açar haradadır?');
  assert.equal(clauseReading('Deyəsən, Aysel gəlir.','az').render('Aysel is coming.'),'It seems Aysel is coming.');
@@ -95,5 +95,50 @@ const assert=require('node:assert/strict');
  const spans=[...messageSpans(marked,'az')];
  assert.equal(spans.map(s=>s.literal??s.text).join(''),marked);
  assert.deepEqual(spans.filter(s=>s.literal).map(s=>s.literal),['))','👍🏾','\r\n']);
+ // The figurative destination travels with the verb, including new tense and person forms.
+ for(const [input,expected] of [
+  ['badimcanliga atdim','I threw it way off target'],
+  ['İki dəfə diski badımcanlığa atdınız.','You threw the disc way off target twice.'],
+  ['Biz diski badamcanlığa atmadıq.','We did not throw the disc way off target.'],
+  ['Dünən frizbini badımcanlığa fırlatdım.','Yesterday I threw the frisbee way off target.'],
+  ['Diski badımcanlığa atacaqsan?','Will you throw the disc way off target?'],
+  ['Daşı badımcanlığa atdım.','I threw the stone into the eggplant patch.'],
+  ['Toxumları badımcanlığa atdıq.','We threw the seeds into the eggplant patch.'],
+  ['Mən badımcanlıqda işləyirəm.','I work in an eggplant patch.']
+ ])assert.equal(await translate(input,'az'),expected,input);
+ assert.equal(await spelling('badamcanliğa atdim','az'),'badımcanlığa atdım');
+ assert.equal(await spelling('badamcanliqdan','az'),'badımcanlıqdan');
+ assert.equal(await translate('an eggplant patch','en'),'Badımcanlıq');
+ assert.equal(await translate('I threw the disc way off target.','en'),'Mən diski hədəfdən xeyli kənara atdım.');
+ const practice=await translateDetailed('Dünən məşq etdik (deyəsən 3 ya 4 dəfə diski badamcanlığa atdım), sonra evə getdik.\nSabah məşq edəcəyik.','az');
+ assert(practice.complete,practice.text);
+ assert.match(practice.text,/\(It seems I threw the disc way off target 3 or 4 times\), /u);
+ assert.match(practice.text,/\nTomorrow we will train\./u);
+ for(const [input,expected] of [
+  ['Atanda səhv etdim.','When I threw, I made a mistake.'],
+  ['Sənə yazacağam çatanda.','I will write to you when I arrive.'],
+  ['Səhvlərim oldu diski atanda.','I made mistakes when I threw the disc.'],
+  ['Səhvlərim oldu diski atarkən.','I made mistakes while throwing the disc.'],
+  ['Səhvlərim oldu Aysel atanda.','I made mistakes when Aysel threw.'],
+  ['Bizi üzrlü sayın.','Please excuse us.'],
+  ['Səhvlər edə edə öyrənirik.','We learn by making mistakes.'],
+  ['Məşq edə-edə öyrəndilər.','They learned by training.'],
+  ['Parka gedə-gedə oxuyurduq.','We were reading while going to the park.'],
+  ['Mən danışa-danışa sən kitab oxuyursan.','You read a book while I speak.'],
+  ['Ağlımızda bazar ertəsi axşam otuz dəqiqə görüş fırlanır.','We keep thinking about a 30-minute meeting on Monday evening.'],
+  ['Sizə uyğun olar?','Would it work for you?'],
+  ['Bilirsən onu aldılar ya yox?','Do you know whether they bought that?'],
+  ['Bilmirdim Aysel gəldi ya yox.',"I didn't know whether Aysel came."],
+  ['Onu aldılar ya yox?','Did they buy that or not?'],
+  ['10 dəq qızınma, qalan vaxtda oynayarıq.','We will warm up for 10 minutes and play for the rest of the time.']
+ ])assert.equal(await translate(input,'az'),expected,input);
+ const {conversationalGrammar}=await import('../dist/translator/transfer.js');
+ for(const unrelated of ['Bazar səhər açılır','Təkər fırlanır','Səni bir dost kimi düşünürəm']){
+  assert.equal(conversationalGrammar(unrelated),null,unrelated);
+ }
+ const {clarify,translationChecks}=await import('../dist/translator/context.js');
+ assert.deepEqual(translationChecks('Soruşdu, bizə uyğun olar ya yox.','They asked whether it would work for us.','az'),[]);
+ const link='Bax https://example.org/badımcanlığa atdım';
+ assert.equal(clarify(link,'az'),link);
  console.log('PASS attested texting spellings, compositional replies, literal boundaries and offline translation.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

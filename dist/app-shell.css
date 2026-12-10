@@ -89,6 +89,13 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 .galaxy-studio .meaning-card :is(.definition-language,.meaning-grammar,.meaning-grammar span,.meaning-context,.meaning-example,.meaning-usage,.meaning-source,.meaning-source a,.other-senses,.other-senses summary,.sense-az,.sense-en,.frequency-meter,.section-label,.word-chip,.quiet-link,.origin-chain,.origin-text,.origin-source,.origin-chip-en,.homonym-note,.homonym-pos,.declension-note,.case-question,.declension-table thead th,.translation-notice,.relation-source,.relation-register,.relation-sense-en) { color:var(--app-muted); }
 .galaxy-studio .meaning-card :is(.meaning-source a,.meaning-context a,.other-senses li,.declension-table th,.declension-table td,.origin-chip,.frequency-level,.owner-filters button) { border-color:var(--app-line); }
 .galaxy-studio .meaning-card :is(.word-chip,.origin-chip,.meaning-example,.other-senses,.case-group) { background:var(--app-soft); }
+.galaxy-studio .meaning-card .example-az { color:var(--app-ink); }
+.galaxy-studio .meaning-card :is(.example-en,.example-label) { color:var(--app-muted); }
+.meaning-picture { display:grid; grid-template-columns:min(42%,132px) 1fr; align-items:center; gap:14px; margin:12px 0; }
+.meaning-picture[hidden] { display:none; }
+.meaning-picture img { display:block; width:100%; height:auto; border-radius:10px; }
+.meaning-picture figcaption { display:grid; gap:4px; font-size:.875rem; line-height:1.4; }
+.meaning-picture small { color:var(--app-muted); }
 .galaxy-studio .meaning-card .word-chip { border-color:var(--app-line); }
 .galaxy-studio .meaning-card .word-chip:hover { color:var(--app-ink); border-color:var(--app-ink); }
 .galaxy-studio .meaning-card .owner-filters button[aria-pressed="true"] { background:var(--app-ink); color:var(--app-paper); }
