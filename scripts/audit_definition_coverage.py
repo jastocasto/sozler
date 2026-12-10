@@ -70,6 +70,9 @@ FORM_GLOSS = re.compile(r'^(?:(?:first|second|third)[- ]person |present |past |s
                         r'(?:passive|recessive|causative|reciprocal|imperative|reflexive) form|'
                         r'misspelling|dative|genitive|singular|plural) of\b|^compound of [“«"]', re.I)
 DOMAIN_PREFIX = re.compile(r'^(?:[\w-]+\.\s+)+')
+COMPONENT_POINTER = re.compile(
+    r'(?:^|;\s*)(?:used other than figuratively or idiomatically\s*:\s*see\s|'
+    r'məcazi və ya idiomatik mənadan başqa işlənir\s*:\s*bax\s)', re.I)
 
 def ranked_coverage(words, ranks, az, en, meaningful, limit=10_000):
     ranked = sorted((rank, i) for i, rank in enumerate(ranks) if 0 < rank <= limit)
@@ -79,6 +82,7 @@ def ranked_coverage(words, ranks, az, en, meaningful, limit=10_000):
     for rank, i in ranked:
         native, english = (az[i] or '').strip(), (en[i] or '').strip()
         if (not native or not english or FORMATION_ONLY.search(native) or FORM_GLOSS.search(english)
+                or COMPONENT_POINTER.search(native) or COMPONENT_POINTER.search(english)
                 or repeats_headword(words[i], DOMAIN_PREFIX.sub('', native))
                 or repeats_headword(native, english)):
             missing.append((rank, words[i]))
@@ -86,6 +90,16 @@ def ranked_coverage(words, ranks, az, en, meaningful, limit=10_000):
             isolated.append((rank, words[i]))
     return {'ranked-limit': limit, 'ranked-bilingual': limit - len(missing),
             'ranked-connected': limit - len(isolated)}, missing, isolated
+
+
+def optional_node_column(nodes, field):
+    if field in nodes['cols']:
+        column = nodes['cols'][field]
+        values = column['values']
+        codes = column.get('dict')
+        return values if codes is None else [codes[i] if i is not None else None for i in values]
+    sparse = nodes['sparse'].get(field, {})
+    return [sparse.get(str(i)) for i in range(nodes['count'])]
 
 
 def audit(dist, output=None, candidates=None, require_ranked=False):
@@ -98,9 +112,9 @@ def audit(dist, output=None, candidates=None, require_ranked=False):
     words = nodes['cols']['w']['values']
     methods = nodes['cols']['definitionMethod']
     az, en = cols['az']['values'], cols['en']['values']
-    flags, confidence = (nodes['sparse'][field] for field in ('definitionAuditStatus', 'definitionConfidence'))
+    flags, confidence = (optional_node_column(nodes, field) for field in ('definitionAuditStatus', 'definitionConfidence'))
     ranks = core['frequency'] or [0] * len(words)
-    if any(len(c) != nodes['count'] for c in (words, az, en, methods['values'], ranks, cols['definitionSources']['values'])):
+    if any(len(c) != nodes['count'] for c in (words, az, en, flags, confidence, methods['values'], ranks, cols['definitionSources']['values'])):
         raise ValueError('Incomplete headword or definition column')
 
     counts, queue = Counter(), []
@@ -110,6 +124,8 @@ def audit(dist, output=None, candidates=None, require_ranked=False):
         status, reason = 'other-bilingual', ''
         if not (az[i] or '').strip() or not (en[i] or '').strip():
             status, reason = 'missing', 'Azerbaijani or English text missing'
+        elif COMPONENT_POINTER.search(az[i]) or COMPONENT_POINTER.search(en[i]):
+            status, reason = 'formation-only', 'literal-sense template points to the component words'
         elif method == 'rule' and FORMATION_ONLY.search(az[i]):
             status, reason = 'formation-only', 'rule explains how the word is formed'
         elif repeats_headword(word, az[i]):
@@ -118,7 +134,7 @@ def audit(dist, output=None, candidates=None, require_ranked=False):
             status, reason = 'needs-review', 'rule-based meaning pending dictionary comparison'
         elif method in ('meaning', 'authored'):
             status, reason = 'needs-review', 'AI-written meaning pending review'
-        elif confidence.get(str(i)) == 'low' or flags.get(str(i)) == 'needs-review':
+        elif confidence[i] == 'low' or flags[i] == 'needs-review':
             status, reason = 'needs-review', 'low confidence or flagged sense'
         counts[status] += 1
         if status == 'needs-review' and 0 < (ranks[i] or 0) <= 10_000:

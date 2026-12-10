@@ -38,11 +38,11 @@ region('people','İnsan','People','#bd9c98',[
  group('occupations','Peşələr','Occupations','worker|profession|occupation|specialist|engineer|teacher|driver|farmer|soldier|merchant|artist|writer|scientist|employee','müəllim|mühəndis|işçi|sürücü|yazıçı|alim')
 ]),
 region('daily','Gündəlik həyat','Everyday life','#b8a18b',[
- group('home','Ev və məişət','Home & household','house|home|room|kitchen|bed|chair|table|door|window|floor|ceiling|wall|roof|furniture|lamp|bath|household','ev|otaq|qapı|pəncərə|masa|stul|yataq'),
+ group('home','Ev və məişət','Home & household','house|home|room|kitchen|bed|chair|table|door|window|floor|ceiling|wall|roof|furniture|lamp|bath|household','ev|otaq|qapı|pəncərə|masa|stul|yataq|pərdə relsi|pərdə qarmağı'),
  group('food','Yemək və içki','Food & drink','food|dish|meal|bread|meat|milk|cheese|butter|egg|soup|rice|fruit|vegetable|apple|grape|pear|peach|juice|tea|coffee|wine|beer|salt|sugar|spice|cook|cuisine','çörək|süd|ət|pendir|alma|armud|üzüm|qəhvə|şəkər'),
  group('clothes','Geyim','Clothing','cloth|clothes|clothing|dress|shirt|trousers|coat|jacket|shoe|hat|cap|fabric|textile|cotton|wool|silk|leather|jewellery|jewelry','geyim|paltar|köynək|ayaqqabı|şalvar|papaq'),
  group('travel','Yol və nəqliyyat','Travel & transport','travel|transport|vehicle|car|bus|train|railway|road|street|bridge|airport|aircraft|ship|boat|bicycle|wheel|engine|ticket|journey','yol|nəqliyyat|avtomobil|maşın|qatar|təyyarə|gəmi|səyahət'),
- group('objects','Əşyalar və alətlər','Objects & tools','object|tool|device|instrument|machine|equipment|container|box|bottle|bag|knife|hammer|needle|rope|wire|key|paper|material','əşya|alət|qutu|şüşə|bıçaq|açar'),
+ group('objects','Əşyalar və alətlər','Objects & tools','object|tool|device|instrument|machine|equipment|container|box|bottle|bag|knife|hammer|needle|rope|wire|key|paper|material','əşya|alət|qutu|şüşə|bıçaq|açar|xomut|kabel bağı'),
  group('play','Oyun və idman','Play & sport','game|play|sport|football|basketball|chess|athlete|competition|exercise|swimming|tennis|ball','oyun|idman|futbol|şahmat|top')
 ]),
 region('culture','Mədəniyyət','Culture','#b5a0b9',[

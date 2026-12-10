@@ -50612,7 +50612,7 @@
       },
       "before": {
         "az": "Məcazi və ya idiomatik mənadan başqa istifadə olunur: bax bu, yan.: bura, bu yol",
-        "en": "Used other than figuratively or idiomatically: see bu, yan.: hither, this way",
+        "en": "",
         "pos": "adverb"
       }
     },
@@ -102684,7 +102684,7 @@
       ],
       "before": {
         "az": "Məcazi və ya idiomatik mənadan başqa istifadə olunur: bax oturmaq, durmaq.",
-        "en": "Used other than figuratively or idiomatically: see oturmaq, durmaq.",
+        "en": "",
         "pos": "verb"
       }
     },
@@ -299547,9 +299547,9 @@
   },
   "usage_edition": {
     "entries": 23,
-    "revisions": 78,
+    "revisions": 79,
     "connections": 41,
-    "source_sha256": "7423f2f0a199fb28617b3bcf4e7d0ebfa7cfe3f2f633ca83843ffbaf1f65ea0c",
+    "source_sha256": "cf9b43ac9a1fdc299b4209794d0167f0fd5406720b3d133d471b59459564a68f",
     "review": {
       "coverage_screened": 90856,
       "baseline_coverage": {
@@ -299648,6 +299648,35 @@
         }
       ]
     }
+  },
+  "everyday_terms": {
+    "entries": 5,
+    "revisions": 4,
+    "connections": 12,
+    "source_sha256": "d3950ed7f20d5985a05043e30a97b10c4f7d97bea5b2d7108fffaafcc07b3beb"
+  },
+  "traffic_law": {
+    "title": "Yol hərəkəti haqqında Azərbaycan Respublikasının Qanunu",
+    "law_no": "517-IQ",
+    "adopted": "1998-07-03",
+    "official_url": "https://e-qanun.az/framework/3423",
+    "snapshot": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/",
+    "snapshot_revision": "7a8578b47e18d746c527dde9ec5aa7374ef40bc4",
+    "snapshot_date": "2026-11-16",
+    "article_files_reviewed": 94,
+    "snapshot_sha256": "dcf77798a0a1d963060a6d9def5786ab966739033f105c1755529fb5255230f4",
+    "review": "Azerbaijani terms checked against the text and headings of the e-qanun snapshot. SÖZ supplies bilingual meanings and learner examples. Archive notes and archived article text were filtered out during lookup.",
+    "entries": 54,
+    "revisions": 20,
+    "connections": 77,
+    "translation_pairs": 17,
+    "review_sha256": "4f1e7509c78a4eea3b21d2f923bd82d9ebf1601b885243b07be4d0d1a2d352f7"
+  },
+  "compound_verbs": {
+    "entries": 23,
+    "revisions": 8,
+    "connections": 31,
+    "source_sha256": "057dd35b995352ae597570cb7758d194a3b62de7a4849eb5bd8d2a6726042a07"
   },
   "common_words": {
     "revisions": 238,

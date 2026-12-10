@@ -154,17 +154,18 @@ function create({model,normalize,engine,verbs,english,englishData}){
   const out=[],seen=new Set(),key=normalize(token),target=loose?key:token;
   for(let i=Math.min(token.length,40);i>=1;i--){
    const words=loose?stemKeyIndex.get(key.slice(0,i)):stemIndex.get(token.slice(0,i));
-   for(const word of words||[]){
-    const entry=engine.get(word);if(!entry||entry.blocked)continue;
+   for(const spelling of words||[]){
+    const entry=engine.get(spelling);if(!entry||entry.blocked)continue;
+    const word=entry.headword||spelling;
     for(let t=0;t<engine.rows.length;t++)for(let n=0;n<2;n++)for(let p=0;p<6;p++){
      const row=engine.rows[t],phrase=entry.phrase;
      if((!row.personal&&!phrase&&p>0)||((row.negativeOnly||phrase?.negativeOnly)&&n===0))continue;
-     const full=entry.forms[t][n][p];if(full===word&&t===0)continue;
+     const full=entry.forms[t][n][p];if(full===spelling&&t===0)continue;
      if((loose?normalize(full):full)!==target)continue;
      const id=word+'|'+t+'|'+n+'|'+p;if(seen.has(id))continue;seen.add(id);
-     const node=model.byWord.get(word),form=engine.form(word,t,p,!!n);
+     const node=model.byWord.get(word),form=engine.form(spelling,t,p,!!n);
      const stem=[form.prefix,form.stem].filter(Boolean).join(' '),negative=form.negative;
-     const translation=phrase?.english||(node?.definitionMethod!=='verb-family'&&englishData?.[word])||{gloss:node?.en};
+     const translation=english?.profileForVerb(node,phrase,englishData?.[word]);
      const meaning=english?.describe({...translation,formLabel:row.en},row.id,p,negative,false);
      const parts=[{az:row.az,en:row.en}];
      if(phrase?.possessor||row.possessed)parts.push({az:'mənsubiyyət ('+POSSESSORS[p+1].az+')',en:'possessive ('+POSSESSORS[p+1].en+')'});

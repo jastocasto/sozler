@@ -6,6 +6,8 @@ const {characterCount,maxLength,interpret}=require('../dist/sentence-lookup.js')
  global.Worker=class {constructor(){unexpected.push('worker');throw Error('Unexpected worker');}};
  global.Translator={create(){unexpected.push('model');throw Error('Unexpected translation model');}};
  const {translateDetailed:read,translateParts,translateSelection,spelling}=await import('../dist/translator/rule-engine.js');
+ const {translate:translateOnDevice}=await import('../dist/translator/device.js');
+ const {translateDetailed:interpretText}=await import('../dist/translator/engine.js');
  const {POST,GET}=await import('../api/translate.mjs');
  const cases=[
   ['en','My sister sent a letter to the teacher.','Mənim bacım müəllimə bir məktub göndərdi.'],
@@ -19,6 +21,9 @@ const {characterCount,maxLength,interpret}=require('../dist/sentence-lookup.js')
   ['en','We are not working today.','Biz bu gün işləmirik.'],
   ['en','I will come home.\n\nWe are at work.','Mən evə gələcəyəm.\n\nBiz işdəyik.'],
   ['az','Sabah görüşə bilərik?','Can we meet tomorrow?'],
+  ['az','Biz sayğacı sıfırladıq.','We reset the counter.'],
+  ['az','Telefon sıfırlandı.','The phone was reset.'],
+  ['en','I will reset the counter.','Sayğacı sıfırlayacağam.'],
   ['az','Bunu oxudum.','I read this.'],
   ['az','Dostum gələndə mənə zəng et.','When my friend comes, call me.'],
   ['az','Mənim iki bacım var.','I have two sisters.'],
@@ -31,6 +36,20 @@ const {characterCount,maxLength,interpret}=require('../dist/sentence-lookup.js')
  for(const [lang,source,target] of cases){
   const r=await read(source,lang);assert.equal(r.complete,true,source);assert.equal(r.text,target,source);
  }
+ assert.equal(await translateOnDevice('Biz frizbini badamcanlığa atdıq.','az'),
+  'We threw the frisbee way off target.');
+ const conversation=[
+  'Səhvlərimiz oldu məşq edəndə bir neçə dəfə (deyəsən iki dəfə diski badımcanlığa atdıq), bizi üzrlü sayın, məşq edə-edə öyrənirik.',
+  'Bir də, ağlımızda cümə axşamı səhər 90 dəq. məşq fırlanır niyəsə, bilmirik hamıya uyğun olacaq ya yox, amma 15–20 dəq qızınma, qalan vaxtda oynayarıq.'
+ ].join('\n\n');
+ const translated=await interpretText(conversation,'az');
+ assert.deepEqual(translated.unresolved,[]);
+ assert.equal(translated.complete,true);
+ assert.equal(translated.method,'rules');
+ assert.equal(translated.fallbackReason,undefined);
+ assert.match(translated.text,/We messed up a few times when we trained \(It seems we threw the disc way off target twice\)\. Please excuse us\. We learn by training\./u);
+ assert.match(translated.text,/\n\nAlso, for some reason, we keep thinking about a 90-minute practice session on Thursday morning\./u);
+ assert.match(translated.text,/We don't know whether it will work for everyone, but we will warm up for 15–20 minutes and play for the rest of the time\./u);
  assert.equal(await spelling('təqaüdə çıxmış məşqçiyəm','az'),'təqaüdə çıxmış məşqçiyəm');
  const reported='Dərsi gələn aya keçiriblər. Dünən görüblər, amma siz gəlməyibsiniz.';
  assert.equal(await spelling(reported,'az'),reported);

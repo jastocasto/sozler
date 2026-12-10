@@ -32,6 +32,10 @@ export function* messageSpans(text,source){
  yield* proseSpans(text.slice(cursor),source);
 }
 
+export function hasConversationalGrammar(text,source){
+ return source==='az'&&/(?:üzrlü say|səhv\p{L}+\s+ol|ağl\p{L}+\s+[^.!?]*fırlanır|(?:ya|yaxud)\s+yox|(?:ok(?:ay|ey)?|uyğun|münasib|məqbul)\s+ol|(?:dəq(?:iqə)?\.?|saat|gün)\s+\p{L}+,?\s+qalan(?:ı| vaxt)|(?:^|\s)(\p{L}+[aə])(?:[-‐‑]|[ \t]+)\1(?=[\s,.!?]|$))/iu.test(text);
+}
+
 // A named retirement community can be a residence or a community of people.
 // Only recognize a complete English title. Longer sentences retain their syntax.
 export function communityTitle(text){
@@ -112,6 +116,11 @@ export function chatClause(text,source){
  const line=text.trim();
  if(!line||/[?\n;“”«»"]/u.test(line))return null;
  const body=line.replace(/[.!]+$/u,''),end=line.slice(body.length)||'.';
+ const apology=/^(?:(məni|bizi|onu|onları) )?üzrlü say(?:ın)?$/iu.exec(body);
+ if(apology){
+  const object=apology[1]?objects[apology[1].toLocaleLowerCase('az')]:'me';
+  return {answer:'Please excuse '+object+end};
+ }
  const greeting=/^(?:hell?olar|salamlar)(?:[,! ]+(axşamınız xeyir|sabahınız xeyir|hər vaxtınız xeyir))?$/iu.exec(body);
  if(greeting){
   const time={'axşamınız xeyir':'good evening','sabahınız xeyir':'good morning','hər vaxtınız xeyir':'hello'}[greeting[1]?.toLocaleLowerCase('az')];

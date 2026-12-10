@@ -1,8 +1,8 @@
 // Lexical transfer uses the same declensions and finite forms as the study screens.
-import {lexicon,memory,names} from './lexicon-data.js?v=76d67373447899e6';
-import * as azVerbs from '../conjugation-engine.js?v=8ced3bbdbca4ecaa';
-import * as enVerbs from '../conjugation-english.js?v=b33688c709094d57';
-import * as nouns from '../morphology.js?v=f9c5031e90a2835c';
+import {lexicon,memory,names} from './lexicon-data.js?v=01a708e0c59510c5';
+import * as azVerbs from '../conjugation-engine.js?v=6c8a3da80ae90327';
+import * as enVerbs from '../conjugation-english.js?v=c308cdab4d85715e';
+import * as nouns from '../morphology.js?v=a7e9dae75e67dd9c';
 export const verbs=globalThis.ConjugationEngine||azVerbs.default;
 export const english=globalThis.ConjugationEnglish||enVerbs.default;
 export const nominal=globalThis.SozMorphology||nouns.default;
@@ -44,6 +44,7 @@ const preferences=[
  ['söyləmək','v','tell'],['axtarmaq','v','look for|search for'],['tapmaq','v','find'],
  ['izləmək','v','watch|follow'],['baxmaq','v','look at|watch'],['dinləmək','v','listen to'],
  ['gözləmək','v','wait for|wait'],['zəng etmək','v','call|phone','zəng ed'],['yola düşmək','v','depart'],
+ ['səhv etmək','v','make a mistake|err','səhv ed'],['səhv','n','mistake|error'],['hamı','n','everyone|everybody'],
  ['çalışmaq','v','try'],['görüşmək','v','meet'],['bişirmək','v','cook'],['öyrənmək','v','learn'],
  ['dərs oxumaq','v','study'],['öyrətmək','v','teach'],['sürmək','v','drive'],['işləmək','v','work'],
  ['yaşamaq','v','live'],['kömək etmək','v','help','kömək ed'],['xoşlamaq','v','like'],
@@ -57,7 +58,8 @@ const preferences=[
  ['maşın','n','car'],['qatar','n','train'],['avtobus','n','bus'],['park','n','park'],['iş','n','work|job'],
  ['mağaza','n','shop|store'],['vokzal','n','station'],['vağzal','n','railway station'],
  ['xəstəxana','n','hospital'],['gün','n','day'],['həftə','n','week'],['kitabxana','n','library'],
- ['komanda','n','team'],['oyunçu','n','player'],['təcrübəli','j','experienced'],['yorğun','j','tired'],
+ ['komanda','n','team'],['oyunçu','n','player'],['disk','n','disc|disk'],['frizbi','n','frisbee'],
+ ['təcrübəli','j','experienced'],['yorğun','j','tired'],
  ['xoşbəxt','j','happy'],['hazır','j','ready'],['gözəl','j','beautiful'],['kiçik','j','small'],
  ['sakit','j','quiet'],['köhnə','j','old'],['sürətli','j','fast'],['yavaş','a','slowly']
 ];
@@ -145,6 +147,15 @@ export function readVerbs(word){
  });
 }
 const temporalCache=new Map();
+export function readShortConverb(text){
+ const spelling=lower(text,'az');
+ for(const row of candidates(spelling,'v')){
+  const stem=profile(row);
+  if(verbs.make(stem,'converb_a',2,false)===spelling)return {row,negative:false};
+  if(verbs.make(stem,'converb_a',2,true)===spelling)return {row,negative:true};
+ }
+ return null;
+}
 export function readDependent(text){
  const s=lower(text,'az');
  return cached(temporalCache,s,()=>{

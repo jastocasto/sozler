@@ -30,7 +30,7 @@ function mount({model,onChange,onMap,analyze}){
  function fitted(text){if(!fontWidths.has(text)){measure.font=fontSize+'px Georgia';fontWidths.set(text,Math.max(15,Math.min(fontSize,fontSize*(lane-6)/Math.max(1,measure.measureText(text).width))));}return fontWidths.get(text);}
  function english(index,p){
   const t=E.rows[index],node=model.byWord.get(verb),phrase=E.get(verb)?.phrase;
-  const profile=phrase?.english||(node?.definitionMethod!=='verb-family'&&root.CONJUGATION_ENGLISH_DATA[verb])||{gloss:node?.en};
+  const profile=root.ConjugationEnglish.profileForVerb(node,phrase,root.CONJUGATION_ENGLISH_DATA[verb]);
   const value=root.ConjugationEnglish.describe({...profile,formLabel:t.en},t.id,p,getForm(index,p).negative,question&&t.personal&&!t.possessed);
   if(value.pattern&&node?.special)return {...value,text:root.WordInfo.specialMeaning.en};
   return value;

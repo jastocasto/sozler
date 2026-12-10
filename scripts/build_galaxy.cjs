@@ -8,11 +8,13 @@ const hash=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imu
 const regions=taxonomy.map((r,i)=>({...r,index:i,groups:undefined,clusters:[]})),clusters=[],explicit=new Map();
 for(const [ri,r]of taxonomy.entries())for(const g of r.groups){const c={...g,index:clusters.length,region:ri,members:[]};c.patterns=g.keywords.map(k=>new RegExp('\\b'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es|ing|ed|al)?\\b','i'));clusters.push(c);regions[ri].clusters.push(c.index);for(const word of g.words)explicit.set(word,c);}
 const byCluster=new Map(clusters.map(c=>[c.id,c])),byRegion=new Map(regions.map(r=>[r.id,r])),assigned=new Map();
+const roadTerms=new Set(w.WORD_WEB_VERIFICATION.trafficLaw?.entries.map(entry=>entry.word));
 function assign(n,c,method){assigned.set(n.w,{c,method});}
 function classify(n){
  const old=oldPoints.get(n.w);if(old)return [clusters[old[4]],'preserved map location'];
  const editorial=byCluster.get(n.source?.navigationGroup);if(editorial)return [editorial,'editorial topic'];
  if(explicit.has(n.w))return [explicit.get(n.w),'editorial anchor'];
+ if(roadTerms.has(n.w))return [byCluster.get('travel'),'road traffic law'];
  const primary=n.en.split(/;|\n/)[0].slice(0,240),isVerb=n.pos==='verb',isAdj=n.pos==='adjective';let best=null,score=0;
  const candidates=isVerb?clusters.filter(c=>c.region===byRegion.get('actions').index):isAdj?clusters.filter(c=>c.region===byRegion.get('descriptions').index):clusters.filter(c=>!['actions','descriptions'].includes(regions[c.region].id));
  for(const c of candidates){const value=c.patterns.reduce((sum,re)=>{const match=re.exec(primary);return sum+(match?(match.index<25?3:1):0);},0);if(value>score){best=c;score=value;}}
@@ -20,7 +22,7 @@ function classify(n){
  if(isVerb)return [byCluster.get('other-actions'),'part of speech'];
  if(isAdj)return [byCluster.get('qualities'),'part of speech'];
  if(n.pos==='numeral')return [byCluster.get('numbers'),'part of speech'];
- if(['function','postposition','preposition','pronoun','determiner','conjunction','particle'].includes(n.pos))return [byCluster.get('connections'),'part of speech'];
+ if(['function','postposition','preposition','pronoun','determiner','conjunction','particle','suffix'].includes(n.pos))return [byCluster.get('connections'),'part of speech'];
  if(n.pos==='interjection'||n.pos==='phrase')return [byCluster.get('expressions'),'part of speech'];
  if(n.pos==='adverb')return [byCluster.get('manner'),'part of speech'];
  return [byCluster.get('abstract'),'unclassified'];
@@ -36,7 +38,8 @@ const golden=Math.PI*(3-Math.sqrt(5));
 const points=baseline.points.filter(p=>model.byWord.has(p[0])).map(p=>[...p]);
 // Earlier additions occupy slots ordered by their 32-bit hash. Later dictionary
 // entries take consecutive slots after them, in the order they were published.
-const reviewedSlots=new Map([...(w.WORD_WEB_VERIFICATION.dictionaryEdition?.entries||[]),...(w.WORD_WEB_VERIFICATION.scripture?.entries||[]),...(w.WORD_WEB_VERIFICATION.readerPhrases?.entries||[]),...(w.WORD_WEB_VERIFICATION.verbFamilies?.entries||[]),...(w.WORD_WEB_VERIFICATION.poetry?.entries||[])].map((entry,i)=>[entry.word,2**32+i]));
+const reviewedSlots=new Map(['dictionaryEdition','scripture','readerPhrases','verbFamilies','poetry','everydayTerms','trafficLaw','compoundVerbs']
+ .flatMap(layer=>w.WORD_WEB_VERIFICATION[layer]?.entries||[]).map((entry,i)=>[entry.word,2**32+i]));
 const placementOrder=node=>reviewedSlots.get(node.w)??hash(node.w);
 for(const c of clusters){
  const old=baseline.clusters[c.index];if(c.id!==old.id)throw Error('Baseline taxonomy mismatch');

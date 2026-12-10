@@ -47,6 +47,16 @@ for(const line of fs.readFileSync(path.join(__dirname,'content/translation/tatoe
 for (const n of ranked) if(Array.isArray(n.definitionExample)) pair(...n.definitionExample);
 for (const x of window.SozStudyContent) pair(x.az,x.en);
 for (const x of window.SozUsageEvidence.phrases){pair(x.phrase,x.english);pair(x.example,x.translation);}
+const trafficFile = path.join(__dirname,'content/verification/traffic-law.json');
+if (fs.existsSync(trafficFile)) {
+ const traffic = JSON.parse(fs.readFileSync(trafficFile,'utf8'));
+ for (const {az,en} of traffic.translationPairs) pair(az,en);
+ // A reviewed noun phrase can itself be the complete translation input.
+ for (const {word,pos,en} of traffic.entries) {
+  if (pos !== 'noun') continue;
+  for (const term of glosses(en,'n')) if (term.includes(' ')) pair(word,term);
+ }
+}
 // Retain the fixed wording of an attested sentence around a replaceable noun.
 // Ambiguous alignments or repeated words are unsuitable for productive templates.
 const nominal=require('../dist/morphology.js');

@@ -79,6 +79,9 @@ const titleMeasure=document.createElement('canvas').getContext('2d');
 function fitMeaningTitle(){const title=document.getElementById('meaningWord'),holder=document.getElementById('sheetToggle');if(!title||!holder||!titleMeasure)return;const style=window.getComputedStyle?.(title),max=parseFloat(style?.getPropertyValue('--word-card-size'))||(innerWidth<640?21:23),available=Math.max(80,holder.clientWidth-16);titleMeasure.font=max+'px '+(style?.fontFamily||'Georgia, serif');const needed=Math.max(1,...title.textContent.split(/\s+/).map(word=>titleMeasure.measureText(word).width));title.style.fontSize=Math.min(max,max*available/needed)+'px';}
 window.addEventListener('resize',fitMeaningTitle);
 function html(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+const meaningPicture=html('figure','meaning-picture');
+meaningPicture.id='meaningPicture';meaningPicture.hidden=true;
+$('meaningExample').before(meaningPicture);
 const retryDefinition=html('button','meaning-base','İzahı yenidən yüklə');
 retryDefinition.id='retryDefinition';retryDefinition.type='button';retryDefinition.hidden=true;
 $('meaningCard').querySelector('.meaning-main').append(retryDefinition);
@@ -107,9 +110,26 @@ function preview(n){
 let toastTimeout;function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.remove('show'),2600);}
 function closeMenu(){if($('menuDialog').open||$('menuDialog').hasAttribute('open'))$('menuDialog').close();}
 function openDialog(id){closeMenu();$(id).showModal();}
-function setSheet(open){if(!open&&$('sheetExtra').contains(document.activeElement))$('sheetToggle').focus({preventScroll:true});sheetOpen=open;if(open&&state.selected)renderInterviewUsage(state.selected);$('meaningCard').dataset.expanded=String(open);$('sheetToggle').setAttribute('aria-expanded',String(open));$('sheetExtra').hidden=!open;$('sheetToggle').setAttribute('aria-label',state.selected?.w+(open?' — tam izahı bağla':' — tam izahı aç'));}
+function setSheet(open){
+ const toggle=$('sheetToggle'),extra=$('sheetExtra');
+ if(!open&&extra.contains(document.activeElement))toggle.focus({preventScroll:true});
+ sheetOpen=open;if(open&&state.selected)renderInterviewUsage(state.selected);
+ $('meaningCard').dataset.expanded=String(open);toggle.setAttribute('aria-expanded',String(open));extra.hidden=!open;
+ if(state.selected)toggle.setAttribute('aria-label',state.selected.w+(open?' — tam izahı bağla':' — tam izahı aç'));
+ else toggle.removeAttribute('aria-label');
+}
+function hideWordCard(){setSheet(false);$('meaningCard').hidden=true;}
+function clearSelectedWord(){
+ state.selected=state.arrival=state.searchedForm=state.pendingForm=null;
+ state.viewName=false;state.history.length=0;wordRequest=null;
+ hideWordCard();$('backButton').hidden=true;delete atlasPage.dataset.hasWord;
+ if(location.hash.startsWith('#w='))setRoute('#kainat',true);
+}
 $('dismissWord').onclick=()=>{
- setSheet(false);$('meaningCard').hidden=true;$('graph').focus({preventScroll:true});
+ if(race?.blocking)hideWordCard();
+ else if(galaxy)galaxy.deselect();
+ else clearSelectedWord();
+ $('graph').focus({preventScroll:true});
 };
 $('sheetToggle').onclick=()=>{if(suppressSheetClick){suppressSheetClick=false;return;}setSheet(!sheetOpen);};
 $('sheetToggle').addEventListener('pointerdown',e=>{sheetGesture={id:e.pointerId,y:e.clientY,open:sheetOpen};suppressSheetClick=false;$('sheetToggle').setPointerCapture?.(e.pointerId);});
@@ -137,6 +157,7 @@ function restoreBookmarks(bookmarks){
  return {added:saved.size-before,persistent};
 }
 function toggleSave(){
+ if(!state.selected)return;
  refreshBookmarks();
  const word=state.selected.w,keep=!saved.has(word);
  setBookmark(word,keep);
@@ -145,6 +166,7 @@ function toggleSave(){
 }
 function detail(){
  const n=state.selected;
+ if(!n)return;
  const details=model.ensureDetails(n.w);if(details!==true)details.then(()=>{if(state.selected===n)refreshEvidence(n);},()=>{});
  renderMeaning(n);
  const linked=model.related(n,state.filters).filter(link=>race?.blocking||!atlasWordFilter||atlasWordFilter(link.node));$('connectionCount').textContent=linked.length;$('connections').replaceChildren();
@@ -334,6 +356,14 @@ function renderMeaning(n){
  const example=$('meaningExample');example.replaceChildren();example.hidden=!info.example;
  if(info.example){example.append(html('span','example-label','məsələn'),html('q','example-az',info.example[0]));const en=html('span','example-en',info.example[1]);en.lang='en';example.append(en);}
  $('meaningUsage').textContent=info.usage;$('meaningUsage').hidden=!info.usage;
+ const picture=n.definitionPicture;
+ meaningPicture.replaceChildren();meaningPicture.hidden=!picture;
+ if(picture){
+  const img=html('img');img.src=picture.file;img.alt=picture.alt;img.loading='lazy';img.decoding='async';
+  const caption=html('figcaption');
+  caption.append(html('strong','',picture.caption),html('small','','SÖZ illüstrasiyası'));
+  meaningPicture.append(img,caption);
+ }
  const sources=$('meaningSource');sources.replaceChildren();sources.hidden=!n.orthographyPage&&!info.source&&!n.definitionSources?.length&&!n.special?.length&&n.definitionAuditStatus!=='needs-review'&&!n.personalEdit;
  if(n.personalEdit)sources.append(html('span','translation-notice','Mənim redaktəm · My edit'));
  if(n.orthographyPage){
@@ -350,7 +380,7 @@ function renderMeaning(n){
  if(primaryRefs?.length){sources.append(document.createTextNode(sources.childNodes.length?' · izah mənbələri: ':'izah üçün mənbələr: '));for(const ref of primaryRefs)sources.append(sourceLink(ref));}
  else if(info.source?.kind==='editorial'){const link=html('a','','SÖZ · izah qeydləri ↗');link.href=info.source.attribution||'expansion-attribution.json';link.target='_blank';link.rel='noopener';sources.append(link,html('span','translation-notice','Süni intellekt dəstəyi ilə hazırlanmış izah · AI-assisted definition'));}
  else if(info.source){const edition=info.source.edition||'en',link=html('a','','Wiktionary ('+edition+')');link.href=info.source.url||'https://'+edition+'.wiktionary.org/wiki/'+encodeURIComponent(info.source.head)+'#'+(({es:'Azerí',pl:'azerbejdżański',nl:'Azerbeidzjaans',fi:'Azeri',sv:'Azerbajdzjanska',it:'Azero',ja:'アゼルバイジャン語',pt:'Azerbaijano',en:'Azerbaijani',tr:'Azerice',ru:'Азербайджанский',fr:'Azéri',de:'Aserbaidschanisch',ku:'Azerî',az:'Azərbaycan_dili'})[edition]||'');link.target='_blank';link.rel='noopener';sources.append(document.createTextNode('mənbə: '),link,document.createTextNode((info.source.via==='mediawiki'?'':' · Kaikki')+' · CC BY-SA 4.0'));}
- const methodNotice={'phrase-usage':'Söz birləşməsinin işlənməsinə əsaslanan izah · Explained from usage','scripture-context':'Müqəddəs Kitabdakı işlənməyə əsaslanan izah · Explained from Biblical usage',paraphrase:'Lüğət əsasında süni intellekt dəstəyi ilə yazılmış izah · AI-assisted paraphrase of the cited dictionary',derivation:'İzahlı lüğətin törəmə qeydi əsasında · from the dictionary’s derivation note',['cross-reference']:'İzahlı lüğətin istinadı əsasında · from the dictionary’s cross-reference',rule:'Qayda ilə qurulub · rule-based definition from the base word',authored:'Süni intellektlə yazılıb · AI-written · yoxlanılmalıdır / needs review',meaning:'Mənası süni intellektlə yazılıb · AI-written meaning · yoxlanılmalıdır / needs review'}[n.definitionMethod];
+ const methodNotice={'traffic-law':'Yol hərəkəti haqqında qanundakı işlənmə · Road traffic law usage','phrase-usage':'Söz birləşməsinin işlənməsinə əsaslanan izah · Explained from usage','scripture-context':'Müqəddəs Kitabdakı işlənməyə əsaslanan izah · Explained from Biblical usage',paraphrase:'Lüğət əsasında süni intellekt dəstəyi ilə yazılmış izah · AI-assisted paraphrase of the cited dictionary',derivation:'İzahlı lüğətin törəmə qeydi əsasında · from the dictionary’s derivation note',['cross-reference']:'İzahlı lüğətin istinadı əsasında · from the dictionary’s cross-reference',rule:'Qayda ilə qurulub · rule-based definition from the base word',authored:'Süni intellektlə yazılıb · AI-written · yoxlanılmalıdır / needs review',meaning:'Mənası süni intellektlə yazılıb · AI-written meaning · yoxlanılmalıdır / needs review'}[n.definitionMethod];
  if(methodNotice){if(sources.childNodes.length)sources.append(document.createTextNode(' · '));sources.append(html('span','translation-notice',methodNotice+(n.definitionConfidence==='low'?' · yoxlanılmalıdır / needs review':'')));if(n.definitionBase&&model.byWord.has(n.definitionBase)){const b=html('button','meaning-base',n.definitionBase);b.onclick=()=>select(model.byWord.get(n.definitionBase));sources.append(document.createTextNode(n.definitionMethod==='cross-reference'?' bax: ':' əsas söz: '),b);}}
  if(n.special?.length){
   sources.append(document.createTextNode(sources.childNodes.length?' · məna araşdırması: ':'Məna araşdırması: '));
@@ -470,9 +500,8 @@ function applyAtlasWordFilter(){
  $('atlasWordFilters').toggleAttribute('data-filtered',Boolean(atlasWordFilter));
  galaxy?.setWordFilter(atlasWordFilter);
  if(state.selected&&atlasWordFilter&&!atlasWordFilter(state.selected)){
-  setSheet(false);$('meaningCard').hidden=true;
-  if(atlasPage.dataset.mapView==='word')galaxy?.home();
-  if(location.hash.startsWith('#w='))history.replaceState(null,'','#kainat');
+  if(galaxy&&atlasPage.dataset.mapView==='word')galaxy.home();
+  else clearSelectedWord();
  }else if(state.selected)detail();
  if(!$('searchResults').hidden)showSearch();
 }
@@ -564,12 +593,14 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
    state.searchItems=state.searchItems.slice(0,12);
   }
  }else{
- state.searchItems=model.search(query,9,atlasWordFilter);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===normalize(query.trim()));
+ const foldedQuery=normalize(query.trim());
+ state.searchItems=model.search(query,9,atlasWordFilter);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===foldedQuery);
  if(forms.length&&!model.byWord.has(query.trim())){const bases=[...new Set(forms.map(f=>model.resolveWord(f.lemma||f.base)).filter(Boolean))];state.searchItems=[...bases,...state.searchItems.filter(n=>!bases.includes(n))].slice(0,9);}
  const reading=model.byWord.has(query.trim().toLocaleLowerCase('az'))?null:window.WordWeb.chatReading(query);
  const analyses=(morphology?.analyze(reading||query)||[]).filter(a=>a.node),exact=state.searchItems[0]?.lower===query.trim().toLocaleLowerCase('az');
  const analysisItems=analyses.flatMap(a=>a.kind==='verb'?[{analysis:a},{conjugationOf:a}]:[{analysis:a}]);
- const explicit=state.searchItems.filter((node,index)=>index===0&&exact||window.WordWeb.isPreferredSearchResult(query,node));
+ const lookup=model.lookupAlias(query);
+ const explicit=state.searchItems.filter((node,index)=>index===0&&(exact||node.key===foldedQuery)||node===lookup||window.WordWeb.isPreferredSearchResult(query,node));
  state.searchItems=[...explicit,...analysisItems,...state.searchItems.filter(node=>!explicit.includes(node))];
  const scripture=window.SozScriptureAttested,printed=query.trim().normalize('NFC').toLocaleLowerCase('az');
  if(!exact&&scripture&&Object.hasOwn(scripture,printed))state.searchItems.splice(explicit.length+analysisItems.length,0,{w:printed,bibleRef:scripture[printed]});
@@ -839,7 +870,11 @@ function ensureGalaxy() {
  atlasTried=true;
  try {
   galaxy=window.GalaxyView.mount({model,layout:shapeLayout,motionPreference:'full',onSelect:n=>select(n,true,true,null,false,'map'),
-   onView:view=>{atlasPage.dataset.mapView=view;}});
+   onView:view=>{
+    const leavingWord=atlasPage.dataset.mapView==='word'&&view!=='word';
+    atlasPage.dataset.mapView=view;
+    if(leavingWord)clearSelectedWord();
+   }});
   if(atlasWordFilter)galaxy.setWordFilter(atlasWordFilter);
   $('mapLoading').hidden=true;
   mountRace();

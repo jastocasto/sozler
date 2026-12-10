@@ -32,7 +32,7 @@ export async function habitAlternative(text,lang){
 }
 
 async function build(){
- const [azModule,enModule]=await Promise.all([import('../conjugation-engine.js?v=8ced3bbdbca4ecaa'),import('../conjugation-english.js?v=b33688c709094d57')]);
+ const [azModule,enModule]=await Promise.all([import('../conjugation-engine.js?v=6c8a3da80ae90327'),import('../conjugation-english.js?v=c308cdab4d85715e')]);
  const az=globalThis.ConjugationEngine||azModule.default;
  const en=globalThis.ConjugationEnglish||enModule.default;
  const gerunds=new Map(actions.map(base=>[en.principal(base).ing,base]));

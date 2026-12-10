@@ -1,6 +1,6 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import * as nounModule from '../morphology.js?v=f9c5031e90a2835c';
+import * as nounModule from '../morphology.js?v=a7e9dae75e67dd9c';
 import {readChatText} from './chat-readings.js?v=e50d7b7aed40895e';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
@@ -18,11 +18,12 @@ export async function spelling(text,lang){
  const protectedText=lang==='az'?codeSwitch(text,(_,raw)=>prefix+preserved.push(raw)+'Z'):text;
  const fixed=protectedText.replace(token,(raw,word)=>{
   const key=word&&word.toLocaleLowerCase(lang);
-  const replacement=key&&Object.hasOwn(corrections[lang],key)&&corrections[lang][key];
+  const explicit=key&&Object.hasOwn(corrections[lang],key)&&corrections[lang][key];
+  const replacement=explicit||(lang==='az'&&key?.startsWith('bad')&&eggplantPatchSpellings.get(foldPatchSpelling(key)));
   return replacement?asTyped(replacement,word,lang):raw;
  });
  const standard=lang==='az'?await readChatText(fixed):fixed;
- const {repairWord}=await import('./typos.js?v=2887edfb4d772b64');
+ const {repairWord}=await import('./typos.js?v=85c7d80357907e48');
  const repaired=standard.replace(token,(raw,word)=>{
   if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5)return raw;
   return repairWord(word,lang);
@@ -50,6 +51,16 @@ const groups=[
 const rus=new Map();
 for(const [az,variants] of groups)for(const v of variants.split(' '))rus.set(v.replaceAll('_',' '),az);
 const morphology=globalThis.SozMorphology||nounModule.default;
+// Keep case and possession endings when restoring the standard spelling.
+const foldPatchSpelling=word=>word.normalize('NFC').replaceAll('ı','i').replaceAll('ğ','g');
+const eggplantPatchSpellings=new Map();
+for(const {rows} of morphology.declension('badımcanlıq','soft'))for(const {singular,plural} of rows){
+ for(const form of [singular,plural]){
+  const plain=foldPatchSpelling(form);
+  eggplantPatchSpellings.set(plain,form);
+  eggplantPatchSpellings.set(plain.replace(/^badimcan/u,'badamcan'),form);
+ }
+}
 const loanCases=[['probka','tıxac'],['ostanovka','dayanacaq','soft'],['spravka','arayış'],['zakaz','sifariş'],['pereriv','fasilə'],['rabota','iş']];
 for(const [typed,az,shape] of loanCases){
  const from=morphology.declension(typed),to=morphology.declension(az,shape);

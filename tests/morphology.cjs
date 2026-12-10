@@ -55,6 +55,21 @@ for(const [query,owner,person,english] of [['xoşuma gəlir','mənim',0,'I like 
  assert(match,query);
 }
 assert(!analyser.analyze('xoşuna gəlirəm').some(result=>/^xoşu(?:na)? gəlmək$/u.test(result.word)));
+for(const [query,word,person,meaning] of [
+ ['işə düşdü','işə düşmək',2,'He / she / it started up'],
+ ['bayıra çıxdım','bayıra çıxmaq',0,'I went outside'],
+ ['yadımdan çıxdı','yadından çıxmaq',0,'I forgot it'],
+ ['ağlımıza gəldi','ağlına gəlmək',3,'We thought of it'],
+ ['özünüzə gəldiniz','özünə gəlmək',4,'You came to'],
+ ['əks elətdirdi','əks etdirmək',2,'He / she / it reflected'],
+ ['oz eksini tapdi','əksini tapmaq',2,'He / she / it was reflected']
+]){
+ const match=analyser.analyze(query).find(a=>a.word===word&&a.grammar.person===person&&a.english===meaning);
+ assert(match,query);
+ assert.equal(match.node,model.byWord.get(word),query);
+}
+assert(!D.order.includes('əks elətdirmək'));
+assert(!analyser.analyze('əks elədi').some(a=>a.word==='əks etdirmək'));
 const ourZoom=expect('yaxınlaşdırmağımız','yaxınlaşdırmaq','yaxınlaşdır·mağımız',['adlıq','bizim'],'Our bringing closer');
 assert.equal(ourZoom.grammar.person,3);
 assert.equal(E.rows[ourZoom.grammar.tense].id,'owned_inf_nom');

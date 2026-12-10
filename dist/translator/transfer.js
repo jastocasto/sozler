@@ -1,5 +1,6 @@
 // Bidirectional grammatical transfer. Only a fully consumed clause is a complete reading.
-import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=f0cb497f6c87b389';
+import '../time-language.js?v=ef9080b3a9c39be5';
+import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readShortConverb,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=b3dd90ae41fbf0ee';
 const enPeople=['I','you','they','we','you','they'],azPeople=['mən','sən','o','biz','siz','onlar'];
 const enSubject={i:0,you:4,he:2,she:2,it:2,we:3,they:5};
 const enOwners={my:1,your:5,his:3,her:3,its:3,our:4,their:6};
@@ -19,6 +20,7 @@ const cityNames=new Map([['baku','Bakı'],['baki','Bakı'],['bakı','Bakı'],['a
 for(const place of ['Lənkəran','Şəki','Şuşa','Naxçıvan','Sumqayıt','Quba','Gürcüstan','Türkiyə','Moskva','Berlin'])cityNames.set(lower(place,'az'),place);
 const englishPlaces={Bakı:'Baku',Azərbaycan:'Azerbaijan',Gəncə:'Ganja',Rusiya:'Russia',Lənkəran:'Lankaran',Şəki:'Sheki',Şuşa:'Shusha',Naxçıvan:'Nakhchivan',Sumqayıt:'Sumgait',Gürcüstan:'Georgia',Türkiyə:'Turkey',Moskva:'Moscow'};
 const days=[['monday','bazar ertəsi'],['tuesday','çərşənbə axşamı'],['wednesday','çərşənbə'],['thursday','cümə axşamı'],['friday','cümə'],['saturday','şənbə'],['sunday','bazar']];
+const offTargetDirection=['way off target','hədəfdən xeyli kənara'];
 const adverbs=[
  ['the day after tomorrow','birigün'],['the day before yesterday','srağagün'],['this morning','bu səhər'],
  ['this evening','bu axşam'],['tonight','bu gecə'],['last night','dünən gecə'],['every day','hər gün'],
@@ -27,6 +29,7 @@ const adverbs=[
  ['tomorrow evening','sabah axşam'],['tomorrow morning','sabah səhər'],['last year','keçən il'],['this year','bu il'],['yet','hələ'],['tomorrow','sabah'],['yesterday','dünən'],['today','bu gün'],['now','indi'],['later','sonra'],['soon','tezliklə'],
  ['already','artıq'],['still','hələ də'],['always','həmişə'],['often','tez-tez'],['never','heç vaxt'],
  ['again','yenə'],['together','birlikdə'],['here','burada'],['there','orada'],['quickly','tez'],['slowly','yavaş-yavaş'],
+ offTargetDirection,['a few times','bir neçə dəfə',true],
  ['attentively','diqqətlə'],['heavily','güclü'],['briefly','qısa müddətə'],['unexpectedly','gözlənilmədən'],['carefully','diqqətlə'],['immediately','dərhal'],['just','sadəcə'],['only','yalnız'],
  ...days.flatMap(([en,az])=>[['on '+en,az+' günü'],['on '+en+'s',az+' günləri']])
 ];
@@ -37,6 +40,16 @@ const token=/`[^`\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p
 const cap=s=>/^\p{Lu}/u.test(s);
 const own=(obj,k)=>Object.hasOwn(obj,k);
 const article=s=>/^[aeiou]/i.test(s)?'an':'a';
+const countWord=word=>/^\d+$/u.test(word)?word:azNumber.get(word);
+function azRepetition(words,index){
+ const remainder=lower(words.slice(index,index+5).join(' '),AZ);
+ const repeat=/^(\S+)(?: (?:və ya|ya|yaxud) (\S+))? dəfə(?= |$)/u.exec(remainder);
+ if(!repeat)return null;
+ const first=countWord(repeat[1]),last=repeat[2]&&countWord(repeat[2]);
+ if(!first||repeat[2]&&!last)return null;
+ const english=last?first+' or '+last+' times':first==='one'?'once':first==='two'?'twice':first+' times';
+ return [english,repeat[0],true];
+}
 function tokenize(s){
  const out=[];let cursor=0;
  for(const match of s.matchAll(token)){
@@ -48,7 +61,7 @@ function tokenize(s){
 function detachAdverbs(words,lang){
  const rest=[],adjuncts=[];let previousAdverbEnd=-2;
  for(let i=0;i<words.length;){
-  let found=null,used=0;
+  let found=lang===AZ?azRepetition(words,i):null,used=found?found[1].split(' ').length:0;
   for(const pair of adverbs){
    const from=pair[lang===EN?0:1],count=from.split(' ').length;
    if(count>used&&lower(words.slice(i,i+count).join(' '),lang)===from){found=pair;used=count;}
@@ -56,7 +69,7 @@ function detachAdverbs(words,lang){
   if(found){
    const conjoined=previousAdverbEnd===i-1&&lower(rest.at(-1)||'',lang)===(lang===EN?'and':'və');
    if(conjoined)rest.pop();
-   previousAdverbEnd=i+used;adjuncts.push({en:found[0],az:found[1],initial:i===0,conjoined});i+=used;}
+   previousAdverbEnd=i+used;adjuncts.push({en:found[0],az:found[1],tail:found[2],initial:i===0,conjoined});i+=used;}
   else rest.push(words[i++]);
  }
  return {rest,adjuncts};
@@ -321,6 +334,10 @@ function englishClause(body,question){
  }
  if(verb.row[0]==='yağmaq'&&sub?.text==='o')prefix[prefix.indexOf('o')]='yağış';
  const comp=enComplements(words,verb.row);if(!comp)return null;
+ if(verb.row[0]==='atmaq'){
+  const direction=prefix.indexOf(offTargetDirection[1]);
+  if(direction>=0)comp.push(prefix.splice(direction,1)[0]);
+ }
  if(wh==='where'&&['gəlmək','getmək','qayıtmaq','çatmaq'].includes(verb.row[0]))prefix[prefix.length-1]='hara';
  let pred=verbs.make(profile(verb.row),tense,p,negative||adjuncts.some(a=>a.en==='never'));
  if(aux==='can')pred=pred.slice(0,pred.lastIndexOf(' ')+1)+verbs.make({stem:'bil'},'aorist',p,negative);
@@ -428,9 +445,10 @@ function unpackAz(words){
  }
  return groups;
 }
-function renderEnVerb(subject,finite,question,wh,components,adv){
+function renderEnVerb(subject,finite,question,wh,components,adv,gerund=false){
  const {tense,negative,row,person}=finite;
  const p=english.principal(firstMeaning(row));if(!p)return null;
+ if(gerund)return [negative?'not':'',p.ing,...components.object,...components.other,...adv.map(a=>a.en)].filter(Boolean).join(' ');
  const he=person===2 && !/^(?:they|you|we)$/iu.test(subject);
  const be=subject==='I'?'am':he?'is':'are',pastBe=he||subject==='I'?'was':'were';
  const has=he?'has':'have',does=he?'does':'do';
@@ -467,7 +485,7 @@ function renderEnVerb(subject,finite,question,wh,components,adv){
  if(!components.object.length&&['wait for','listen to','look at'].includes(p.base)){
   const particle=p.base.split(' ').at(-1);if(main.endsWith(' '+particle))main=main.slice(0,-particle.length-1);
  }
- const front=adv.filter(a=>!question&&tense!=='imperative'&&a.initial&&!frequency.has(a.en)&&!['here','there','quickly','slowly'].includes(a.en));
+ const front=adv.filter(a=>!question&&tense!=='imperative'&&a.initial&&!a.tail&&!frequency.has(a.en)&&!['here','there','quickly','slowly'].includes(a.en));
  const middle=adv.filter(a=>frequency.has(a.en)),end=adv.filter(a=>!front.includes(a)&&!middle.includes(a));
  if(row[0]==='sual vermək'&&components.other.some(x=>x.startsWith('to '))){
   const i=components.other.findIndex(x=>x.startsWith('to ')),who=components.other.splice(i,1)[0].slice(3);
@@ -479,7 +497,8 @@ function renderEnVerb(subject,finite,question,wh,components,adv){
  return chunks.filter(Boolean).join(' ')+(question?'?':'');
 }
 const prepByCase={dat:'to',loc:'in',abl:'from',ins:'with',for:'for',about:'about',before:'before',after:'after',until:'until',as:'as',by:'by'};
-function azClause(body,question){
+const bareObjectVerbs=new Set(['oxumaq','yazmaq','almaq','gətirmək','aparmaq','satmaq','içmək','yemək','görmək','sevmək','istəmək','tapmaq']);
+function azClause(body,question,gerund=false){
  const tokens=tokenize(body);if(!tokens?.length)return null;
  const {rest:words,adjuncts}=detachAdverbs(tokens,AZ);
  for(let i=0;i<words.length-1;i++){
@@ -516,7 +535,7 @@ function azClause(body,question){
   finite=order.find(f=>f.tense!=='conditional'&&(explicit<0||f.person===explicit||(explicit===5&&f.person===2)));
   if(finite){taken=n;break;}
  }
- if(!finite)return azCopula(words,adjuncts,question,wh);
+ if(!finite)return gerund?null:azCopula(words,adjuncts,question,wh);
  let input=words.slice(0,-taken),infinitive=null;
  if(finite.row[0]==='istəmək'&&input.length){
   for(let n=Math.min(3,input.length);n>0;n--){
@@ -530,11 +549,14 @@ function azClause(body,question){
  if(finite.row[0]==='almaq'&&groups.some(g=>['letter','message','reply','news','email','answer'].includes(g.lemma))){
   finite={...finite,row:[finite.row[0],'v','receive']};
  }
+ if(finite.row[0]==='etmək'&&groups.some(g=>g.lemma==='mistake')){
+  finite={...finite,row:[finite.row[0],'v','make']};
+ }
 
  let subject=enPeople[finite.person];
  let idx=groups.findIndex(g=>g.kase==='nom'&&g.pronominal&&(g.person===finite.person||(g.person===5&&finite.person===2)));
  if(idx<0&&!whoSubject&&(finite.person===2||finite.person===5)){
-  idx=groups.findIndex((g,i)=>g.kase==='nom' && (g.name||g.pronominal||i<groups.length-1||!['oxumaq','yazmaq','almaq','gətirmək','aparmaq','satmaq','içmək','yemək','görmək','sevmək','istəmək','tapmaq'].includes(finite.row[0])));
+  idx=groups.findIndex((g,i)=>g.kase==='nom' && (g.name||g.pronominal||i<groups.length-1||!bareObjectVerbs.has(finite.row[0])));
  }
  if(idx>=0){const g=groups.splice(idx,1)[0];subject=nounText(g,'subject');if(g.plural)finite={...finite,person:5};}
  if(whoSubject)subject='who';
@@ -545,13 +567,19 @@ function azClause(body,question){
   if(k==='nom'||k==='acc'||k===gov){components.object.push(s);continue;}
   if(!prepByCase[k])return null;
   let prep=prepByCase[k];
+  if(k==='dat'&&finite.row[0]==='atmaq'&&np.lemma==='eggplant patch')prep='into';
   if(k==='loc'&&['work','school','home','station','bus stop'].includes(s.replace(/^the /u,'')))prep='at';
   if(k==='loc'&&['table','desk','shelf','wall','floor'].includes(np.lemma))prep='on';
   if(k==='dat'&&s==='home')prep='';
   components.other.push([prep,s].filter(Boolean).join(' '));
  }
+ const direction=adjuncts.findIndex(a=>a.en===offTargetDirection[0]);
+ if(direction!==-1){
+  components.other.push(adjuncts.splice(direction,1)[0].en);
+  if(finite.row[0]==='atmaq'&&!components.object.length)components.object.push('it');
+ }
  if(infinitive)components.object.unshift('to '+firstMeaning(infinitive));
- return renderEnVerb(subject,finite,question,wh,components,adjuncts);
+ return renderEnVerb(subject,finite,question,wh,components,adjuncts,gerund);
 }
 function azCopula(words,adv,question,wh){
  const input=words.slice(),first=lower(input[0]||'',AZ);
@@ -630,11 +658,50 @@ function dependentEnglish(event,relation){
 function azSubjectPerson(words){
  for(const w of words){
   const p=azPeople.indexOf(lower(w,AZ));if(p>=0)return p;
-  const noun=readNouns(w).find(f=>f.kase==='nom');if(noun)return noun.number==='plural'?5:2;
+  const readings=readNouns(w);
+  const noun=readings.find(f=>f.kase==='nom'&&(!f.owner||!readings.some(g=>!g.owner&&g.kase!=='nom')));
+  if(noun)return noun.number==='plural'?5:2;
   if(cap(w)&&properAz(w)&&!fromAz(w,'j'))return 2;
  }
  return null;
 }
+
+function postposedTime(body){
+ const words=body.split(/\s+/u);
+ // A final count such as bir neçə dəfə still modifies the main action.
+ let edge=words.length;
+ for(let index=Math.max(1,words.length-5);index<words.length-1;index++){
+  const end=lower(words.slice(index).join(' '),AZ);
+  if(end==='bir neçə dəfə'||azRepetition(words,index)?.[1]===end){edge=index;break;}
+ }
+ for(let split=1;split<edge;split++){
+  const head=words.slice(0,split).join(' ').replace(/,$/u,'');
+  const main=finiteTail(head);
+  if(!main||['imperative','conditional'].includes(main.f.tense))continue;
+  const event=words.slice(split,edge);
+  for(let size=Math.min(4,event.length);size>0;size--){
+   const form=readDependent(event.slice(-size).join(' ')).find(f=>f.relation==='when'||f.relation==='while');
+   if(!form)continue;
+   const argumentsBeforeVerb=event.slice(0,-size);
+   const groups=unpackAz(detachAdverbs(argumentsBeforeVerb,AZ).rest);
+   const first=groups?.[0];
+   const namedActor=groups?.find(g=>g.kase==='nom'&&(g.name||g.pronominal));
+   const nominalActor=first?.kase==='nom'&&(groups.length>1||!bareObjectVerbs.has(form.row[0]))?first:null;
+   const actor=namedActor||nominalActor;
+   const person=actor?.person??main.f.person;
+   const tense=main.f.tense.startsWith('past')?'past':'present';
+   const verb=verbs.make(profile(form.row),tense,person,form.negative);
+   const eventText=azClause([...argumentsBeforeVerb,verb].join(' '),false,!actor&&form.relation==='while');
+   if(!eventText)continue;
+   return {main:[head,...words.slice(edge)].join(' '),render:answer=>{
+    const ending=answer.match(/[.!?…]+$/u)?.[0]||'';
+    return answer.slice(0,answer.length-ending.length)+' '+form.relation+' '+eventText+ending;
+   }};
+  }
+ }
+ return null;
+}
+
 export function timeComposition(body,lang){
  if(lang===EN){
   const lead=/^(as soon as|when|while|until|if|as) (.+?),\s*(.+)$/iu.exec(body);
@@ -654,7 +721,7 @@ export function timeComposition(body,lang){
    return initial(az,AZ)+(relation==='if'?', ':' ')+rest;
   }}:null;
  }
- if(!/(?:[aə]nd[aə]|[aə]rkən|d[ıiuü][qk]c[aə]|s[aə](?:m|n|[qk]|n[ıi]z|l[aə]r)?|[aə]n kimi|[aə]n[aə] qədər)(?=[,\s])/iu.test(body))return null;
+ if(!/(?:[aə]nd[aə]|[aə]rkən|d[ıiuü][qk]c[aə]|s[aə](?:m|n|[qk]|n[ıi]z|l[aə]r)?|[aə]n kimi|[aə]n[aə] qədər)(?=[,\s]|$)/iu.test(body))return null;
  const cleaned=body.replace(/^əgər\s+/iu,'');
  const m=/^(.+?)(?:,\s*|\s+)([^,]+)$/u;
  if(!m.test(cleaned))return null;
@@ -665,15 +732,16 @@ export function timeComposition(body,lang){
   for(let n=Math.min(4,left.length);n>0;n--){
    const f=readDependent(left.slice(-n).join(' '))[0];if(!f)continue;
    const actor=left.slice(0,-n);
-   const matrixPronoun=azSubjectPerson(right);
-   const mainVerb=readVerbs(right.at(-1))[0];
-   const person=f.person??azSubjectPerson(actor)??matrixPronoun??mainVerb?.person??2;
-   const main=right.join(' '),verb=verbs.make(profile(f.row),'present',person,f.negative);
+   const main=right.join(' '),mainVerb=finiteTail(main)?.f;
+   const matrixPronoun=azPeople.indexOf(lower(right[0]||'',AZ));
+   const person=f.person??azSubjectPerson(actor)??(matrixPronoun>=0?matrixPronoun:mainVerb?.person)??2;
+   const tense=(f.relation==='when'||f.relation==='while')&&mainVerb?.tense.startsWith('past')?'past':'present';
+   const verb=verbs.make(profile(f.row),tense,person,f.negative);
    const event=azClause([...actor,verb].join(' '),false);
    if(event)return {main,render:t=>initial(f.relation,EN)+' '+event+', '+t.replace(/^(You|We|They|He|She|It|The|My|Please|Call|Send|Give|Wait|Come|Go|Read|Open|Close|Take|Bring|Let|Do|Write)\b/u,w=>lower(w,EN))};
   }
  }
- return null;
+ return postposedTime(cleaned);
 }
 
 export function nounPhrase(text,lang){
@@ -731,6 +799,166 @@ function ordinaryInitial(s,lang){
  if(lang==='en')return s.replace(/^([\p{L}]+)/u,w=>/^(The|My|He|She|They|We|You|It|Our|This|That)$/u.test(w)||fromEnglish(w,'n')&&!personalNames.has(lower(w,AZ))?lower(w,EN):w);
  return s.replace(/^([\p{L}-]+)/u,w=>azPeople.includes(lower(w,AZ))||fromAz(w)||readNouns(w).length?w.toLocaleLowerCase('az'):w);
 }
+
+function ownedMistakes(body){
+ const change=body.replace(/(^|[ \t])(?:(mənim|sənin|onun|bizim|sizin|onların)[ \t]+)?(səhv\p{L}+)[ \t]+(ol\p{L}+)(?=[ \t]|$)/giu,
+  (original,boundary,owner,object,predicate)=>{
+   const person=owner?azOwners.indexOf(lower(owner,AZ)):0;
+   const noun=readNouns(object).find(n=>n.row[0]==='səhv'&&n.kase==='nom'&&n.owner>0&&(!person||person===n.owner));
+   const finite=readVerbs(predicate).find(f=>f.row[0]==='olmaq'&&[2,5].includes(f.person)&&['present','past','past_continuous','perfect','future','aorist'].includes(f.tense));
+   if(!noun||!finite)return original;
+   const verb=verbs.make(profile(fromAz('etmək','v')),finite.tense,noun.owner-1,finite.negative);
+   return boundary+azPeople[noun.owner-1]+' '+(noun.number==='plural'?'səhvlər':'səhv')+' '+verb;
+  });
+ if(change===body)return null;
+ const colloquial={make:'mess up',makes:'messes up',made:'messed up',making:'messing up'};
+ return {main:change,render:answer=>answer.replace(/\b(make|makes|made|making) mistakes(?= a few times\b)/u,(_,verb)=>colloquial[verb])};
+}
+
+const learningByDoing=new Set(['öyrənmək','öyrəşmək','mənimsəmək','təkmilləşmək','inkişaf etmək','yadda saxlamaq']);
+const sharedSubject=word=>azPeople.includes(lower(word,AZ))||cap(word)&&personalNames.has(lower(word,AZ));
+function repeatedConverb(body){
+ const match=/(^|\s)(\p{L}+[aə])(?:[-‐‑]|[ \t]+)\2(?=\s|$)/iu.exec(body);
+ if(!match)return null;
+ const lead=body.slice(0,match.index).trim().split(/\s+/u).filter(Boolean);
+ const rest=body.slice(match.index+match[0].length).trim();
+ const matrix=finiteTail(rest);
+ if(!matrix||/[.;:?!]/u.test(rest))return null;
+ const subject=sharedSubject(lead[0]||'')?lead.shift():null;
+ const matrixLead=rest.split(/\s+/u)[0];
+ const matrixSubject=sharedSubject(matrixLead)?matrixLead:null;
+ const sameActor=!(subject&&matrixSubject&&lower(subject,AZ)!==lower(matrixSubject,AZ));
+ let form,used=0;
+ for(let width=Math.min(3,lead.length);width>=0;width--){
+  const stem=[...lead.slice(lead.length-width),match[2]].join(' ');
+  form=readShortConverb(stem);
+  if(form){used=width;break;}
+ }
+ if(!form)return null;
+ const actor=sameActor?matrix.f.person:azSubjectPerson([subject]);
+ const tense=matrix.f.tense.startsWith('past')?'past_continuous':'present';
+ const verb=verbs.make(profile(form.row),sameActor?'present':tense,actor,form.negative);
+ const action=azClause([sameActor?null:subject,...lead.slice(0,lead.length-used),verb].filter(Boolean).join(' '),false,sameActor);
+ if(!action)return null;
+ const relation=sameActor&&learningByDoing.has(matrix.f.row[0])?'by':'while';
+ const main=subject&&!matrixSubject?subject+' '+rest:rest;
+ return {main,render:answer=>answer.replace(/[.!?…]+$/u,'')+' '+relation+' '+action};
+}
+
+function acceptablePlan(body,question){
+ const match=/^(?:(.+?)\s+)?(?:ok(?:ay|ey)?|uyğun|münasib|məqbul) (ol\p{L}+)$/iu.exec(body);
+ if(!match)return null;
+ const finite=readVerbs(match[2]).find(f=>f.row[0]==='olmaq'&&f.person===2);
+ if(!finite||!['aorist','future','past','present'].includes(finite.tense))return null;
+ const nouns=match[1]?unpackAz(match[1].split(/\s+/u)):[],args=nouns&&nouns.filter(n=>n.kase==='dat');
+ const subjects=nouns&&nouns.filter(n=>n.kase==='nom'&&!n.name);
+ if(!nouns||args.length>1||subjects.length>1||args.length+subjects.length!==nouns.length)return null;
+ const subject=subjects.length?nounText(subjects[0],'subject'):'it';
+ const recipient=args[0],person=recipient&&(recipient.lemma==='everyone'?'everyone':nounText(recipient,'object'));
+ const row=[finite.row[0],'v',person?'work':'be okay'];
+ const reading=renderEnVerb(subject,{...finite,row,person:subjects[0]?.person??2},question,'',
+  {object:[],other:person?['for '+person]:[]},[]);
+ return reading&&initial(finite.tense==='aorist'?reading.replace(/\bwill\b/u,'would'):reading,EN);
+}
+
+const questionsWithinClauses=new Set(['bilmək','soruşmaq','dəqiqləşdirmək','yoxlamaq','öyrənmək']);
+function whetherInChat(body,question){
+ const match=/^(.+?)\s+(?:(?:və )?ya|yaxud) yox$/iu.exec(body);
+ if(!match)return null;
+ const words=match[1].split(/\s+/u);
+ for(let end=1;end<=Math.min(4,words.length-1);end++){
+  const lead=words.slice(0,end).join(' ').replace(/,$/u,'');
+  const matrix=finiteTail(lead);
+  if(!matrix||!questionsWithinClauses.has(matrix.f.row[0])||!matrix.before.every(sharedSubject))continue;
+  const {f,before}=matrix;
+  const stativePast=f.tense==='past_continuous'&&english.principal(firstMeaning(f.row))?.stative;
+  const reportingClause=stativePast?[...before,verbs.make(profile(f.row),'past',f.person,f.negative)].join(' '):lead;
+  const translated=azClause(reportingClause,question);
+  if(!translated)continue;
+  const main=words.slice(end).join(' '),prefix=initial(translated,EN)
+   .replace(/\?$/u,'').replace(/\bdo not know\b/u,"don't know").replace(/\bdoes not know\b/u,"doesn't know").replace(/\bdid not know\b/u,"didn't know");
+  return {main,render:answer=>prefix+' whether '+ordinaryInitial(answer,EN)};
+ }
+ const direct=question&&azClause(match[1],true);
+ if(direct)return {answer:initial(direct.replace(/\?$/u,'')+' or not?',EN)};
+ return null;
+}
+
+const activityNames={
+ məşq:['practice session','practice'],qızınma:['warm-up','warm up'],fasilə:['break','take a break'],
+ istirahət:['break','rest'],oyun:['game','play'],görüş:['meeting','meet'],söhbət:['chat','chat'],
+ dərs:['lesson','study'],təlim:['training session','train']
+};
+const quantityWords=new Map(Array.from({length:100},(_,n)=>[globalThis.SozTimeLanguage.numberWords(n),String(n)]));
+function activityDuration(text){
+ const match=/^(.+?) (saat|dəqiqə|dəq\.?|gün)(?:l[ıi][qk])? (\p{L}+)$/iu.exec(lower(text,AZ).trim());
+ if(!match||!own(activityNames,match[3]))return null;
+ const amounts=match[1].split(/\s*[-–—]\s*/u).map(amount=>/^\d+$/u.test(amount)?amount:quantityWords.get(amount));
+ if(amounts.length>2||amounts.some(amount=>amount===undefined))return null;
+ const amount=amounts.join('–'),unit=match[2]==='saat'?'hour':match[2]==='gün'?'day':'minute';
+ const [event,action]=activityNames[match[3]];
+ const determiner=/^(?:8|11|18|8[0-9]|8[0-9]{2})$/u.test(amounts[0])?'an':'a';
+ return {noun:determiner+' '+amount+'-'+unit+' '+event,
+  duration:amount+' '+unit+(amount==='1'?'':'s'),action};
+}
+
+const plannedTimes=new Map([
+ ['bu səhər','this morning'],['bu axşam','this evening'],['sabah səhər','tomorrow morning'],['sabah axşam','tomorrow evening'],
+ ['sabah','tomorrow'],['bu gün','today'],['birigün','the day after tomorrow'],
+ ...days.flatMap(([en,az])=>[['on '+initial(en,EN),az+' günü'],...Object.entries({səhər:'morning',axşam:'evening',günorta:'afternoon'})
+  .flatMap(([period,label])=>[az+' '+period,az+' günü '+period].map(date=>['on '+initial(en,EN)+' '+label,date]))]
+  .map(([english,date])=>[date,english]))
+]);
+const longestTimesFirst=[...plannedTimes].sort((a,b)=>b[0].length-a[0].length);
+function recurringThought(body){
+ const match=/^(?:(niyəsə) )?(?:(mənim|sənin|onun|bizim|sizin|onların) )?(ağl\p{L}+) (.+?) (fırlanır(?:dı)?)(?: (niyəsə))?$/iu.exec(body);
+ if(!match)return null;
+ const owner=match[2]?azOwners.indexOf(lower(match[2],AZ)):0;
+ const candidates=readNouns(match[3]).filter(n=>n.row[0]==='ağıl'&&n.owner&&n.kase==='loc'&&(!owner||n.owner===owner));
+ const possessor=candidates.find(n=>n.owner===3)||candidates[0];
+ if(!possessor)return null;
+ const content=lower(match[4],AZ);
+ const time=longestTimesFirst.find(([date])=>content.startsWith(date+' '));
+ const description=time?match[4].slice(time[0].length+1):match[4];
+ const planned=activityDuration(description);
+ const candidate=!planned&&azNP(description.split(/\s+/u));
+ if(!planned&&(!candidate||candidate.kase!=='nom'||candidate.name))return null;
+ const subject=enPeople[possessor.owner-1];
+ const keeps=lower(match[5],AZ).endsWith('dı')?'kept':'keep';
+ const reason=match[1]||match[6]?'For some reason, ':'';
+ return initial(reason+subject+' '+keeps+' thinking about '+(planned?.noun||nounText(candidate,'object'))+(time?' '+time[1]:''),EN);
+}
+
+const gameManner={vəhşicəsinə:'play hard',sadəcə:'just play',rahat:'play casually'};
+function allocateTime(body){
+ const hedge=/^(.+?) kimi (düşün\p{L}+)$/iu.exec(body);
+ const match=/^(.+?)(?:,\s*| )qalan(?:ı| vaxtı| vaxtda) (.+)$/iu.exec(hedge?hedge[1]:body);
+ if(!match)return null;
+ const first=activityDuration(match[1]);
+ if(!first)return null;
+ const remainder=lower(match[2],AZ);
+ const game=/^(?:(vəhşicəsinə|sadəcə|rahat) )?(?:oyun|matç) (?:gedər|gedəcək)$/u.exec(remainder);
+ const verb=!game&&readVerbs(remainder).find(f=>!f.negative&&['future','aorist'].includes(f.tense));
+ if(!game&&!verb)return null;
+ const next=game?(gameManner[game[1]]||'play'):firstMeaning(verb.row);
+ const participants=verb?enPeople[verb.person]:'we';
+ let lead=initial(participants,EN)+' will ';
+ if(hedge){
+  const thinking=readVerbs(hedge[2]).find(f=>f.row[0]==='düşünmək'&&!f.negative&&['present','past'].includes(f.tense));
+  if(!thinking)return null;
+  const speaker=enPeople[thinking.person],verbal=thinking.tense==='past'?'thought':'think';
+  lead=initial(speaker,EN)+' '+verbal+' '+participants+' could ';
+ }
+ return lead+first.action+' for '+first.duration+' and '+next+' for the rest of the time';
+}
+
+export function conversationalGrammar(body,question=false){
+ const frame=ownedMistakes(body)||repeatedConverb(body)||whetherInChat(body,question);
+ if(frame)return frame;
+ const answer=acceptablePlan(body,question)||(!question&&(recurringThought(body)||allocateTime(body)));
+ return answer?{answer}:null;
+}
+
 export function reportingFrame(body,lang){
  const marker=lang===EN?/\s+that\s+/iu:/\s+ki,?\s+/iu;
  const m=marker.exec(body);

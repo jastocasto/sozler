@@ -1,0 +1,205 @@
+{
+  "entries": [
+    {
+      "word": "-vari",
+      "pos": "suffix",
+      "az": "Bənzərlik və ya forma bildirir. Bəzi sözlərdə əlamətin zəif dərəcəsini ifadə edir.",
+      "en": "-like or -shaped. In some adjectives it means somewhat or slightly.",
+      "aliases": ["vari", "varı", "-varı", "çayvari", "çay vari", "çay-varı"],
+      "example": ["Bu içkinin çayvari dadı var.", "This drink has a tea-like taste."],
+      "usage": "Sözə bitişik və həmişə -vari şəklində yazılır. Halqavari «halqa şəklində», yüngülvari «bir qədər yüngül» deməkdir. Çayvari bu qaydanı göstərən nümunədir.",
+      "senses": [],
+      "sources": [
+        {"title": "Orfoqrafiya normaları · 5.2.1", "url": "https://e-qanun.az/framework/42073"},
+        {"title": "İzahlı lüğət · yüngülvari", "url": "https://azleks.az/ru/dictionary/yungulvari"}
+      ]
+    },
+    {
+      "word": "xomut",
+      "pos": "noun",
+      "az": "Naqilləri və ya başqa əşyaları bir yerdə saxlamaq üçün dişli lenti kiliddən keçirilərək sıxılan plastik bağ.",
+      "en": "A zip tie or cable tie, a plastic strap that locks around a bundle.",
+      "aliases": ["xamut", "хомут"],
+      "example": ["Bu naqilləri xomutla bir yerə bağla.", "Bundle these wires together with a zip tie."],
+      "usage": "Elanlarda «xamut» yazılışı da olur. Plastik bağ üçün «kabel bağı», şlanqı bərkitmək üçün isə «şlanq xamutu» deyilir. Rusca «хомут».",
+      "picture": {"file": "object-photos/cable-tie.webp", "alt": "Bir düz və bir halqa şəklində qara plastik kabel bağı", "caption": "Plastik xomut · kabel bağı"},
+      "senses": [
+        {
+          "az": "Şlanqı və ya borunu yerində sıxıb saxlayan halqavari bərkidici.",
+          "en": "A hose clamp or pipe clamp.",
+          "refs": [{"title": "Allbiz · şlanq xamutu", "url": "https://az.all.biz/homuty-krepezhnye-bgg1057380"}]
+        }
+      ],
+      "sources": [
+        {"title": "TELCON · kabel bağı (xomut)", "url": "https://www.chint.az/az/catalog/hkg_w25_l150.html"},
+        {"title": "Tap.az · plastik xamut", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-bag-ucun-ishiqlandirma/43312876"}
+      ]
+    },
+    {
+      "word": "kabel bağı",
+      "pos": "noun",
+      "az": "Kabel və naqilləri dəstə halında saxlayan, ucu kilidə keçirilərək sıxılan dişli plastik lent.",
+      "en": "A cable tie or zip tie.",
+      "aliases": ["plastik xomut", "plastik xamut", "kabelbagi", "zip tie", "zip ties", "cable tie", "cable ties"],
+      "example": ["Mənə bir paket plastik kabel bağı lazımdır.", "I need a pack of plastic cable ties."],
+      "usage": "Dükanda «plastik xomut» da deyə bilərsiniz.",
+      "picture": {"file": "object-photos/cable-tie.webp", "alt": "Bir düz və bir halqa şəklində qara plastik kabel bağı", "caption": "Kabel bağı · dişli lent və kilid"},
+      "senses": [],
+      "sources": [
+        {"title": "TELCON · kabel bağı", "url": "https://www.chint.az/az/catalog/hkg_w25_l150.html"},
+        {"title": "Lalafo.az · kabel bağı", "url": "https://lalafo.az/baku/ads/wokin-sffaf-kabel-bagi-48-400-mm-id-117059327"}
+      ]
+    },
+    {
+      "word": "pərdə relsi",
+      "pos": "noun",
+      "az": "Pərdə asılan və qarmaqların sürüşüb getdiyi, divara və ya tavana bərkidilən yivli zolaq.",
+      "en": "A curtain track or curtain rail that guides the sliding hooks.",
+      "aliases": ["plastik karniz", "plastik tavan karnizi", "relsli karniz", "tavan karnizi", "curtain track", "curtain rail"],
+      "example": ["Pərdə üçün qarmaqları ilə birlikdə iki metrlik plastik tavan karnizi istəyirəm.", "I’d like a two-metre plastic ceiling curtain track with hooks."],
+      "usage": "Tavana bərkidilən plastik növü axtarırsınızsa, «plastik tavan karnizi» deyə bilərsiniz.",
+      "picture": {"file": "object-photos/curtain-track.webp", "alt": "İki yivli ağ plastik pərdə relsi və relsdə sürüşən qarmaqlar", "caption": "Plastik pərdə relsi · tavana bərkidilən növ"},
+      "senses": [],
+      "sources": [
+        {"title": "Tap.az · plastik karniz və pərdə aksesuarları", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-tekstili/47512522"},
+        {"title": "Tap.az · üç sıralı karniz", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-tekstili/45900267"},
+        {"title": "Lalafo.az · relsli pərdə sistemi", "url": "https://lalafo.az/digyakh/ads/agilli-prd-motorlu-rels-sistemi-pultla-id-75021978"}
+      ]
+    },
+    {
+      "word": "pərdə qarmağı",
+      "pos": "noun",
+      "az": "Pərdəni karnizin halqasına və ya relsdə sürüşən hissəyə bərkidən kiçik əyri asqı.",
+      "en": "A curtain hook that attaches the fabric to a ring or a track glider.",
+      "example": ["Pərdənin iki qarmağı sınıb.", "Two of the curtain hooks have broken."],
+      "senses": [],
+      "sources": [
+        {"title": "Scandi Home · pərdə qarmağı", "url": "https://az.scandihome.az/shop/syrlig-perde-halqasi-25-mm-ag"},
+        {"title": "Lalafo.az · qarmaqlı pərdə lenti", "url": "https://lalafo.az/baku/ads/ag-rngli-tul-prd-id-116905882"},
+        {"title": "Tap.az · pərdə aksesuarları", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-tekstili/47512522"}
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "word": "badımcanlıq",
+      "pos": "noun",
+      "az": "Badımcan əkilən yer və ya sahə.",
+      "en": "An eggplant patch.",
+      "aliases": ["badamcanlıq", "badımcanlığa", "badamcanlığa", "badımcanlığa atmaq", "badamcanlığa atmaq"],
+      "example": ["Diski yenə badımcanlığa atdım.", "I threw the disc way off target again."],
+      "usage": "Frizbi söhbətində «badımcanlığa atmaq» uğursuz atış haqqında zarafatla işlənir.",
+      "senses": [
+        {
+          "az": "«Badımcanlığa atmaq» ifadəsində, zarafatla: diski hədəfdən xeyli kənara atmaq.",
+          "en": "In badımcanlığa atmaq, a playful way to say you threw the disc way off target."
+        }
+      ],
+      "sources": [
+        {"title": "Wiktionary · badımcanlıq (həqiqi məna)", "url": "https://en.wiktionary.org/wiki/bad%C4%B1mcanl%C4%B1q#Azerbaijani"}
+      ]
+    },
+    {
+      "word": "yüngülvari",
+      "pos": "adjective",
+      "az": "Bir qədər yüngül olan. Ağrı və ya başqa hiss haqqında deyiləndə zəif, az duyulan.",
+      "en": "Somewhat light. Of a sensation or pain, slight or mild.",
+      "base": "yüngül",
+      "example": ["Yüngülvari baş ağrısı hiss etdim.", "I felt a slight headache."],
+      "senses": [],
+      "sources": [{"title": "İzahlı lüğət · yüngülvari", "url": "https://azleks.az/ru/dictionary/yungulvari"}]
+    },
+    {
+      "word": "halqavari",
+      "pos": "adjective",
+      "az": "Halqa şəklində olan.",
+      "en": "Ring-shaped or annular.",
+      "base": "halqa",
+      "senses": [],
+      "sources": [{"title": "Milli Kitabxana · -vari şəkilçisinin işlənməsi", "url": "https://anl.az/down/meqale/525/2018/iyun/594686.htm"}]
+    },
+    {
+      "word": "karniz",
+      "pos": "noun",
+      "az": "Pərdə asmaq üçün pəncərə və ya qapı üstündə divara, yaxud tavana bərkidilən mil və ya rels.",
+      "en": "A curtain rod or curtain track mounted above a window or door.",
+      "aliases": ["pərdə karnizi", "карниз"],
+      "example": ["Pəncərənin üstündəki karnizi dəyişdik.", "We replaced the curtain fitting above the window."],
+      "usage": "Elanlarda «plastik karniz» sürüşən qarmaqlı pərdə relsini də bildirir. Rusca «карниз».",
+      "picture": {"file": "object-photos/curtain-track.webp", "alt": "Ağ plastik karnizin yivləri və sürüşən qarmaqları", "caption": "Plastik karniz · pərdə relsi"},
+      "senses": [
+        {
+          "az": "Binanın divarının yuxarı hissəsində və ya qapı-pəncərə üstündə irəli çıxan memarlıq zolağı.",
+          "en": "An architectural cornice, a projecting ledge or molding.",
+          "refs": [{"title": "Azleks · карниз", "url": "https://azleks.az/en/dictionary/karniz-1"}]
+        }
+      ],
+      "sources": [
+        {"title": "İzahlı lüğət · karniz", "url": "https://nedir.az/karniz-sozunun-menasi"},
+        {"title": "Tap.az · plastik karniz", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-tekstili/47512522"}
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "-vari", "b": "yüngülvari", "type": "ending",
+      "sense_az": "Yüngülvari sözündə -vari əlamətin dərəcəsini azaldır.", "sense_en": "In yüngülvari the suffix gives the sense ‘somewhat light’.",
+      "sources": [{"title": "İzahlı lüğət · yüngülvari", "url": "https://azleks.az/ru/dictionary/yungulvari"}]
+    },
+    {
+      "a": "-vari", "b": "üzükvari", "type": "ending",
+      "sense_az": "Üzükvari üzüyə bənzəyən forma bildirir.", "sense_en": "Üzükvari means shaped like a ring.",
+      "sources": [{"title": "Orfoqrafiya normaları · -vari", "url": "https://e-qanun.az/framework/42073"}]
+    },
+    {
+      "a": "-vari", "b": "buynuzvari", "type": "ending",
+      "sense_az": "Buynuzvari buynuza bənzəyən forma bildirir.", "sense_en": "Buynuzvari means horn-shaped.",
+      "sources": [{"title": "Orfoqrafiya normaları · -vari", "url": "https://e-qanun.az/framework/42073"}]
+    },
+    {
+      "a": "-vari", "b": "qalxanvari", "type": "ending",
+      "sense_az": "Qalxanvari qalxana bənzəyən forma bildirir.", "sense_en": "Qalxanvari means shield-shaped.",
+      "sources": [{"title": "Orfoqrafiya normaları · -vari", "url": "https://e-qanun.az/framework/42073"}]
+    },
+    {
+      "a": "-vari", "b": "halqavari", "type": "ending",
+      "sense_az": "Halqavari halqaya bənzəyən forma bildirir.", "sense_en": "Halqavari means ring-shaped or annular.",
+      "sources": [{"title": "Milli Kitabxana · -vari şəkilçisinin işlənməsi", "url": "https://anl.az/down/meqale/525/2018/iyun/594686.htm"}]
+    },
+    {
+      "a": "xomut", "b": "kabel bağı", "type": "syn",
+      "sense_az": "Plastik dişli kabel bağının satışda işlənən iki adı.", "sense_en": "Two names used for the plastic cable tie.",
+      "sources": [{"title": "TELCON · kabel bağı (xomut)", "url": "https://www.chint.az/az/catalog/hkg_w25_l150.html"}]
+    },
+    {
+      "a": "xomut", "b": "sıxac", "type": "topic",
+      "sense_az": "Şlanq xamutu şlanqı sıxıb yerində saxlayan bərkidicidir.", "sense_en": "A hose clamp holds a hose in place by clamping it.",
+      "sources": [{"title": "Allbiz · şlanq xamutu", "url": "https://az.all.biz/homuty-krepezhnye-bgg1057380"}]
+    },
+    {
+      "a": "kabel bağı", "b": "kabel", "type": "root",
+      "sense_az": "Kabel söz birləşməsinin birinci hissəsidir. Bağ kabelləri bir dəstədə saxlayır.", "sense_en": "Kabel is the first word in the compound. The tie holds cables together.",
+      "sources": [{"title": "TELCON · kabel bağı", "url": "https://www.chint.az/az/catalog/hkg_w25_l150.html"}]
+    },
+    {
+      "a": "pərdə relsi", "b": "karniz", "type": "topic",
+      "sense_az": "Relsli karniz pərdə asmaq üçün istifadə olunan karniz növlərindən biridir.", "sense_en": "A track is one type of curtain fitting called karniz.",
+      "sources": [{"title": "Tap.az · plastik karniz", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-tekstili/47512522"}]
+    },
+    {
+      "a": "pərdə relsi", "b": "pərdə", "type": "root",
+      "sense_az": "Pərdə söz birləşməsinin birinci hissəsidir. Pərdə bu relsdən asılır.", "sense_en": "Pərdə is the first word in the compound. The curtain hangs from this track.",
+      "sources": [{"title": "Tap.az · pərdə üçün karniz", "url": "https://tap.az/elanlar/ev-ve-bag-ucun/ev-tekstili/29916583"}]
+    },
+    {
+      "a": "pərdə relsi", "b": "pərdə qarmağı", "type": "topic",
+      "sense_az": "Qarmaqlar pərdəni relsə birləşdirir.", "sense_en": "The hooks attach the curtain to the track.",
+      "sources": [{"title": "Lalafo.az · pərdə üçün qarmaq və halqa", "url": "https://lalafo.az/baku/ads/ag-rngli-tul-prd-id-116905882"}]
+    },
+    {
+      "a": "pərdə qarmağı", "b": "pərdə", "type": "root",
+      "sense_az": "Pərdə söz birləşməsinin birinci hissəsidir. Qarmaq pərdəni karnizə bərkidir.", "sense_en": "Pərdə is the first word in the compound. The hook attaches the curtain to the fitting.",
+      "sources": [{"title": "Lalafo.az · pərdə üçün qarmaq", "url": "https://lalafo.az/baku/ads/ag-rngli-tul-prd-id-116905882"}]
+    }
+  ]
+}

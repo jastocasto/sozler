@@ -1,0 +1,1020 @@
+{
+  "entries": [
+    {
+      "word": "əks olunmaq",
+      "pos": "verb",
+      "az": "Sənəddə, mətndə və ya əsərdə göstərilmək, ifadə edilmək.",
+      "en": "To be shown, recorded, or represented.",
+      "senses": [
+        {
+          "az": "İşığın və ya səsin səthə dəyib qayıtması, yaxud təsvirin güzgüdə və ya suda görünməsi.",
+          "en": "To be reflected, as light or sound from a surface or an image in a mirror."
+        }
+      ],
+      "example": ["Nəticələr hesabatda əks olunub.", "The results are shown in the report."],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 79 · əks",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=79"
+        },
+        {
+          "title": "Yol hərəkəti haqqında · maddə 29",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-29.md"
+        },
+        {
+          "title": "KDE · işığın əks olunması",
+          "url": "https://github.com/KDE/kfilemetadata/blob/9482f94bf3fcfa16ad879526c54a970b0cd7b16d/po/az/kfilemetadata6.po"
+        }
+      ]
+    },
+    {
+      "word": "əks olmaq",
+      "pos": "verb",
+      "az": "Başqa bir fikrə, nəticəyə və ya istiqamətə zidd olmaq.",
+      "en": "To be opposite or contrary to something.",
+      "senses": [
+        {
+          "az": "Bir hissin və ya əməlin adamın üzündə sezilməsi (bədii işlənmə).",
+          "en": "To show or be reflected in someone's expression (poetic use)."
+        }
+      ],
+      "example": ["Bunlar bir-birinə əks olan fikirlərdir.", "These are opposing views."],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 78–79 · əks",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=78"
+        },
+        {
+          "title": "Azərbaycan Respublikası Konstitusiya Məhkəməsi · 12 iyul 2004-cü il qərarı",
+          "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/902cf07962b36f0cc244e3b0fd4316a30bcb11b8/konstitusiya-mehkemesi/2004/2004-07-12-93.md"
+        },
+        {
+          "title": "Azərbaycan rep mətnləri · RG",
+          "url": "https://github.com/tabibyte/azerbaijani-rapper-lyrics-data-analysis/blob/f45b9110899533c02a74d3dd547adc53be3cb89c/data/all_lyrics_data/RG.txt"
+        }
+      ]
+    },
+    {
+      "word": "əks etdirilmək",
+      "pos": "verb",
+      "az": "Mətndə, sənəddə, rəsmdə və ya ekranda göstərilmək.",
+      "en": "To be shown, depicted, or recorded.",
+      "senses": [],
+      "example": ["Məlumat etiketdə əks etdirilməlidir.", "The information must appear on the label."],
+      "sources": [
+        {
+          "title": "Tütün məmulatlarının istifadəsinin məhdudlaşdırılması haqqında · maddə 7.2",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/2017/887-VQ/madde-7.md"
+        }
+      ]
+    },
+    {
+      "word": "əksini tapmaq",
+      "pos": "verb",
+      "az": "Fikir, hadisə və ya dəyişiklik haqqında: sənəddə, əsərdə və ya davranışda ifadə olunmaq.",
+      "en": "To be reflected, expressed, or embodied in something.",
+      "senses": [],
+      "aliases": [
+        "öz əksini tapmaq"
+      ],
+      "example": [
+        "Bu dəyişikliklər yeni qaydalarda öz əksini tapdı.",
+        "These changes were reflected in the new rules."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 79 · əks",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=79"
+        }
+      ]
+    },
+    {
+      "word": "əksinə getmək",
+      "pos": "verb",
+      "az": "Birinin istəyinə və ya mövqeyinə zidd hərəkət etmək.",
+      "en": "To go against someone’s wishes or position.",
+      "senses": [],
+      "example": [
+        "Bu məsələdə ailəmin istəyinin əksinə getdim.",
+        "On this issue I went against my family’s wishes."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 80 · əksinə",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=80"
+        }
+      ]
+    },
+    {
+      "word": "gözə çarpmaq",
+      "pos": "verb",
+      "az": "Baxan adamın diqqətini çəkmək, başqa şeylərin arasında seçilmək.",
+      "en": "To stand out or catch the eye.",
+      "senses": [],
+      "example": [
+        "Ağ divardakı qırmızı ləkə dərhal gözə çarpırdı.",
+        "The red mark on the white wall stood out immediately."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 275–288 · göz",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+        }
+      ]
+    },
+    {
+      "word": "gözə dəymək",
+      "pos": "verb",
+      "az": "Bir yerdə görünmək, baxan adamın diqqətini çəkmək.",
+      "en": "To be seen or noticed.",
+      "senses": [],
+      "example": [
+        "Bu gün həyətimizdə heç kim gözə dəymirdi.",
+        "There was nobody to be seen in our yard today."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 275–288 · göz",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+        }
+      ]
+    },
+    {
+      "word": "diqqəti cəlb etmək",
+      "pos": "verb",
+      "az": "Birinin marağını oyatmaq, nəzərini özünə yönəltmək.",
+      "en": "To attract attention or draw someone’s interest.",
+      "senses": [],
+      "example": [
+        "Vitrindəki köhnə radio diqqətimi cəlb etdi.",
+        "The old radio in the shop window caught my attention."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 622–623 · diqqət",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=622"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 400–401 · cəlb",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=400"
+        }
+      ]
+    },
+    {
+      "word": "gözdən qaçmaq",
+      "pos": "verb",
+      "az": "Görünməmək və ya diqqətdən yayınmaq.",
+      "en": "To go unnoticed or be overlooked.",
+      "senses": [],
+      "example": [
+        "Mətndəki kiçik bir səhv gözdən qaçdı.",
+        "A small error in the text went unnoticed."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 275–288 · göz",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+        }
+      ]
+    },
+    {
+      "word": "nəzər salmaq",
+      "pos": "verb",
+      "az": "Bir şeyə baxmaq və ya onu qısaca gözdən keçirmək.",
+      "en": "To take a look at something or look it over.",
+      "senses": [],
+      "example": [
+        "Bu xəritəyə bir nəzər sal.",
+        "Take a look at this map."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 485–486 · nəzər",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 275–288 · göz",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+        }
+      ]
+    },
+    {
+      "word": "nəzərdən qaçmaq",
+      "pos": "verb",
+      "az": "Diqqətdən yayınmaq, müşahidə edilməmək.",
+      "en": "To escape notice or be overlooked.",
+      "senses": [],
+      "example": [
+        "Vacib bir təfərrüat nəzərdən qaçıb.",
+        "An important detail has been overlooked."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 485–486 · nəzər",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+        }
+      ]
+    },
+    {
+      "word": "nəzərdə tutulmaq",
+      "pos": "verb",
+      "az": "Müəyyən adamlar və ya məqsəd üçün ayrılmaq, planlaşdırılmaq.",
+      "en": "To be intended for someone or something.",
+      "senses": [
+        {
+          "az": "Qanunda, qaydada və ya razılaşmada müəyyən edilmək.",
+          "en": "To be provided for or stipulated in a law, rule, or agreement."
+        }
+      ],
+      "example": [
+        "Bu yerlər sərnişinlər üçün nəzərdə tutulub.",
+        "These seats are intended for passengers."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 485–486 · nəzər",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+        },
+        {
+          "title": "Yol hərəkəti haqqında · maddə 38-1",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-38-1.md"
+        },
+        {
+          "title": "Yol hərəkəti haqqında · maddə 81",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-81.md"
+        }
+      ]
+    },
+    {
+      "word": "nəzərdən keçirilmək",
+      "pos": "verb",
+      "az": "Yoxlanılmaq, araşdırılmaq və ya müzakirəyə çıxarılmaq.",
+      "en": "To be examined, reviewed, or considered.",
+      "senses": [],
+      "example": [
+        "Təkliflər iclasda nəzərdən keçirildi.",
+        "The proposals were reviewed at the meeting."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 485–486 · nəzər",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 401–402 · müayinə",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=401"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 4, PDF s. 427 · ümumiləşdirmək",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=427"
+        }
+      ]
+    },
+    {
+      "word": "qərara gəlmək",
+      "pos": "verb",
+      "az": "Düşünüb-daşındıqdan və ya məsləhətləşdikdən sonra nə edəcəyini müəyyənləşdirmək.",
+      "en": "To reach a decision or make up one’s mind.",
+      "senses": [],
+      "example": [
+        "Qərara gəldik ki, bir gün də qalaq.",
+        "We decided to stay one more day."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 117–118 · qərar",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=117"
+        }
+      ]
+    },
+    {
+      "word": "qərar qəbul etmək",
+      "pos": "verb",
+      "az": "Bir məsələni həll etmək üçün qəti seçim etmək və ya rəsmi qərarı təsdiqləmək.",
+      "en": "To make a decision or formally adopt one.",
+      "senses": [],
+      "example": [
+        "Şura parkı açıq saxlamaq barədə qərar qəbul etdi.",
+        "The council decided to keep the park open."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 117–118 · qərar",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=117"
+        }
+      ]
+    },
+    {
+      "word": "ayaq saxlamaq",
+      "pos": "verb",
+      "az": "Yeriyərkən dayanmaq, yoluna bir anlıq ara vermək.",
+      "en": "To stop or pause while walking.",
+      "senses": [],
+      "example": [
+        "Adımı eşidəndə ayaq saxladım.",
+        "I stopped when I heard my name."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 171–174 · ayaq",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=171"
+        }
+      ]
+    },
+    {
+      "word": "özünə gəlmək",
+      "pos": "verb",
+      "az": "Huşunu itirəndən sonra ayılmaq.",
+      "en": "To come to or regain consciousness.",
+      "senses": [
+        {
+          "az": "Sarsıntıdan sonra sakitləşib özünü ələ almaq.",
+          "en": "To regain one’s composure."
+        },
+        {
+          "az": "Xəstəlikdən sonra əvvəlki gücünü və sağlamlığını bərpa etmək.",
+          "en": "To recover after an illness."
+        },
+        {
+          "az": "Baş verən hadisənin mənasını sonradan dərk etmək.",
+          "en": "To come to realize what has happened."
+        }
+      ],
+      "example": [
+        "Bir neçə dəqiqə sonra özümə gəldim.",
+        "I came to a few minutes later."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 560–562 · öz",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=560"
+        }
+      ]
+    },
+    {
+      "word": "yadından çıxmaq",
+      "pos": "verb",
+      "az": "Bir şeyi unutmaq, lazım olan anda xatırlamamaq.",
+      "en": "To slip someone’s mind or be forgotten.",
+      "senses": [],
+      "example": [
+        "Görüşün saatı yadımdan çıxdı.",
+        "I forgot what time the meeting was."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 4, PDF s. 498 · yad",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=498"
+        }
+      ]
+    },
+    {
+      "word": "ağlına gəlmək",
+      "pos": "verb",
+      "az": "Bir fikrin insanın zehnində yaranması və ya bir ehtimalı düşünməsi.",
+      "en": "To occur to someone or come to mind.",
+      "senses": [],
+      "example": [
+        "Ağlıma başqa bir fikir gəldi.",
+        "Another idea occurred to me."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 58–59 · ağıl",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=58"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 231–232 · gəlmək",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=231"
+        }
+      ]
+    },
+    {
+      "word": "ayağa qalxmaq",
+      "pos": "verb",
+      "az": "Oturduğu və ya uzandığı yerdən dikəlmək.",
+      "en": "To stand up or get to one’s feet.",
+      "senses": [
+        {
+          "az": "Zülmə və ya haqsızlığa qarşı birgə mübarizəyə başlamaq.",
+          "en": "To rise up in protest or revolt."
+        },
+        {
+          "az": "Xəstəlikdən sonra sağalıb yenidən güc toplamaq.",
+          "en": "To get back on one’s feet after an illness."
+        },
+        {
+          "az": "İşlərini yoluna qoyub müstəqil yaşaya bilmək.",
+          "en": "To get established and stand on one’s own feet."
+        }
+      ],
+      "example": [
+        "Müəllim otağa girəndə hamı ayağa qalxdı.",
+        "Everyone stood up when the teacher entered the room."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 22–23 · qalxmaq",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=22"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 171–174 · ayaq",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=171"
+        }
+      ]
+    },
+    {
+      "word": "çölə çıxmaq",
+      "pos": "verb",
+      "az": "İçəridən açıq havaya keçmək.",
+      "en": "To go outside or step outdoors.",
+      "senses": [],
+      "example": [
+        "Yağış kəsiləndə çölə çıxdıq.",
+        "When the rain stopped, we went outside."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 496 · çöl",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=496"
+        }
+      ]
+    },
+    {
+      "word": "sıfırlamaq",
+      "pos": "verb",
+      "base": "sıfır",
+      "az": "Sayğacın və ya göstəricinin dəyərini sıfıra qaytarmaq.",
+      "en": "To reset or zero out.",
+      "conjugationEnglish": { "base": "reset" },
+      "senses": [
+        {
+          "az": "Cihazın və ya tətbiqin ayarlarını standart dəyərlərinə qaytarmaq.",
+          "en": "To restore a device or app to its default settings."
+        },
+        {
+          "az": "Köhnə parolun yerinə yeni parol təyin etmək və ya istifadəçiyə bunu etməyə imkan vermək.",
+          "en": "To reset a password by setting a new one or allowing the user to do so."
+        }
+      ],
+      "example": ["Sayğacı sıfırlayacağam.", "I will reset the counter."],
+      "sources": [
+        {
+          "title": "LineageOS · Saniyəölçənin və taymerin sıfırlanması",
+          "url": "https://github.com/LineageOS/android_packages_apps_DeskClock/blob/37155c654d818d792e653f96c87a7b01a8e78eab/res/values-az/strings.xml#L204-L237"
+        },
+        {
+          "title": "Android · Ayarların sıfırlanması",
+          "url": "https://github.com/aosp-mirror/platform_packages_apps_settings/blob/76a78ab7faf3eae4678ee980f5e8e61b7256adeb/res/values-az/strings.xml#L2058-L2060"
+        },
+        {
+          "title": "Android · Parolun sıfırlanması",
+          "url": "https://github.com/aosp-mirror/platform_packages_apps_settings/blob/76a78ab7faf3eae4678ee980f5e8e61b7256adeb/res/values-az/strings.xml#L1798"
+        }
+      ]
+    },
+    {
+      "word": "sıfırlanmaq",
+      "pos": "verb",
+      "base": "sıfırlamaq",
+      "az": "Sayğac və ya göstərici haqqında: sıfıra qayıtmaq və ya sıfıra qaytarılmaq.",
+      "en": "To be reset or return to zero.",
+      "conjugationEnglish": { "base": "be reset", "dynamic": true },
+      "senses": [
+        {
+          "az": "Cihazın və ya tətbiqin ayarları haqqında: standart dəyərlərinə qayıtmaq və ya qaytarılmaq.",
+          "en": "To return or be restored to default settings."
+        }
+      ],
+      "example": ["Şəbəkə ayarları sıfırlandı.", "The network settings were reset."],
+      "sources": [
+        {
+          "title": "Android · Şəbəkə ayarlarının sıfırlanması",
+          "url": "https://github.com/aosp-mirror/platform_packages_apps_settings/blob/76a78ab7faf3eae4678ee980f5e8e61b7256adeb/res/values-az/strings.xml#L1556-L1573"
+        },
+        {
+          "title": "Android · İstifadə statistikasının sıfırlanması",
+          "url": "https://github.com/aosp-mirror/platform_packages_apps_settings/blob/76a78ab7faf3eae4678ee980f5e8e61b7256adeb/res/values-az/strings.xml#L2983"
+        }
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "word": "əks etdirmək",
+      "pos": "verb",
+      "az": "Bir faktı, fikri və ya hadisəni mətndə, sənəddə və ya əsərdə göstərmək.",
+      "en": "To reflect or represent.",
+      "senses": [
+        {
+          "az": "İşığı və ya səsi səthdən geri qaytarmaq, yaxud güzgüdə təsvir göstərmək.",
+          "en": "To reflect light, sound, or an image."
+        }
+      ],
+      "aliases": ["əks elətdirmək"],
+      "usage": "Qeyri-rəsmi yazıda «əks elətdirmək» variantına da rast gəlinir. Ədəbi dildə «əks etdirmək» işlənir.",
+      "example": ["Hesabat nəticələri əks etdirir.", "The report shows the results."],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 79 · əks",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=79"
+        },
+        {
+          "title": "Yol hərəkəti haqqında · maddə 47",
+          "url": "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/1998/517-IQ/madde-47.md"
+        },
+        {
+          "title": "Lesson6.Arrays · qeyri-rəsmi yazı nümunəsi",
+          "url": "https://github.com/hseynli/Lesson6.Arrays/blob/fb18c88587ede06cd6825a8daf24939d0653a8b0/Lesson6.Arrays/05.Arrays/Program.cs"
+        }
+      ]
+    },
+    {
+      "word": "əksetmək",
+      "pos": "verb",
+      "az": "İşığı və ya səsi geri qaytarmaq, yaxud hamar səthdə təsvir göstərmək.",
+      "en": "To reflect light, sound, or an image.",
+      "senses": [],
+      "aliases": ["əks etmək"],
+      "usage": "İzahlı lüğətdə «əks etmək» ayrı yazılır.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 78 · əks",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=78"
+        }
+      ]
+    },
+    {
+      "word": "işə düşmək",
+      "pos": "verb",
+      "conjugationEnglish": {"base": "start up", "alternatives": ["get into trouble"]},
+      "az": "Mühərrik, cihaz və ya başqa mexanizm haqqında: işləməyə başlamaq.",
+      "en": "To start up or begin running, as an engine or device.",
+      "senses": [
+        {
+          "az": "Bir vasitənin və ya üsulun tətbiq olunmağa başlaması.",
+          "en": "To come into play or be put to use."
+        },
+        {
+          "az": "Çətin və xoşagəlməz vəziyyətə düşmək.",
+          "en": "To get into trouble or a difficult situation."
+        }
+      ],
+      "example": [
+        "Düyməni basanda mühərrik işə düşdü.",
+        "The engine started when I pressed the button."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 589–594 · iş",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=589"
+        }
+      ]
+    },
+    {
+      "word": "işə salmaq",
+      "pos": "verb",
+      "conjugationEnglish": {"base": "start it", "alternatives": ["put it to work", "get someone into trouble"]},
+      "az": "Mühərriki, cihazı və ya mexanizmi işlətməyə başlamaq.",
+      "en": "To start an engine or switch on a device.",
+      "senses": [
+        {
+          "az": "Bir vasitədən, imkandan və ya adamın bacarığından istifadə etməyə başlamaq.",
+          "en": "To put something or someone to work or set something in motion."
+        },
+        {
+          "az": "Birini çətin və xoşagəlməz vəziyyətə salmaq.",
+          "en": "To get someone into trouble."
+        }
+      ],
+      "example": [
+        "Usta generatoru işə saldı.",
+        "The technician started the generator."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 589–594 · iş",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=589"
+        }
+      ]
+    },
+    {
+      "word": "qabağa düşmək",
+      "pos": "verb",
+      "conjugationEnglish": {"base": "lead the way", "alternatives": ["take the lead", "come out ahead"]},
+      "az": "Önə keçib başqalarına yol göstərmək.",
+      "en": "To go in front and lead the way.",
+      "senses": [
+        {
+          "az": "Təşəbbüsü ələ almaq, bir işdə başqalarını ötmək.",
+          "en": "To take the lead or get ahead of others."
+        },
+        {
+          "az": "Gözlədiyindən az xərcləmək və ya maddi qazanc əldə etmək.",
+          "en": "To come out ahead financially or save money on a deal."
+        }
+      ],
+      "example": [
+        "Sən qabağa düş, biz də arxanca gələk.",
+        "You lead the way and we’ll follow."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 3, PDF s. 5 · qabaq",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=5"
+        },
+        {
+          "title": "Wiktionary · qabağa düşmək · Azerbaijani",
+          "url": "https://en.wiktionary.org/wiki/qaba%C4%9Fa_d%C3%BC%C5%9Fm%C9%99k#Azerbaijani"
+        }
+      ]
+    },
+    {
+      "word": "bayıra çıxmaq",
+      "pos": "verb",
+      "conjugationEnglish": {"base": "go outside", "alternatives": ["go to the bathroom"]},
+      "az": "Evdən və ya başqa qapalı yerdən çölə keçmək.",
+      "en": "To go outside or step out.",
+      "senses": [
+        {
+          "az": "Ayaqyoluna getmək mənasında işlənən yumşaq ifadə.",
+          "en": "To go to the bathroom or to relieve oneself (euphemistic)."
+        }
+      ],
+      "example": [
+        "Bir az hava almaq üçün bayıra çıxdım.",
+        "I stepped outside for some fresh air."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 250 · bayır",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=250"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 496 · çöl",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=496"
+        },
+        {
+          "title": "Wiktionary · bayıra çıxmaq · Azerbaijani",
+          "url": "https://en.wiktionary.org/wiki/bay%C4%B1ra_%C3%A7%C4%B1xmaq#Azerbaijani"
+        }
+      ]
+    },
+    {
+      "word": "başı ağrımaq",
+      "pos": "verb",
+      "conjugationEnglish": {"base": "have a headache"},
+      "az": "Başında ağrı hiss etmək.",
+      "en": "To have a headache.",
+      "senses": [
+        {
+          "az": "Məcazi mənada bir işə görə narahatlıq və ya əziyyət çəkmək.",
+          "en": "To have trouble or hassle over something."
+        }
+      ],
+      "example": [
+        "Səhərdən başım ağrıyır.",
+        "I’ve had a headache since this morning."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 71 · ağrımaq",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=71"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 1, PDF s. 259–260 · beyin",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=259"
+        },
+        {
+          "title": "Wiktionary · başı ağrımaq · Azerbaijani",
+          "url": "https://en.wiktionary.org/wiki/ba%C5%9F%C4%B1_a%C4%9Fr%C4%B1maq#Azerbaijani"
+        }
+      ]
+    },
+    {
+      "word": "yadda qalmaq",
+      "pos": "verb",
+      "conjugationEnglish": {"base": "stick in the memory"},
+      "az": "Zehində iz buraxmaq, uzun müddət unudulmamaq.",
+      "en": "To stick in the memory or be memorable.",
+      "senses": [],
+      "example": [
+        "Mahnının nəqarəti tez yadda qalır.",
+        "The chorus of the song is easy to remember."
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 433 · xatirə",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=433"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti · cild 2, PDF s. 770 · kuplet",
+          "url": "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=770"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "əks olunmaq",
+      "b": "əks etdirmək",
+      "type": "root",
+      "sense_az": "Hesabat nəticələri əks etdirir. Nəticələr hesabatda əks olunur.",
+      "sense_en": "The report shows the results. The results are shown in the report.",
+      "sources": ["https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=79"]
+    },
+    {
+      "a": "əks olunmaq",
+      "b": "əksolunma",
+      "type": "root",
+      "sense_az": "Səthdə təsvirin görünməsi və ya işığın geri qayıtması.",
+      "sense_en": "The appearance of an image on a surface or the reflection of light.",
+      "sources": ["https://www.dilcilik.az/kitabxana/arasdirmalar/Orfoqrafiya_2021.pdf#page=205"]
+    },
+    {
+      "a": "əks olunmaq",
+      "b": "əksolunan",
+      "type": "root",
+      "sense_az": "Səthdə görünən və ya bir mətndə göstərilən.",
+      "sense_en": "Appearing in a reflection or represented in a text.",
+      "sources": ["https://www.dilcilik.az/kitabxana/arasdirmalar/Orfoqrafiya_2021.pdf#page=205"]
+    },
+    {
+      "a": "əks olmaq",
+      "b": "zidd olmaq",
+      "type": "syn",
+      "sense_az": "Bir fikrə, nəticəyə və ya istiqamətə zidd olmaq.",
+      "sense_en": "To be contrary to an idea, outcome, or direction.",
+      "sources": ["https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=78"]
+    },
+    {
+      "a": "əks etdirilmək",
+      "b": "əks olunmaq",
+      "type": "syn",
+      "sense_az": "Məlumatın sənəddə və ya etiketdə göstərilməsi.",
+      "sense_en": "Information being shown in a document or on a label.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=79",
+        "https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/2017/887-VQ/madde-7.md"
+      ]
+    },
+    {
+      "a": "əks etdirilmək",
+      "b": "əks etdirmək",
+      "type": "root",
+      "sense_az": "İstehsalçı məlumatı etiketdə əks etdirir. Məlumat etiketdə əks etdirilir.",
+      "sense_en": "The manufacturer shows the information on the label. The information is shown on the label.",
+      "sources": ["https://github.com/lexifina/azerbaijan-law/blob/7a8578b47e18d746c527dde9ec5aa7374ef40bc4/qanun/2017/887-VQ/madde-7.md"]
+    },
+    {
+      "a": "əksetmək",
+      "b": "əks",
+      "type": "root",
+      "sense_az": "Bir səthdən geri qayıdan işıq və ya səs, yaxud səthdə görünən təsvir.",
+      "sense_en": "Light or sound returned from a surface, or an image reflected in it.",
+      "sources": ["https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=78"]
+    },
+    {
+      "a": "əksini tapmaq",
+      "b": "əks olunmaq",
+      "type": "syn",
+      "sense_az": "Fikrin, dəyişikliyin və ya hadisənin bir sənəddə ifadə olunması.",
+      "sense_en": "An idea, change, or event being expressed in a document.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=79"
+      ]
+    },
+    {
+      "a": "əksinə getmək",
+      "b": "əksinə",
+      "type": "root",
+      "sense_az": "Bir mövqeyə zidd istiqamətdə hərəkət etmək.",
+      "sense_en": "Acting contrary to a position.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=80"
+      ]
+    },
+    {
+      "a": "gözə çarpmaq",
+      "b": "gözə dəymək",
+      "type": "syn",
+      "sense_az": "Baxan adamın diqqətini çəkmək.",
+      "sense_en": "Being noticed by someone looking.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+      ]
+    },
+    {
+      "a": "gözə çarpmaq",
+      "b": "diqqəti cəlb etmək",
+      "type": "syn",
+      "sense_az": "Seçilərək baxan adamın diqqətini çəkmək.",
+      "sense_en": "Standing out and drawing an observer’s attention.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+      ]
+    },
+    {
+      "a": "gözə dəymək",
+      "b": "görünmək",
+      "type": "syn",
+      "sense_az": "Bir yerdə görünmək.",
+      "sense_en": "Being visible somewhere.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+      ]
+    },
+    {
+      "a": "gözdən qaçmaq",
+      "b": "gözdən qaçırmaq",
+      "type": "root",
+      "sense_az": "Səhv gözdən qaçır, oxucu isə səhvi gözdən qaçırır.",
+      "sense_en": "An error goes unnoticed when a reader overlooks it.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=275"
+      ]
+    },
+    {
+      "a": "nəzərdən qaçmaq",
+      "b": "gözdən qaçmaq",
+      "type": "syn",
+      "sense_az": "Bir təfərrüatın diqqətdən yayınması.",
+      "sense_en": "A detail escaping notice.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+      ]
+    },
+    {
+      "a": "nəzər salmaq",
+      "b": "göz gəzdirmək",
+      "type": "syn",
+      "sense_az": "Bir şeyə qısaca baxmaq.",
+      "sense_en": "Taking a quick look at something.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+      ]
+    },
+    {
+      "a": "nəzərdə tutulmaq",
+      "b": "nəzərdə tutmaq",
+      "type": "root",
+      "sense_az": "Planı hazırlayan bir məqsədi nəzərdə tutur. Vasitə həmin məqsəd üçün nəzərdə tutulur.",
+      "sense_en": "A planner intends a particular purpose. Something is intended for that purpose.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+      ]
+    },
+    {
+      "a": "nəzərdən keçirilmək",
+      "b": "nəzərdən keçirmək",
+      "type": "root",
+      "sense_az": "Şura təklifi nəzərdən keçirir. Təklif şurada nəzərdən keçirilir.",
+      "sense_en": "The council reviews a proposal. The proposal is reviewed by the council.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=485"
+      ]
+    },
+    {
+      "a": "qərara gəlmək",
+      "b": "qərar qəbul etmək",
+      "type": "syn",
+      "sense_az": "Məsələ barədə düşünüb bir qərar vermək.",
+      "sense_en": "Deciding on a course of action.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=117"
+      ]
+    },
+    {
+      "a": "qərara gəlmək",
+      "b": "qərar vermək",
+      "type": "syn",
+      "sense_az": "Nə edəcəyini müəyyənləşdirmək.",
+      "sense_en": "Making up one’s mind.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=117"
+      ]
+    },
+    {
+      "a": "ayaq saxlamaq",
+      "b": "dayanmaq",
+      "type": "syn",
+      "sense_az": "Yeriyərkən irəliləməyə ara vermək.",
+      "sense_en": "Stopping while walking.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=171"
+      ]
+    },
+    {
+      "a": "özünə gəlmək",
+      "b": "ayılmaq",
+      "type": "syn",
+      "sense_az": "Huşunu itirəndən sonra ayılmaq.",
+      "sense_en": "Regaining consciousness after fainting.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=560"
+      ]
+    },
+    {
+      "a": "yadından çıxmaq",
+      "b": "yaddan çıxmaq",
+      "type": "syn",
+      "sense_az": "Bir şeyi lazım olan anda xatırlamamaq.",
+      "sense_en": "Something slipping from memory.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=498"
+      ]
+    },
+    {
+      "a": "ağlına gəlmək",
+      "b": "ağıl",
+      "type": "root",
+      "sense_az": "Bir fikrin insanın zehnində yaranması.",
+      "sense_en": "An idea coming to mind.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=58"
+      ]
+    },
+    {
+      "a": "ayağa qalxmaq",
+      "b": "qalxmaq",
+      "type": "syn",
+      "sense_az": "Oturduğu yerdən dikəlmək.",
+      "sense_en": "Getting to one’s feet.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_3.pdf#page=22"
+      ]
+    },
+    {
+      "a": "çölə çıxmaq",
+      "b": "bayıra çıxmaq",
+      "type": "syn",
+      "sense_az": "Qapalı yerdən açıq havaya keçmək.",
+      "sense_en": "Going outdoors.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=496"
+      ]
+    },
+    {
+      "a": "işə düşmək",
+      "b": "işə salmaq",
+      "type": "topic",
+      "sense_az": "Mühərrik işə düşür. Sürücü mühərriki işə salır.",
+      "sense_en": "The engine starts. The driver starts the engine.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=589"
+      ]
+    },
+    {
+      "a": "yadda qalmaq",
+      "b": "yadda saxlamaq",
+      "type": "root",
+      "sense_az": "Bir şey yadda qalır, insan isə onu yadda saxlayır.",
+      "sense_en": "Something sticks in memory when a person remembers it.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_2.pdf#page=433"
+      ]
+    },
+    {
+      "a": "başı ağrımaq",
+      "b": "ağrımaq",
+      "type": "root",
+      "sense_az": "Başda ağrı hiss etmək.",
+      "sense_en": "Feeling pain in the head.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=71"
+      ]
+    },
+    {
+      "a": "sıfırlamaq",
+      "b": "sıfır",
+      "type": "root",
+      "sense_az": "Sayğacı sıfırlayanda onun göstəricisi sıfıra qayıdır.",
+      "sense_en": "Resetting a counter brings its reading back to zero.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=101",
+        "https://github.com/LineageOS/android_packages_apps_DeskClock/blob/37155c654d818d792e653f96c87a7b01a8e78eab/res/values-az/strings.xml#L204-L237"
+      ]
+    },
+    {
+      "a": "sıfırlanmaq",
+      "b": "sıfır",
+      "type": "root",
+      "sense_az": "Göstərici sıfırlandıqda onun yeni dəyəri sıfır olur.",
+      "sense_en": "When a reading is zeroed out, its new value is zero.",
+      "sources": [
+        "https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_4.pdf#page=101",
+        "https://github.com/aosp-mirror/platform_packages_apps_settings/blob/76a78ab7faf3eae4678ee980f5e8e61b7256adeb/res/values-az/strings.xml#L2983"
+      ]
+    },
+    {
+      "a": "sıfırlamaq",
+      "b": "sıfırlanmaq",
+      "type": "root",
+      "sense_az": "İstifadəçi ayarları sıfırlayır. Ayarlar sıfırlanır.",
+      "sense_en": "The user resets the settings. The settings are reset.",
+      "sources": [
+        "https://github.com/aosp-mirror/platform_packages_apps_settings/blob/76a78ab7faf3eae4678ee980f5e8e61b7256adeb/res/values-az/strings.xml#L1847-L1850"
+      ]
+    }
+  ]
+}

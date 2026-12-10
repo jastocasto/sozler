@@ -1,11 +1,12 @@
-import '../conjugation-engine.js?v=8ced3bbdbca4ecaa';
-import * as lookupModule from '../sentence-lookup.js?v=d0b2bbddd7cf7056';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=abc558294c5a433a';
-import {remembered} from './transfer-lexicon.js?v=f0cb497f6c87b389';
+import '../conjugation-engine.js?v=6c8a3da80ae90327';
+import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e17f8029b1ebb8fc';
+import {remembered} from './transfer-lexicon.js?v=b3dd90ae41fbf0ee';
+import {hasConversationalGrammar} from './conversation.js?v=d61f99f42c6d1c71';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=e5324ba492078718');
-const neural=()=>import('./device.js?v=f1e9bab424a772fd');
+const rules=()=>import('./rule-engine.js?v=53fe6370318b4297');
+const neural=()=>import('./device.js?v=fa88cff49a782d13');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){
@@ -28,6 +29,11 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
   if(!/\p{L}/u.test(line)){parts.push(line);continue;}
   const body=line.trim();
   let answer=saved(body,source),method='reviewed';
+  let fallback;
+  if(!answer&&!unavailable&&hasConversationalGrammar(body,source)){
+   fallback=await (await rules()).translateDetailed(body,source,progress,reviewed);
+   if(fallback.complete){answer=fallback.text;method='rules';}
+  }
   if(!answer&&!unavailable){
    try{
     const model=await neural();
@@ -40,7 +46,7 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
    }
   }
   if(!answer){
-   const fallback=await (await rules()).translateDetailed(body,source,progress,reviewed);
+   fallback??=await (await rules()).translateDetailed(body,source,progress,reviewed);
    answer=fallback.text;unresolved.push(...fallback.unresolved);
    fallbackReason=unavailable||fallbackReason;method='rules';
   }

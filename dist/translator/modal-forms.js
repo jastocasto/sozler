@@ -7,7 +7,7 @@ export function modalForms(){
  return loading;
 }
 async function build(){
- const engine=globalThis.ConjugationEngine||(await import('../conjugation-engine.js?v=8ced3bbdbca4ecaa')).default;
+ const engine=globalThis.ConjugationEngine||(await import('../conjugation-engine.js?v=6c8a3da80ae90327')).default;
  if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=03c5d75d8e812970');
  const {make,harmony}=engine,data=globalThis.WORD_CONJUGATIONS;
  const profiles=new Map();

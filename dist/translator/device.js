@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=abc558294c5a433a';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e17f8029b1ebb8fc';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -383,7 +383,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=d2d3dc38b341d78d').catch(()=>null);
+const loadContext=()=>import('./context.js?v=c6722d63ba132187').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -398,7 +398,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
  const construction=async body=>(await habit?.(body,source))||context.timeFrame?.(body,source);
  let forms=null;
  if(source==='az'&&context.needsModalForms?.(text)){
-  try {forms=await (await import('./modal-forms.js?v=e52cce154cb3aa4a')).modalForms();}catch{}
+  try {forms=await (await import('./modal-forms.js?v=2098af67d970e2f4')).modalForms();}catch{}
  }
  const parts=[];
  const spans=context.messageSpans?.(text,source)||[{text}];
@@ -419,11 +419,15 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   }
   const conversation=body&&context.chatClause?.(body,source);
   let known=body && (reviewed?.(body,source) || conversation?.answer || (source==='az' && context.chatReply?.(body)) || scheduleReading(body,source));
-  const standard=source==='az'&&!known?nativeCodeSwitch(body):body;
+  let standard=body;
+  if(source==='az'&&!known){
+   standard=nativeCodeSwitch(body);
+   standard=context.clarifyOffTargetThrow?.(standard)??standard;
+  }
   if(standard!==body){
-   // A borrowed word can carry Azerbaijani endings. Reuse a complete grammatical
-   // reading when possible, then send the whole standardized clause to the model.
-   const rules=await import('./rule-engine.js?v=e5324ba492078718');
+   // Try a complete grammatical reading of the standardized clause first.
+   // When the clause needs more context, pass its standard wording to the model.
+   const rules=await import('./rule-engine.js?v=53fe6370318b4297');
    known=await rules.translateClause(standard,source,reviewed);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));

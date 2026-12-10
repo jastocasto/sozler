@@ -1012,10 +1012,21 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   if((flight||selectionTravel||(!raceMode&&!reduced&&bodies.length&&!settled))&&!document.hidden&&!paused)raf=requestAnimationFrame(tick);
  }
  function wake(){if(!raf&&!document.hidden&&!paused)raf=requestAnimationFrame(tick);}
+ function showAtlas(kind){
+  view=kind;selected=focusLayout=focusCamera=hover=null;related.clear();
+  fitPinned=false;detailScale=1;detailFloor=minDetailScale;detailPan={x:0,y:0};
+  clearBubbles();$('connectionPager').hidden=true;$('connectionsPrevious').disabled=$('connectionsNext').disabled=true;
+  map.classList.remove('has-connection-pages');sceneReady=false;dirty=needsRefresh=true;
+  onView?.(kind);
+ }
  function fly(to,kind){
-  interruptWordFlight();fitPinned=false;flight=G.makeFlight(camera,to,width,height,root.performance?.now?.()??clock,reduced);view=kind;
-  clearBubbles();focusLayout=null;$('connectionPager').hidden=true;$('connectionsPrevious').disabled=$('connectionsNext').disabled=true;map.classList.remove('has-connection-pages');sceneReady=false;dirty=true;onView?.(kind);
+  interruptWordFlight();flight=G.makeFlight(camera,to,width,height,root.performance?.now?.()??clock,reduced);showAtlas(kind);
   if(reduced){camera={...to};sceneReady=false;flight=null;needsRefresh=true;refresh();drawBackground();renderBubbles(0);updateHud();}else wake();
+ }
+ function deselect(){
+  if(view!=='word'||navigationLocked)return;
+  cancelGestures();interruptWordFlight();orbitMode=false;
+  showAtlas('explore');updateHud();wake();
  }
  function select(node,{initial=false}={}){
   panel.close();
@@ -1150,14 +1161,22 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
  }
  function clearPinchPreview(){$('viewport').removeAttribute('transform');canvas.style.transform='';labels.style.transform='';}
  function cameraGesture(from,start,next,ratio,anchor=null,turn=0){
-  const zoom=G.clamp(from.zoom*ratio,G.overview(atlas,width,height).zoom*.7,Math.max(2.4,(focusCamera?.zoom||1)*6));
+  const overview=G.overview(atlas,width,height),minimum=overview.zoom*.7;
+  const zoom=ratio===1?from.zoom:G.clamp(from.zoom*ratio,minimum,Math.max(2.4,from.zoom));
   const roll=(from.roll||0)+turn;
-  return G.aimAt({...from,zoom,roll},G.unproject(start,from,width,height,anchor?.z||0,anchor||from),next,width,height);
+  // An anchored zoom at the edge can leave the far side off screen. Ease
+  // towards the whole atlas during the final part of a zoom-out.
+  if(ratio<1&&zoom===minimum)return {...overview,zoom};
+  const anchored=G.aimAt({...from,zoom,roll},G.unproject(start,from,width,height,anchor?.z||0,anchor||from),next,width,height);
+  if(ratio>=1||zoom>=overview.zoom)return anchored;
+  const startZoom=Math.min(from.zoom,overview.zoom),t=(startZoom-zoom)/(startZoom-minimum),ease=t*t*(3-2*t);
+  return {...anchored,...G.interpolateOrientation(anchored,overview,ease),
+   x:anchored.x+(overview.x-anchored.x)*ease,
+   y:anchored.y+(overview.y-anchored.y)*ease,
+   z:anchored.z+(overview.z-anchored.z)*ease};
  }
  function updatePinch(){
   const next=pair(),raw=next.distance/pinch.distance;
-  const ratio=view==='word'?G.clamp(raw,detailFloor/pinch.detailScale,maxDetailScale/pinch.detailScale)
-   :G.clamp(raw,G.overview(atlas,width,height).zoom*.7/pinch.camera.zoom,2.4/pinch.camera.zoom);
   if(view!=='word'){
    const turn=G.touchTurn(pinch,next);
    if(!pinch.moved){
@@ -1167,11 +1186,12 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
    }
    // Camera math is cheap on every event. Only the next animation frame
    // projects words, routes and their upright labels, once for both fingers.
-   camera=cameraGesture(pinch.camera,pinch,next,ratio,pinch.anchor,turn);
+   camera=cameraGesture(pinch.camera,pinch,next,raw,pinch.anchor,turn);
    manual();return;
   }
   // A word family has its own magnetic layout. Keep the touched SVG nodes
   // throughout this gesture and refit that family once on release.
+  const ratio=G.clamp(raw,detailFloor/pinch.detailScale,maxDetailScale/pinch.detailScale);
   const x=next.x-pinch.x*ratio,y=next.y-pinch.y*ratio;
   pinch.preview={next,ratio,x,y};
   $('viewport').setAttribute('transform',`matrix(${ratio} 0 0 ${ratio} ${x} ${y})`);
@@ -1251,8 +1271,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   // Visible word hit targets sit on their own elevation, not the atlas plane.
   const word=e.target.closest?.('.atlas-word')?.getAttribute('data-word');
   const anchor=atlas.byWord.get(word);
-  const zoom=G.clamp(camera.zoom*ratio,G.overview(atlas,width,height).zoom*.7,2.4);
-  camera=G.zoomAt(camera,pixel,zoom,width,height,anchor?.z||0,anchor||camera);manual();
+  camera=cameraGesture(camera,pixel,pixel,ratio,anchor);manual();
  },{passive:false});
  function cameraKey(e){
   if(e.target!==graph&&e.target!==orbitToggle&&e.key!=='Home')return;
@@ -1268,7 +1287,12 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   manual();
  }
  graph.addEventListener('keydown',cameraKey);orbitToggle?.addEventListener('keydown',cameraKey);
- function zoom(mult){if(navigationLocked&&!raceMode)return;if(view==='word'){scaleDetail(detailScale*mult);return;}fly({...camera,zoom:G.clamp(camera.zoom*mult,G.overview(atlas,width,height).zoom*.7,2.4)},'explore');}
+ function zoom(mult){
+  if(navigationLocked&&!raceMode)return;
+  if(view==='word'){scaleDetail(detailScale*mult);return;}
+  const center={x:width/2,y:height/2};
+  fly(cameraGesture(camera,center,center,mult),'explore');
+ }
  function suspend(value){
   const now=root.performance?.now?.()??clock;
   if(value&&pauseTime===null)pauseTime=now;
@@ -1316,7 +1340,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   }
  }).observe(wordFooter);
  resize();
- return {atlas,select,home,setWordFilter,setMotionPreference,setWordRatings,setRaceMode,hintRaceWord,refreshText,setNavigationLocked:value=>{cancelGestures();if(value)panel.close();navigationLocked=!!value;syncOrbit();},isCenteredWord:word=>selected?.word===word&&view==='word'&&!selectionTravel&&!!particles[0]&&Math.hypot(particles[0].x-focusLayout.center.x,particles[0].y-focusLayout.center.y)<.1,visibleWords:()=>[...new Set([...bodies.filter(p=>!p.departure&&p.r>=10&&p.x-p.r>=8&&p.x+p.r<=width-8&&p.y-p.r>100&&p.y+p.r<height-130).map(p=>p.node.w),...hitDots.filter(p=>p.labelOpacity>.2&&p.screen.x-p.r>=8&&p.screen.x+p.r<=width-8&&p.screen.y-p.r>100&&p.screen.y+p.r<height-130).map(p=>p.point.word)])],focus:focusSelected,zoom,visitRegion:id=>visitArea(atlas.regions.find(r=>r.id===id),'region'),visitCluster:(id,{openFeatured=true}={})=>visitArea(atlas.clusters.find(c=>c.id===id),'cluster',openFeatured),setFilters,suspend,setPageHidden,resize,
+ return {atlas,select,deselect,home,setWordFilter,setMotionPreference,setWordRatings,setRaceMode,hintRaceWord,refreshText,setNavigationLocked:value=>{cancelGestures();if(value)panel.close();navigationLocked=!!value;syncOrbit();},isCenteredWord:word=>selected?.word===word&&view==='word'&&!selectionTravel&&!!particles[0]&&Math.hypot(particles[0].x-focusLayout.center.x,particles[0].y-focusLayout.center.y)<.1,visibleWords:()=>[...new Set([...bodies.filter(p=>!p.departure&&p.r>=10&&p.x-p.r>=8&&p.x+p.r<=width-8&&p.y-p.r>100&&p.y+p.r<height-130).map(p=>p.node.w),...hitDots.filter(p=>p.labelOpacity>.2&&p.screen.x-p.r>=8&&p.screen.x+p.r<=width-8&&p.screen.y-p.r>100&&p.screen.y+p.r<height-130).map(p=>p.point.word)])],focus:focusSelected,zoom,visitRegion:id=>visitArea(atlas.regions.find(r=>r.id===id),'region'),visitCluster:(id,{openFeatured=true}={})=>visitArea(atlas.clusters.find(c=>c.id===id),'cluster',openFeatured),setFilters,suspend,setPageHidden,resize,
   inspect:()=>({navigationLocked,raceMode,orbitMode,pinching:!!pinch,pinchPreview:pinch?.preview?{...pinch.preview}:null,camera:{...camera},view,flight:!!flight,cameraTravelling:!!selectionTravel,selectionMotion:selectionTravel?(selectionTravel.slide?'slide':'flight'):null,selectionAnchor:selectionTravel?{...selectionTravel.anchor}:null,gathering:!settled,detailScale,detailPan:{...detailPan},settled,focusCenter:focusLayout?{...focusLayout.center}:null,lines:links.map(e=>({id:e.id,a:e.a.node.w,b:e.b.node.w,path:e.el.getAttribute('d'),color:e.el.getAttribute('stroke'),highlighted:e.highlighted,visible:e.el.style.display!=='none'})),particles:particles.map(p=>({word:p.node.w,x:p.x,y:p.y,r:P.radius(p),visualRadius:p.r,waiting:p.waiting,releaseAt:p.releaseAt,targetX:p.homeX,targetY:p.homeY,arrived:p.arrived,vx:p.vx,vy:p.vy})),surroundings:surroundings.map(p=>({word:p.node.w,x:p.x,y:p.y,r:P.radius(p)})),points:atlas.points.length,visible:projected.length,atlasGlyphs:(raceMode?[]:projected).filter(v=>!movingIds.has(v.point.node.id)).map(v=>({word:v.point.word,x:v.screen.x,y:v.screen.y,r:v.r,labelOpacity:v.labelOpacity})),atlasLines:atlasLines.map(({edge,a,b})=>({id:edge.id,a:edge.from.word,b:edge.to.word,x1:a.x,y1:a.y,x2:b.x,y2:b.y,color:'#bcbdb7'})),atlasLanes:atlasLanes.map(l=>({...l})),atlasConnectionMode,atlasDustReady:sky.cloudsReady,availableAtlasEdgeCount:atlas.edges.length,screenPositions:[...allScreens].map(([word,p])=>({word,x:p.x,y:p.y})),reduced,motionPreference,paused,connectionPage:0,connectionPages:1,connectionCapacity:related.size,relatedWords:[...related.keys()],focusBounds:focusLayout?.bounds||null,contained:focusLayout?.contained||false})};
 
 }

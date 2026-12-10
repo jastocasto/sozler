@@ -1,11 +1,11 @@
 // Static resources only. Each successful rule accounts for its entire source span.
-import '../conjugation-engine.js?v=8ced3bbdbca4ecaa';
-import * as lookupModule from '../sentence-lookup.js?v=d0b2bbddd7cf7056';
-import * as context from './context.js?v=d2d3dc38b341d78d';
-import {exampleReading} from './example-transfer.js?v=d62d0a070cebdd28';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=abc558294c5a433a';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=f0cb497f6c87b389';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,reportingFrame,relativeReading,unfold} from './transfer.js?v=ba1877788d08e926';
+import '../conjugation-engine.js?v=6c8a3da80ae90327';
+import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
+import * as context from './context.js?v=c6722d63ba132187';
+import {exampleReading} from './example-transfer.js?v=b47201a9cbb4b5cd';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e17f8029b1ebb8fc';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=b3dd90ae41fbf0ee';
+import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=9bfd8d8a0faaf86a';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});
@@ -37,7 +37,7 @@ async function frameFor(s,lang,conversation){
  if(timed?.input)return timed;
  const habitFrame=habit?.(s,lang);if(habitFrame)return habitFrame;
  let forms;
- if(lang==='az'&&context.needsModalForms(s))forms=await (await import('./modal-forms.js?v=e52cce154cb3aa4a')).modalForms();
+ if(lang==='az'&&context.needsModalForms(s))forms=await (await import('./modal-forms.js?v=2098af67d970e2f4')).modalForms();
  return context.clauseReading(s,lang,forms);
 }
 const joins={en:{but:'amma',because:'çünki',and:'və',or:'yaxud',so:'ona görə də'},az:{amma:'but',lakin:'but',çünki:'because',və:'and',yaxud:'or',ona_görə_də:'so'}};
@@ -73,6 +73,12 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
  if(lang==='en'){
   const steps=context.instructionSteps(text);
   if(steps){const answers=[];for(const step of steps)answers.push(await clause(step,lang,reviewed,depth+1));if(answers.every(Boolean))return answers.join(' ');}
+ }
+ const conversational=lang==='az'&&conversationalGrammar(body,end.includes('?'));
+ if(conversational?.answer)return keepEnd(conversational.answer,end==='..'?'.':end);
+ if(conversational?.main){
+  const inner=await clause(conversational.main,lang,reviewed,depth+1);
+  if(inner)return keepEnd(conversational.render(inner),end==='..'?'.':end);
  }
  const report=reportingFrame(body,lang);
  if(report?.answer)return keepEnd(report.answer,end);
@@ -131,6 +137,12 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
 // A clause outside the grammar stays visible verbatim. Around punctuation we can
 // still render complete clauses on either side, retaining the original line layout.
 async function cover(original,lang,reviewed){
+ if(!original.trim())return understood(original);
+ const opening=lang==='az'&&/^bir d[əe],[ \t]+/iu.exec(original);
+ if(opening){
+  const rest=await cover(original.slice(opening[0].length),lang,reviewed);
+  return {...rest,text:'Also, '+firstLower(rest.text,'en').replace(/^For some reason\b/u,'for some reason')};
+ }
  const repaired=await spelling(original,lang);
  const inner=await clause(repaired,lang,reviewed);
  if(inner){
@@ -145,11 +157,27 @@ async function cover(original,lang,reviewed){
   }
   return understood(inner);
  }
- const chunks=original.split(/([,;:][ \t]+|[ \t]+[—–][ \t]+)/u);
+ const chunks=original.split(/([,;:][ \t]+|[ \t]+[—–][ \t]+|[ \t]*[()][ \t]*)/u);
  if(chunks.length>1){
   const parts=[];
-  for(let i=0;i<chunks.length;i++)parts.push(i%2?understood(chunks[i]):await cover(chunks[i],lang,reviewed));
-  if(parts.some((p,i)=>i%2===0&&!p.unresolved.length))return {text:parts.map(p=>p.text).join(''),unresolved:parts.flatMap(p=>p.unresolved)};
+  for(let i=0;i<chunks.length;i++){
+   if(i%2){parts.push(understood(chunks[i]));continue;}
+   if(lang==='az'&&chunks[i+1]?.startsWith(',')&&/^qalan(?:[ıiI]| vaxt(?:[ıiI]|da))(?=\s|$)/iu.test(chunks[i+2]||'')){
+    const grouped=await clause(await spelling(chunks.slice(i,i+3).join(''),lang),lang,reviewed);
+    if(grouped){parts.push(understood(grouped));i+=2;continue;}
+   }
+   parts.push(await cover(chunks[i],lang,reviewed));
+  }
+  if(parts.some((p,i)=>i%2===0&&!p.unresolved.length)){
+   if(lang==='az')for(let i=1;i<parts.length;i+=2){
+    const left=parts[i-1],right=parts[i+1];
+    if(!parts[i].text.startsWith(',')||left.unresolved.length||right.unresolved.length)continue;
+    if(/^Please excuse\b/u.test(left.text))parts[i].text=parts[i].text.slice(1);
+    else if(/^Please excuse\b|^(?:I|We|You|They) (?:don't|didn't) know whether\b/u.test(right.text))parts[i].text='.'+parts[i].text.slice(1);
+    else right.text=right.text.replace(/^(But|And|Later|Then)\b/u,w=>w.toLowerCase());
+   }
+   return {text:parts.map(p=>p.text).join(''),unresolved:parts.flatMap(p=>p.unresolved)};
+  }
  }
  const groups=partialGroups(original,lang);
  if(groups){

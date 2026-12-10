@@ -65,6 +65,9 @@ function add(en, az, note, {aliases = [], route, reverseEn = en, enVariants = []
 add('Of course.',['Sözsüz ki.','Şübhəsiz.'],'In a short reply this expresses certainty.',{enVariants:['Certainly.','Without a doubt.']});
 add('What do you mean?',['Nəyi nəzərdə tutursunuz?','Nəyi nəzərdə tutursan?','Siz nəyi nəzərdə tutursunuz?'],
  'Nəzərdə tutmaq asks what the speaker has in mind.',{enVariants:['What do you have in mind?']});
+add('Eggplant patch',['Badımcanlıq'],'A plot planted with eggplants.',{aliases:['an eggplant patch','aubergine patch']});
+add('To throw the disc way off target',['Diski hədəfdən xeyli kənara atmaq','Diski badımcanlığa atmaq','Badımcanlığa atmaq'],
+ 'In the Frisbee chat, badımcanlığa atmaq was a playful way to describe a missed throw.');
 add('To be honest, I haven’t said anything.',['Düzü, heç nə deməmişəm.','Açığı, heç nə deməmişəm.'],
  'Düzü and açığı introduce a frank admission.');
 add('Let’s put it this way.',['Belə deyək.','Gəlin belə deyək.'],'Used to introduce a different way of stating an idea.');
