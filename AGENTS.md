@@ -15,6 +15,7 @@ The owner's full rulebook is AGENTS.md in jastocasto/studio-os. These are the ru
 3. Run the tests for what you touched (`node tests/<name>.cjs`; page tests need `linkedom` on `NODE_PATH`).
 4. Push the branch. Vercel builds a private preview automatically. Give the owner that preview link and a short summary.
 5. Never push to `soz-toxumasi` or deploy to production until the owner approves that change.
+6. After a change goes live, clean up Vercel with `scripts/prune_deployments.sh --yes` (run it without `--yes` first to see the plan). The owner's rule is to keep the live production deployment and the two production deployments before it, and delete older ones. Previews whose commit is already live are deleted; previews of work still waiting for approval are kept. The script needs a Vercel token for api.vercel.com; never write the token into a file or chat.
 
 ## Owner data
 
