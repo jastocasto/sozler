@@ -20,7 +20,7 @@ assert(!api.uses(patterns.find(p=>p.id==='chain'),'Mən kitab aldım.'));
 // Home shows the new card, wide, ahead of the weekly grammar card.
 const tile=$('studyToday').querySelector('.desk-long');
 assert(tile,'home tile');assert.match(tile.textContent,/Uzun cümlələr/);assert.match(tile.textContent,/və · amma · çünki · 0\/5/);
-assert(tile.nextElementSibling.classList.contains('desk-weekly'));
+assert.equal(tile.nextElementSibling,null);
 tile.querySelector('button').click();
 const host=$('studyLong');assert(!host.hidden);assert.equal($('studyHeading').textContent,'Uzun cümlələr');
 assert.equal(host.querySelectorAll('.long-item').length,12);

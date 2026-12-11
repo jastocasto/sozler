@@ -173,35 +173,31 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   phrases:'M3 4h18v12H9l-5 4v-4H3z M7 8h10 M7 12h6',vocab:'M5 7h12v14H5z M9 3h12v14',weekly:'M4 18V5h6c2 0 3 1 3 2v13c0-2-2-2-4-2H4Zm9-11c0-2 2-2 4-2h4v13h-4c-2 0-4 0-4 2',
   long:'M3 6h18 M3 11h10 M3 16h7 M13 16h3 M16 9h5v5 M21 9l-6 6',
   book:'M5 4h13a1 1 0 0 1 1 1v15H7a3 3 0 0 1-3-3V6a2 2 0 0 1 1-2z M4 17c0-1 1-2 3-2h12 M9 4v6l2-1 2 1V4',
-  media:'M4 14v-3a8 8 0 0 1 16 0v3 M4 13h3v7H5a2 2 0 0 1-2-2v-3z M20 13h-3v7h2a2 2 0 0 0 2-2v-3z',
-  translate:'M3 5c3-4 9-1 9 4 0 7-9 7-9 1h9 M12 21l5-12 5 12m-8-4h6',
-  practice:'M4 4h15v16H4z M7 9l1 1 2-3m2 2h4 M7 15l1 1 2-3m2 2h4',
   time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M12 6v6l4 2',
   conjugation:'M4 5h16v14H4z M7 9h10 M7 12h7 M7 15h10',
   compare:'M3 5h18v14H3z M3 9h18 M9 5v14 M15 5v14'
  };
  function renderToday() {
-  const {source,minutes}=daily(),{target,completed,due}=vocab.status();
+  const {target,completed,due}=vocab.status();
   const grid=element('div','desk-grid');grid.lang='az';
   function tile(key,title,detail,open){
-   const card=element('div','desk-card desk-'+key),go=button('','desk-tile',open),top=element('span','desk-tile-top');
+   const card=element('div','desk-card g2-surface desk-'+key),go=button('','desk-tile g2-surface',open),top=element('span','desk-tile-top');
    const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');path.setAttribute('d',icons[key]);icon.append(path);
    top.append(icon);
    go.append(top,element('strong','desk-title',title),element('span','desk-detail',detail));card.append(go);grid.append(card);return card;
   }
-  tile('vocab','Söz məşqi',completed+' / '+target+' yeni söz'+(due?' · '+due+' təkrar':''),()=>navigate('vocab'));
-  const longest=long.status();tile('long','Uzun cümlələr',(longest.review?'Təkrar · ':'')+longest.pattern.form+' · '+longest.done+'/5',()=>navigate('long'));
-  const focus=weekly.status();tile('weekly','Həftənin qrammatikası',focus.topic.form+' · '+focus.done+'/4',()=>navigate('weekly'));
+  tile('vocab','Söz bazarı',completed+' / '+target+' yeni söz'+(due?' · '+due+' təkrar':''),()=>navigate('vocab'));
   tile('conjugation','Fel təsrifləri','Zamanlar və şəkillər',openConjugation);
+  tile('time','Saat və tarix','Saat, gün və fəsil',()=>navigate('time'));
   tile('compare','Söz müqayisəsi','İngiliscə və azərbaycanca',()=>navigate('compare'));
-  tile('time','Saat və tarix','Saat neçədir? Bu gün ayın neçəsidir?',()=>navigate('time'));
-  tile('phrases','İfadə kitabı','Gündəlik danışıq və yazışma',()=>navigate('phrases'));
   const reading=reader.readingShortcut();
   tile('book','Kitabım',reading?.title||'Oxu rəfi',()=>navigate(reading?.route||'read'));
-  tile('media','Dinləmə',source.name,()=>navigate('media/'+source.id));
-  tile('practice','Məşqlər',minutes+' dəqiqəlik plan',()=>navigate('resources'));
-  tile('translate','Tərcümə','İngiliscə ↔ Azərbaycanca',()=>navigate('sentences'));
+  const focus=weekly.status();
+  tile('weekly','Həftənin qrammatikası',focus.topic.form+' · '+focus.done+'/4',()=>navigate('weekly'));
+  tile('phrases','İfadə kitabı','Gündəlik danışıq və yazışma',()=>navigate('phrases'));
+  const longest=long.status();
+  tile('long','Uzun cümlələr',(longest.review?'Təkrar · ':'')+longest.pattern.form+' · '+longest.done+'/5',()=>navigate('long'));
   boxes.today.replaceChildren(grid);
  }
  function renderGrammar() {

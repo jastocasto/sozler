@@ -514,7 +514,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
     leader.style.width=(d-boundary-1)+'px';leader.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
    }
    if(button.parentNode!==labels)labels.append(button);occupied.push(best);visible.add(button);
-   if(visible.size>=(compact?10:16))break;
+   if(visible.size>=Math.max(atlas.regions.length,compact?10:16))break;
   }
   for(const button of [...labels.children])if(!visible.has(button))button.remove();
  }

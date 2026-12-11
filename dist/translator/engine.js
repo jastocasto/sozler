@@ -5,8 +5,8 @@ import {remembered} from './transfer-lexicon.js?v=fa9c242b4f3b6dcd';
 import {hasConversationalGrammar} from './conversation.js?v=d61f99f42c6d1c71';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=ec8f7ccddf3bd361');
-const neural=()=>import('./device.js?v=a6364be9212563cf');
+const rules=()=>import('./rule-engine.js?v=244e1b0deb934f57');
+const neural=()=>import('./device.js?v=8bd2eb054de638ee');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){

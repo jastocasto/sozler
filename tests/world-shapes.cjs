@@ -20,17 +20,27 @@ assert.equal(preview.byWord.size, original.byWord.size);
 assert.equal(preview.edges.length, original.edges.length);
 assert.equal(preview.regions.length, 11);
 
-const occupied = new Map();
+const footprint = ({minX,maxX,minY,maxY}) => (maxX-minX)*(maxY-minY);
+assert(footprint(preview.bounds) < .8 * footprint(original.bounds), 'Occupied silhouettes nest inside a tighter atlas');
+const overview = galaxy.overview(preview,390,700);
+const edgeOn = galaxy.transform({...overview,angle:0,tilt:Math.PI/2-.18,roll:0},390,700);
+const elevations = preview.regions.filter(region=>region.id!=='personal-names').map(r=>edgeOn(r).y);
+assert(Math.max(...elevations)-Math.min(...elevations) > 60, 'The dictionary worlds occupy distinct levels when seen edge-on');
+const occupied = [new Map(),new Map()];
+function separate(point,region) {
+  for (const [view,slope] of [0,13].entries()) {
+    const cell = Math.floor(point.x/900)+','+Math.floor((point.y-slope*point.z)/900);
+    assert(!occupied[view].has(cell) || occupied[view].get(cell)===region, 'Worlds retain clear footprints overhead and at the opening pitch');
+    occupied[view].set(cell,region);
+  }
+}
 for (const point of preview.points) {
   const previous = original.byWord.get(point.word);
   assert.equal(point.node, previous.node);
   assert.equal(point.region, previous.region);
   assert.equal(point.cluster, previous.cluster);
   assert([point.x, point.y, point.z].every(Number.isFinite));
-  if (point.region === preview.names.region.index) continue;
-  const cell = Math.floor(point.x / 900) + ',' + Math.floor(point.y / 900);
-  assert(!occupied.has(cell) || occupied.get(cell) === point.region, 'Separate worlds occupy separate cells');
-  occupied.set(cell, point.region);
+  separate(point,point.region);
 }
 for (const [index, region] of preview.regions.entries()) {
   assert.equal(region.count, original.regions[index].count);
@@ -68,6 +78,7 @@ for (const node of model.nameMembers.values()) {
   assert(Math.abs((before.x - original.names.region.x) - (after.x - preview.names.region.x)) < 1e-8);
   assert(Math.abs((before.y - original.names.region.y) - (after.y - preview.names.region.y)) < 1e-8);
   assert.equal(before.z, after.z);
+  separate(after,preview.names.region.index);
 }
 preview.names.activate(false);
 assert.deepEqual([shared.x, shared.y, shared.z], home);

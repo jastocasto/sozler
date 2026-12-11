@@ -9,7 +9,7 @@ assert.equal(G.touchTurn({angle:0,distance:80},{angle:.025,distance:84}),0,'fing
 assert.equal(G.touchTurn({angle:.3,distance:12},{angle:1,distance:20}),0,'a nearly coincident pair has no stable angle');
 assert(Math.abs(G.touchTurn({angle:Math.PI-.06,distance:90},{angle:-Math.PI+.14,distance:95})-.20)<1e-10);
 
-function checkTwoFingers(h,width,height,initial){
+function checkTwoFingers(h,width,height,initial,landmark){
  const {$,window,pointer,runFrames}=h,read=()=>window.SozApp.inspect();
  const start={x:width*.48,y:height*.52},centre={x:start.x+21,y:start.y-17};
  const span=45,scale=1.4,turn=Math.PI/4;
@@ -35,8 +35,7 @@ function checkTwoFingers(h,width,height,initial){
  assert.equal(h.counts.frames,beforeFrames+1,'simultaneous pan, zoom and rotation share one projected frame');
  assert(!$('viewport').hasAttribute('transform'));
  assert(!$('atlasLabels').style.transform,'geographic labels remain upright');
- const frame=read(),[name,worldX,worldY,worldZ]=window.WORD_GALAXY_DATA.points[0];
- const actual=frame.screenPositions.find(word=>word.word===name),expected=project({x:worldX,y:worldY,z:worldZ});
+ const actual=read().screenPositions.find(point=>point.word===landmark.word),expected=project(landmark);
  assert(Math.hypot(actual.x-expected.x,actual.y-expected.y)<1e-6,'the visible atlas tracks the live camera before release');
  pointer('pointerup',22,right.x,right.y);
  assert.deepEqual(read().camera,live,'the committed pose matches the displayed pose');
@@ -122,11 +121,12 @@ for(const [width,height,reduced] of [[390,844,true],[1440,900,false]]){
  const inspect=()=>window.SozApp.inspect(), toggle=$('orbitToggle'), graph=$('graph');
  const key=(el,key)=>{const e=new window.Event('keydown',{bubbles:true,cancelable:true});e.key=key;el.dispatchEvent(e);};
  const first=inspect(),initial=first.camera;
+ const {regions,points}=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,h.model,window.SozWorldShapes.layout);
  const regionButtons=()=>new Map([...$('atlasLabels').querySelectorAll('[data-region]')].map(button=>[button.dataset.region,button]));
  const initialButtons=regionButtons(), boxes=[];
- assert.equal(initialButtons.size,window.WORD_GALAXY_DATA.regions.length,'all region names have room at these viewport sizes');
+ assert.equal(initialButtons.size,regions.length,'all region names have room at these viewport sizes');
  const project=G.transform(initial,width,height);
- for(const region of window.WORD_GALAXY_DATA.regions){
+ for(const region of regions){
   const button=initialButtons.get(region.id),style=button.style;
   const w=parseFloat(style.width),h=parseFloat(style.height),x=parseFloat(style.left)-w/2,y=parseFloat(style.top)-h/2;
   assert(boxes.every(b=>x+w<=b.x||x>=b.x+b.w||y+h<=b.y||y>=b.y+b.h),'callouts do not overlap');
@@ -145,7 +145,7 @@ for(const [width,height,reduced] of [[390,844,true],[1440,900,false]]){
   assert(bottom-top>height*.66&&right-left>width*.75,'portrait galaxy fills the chart in both dimensions');
   assert(top>=0&&left>=0&&right<=width&&bottom<=height,'every word fits');
  }
- checkTwoFingers(h,width,height,initial);
+ checkTwoFingers(h,width,height,initial,points[0]);
  assert(toggle&&!toggle.hidden);assert.equal(toggle.getAttribute('aria-pressed'),'false');
  toggle.click();assert.equal(toggle.getAttribute('aria-pressed'),'true');
  key(toggle,'ArrowRight');key(graph,'ArrowUp');runFrames(3);
@@ -157,7 +157,7 @@ for(const [width,height,reduced] of [[390,844,true],[1440,900,false]]){
  pointer('pointerdown',1,100,300);pointer('pointermove',1,155,320);pointer('pointerup',1,155,320);runFrames(2);
  const rotated=inspect().camera,screenDrag=G.touchOrbit(state.camera,55,20,width,height);
  assert.deepEqual({...rotated},screenDrag);assert.equal(rotated.x,initial.x);assert.equal(rotated.y,initial.y);
- const landmark=window.WORD_GALAXY_DATA.regions[0],beforeTurn=G.transform(rotated,width,height)(landmark);
+ const landmark=regions[0],beforeTurn=G.transform(rotated,width,height)(landmark);
  const step=Math.min(width,height)/2;
  for(let turn=1;turn<=4;turn++){
   pointer('pointerdown',6,44,241);pointer('pointermove',6,44+step,241);pointer('pointerup',6,44+step,241);

@@ -1,6 +1,6 @@
 // In Azerbaijani the dative names the upcoming hour. Keep this reading
 // separate from how long an activity lasted or how much time is left for it.
-import '../time-language.js?v=ef9080b3a9c39be5';
+import '../time-language.js?v=4f9bc9f4ec6f0257';
 const {numberWords,hourForm}=globalThis.SozTimeLanguage;
 const hours=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const until=hours.map((_,i)=>i?hourForm(i,'dative'):'');

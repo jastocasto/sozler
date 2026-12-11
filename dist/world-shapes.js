@@ -49,8 +49,9 @@ const profiles = {
   },
   world(t, across) {
     const y = 2 * t - 1;
-    const width = .064 + .77 * Math.abs(y) ** 1.35;
-    return [across * width + .14 * y, .87 * y, (Math.abs(y) - .5) * 170];
+    const waist = Math.hypot(y, .08) - .08;
+    const width = .064 + .84 * waist ** 1.35;
+    return [across * width + .14 * y, .87 * y, (waist - .5) * 170];
   },
   concepts(t, across) {
     const angle = TAU * 1.52 * t - .63;
@@ -59,10 +60,19 @@ const profiles = {
   }
 };
 
+// The atlas exaggerates altitude at overview scale. These three heights set
+// the centre and the rise along each local axis at a layout scale of 10,000.
+const terrain = {
+  descriptions: [290,-260,85], actions: [-270,315,-170], nature: [420,-175,250],
+  people: [-365,100,320], daily: [190,140,-220], culture: [-160,-240,-150],
+  society: [320,210,260], science: [-475,175,-210], world: [-185,-120,300],
+  concepts: [20,-175,150]
+};
+
 const cell = 900;
 const steps = [];
-for (let dy = -24; dy <= 24; dy++) {
-  for (let dx = -24; dx <= 24; dx++) steps.push([dx, dy]);
+for (let dy = -52; dy <= 52; dy++) {
+  for (let dx = -52; dx <= 52; dx++) steps.push([dx, dy]);
 }
 steps.sort(([ax, ay], [bx, by]) => ax * ax + ay * ay - bx * bx - by * by);
 
@@ -87,6 +97,7 @@ function shapeRegion(region, clusters, grouped) {
   const count = groups.reduce((total, group) => total + grouped[group.index].length, 0);
   const scale = Math.min(region.radius * .94, 105 * Math.sqrt(count));
   const profile = profiles[region.id];
+  const [altitude, riseX, riseY] = terrain[region.id];
   const points = [];
   let slot = 0;
   for (const group of groups) {
@@ -102,11 +113,70 @@ function shapeRegion(region, clusters, grouped) {
       const [x, y, z] = profile(t, across, strand);
       point.x = x * scale;
       point.y = y * scale;
-      point.z = z + .49 * (point.z - (group.z || 0));
+      const height = (altitude + riseX * x + riseY * y + 1.45 * z) * scale / 10000;
+      point.z = height + .49 * (point.z - (group.z || 0));
       points.push(point);
     }
   }
   return points;
+}
+
+function footprintPacker() {
+  // Protect actual ink both overhead and at the opening camera's pitch
+  // (vertical relief × tan(pitch) ≈ 13). Open space inside an arch stays usable.
+  const views = [0, 13].map(slope => ({slope, occupied: new Set()}));
+  const stride = 65536;
+  const key = (x, y) => x + stride * y;
+  let leftEdge = Infinity, rightEdge = -Infinity, topEdge = Infinity, bottomEdge = -Infinity;
+  return function place(points, anchor, fixed = false) {
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    const footprints = views.map(({slope}) => {
+      const cells = new Set();
+      for (const point of points) {
+        const x = Math.floor(point.x / cell), y = Math.floor((point.y - slope * point.z) / cell);
+        cells.add(key(x, y));
+        if (!slope) {
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+      }
+      return [...cells];
+    });
+    const homeX = Math.round(anchor.x / cell), homeY = Math.round(anchor.y / cell);
+    const fits = ([dx, dy]) => {
+      const offset = key(homeX + dx, homeY + dy);
+      return views.every(({occupied}, i) => footprints[i].every(pos => !occupied.has(pos + offset)));
+    };
+    let best = Infinity, position = [0, 0];
+    if (!fixed && Number.isFinite(rightEdge)) {
+      position = [rightEdge - left - homeX + 3, 0];
+      for (const candidate of steps) {
+        const [dx, dy] = candidate;
+        const x = homeX + dx, y = homeY + dy;
+        const width = Math.max(rightEdge, x + right) - Math.min(leftEdge, x + left);
+        const height = Math.max(bottomEdge, y + bottom) - Math.min(topEdge, y + top);
+        // The long map axis runs across a desktop and down a phone. Balance
+        // its footprint in that frame with distance from the world's neighbours.
+        const cost = width * width + 2.75 * height * height + 2 * (dx * dx + dy * dy);
+        if (cost < best && fits(candidate)) {
+          best = cost;
+          position = candidate;
+        }
+      }
+    }
+    const x = homeX + position[0], y = homeY + position[1], offset = key(x, y);
+    for (const [i, {occupied}] of views.entries()) {
+      for (const pos of footprints[i]) {
+        const at = pos + offset;
+        occupied.add(at);
+        occupied.add(at - 1); occupied.add(at + 1);
+        occupied.add(at - stride); occupied.add(at + stride);
+      }
+    }
+    leftEdge = Math.min(leftEdge, x + left); rightEdge = Math.max(rightEdge, x + right);
+    topEdge = Math.min(topEdge, y + top); bottomEdge = Math.max(bottomEdge, y + bottom);
+    return {x: x * cell, y: y * cell};
+  };
 }
 
 function layout(regions, clusters, points) {
@@ -114,39 +184,24 @@ function layout(regions, clusters, points) {
   for (const point of points) grouped[point.cluster].push(point);
   const shaped = regions.filter(region => Object.hasOwn(profiles, region.id))
     .sort((a, b) => b.count - a.count || a.index - b.index);
-  // Pack occupied parts of the new shapes, leaving the holes in loops and arches open.
-  const reserved = new Set();
-  let rightEdge = -Infinity;
+  if (!shaped.length) return;
+  const place = footprintPacker();
+  const fixed = points.filter(point => !Object.hasOwn(profiles, regions[point.region].id));
+  if (fixed.length) place(fixed, {x:0, y:0}, true);
   for (const region of shaped) {
     const words = shapeRegion(region, clusters, grouped);
     if (!words.length) continue;
-    const cells = new Map();
-    let left = Infinity;
+    const center = place(words, {x: region.x * .55, y: region.y * .55});
     for (const point of words) {
-      const x = Math.floor(point.x / cell), y = Math.floor(point.y / cell);
-      cells.set(x + ',' + y, [x, y]);
-      left = Math.min(left, x);
-    }
-    const footprint = [...cells.values()];
-    const homeX = Math.round(region.x / cell), homeY = Math.round(region.y / cell);
-    const [dx, dy] = steps.find(([dx, dy]) => footprint.every(([x, y]) =>
-      !reserved.has((x + homeX + dx) + ',' + (y + homeY + dy)))) || [rightEdge - left - homeX + 3, 0];
-    const centerX = homeX + dx, centerY = homeY + dy;
-    for (const [x, y] of footprint) {
-      rightEdge = Math.max(rightEdge, x + centerX);
-      for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) {
-        reserved.add((x + centerX + ix) + ',' + (y + centerY + iy));
-      }
-    }
-    for (const point of words) {
-      point.x += centerX * cell;
-      point.y += centerY * cell;
+      point.x += center.x;
+      point.y += center.y;
     }
     enclose(region, words, 300);
     for (const index of region.clusters) {
       if (grouped[index].length) enclose(clusters[index], grouped[index], 140);
     }
   }
+  return place;
 }
 
 const api = {layout};

@@ -383,7 +383,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=255922103448268c').catch(()=>null);
+const loadContext=()=>import('./context.js?v=3eacfa47de30acbe').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -427,7 +427,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=ec8f7ccddf3bd361');
+   const rules=await import('./rule-engine.js?v=244e1b0deb934f57');
    known=await rules.translateClause(standard,source,reviewed);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));

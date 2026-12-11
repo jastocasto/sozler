@@ -44,9 +44,9 @@ assert.equal($('studyHeading').textContent,'gözəl');
 assert($('studyPracticeContent').textContent.includes('What does this word mean?'));
 
 tab('home');
-assert.equal($('studyToday').querySelectorAll('.desk-tile').length,11);
-assert(!$('studyToday').querySelector('.desk-banks,.desk-progress'));
-$('studyToday').querySelector('.desk-media .desk-tile').click();
+assert.equal($('studyToday').querySelectorAll('.desk-tile').length,8);
+assert(!$('studyToday').querySelector('.desk-banks,.desk-progress,.desk-media,.desk-practice,.desk-translate'));
+go('#study/media');
 assert.equal($('studyMediaContent').querySelector('[target="_blank"]').rel,'noopener noreferrer');
 
 go('#study/media/akinchi-heritage');
@@ -54,7 +54,7 @@ assert($('studyMediaContent').textContent.includes('Bakıda memarlıq irsinin ta
 tab('settings');$('studyMinutes').value='15';$('studySpeaking').checked=false;
 $('studySaveSettings').click();
 assert($('studySettingsStatus').textContent.includes('updated'));
-tab('home');assert($('studyToday').textContent.includes('15 dəqiqəlik plan'));
+tab('home');assert(!$('studyToday').textContent.includes('dəqiqəlik plan'));
 assert($('studyToday').textContent.includes('0 / 10'));
 go('#study/resources');assert(!$('studyDaily').querySelector('[data-study-task="speaking"]'));
 
@@ -99,7 +99,7 @@ assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTa
 assert(!restored.$('search').disabled);
 restored.$('appTabs').querySelector('[data-app-tab="home"]').click();
 assert.equal(restored.window.SozApp.inspect().page,'study');
-assert(restored.$('studyToday').textContent.includes('15 dəqiqəlik plan'));
+assert.equal(restored.window.SozStudyUI.createStore(restored.model).settings().minutes,15);
 const restoredDoc=restored.window.document;
 assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Ana səhifə','Tərcümə','Ayarlar']);
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');

@@ -17,6 +17,8 @@ The owner's full rulebook is AGENTS.md in jastocasto/studio-os. These are the ru
 5. Never push to `soz-toxumasi` or deploy to production until the owner approves that change.
 6. After a change goes live, clean up Vercel with `scripts/prune_deployments.sh --yes` (run it without `--yes` first to see the plan). The owner's rule is to keep the live production deployment and the two production deployments before it, and delete older ones. Previews whose commit is already live are deleted; previews of work still waiting for approval are kept. The script needs a Vercel token for api.vercel.com; never write the token into a file or chat.
 
+Follow `DESIGN.md` for interface changes. Use the shared G2 continuous corners on new cards and rectangular controls.
+
 ## Owner data
 
 Vocabulary ratings, flashcard progress, bookmarks and reading pages live in the browser (localStorage, keys starting `soz-toxumasi:`) and, once connected, in the encrypted private save (`api/personal-save.mjs`, `dist/personal-save.js`). Never rename those keys or change the saved format without a migration and a test, or the owner loses progress. Never put secrets or the owner's private code in files, prompts or chat. No emojis.

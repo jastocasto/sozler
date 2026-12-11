@@ -5,7 +5,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>
 const baseGlyphRadius=36;
 // Alphabetical neighbours occupy successive stretches of a single curved band.
 // The centreline, its depth and its width change together as the reader orbits.
-function addNamesRegion(regions,clusters,points,members){
+function addNamesRegion(regions,clusters,points,members,place){
  if(!members?.size)return null;
  const existing=new Map(points.map(p=>[p.node.id,p])),shared=[],all=[...members];
  const scale=Math.sqrt(all.length),span=scale*205,width=scale*34,groupSize=Math.ceil(all.length/7);
@@ -45,8 +45,8 @@ function addNamesRegion(regions,clusters,points,members){
  // and culture. The wider circular camera frame may include adjacent territory.
  const neighbours=regions.filter(r=>['people','culture'].includes(r.id));
  const anchor=neighbours.length?{x:neighbours.reduce((s,r)=>s+r.x,0)/neighbours.length,y:neighbours.reduce((s,r)=>s+r.y,0)/neighbours.length}:{x:0,y:0};
- let center=null,best=Infinity;
- for(let x=-65000;x<=65000;x+=2000)for(let y=-65000;y<=65000;y+=2000){
+ let center=typeof place==='function'?place(sections.flatMap(s=>s.spots.map(p=>p.spot)),anchor):null,best=Infinity;
+ if(!center)for(let x=-65000;x<=65000;x+=2000)for(let y=-65000;y<=65000;y+=2000){
   const score=Math.hypot(x-anchor.x,y-anchor.y)+.35*Math.hypot(x,y);
   if(score>=best||regions.some(r=>Math.hypot(x-r.x,y-r.y)<6200))continue;
   if(sections.some(({middle,radius})=>clusters.some(c=>Math.hypot(x+middle.x-c.x,y+middle.y-c.y)<radius+c.radius+700)))continue;
@@ -97,9 +97,9 @@ function createAtlas(data,model,layout){
    points.push({word:node.w,x:Math.round(x+Math.cos(angle)*distance),y:Math.round(y+Math.sin(angle)*distance),z:0,cluster,region,node});
   }
  }
- layout?.(regions,clusters,points);
+ const placeNames=layout?.(regions,clusters,points);
  // Counts describe the words actually on this map (a model without the spelling layer has fewer).
- const names=addNamesRegion(regions,clusters,points,model.nameMembers);
+ const names=addNamesRegion(regions,clusters,points,model.nameMembers,placeNames);
  const tally=new Map();for(const p of points)tally.set(p.cluster,(tally.get(p.cluster)||0)+1);
  for(const [i,c] of clusters.entries())clusters[i]={...c,count:names?.region.index===c.region?c.count:tally.get(i)||0};
  for(const [i,r] of regions.entries())regions[i]={...r,count:r.id==='personal-names'?r.count:r.clusters.reduce((n,c)=>n+(tally.get(c)||0),0)};

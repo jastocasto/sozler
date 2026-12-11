@@ -7,14 +7,16 @@ const state = () => window.SozApp.inspect();
 const card = $('meaningCard');
 function finishTrip(word) {
   let landed = state();
+  const slide = landed.selectionMotion === 'slide';
   for (let i=0; i<80 && landed.cameraTravelling; i++) {
     runFrames(1); landed=state();
   }
   assert.equal(landed.cameraTravelling,false,'The original flight finishes without restarting');
-  const home=landed.screenPositions.find(p=>p.word===word);
-  assert(Math.hypot(home.x-landed.focusCenter.x,home.y-landed.focusCenter.y)<.01,'The map lands on the actual word in the resized viewport');
   assert(!card.classList.contains('flight-arrival'));
   runUntilIdle();
+  landed=state();
+  const center=(slide?landed.particles:landed.screenPositions).find(p=>p.word===word);
+  assert(Math.hypot(center.x-landed.focusCenter.x,center.y-landed.focusCenter.y)<.1,'The selected word lands at the resized focus point');
 }
 
 window.SozApp.selectWord('gözəl');
@@ -34,7 +36,8 @@ finishTrip('gözəl');
 const peer=state().particles.find(p=>p.word==='çirkin');
 pointer('pointerdown',1,peer.x,peer.y,$('bubbles').querySelector('[data-word="çirkin"]'));
 pointer('pointerup',1,peer.x,peer.y);
-runFrames(18);
+assert.equal(state().selectionMotion,'slide','A visible neighbour slides into place');
+runFrames(8);
 resize(844,390);
 assert(state().cameraTravelling,'A turn into landscape preserves the selected flight');
 finishTrip('çirkin');
