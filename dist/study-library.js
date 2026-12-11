@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 
-const levels=Object.freeze(['Heç','Az','Babat','Rahat']);
+const levels=Object.freeze(['Heç','Az','Babat','Rahat','Tam']);
 const collator=new Intl.Collator('az');
 const numbers=new Intl.NumberFormat('en');
 const pageSize=15;
@@ -149,7 +149,7 @@ function mount({host,study,model,openWord,getWord=word=>model.byWord.get(word),o
     addWord(n.w);renderResults({word:n.w,action:'practice'});
    });
    actions.append(add);
-  }else if(record.rating!==3){
+  }else if(record.rating!==4){
    const practice=button('Practice','study-button study-secondary',()=>practiceWord(n.w));
    practice.dataset.action='practice';
    practice.setAttribute('aria-label','Practice '+n.w);
@@ -304,9 +304,9 @@ function mount({host,study,model,openWord,getWord=word=>model.byWord.get(word),o
    }
   }else{
    switcher.append(button('Word banks','study-button',openBanks));
-   if(activeBank<3){
-    const review=button('Review this bank','study-cta',()=>reviewBank(activeBank));
-    review.disabled=!study.reviewCards({level:activeBank,dueOnly:false}).length;switcher.append(review);
+   if(activeBank<4){
+    const review=button('Kartlarla məşq et','study-cta',()=>reviewBank(activeBank));
+    review.lang='az';review.disabled=!study.bankWords(activeBank).length;switcher.append(review);
    }
   }
   const description=note('');container.append(description);
@@ -462,7 +462,7 @@ function mount({host,study,model,openWord,getWord=word=>model.byWord.get(word),o
    const top=ranked.slice(0,limit);
    if(!top.length||limit===5000&&ranked.length<=1000)continue;
    const rated=top.filter(n=>byWord.get(n.w)?.rating!=null);
-   const proficient=rated.filter(n=>byWord.get(n.w).rating===3).length;
+   const proficient=rated.filter(n=>byWord.get(n.w).rating>=3).length;
    bars.append(progressRow('Most frequent '+numbers.format(top.length)+' words',rated.length,top.length,count(proficient,'word')+' you rate proficient'));
   }
   coverage.append(bars);container.append(coverage,skills(study.lessons()));

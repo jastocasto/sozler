@@ -772,7 +772,7 @@ function mapFromStudy(word,readingPage){
  const node=model.resolveWord(word);if(!node)return;
  const back=$('mapReaderReturn');
  const screen=window.SozStudyUI.readRoute(location.hash);
- const deck=screen&&/^vocab\/(?:new|review(?:\/[0-3])?)$/u.test(screen);
+ const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
  const comparison=screen==='compare';
  back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison;

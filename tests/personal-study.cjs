@@ -21,7 +21,7 @@ assert.equal(screen(),'map');
 const mapRatings=$('mapStudyRatings'),mapButtons=[...mapRatings.querySelectorAll('button')];
 assert.equal($('sheetToggle').getAttribute('aria-expanded'),'false');
 assert(!mapRatings.closest('[hidden]'));
-assert.deepEqual(mapButtons.map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
+assert.deepEqual(mapButtons.map(b=>b.textContent),['Heç','Az','Babat','Rahat','Tam']);
 assert(!mapRatings.hasAttribute('data-rated'));
 mapButtons[0].click();
 assert.equal(mapButtons[0].getAttribute('aria-pressed'),'true');
@@ -29,7 +29,7 @@ mapButtons[0].click();
 assert.equal(mapButtons[0].getAttribute('aria-pressed'),'true');
 mapButtons[2].click();
 assert(mapRatings.hasAttribute('data-rated'));
-assert.deepEqual(mapButtons.map(b=>b.getAttribute('aria-pressed')),['false','false','true','false']);
+assert.deepEqual(mapButtons.map(b=>b.getAttribute('aria-pressed')),['false','false','true','false','false']);
 assert.equal(doc.querySelector('.word-node.selected .proficiency-mark').getAttribute('data-rating'),'2');
 $('sheetToggle').click();
 $('mapStudyLibrary').click();
@@ -93,14 +93,21 @@ const restoredDoc=restored.window.document;
 assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Ana səhifə','Tərcümə','Ayarlar']);
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
 restored.$('studyToday').querySelector('.desk-vocab .desk-tile').click();
+assert.equal(restored.$('studyHeading').textContent,'Söz ehtiyatı','Word practice opens the vocabulary page');
+assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-bank-grid .vocab-bank span:not(.rating-dot)')].map(b=>b.textContent),['Heç','Az','Babat','Rahat','Tam']);
+restoredDoc.querySelector('.vocab-deck-tile[data-deck="new"]').click();
+assert.equal(restored.$('studyHeading').textContent,'Yeni sözlər');
+assert(restored.$('deckVocabKind')&&restored.$('deckWordLevel'),'The new-word choices sit on the new-words page');
 assert.equal(restoredDoc.querySelector('.vocab-new').textContent,'Yeni');
-assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
+assert.deepEqual([...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat','Tam']);
 restored.model.ensureText();
 function reveal() {
  const card=restoredDoc.querySelector('.vocab-card');
  assert(!card.querySelector('textarea'));
  assert.equal(card.querySelector('.vocab-drop-targets'),card.lastElementChild);
- assert.equal(restoredDoc.querySelectorAll('.vocab-session [data-rating]').length,4);
+ assert.equal(restoredDoc.querySelectorAll('.vocab-session [data-rating]').length,5);
+ const blue=card.querySelector('.vocab-rate[data-rating="4"]');
+ assert.equal(blue.disabled,!card.querySelector('.vocab-recall'),'Blue opens only on the English side');
  const flip=card.querySelector('.vocab-reveal'),front=card.querySelector('.vocab-prompt'),back=card.querySelector('.vocab-answer');
  const counts=()=>[...restoredDoc.querySelectorAll('.vocab-drop-targets .vocab-rate strong')].map(b=>b.textContent);
  const before=counts(), toolbar=card.querySelector('.vocab-card-tools');
@@ -130,7 +137,7 @@ function reveal() {
  assert(!dialog.hasAttribute('open'));
  assert.deepEqual(counts(),before,'Flipping the card or inspecting dictionary variants must never grade it');
  assert(card.querySelector('.vocab-definition[lang="az"]').textContent);
- assert.deepEqual([...card.querySelectorAll('.vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat']);
+ assert.deepEqual([...card.querySelectorAll('.vocab-rate .vocab-session-label')].map(b=>b.textContent),['Heç','Az','Babat','Rahat','Tam']);
 }
 function press(key) {
  const event=new restored.window.Event('keydown',{bubbles:true,cancelable:true});
@@ -177,22 +184,36 @@ for(let bank=1;bank<=3;bank++){
   else restoredDoc.querySelector('.vocab-rate[data-rating="'+bank+'"]').click();
   if(bank===1&&i===9)restoredDoc.querySelector('.vocab-repeat').click();
   const pile=restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="'+Math.min(2,bank)+'"] strong');
-  assert(Number(pile.textContent)>=i+1||bank===3);
+  assert(bank===3||Number(pile.textContent)>=i+1);
  }
 }
+// Green on the Azerbaijani side is green at once; the English side waits for another day or the green bank.
+assert.equal(restoredDoc.querySelector('.vocab-finish-title').textContent,'Təkrar bitdi');
+openVocabulary(restored);
+assert(restored.$('studyVocab').textContent.includes('10 / 10 söz'));
+assert.equal(restoredDoc.querySelector('.vocab-bank[data-rating="3"] strong').textContent,'10');
+restoredDoc.querySelector('.vocab-bank[data-rating="3"]').click();
+assert.equal(restored.$('studyHeading').textContent,'Rahat','A bank opens its practice cards');
 assert(restoredDoc.querySelector('.vocab-prompt h2[lang="en"]'));
-assert(!restoredDoc.querySelector('.vocab-new'));
+assert(restoredDoc.querySelector('.vocab-recall'));
+assert(!restoredDoc.querySelector('.vocab-prompt .vocab-new:not(.vocab-recall)'));
+assert.equal(restoredDoc.querySelector('.vocab-session-count').textContent,'0 / 10');
+const pileCount=level=>Number(restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="'+level+'"] strong').textContent);
+const yellowBefore=pileCount(2),blueBefore=pileCount(4);
 reveal();
 press('ArrowLeft');
-assert.equal(restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="1"] strong').textContent,'1');
+assert.equal(pileCount(2),yellowBefore+1);
 reveal();
 press('y');
-assert.equal(restoredDoc.querySelector('.vocab-drop-targets .vocab-rate[data-rating="3"] strong').textContent,'1');
+assert.equal(pileCount(4),blueBefore+1);
+assert.equal(restoredDoc.querySelector('.vocab-session-count').textContent,'2 / 10');
+const group=restored.$('deckGroup');
+assert.deepEqual([...group.options].map(o=>o.textContent),['Hamısı · 8 söz','Son əlavə olunan 10']);
 openVocabulary(restored);
-assert(restored.$('studyVocab').textContent.includes('10 / 10 yeni söz məşq etdin'));
-restoredDoc.querySelector('.vocab-bank[data-rating="3"]').click();
-assert(restoredDoc.querySelector(`[data-word="${taught[1]}"]`),'A successful final recall puts the word in the proficient bank');
-assert(!restoredDoc.querySelector(`[data-word="${taught[0]}"]`),'A failed final recall keeps the word in the deck');
+restoredDoc.querySelector('.vocab-bank[data-rating="4"]').click();
+assert.equal(restored.$('studyHeading').textContent,'Tam','Blue opens its word list');
+assert(restoredDoc.querySelector(`[data-word="${taught[8]}"]`),'A successful English check puts the word in blue');
+assert(!restoredDoc.querySelector(`[data-word="${taught[9]}"]`),'A missed English check moves the word back');
 assert(!restoredDoc.querySelector('.study-word-row [data-action="practice"]'));
 restored.window.location.hash='#w=g%C3%B6z%C9%99l';
 restored.window.dispatchEvent(new restored.window.Event('hashchange'));
@@ -284,11 +305,8 @@ assert(reader.querySelector('.reader-leaf').textContent.includes('Mənim düzəl
 store.setSettings({newWords:10});
 window.dispatchEvent(new window.Event('pageshow'));
 openVocabulary(h);
-choose('vocabNewWordLevel','A2');
-assert.equal($('studyVocab').querySelector('.study-cta').textContent,'10 söz öyrən');
-tab('home');
-assert.equal($('homeNewWordLevel').value,'A2');
-$('studyToday').querySelector('.desk-vocab .desk-tile').click();
+$('studyVocab').querySelector('.vocab-deck-tile[data-deck="new"]').click();
+choose('deckWordLevel','A2');
 h.model.ensureText();
 const a2Words=new Set();
 for(let i=0;i<10;i++){
@@ -302,12 +320,14 @@ for(let i=0;i<10;i++){
  assert.equal(card.querySelector('.vocab-word-level').textContent,'A2');
  assert(card.querySelector('.vocab-answer h2[lang="en"]').textContent);
  a2Words.add(key);
- card.querySelector('.vocab-rate[data-rating="3"]').click();
+ card.querySelector('.vocab-rate[data-rating="2"]').click();
 }
 assert.equal(a2Words.size,10);
 openVocabulary(h);
-assert.equal($('vocabNewWordLevel').value,'A2');
-choose('vocabNewWordLevel','A1');
+$('studyVocab').querySelector('.vocab-deck-tile[data-deck="new"]').click();
+assert.equal($('deckWordLevel').value,'A2');
+choose('deckWordLevel','A1');
+openVocabulary(h);
 $('studyVocab').querySelector('.vocab-repeat').click();
 assert.equal($('studyVocab').querySelector('.vocab-word-level').textContent,'A2','Changing the level preserves the cards already in today’s drill');
 console.log('PASS study navigation, daily card and bank flow, level-filtered decks, usage metadata, map mastery, and attached media and reading sources.');

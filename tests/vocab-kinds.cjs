@@ -5,7 +5,7 @@ const {$,model,window}=h,book=window.SozPhraseBook,catalog=window.SozStudyVocab.
 const store=window.SozStudyUI.createStore(model),session=$('studyVocab');
 function go(hash){window.location.hash=hash;window.dispatchEvent(new window.Event('hashchange'));}
 function choose(id,value){const select=$(id);select.value=value;select.dispatchEvent(new window.Event('change',{bubbles:true}));}
-function start(){ $('studyToday').querySelector('.desk-vocab .desk-tile').click(); }
+function start(){ go('#study');$('studyToday').querySelector('.desk-vocab .desk-tile').click();session.querySelector('.vocab-deck-tile[data-deck="new"]').click(); }
 function prompt(){return session.querySelector('.vocab-prompt h2')?.textContent;}
 function rate(level){session.querySelector('.vocab-rate[data-rating="'+level+'"]').click();}
 function updated(){store.refresh();window.dispatchEvent(new window.Event('pageshow'));}
@@ -32,8 +32,9 @@ for(const track of ['A1','A2','B1','B2','C1','C2','rank-1','rank-2','rank-10']){
  assert(ranks.every((rank,i)=>!i||ranks[i-1]<=rank),track+' must introduce the most frequent remaining verb first');
 }
 
-choose('homeNewWordLevel','rank-2');choose('homeVocabKind','verbs');
-assert.equal($('homeNewWordLevel').value,'rank-2');start();
+start();assert.equal($('studyHeading').textContent,'Yeni sözlər');
+choose('deckVocabKind','verbs');choose('deckWordLevel','rank-2');
+assert.equal($('deckWordLevel').value,'rank-2');
 const newVerbs=[];
 for(let i=0;i<2;i++){
  const word=prompt();newVerbs.push(word);
@@ -45,20 +46,21 @@ const first=prompt();
 assert.equal(first,'ab-hava');session.querySelector('.vocab-reveal').click();
 assert.equal(session.querySelector('.vocab-answer h2').textContent,book.find(first).english);
 assert.equal(session.querySelector('.vocab-answer .vocab-definition').textContent,book.find(first).az);rate(1);
-go('#study');assert.equal($('homeVocabKind').value,'phrases');
-assert.equal($('homeNewWordLevel').value,'auto');
-assert(!$('homeNewWordLevel').querySelector('option[value="rank-2"]'));
-choose('homeNewWordLevel','A2');start();
+start();assert.equal($('deckVocabKind').value,'phrases');
+assert.equal($('deckWordLevel').value,'auto');
+assert(!$('deckWordLevel').querySelector('option[value="rank-2"]'));
+choose('deckWordLevel','A2');
 const second=prompt();assert.equal(book.find(second).level,'A2');assert.notEqual(first,second);rate(2);
-go('#study');choose('homeVocabKind','verbs');assert.equal($('homeNewWordLevel').value,'rank-2');
-choose('homeVocabKind','phrases');assert.equal($('homeNewWordLevel').value,'A2');
+choose('deckVocabKind','verbs');assert.equal($('deckWordLevel').value,'rank-2');
+choose('deckVocabKind','phrases');assert.equal($('deckWordLevel').value,'A2');
 
 go('#study/vocab/repeat');assert.equal(prompt(),first);
 choose('deckVocabKind','verbs');assert.equal(prompt(),newVerbs[0]);
 store.refresh();assert.equal(store.summary().today.newCards,4);
 store.rateWord('qismət olsa',0);store.rateWord('axmaq',0);store.rateWord('kitab',0);
 updated();
-go('#study/vocab/review/0');assert.equal(prompt(),'axmaq');
+go('#study/vocab/review/0');assert.equal(window.location.hash,'#study/vocab/bank/0','Older bank links open the bank cards');
+assert.equal($('studyHeading').textContent,'Heç');assert.equal(prompt(),'axmaq');
 session.querySelector('.vocab-reveal').click();assert.equal(session.querySelector('.vocab-answer h2').textContent,'to flow');
 choose('deckVocabKind','phrases');assert.equal(prompt(),'qismət olsa');
 assert(session.querySelector('.vocab-word-meta').textContent.includes('Danışıq dili'));
@@ -68,7 +70,7 @@ session.querySelector('.vocab-details-button').click();assert(session.querySelec
 session.querySelector('dialog .close-button').click();
 rate(2);assert(!prompt(),'Other word kinds stay out when the filtered bank is finished.');
 store.refresh();assert.equal(store.word('qismət olsa').rating,2);assert.equal(store.word('qismət'),null);
-go('#study/vocab/bank/2');const row=$('studyLibraryContent').querySelector('[data-word="qismət olsa"]');assert(row);
+go('#study/vocab/list/2');const row=$('studyLibraryContent').querySelector('[data-word="qismət olsa"]');assert(row);
 row.querySelector('.study-word-name').click();
 const phrasePage=$('studyPhrases');
 const selected=[...phrasePage.querySelectorAll('.phrase-entry')].find(entry=>entry.open);
@@ -78,7 +80,7 @@ phrasePage.querySelector('.phrase-controls .study-button').click();
 phrasePage.querySelector('#phrase-answer').value='Nə olursa olsun!';
 phrasePage.querySelector('.phrase-drill .study-button').click();
 assert(phrasePage.querySelector('.weekly-feedback').textContent.includes('Düzdür!'));
-go('#study');choose('homeVocabKind','verbs');
+start();choose('deckVocabKind','verbs');
 go('#study/phrases/'+encodeURIComponent('bomba kimi'));
 phrasePage.querySelector('.phrase-flashcard').click();assert.equal(prompt(),'bomba kimi');
 assert.equal($('studyHeading').textContent,'İfadə kartı');
@@ -117,8 +119,9 @@ assert.equal(h.errors.length,0);
 const fresh=boot({hash:'#study',width:390,height:844,reduced:true}),host=fresh.$('studyVocab');
 const own=fresh.window.SozStudyUI.createStore(fresh.model);own.rateWord(rankedVerbs[1].w,2);
 fresh.window.dispatchEvent(new fresh.window.Event('pageshow'));
-fresh.$('homeVocabKind').value='verbs';fresh.$('homeVocabKind').dispatchEvent(new fresh.window.Event('change'));
 fresh.$('studyToday').querySelector('.desk-vocab .desk-tile').click();
+host.querySelector('.vocab-deck-tile[data-deck="new"]').click();
+fresh.$('deckVocabKind').value='verbs';fresh.$('deckVocabKind').dispatchEvent(new fresh.window.Event('change'));
 const expected=rankedVerbs.filter(n=>n.w!==rankedVerbs[1].w);
 for(let i=0;i<12;i++){
  if(i===10)host.querySelector('.vocab-card-actions .study-cta').click();

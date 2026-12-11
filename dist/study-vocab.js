@@ -117,6 +117,7 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   meter.setAttribute('aria-label', label);
   return meter;
  }
+ const bankRoute=level=>level===4?'vocab/list/4':'vocab/bank/'+level;
  function coverage(summary) {
   const panel = element('section', 'study-section vocab-coverage');
   const heading = element('div', 'study-section-heading');
@@ -126,8 +127,8 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   panel.append(heading, wordMeter(assessed, summary.totalWords, 'Atlas words rated'));
   const bar = element('div', 'vocab-coverage-ratings');
   levels.forEach((label, level) => {
-   const counter = rating(level, label, () => navigate('vocab/bank/' + level), 'vocab-count');
-   counter.append(element('strong', '', number.format(summary.ratings[level])));
+   const counter = rating(level, label, () => navigate(bankRoute(level)), 'vocab-count');
+   counter.lang='az';counter.append(element('strong', '', number.format(summary.ratings[level])));
    bar.append(counter);
   });
   panel.append(bar, button('View progress', 'study-text-link', () => navigate('progress')));
@@ -166,35 +167,43 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   study.extendNewCards();
   navigate('vocab/new');
  }
+ function deckTile(name, title, detail, action) {
+  const tile=button('','vocab-deck-tile',action);
+  tile.dataset.deck=name;tile.lang='az';
+  tile.append(element('span','vocab-deck-title',title),element('span','vocab-deck-detail',detail));
+  return tile;
+ }
  function dailyDecks(summary) {
-  const {target, started, completed, due, newWordLevel, learnLabel} = status(summary), grid = element('div', 'vocab-decks');
-  const fresh = element('section', 'study-section vocab-deck-tile');
-  fresh.append(element('h2', '', 'New words'), element('p', '', completed + ' / ' + target + ' yeni söz məşq etdin'),
-   wordMeter(completed, target, 'Bu gün məşq etdiyin yeni sözlər'));
-  const start = button(completed >= target ? 'Daha 10 söz' : started ? 'Continue new words' : learnLabel,
-   'study-cta', completed >= target ? moreWords : () => navigate('vocab/new'));
-  const filter = levelPicker('vocabNewWordLevel',()=>{if (!started && !start.disabled) start.textContent = status(summary).learnLabel;});
-  fresh.append(kindPicker('vocabKind',()=>{landing();host.querySelector('#vocabKind')?.focus();}),filter,start);
-  if(repeats().length)fresh.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
-  const review = element('section', 'study-section vocab-deck-tile');
-  review.append(element('h2', '', 'Review'), element('p', '', due ? words(due, 'word') + ' due today' : 'You’re caught up on reviews.'));
-  const next = button('Review due words', 'study-button', () => navigate('vocab/review'));
-  next.disabled = !due;
-  review.append(next);grid.append(fresh, review);
+  const {target, completed, due} = status(summary), grid = element('div', 'vocab-decks');
+  const more=completed>=target;
+  const fresh=deckTile('new','Yeni sözlər',completed+' / '+target+' söz'+(more?' · daha 10':''),more?moreWords:() => navigate('vocab/new'));
+  fresh.append(wordMeter(completed, target, 'Bu gün məşq etdiyin yeni sözlər'));
+  const review=deckTile('review','Təkrar',due?number.format(due)+' söz hazırdır':'Hamısı təkrarlanıb',() => navigate('vocab/review'));
+  review.disabled=!due;
+  grid.append(fresh, review);
   return grid;
  }
  function landing() {
   const summary = study.summary(model.nodes.length), content = element('div', 'vocab-landing');
+  content.append(dailyDecks(summary));
+  if(repeats().length){
+   const again=button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat'));again.lang='az';content.append(again);
+  }
   const banks = element('section', 'study-section vocab-banks');
   const heading = element('div', 'vocab-bank-heading');
-  heading.append(element('h2', '', 'Word banks'), button('Find a word', 'study-text-link', () => navigate('words/find')));
+  heading.append(element('h2', '', 'Söz bankları'),element('p','study-note','Bankı seç, kartlarla məşq et.'));
+  heading.lang='az';
   const grid = element('div', 'vocab-bank-grid');
   levels.forEach((label, level) => {
-   const link = rating(level, label, () => navigate('vocab/bank/' + level), 'vocab-bank');
-   link.append(element('strong', '', words(summary.ratings[level], 'word')));grid.append(link);
+   const link = rating(level, label, () => navigate(bankRoute(level)), 'vocab-bank');
+   link.lang='az';link.append(element('strong', '', number.format(summary.ratings[level])));
+   link.setAttribute('aria-label',label+' · '+words(summary.ratings[level],'word')+(level===4?' · söz siyahısı':' · kartlarla məşq'));
+   grid.append(link);
   });
-  banks.append(heading, grid, button('All my words', 'study-text-link', () => navigate('words')));
-  content.append(dailyDecks(summary), banks, coverage(summary));host.replaceChildren(content);
+  const links=element('div','vocab-bank-links');links.lang='az';
+  links.append(button('Bütün sözlərim','study-text-link',() => navigate('words')),button('Söz tap','study-text-link',() => navigate('words/find')));
+  banks.append(heading, grid, links);
+  content.append(banks, coverage(summary));host.replaceChildren(content);
  }
  function flyToBank(word, level, from, added) {
   const bank=host.querySelector('.vocab-drop-targets [data-rating="'+level+'"]');
@@ -231,8 +240,19 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   if (day !== deckDay) { deckDay = day; skipped = new Set(); }
   return day;
  }
+ // A bank deck is fixed when it opens, so a group of ten stays the same ten words.
+ function bankList() { return study.bankWords(deck.level).filter(included); }
+ function snapshotBank() {
+  const all=bankList(),groups=Math.ceil(all.length/10);
+  if(deck.group!=='all'&&deck.group>=groups)deck.group=groups?groups-1:'all';
+  deck.keys=deck.group==='all'?all:all.slice(deck.group*10,deck.group*10+10);deck.done=new Set();
+ }
+ function bankLeft() {
+  return deck.keys.filter(key=>!deck.done.has(key)&&!skipped.has(key)&&included(key)&&(study.word(key)?.rating??4)<4);
+ }
  function nextWord(day, {target, started, newWordLevel}) {
   if(deck.mode==='phrase')return catalog.get(deck.word,'phrases');
+  if(deck.mode==='bank')return catalog.get(bankLeft()[0],kind())||null;
   if (deck.mode === 'new') {
    return started < target ? discover(day,skipped,newWordLevel,kind()) : null;
   }
@@ -255,7 +275,18 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   }
   host.append(sky);setTimeout(()=>sky.remove(),1500);
  }
+ function finishedBank(body){
+  const all=bankList(),groups=Math.ceil(all.length/10),next=deck.group==='all'?null:deck.group+1;
+  body.append(element('h2','vocab-finish-title',deck.keys.length?'Afərin! Bu kartlar bitdi':'Bu bankda söz yoxdur'));
+  if(deck.keys.length)body.append(element('p','',deck.keys.length+' kartı keçdin.'));
+  const controls=element('div','vocab-card-actions');
+  if(next!==null&&next<groups)controls.append(button('Növbəti 10 söz','study-cta',()=>{deck.group=next;snapshotBank();skipped=new Set();render(true);}));
+  if(deck.keys.length)controls.append(button('Yenidən','study-button',()=>{snapshotBank();skipped=new Set();render(true);}));
+  controls.append(button('Söz ehtiyatı','study-text-link',landFromDeck));
+  body.append(controls);
+ }
  function finished(body,{target,completed,due},justFinished){
+  if(deck.mode==='bank'){finishedBank(body);return;}
   const fresh=deck.mode==='new',goal=fresh&&completed>=target;
   const title=goal?'Afərin!':fresh?'Bu seçimdə yeni söz qalmayıb':'Təkrar bitdi';
   body.append(element('h2','vocab-finish-title',title));
@@ -263,14 +294,13 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    body.append(element('p','',completed+' yeni sözlə məşq etdin. Daha 10 sözlə davam etmək istəyirsən?'));
    if(justFinished)celebrate();
   }else if(fresh){
-   body.append(element('p','study-note','Başqa söz qrupu seç.'));
-   body.append(levelPicker('nextWordTrack',()=>{skipped=new Set();render(true);}));
+   body.append(element('p','study-note','Yuxarıda başqa söz qrupu və ya kart növü seç.'));
   }
   const controls=element('div','vocab-card-actions');
   if(goal)controls.append(button('Daha 10 söz','study-cta',()=>{
    study.extendNewCards();skipped=new Set();render(true);
   }));
-  controls.append(button(goal?'Bu günlük kifayətdir':'Söz banklarına qayıt','study-button',goal?()=>navigate('today'):landFromDeck));
+  controls.append(button(goal?'Bu günlük kifayətdir':'Söz ehtiyatına qayıt','study-button',goal?()=>navigate('today'):landFromDeck));
   if(goal&&repeats().length)controls.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
   if(fresh&&due)controls.append(button('Sözləri təkrarla','study-text-link',()=>navigate('vocab/review')));
   body.append(controls);
@@ -310,19 +340,25 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
  }
  function saveRating(prompt,grade) {
   let mode=deck.mode;
-  if(mode==='phrase'){
+  const recall=prompt.direction==='headword'?grade===4:null,options={selfReported:true,direct:true};
+  if(mode==='phrase'||mode==='bank'){
    study.refresh();
    const current=study.cardPrompt(prompt.key);
    if(current.day!==prompt.day||current.rating!==prompt.rating||current.previous!==prompt.previous||current.direction!==prompt.direction)return false;
    const today=study.summary().today;
-   if(prompt.rating===null&&today.newCards<today.cardTarget||study.newCardQueue().includes(prompt.key))mode='new';
+   if(mode==='phrase'&&(prompt.rating===null&&today.newCards<today.cardTarget||study.newCardQueue().includes(prompt.key)))mode='new';
+   else if(mode==='bank'){
+    // A bank card counts as today's review when one is open; otherwise it moves the word directly.
+    if(!study.checkCard(prompt,'review',recall,grade,options))study.rateWord(prompt.key,grade);
+    return true;
+   }
    else if(study.reviewCards({dueOnly:false}).includes(prompt.key))mode='review';
    else{
     // Outside a scheduled turn this is a direct bank rating, like the word sheet.
     study.rateWord(prompt.key,grade);return true;
    }
   }
-  return study.checkCard(prompt,mode==='repeat'?'new':mode,prompt.direction==='headword'?grade===3:null,grade,{selfReported:true,direct:true});
+  return study.checkCard(prompt,mode==='repeat'?'new':mode,recall,grade,options);
  }
  function withCardText(node, ready, fail) {
   const fallback=()=>model.primaryReady(node)?ready():fail();
@@ -412,7 +448,7 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    if (event.pointerId!==pointer) return;
    const target=dragging?targetAt(event):null;
    reset();
-   if (target) {dropHandled=true;rate(Number(target.dataset.rating),target.getBoundingClientRect());}
+   if (target&&!target.disabled) {dropHandled=true;rate(Number(target.dataset.rating),target.getBoundingClientRect());}
   });
   for (const type of ['pointercancel','lostpointercapture']) {
    flip.addEventListener(type,event=>{if(event.pointerId===pointer) reset();});
@@ -430,6 +466,10 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    seen.add(node.w);
    try { root.sessionStorage.setItem(seenKey,JSON.stringify([...seen].slice(-100))); } catch {}
    const badge=element('span','vocab-new','Yeni');badge.lang='az';front.append(badge);
+  }
+  if (reverse) {
+   const badge=element('span','vocab-new vocab-recall','İngiliscədən azərbaycancaya');badge.lang='az';
+   badge.title='Azərbaycanca sözü tapsan, «Tam» seç.';front.append(badge);
   }
   front.append(resultHeading(cue,reverse?'en':'az'));
   const answerTitle=resultHeading('',reverse?'az':'en');answerTitle.id='vocab-card-answer';
@@ -477,14 +517,18 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   }
   let showing=false, ready=false, waiting=false, requested=false;
   function rate(grade,from=scene.getBoundingClientRect()) {
-   if (!host.contains(body)||!deck) return;
+   if (!host.contains(body)||!deck||!Number.isInteger(grade)||grade<0||grade>4) return;
+   // Blue comes only from the English-to-Azerbaijani side.
+   if (grade===4&&!reverse) return;
    if (!saveRating(prompt,grade)) {
     render(true,'This card was already updated.');return;
    }
    onChange();
    if(deck.mode==='phrase'){navigate('phrases/'+encodeURIComponent(node.w));return;}
-   const updated=study.cardPrompt(node.w);
-   render(true,node.w+' · '+(updated.direction==='headword'?'Final check queued':levels[updated.rating]),true);
+   if(deck.mode==='bank')deck.done.add(node.w);
+   const updated=study.cardPrompt(node.w),level=updated.rating??grade;
+   const message=level===3&&!reverse?' · sonra ingiliscədən yoxlanacaq':level===4?' · bir daha təkrar olunmayacaq':'';
+   render(true,node.w+' · '+levels[level]+message,true);
    flyToBank(node.w,grade,from,updated.rating===grade && grade!==prompt.rating);
   }
   function show(answer) {
@@ -540,9 +584,10 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    if (!waiting) prepare();
   }
   scene.append(notice);body.replaceChildren(scene,tools,details);
-  for (const control of targets.children) control.disabled=false;
+  for (const control of targets.children) control.disabled=!reverse&&control.dataset.rating==='4';
+  if (!reverse) targets.children[4].title='Tam: ingiliscə tərəfdə yoxlanandan sonra';
   enableCardDrag(flip,scene,targets,rate);
-  cardKeys={reveal:turn,rate,step:up=>rate(reverse && up ? 3 : Math.max(0,Math.min(3,(prompt.rating??0)+(up?1:-1))))};
+  cardKeys={reveal:turn,rate,step:up=>rate(reverse && up ? 4 : Math.max(0,Math.min(3,(prompt.rating??0)+(up?1:-1))))};
   ready=fillAnswer();
   prepare();
  }
@@ -573,18 +618,13 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   stopVoice();flight?.cancel();cardKeys=null;
   const day=updateDay(), summary=study.summary(model.nodes.length),counts=status(summary),node=nextWord(day,counts);
   const content = element('div','vocab-session');
-  const toolbar = element('div','vocab-session-tools'), {target, completed, due} = counts;
-  if(deck.mode==='phrase')toolbar.append(button('İfadə kitabı','study-text-link',()=>navigate('phrases/'+encodeURIComponent(deck.word))));
-  else toolbar.append(button('Vocabulary','study-text-link',landFromDeck),kindPicker('deckVocabKind',()=>{render();host.querySelector('#deckVocabKind')?.focus();}));
-  if (deck.mode === 'new') toolbar.append(element('span','vocab-session-count',completed+' / '+target+' yeni söz'));
-  else if (deck.mode === 'repeat') toolbar.append(element('span','vocab-session-count',repeats().length+' söz'));
-  else if (deck.mode === 'review'&&deck.level === undefined) toolbar.append(element('span','vocab-session-count',words(due,'word')+' due'));
+  content.append(sessionTools(counts));
   const card=element('section','study-section vocab-card'), body=element('div','vocab-card-content');
   const targets=ratingButtons(summary.ratings,level=>{
    if (node) cardKeys?.rate(level);
-   else navigate('vocab/bank/'+level);
+   else navigate(bankRoute(level));
   },!node);
-  card.append(body);if(node)card.append(targets);content.append(toolbar,card);
+  card.append(body);if(node)card.append(targets);content.append(card);
   const feedback = element('p','vocab-feedback',message);feedback.setAttribute('role','status');
   content.append(feedback);host.replaceChildren(content);
   if (!node) { finished(body,counts,afterRating);if (moveFocus) body.querySelector('button')?.focus?.({preventScroll:true});return; }
@@ -600,14 +640,53 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    if (moveFocus) body.querySelector('.vocab-reveal')?.focus?.({preventScroll:true});
   }
  }
+ function sessionTools({target, completed, due}) {
+  const tools=element('div','vocab-session-tools'),bar=element('div','vocab-session-bar');
+  tools.append(bar);
+  if(deck.mode==='phrase'){
+   const back=button('← İfadə kitabı','study-text-link vocab-back',()=>navigate('phrases/'+encodeURIComponent(deck.word)));back.lang='az';
+   bar.append(back);return tools;
+  }
+  const back=button('← Söz ehtiyatı','study-text-link vocab-back',landFromDeck);back.lang='az';bar.append(back);
+  let count='';
+  if (deck.mode === 'new') count=completed+' / '+target+' yeni söz';
+  else if (deck.mode === 'repeat') count=repeats().length+' söz';
+  else if (deck.mode === 'review') count=number.format(due)+' söz hazırdır';
+  else if (deck.mode === 'bank') count=deck.done.size+' / '+deck.keys.length;
+  const amount=element('span','vocab-session-count',count);amount.lang='az';bar.append(amount);
+  const filters=element('div','vocab-session-filters');
+  filters.append(kindPicker('deckVocabKind',()=>{
+   if(deck.mode==='bank')snapshotBank();
+   render();host.querySelector('#deckVocabKind')?.focus();
+  }));
+  if(deck.mode==='new')filters.append(levelPicker('deckWordLevel',()=>{skipped=new Set();render();host.querySelector('#deckWordLevel')?.focus();}));
+  if(deck.mode==='bank')filters.append(groupPicker());
+  tools.append(filters);
+  return tools;
+ }
+ function groupPicker() {
+  const all=bankList(),filter=element('label','vocab-level-filter vocab-group-filter'),select=element('select');
+  select.id='deckGroup';select.setAttribute('aria-label','Hansı sözlər');
+  const add=(value,label)=>{const option=element('option','',label);option.value=value;option.selected=value===String(deck.group);select.append(option);};
+  add('all','Hamısı · '+number.format(all.length)+' söz');
+  for(let group=0;group*10<all.length;group++)add(String(group),group===0?'Son əlavə olunan 10':'Son '+(group*10+1)+'–'+Math.min(all.length,group*10+10));
+  select.addEventListener('change',()=>{
+   deck.group=select.value==='all'?'all':Number(select.value);snapshotBank();skipped=new Set();
+   render();host.querySelector('#deckGroup')?.focus();
+  });
+  filter.append(element('span','','Hansı sözlər'),select);
+  return filter;
+ }
  function open(mode, level, word) {
-  deck = {mode, level, word};skipped = new Set();render();
+  deck = {mode, level, word};skipped = new Set();
+  if (mode==='bank') { deck.group='all';snapshotBank(); }
+  render();
  }
  document.addEventListener('keydown',event=>{
   if (!cardKeys||!deck||event.defaultPrevented||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
       event.target.closest?.('input,textarea,select,dialog,[contenteditable="true"]')||document.querySelector('dialog[open]')) return;
   const key=event.key.toLowerCase(), yes=key==='arrowright'||key==='y', no=key==='arrowleft'||key==='n';
-  if (/^[1-4]$/.test(key)) { event.preventDefault();cardKeys.rate(Number(key)-1); }
+  if (/^[1-5]$/.test(key)) { event.preventDefault();cardKeys.rate(Number(key)-1); }
   else if (yes||no) { event.preventDefault();cardKeys.step(yes); }
   else if (cardKeys.reveal&&key===' '&&!event.target.closest?.('button,a,summary')) {
    event.preventDefault();cardKeys.reveal();

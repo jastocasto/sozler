@@ -29,7 +29,7 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   r.rateWord('gözəl', 0); r.rateWord('gözəl', 1); r.rateWord('gözəl', 2); r.rateWord('gözəl', 3);
   assert.equal(r.rateWord('gözəl', 3), false);
   r.trackWord('görüş');
-  assert.deepEqual(r.summary(90856).ratings, [0, 0, 0, 1]);
+  assert.deepEqual(r.summary(90856).ratings, [0, 0, 0, 1, 0]);
   assert.equal(r.summary(90856).unassessed, 90855);
   assert.equal(r.summary(90856).inLibraryUnrated, 1);
   assert.equal(r.summary().today.ratings, 1);
@@ -37,7 +37,7 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   r.rateWord('gözəl', 0);
   assert.equal(r.summary().today.proficientChange, 0);
   r.rateWord('gözəl', null);
-  assert.deepEqual(r.summary().ratings, [0, 0, 0, 0]);
+  assert.deepEqual(r.summary().ratings, [0, 0, 0, 0, 0]);
   assert.equal(r.summary(90856).unassessed, 90856);
   r.setSettings({minutes:25, speaking:false});
   r.setContext('gözəl', {text:'  Bu necə gözəl söhbətdir!  ', source:'https://example.org/audio', seconds:74});
@@ -53,7 +53,7 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   assert.throws(() => r.setContext('gözəl', {source:'https://name:password@example.com/file'}));
   assert.throws(() => r.setContext('gözəl', {seconds:-1}));
   assert.throws(() => r.setContext('gözəl', {text:'A'.repeat(601)}));
-  assert.throws(() => r.rateWord('gözəl', 4));
+  assert.throws(() => r.rateWord('gözəl', 5));
   assert.throws(() => r.setSettings({minutes:0}));
   const restored = repo();
   restored.importJSON(r.exportJSON());
@@ -215,7 +215,7 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   assert.throws(() => limited.trackWord('yox'));
   assert.throws(() => limited.record({id:'r',kind:'lesson',key:'unavailable',channel:'recall',correct:true}));
   assert.equal(limited.plan({words:['yox','gözəl'], lessons:['no','lesson-one']}).length, 2);
-  assert.deepEqual(limited.summary().ratings, [0,0,0,0]);
+  assert.deepEqual(limited.summary().ratings, [0,0,0,0,0]);
   const future = repo();
   future.rateWord('gözəl', 2);
   future.rateWord('future-headword', 3);
@@ -242,43 +242,75 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   levels.slice(1).forEach((word, i) => assert(r.rateCard(word, i+1, 'new')));
   assert.equal(r.rateCard('əlavə', 1, 'new'), false, 'A direct deck URL cannot exceed the daily goal');
   assert.equal(r.rateCard('çalar', 0, 'new'), false);
-  assert.deepEqual(r.summary().ratings, [1, 1, 1, 1]);
+  assert.deepEqual(r.summary().ratings, [1, 1, 1, 1, 0]);
   assert.equal(r.summary().today.newCards, 4);
-  assert.deepEqual(levels.map(word => r.word(word).due), ['2026-12-11','2026-12-13','2026-12-17',null]);
-  assert.deepEqual(r.reviewCards({dueOnly:false}), levels.slice(0,3));
+  assert.deepEqual(levels.map(word => r.word(word).due), ['2026-12-11','2026-12-13','2026-12-17','2026-12-13'], 'Green returns for its English check');
+  assert.deepEqual(r.reviewCards({dueOnly:false}), ['çalar','təəssürat','gözəl','təşəbbüs']);
   assert.deepEqual(r.reviewCards(), []);
+  assert.deepEqual(r.bankWords(3), ['gözəl']);
   const restored = repo();restored.importJSON(r.exportJSON());
   assert.equal(restored.summary().today.newCards, 4);
-  assert.deepEqual(restored.reviewCards({dueOnly:false,level:3}), []);
+  assert.deepEqual(restored.reviewCards({dueOnly:false,level:3}), ['gözəl']);
   atDay('2026-12-11');
   assert.deepEqual(restored.reviewCards(), ['çalar']);
   assert.equal(restored.summary().dueCards, 1);
   assert(restored.rateCard('çalar', 3, 'review'));
-  assert.equal(restored.word('çalar').due, null);
+  assert.equal(restored.word('çalar').due, '2026-12-14');
+  assert.deepEqual(restored.bankWords(3), ['çalar','gözəl'], 'The newest word in a bank comes first');
   assert.equal(restored.summary().today.reviewCards, 1);
   assert.equal(restored.rateCard('çalar', 0, 'review'), false);
   answer(restored, 'optional', 'gözəl', 'recognize', false);
   assert.equal(restored.word('gözəl').evidence.recognize.attempts, 1);
-  assert.equal(restored.word('gözəl').due, null, 'Optional quiz evidence does not put a proficient word back in review');
+  assert.equal(restored.word('gözəl').due, '2026-12-13', 'Optional quiz evidence does not move a green word’s English check');
+  assert(restored.rateCard('təşəbbüs', 4, 'review'));
+  assert.equal(restored.word('təşəbbüs').due, null, 'Blue is never scheduled again');
   atDay('2026-12-19');
-  assert(!restored.plan({kind:'word',words:levels,extra:true}).some(item => item.key==='gözəl'||item.key==='çalar'));
-  restored.rateWord('gözəl', 1);
-  assert(restored.reviewCards().includes('gözəl'), 'Lowering your own rating makes a word eligible again');
+  assert(!restored.plan({kind:'word',words:levels,extra:true}).some(item => ['gözəl','çalar','təşəbbüs'].includes(item.key)));
+  assert(!restored.reviewCards().includes('təşəbbüs'));
+  assert.equal(restored.rateCard('təşəbbüs', 2, 'review'), false);
+  restored.rateWord('təşəbbüs', 1);
+  assert(restored.reviewCards().includes('təşəbbüs'), 'Lowering your own rating makes a word eligible again');
 }
 
 {
   const r=repo(), word='eyham', options={direct:true,selfReported:true};
-  for (const [level,direction,rating] of [[0,'meaning',0],[2,'meaning',2],[3,'headword',2],[0,'meaning',0],[3,'headword',2],[3,'meaning',3]]) {
+  for (const [level,direction,rating] of [[0,'meaning',0],[2,'meaning',2],[3,'headword',3],[0,'meaning',0],[3,'headword',3],[3,'headword',3],[4,'meaning',4]]) {
     const prompt=r.cardPrompt(word);
-    const recall=prompt.direction==='headword' ? level===3 : null;
+    const recall=prompt.direction==='headword' ? level===4 : null;
     assert(r.checkCard(prompt,'new',recall,level,options));
     assert(!r.checkCard(prompt,'new',recall,level,options));
     assert.equal(r.cardPrompt(word).direction,direction);
     assert.equal(r.word(word).rating,rating);
   }
+  assert.equal(r.word(word).due,null);
+  assert.equal(r.checkCard(r.cardPrompt(word),'new',null,2,options),false,'A blue word is finished');
+  assert.throws(()=>r.checkCard(r.cardPrompt('təklif'),'new',null,4,options),/category/,'The Azerbaijani side cannot jump to blue');
   const restored=repo();
   restored.importJSON(r.exportJSON());
   assert.deepEqual(restored.word(word),r.word(word));
+}
+
+{
+  // Journals written before blue existed: green on the meaning side was held as yellow until the
+  // English check, and a passed check was stored as green with correct === true.
+  atDay('2026-12-15');
+  const at=time, legacy=JSON.stringify({format:'sozler-personal-study',version:1,events:[
+   {id:'m1',at,order:0,op:'flashcard',kind:'word',key:'eyham',deck:'new',value:{direction:'meaning',correct:null,previous:null,selfReported:true,direct:true,grade:3}},
+   {id:'h1',at:at+1,order:0,op:'flashcard',kind:'word',key:'eyham',deck:'new',value:{direction:'headword',correct:true,previous:'m1',selfReported:true,direct:true,grade:3}},
+   {id:'m2',at:at+2,order:0,op:'flashcard',kind:'word',key:'şərh',deck:'new',value:{direction:'meaning',correct:null,previous:null,selfReported:true,direct:true,grade:3}},
+   {id:'r1',at:at+3,order:0,op:'rating',kind:'word',key:'gözəl',value:3}
+  ]});
+  const r=repo();r.importJSON(legacy);
+  assert.equal(r.word('eyham').rating,4,'A passed English check from an older journal is blue');
+  assert.equal(r.word('şərh').rating,3,'Green on the meaning side is green, not yellow');
+  assert.equal(r.cardPrompt('şərh').direction,'headword');
+  assert.equal(r.word('gözəl').rating,3);
+  assert.equal(r.cardPrompt('gözəl').direction,'headword','An older green rating still gets its English check');
+  assert.deepEqual(r.summary().ratings,[0,0,0,2,1]);
+  assert.deepEqual(r.newCardQueue(),[],'A word that turned green today waits for a later day');
+  assert(!r.reviewCards({dueOnly:false}).includes('şərh'));
+  atDay('2026-12-18');
+  assert.deepEqual(r.reviewCards(),['gözəl','şərh']);
 }
 
 {
@@ -294,7 +326,8 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   assert.equal(r.summary().today.newMastered,0,'Green on the meaning side opens the final check');
   assert.equal(r.cardPrompt(familiar).direction,'headword');
   assert(!r.checkCard(r.cardPrompt('əlavə'),'new',true,3),'Repeating the set does not add words beyond the daily goal');
-  assert.deepEqual(r.newCardQueue(),[difficult,familiar]);
+  assert.equal(r.word(familiar).rating,3,'Green on the meaning side is green straight away');
+  assert.deepEqual(r.newCardQueue(),[difficult],'A word that turned green waits for a later English check');
   assert.deepEqual(r.reviewCards({dueOnly:false}),[],'In-progress new cards belong to their daily deck');
 
   const otherTab = repo(storage);
@@ -302,21 +335,22 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   assert(r.checkCard(before,'new',true,3));
   assert.equal(r.word(difficult).rating,1,'Red can advance only one step');
   assert(!otherTab.checkCard(before,'new',true,3),'A stale tab cannot submit the previous turn');
-  assert.deepEqual(r.newCardQueue(),[familiar,difficult],'The attempted word returns at the end of the round');
+  assert.deepEqual(r.newCardQueue(),[difficult],'The attempted word returns at the end of the round');
   assert(r.checkCard(r.cardPrompt(familiar),'new',false));
   assert(r.word(familiar).cardRecall);
+  assert.equal(r.word(familiar).rating,3);
   assert.equal(r.summary().today.newMastered,0);
-  assert.deepEqual(r.newCardQueue(),[difficult,familiar]);
+  assert.deepEqual(r.newCardQueue(),[difficult]);
 
   const restored = repo();
   restored.importJSON(r.exportJSON());
-  assert.deepEqual(restored.newCardQueue(),[difficult,familiar]);
+  assert.deepEqual(restored.newCardQueue(),[difficult]);
   assert(restored.checkCard(restored.cardPrompt(difficult),'new',true,3));
   assert.equal(restored.word(difficult).rating,2,'Orange advances to yellow');
   assert.equal(restored.cardPrompt(difficult).direction,'meaning');
   assert(restored.checkCard(restored.cardPrompt(difficult),'new',true,3));
   assert.equal(restored.cardPrompt(difficult).direction,'headword');
-  assert.equal(restored.word(difficult).rating,2,'Green is pending until unaided recall succeeds');
+  assert.equal(restored.word(difficult).rating,3,'Green until the English check succeeds');
   assert(restored.checkCard(restored.cardPrompt(difficult),'new',true));
   assert(restored.checkCard(restored.cardPrompt(familiar),'new',true));
   assert.equal(restored.word(familiar).evidence.recall.attempts,2);
@@ -330,13 +364,15 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   const yesterday = interrupted.cardPrompt(familiar);
   atDay('2026-12-21');
   assert(!interrupted.checkCard(yesterday,'new',true),'A turn belongs to its Baku study day');
-  assert(interrupted.reviewCards().includes(familiar),'A pending final check can be resumed the next day');
+  assert(!interrupted.reviewCards().includes(familiar));
+  atDay('2026-12-23');
+  assert(interrupted.reviewCards().includes(familiar),'The English check comes back three days later');
   assert(interrupted.checkCard(interrupted.cardPrompt(familiar),'review',true));
-  assert.equal(interrupted.word(familiar).rating,3);
-  assert.deepEqual(interrupted.reviewCards(),[]);
+  assert.equal(interrupted.word(familiar).rating,4);
+  assert.deepEqual(interrupted.reviewCards(),[difficult],'Only the orange word is still due');
 }
 
-console.log('PASS personal ratings, repeating flashcards, final recall, proficient-word retirement, evidence, spaced reviews, concurrent journals, backup recovery and storage failures.');
+console.log('PASS personal ratings, repeating flashcards, green and the English check before blue, older journals, blue retirement, evidence, spaced reviews, concurrent journals, backup recovery and storage failures.');
 
 {
  const saved=new TestStorage(), r=repo(saved), initialDay=time;

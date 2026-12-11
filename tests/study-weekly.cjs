@@ -4,19 +4,21 @@ const h=boot({hash:'#study',reduced:false}),{$,window,model}=h;
 const go=(hash)=>{window.location.hash=hash;window.dispatchEvent(new window.Event('hashchange'));};
 const change=select=>select.dispatchEvent(new window.Event('change'));
 const rate=grade=> $('studyVocab').querySelector('.vocab-rate[data-rating="'+grade+'"]').click();
-const picker=$('homeNewWordLevel');
+// The home card opens the vocabulary page; the new-word choices live on the new-words page.
+const openNew=()=>{$('studyToday').querySelector('.desk-vocab button').click();$('studyVocab').querySelector('.vocab-deck-tile[data-deck="new"]').click();};
+openNew();
+assert.equal($('studyHeading').textContent,'Yeni sözlər');
+const picker=$('deckWordLevel');
 assert.equal(picker.value,'auto');
 assert.equal(picker.querySelectorAll('option').length,17);
 for(let band=1;band<=10;band++){
- const select=$('homeNewWordLevel');select.value='rank-'+band;change(select);
- $('studyToday').querySelector('.desk-vocab button').click();
+ const select=$('deckWordLevel');select.value='rank-'+band;change(select);
  const key=$('studyVocab').querySelector('h2').textContent;
  const rank=model.frequency(model.byWord.get(key)).rank;
  assert.equal(rank,(band-1)*1000+1,'First rank in band '+band);
- go('#study');
 }
-$('homeNewWordLevel').value='auto';change($('homeNewWordLevel'));
-$('studyToday').querySelector('.desk-vocab button').click();model.ensureText();
+go('#study');openNew();
+$('deckWordLevel').value='auto';change($('deckWordLevel'));model.ensureText();
 const words=[];
 for(let i=1;i<=10;i++){
  const key=$('studyVocab').querySelector('h2').textContent;words.push(key);

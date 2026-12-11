@@ -9,13 +9,16 @@ for(const item of items){
  assert.equal(item.sentence.split('___').length,2);
  assert.equal(new Set([item.answer,...item.others]).size,3);
 }
-const home=$('studyToday'),picker=$('homeNewWordLevel');
-picker.value='A2';picker.dispatchEvent(new window.Event('change'));
+const home=$('studyToday');
 home.querySelector('.desk-vocab .desk-tile').click();
+assert.equal(window.location.hash,'#study/vocab');
+$('studyVocab').querySelector('.vocab-deck-tile[data-deck="new"]').click();
 assert.equal(window.location.hash,'#study/vocab/new');
-assert.match($('studyVocab').textContent,/A2/);
-go('#study');
-assert.equal($('homeNewWordLevel').value,'A2');
+const picker=$('deckWordLevel');
+picker.value='A2';picker.dispatchEvent(new window.Event('change'));
+assert.match($('studyVocab').querySelector('.vocab-word-level').textContent,/A2/);
+go('#study');go('#study/vocab/new');
+assert.equal($('deckWordLevel').value,'A2');
 const desk=$('studyCloze');
 go('#study/grammar/until');
 const data=()=>items.find(i=>i.cue===desk.querySelector('.cloze-cue').textContent);

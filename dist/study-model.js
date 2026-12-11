@@ -7,7 +7,10 @@ const prefix = 'soz-toxumasi:study:v1:';
 const channels = ['recognize', 'listen', 'recall', 'use'];
 const conditions = ['normal', 'slower', 'replay', 'transcript', 'independent', 'supported'];
 const intervals = [1, 3, 7, 14, 30, 60, 120, 180];
-const cardIntervals = [1, 3, 7];
+// Red, orange and yellow return after 1, 3 and 7 days. A green word returns after
+// 3 days for the English-to-Azerbaijani check; blue (Tam) is never scheduled again.
+const cardIntervals = [1, 3, 7, 3];
+const greenLevel = 3, blueLevel = 4;
 const cardDecks = ['new', 'review'];
 const newWordLevels = Object.freeze(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
 const rankTracks = Object.freeze(Array.from({length:10}, (_, i) => 'rank-' + (i + 1)));
@@ -43,7 +46,7 @@ function checkedLabel(value, maximum, name) {
 }
 
 function checkedRating(rating) {
-  if (rating !== null && (!Number.isInteger(rating) || rating < 0 || rating > 3)) throw new Error('Invalid word rating');
+  if (rating !== null && (!Number.isInteger(rating) || rating < 0 || rating > blueLevel)) throw new Error('Invalid word rating');
   return rating;
 }
 
@@ -124,7 +127,7 @@ function newEvidence() {
 }
 
 function newItem(kind, key, day) {
-  return {kind, key, rating:null, added:day, last:null, updated:day, due:day, nextChannel:null,
+  return {kind, key, rating:null, added:day, last:null, updated:day, due:day, nextChannel:null, leveledAt:null,
     context:{text:'', source:'', seconds:null}, reading:null, cardRecall:false,
     evidence:Object.fromEntries(channels.map(channel => [channel, newEvidence()]))};
 }
@@ -186,18 +189,23 @@ function snapshot() {
 
 function applyRating(item, event, day, stats, awaitingRecall = false) {
   const before = item.rating, rating = event.value;
-  stats.proficientChange += Number(rating === 3) - Number(before === 3);
+  stats.proficientChange += Number(rating >= greenLevel) - Number(before >= greenLevel);
   item.rating = rating;
-  item.cardRecall = awaitingRecall;
+  // Green always waits for the English-to-Azerbaijani check that leads to blue.
+  item.cardRecall = rating === greenLevel;
+  if (rating !== before) item.leveledAt = [event.at, event.order || 0];
   if (rating !== null) stats.ratings.add(event.key);
   if (event.deck === 'new') stats.newCards.add(event.key);
   if (event.deck === 'review' && !awaitingRecall) stats.reviewCards.add(event.key);
 
-  if (rating === 3) {
+  if (rating === blueLevel) {
     item.due = null;
     item.nextChannel = null;
-  } else if (event.deck || before === 3) {
-    item.due = plusDays(day, awaitingRecall ? 1 : event.deck ? cardIntervals[rating] : 0);
+  } else if (rating === greenLevel) {
+    item.due = plusDays(day, cardIntervals[greenLevel]);
+    item.nextChannel = null;
+  } else if (event.deck || before >= greenLevel) {
+    item.due = plusDays(day, event.deck ? cardIntervals[rating] : 0);
     item.nextChannel = null;
   } else if (rating === 0 || !item.last) {
     item.due = plusDays(day, rating === 2 ? 3 : 0);
@@ -219,7 +227,7 @@ function applyAnswer(item, event, day, stats, schedule = true) {
     if (event.channel === 'use') stats.firstUse++;
   }
   // Optional exercises can still record evidence after a learner retires a word.
-  if (!schedule || item.rating === 3) return;
+  if (!schedule || item.rating >= greenLevel) return;
   // An easy recognition prompt must not postpone a previously missed listening or recall prompt.
   item.nextChannel = channels.filter(channel => item.evidence[channel].due)
     .sort((a,b) => item.evidence[a].due.localeCompare(item.evidence[b].due))[0];
@@ -236,7 +244,7 @@ function dailyCardTarget(state, dayStats) {
 
 function canCheckCard(state, work, event) {
   const {key, deck, value} = event, word = state.words.get(key), rating = word?.rating;
-  if ((work?.cardTurns.get(key)?.id ?? null) !== value.previous || rating === 3 ||
+  if ((work?.cardTurns.get(key)?.id ?? null) !== value.previous || rating === blueLevel ||
       Boolean(word?.cardRecall) !== (value.direction === 'headword')) return false;
   if (deck === 'review') return rating != null && !work?.reviewCards.has(key) && !inNewDrill(work, key);
   return work?.newCards.has(key) || rating == null && (work?.newCards.size ?? 0) < dailyCardTarget(state,work);
@@ -245,14 +253,16 @@ function canCheckCard(state, work, event) {
 function applyFlashcard(item, event, day, stats) {
   const {key, deck, value} = event, last = stats.cardTurns.get(key);
   stats.cardTurns.delete(key);
-  stats.cardTurns.set(key, {id:event.id, deck, level:last?.deck === deck ? last.level : item.rating});
+  stats.cardTurns.set(key, {id:event.id, deck, direction:value.direction, level:last?.deck === deck ? last.level : item.rating});
   if (value.direction === 'meaning') {
+    // The Azerbaijani side can reach green. Blue needs the English-to-Azerbaijani check.
     const grade = value.direct || item.rating === null ? value.grade : Math.min(value.grade, item.rating + 1);
-    applyRating(item, {...event, value:Math.min(grade,2)}, day, stats, grade === 3);
+    applyRating(item, {...event, value:Math.min(grade, greenLevel)}, day, stats, grade >= greenLevel);
   } else if (value.correct) {
-    applyRating(item, {...event, value:3}, day, stats);
+    applyRating(item, {...event, value:blueLevel}, day, stats);
   } else if (value.selfReported) {
-    applyRating(item, {...event,value:value.direct ? value.grade : Math.max(0,item.rating-1)},day,stats);
+    // Older journals lowered a pending word one step from yellow; green now stands where that yellow was.
+    applyRating(item, {...event,value:value.direct ? value.grade : Math.max(0,Math.min(item.rating,2)-1)},day,stats);
   }
   if (value.correct !== null) {
     const channel = value.direction === 'headword' ? 'recall' : 'recognize';
@@ -290,11 +300,13 @@ function checkedFlashcard(raw) {
   const value = {direction, correct, previous:previous === null ? null : checkedLabel(previous,400,'flashcard turn')};
   if (selfReported===true) value.selfReported=true;
   if (raw?.direct === true) {
-    const validResult = direction === 'meaning' ? correct === null : direction === 'headword' && correct === (grade === 3);
+    // Journals before blue existed recorded a passed check as green with correct === true.
+    const validResult = direction === 'meaning' ? correct === null && grade <= greenLevel :
+      direction === 'headword' && (correct === true ? grade >= greenLevel : correct === false && grade <= greenLevel);
     if (selfReported !== true || checkedRating(grade) === null || !validResult) throw new Error('Invalid category selection');
     return {...value, direct:true, grade};
   }
-  if (direction === 'meaning' && (typeof correct === 'boolean' || correct === null) && checkedRating(grade) !== null) {
+  if (direction === 'meaning' && (typeof correct === 'boolean' || correct === null) && checkedRating(grade) !== null && grade <= greenLevel) {
     return {...value, grade};
   }
   if (direction === 'headword' && typeof correct === 'boolean' && grade === undefined) return value;
@@ -309,7 +321,7 @@ function copyItem(item) {
     const counts = Object.entries(stat.conditions).map(([key, count]) => [key, {...count}]);
     evidence[channel] = {...stat, conditions:Object.fromEntries(counts)};
   }
-  return {...item, context:{...item.context}, reading:item.reading ? {...item.reading} : null, evidence};
+  return {...item, leveledAt:item.leveledAt ? [...item.leveledAt] : null, context:{...item.context}, reading:item.reading ? {...item.reading} : null, evidence};
 }
 
 function create(options = {}) {
@@ -474,18 +486,29 @@ function create(options = {}) {
     const word = itemKey('word', key), rating = data.words.get(word)?.rating;
     if (deck === 'new') {
       if (rating != null || (daily?.newCards.size ?? 0) >= dailyCardTarget(data,daily)) return false;
-    } else if (rating == null || rating === 3 || daily?.reviewCards.has(word)) return false;
+    } else if (rating == null || rating === blueLevel || daily?.reviewCards.has(word)) return false;
     return commit({op:'rating', kind:'word', key:word, value, deck});
   }
+  // A word that turned green on today's meaning card waits for a later day before its English check.
+  function greenToday(item, work) {
+    return item.rating === greenLevel && work?.cardTurns.get(item.key)?.direction === 'meaning';
+  }
   function availableCard(item, work) {
-    return item.rating !== null && item.rating < 3 && !work?.reviewCards.has(item.key) && !inNewDrill(work, item.key);
+    return item.rating !== null && item.rating < blueLevel && !work?.reviewCards.has(item.key) && !inNewDrill(work, item.key) && !greenToday(item, work);
   }
   function newCardQueue() {
     const data = current(), work = data.days.get(today());
     if (!work) return [];
     return [...work.newCards].filter(key => !work.cardTurns.has(key))
       .concat([...work.cardTurns.keys()].filter(key => work.newCards.has(key)))
-      .filter(key => available('word',key) && data.words.get(key)?.rating !== 3);
+      .filter(key => available('word',key) && data.words.get(key)?.rating < greenLevel);
+  }
+  // Words in one bank, most recently placed there first.
+  function bankWords(level) {
+    checkedRating(level);
+    return [...current().words.values()].filter(item => item.rating === level && available('word', item.key))
+      .sort((a,b) => (b.leveledAt?.[0] ?? 0) - (a.leveledAt?.[0] ?? 0) || (b.leveledAt?.[1] ?? 0) - (a.leveledAt?.[1] ?? 0) || a.key.localeCompare(b.key, 'az'))
+      .map(item => item.key);
   }
   function cardPrompt(key) {
     const data = current(), day = today(), item = data.words.get(key);
@@ -505,8 +528,8 @@ function create(options = {}) {
     const data = current(), day = today(), work = data.days.get(day);
     const order = new Map([...work?.cardTurns.keys() ?? []].map((key,index)=>[key,index]));
     return [...data.words.values()].filter(item => available('word', item.key) && availableCard(item, work) &&
-      (level === undefined || (item.cardRecall ? work?.cardTurns.get(item.key)?.level ?? item.rating : item.rating) === level) &&
-      (!dueOnly || item.cardRecall || item.due && item.due <= day))
+      (level === undefined || item.rating === level) &&
+      (!dueOnly || item.due && item.due <= day))
       .sort((a,b) => (order.get(a.key) ?? -1) - (order.get(b.key) ?? -1) ||
         (a.due || '').localeCompare(b.due || '') || a.rating - b.rating || a.key.localeCompare(b.key, 'az'))
       .map(item => item.key);
@@ -535,14 +558,14 @@ function create(options = {}) {
     return {added, duplicates:incoming.length - added, reconciled, total:events.size};
   }
   function summary(totalWords) {
-    const data = current(), day = today(), work = data.days.get(day), ratings = [0, 0, 0, 0];
+    const data = current(), day = today(), work = data.days.get(day), ratings = [0, 0, 0, 0, 0];
     let dueWords=0, dueCards=0, dueLessons=0, tracked=0, lessonCount=0;
     for (const item of data.words.values()) {
       if (!available('word', item.key)) continue;
       tracked++;
       if (item.rating !== null) ratings[item.rating]++;
       if (item.due && item.due <= day) dueWords++;
-      if ((item.cardRecall || item.due && item.due <= day) && availableCard(item, work)) dueCards++;
+      if (item.due && item.due <= day && availableCard(item, work)) dueCards++;
     }
     for (const item of data.lessons.values()) {
       if (!available('lesson', item.key)) continue;
@@ -554,7 +577,7 @@ function create(options = {}) {
     return {day, totalWords:total, tracked, assessed, unassessed:Math.max(0, total - assessed), inLibraryUnrated:tracked - assessed,
       ratings, due:dueWords + dueLessons, dueWords, dueCards, dueLessons, lessonCount,
       today:{...dailyTotals(work || newDay(day)), cardTarget:dailyCardTarget(data,work),
-        newMastered:[...work?.newCards ?? []].filter(key => available('word',key) && data.words.get(key)?.rating === 3).length},
+        newMastered:[...work?.newCards ?? []].filter(key => available('word',key) && data.words.get(key)?.rating === blueLevel).length},
       history:[...data.days.values()].map(dailyTotals).sort((a,b) => a.day.localeCompare(b.day))};
   }
   function plan({words = [], lessons = [], kind = null, accept = null, limit, newLimit, extra = false} = {}) {
@@ -574,7 +597,7 @@ function create(options = {}) {
     const remaining = Math.max(0, budget - (extra ? 0 : completed(work.words, work.lessons)));
     const fresh = Math.max(0, bound(newLimit, Math.max(2, Math.ceil(data.settings.minutes / 4))) - (extra ? 0 : completed(work.firstWords, work.firstLessons)));
     const overdue = [...data.words.values(), ...data.lessons.values()]
-      .filter(item => inScope(item.kind, item.key) && item.due && item.due <= day && (!(item.kind === 'word' ? work.words : work.lessons).has(item.key) ||
+      .filter(item => inScope(item.kind, item.key) && item.due && item.due <= day && !(item.kind === 'word' && item.rating >= greenLevel) && (!(item.kind === 'word' ? work.words : work.lessons).has(item.key) ||
         item.nextChannel && item.evidence[item.nextChannel].last !== day))
       .sort((a,b) => a.due.localeCompare(b.due) || a.added.localeCompare(b.added) || a.key.localeCompare(b.key, 'az'));
     const result = overdue.slice(0, remaining).map(item => ({kind:item.kind, key:item.key, reason:'due', channel:item.nextChannel}));
@@ -604,7 +627,7 @@ function create(options = {}) {
       if (!work || work.newCards.size < target) return false;
       return commit({op:'extraCards', value:target+10},at);
     },
-    day:today, plan, summary, reviewCards, rateCard, newCardQueue, cardPrompt, checkCard,
+    day:today, plan, summary, reviewCards, rateCard, newCardQueue, bankWords, cardPrompt, checkCard,
     refresh:() => {refresh(); persist();},
     wordRatings:() => new Map([...current().words.values()].filter(item => item.rating !== null && available('word', item.key)).map(item => [item.key,item.rating])),
     status:() => ({persistent:!issue && !invalidShards.size, reason:invalidShards.size ? 'invalid-data' : issue, pending:pending.size}),
@@ -627,7 +650,7 @@ function create(options = {}) {
   };
 }
 
-const api = {create, dayKey, channels:[...channels], newWordLevels, rankTracks};
+const api = {create, dayKey, channels:[...channels], newWordLevels, rankTracks, greenLevel, blueLevel};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SozStudyModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

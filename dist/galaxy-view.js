@@ -1,7 +1,7 @@
 /* A persistent canvas atlas with a bounded, accessible SVG physics layer. */
 (function(root){
 'use strict';
-const proficiencyColours=['#b83235','#bc541c','#9b760b','#28754c'];
+const proficiencyColours=['#b83235','#bc541c','#9b760b','#28754c','#2a63b4'];
 const minDetailScale=.16,maxDetailScale=6;
 function mount({model,onSelect,onView,motionPreference='system',layout}){
  const G=root.WordGalaxy,P=root.WordPhysics,C=root.ConnectionLayout,types=root.WordWeb.types,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';

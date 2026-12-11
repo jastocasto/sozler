@@ -103,9 +103,8 @@
 .reader-lookup-more summary { min-height:34px; padding:5px 0; cursor:pointer; }
 .reader-search { margin-top:8px; }
 .reader-search input { flex:1 1 185px; min-width:0; }
-.reader-ratings.vocab-ratings { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.study-page .reader-ratings .vocab-rate { display:block; }
-.reader-ratings .vocab-rate::before { content:''; display:inline-block; width:.6rem; height:.6rem; border-radius:50%; background:var(--rating); margin-right:6px; }
+.reader-ratings.vocab-ratings { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+.study-page .reader-ratings .vocab-rate { display:block; padding:6px 1px; text-align:center; font-size:.78rem; }
 .reader-practice { max-width:670px; margin:0 auto; padding:2px 8px 34px; }
 .study-page .reader-practice h2 { margin:20px 0 7px; }
 .reader-practice-location { color:#69563a; font-size:.88rem; }

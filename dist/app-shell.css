@@ -17,6 +17,7 @@
  --mastery-az:#f59038;
  --mastery-babat:var(--gold);
  --mastery-rahat:var(--green);
+ --mastery-tam:#5b9cf0;
  --app-tab-base:65px;
  --app-tabs-height:calc(var(--app-tab-base) + env(safe-area-inset-bottom,0px));
  --app-content-height:calc(100dvh - var(--app-tabs-height));
@@ -30,6 +31,7 @@
 [data-rating="1"] { --rating:var(--mastery-az); }
 [data-rating="2"] { --rating:var(--mastery-babat); }
 [data-rating="3"] { --rating:var(--mastery-rahat); }
+[data-rating="4"] { --rating:var(--mastery-tam); }
 body { background:var(--app-ivory); color:var(--app-ink); }
 .app-launch .galaxy-studio { visibility:hidden; }
 .app-loading { display:none; }
@@ -159,7 +161,7 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 .sheet-toggle #meaningWord,.search-word-heading strong,.poetry-card strong,.poem-heading h2,.personal-name summary {font-family:var(--word-font)}
 .study-page .vocab-definition[lang="en"] {font-family:var(--word-font)}
 .vocab-word-meta,.poetry-card small {font-size:var(--meta-text-size);color:var(--app-muted)}
-.design-ratings {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:1rem 0}
+.design-ratings {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:1rem 0}
 .design-ratings span {background:var(--rating);color:var(--mastery-ink);font:650 var(--action-text-size)/1.2 var(--app-font);padding:.7rem 0;text-align:center;border-radius:7px}
 #dismissWord {display:grid;place-items:center;padding:0;width:44px;height:44px;flex:none;border:0;background:transparent;color:var(--app-ink);cursor:pointer}
 #dismissWord svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
