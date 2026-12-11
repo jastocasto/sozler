@@ -6,22 +6,25 @@ const {parseHTML}=require('linkedom');
 const {fetchJSON}=require('./layers.cjs');
 const WordWeb=require('../dist/model.js');
 const Study=require('../dist/study-model.js');
+require('../dist/time-language.js');
 
 const model=WordWeb.restoreModel(fetchJSON('soz-core.json'),{fetchJSON});
 const {window}=parseHTML('<main id="view"></main>');
 window.WordWeb=WordWeb;
-window.SozStudyContent=[{id:'why-it-happened',skill:'Giving a reason'}];
+window.SozTimeLanguage=globalThis.SozTimeLanguage;
 const host=window.document.getElementById('view');
 window.HTMLElement.prototype.showModal=function(){this.setAttribute('open','');};
 window.HTMLElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new window.Event('close'));};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/study-library.js'),'utf8'),{window,clearTimeout,setTimeout,URL});
+for(const source of ['study-library.js','study-vocab-progress.js']){
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist',source),'utf8'),{window,clearTimeout,setTimeout,URL});
+}
 const values=new Map(),storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
 let when=Date.parse('2026-11-26T19:59:00Z');
 const createStudy=()=>Study.create({storage,now:()=>when,validWord:w=>model.byWord.has(w)});
 const study=createStudy(),actions=[];
 const mount=store=>window.SozStudyLibrary.mount({host,study:store,model,
  openWord:w=>actions.push(['map',w]),practiceWord:w=>actions.push(['practice',w]),
- savedWords:()=>new Set(['gözəl','eşitmək']),onChange:()=>actions.push(['change'])});
+ onChange:()=>actions.push(['change'])});
 const ui=mount(study);
 const one=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)];
 const click=(label,scope=host)=>{const b=[...scope.querySelectorAll('button')].find(b=>b.textContent===label);assert(b,label);b.click();};
@@ -35,7 +38,6 @@ function search(text){
  input.value=text;input.dispatchEvent(new window.Event('input'));
  const key=new window.Event('keydown');key.key='Enter';input.dispatchEvent(key);
 }
-const row=w=>all('.study-word-row').find(el=>el.dataset.word===w);
 const tableRows=()=>all('.study-library-table tbody tr');
 const tableRow=w=>tableRows().find(el=>el.dataset.word===w);
 function details(w){
@@ -45,22 +47,18 @@ function details(w){
 
 ui.library();
 assert.equal(study.words().length,0);
-click('Find a word');
-assert.equal(all('.study-word-row').length,2);
-click('Add to library',row('gözəl'));
-assert.equal(study.word('gözəl').rating,null,'A bookmark can be collected without assigning knowledge');
-search('guzel');
-assert.equal(all('.study-word-row')[0].dataset.word,'gözəl','The same atlas alias resolves to the canonical headword');
-select(row('gözəl').querySelector('select'),'3');
+assert(!host.textContent.includes('Find words'));
+study.trackWord('gözəl');ui.library();
+const rated=details('gözəl');
+select(rated.querySelector('select'),'3');
 assert.equal(study.word('gözəl').rating,3);
-assert(row('gözəl').querySelector('[data-action="practice"]'),'A green word still has its English check');
-select(row('gözəl').querySelector('select'),'4');
+assert(rated.querySelector('[data-action="practice"]'),'A green word still has its English check');
+select(rated.querySelector('select'),'4');
 assert.equal(study.word('gözəl').rating,4);
-assert(!row('gözəl').querySelector('[data-action="practice"]'),'A blue word just needs a library entry');
-select(row('gözəl').querySelector('select'),'2');
-click('Practice',row('gözəl'));click('gözəl',row('gözəl'));
+assert(!rated.querySelector('[data-action="practice"]'),'A blue word just needs a library entry');
+select(rated.querySelector('select'),'2');
+click('Practice',rated);rated.close();click('gözəl',tableRow('gözəl'));
 assert.deepEqual(actions.slice(-2),[['practice','gözəl'],['map','gözəl']]);
-click('My words');
 const ownDetails=details('gözəl');
 select(ownDetails.querySelector('select'),'');ownDetails.close();
 assert.equal(study.word('gözəl').rating,null);
@@ -69,12 +67,6 @@ const unrated=details('gözəl');
 select(unrated.querySelector('select'),'0');unrated.close();
 assert.equal(study.word('gözəl').rating,0);assert(!tableRow('gözəl'));
 select(one('[aria-label="Filter your library"]'),'0');assert(tableRow('gözəl'));
-click('Find words');search('');click('Rate common words');
-const placement=one('.study-placement-word').textContent;
-click('Babat');assert.equal(study.word(placement).rating,2);assert.notEqual(one('.study-placement-word').textContent,placement);
-const skipped=one('.study-placement-word').textContent;
-click('Skip this word');assert.equal(study.word(skipped),null);
-click('Finish rating');assert(!one('.study-placement-word'));
 
 study.setContext('gözəl',{text:'Hava necə də gözəldir! <img src=x>',source:'https://example.com/talk',seconds:0});
 study.record({id:'rec-1',kind:'word',key:'gözəl',channel:'recognize',correct:true});
@@ -110,16 +102,25 @@ window.SozLibraryMap={mount({document,records}){
 click('Personal Kainat');assert.deepEqual(shown,['gözəl']);
 click('List');assert.equal(one('input[type="search"]').value,'beautiful');
 assert.deepEqual(tableRows().map(r=>r.dataset.word),['gözəl']);
-restored.progress();
-assert.deepEqual(all('.study-metric strong').map(n=>n.textContent),['1','1','1'],'Only independent first-pass evidence contributes to the personal proficiency criterion');
-assert(all('.study-coverage-count')[0].textContent.endsWith(model.nodes.length.toLocaleString('en-US')));
-assert.equal(all('.study-week-day').length,7);
-assert.deepEqual(all('.study-week-day').slice(-2).map(n=>n.querySelector('time').getAttribute('datetime')),['2026-11-26','2026-11-27']);
-assert.equal(all('.study-week-day').at(-1).querySelector('strong').textContent,'4');
-assert(one('.study-week-gains').textContent.includes('1 new word understood on the first listen'));
-assert(one('.study-week-gains').textContent.includes('1 new word used independently in a sentence'));
-assert(one('.study-week-gains').textContent.includes('1 more in your self-rated proficient group'));
-assert.deepEqual(all('.study-grammar-skills dt').map(n=>n.textContent),['Giving a reason']);
-assert(all('.study-grammar-skills dd')[0].textContent.includes('1 production'));
-assert(!host.textContent.includes('radio-clip'));
-console.log('PASS personal library enrollment, shared map and list search, pagination, ratings, safe notes, date-based progress, and independent listening/use evidence.');
+restored.close();
+host.replaceChildren(window.SozVocabProgress.render({document:window.document,study,model,
+ summary:study.summary(model.nodes.length),openWord:word=>actions.push(['recent',word])}));
+assert(one('.vocab-progress-count').textContent.endsWith(model.nodes.length.toLocaleString('en-US')));
+assert.equal(all('.vocab-week-day').length,7);
+assert.deepEqual(all('.vocab-week-date').slice(-2).map(n=>n.getAttribute('datetime')),['2026-11-26','2026-11-27']);
+assert.equal(all('.vocab-day-answers').at(-1).textContent,'4');
+assert.match(one('.vocab-week-summary').textContent,/8 cavab · 2 fəal gün/);
+assert(one('.vocab-week-gains').textContent.includes('+1 yaxşı bildiyin söz'));
+assert.equal(one('[aria-label="Növbəti həftə"]').disabled,true);
+one('[aria-label="Əvvəlki həftə"]').click();
+assert.equal(all('.vocab-week-date').at(-1).getAttribute('datetime'),'2026-11-20');
+assert.match(one('.vocab-week-summary').textContent,/0 cavab · 0 fəal gün/);
+one('[aria-label="Növbəti həftə"]').click();
+assert.equal(all('.vocab-week-date').at(-1).getAttribute('datetime'),'2026-11-27');
+click('Son sözlər');
+const recent=study.words().slice(-10).reverse().map(r=>r.key);
+assert.deepEqual(all('.vocab-recent-word span').map(n=>n.textContent),recent);
+one('.vocab-recent-word').click();assert.deepEqual(actions.at(-1),['recent',recent[0]]);
+click('Kainatda yerim');assert.equal(all('.vocab-atlas-band').length,2);
+assert(!host.textContent.includes('Grammar in context'));
+console.log('PASS personal library, shared map and list search, ratings, safe notes, Baku week navigation, recent additions, and atlas placement.');

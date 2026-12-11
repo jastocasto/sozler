@@ -118,22 +118,6 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   return meter;
  }
  const bankRoute=level=>level===4?'vocab/list/4':'vocab/bank/'+level;
- function coverage(summary) {
-  const panel = element('section', 'study-section vocab-coverage');
-  const heading = element('div', 'study-section-heading');
-  const assessed=[...study.wordRatings().keys()].filter(word=>model.byWord.has(word)).length;
-  heading.append(element('h2', '', 'Your atlas progress'),
-   element('p', '', number.format(assessed) + ' of ' + number.format(summary.totalWords) + ' words rated'));
-  panel.append(heading, wordMeter(assessed, summary.totalWords, 'Atlas words rated'));
-  const bar = element('div', 'vocab-coverage-ratings');
-  levels.forEach((label, level) => {
-   const counter = rating(level, label, () => navigate(bankRoute(level)), 'vocab-count');
-   counter.lang='az';counter.append(element('strong', '', number.format(summary.ratings[level])));
-   bar.append(counter);
-  });
-  panel.append(bar, button('View progress', 'study-text-link', () => navigate('progress')));
-  return panel;
- }
  function levelPicker(id,changed) {
   const filter = element('label', 'vocab-level-filter');
   const select = element('select');select.id = id;
@@ -178,21 +162,20 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   const more=completed>=target;
   const fresh=deckTile('new','Yeni sözlər',completed+' / '+target+' söz'+(more?' · daha 10':''),more?moreWords:() => navigate('vocab/new'));
   fresh.append(wordMeter(completed, target, 'Bu gün məşq etdiyin yeni sözlər'));
-  const review=deckTile('review','Təkrar',due?number.format(due)+' söz hazırdır':'Hamısı təkrarlanıb',() => navigate('vocab/review'));
-  review.disabled=!due;
+  const repeatCount=due?0:repeats().length;
+  const review=deckTile('review','Təkrar',due?number.format(due)+' söz hazırdır':repeatCount?'Bugünkü '+number.format(repeatCount)+' söz':'Təkrar üçün söz yoxdur',
+   () => navigate(due?'vocab/review':'vocab/repeat'));
+  review.disabled=!(due||repeatCount);
   grid.append(fresh, review);
   return grid;
  }
  function landing() {
   const summary = study.summary(model.nodes.length), content = element('div', 'vocab-landing');
-  content.append(dailyDecks(summary));
-  if(repeats().length){
-   const again=button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat'));again.lang='az';content.append(again);
-  }
-  const banks = element('section', 'study-section vocab-banks');
-  const heading = element('div', 'vocab-bank-heading');
-  heading.append(element('h2', '', 'Söz bankları'),element('p','study-note','Bankı seç, kartlarla məşq et.'));
-  heading.lang='az';
+  content.lang='az';
+  const practice = element('div','vocab-practice');
+  const banks = element('section', 'vocab-banks');
+  const heading=element('h2','','Söz bankları');
+  heading.id='vocabBankTitle';banks.setAttribute('aria-labelledby',heading.id);
   const grid = element('div', 'vocab-bank-grid');
   levels.forEach((label, level) => {
    const link = rating(level, label, () => navigate(bankRoute(level)), 'vocab-bank');
@@ -200,10 +183,13 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    link.setAttribute('aria-label',label+' · '+words(summary.ratings[level],'word')+(level===4?' · söz siyahısı':' · kartlarla məşq'));
    grid.append(link);
   });
-  const links=element('div','vocab-bank-links');links.lang='az';
-  links.append(button('Bütün sözlərim','study-text-link',() => navigate('words')),button('Söz tap','study-text-link',() => navigate('words/find')));
-  banks.append(heading, grid, links);
-  content.append(banks, coverage(summary));host.replaceChildren(content);
+  banks.append(heading,grid);
+  const all=button('','vocab-all-words',()=>navigate('words'));
+  const arrow=element('span','vocab-all-arrow','›');arrow.setAttribute('aria-hidden','true');
+  all.append(element('span','','Bütün sözlərim'),element('span','vocab-all-count',number.format(summary.tracked)),arrow);
+  practice.append(dailyDecks(summary),banks,all);
+  content.append(practice,root.SozVocabProgress.render({document,study,model,summary,openWord,openPhrase:word=>navigate('phrases/'+encodeURIComponent(word))}));
+  host.replaceChildren(content);
  }
  function flyToBank(word, level, from, added) {
   const bank=host.querySelector('.vocab-drop-targets [data-rating="'+level+'"]');
@@ -662,6 +648,7 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
   if(deck.mode==='new')filters.append(levelPicker('deckWordLevel',()=>{skipped=new Set();render();host.querySelector('#deckWordLevel')?.focus();}));
   if(deck.mode==='bank')filters.append(groupPicker());
   tools.append(filters);
+  if(deck.mode==='review'&&repeats().length)tools.append(button('Bugünkü sözləri təkrarla','study-text-link vocab-repeat',()=>navigate('vocab/repeat')));
   return tools;
  }
  function groupPicker() {
@@ -692,7 +679,7 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    event.preventDefault();cardKeys.reveal();
   }
  });
- return {landing, open, status, moreWords, coverage, levelPicker, kindPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
+ return {landing, open, status, moreWords, levelPicker, kindPicker, close:() => { stopVoice();flight?.cancel();deck=null;cardKeys=null;host.replaceChildren(); }};
 }
 
 root.SozStudyVocab = {mount,catalog};

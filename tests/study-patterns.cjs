@@ -70,6 +70,7 @@ const store = window.SozStudyUI.createStore(h.model);
 assert.equal(store.lesson(lessonKey('whether')).evidence.recognize.correct,1);
 window.location.hash = '#study/progress';
 window.dispatchEvent(new window.Event('hashchange'));
-assert.match($('studyLibraryContent').textContent,/Whether something is true/);
+assert.equal($('studyHeading').textContent,'Söz ehtiyatı');
+assert.match($('studyVocab').querySelector('.vocab-week-summary').textContent,/1 cavab/);
 assert.equal(h.errors.length,0);
 console.log('PASS all grammar frames, both swipe axes, person and verb changes, case breakdowns, and recorded practice.');

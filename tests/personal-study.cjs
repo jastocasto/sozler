@@ -12,7 +12,7 @@ function tab(id){doc.querySelector('[data-app-tab="'+id+'"]').click();}
 function openVocabulary(app){
  const nav=app.$('appTabs');
  nav.querySelector('[data-app-tab="home"]').click();
- app.$('studyToday').querySelector('.desk-banks .desk-tile').click();
+ app.$('studyToday').querySelector('.desk-vocab .desk-tile').click();
  assert.equal(nav.querySelector('[aria-current]').dataset.appTab,'home');
 }
 function go(hash){window.location.hash=hash;window.dispatchEvent(new window.Event('hashchange'));}
@@ -44,7 +44,8 @@ assert.equal($('studyHeading').textContent,'gözəl');
 assert($('studyPracticeContent').textContent.includes('What does this word mean?'));
 
 tab('home');
-assert.equal($('studyToday').querySelectorAll('.desk-tile').length,13);
+assert.equal($('studyToday').querySelectorAll('.desk-tile').length,11);
+assert(!$('studyToday').querySelector('.desk-banks,.desk-progress'));
 $('studyToday').querySelector('.desk-media .desk-tile').click();
 assert.equal($('studyMediaContent').querySelector('[target="_blank"]').rel,'noopener noreferrer');
 
@@ -62,7 +63,14 @@ store.setContext('gözəl',{text:'Nə gözəl sualdır!',source:'https://www.you
 window.dispatchEvent(new window.Event('pageshow'));
 go('#study/word/g%C3%B6z%C9%99l');assert(!$('studyWordSource').hidden);$('studyWordSource').click();
 assert($('studyMediaContent').textContent.includes('Nə gözəl sualdır!'));
-go('#study/progress');assert($('studyLibraryContent').textContent.includes((h.model.nodes.length-1).toLocaleString('en-US')));
+go('#study/progress');
+assert.equal($('studyHeading').textContent,'Söz ehtiyatı');
+assert($('studyVocab').querySelector('.vocab-progress-count').textContent.includes(h.model.nodes.length.toLocaleString('en-US')));
+assert.equal($('studyVocab').querySelectorAll('.vocab-bank').length,5);
+assert(!$('studyVocab').textContent.includes('Söz tap'));
+go('#study/words/find');
+assert.equal($('studyHeading').textContent,'My words');
+assert(!$('studyLibraryContent').textContent.includes('Find words'));
 tab('kainat');assert.equal(screen(),'map');
 assert.equal($('meaningEnglish').textContent,'beautiful');assert.equal($('mapFilterKeys').querySelectorAll('button').length,5);
 
@@ -331,6 +339,8 @@ $('studyVocab').querySelector('.vocab-deck-tile[data-deck="new"]').click();
 assert.equal($('deckWordLevel').value,'A2');
 choose('deckWordLevel','A1');
 openVocabulary(h);
-$('studyVocab').querySelector('.vocab-repeat').click();
+$('studyVocab').querySelector('.vocab-deck-tile[data-deck="review"]').click();
+$('studyVocab').querySelector('.vocab-repeat')?.click();
+assert.equal(window.location.hash,'#study/vocab/repeat');
 assert.equal($('studyVocab').querySelector('.vocab-word-level').textContent,'A2','Changing the level preserves the cards already in today’s drill');
 console.log('PASS study navigation, daily card and bank flow, level-filtered decks, usage metadata, map mastery, and attached media and reading sources.');
