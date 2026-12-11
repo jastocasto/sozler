@@ -465,22 +465,35 @@
 }
 .desk-time,.time-lesson { --time-accent:#276959; --tile-color:var(--time-accent); }
 :root[data-soz-theme="dark"] :is(.desk-time,.time-lesson) { --time-accent:#8dd2bb; }
-.study-page[data-desk="time"] .study-heading,.time-lesson { max-width:800px; margin-inline:auto; }
-.time-lesson:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(20px,4vw,42px); }
-.time-clock { padding:16px clamp(14px,3vw,26px); border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }
-.time-twelve-hour,.time-numbers { color:var(--app-muted); font-variant-numeric:tabular-nums; }
-.time-twelve-hour { display:block; margin:0 0 8px; text-align:center; font-size:1.125rem; font-weight:600; }
+.study-page[data-desk="time"] .study-layout { width:min(800px,calc(100% - 24px)); padding-block:10px; }
+.time-lesson {
+ --time-wheel-row:26px;
+ --time-dial-size:clamp(104px,calc(100svh - 515px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),180px);
+}
+.time-lesson:not([hidden]) { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); align-items:start; gap:12px; }
+.time-clock,.time-calendar { min-width:0; padding:10px 12px; border:1px solid var(--app-line); border-radius:12px; background:var(--app-paper); }
+.time-clock { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+.time-digital {
+ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:4px;
+ width:min(100%,265px); margin-inline:auto; padding:3px; border:1px solid var(--app-line);
+ border-radius:8px; background:var(--app-soft); white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.time-twelve-hour { text-align:center; font:550 1rem/1.2 var(--app-font); color:var(--app-muted); }
 .study-page input.time-entry {
- display:block; width:100%; margin:0; border-color:var(--app-line); border-radius:8px; text-align:center;
- font:600 1.5rem/1.2 var(--app-font); font-variant-numeric:tabular-nums;
+ display:block; min-height:32px; width:100%; margin:0; padding:2px 3px; border:1px solid var(--app-line);
+ border-radius:5px; text-align:center; font:650 max(16px,1.06rem)/1.2 var(--app-font);
+ font-variant-numeric:tabular-nums;
 }
 .study-page input.time-entry:focus { outline:2px solid var(--time-accent); outline-offset:1px; }
-.time-dial { display:block; width:min(100%,260px); height:auto; aspect-ratio:1; margin:16px auto 10px; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+.time-dial {
+ display:block; width:min(100%,var(--time-dial-size)); height:auto; aspect-ratio:1; margin-inline:auto;
+ touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab;
+}
 .time-dial:active { cursor:grabbing; }
 .time-rim { fill:var(--app-paper); stroke:var(--app-line); stroke-width:2; }
 .time-tick { stroke:var(--app-line); stroke-width:1.4; stroke-linecap:round; }
 .time-tick.major { stroke:var(--app-muted); stroke-width:2; }
-.time-dial text { fill:var(--app-ink); font:19px var(--word-font); }
+.time-dial text { fill:var(--app-ink); font:22px var(--word-font); }
 .time-hour { color:var(--app-ink); }
 .time-minute { color:var(--time-accent); }
 .time-hand line { stroke:currentColor; stroke-linecap:round; stroke-width:7; }
@@ -488,23 +501,69 @@
 .time-hand circle,.time-pin { fill:currentColor; }
 .time-pin { color:var(--app-ink); stroke:var(--app-paper); stroke-width:1.5; }
 .time-hand:focus-visible circle { r:9px; stroke:var(--app-paper); stroke-width:2; }
-.study-page .time-hint { text-align:center; font:400 var(--meta-text-size)/1.45 var(--app-font); color:var(--app-muted); margin:0; }
-.study-page .time-error { margin:8px 0 0; text-align:center; font-size:.875rem; }
-.time-details { display:grid; gap:22px; }
-.time-answer { padding-top:14px; }
-.time-answer h2,.time-calendar legend { display:block; margin:0 0 10px; padding:0; font:650 1rem/1.3 var(--app-font); letter-spacing:normal; }
-.time-calendar { border-top:1px solid var(--app-line); padding-top:20px; }
-.time-date-fields { display:grid; grid-template-columns:minmax(3.7rem,.75fr) minmax(6.9rem,1.6fr) minmax(4rem,1fr); gap:8px; border:0; min-width:0; margin:0 0 12px; padding:0; }
-.time-date-fields label { min-width:0; font-size:var(--meta-text-size); color:var(--app-muted); }
-.study-page .time-date-fields :is(input,select) { display:block; width:100%; min-width:0; margin:4px 0 0; padding-inline:8px; font:500 1rem/1.3 var(--app-font); }
-.study-page .time-reading { font:500 clamp(1.5rem,3.4vw,2.15rem)/1.2 var(--word-font); letter-spacing:-.02em; margin:0 0 6px; }
-.study-page .time-numbers { margin:0; font-size:.9375rem; }
+.study-page .time-error {
+ position:absolute; z-index:1; inset:50px 10px auto; width:max-content; max-width:calc(100% - 20px);
+ margin:0 auto; padding:2px 8px; border:1px solid var(--app-line); border-radius:5px; background:var(--app-paper);
+ color:var(--app-ink); text-align:center; font:550 .75rem/1.4 var(--app-font);
+}
+.time-date-fields { display:grid; grid-template-columns:minmax(0,.77fr) minmax(0,1.5fr) minmax(0,.95fr); gap:6px; margin:0 0 6px; }
+.time-wheel-label { display:block; text-align:center; font:600 .72rem/1.35 var(--app-font); color:var(--app-muted); margin-bottom:2px; }
+.time-wheel {
+ position:relative; isolation:isolate; height:calc(var(--time-wheel-row) * 3); overflow:hidden;
+ border-radius:7px; background:var(--app-soft); cursor:ns-resize; touch-action:none;
+ user-select:none; -webkit-user-select:none; font-variant-numeric:tabular-nums;
+}
+.time-wheel:focus-visible { outline:2px solid var(--time-accent); outline-offset:1px; }
+.time-wheel::before {
+ position:absolute; inset:var(--time-wheel-row) 0 auto; height:var(--time-wheel-row);
+ content:''; border-block:1px solid var(--app-line); background:var(--app-paper); pointer-events:none;
+}
+.time-wheel-track {
+ position:absolute; width:100%; top:calc(-1 * var(--time-wheel-row)); pointer-events:none;
+ mask-image:linear-gradient(transparent,#000 23%,#000 77%,transparent);
+}
+.time-wheel-value {
+ height:var(--time-wheel-row); display:grid; place-items:center; white-space:nowrap;
+ color:var(--app-muted); font:500 .8rem/1 var(--app-font);
+}
+.time-wheel-value:nth-child(3) { color:var(--app-ink); font-size:.96rem; font-weight:650; }
+.time-answer { min-width:0; }
+.study-page .time-reading,.study-page .time-numbers { margin:0; text-align:center; white-space:nowrap; overflow-wrap:normal; }
+.study-page .time-reading { font:500 clamp(1rem,3.8vw,1.38rem)/1.2 var(--word-font); }
+.time-reading > span,.time-numbers > span:only-child { display:inline-block; }
+.study-page .time-numbers { font:500 .76rem/1.4 var(--app-font); color:var(--app-muted); font-variant-numeric:tabular-nums; }
+.time-reference { display:grid; gap:4px; margin-top:7px; padding-top:5px; border-top:1px solid var(--app-line); }
+.study-page .time-reference h2 { margin:0 0 1px; font:650 .75rem/1.3 var(--app-font); letter-spacing:normal; white-space:nowrap; }
+.time-reference ul { display:flex; flex-wrap:wrap; gap:0 3px; list-style:none; padding:0; margin:0; }
+.time-reference li {
+ padding:2px 4px; border-radius:4px; white-space:nowrap; color:var(--app-muted);
+ font:500 .73rem/1.3 var(--app-font);
+}
+.time-reference li[aria-current] { color:var(--time-accent); background:var(--app-soft); font-weight:650; }
+.time-reference .time-seasons { gap:0 8px; }
 @media(max-width:620px) {
- .time-lesson:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:14px; }
- .time-dial { width:min(100%,224px); margin-block:10px; }
- .time-answer { padding-top:0; }
- .time-details { gap:16px; }
- .time-calendar { padding-top:14px; }
+ .time-lesson:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:8px; }
+}
+@media(max-height:720px) {
+ .study-page[data-desk="time"] .study-layout { padding-block:6px; }
+ .time-lesson { --time-wheel-row:22px; }
+ .time-clock,.time-calendar { padding:6px 9px; }
+ .time-clock { gap:4px; }
+ .time-date-fields { margin-bottom:4px; }
+ .time-reference { margin-top:4px; padding-top:4px; gap:3px; }
+ .time-reference li { padding-block:1px; }
+}
+@media(max-height:600px) and (max-width:620px) {
+ .study-page[data-desk="time"] .study-layout { padding-block:4px; }
+ .study-page[data-desk="time"] .study-top-inner { min-height:46px; }
+ .time-lesson { --time-wheel-row:20px; --time-dial-size:clamp(92px,calc(100svh - 388px),132px); }
+ .time-lesson:not([hidden]) { gap:6px; }
+ .time-clock { grid-template-columns:minmax(84px,.8fr) minmax(0,1.4fr); align-items:center; }
+ .time-dial { grid-row:1; grid-column:1; }
+ .time-answer { grid-column:1 / -1; }
+ .time-reference { grid-template-columns:minmax(0,1fr) auto; gap:7px; }
+ .time-reference li { font-size:.7rem; line-height:1.15; }
+ .time-reference .time-seasons { display:grid; grid-template-columns:repeat(2,auto); gap:0; }
 }
 .weekly-lesson { width:min(100%,700px); display:grid; gap:16px; }
 .weekly-rule,.weekly-work { padding:clamp(16px,4vw,30px); border:1px solid var(--app-line); border-radius:14px; background:var(--app-paper); }

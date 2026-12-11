@@ -61,5 +61,5 @@ function dateReading(iso) {
  return {words:full[0].toLocaleUpperCase('az')+full.slice(1),digits:iso.split('-').reverse().join('.'),
   weekday:weekdays[date.getUTCDay()],month,day:date.getUTCDate()};
 }
-root.SozTimeLanguage={numberWords,hourForm,parseTime,timeReading,dateReading,months};
+root.SozTimeLanguage={numberWords,hourForm,parseTime,timeReading,dateReading,months,weekdays};
 })(typeof window!=='undefined'?window:globalThis);

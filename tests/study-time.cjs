@@ -34,20 +34,39 @@ assert.equal(dateReading('1984-08-26').words,'Min doqquz yüz səksən dördünc
 const {boot}=require('./galaxy-harness.cjs');
 let now=Date.parse('2026-12-31T19:59:58Z'),timer=0;
 const timers=new Map();
-const h=boot({hash:'#study',configureWindow(win){
+const pulses=[];
+const h=boot({hash:'#study',reduced:true,configureWindow(win){
  win.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
  win.setTimeout=(callback,delay)=>{timers.set(++timer,{callback,delay});return timer;};
  win.clearTimeout=id=>timers.delete(id);
+ win.navigator={vibrate:duration=>pulses.push(duration)};
 }});
 const {$,window,input,pointer}=h;
 const go=route=>{window.location.hash=route;window.dispatchEvent(new window.Event('hashchange'));};
 const value=()=>$('timeEntry').value;
 const date=()=>$('timeDateDigits').getAttribute('datetime');
-function select(id,value){$(id).value=value;$(id).dispatchEvent(new window.Event('change'));}
-function setDate(iso){
- const [year,month,num]=iso.split('-');input('timeYear',year);select('timeMonth',month);select('timeDay',num);
-}
 const key=(id,name)=>{const event=new window.Event('keydown',{cancelable:true});event.key=name;$(id).dispatchEvent(event);};
+const wheelValue=id=>Number($(id).getAttribute('aria-valuenow'));
+function select(id,target){
+ const max=Number($(id).getAttribute('aria-valuemax'));
+ if(target===1)key(id,'Home');
+ else if(target===max)key(id,'End');
+ else{
+  if(id==='timeYear'){
+   const current=wheelValue(id);
+   if(target-1<Math.abs(target-current))key(id,'Home');
+   else if(max-target<Math.abs(target-current))key(id,'End');
+   const pages=Math.trunc((target-wheelValue(id))/10);
+   for(let i=0;i<Math.abs(pages);i++)key(id,pages>0?'PageUp':'PageDown');
+  }
+  const steps=target-wheelValue(id);
+  for(let i=0;i<Math.abs(steps);i++)key(id,steps>0?'ArrowUp':'ArrowDown');
+  assert.equal(wheelValue(id),target);
+ }
+}
+function setDate(iso){
+ const [year,month,num]=iso.split('-').map(Number);select('timeYear',year);select('timeMonth',month);select('timeDay',num);
+}
 const compareCard=$('studyToday').querySelector('.desk-compare');
 const timeCard=$('studyToday').querySelector('.desk-time');
 assert(compareCard && timeCard);
@@ -58,9 +77,16 @@ const clock12=$('time12Hour'),topBar=$('studyPage').querySelector('.study-top-in
 assert.equal(topBar.querySelector('.study-brand').textContent.trim(),'SÖZ');assert(topBar.querySelector('.study-theme-toggle'));
 assert.equal(topBar.querySelector('h1').textContent,'Saat və tarix','The page title sits in the centre of the top bar');
 assert.equal(value(),'23:59');assert.equal(clock12.textContent,'11:59 PM');assert.equal(date(),'2026-12-31');
+assert.equal($('timeFormats'),null);
+assert.deepEqual([...$('timeWeekdays').children].map(item=>item.textContent),
+ ['bazar ertəsi','çərşənbə axşamı','çərşənbə','cümə axşamı','cümə','şənbə','bazar']);
+assert.deepEqual([...$('timeSeasons').children].map(item=>item.textContent),['yaz','yay','payız','qış']);
+assert.equal($('timeSeasons').querySelector('[aria-current]').textContent,'qış');
+assert.equal($('timeWeekdays').querySelector('[aria-current]').textContent,'cümə axşamı');
 const tick=[...timers.entries()].find(([,job])=>job.delay===2000);
 assert(tick);timers.delete(tick[0]);now+=2000;tick[1].callback();
 assert.equal(value(),'00:00');assert.equal(clock12.textContent,'12:00 AM');assert.equal(date(),'2027-01-01');
+assert.equal($('timeWeekdays').querySelector('[aria-current]').textContent,'cümə');
 input('timeEntry','8:15 p.m.');assert.equal(clock12.textContent,'8:15 PM');
 key('timeEntry','Enter');assert.equal(value(),'20:15');assert.equal(clock12.getAttribute('datetime'),'20:15');
 assert.equal($('timeWords').textContent,timeReading(1215));assert.equal($('timeHour').getAttribute('transform'),'rotate(247.5)');
@@ -79,15 +105,26 @@ input('timeEntry','12:00');point('pointerdown',0,56);point('pointermove',30,56);
 assert.equal(value(),'14:00');assert.equal(clock12.textContent,'2:00 PM');
 go('#study');go('#study/time');assert.equal(value(),'14:00');assert.equal($('timeDateDigits').textContent,'28.02.2024');
 assert.equal($('timeMarks').querySelectorAll('text').length,12);
-assert.equal($('timeMonth').childElementCount,12);assert.equal($('timeDay').childElementCount,29);
-select('timeDay','29');input('timeYear','2025');
-assert.equal(date(),'2025-02-28');assert.equal($('timeDay').childElementCount,28);
-input('timeYear','44');key('timeYear','Enter');assert.equal(date(),'0044-02-28');
-select('timeMonth','04');assert.equal($('timeDay').childElementCount,30);
+assert.equal($('timeMonth').getAttribute('aria-valuetext'),'fevral');assert.equal($('timeDay').getAttribute('aria-valuemax'),'29');
+select('timeDay',29);select('timeYear',2025);
+assert.equal(date(),'2025-02-28');assert.equal($('timeDay').getAttribute('aria-valuemax'),'28');
+select('timeYear',44);assert.equal(date(),'0044-02-29');
+select('timeMonth',4);assert.equal($('timeDay').getAttribute('aria-valuemax'),'30');
+assert.equal($('timeSeasons').querySelector('[aria-current]').textContent,'yaz');
+
+setDate('2024-01-31');
+const monthWheel=$('timeMonth');monthWheel.getBoundingClientRect=()=>({top:0,left:0,width:140,height:72});
+pointer('pointerdown',2,95,54,monthWheel);pointer('pointermove',2,95,30,monthWheel);pointer('pointerup',2,95,30,monthWheel);
+assert.equal(date(),'2024-02-29','A swipe updates the date without opening a picker');
+key('timeMonth','ArrowUp');assert.equal(date(),'2024-03-31','A short month preserves the selected day for the next month');
+key('timeDay','ArrowUp');assert.equal(date(),'2024-04-01','The day wheel carries to the following month');
+key('timeDay','ArrowDown');assert.equal(date(),'2024-03-31');
+setDate('2024-12-31');key('timeMonth','ArrowUp');assert.equal(date(),'2025-01-31');
+assert(pulses.length>0,'The wheels tick on a browser with vibration support');
 setDate('0001-01-01');input('timeEntry','00:00');key('timeMinute','ArrowLeft');
 assert.equal(value(),'00:00');assert.equal(date(),'0001-01-01');
 setDate('9999-12-31');input('timeEntry','23:59');key('timeMinute','ArrowRight');
 assert.equal(value(),'23:59');assert.equal(date(),'9999-12-31');
 go('#study');
 assert(![...timers.values()].some(job=>job.delay===60000));assert.deepEqual(h.errors,[]);
-console.log('PASS all 1,440 clock inputs, inflected readings, dates, Baku rollover, winding both hands, keyboard and Home navigation');
+console.log('PASS all 1,440 clock inputs, inflected readings, weekday and season references, Baku rollover, date wheels, winding both hands and keyboard navigation');
