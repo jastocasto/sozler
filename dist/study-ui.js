@@ -37,7 +37,7 @@ function readRoute(hash) {
  if(hash==='#study'||hash==='#study/'||hash==='#study/today')return 'today';
  if(!hash.startsWith('#study/'))return null;
  const path=hash.slice(7);
- if(['phrases','weekly','long','time','compare','words','words/find','progress','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
+ if(['phrases','weekly','long','time','compare','words','words/find','words/sample','progress','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
   /^(?:patterns|grammar|signals|long)\/[a-z-]+$/.test(path) ||
   /^(?:phrases|vocab\/phrase)\/[^/]{1,180}$/.test(path) || /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|repeat|review(?:\/[0-3])?|bank\/[0-4]|list\/[0-4])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
@@ -288,6 +288,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   if(current?.startsWith('practice/')||current?.startsWith('word/'))practice.close();
   if(current?.startsWith('media'))media.close();
   if(current?.startsWith('vocab'))vocab.close();
+  if(current?.startsWith('words')||current?.startsWith('vocab/list/'))library.close();
   if(current==='read'||current?.startsWith('read/')||current==='reading-practice')reader.close();
   current=null;
  }
@@ -307,7 +308,8 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
   if(tab==='words'){
    if(key==='find')title='Find a word';
-   library.library({initialScope:key==='find'?'find':'mine'});
+   if(key==='sample')title='Sample library';
+   library.library({initialScope:key==='find'?'find':'mine',example:key==='sample'});
   }
   else if(tab==='vocab'){
    if(bank!==null){

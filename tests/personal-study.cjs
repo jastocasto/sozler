@@ -35,8 +35,11 @@ $('sheetToggle').click();
 $('mapStudyLibrary').click();
 assert.equal(screen(),'study');assert.equal($('studyHeading').textContent,'My words');
 const row=$('studyLibraryContent').querySelector('[data-word="gözəl"]');
-assert.equal(row.querySelector('select').value,'2');
-row.querySelector('[data-action="practice"]').click();
+assert.equal(row.querySelector('.study-library-dot').dataset.rating,'2');
+row.querySelector('.study-library-meaning').click();
+const details=$('studyLibraryContent').querySelector('.study-library-detail[open]');
+assert.equal(details.querySelector('select').value,'2');
+details.querySelector('[data-action="practice"]').click();
 assert.equal($('studyHeading').textContent,'gözəl');
 assert($('studyPracticeContent').textContent.includes('What does this word mean?'));
 

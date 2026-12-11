@@ -12,6 +12,8 @@ const {window}=parseHTML('<main id="view"></main>');
 window.WordWeb=WordWeb;
 window.SozStudyContent=[{id:'why-it-happened',skill:'Giving a reason'}];
 const host=window.document.getElementById('view');
+window.HTMLElement.prototype.showModal=function(){this.setAttribute('open','');};
+window.HTMLElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new window.Event('close'));};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/study-library.js'),'utf8'),{window,clearTimeout,setTimeout,URL});
 const values=new Map(),storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
 let when=Date.parse('2026-11-26T19:59:00Z');
@@ -34,6 +36,12 @@ function search(text){
  const key=new window.Event('keydown');key.key='Enter';input.dispatchEvent(key);
 }
 const row=w=>all('.study-word-row').find(el=>el.dataset.word===w);
+const tableRows=()=>all('.study-library-table tbody tr');
+const tableRow=w=>tableRows().find(el=>el.dataset.word===w);
+function details(w){
+ tableRow(w).querySelector('.study-library-meaning').click();
+ return one('.study-library-detail[open]');
+}
 
 ui.library();
 assert.equal(study.words().length,0);
@@ -53,11 +61,14 @@ select(row('gözəl').querySelector('select'),'2');
 click('Practice',row('gözəl'));click('gözəl',row('gözəl'));
 assert.deepEqual(actions.slice(-2),[['practice','gözəl'],['map','gözəl']]);
 click('My words');
-assert(row('gözəl'));select(row('gözəl').querySelector('select'),'');
+const ownDetails=details('gözəl');
+select(ownDetails.querySelector('select'),'');ownDetails.close();
 assert.equal(study.word('gözəl').rating,null);
-select(one('[aria-label="Filter your library"]'),'unrated');assert(row('gözəl'));
-select(row('gözəl').querySelector('select'),'0');assert.equal(study.word('gözəl').rating,0);assert(!row('gözəl'));
-select(one('[aria-label="Filter your library"]'),'0');assert(row('gözəl'));
+select(one('[aria-label="Filter your library"]'),'unrated');assert(tableRow('gözəl'));
+const unrated=details('gözəl');
+select(unrated.querySelector('select'),'0');unrated.close();
+assert.equal(study.word('gözəl').rating,0);assert(!tableRow('gözəl'));
+select(one('[aria-label="Filter your library"]'),'0');assert(tableRow('gözəl'));
 click('Find words');search('');click('Rate common words');
 const placement=one('.study-placement-word').textContent;
 click('Babat');assert.equal(study.word(placement).rating,2);assert.notEqual(one('.study-placement-word').textContent,placement);
@@ -76,18 +87,29 @@ study.record({id:'use-again',kind:'word',key:'gözəl',channel:'use',condition:'
 study.record({id:'grammar-cloze',kind:'lesson',key:'why-it-happened',channel:'recall',correct:true});
 study.record({id:'clip-gist',kind:'lesson',key:'radio-clip',channel:'listen',condition:'normal',correct:true});
 study.rateWord('gözəl',3);
-const common=model.commonWords().slice(0,27);
+const common=model.commonWords().slice(0,90);
 for(const n of common)study.trackWord(n.w);
 const restored=mount(createStudy());
-restored.library();assert.equal(all('.study-word-row').length,15);
-const names=all('.study-word-row').map(el=>el.dataset.word);
-click('Next');assert(all('.study-word-row').every(el=>!names.includes(el.dataset.word)));
-select(one('[aria-label="Filter your library"]'),'both');assert.deepEqual(all('.study-word-row').map(r=>r.dataset.word),['gözəl']);
-assert(row('gözəl').querySelector('.study-word-phrase').textContent.includes('<img'));
-assert.equal(row('gözəl').querySelector('.study-word-phrase img'),null);
-assert.equal(row('gözəl').querySelector('.study-word-source a').getAttribute('rel'),'noopener noreferrer');
-assert(row('gözəl').querySelector('.study-word-source').textContent.includes('0:00'));
-assert(row('gözəl').querySelector('.study-word-evidence').textContent.includes('2 independent uses'));
+restored.library();assert.equal(tableRows().length,72);
+const names=tableRows().map(el=>el.dataset.word);
+click('Next');assert(tableRows().every(el=>!names.includes(el.dataset.word)));
+select(one('[aria-label="Filter your library"]'),'both');assert.deepEqual(tableRows().map(r=>r.dataset.word),['gözəl']);
+const withContext=details('gözəl');
+assert(withContext.querySelector('.study-word-phrase').textContent.includes('<img'));
+assert.equal(withContext.querySelector('.study-word-phrase img'),null);
+assert.equal(withContext.querySelector('.study-word-source a').getAttribute('rel'),'noopener noreferrer');
+assert(withContext.querySelector('.study-word-source').textContent.includes('0:00'));
+assert(withContext.querySelector('.study-word-evidence').textContent.includes('2 independent uses'));
+withContext.close();
+search('beautiful');assert.deepEqual(tableRows().map(r=>r.dataset.word),['gözəl']);
+let shown=[];
+window.SozLibraryMap={mount({document,records}){
+ assert.equal(records.length,study.words().length);
+ return {element:document.createElement('div'),update(entries){shown=entries.map(r=>r.key);},dispose(){}};
+}};
+click('Personal Kainat');assert.deepEqual(shown,['gözəl']);
+click('List');assert.equal(one('input[type="search"]').value,'beautiful');
+assert.deepEqual(tableRows().map(r=>r.dataset.word),['gözəl']);
 restored.progress();
 assert.deepEqual(all('.study-metric strong').map(n=>n.textContent),['1','1','1'],'Only independent first-pass evidence contributes to the personal proficiency criterion');
 assert(all('.study-coverage-count')[0].textContent.endsWith(model.nodes.length.toLocaleString('en-US')));
@@ -100,4 +122,4 @@ assert(one('.study-week-gains').textContent.includes('1 more in your self-rated 
 assert.deepEqual(all('.study-grammar-skills dt').map(n=>n.textContent),['Giving a reason']);
 assert(all('.study-grammar-skills dd')[0].textContent.includes('1 production'));
 assert(!host.textContent.includes('radio-clip'));
-console.log('PASS personal library enrollment, editable four-level placement, search, pagination, safe notes, date-based progress, and independent listening/use evidence.');
+console.log('PASS personal library enrollment, shared map and list search, pagination, ratings, safe notes, date-based progress, and independent listening/use evidence.');
