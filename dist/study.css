@@ -11,18 +11,6 @@
 .study-page :is(.study-button,.study-cta,.practice-primary,.practice-secondary,.vocab-rate):active { filter:brightness(.89); }
 .study-page button:disabled { cursor:default; opacity:.48; }
 .study-frame { width:min(1060px, calc(100% - clamp(32px,9vw,112px))); margin-inline:auto; }
-.study-topbar { padding-top:env(safe-area-inset-top); border-bottom:1px solid var(--app-line); background:var(--app-paper); }
-.study-top-inner { display:grid; grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr); align-items:center; gap:10px; min-height:62px; }
-.study-top-inner > .study-theme-toggle { justify-self:end; }
-/* Every desk names itself in the centre of the top bar, so the page starts higher. */
-.study-page h1.study-top-title {
- min-width:0; margin:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
- font:500 clamp(1.15rem,3.6vw,1.45rem)/1.2 var(--word-font); letter-spacing:-.01em;
-}
-.study-page .study-brand {
- display:inline-flex; align-items:center; min-height:44px; color:var(--app-ink); text-decoration:none;
- font:500 30px/1 Georgia,serif; letter-spacing:.08em;
-}
 .study-layout { padding-bottom:38px; }
 .study-layout { padding-top:clamp(14px,2.6vw,22px); }
 .study-heading { margin:0 0 clamp(10px,2vw,16px); }
@@ -431,8 +419,6 @@
  .study-home-grid { grid-template-columns:minmax(0,1fr); grid-template-areas:"vocabulary" "drills" "plan" "progress"; }
 }
 @media (max-width:640px) {
- .study-top-inner { min-height:54px; }
- .study-page .study-brand { font-size:26px; }
 }
 @media (max-width:350px) {
  .study-frame { width:calc(100% - 24px); }

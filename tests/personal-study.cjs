@@ -254,7 +254,7 @@ reader.querySelector('textarea').value='Nə var, nə yox? Geci tezi görüşəri
 assert.equal(reader.querySelector('.reader-folio').textContent,'17');
 assert.equal(reader.querySelector('.reader-leaf').getAttribute('aria-label'),'Page 17');
 assert(doc.documentElement.classList.contains('book-reader-open'));
-const controls=reader.querySelector('.reader-top-target');
+const controls=$('readerTools');
 assert(reader.querySelector('#reader-toolbar').hidden);
 controls.click();assert(!reader.querySelector('#reader-toolbar').hidden);
 controls.click();assert(reader.querySelector('#reader-toolbar').hidden);
@@ -305,7 +305,7 @@ assert(!reader.textContent.includes(staleScan.text));
 go('#study/read/qaranliq-gunes-162');
 assert(!reader.querySelector('.reader-leaf').textContent.includes(staleOverride.text));
 assert(JSON.parse(window.localStorage.getItem(shelfKey)).some(page=>page.text===staleScan.text),'Personal scans remain recoverable in backups');
-reader.querySelector('.reader-top-target').click();
+$('readerTools').click();
 [...reader.querySelectorAll('button')].find(button=>button.textContent==='Edit').click();
 reader.querySelector('textarea').value='Mənim düzəlişim.';
 [...reader.querySelectorAll('button')].find(button=>button.textContent==='Open page').click();

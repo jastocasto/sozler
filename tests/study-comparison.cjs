@@ -17,7 +17,7 @@ go('#study');
 tile('conjugation').click();
 assert.match(window.location.hash, /^#grammar=/);
 assert.equal(window.SozApp.inspect().page, 'grammar');
-assert.match($('conjugationBack').textContent, /Ana səhifə/);
+assert.match($('conjugationBack').getAttribute('aria-label'), /Ana səhifə/);
 $('conjugationBack').click();
 assert.equal(window.location.hash, '#study');
 tile('compare').click();

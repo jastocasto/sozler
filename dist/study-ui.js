@@ -88,7 +88,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  function button(text,cls,action) {
   const b=element('button',cls,text);b.type='button';b.addEventListener('click',action);return b;
  }
- document.querySelector('.study-top-inner').append(root.SozTheme.button(document));
+ $('studyHeaderActions').append(root.SozTheme.button(document));
  function storageFeedback() {
   const bar=$('studyStorageStatus'),state=study.status();bar.hidden=state.persistent;
   if(!state.persistent)bar.textContent=state.reason==='invalid-data'
@@ -298,7 +298,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const bank=tab==='vocab'&&key.startsWith('list/')?Number(key.slice(5)):null;
   const area=bank===null?boxes[tab]||boxes.today:boxes.words;
   for(const box of new Set(Object.values(boxes)))box.hidden=box!==area;
-  const titles={phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',today:'Bu gün',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Söz ehtiyatı',words:'My words',media:'Listening desk',read:'Reading desk','reading-practice':'Reading practice',settings:'Settings',word:'Word practice',practice:'Daily practice'};
+  const titles={phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',today:'Ana səhifə',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Söz ehtiyatı',words:'My words',media:'Listening desk',read:'Kitabım','reading-practice':'Reading practice',settings:'Ayarlar',word:'Word practice',practice:'Daily practice'};
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dateHeading(currentDay):'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
@@ -338,13 +338,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
    media.open(word?null:key,word?.w);
   }
   else if(tab==='settings')settings();
-  else if(tab==='read'){
-   if(key==='poetry')title='Şeirlər';
-   if(key==='glossary')title='Book glossary';
-   if(key==='names')title='Names and places';
-   if(key==='cover')title='Qaranlıq günəş';
-   reader.open(key);
-  }
+  else if(tab==='read')title=reader.open(key);
   else if(tab==='reading-practice')reader.openPractice();
   else if(tab==='practice'){
    const row=daily().rows.find(r=>r.key===key);
@@ -361,13 +355,13 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
     sourceLink.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(dest);};
    }
   }else renderToday();
-  $('studyHeading').lang=['today','weekly','long','sentences','phrases','time','compare','vocab'].includes(tab)?'az':'en';
+  $('studyHeading').lang=['today','weekly','long','sentences','phrases','time','compare','vocab','read','settings'].includes(tab)?'az':'en';
   $('studyPage').dataset.desk=tab;
   $('studyDate').lang='az';
   $('studyHeading').textContent=title;document.title=title+' — SÖZ';storageFeedback();
-  if(!document.documentElement.classList.contains('book-reader-open')){
-   $('studyPage').scrollTop=0;$('studyHeading').focus?.({preventScroll:true});
-  }
+  const reading=document.documentElement.classList.contains('book-reader-open');
+  if(!reading)$('studyPage').scrollTop=0;
+  if(!reading||!boxes.read.contains(document.activeElement))$('studyHeading').focus?.({preventScroll:true});
  }
  function resume(){
   if(!current||document.hidden)return;

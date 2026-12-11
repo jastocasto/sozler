@@ -34,7 +34,7 @@ const {boot} = require('./galaxy-harness.cjs');
  passage.querySelector('.reader-word em').click();
  assert(reader.querySelector('.reader-lookup'));
  reader.querySelector('.reader-close').click();
- reader.querySelector('.reader-top-target').click();control('Edit').click();
+ $('readerTools').click();control('Edit').click();
  const edit=reader.querySelector('textarea');
  edit.selectionStart=edit.value.indexOf('oxuyuram');edit.selectionEnd=edit.selectionStart+'oxuyuram'.length;
  edit.setSelectionRange=(a,b)=>{edit.selectionStart=a;edit.selectionEnd=b;};

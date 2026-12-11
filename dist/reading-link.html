@@ -2,23 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Open your book · SÖZ</title>
+<link rel="stylesheet" href="app-shell.css?v=9cf5694b9a21ad63"><link rel="stylesheet" href="page-bar.css?v=2e28cd1c631ed043">
+<script src="study-theme.js?v=902cc8f15e8cfa49"></script>
 <style>
-body{margin:0;background:#faf8ef;color:#26231c;font:17px/1.55 system-ui,sans-serif}
+body{margin:0;background:var(--app-ivory);color:var(--app-ink);font:17px/1.55 system-ui,sans-serif}
 main{max-width:32rem;margin:14vh auto;padding:0 24px}
-h1{font:400 36px/1.1 Georgia,serif} a{color:#51432d}
+a{color:inherit}
 </style>
 </head>
 <body>
+<header class="page-bar"><div class="page-bar-inner">
+ <div class="page-bar-start"><a class="page-brand" href="./#study" lang="az" aria-label="SÖZ · Ana səhifə">SÖZ</a></div>
+ <h1 class="page-bar-title" lang="az">Kitabım</h1>
+ <div class="page-bar-actions"></div>
+</div></header>
+<script>document.querySelector('.page-bar-actions').append(SozTheme.button(document));</script>
 <main>
-<h1>Reading desk</h1>
 <p id="book-status" role="status">Opening your book…</p>
 <button id="book-retry" type="button" hidden>Try again</button>
 <a href="/#study/read">Open the shelf</a>
 </main>
-<script src="study-reader.js?v=734b9e5dc9a56df7"></script>
+<script src="study-reader.js?v=d0154f77cb913b49"></script>
 <script>
 const statusNode=document.getElementById('book-status'), retry=document.getElementById('book-retry');
 const openBook=()=>window.SozStudyReader.openPrivateLink(statusNode,retry);

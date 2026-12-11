@@ -464,7 +464,7 @@ for(const[type,name]of Object.entries(keyNames)){
 }
 $('resetFilters').onclick=()=>{state.filters=new Set(Object.keys(types));visibleFilters();detail();galaxy?.setFilters(state.filters);};
 $('fitButton').onclick=()=>{setSheet(false);galaxy?.focus();};
-for(const id of ['universeButton','brandHome'])$(id).onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
+$('universeButton').onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
 // A browser can suppress the click on the tap immediately following a map drag.
 // Handle one stationary finger on Home and keep its normal click for other inputs.
 for(const homeControl of [$('universeButton'),$('brandHome')]){
@@ -820,7 +820,15 @@ function openStudy(screen='today',writeRoute=true,replace=false){
  setAppTab(window.SozStudyUI.tabFor(screen));
  studyDesk.open(screen);
 }
-for(const [id,screen] of [['studyHome','today'],['menuStudyButton','today'],['mapStudyLibrary','words']]){
+for(const link of document.querySelectorAll('[data-soz-home],#readerShelfBack')){
+ link.addEventListener('click',event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(race?.blocking)race.stop();
+  openStudy(window.SozStudyUI.readRoute(link.getAttribute('href')));
+ });
+}
+for(const [id,screen] of [['menuStudyButton','today'],['mapStudyLibrary','words']]){
  $(id).addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();openStudy(screen);});
 }
 for(const tab of appTabs){
@@ -840,7 +848,9 @@ function openGrammar(query='',writeRoute=true,config={}){
  if(activePage==='pictures'){pictureQuiz?.close();$('pictureQuizPage').hidden=true;}
  if(writeRoute&&activePage!=='grammar')setRoute('#grammar='+encodeURIComponent(query||'qaçmaq'));
  activePage='grammar';galaxy?.setPageHidden(true);atlasPage.hidden=true;$('conjugationPage').hidden=false;document.title='Fel təsrifləri — SÖZ';setAppTab('home');
- $('conjugationBack').querySelector('span').textContent=grammarStudyReturn==='today'?'Ana səhifə':grammarStudyReturn?'Study':'xəritə';
+ const back=$('conjugationBack'),backLabel=grammarStudyReturn==='today'?'Ana səhifəyə qayıt':grammarStudyReturn?'Məşqə qayıt':'Xəritəyə qayıt';
+ back.href=grammarStudyReturn?window.SozStudyUI.routeHash(grammarStudyReturn):mapHash();
+ back.setAttribute('aria-label',backLabel);back.title=backLabel;
  for(const id of archiveNodes)$('conjugationArchiveBody').append($(id));
  state.libraryMode='grammar';state.libraryLimit=60;$('libraryTitle').textContent='Qrammatika';$('grammarIntro').hidden=false;$('librarySearch').value=query;$('librarySearch').placeholder='Fel və ya saxlanmış forma ilə axtar…';$('librarySearch').setAttribute('aria-label','Qrammatika arxivində axtar');$('conjugationArchiveCount').textContent=model.grammarRecords.length+' forma';renderLibrary();
  routeOpening=true;const supported=conjugation.open(query,config);routeOpening=false;$('conjugationArchive').open=!!query&&!supported;
@@ -848,7 +858,7 @@ function openGrammar(query='',writeRoute=true,config={}){
 }
 function writeGrammarRoute(c){if(activePage==='grammar'&&!routeOpening&&c.verb&&!c.pending)history.replaceState({page:'grammar'},'','#grammar='+encodeURIComponent(c.verb)+'&t='+c.tense+'&p='+c.person+'&n='+(c.negative?1:0)+'&q='+(c.question?1:0));}
 function readGrammarRoute(){if(!location.hash.startsWith('#grammar='))return null;try{const [word,...parts]=location.hash.slice(9).split('&'),params=Object.fromEntries(parts.map(p=>p.split('=')));return {word:decodeURIComponent(word),tense:params.t,person:params.p,negative:params.n===undefined?undefined:params.n==='1',question:params.q==='1'};}catch{return {word:'qaçmaq'};}}
-for(const id of ['conjugationBack','conjugationBrand'])$(id).onclick=e=>{e.preventDefault();if(grammarStudyReturn)openStudy(grammarStudyReturn,true,true);else {showMap(true);$('menuButton').focus?.({preventScroll:true});}};
+$('conjugationBack').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(grammarStudyReturn)openStudy(grammarStudyReturn,true,true);else {showMap(true);$('menuButton').focus?.({preventScroll:true});}};
 // The picture quiz is its own page (#sekil). Pictures never appear in the word map.
 function openPictures(writeRoute=true){
  if(!pictureQuiz){loadText();if(writeRoute)toast('Şəkillər hazırlanır, bir anlıq gözləyin…');return;}
@@ -860,7 +870,7 @@ function openPictures(writeRoute=true){
  activePage='pictures';galaxy?.setPageHidden(true);atlasPage.hidden=true;$('pictureQuizPage').hidden=false;document.title='Şəkilli sınaq — SÖZ';setAppTab('kainat');
  pictureQuiz.open();
 }
-for(const id of ['pictureBack','pictureBrand'])$(id).onclick=e=>{e.preventDefault();showMap(true);$('menuButton').focus?.({preventScroll:true});};
+$('pictureBack').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();showMap(true);$('menuButton').focus?.({preventScroll:true});};
 function route(){
  if(race?.blocking){history.replaceState(null,'','#w='+encodeURIComponent(state.selected.w));return;}
  const studyRoute=window.SozStudyUI.readRoute(location.hash);
@@ -958,9 +968,9 @@ for(const r of [...window.WORD_GALAXY_DATA.regions,{id:'personal-names',label:'�
   $('graph').focus({preventScroll:true});
  });
 }
-for(const selector of ['#atlasHeaderActions','.conjugation-header','.picture-header']){
+for(const selector of ['#atlasHeaderActions','.conjugation-header .page-bar-actions','.picture-header .page-bar-actions']){
  const header=document.querySelector(selector);
- if(header)header.append(window.SozTheme.button(document,'shell-theme-toggle'));
+ if(header)header.append(window.SozTheme.button(document));
 }
 if(!initialStudy&&!initialGrammar&&location.hash!=='#sekil')ensureGalaxy();
 function renderCounts(){

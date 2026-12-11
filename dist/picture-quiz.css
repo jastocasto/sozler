@@ -1,14 +1,11 @@
 /* Picture quiz page. Line drawings use currentColor, so they follow the page's cream ink. */
-.picture-page{position:fixed;inset:0;z-index:20;box-sizing:border-box;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#30312e;color:#eee9df;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.picture-page{position:fixed;inset:0;z-index:20;box-sizing:border-box;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#30312e;color:#eee9df;padding:0 0 max(12px,env(safe-area-inset-bottom))}
 .picture-page *{box-sizing:border-box}
-.picture-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;height:52px;margin:0 auto;background:#30312e;border-bottom:1px solid #c7b78e25}
-.picture-back{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;text-decoration:none;color:#d4c7ae;font-size:22px}.picture-back span{font-size:12px}
-.picture-brand{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;letter-spacing:5px;color:#eee9df;text-decoration:none}
 .picture-progress{font-size:12px;color:#c9bca3;text-align:right;white-space:nowrap}
 .picture-content{max-width:640px;margin:0 auto;padding:18px 0 24px}
 
 /* Start screen: compact enough that the start button is on the first screen. */
-.picture-content h1{font-weight:400;font-size:28px;line-height:1.2;margin:8px 0 8px;outline:none}
+#pictureQuizTitle{font-weight:400;font-size:28px;line-height:1.2;margin:8px 0 8px;outline:none}
 .picture-lead{color:#d8cdb9;line-height:1.55;font-size:15px;margin:0 0 16px;max-width:54ch}
 .picture-content .section-label{font-size:10px;letter-spacing:2px;color:#bfb5a5;margin:0 0 8px}
 .picture-modes{display:inline-flex;flex-wrap:wrap;padding:3px;border:1px solid #b5a58655;border-radius:99px;margin:0 0 18px}
@@ -89,13 +86,13 @@
 
 /* Narrow phones: the Next button becomes a round arrow so the answer word keeps its room. */
 @media(max-width:420px){.next-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.picture-page #pictureNext{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;font-size:20px;letter-spacing:0}.feedback-head{flex-wrap:wrap;white-space:normal;row-gap:0}.feedback-az{-webkit-line-clamp:1}}
-@media(max-width:420px){.picture-content h1{font-size:24px}.picture-lead{font-size:14px;margin-bottom:12px}.picture-option{font-size:16px;min-height:50px;padding:8px 10px}.stage-word{font-size:30px}.picture-brand{font-size:20px;letter-spacing:4px}}
+@media(max-width:420px){#pictureQuizTitle{font-size:24px}.picture-lead{font-size:14px;margin-bottom:12px}.picture-option{font-size:16px;min-height:50px;padding:8px 10px}.stage-word{font-size:30px}}
 /* Short screens (small phones, laptop windows) */
 @media(max-height:700px){.picture-play{padding-top:6px}#picturePrompt{font-size:16px;margin:7px 0}.picture-option{min-height:46px}.picture-dock{height:92px;margin-top:8px;padding-top:8px}.picture-stage-wrap{margin-bottom:8px}}
-@media(max-height:560px){.picture-header{height:44px}#picturePrompt{display:none}.picture-option{min-height:40px;padding:6px 10px;font-size:15px}.picture-dock{height:80px}.feedback-az{-webkit-line-clamp:1}}
+@media(max-height:560px){#picturePrompt{display:none}.picture-option{min-height:40px;padding:6px 10px;font-size:15px}.picture-dock{height:80px}.feedback-az{-webkit-line-clamp:1}}
 /* Phones turned sideways: picture on the left, options and answer bar on the right. */
 @media(max-height:500px) and (min-aspect-ratio:4/3){
- .picture-page.is-playing .picture-header,.picture-play{max-width:900px}
+ .picture-play{max-width:900px}
  .picture-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:20px}
  .picture-meter{grid-column:1/-1}
  #picturePrompt{display:block;grid-column:2;margin:6px 0;font-size:15px}

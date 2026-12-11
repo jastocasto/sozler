@@ -152,14 +152,13 @@ assert.equal(inspect().view,'region');
 
 assert.equal(inspect().camera.x,visibleRegion.x);
 assert.equal(inspect().camera.y,visibleRegion.y);
-assert.match(h.$('brandHome').querySelector('img').getAttribute('src'),/^favicon\.svg\?v=/);
-h.$('brandHome').click();
+h.$('universeButton').click();
 assert.equal(inspect().view,'universe');
 h.zoom(1);
 h.zoom(1);
 assert(inspect().visible<atlas.points.length);
 assert.equal(h.$('universeTotal').textContent,total);
-h.$('brandHome').click();
+h.$('universeButton').click();
 assert.equal(inspect().view,'universe');
 h.window.SozApp.selectWord('abadan');
 assert(inspect().particles.some(p=>p.word==='abad'),'Synonym appears as a real bubble');

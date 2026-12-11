@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {boot} = require('./galaxy-harness.cjs');
 
 const {window, $, pointer, captures, runUntilIdle} = boot({width: 320, height: 568, reduced: true});
-const home = $('brandHome'), label = home.querySelector('img'), graph = $('graph');
+const home = $('universeButton'), label = home.querySelector('svg'), graph = $('graph');
 window.document.elementFromPoint = (x, y) => x >= 80 && x <= 190 && y >= 460 && y <= 506 ? label : graph;
 const finger = (x = 135, y = 483, identifier = 1) => ({identifier, clientX: x, clientY: y});
 function touch(type, target, touches, changedTouches = touches) {

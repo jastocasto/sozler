@@ -4,7 +4,7 @@ Ortaq görünüş dəyişənləri `dist/app-shell.css` faylındadır. Canlı rə
 
 | Məqsəd | Tətbiq |
 |---|---|
-| Səhifə adı | Hər bölmənin adı üst zolağın ortasında, «SÖZ» və gecə/gündüz düyməsinin arasında durur (`#studyHeading`). Səhifədə ayrıca iri başlıq olmur. |
+| Səhifə adı | Hər bölmənin adı üst zolağın ortasında, «SÖZ» və gecə/gündüz düyməsinin arasında durur (`.page-bar`). «SÖZ» Ana səhifəni (`#study`) açır. Kitabda və şeirdə sol ox rəfə qaytarır, oxuyarkən üst zolaq görünür. Səhifədə ayrıca iri başlıq olmur. |
 | Söz, ad, şeir başlığı | `--word-font`. Kainat kartında `--word-card-size` (telefonda 21 px, geniş ekranda 23 px), məşq kartında `--word-display-size`. Uzun söz kartın eninə uyğun kiçilə bilər. |
 | Düymə, say və qeyd | `--app-font`. Qiymət düymələrində `--action-text-size` (0,875 rem), ikinci dərəcəli qeydlərdə `--meta-text-size` (0,8125 rem). |
 | Mətn və fon | Əsas mətn üçün `--app-ink`, köməkçi mətn üçün `--app-muted`, kart üçün `--app-paper`. Açıq və tünd mövzular bu dəyişənləri təyin edir. |

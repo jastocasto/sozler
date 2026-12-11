@@ -285,6 +285,15 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  const document = host.ownerDocument, levels = root.SozStudyLibrary.levels;
  const wide = root.matchMedia?.('(min-width: 900px)');
  const scroll=document.getElementById('studyPage');
+ const shelfBack=document.getElementById('readerShelfBack'),toolsButton=document.getElementById('readerTools');
+ function showShelfBack(poetry=false) {
+  const label=poetry?'Şeirlərə qayıt':'Kitab rəfinə qayıt';
+  shelfBack.href=poetry?'#study/read/poetry':'#study/read';
+  shelfBack.setAttribute('aria-label',label);shelfBack.title=label;shelfBack.hidden=false;
+ }
+ function hideTools() {
+  toolsButton.hidden=true;toolsButton.onclick=null;toolsButton.setAttribute('aria-expanded','false');
+ }
  const positions=new Map(), passages=new WeakMap();
  const book=root.SozReaderBook;
  const names=root.SozReaderNames.create(book?.names??[],root.SozMorphology,readingSpelling);
@@ -394,6 +403,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if (fields && !current) draft = {title:fields.title.value,page:fields.page.value,text:fields.text.value,chapter:readChapter(fields),italics:fields.italics,continuation:fields.continuation,batch:fields.batch};
   if (current&&!fields&&scroll) positions.set(current.id,scroll.scrollTop);
   clearTimeout(selectionTimer);clearTimeout(touch?.timer);touch=null;
+  shelfBack.hidden=true;hideTools();
   scanJob?.abort();scanJob=null;releasePhoto();closeLookup();current=null;fields=null;readerMode(false);host.replaceChildren();
  }
  function coverArt() {
@@ -414,14 +424,14 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   if (!entry) return;
   readerMode(true);
   const frame=node('section','reader-front');
-  const back=button('Shelf','reader-front-back',()=>navigate('read'));
+  showShelfBack();
   const action=button('','reader-cover-action',swingOpen);
   const board=node('span','reader-cover-board'),jacket=node('span','reader-jacket');
   const caption=node('span','reader-cover-caption','Open book · '+pageLabel(entry));
   jacket.append(coverArt());board.append(jacket);action.append(board,caption);
   action.setAttribute('aria-label',caption.textContent);
   const glossary=button('Book glossary','study-text-link',()=>navigate('read/glossary'));
-  frame.append(back,root.SozTheme.button(document,'reader-theme-toggle'),action,glossary);
+  frame.append(action,glossary);
   host.replaceChildren(frame);
   if (scroll) scroll.scrollTop=0;
   function swingOpen() {
@@ -769,15 +779,13 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const frame=node('section','reader-volume'), header=node('header','reader-volume-header'), scene=node('div','reader-book-scene');
   frame.style.setProperty('--reader-font-step',String(fontSize));
   header.id='reader-toolbar';header.hidden=true;
-  const toggle=button('','reader-top-target',()=>setControls(header.hidden));
-  toggle.setAttribute('aria-controls',header.id);
+  showShelfBack(Boolean(poem));
+  toolsButton.hidden=false;toolsButton.onclick=()=>setControls(header.hidden);
   function setControls(show) {
-   header.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
-   toggle.setAttribute('aria-label',show?'Hide reader controls':'Show reader controls');
+   header.hidden=!show;toolsButton.setAttribute('aria-expanded',String(show));
    readerMode(true,show);
   }
   setControls(false);
-  const heading=node('h2','reader-volume-title',entry.title);heading.lang='az';
   const tools=node('div','reader-actions reader-volume-tools');
   function resizeText(delta) {
    fontSize=Math.max(-2,Math.min(3,fontSize+delta));
@@ -786,11 +794,11 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   }
   const smaller=button('A−','reader-tool',()=>resizeText(-1));smaller.setAttribute('aria-label','Smaller text');
   const larger=button('A+','reader-tool',()=>resizeText(1));larger.setAttribute('aria-label','Larger text');
-  if(poem)tools.append(button('Şeirlər','reader-tool',()=>navigate('read/poetry')),smaller,larger);
-  else tools.append(button('Shelf','reader-tool',()=>navigate('read')),button('Practice','reader-tool',()=>navigate('reading-practice')),smaller,larger,
+  if(poem)tools.append(smaller,larger);
+  else tools.append(button('Practice','reader-tool',()=>navigate('reading-practice')),smaller,larger,
    button('Edit','reader-tool',()=>{
    if (scroll) positions.set(entry.id,scroll.scrollTop);
-   readerMode(false);closeLookup();
+   hideTools();readerMode(false);closeLookup();
    frame.replaceChildren(editor(entry));
   }));
   const navigation=node('nav','reader-pager');navigation.setAttribute('aria-label','Book pages');
@@ -843,7 +851,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
    more();
   });
   finder.append(search,summary,hits);
-  header.append(heading,tools);if(!poem)header.append(navigation);header.append(finder);
+  header.append(tools);if(!poem)header.append(navigation);header.append(finder);
   if (end>start) scene.classList.add('reader-spread');
   const visible=volume.slice(start,end+1);
   for (const page of visible) scene.append(leaf(page,chapterFor(volume,page.title,page.page)?.chapter));
@@ -851,7 +859,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
   const bottom=node('nav','reader-bottom');bottom.setAttribute('aria-label','Turn pages');
   if (volume[start-1]) bottom.append(turn('← Previous',volume[start-1]));
   if (volume[end+1]) bottom.append(turn('Next →',volume[end+1]));
-  frame.append(toggle,root.SozTheme.button(document,'reader-theme-toggle'),header,scene,bottom);
+  frame.append(header,scene,bottom);
   host.replaceChildren(frame);
   if (scroll) scroll.scrollTop=positions.get(entry.id)||0;
   if (findTarget?.id===entry.id) {
@@ -1054,7 +1062,7 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  document.addEventListener('keydown',event=>{
   if (event.key!=='Escape'||!current) return;
   if (bubble) closeLookup();
-  else if (document.documentElement.classList.contains('book-controls-open')) host.querySelector('.reader-top-target')?.click();
+  else if (document.documentElement.classList.contains('book-controls-open')) toolsButton.click();
  });
  host.addEventListener('click',event=>{
   if (bubble&&!bubble.contains(event.target)&&!event.target.closest?.('.reader-word')&&!document.getSelection?.()?.toString().trim()) closeLookup();
@@ -1443,17 +1451,17 @@ function mount({host, study, model, analyze, navigate, openWord, onChange}) {
  }
  function openDesk(id) {
   close();const entries=libraryPages();
-  if(id==='poetry'){host.replaceChildren(poetryShelf(false));return;}
-  if(poems.has(id)){showPage(poems.get(id));return;}
+  if(id==='poetry'){showShelfBack();host.replaceChildren(poetryShelf(false));return 'Şeirlər';}
+  if(poems.has(id)){const poem=poems.get(id);showPage(poem);return poem.title;}
   const resolved=currentId(id);
   const entry = id && entries.find(page=>page.id===resolved);
-  if (entry) { showPage(entry);return; }
-  if (book&&(id==='glossary'||id==='names')) { showGlossary(entries,id==='names');return; }
-  if (book&&id==='cover'&&bookPagesIn(entries).length) { showCover(entries);return; }
+  if (entry) { showPage(entry);return entry.title; }
+  if (book&&(id==='glossary'||id==='names')) { showShelfBack();showGlossary(entries,id==='names');return id==='names'?'Adlar və yerlər':'Kitabın sözlüyü'; }
+  if (book&&id==='cover'&&bookPagesIn(entries).length) { showCover(entries);return bookTitle; }
   const frame = node('div','reader-layout reader-start'), create = editor(null,id?'This page is available after restoring its reading shelf.':'');
   const sidebar=node('div','reader-sidebar');
   sidebar.append(bibliographicCard(entries),poetryShelf());const saved=shelf(entries);if(saved)sidebar.append(saved);
-  sidebar.append(importCard());frame.append(sidebar,create);host.replaceChildren(frame);
+  sidebar.append(importCard());frame.append(sidebar,create);host.replaceChildren(frame);return 'Kitabım';
  }
  wide?.addEventListener?.('change',()=>{
   if (!current||fields) return;
