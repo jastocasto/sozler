@@ -62,7 +62,8 @@ for (const [word, d] of Object.entries(layer.definitions)) {
   // An AI-written meaning replaces a rule definition that only said how the word is built; that formation stays as a note.
   if (d.method === 'meaning') {
     assert(d.refs.some(r => /Orfoqrafiya_2021/.test(r.url)), word + ' meaning cites the spelling');
-    if (d.formation) assert(/(?:sözlərindən düzələn (?:qoşa|mürəkkəb) söz|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət))\.$/.test(d.formation.az) && d.formation.en, word + ' formation note');
+    if (d.formation) assert((/(?:sözlərindən düzələn (?:qoşa|mürəkkəb) söz|sözlərindən ibarət birləşmə|ön hissəsi artırılmaqla düzələn söz|şəkilçisi ilə düzələn (?:isim|sifət))\.$/.test(d.formation.az)
+      || /^«[^»]+» fel(?:indən düzələn feli (?:isim; bu hərəkətin icrası|sifət)|inin (?:məchul(?: və ya qayıdış)?|icbar) növü(?:: bu hərəkəti başqasına etdirmək)?)\.$/.test(d.formation.az)) && d.formation.en, word + ' formation note');
     assert(!/sözlərindən düzələn|ön hissəsi artırılmaqla|şəkilçisi ilə düzələn/.test(d.az), word + ' meaning is not a formation');
   }
 }
@@ -175,6 +176,11 @@ for (const file of supplementFiles) {
   const entries = JSON.parse(fs.readFileSync(meaningDir + '/' + file, 'utf8'));
   for (const [word, entry] of Object.entries(entries)) {
     const n = printEntry(word);
+    // A links-only entry joins an existing word to its family and keeps its definition.
+    if (!('az' in entry)) {
+      for (const [kind, targets] of Object.entries(entry.links)) for (const target of targets) assert(edge(word, target, kind), `${word} → ${target} (${kind})`);
+      continue;
+    }
     assert.equal(n.az, meaningText(entry.az), word);
     assert.equal(n.en, meaningText(entry.en), word);
     assert.equal(n.pos, entry.pos, word);

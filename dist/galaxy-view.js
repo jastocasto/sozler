@@ -521,7 +521,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
  function anchor(){return drag?.particle||particles.find(p=>p.depth===0)||null;}
  function constrain(){
   const fixed=anchor(),bounds=!selectionTravel&&focusLayout?.contained?focusLayout.bounds:null;
-  for(let pass=0;pass<32;pass++){
+  for(let pass=0;pass<64;pass++){
    P.resolve(bodies,fixed,!reduced);if(!bounds)return;let outside=false;
    for(const p of particles){if(selectionTravel&&p===particles[0])continue;const r=P.radius(p);if(!p.arrived){p.arrived=Math.hypot(p.x-p.homeX,p.y-p.homeY)<Math.max(20,p.r*1.5)&&p.x-r>=bounds.left&&p.x+r<=bounds.right&&p.y-r>=bounds.top&&p.y+r<=bounds.bottom;if(!p.arrived)continue;}const x=G.clamp(p.x,bounds.left+r,bounds.right-r),y=G.clamp(p.y,bounds.top+r,bounds.bottom-r);if(x!==p.x||y!==p.y){outside=true;if(x!==p.x)p.vx*=-.45;if(y!==p.y)p.vy*=-.45;p.x=x;p.y=y;}}
    if(!outside)return;

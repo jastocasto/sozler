@@ -142,6 +142,10 @@ PAIRED_ENDINGS = {'sı', 'si', 'su', 'sü', 'nı', 'ni', 'nu', 'nü', 'lı', 'li
 # Rule definitions that only state how the word is built.
 FORMATION_ONLY = re.compile(r'sözlərindən düzələn (?:qoşa|mürəkkəb) söz\.$|sözlərindən ibarət birləşmə\.$|'
                             r'ön hissəsi artırılmaqla düzələn söz\.$|şəkilçisi ilə düzələn isim\.$')
+# Rule and derivation definitions that only name the grammatical form of a verb (the page hides them as
+# formation notes). A supplement may give such a word its meaning; the template stays as the formation note.
+VERB_TEMPLATE = re.compile(r'^«[^»]+» fel(?:indən düzələn feli (?:isim; bu hərəkətin icrası|sifət)|'
+                           r'inin (?:məchul(?: və ya qayıdış)?|icbar) növü(?:: bu hərəkəti başqasına etdirmək)?)\.$')
 POS = {'noun', 'verb', 'adjective', 'adverb', 'numeral', 'pronoun', 'interjection', 'postposition',
        'conjunction', 'particle', 'phrase'}
 EXPLICIT_FROM = re.compile(r'^"([^"]+)"\s*-?\s*(?:dan|dən|ın|in|un|ün)?\s*(?:sözündən\s+)?'
@@ -1685,6 +1689,9 @@ def inherited_omissions(entries, nodes, baseline_edges, removed):
     return omissions
 
 
+LINK_NOTES = {'syn': 'Tərif · sinonim', 'topic': 'Tərif · əlaqəli anlayış', 'root': 'Söz ailəsi · eyni kök'}
+
+
 def write_supplemented_output(model, refs, definitions, edges, meta, blocked):
     """Add sourced senses to a reviewed layer without feeding them back into the morphology rules."""
     summary = meta['summary']
@@ -1734,10 +1741,29 @@ def write_supplemented_output(model, refs, definitions, edges, meta, blocked):
             removed.add(edge)
             pairs[tuple(sorted(edge[:2]))] -= 1
         for word, entry in sorted(entries.items()):
+            if 'az' not in entry:
+                # A links-only entry joins an existing headword to its word family without touching its definition.
+                node, old = nodes.get(word), definitions.get(word)
+                az, en = (old[0], old[1]) if old else ((node or {}).get('az', ''), (node or {}).get('en', ''))
+                if (not node or not az.strip() or not en.strip() or not entry.get('links') or not entry.get('references')
+                        or set(entry) - {'references', 'links'}):
+                    raise ValueError(f'Incomplete links-only supplement entry: {word}')
+                sources = list(dict.fromkeys(ref_id(r) for r in entry['references']))
+                for kind, targets in entry['links'].items():
+                    for target in targets:
+                        if kind not in ('root', 'syn', 'topic') or target not in nodes or target == word:
+                            raise ValueError(f'Invalid supplement edge: {word}, {target}, {kind}')
+                        pair = tuple(sorted((word, target)))
+                        if pair in forbidden or pairs[pair] or (word, target, kind) in removed or (target, word, kind) in removed:
+                            continue
+                        edges.append([word, target, kind, LINK_NOTES[kind], [[word, az, en, sources]]])
+                        pairs[pair] += 1
+                continue
             az, en, pos = entry['az'], entry['en'], entry['pos']
             node, old = nodes.get(word), definitions.get(word)
             if (not node or not node.get('page') or node['az'].strip() or node['en'].strip()
-                    or old and (old[4] != 'rule' or not FORMATION_ONLY.search(old[0]))):
+                    or old and not (old[4] == 'rule' and FORMATION_ONLY.search(old[0])
+                                    or old[4] in ('rule', 'derivation') and VERB_TEMPLATE.match(old[0]))):
                 raise ValueError(f'Supplement would overwrite an established sense or miss the headword: {word}')
             if (not az.endswith('.') or not en.strip() or pos not in POS or len(az) > 260 or len(en) > 200
                     or not entry.get('references') or set(entry) - {'az', 'en', 'pos', 'references', 'links', 'omit_components', 'omit_inherited'}):
@@ -1760,13 +1786,12 @@ def write_supplemented_output(model, refs, definitions, edges, meta, blocked):
             definitions[word] = row
             for kind, targets in entry.get('links', {}).items():
                 for target in targets:
-                    if kind not in ('syn', 'topic') or target not in nodes or target == word:
+                    if kind not in ('root', 'syn', 'topic') or target not in nodes or target == word:
                         raise ValueError(f'Invalid supplement edge: {word}, {target}, {kind}')
                     pair = tuple(sorted((word, target)))
                     if pair in forbidden or pairs[pair] or (word, target, kind) in removed or (target, word, kind) in removed:
                         continue
-                    note = 'Tərif · sinonim' if kind == 'syn' else 'Tərif · əlaqəli anlayış'
-                    edges.append([word, target, kind, note, [[word, az, en, sources]]])
+                    edges.append([word, target, kind, LINK_NOTES[kind], [[word, az, en, sources]]])
                     pairs[pair] += 1
         applied[path.name] = digest
     if applied:
