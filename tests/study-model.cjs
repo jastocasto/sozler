@@ -372,6 +372,35 @@ assert.equal(dayKey('2028-02-29T20:00:00Z'), '2028-03-01');
   assert.deepEqual(interrupted.reviewCards(),[difficult],'Only the orange word is still due');
 }
 
+
+{
+ // One record a version cannot read must never hide the rest of a day's journal.
+ atDay('2026-12-12');
+ const storage=new TestStorage(),r=repo(storage);
+ r.rateWord('gözəl',2);r.rateWord('külək',1);r.rateWord('səhər',3);
+ const key=[...storage.data.keys()].find(k=>k.startsWith('soz-toxumasi:study:v1:2026-12-12'));
+ const day=JSON.parse(storage.getItem(key)),strange={id:'from-a-later-version',at:time,op:'rating',kind:'word',key:'qəzet',value:9};
+ day.events.splice(1,0,strange);storage.setItem(key,JSON.stringify(day));
+ const reopened=repo(storage);
+ assert.equal(reopened.word('gözəl').rating,2);assert.equal(reopened.word('səhər').rating,3);
+ assert.equal(reopened.word('qəzet'),null);
+ assert.deepEqual(reopened.status(),{persistent:true,reason:null,pending:0,skipped:1});
+ assert.deepEqual(reopened.counts(),{events:3,rated:3});
+ // Writing the day again keeps the unreadable record exactly as it was.
+ reopened.rateWord('ağac',1);
+ const writer=[...storage.data.keys()].filter(k=>k.startsWith('soz-toxumasi:study:v1:2026-12-12'));
+ assert(writer.some(k=>JSON.parse(storage.getItem(k)).events.some(e=>e.id==='from-a-later-version')));
+ // The device's own copies restore leniently; chosen backup files stay strict.
+ const copy=JSON.parse(r.exportJSON());copy.events.push(strange);
+ const fresh=repo();
+ assert.throws(()=>fresh.importJSON(JSON.stringify(copy)));
+ assert.equal(fresh.importJSON(JSON.stringify(copy),{lenient:true}).added,3);
+ assert.equal(fresh.word('külək').rating,1);
+ const clash=JSON.parse(r.exportJSON());clash.events[0]={...clash.events[0],key:'başqa'};
+ assert.equal(fresh.importJSON(JSON.stringify(clash),{lenient:true}).added,0);
+ assert.equal(fresh.word('gözəl').rating,2);
+}
+
 console.log('PASS personal ratings, repeating flashcards, green and the English check before blue, older journals, blue retirement, evidence, spaced reviews, concurrent journals, backup recovery and storage failures.');
 
 {

@@ -218,3 +218,10 @@ body { background:var(--app-ivory); color:var(--app-ink); }
 .word-edit-actions [data-restore]{margin-right:auto}
 .word-edit-actions [data-restore][hidden]{display:none}
 .meaning-main .other-senses{margin-top:12px}
+
+.carry-banner { position:fixed; left:12px; right:12px; bottom:calc(var(--app-tabs-height, 0px) + 12px); z-index:46; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; max-width:560px; margin:0 auto; padding:12px 14px; border-radius:14px; background:var(--app-ink, #2f2d29); color:white; font-size:13px; line-height:1.45; box-shadow:0 10px 30px #0004; }
+.carry-banner p { flex:1 1 260px; margin:0; color:inherit; }
+.carry-banner button { min-height:40px; padding:6px 14px; border-radius:20px; font-size:13px; }
+.carry-banner .carry-go { background:#e7dfce; color:#3e382e; }
+.carry-banner .carry-later { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+[data-soz-theme="dark"] .carry-banner { color:var(--app-paper); }

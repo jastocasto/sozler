@@ -1001,6 +1001,10 @@ window.SozPersonalSave.mount({study:studyStore,restored:()=>{
  refreshBookmarks();updateSaved();syncMapRatings();
  window.dispatchEvent(new Event('soz-library-restored'));
 }});
+window.SozProgressKeeper?.mount({study:studyStore,restoreBookmarks,toast,onRestored:()=>{
+ refreshBookmarks();updateSaved();syncMapRatings();
+ window.dispatchEvent(new Event('soz-library-restored'));
+}});
 docRoot.classList.remove('app-launch');
 loading.textContent='';
 if(model.textLoaded())mountTextModules();

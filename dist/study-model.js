@@ -328,6 +328,7 @@ function create(options = {}) {
   const now = options.now || Date.now;
   const writer = freshId();
   const events = new Map(), pending = new Map(), loaded = new Map(), invalidShards = new Set();
+  const skipped = new Map();
   let storage = options.storage, state = null, lastEvent = null, issue = null;
   let lastLocalTime = -1, localOrder = 0;
   if (!('storage' in options)) { try { storage = root.localStorage; } catch {} }
@@ -414,15 +415,28 @@ function create(options = {}) {
     // A retired exercise or a newer headword in a backup must never invalidate its other records.
     return data.events.map(event => checkedEvent(event, false));
   }
+  // The device journal is read record by record: one record this version cannot
+  // read must never hide the rest of that day's progress. Unreadable records are
+  // kept exactly as they were, so a later version can still read them.
+  function decodeJournal(text) {
+    const data = JSON.parse(text);
+    if (!data || data.format !== format || data.version !== 1 || !Array.isArray(data.events)) throw new Error('Unsupported Sozler study backup');
+    const good = [], kept = [];
+    for (const raw of data.events) {
+      try { good.push(checkedEvent(raw, false)); } catch { kept.push(raw); }
+    }
+    return {good, kept};
+  }
   function encode(values) { return JSON.stringify({format, version:1, events:values}); }
   function loadShard(key, raw) {
     if (typeof raw !== 'string') { invalidShards.delete(key); return; }
     if (loaded.get(key) === raw) { invalidShards.delete(key); return; }
     let parsed;
-    try { parsed = decode(raw); }
+    try { parsed = decodeJournal(raw); }
     catch { invalidShards.add(key); return; }
     invalidShards.delete(key);
-    for (const event of parsed) include(event);
+    for (const event of parsed.good) include(event);
+    if (parsed.kept.length) skipped.set(key, parsed.kept.length); else skipped.delete(key);
     loaded.set(key, raw);
   }
   function storageIssue(error) {
@@ -447,14 +461,14 @@ function create(options = {}) {
     if (!pending.size || !storage) return;
     // Each browser tab owns its day's journal. Concurrent tabs never replace each other's writes.
     const key = enumerable ? prefix + (importing ? 'import:' + freshId() : today() + ':' + writer) : prefix + 'records';
-    let raw, previous;
+    let raw, previous, kept = [];
     try { raw = storage.getItem(key); } catch (error) { storageIssue(error); return; }
-    try { previous = raw ? decode(raw) : []; }
+    try { ({good:previous, kept} = raw ? decodeJournal(raw) : {good:[], kept:[]}); }
     catch { invalidShards.add(key); return; }
     for (const event of previous) include(event);
     const merged = new Map(previous.map(event => [eventKey(event), event]));
     for (const [id] of pending) merged.set(id, events.get(id));
-    const data = encode([...merged.values()]);
+    const data = encode([...merged.values(), ...kept]);
     try {
       storage.setItem(key, data);
       loaded.set(key, data); pending.clear(); invalidShards.delete(key); issue = null;
@@ -534,18 +548,21 @@ function create(options = {}) {
         (a.due || '').localeCompare(b.due || '') || a.rating - b.rating || a.key.localeCompare(b.key, 'az'))
       .map(item => item.key);
   }
-  function importJSON(text) {
+  function importJSON(text, {lenient = false} = {}) {
     if (typeof text !== 'string') throw new Error('Provide a Sozler study backup file');
-    // Validate the entire input before changing the existing library.
-    const incoming = decode(text), identities = new Map(events);
-    for (const event of incoming) {
+    // Validate the entire input before changing the existing library. A lenient
+    // restore (the device's own copies) leaves out only records it cannot read.
+    const decoded = lenient ? decodeJournal(text).good : decode(text), identities = new Map(events), incoming = [];
+    for (const event of decoded) {
       const key = eventKey(event), old = identities.get(key);
       if (old && (old.op !== event.op || old.kind !== event.kind || old.key !== event.key ||
           old.channel !== event.channel || old.deck !== undefined && event.deck !== undefined && old.deck !== event.deck ||
           (event.op !== 'answer' && JSON.stringify(old.value) !== JSON.stringify(event.value)))) {
+        if (lenient) continue;
         throw new Error('A backup event ID identifies different study items');
       }
       identities.set(key, event);
+      incoming.push(event);
     }
     let added = 0, reconciled = 0;
     for (const event of incoming) {
@@ -630,7 +647,12 @@ function create(options = {}) {
     day:today, plan, summary, reviewCards, rateCard, newCardQueue, bankWords, cardPrompt, checkCard,
     refresh:() => {refresh(); persist();},
     wordRatings:() => new Map([...current().words.values()].filter(item => item.rating !== null && available('word', item.key)).map(item => [item.key,item.rating])),
-    status:() => ({persistent:!issue && !invalidShards.size, reason:invalidShards.size ? 'invalid-data' : issue, pending:pending.size}),
+    status:() => {
+      const state = {persistent:!issue && !invalidShards.size, reason:invalidShards.size ? 'invalid-data' : issue, pending:pending.size};
+      const unread = [...skipped.values()].reduce((sum, n) => sum + n, 0);
+      return unread ? {...state, skipped:unread} : state;
+    },
+    counts:() => ({events:events.size, rated:[...current().words.values()].filter(item => item.rating !== null).length}),
     settings:() => ({...current().settings}),
     setSettings(value) {
       const next = checkedSettings(value), previous = current().settings;
