@@ -25,6 +25,15 @@ The personal save endpoint uses one row in a private PostgreSQL database via Neo
 
 The method draws on evidence for spaced language practice, retrieval and combining comprehension and production. The review intervals are application choices. [Kim & Webb](https://doi.org/10.1111/lang.12479) · [Karpicke & Roediger](https://pubmed.ncbi.nlm.nih.gov/18276894/) · [Shintani, Li & Ellis](https://doi.org/10.1111/lang.12001)
 
+## Müqəddəs Kitab: Galatians to Colossians (December 2026)
+
+The **Bibliya** tab (`#study/bible`, chapters at `#study/bible/gal-1` … `col-4`) shows the Azerbaijani text above the English, verse by verse. The two panes scroll together: the verse at the top of the pane being scrolled stays level with the same verse in the other pane, including where the Azerbaijani joins two verses (Ephesians 1:7–8). Tapping an Azerbaijani word opens its Sözlər entry with the five study levels and a link into the Kainat. The last chapter and verse are kept on the device (`soz-toxumasi:bible:v1`).
+
+- Azerbaijani: *Azərbaycan dilində Müqəddəs Kitab*, © 2008 Müqəddəs Kitab Sirkəti (Institute for Bible Translation, Bible Society of Azerbaijan), CC BY-NC-ND 4.0. The words and punctuation are unchanged; the credit is shown at the end of every chapter.
+- English: Berean Standard Bible, public domain.
+
+Rebuild `dist/bible-text.json` from the eBible.org corpus (`corpus/azb-azb.txt`, `corpus/eng-engbsb.txt`, `metadata/vref.txt` in github.com/BibleNLP/ebible): `python3 -I scripts/build_bible.py VREF AZB ENG`. Code: `dist/study-bible.js`, `dist/bible.css`; test: `tests/study-bible.cjs`.
+
 ## Spoken loanwords and Azerbaijani typed any way (December 2026)
 
 **Spoken loanwords.** `scripts/content/verification/spoken-loanwords.json` adds 471 words that people in Azerbaijan say and write but that the dictionaries leave out: peçat, razdevalka, razminka, salafan, klyonka (also klyoka), çeşka, yeşka and others. Each has sources, a register, the spellings people use, and short English glosses for the translator. The layer also adds the spoken senses of əməlli, əməlli-başlı and düz-əməlli, and the verb fərq atmaq (“Rəqiblərimizə əməlli fərq atmışıq” translates as “We have pulled well ahead of our rivals”). It is pending the owner's review.

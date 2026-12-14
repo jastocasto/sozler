@@ -101,7 +101,7 @@ restored.$('appTabs').querySelector('[data-app-tab="home"]').click();
 assert.equal(restored.window.SozApp.inspect().page,'study');
 assert.equal(restored.window.SozStudyUI.createStore(restored.model).settings().minutes,15);
 const restoredDoc=restored.window.document;
-assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Ana səhifə','Tərcümə','Ayarlar']);
+assert.deepEqual([...restored.$('appTabs').querySelectorAll('a')].map(a=>a.textContent),['Kainat','Ana səhifə','Tərcümə','Bibliya','Ayarlar']);
 assert.equal(restored.$('appTabs').querySelector('[aria-current]').dataset.appTab,'home');
 restored.$('studyToday').querySelector('.desk-vocab .desk-tile').click();
 assert.equal(restored.$('studyHeading').textContent,'Söz ehtiyatı','Word practice opens the vocabulary page');

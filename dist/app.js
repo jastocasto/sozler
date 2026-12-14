@@ -793,12 +793,12 @@ function mapFromStudy(word,readingPage){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const comparison=screen==='compare';
- back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison;
+ const comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
-  back.lang=phraseRoute||comparison?'az':'en';
-  back.textContent=readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':'← Back to cards';
+  back.lang=phraseRoute||comparison||bibleRoute?'az':'en';
+  back.textContent=readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':bibleRoute?'← Müqəddəs Kitab':'← Back to cards';
  }
  setRoute('#w='+encodeURIComponent(node.w));
  showMap(false);select(node,true,false);
