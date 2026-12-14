@@ -81,8 +81,22 @@ function mount({host, model, analyze, study, openWord, navigate}) {
   panes.append(az.pane, en.pane);
   host.replaceChildren(tools, status, panes);
 
+  // A finger rarely lands squarely on a word, so a tap in the gap beside one still opens it.
+  function nearestWord(verse, x, y) {
+    let best = null, gap = 22;
+    for (const word of verse.querySelectorAll('.bible-word')) for (const r of word.getClientRects()) {
+      const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = Math.hypot(dx, dy * 2);
+      if (d < gap) { gap = d; best = word; }
+    }
+    return best;
+  }
   az.body.addEventListener('click', event => {
-    const word = event.target.closest?.('.bible-word');
+    let word = event.target.closest?.('.bible-word');
+    if (!word) {
+      const verse = event.target.closest?.('.bible-verse');
+      if (verse && event.target.closest('.bible-num') === null) word = nearestWord(verse, event.clientX, event.clientY);
+    }
     if (word && az.body.contains(word)) lookup(word);
   });
 
