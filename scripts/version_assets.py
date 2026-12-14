@@ -53,6 +53,8 @@ app.write_text(re.sub(r"'interview-usage\.json(?:\?v=[a-f0-9]+)?'",f"'interview-
 bible=root/'study-bible.js'
 bible_hash=hashlib.sha256((root/'bible-text.json').read_bytes()).hexdigest()[:16]
 bible.write_text(re.sub(r"'bible-text\.json(?:\?v=[a-f0-9]+)?'",f"'bible-text.json?v={bible_hash}'",bible.read_text()))
+greek_hash=hashlib.sha256((root/'bible-greek.json').read_bytes()).hexdigest()[:16]
+bible.write_text(re.sub(r"'bible-greek\.json(?:\?v=[a-f0-9]+)?'",f"'bible-greek.json?v={greek_hash}'",bible.read_text()))
 
 icons=r'icons/[a-zA-Z0-9_-]+\.png'
 manifest=root/'manifest.webmanifest'

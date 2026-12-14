@@ -73,7 +73,17 @@ function open(storage, store, extra = {}) {
     assert.equal(JSON.parse(grown.journal).events.length, 4);
     const edits = keeper.grow({journal:small.exportJSON(), edits:{su:{az:'köhnə', en:'', senses:[], at:5}}},
       {journal:small.exportJSON(), edits:{su:{az:'yeni', en:'', senses:[], at:9}, od:{deleted:true, at:2}}});
-    assert.equal(edits.edits.su.az, 'yeni');assert.equal(edits.edits.od.deleted, true);
+    assert.equal(edits.edits.su.az, 'yeni');assert.equal(edits.edits.od.deleted, true);    // His own Bible wording: the newest wording of each verse wins, and a lost copy comes back.
+    const notes = keeper.grow({journal:small.exportJSON(), notes:{'gal-1-1':{text:'köhnə', at:5}, 'eph-2-8':{text:'qalır', at:3}}},
+      {journal:small.exportJSON(), notes:{'gal-1-1':{text:'yeni', at:9}}});
+    assert.deepEqual(notes.notes, {'gal-1-1':{text:'yeni', at:9}, 'eph-2-8':{text:'qalır', at:3}});
+    const lost = new TestStorage();
+    lost.setItem('soz-toxumasi:bible-notes:v1', JSON.stringify({'gal-1-1':{text:'', at:12}}));
+    const back = keeper.apply({notes:{...notes.notes, bad:{text:'x', at:1}}}, {storage:lost, study:small, restoreBookmarks:() => ({added:0})}, 'merge');
+    assert.equal(back.notes, 1, 'only the missing verse is added, and a newer removal stays');
+    assert.deepEqual(JSON.parse(lost.getItem('soz-toxumasi:bible-notes:v1')), {'gal-1-1':{text:'', at:12}, 'eph-2-8':{text:'qalır', at:3}});
+    const gathered = keeper.gather({storage:lost, study:small});
+    assert.equal(gathered.notes['eph-2-8'].text, 'qalır');
   }
   // Progress carried from an older address merges into the main one.
   {

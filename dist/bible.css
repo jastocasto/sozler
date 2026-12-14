@@ -73,3 +73,69 @@
 @media (min-width:900px) and (min-height:600px) {
  .study-page .bible-verse { font-size:1.1875rem; }
 }
+
+/* Which texts show: AZE, BSB, GRK. At least one stays on. */
+.bible-pane[hidden] { display:none; }
+.bible-view {
+ display:flex; align-items:center; gap:6px; padding:6px max(10px,env(safe-area-inset-left,0px)) 6px max(10px,env(safe-area-inset-right,0px));
+ border-bottom:1px solid var(--app-line); background:var(--app-paper);
+}
+.bible-view-label { color:var(--app-muted); font:600 .8125rem/1 var(--app-font); margin-right:2px; }
+.study-page .bible-chip {
+ min-width:52px; min-height:36px; padding:0 12px; border:1px solid var(--app-line); border-radius:999px; background:var(--app-paper);
+ color:var(--app-muted); font:700 .8125rem/1 var(--app-font); letter-spacing:.04em;
+}
+.study-page .bible-chip[aria-pressed="true"] { background:var(--app-ink); border-color:var(--app-ink); color:var(--app-paper); }
+.study-page .bible-chip-last { animation:bible-nudge .3s 2; }
+@keyframes bible-nudge { 50% { transform:translateX(3px); } }
+@media (prefers-reduced-motion:reduce) { .study-page .bible-chip-last { animation:none; outline:2px solid var(--bible-number); } }
+
+/* Selecting text in the Azerbaijani pane looks words up, like a Kindle. */
+.bible-pane-az .bible-body { -webkit-user-select:text; user-select:text; }
+.bible-has-greek .bible-pane-en .bible-en-word { cursor:pointer; border-radius:3px; }
+.bible-linked { background:color-mix(in srgb,var(--bible-number) 22%,transparent); border-radius:3px; }
+p.bible-linked { background:none; box-shadow:inset 3px 0 0 var(--bible-number); padding-left:6px; }
+
+/* Greek: each word over its literal English. */
+.study-page .bible-pane-gr .bible-verse { line-height:1.25; }
+.bible-gk {
+ display:inline-flex; flex-direction:column; align-items:flex-start; margin:0 2px 8px 0; padding:2px 4px; border-radius:6px;
+ vertical-align:top; cursor:pointer;
+}
+@media (hover:hover) { .bible-gk:hover { background:var(--app-soft); } }
+.bible-gk-word { font:500 1.125rem/1.3 var(--word-font,serif); }
+.bible-gk-gloss { color:var(--app-muted); font:400 .75rem/1.2 var(--app-font); max-width:11em; }
+.bible-gk.bible-word-marked { box-shadow:0 0 0 2px var(--bible-number); }
+.study-page .bible-gk-line { margin:0 0 5px; line-height:1.4; }
+.bible-gk-label { color:var(--app-muted); font-size:.8125rem; }
+.study-page .bible-gk-def { margin:8px 0; padding-top:8px; border-top:1px solid var(--app-line); color:var(--app-muted); font-size:.875rem; line-height:1.45; }
+.study-page .bible-gk-strong { margin:0 0 8px; font-size:.75rem; }
+
+/* Several selected words: one line each. */
+.bible-phrase { list-style:none; margin:4px 0 8px; padding:0; }
+.bible-phrase li { display:flex; align-items:baseline; gap:10px; padding:4px 0; border-bottom:1px solid var(--app-line); }
+.study-page .bible-phrase-word {
+ flex:none; min-height:36px; padding:0 8px; border:0; border-radius:8px; background:var(--app-soft); color:var(--app-ink);
+ font:600 1rem/1.2 var(--word-font,serif);
+}
+.bible-phrase-meaning { color:var(--app-ink); font-size:.9375rem; }
+.study-page .bible-phrase-meaning .bible-lookup-en { margin:0; }
+
+.bible-lookup-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.study-page .bible-lookup-actions .study-button { flex:1 1 auto; min-height:44px; }
+.study-page .bible-mine-open { margin-top:6px; width:100%; min-height:44px; }
+
+/* The owner's own wording sits under the published verse and is plainly theirs. */
+.bible-mine {
+ display:block; margin:6px 0 2px; padding:6px 10px; border-left:3px solid var(--bible-number); border-radius:0 8px 8px 0;
+ background:var(--app-soft); font-size:1rem; line-height:1.45; cursor:pointer;
+}
+.bible-mine-label { display:block; color:var(--bible-number); font:700 .75rem/1.3 var(--app-font); letter-spacing:.03em; text-transform:uppercase; }
+.bible-mine-new { background:color-mix(in srgb,var(--bible-number) 28%,transparent); color:inherit; border-radius:3px; padding:0 1px; }
+.bible-pane-az .bible-num { cursor:pointer; }
+.bible-original { margin:6px 0 8px; padding:6px 10px; border-left:3px solid var(--app-line); color:var(--app-muted); font-size:.9375rem; line-height:1.45; }
+.study-page .bible-edit {
+ width:100%; box-sizing:border-box; min-height:120px; margin:0 0 8px; padding:10px; border:1px solid var(--app-line); border-radius:10px;
+ background:var(--app-ivory); color:var(--app-ink); font:400 1.0625rem/1.45 var(--app-font); resize:vertical;
+}
+.bible-editor { max-height:min(80%,560px); }

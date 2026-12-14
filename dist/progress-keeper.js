@@ -11,7 +11,7 @@
 'use strict';
 const mainHost='sozler-aze.vercel.app';
 const olderHosts=['soz-toxumasi.vercel.app','sozler-app.vercel.app'];
-const keys={bookmarks:'soz-toxumasi:saved',pages:'soz-toxumasi:reader:v1',place:'soz-toxumasi:reader-place',edits:'soz-toxumasi:word-edits'};
+const keys={bookmarks:'soz-toxumasi:saved',pages:'soz-toxumasi:reader:v1',place:'soz-toxumasi:reader-place',edits:'soz-toxumasi:word-edits',notes:'soz-toxumasi:bible-notes:v1'};
 const carriedKey='soz-toxumasi:carried',carrySession='soz-carry',carryLimit=1500000;
 const format='sozler-personal-study';
 
@@ -30,13 +30,15 @@ function readText(storage,key){try{return storage.getItem(key);}catch{return nul
 // Everything the owner would miss, as one plain object.
 function gather({storage,study}){
  study.refresh?.();
- const bookmarks=readKey(storage,keys.bookmarks),pages=readKey(storage,keys.pages),edits=readKey(storage,keys.edits);
+ const bookmarks=readKey(storage,keys.bookmarks),pages=readKey(storage,keys.pages),edits=readKey(storage,keys.edits),notes=readKey(storage,keys.notes);
+ const plain=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
  return {
   journal:study.exportJSON(),
   bookmarks:Array.isArray(bookmarks.value)?bookmarks.value.filter(w=>typeof w==='string'):null,
   pages:Array.isArray(pages.value)?pages.value:null,
   place:readText(storage,keys.place),
-  edits:edits.value&&typeof edits.value==='object'&&!Array.isArray(edits.value)?edits.value:null,
+  edits:plain(edits.value),
+  notes:plain(notes.value),
  };
 }
 // The new copy keeps every study record either copy has, and keeps the older
@@ -53,12 +55,16 @@ function grow(previous,next){
  }
  const edits={...(previous.edits||{})};
  for(const [word,edit] of Object.entries(next.edits||{}))if(!edits[word]||!(edits[word].at>edit.at))edits[word]=edit;
+ // The owner's own wording of Bible verses: the newest wording of each verse wins.
+ const notes={...(previous.notes||{})};
+ for(const [ref,note] of Object.entries(next.notes||{}))if(!notes[ref]||!(notes[ref].at>note.at))notes[ref]=note;
  return {
   journal,
   bookmarks:next.bookmarks??previous.bookmarks??null,
   pages:next.pages??previous.pages??null,
   place:next.place??previous.place??null,
   edits:Object.keys(edits).length?edits:null,
+  notes:Object.keys(notes).length?notes:null,
   records:Math.max(before,events.size),
  };
 }
@@ -72,8 +78,8 @@ function mergePages(current,incoming,validate){
 }
 // Put a copy (the device's own, or one carried from an older address) back.
 // mode 'missing' only fills what this browser has lost; mode 'merge' adds to it.
-function apply(copy,{storage,study,restoreBookmarks,validatePages=x=>x,checkEdit=x=>x},mode='missing'){
- const result={records:0,bookmarks:0,pages:0,edits:0};
+function apply(copy,{storage,study,restoreBookmarks,validatePages=x=>x,checkEdit=x=>x,checkNote=x=>x},mode='missing'){
+ const result={records:0,bookmarks:0,pages:0,edits:0,notes:0};
  if(!copy)return result;
  if(copy.journal){
   try{result.records=study.importJSON(copy.journal,{lenient:true}).added;}catch{}
@@ -100,6 +106,15 @@ function apply(copy,{storage,study,restoreBookmarks,validatePages=x=>x,checkEdit
    if(edit&&word.length<=300&&!(current[word]?.at>=edit.at)){current[word]=edit;result.edits++;}
   }
   if(result.edits){try{storage.setItem(keys.edits,JSON.stringify(current));}catch{result.edits=0;}}
+ }
+ const notes=readKey(storage,keys.notes);
+ if(copy.notes&&typeof copy.notes==='object'&&(mode==='merge'||notes.missing)){
+  const current=notes.missing||!notes.value||typeof notes.value!=='object'||Array.isArray(notes.value)?{}:{...notes.value};
+  for(const [ref,value] of Object.entries(copy.notes)){
+   const note=checkNote(value);
+   if(note&&/^[a-z]{3}-\d{1,3}-\d{1,3}$/.test(ref)&&!(current[ref]?.at>=note.at)){current[ref]=note;result.notes++;}
+  }
+  if(result.notes){try{storage.setItem(keys.notes,JSON.stringify(current));}catch{result.notes=0;}}
  }
  return result;
 }
@@ -149,8 +164,9 @@ function mount({study,restoreBookmarks,onRestored=()=>{},toast=()=>{},storage=ro
  host=root.location?.hostname,doc=root.document,session=root.sessionStorage,referrer=doc?.referrer||''}){
  const reader=root.SozStudyReader,edits=root.SozWordEdits;
  const context=()=>({storage,study:study(),restoreBookmarks,
-  validatePages:reader?.validatePages||(x=>x),checkEdit:edits?.checkedEdit||(x=>x)});
- const told=r=>[[r.records,'study record'],[r.bookmarks,'saved word'],[r.pages,'reading page']]
+  validatePages:reader?.validatePages||(x=>x),checkEdit:edits?.checkedEdit||(x=>x),
+  checkNote:root.SozStudyBible?.checkedNote||(x=>x)});
+ const told=r=>[[r.records,'study record'],[r.bookmarks,'saved word'],[r.pages,'reading page'],[r.notes,'Bible verse note']]
   .filter(([n])=>n).map(([n,label])=>n+' '+label+(n===1?'':'s')).join(', ');
  let saving=null,again=false,timer=null;
  async function save(){
@@ -170,7 +186,7 @@ function mount({study,restoreBookmarks,onRestored=()=>{},toast=()=>{},storage=ro
   if(!store)return null;
   let copy;try{copy=await store.get('latest');}catch{return null;}
   const result=apply(copy,context(),'missing');
-  if(result.records||result.bookmarks||result.pages||result.edits){
+  if(result.records||result.bookmarks||result.pages||result.edits||result.notes){
    onRestored(result);toast('Restored from this device’s backup copy: '+told(result)+'.');
   }
   return result;

@@ -2,10 +2,10 @@
 (function(root){
 'use strict';
 const codeKey='sozler:personal-save:code',metaKey='sozler:personal-save:fields',lastKey='sozler:personal-save:last';
-const marksKey='soz-toxumasi:saved',pagesKey='soz-toxumasi:reader:v1',editsKey='soz-toxumasi:word-edits';
+const marksKey='soz-toxumasi:saved',pagesKey='soz-toxumasi:reader:v1',editsKey='soz-toxumasi:word-edits',notesKey='soz-toxumasi:bible-notes:v1';
 const preferences={place:'soz-toxumasi:reader-place',font:'soz-toxumasi:reader-font',theme:'soz-toxumasi:study-theme',
  comparison:'soz-toxumasi:compared-words',labels:'soz-toxumasi:zone-labels'};
-const watched=new Set([marksKey,pagesKey,editsKey,...Object.values(preferences)]);
+const watched=new Set([marksKey,pagesKey,editsKey,notesKey,...Object.values(preferences)]);
 const limit=4*1024*1024;
 const encode64=bytes=>root.btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 function problem(kind){return Object.assign(new Error(kind),{kind});}
@@ -49,7 +49,20 @@ function validFields(fields){
     !valid(fields.prefs,k=>Object.hasOwn(preferences,k),v=>v===null||typeof v==='string'&&v.length<=12000))throw problem('damaged');
  // Word edits arrived later; copies saved before them simply have none.
  if(fields.edits!==undefined&&(!Array.isArray(fields.edits)||!valid(fields.edits,isWord,v=>typeof v==='string'&&v.length<=12000&&editValue(v))))throw problem('damaged');
+ // The owner's Bible wording arrived later still.
+ if(fields.notes!==undefined&&(!Array.isArray(fields.notes)||!valid(fields.notes,isVerse,v=>typeof v==='string'&&v.length<=12000&&noteValue(v))))throw problem('damaged');
  return fields;
+}
+const isVerse=ref=>typeof ref==='string'&&/^[a-z]{3}-\d{1,3}-\d{1,3}$/.test(ref);
+function noteValue(text){
+ try{const value=JSON.parse(text),note=root.SozStudyBible?.checkedNote?root.SozStudyBible.checkedNote(value):value;
+  return Boolean(note&&typeof note==='object'&&typeof note.text==='string');}catch{return false;}
+}
+function readNotes(storage){
+ const raw=storage.getItem(notesKey);if(raw===null)return new Map();
+ const data=JSON.parse(raw);
+ if(!data||typeof data!=='object'||Array.isArray(data))throw problem('device');
+ return new Map(Object.entries(data).filter(([ref])=>isVerse(ref)).map(([ref,value])=>[ref,JSON.stringify(value)]).filter(([,text])=>noteValue(text)));
 }
 // One word's edit, or a removal, as the stored JSON text.
 function editValue(text){
@@ -70,9 +83,19 @@ function combineRows(left,right){
  }
  return [...map.values()].sort(byKey);
 }
+// Each Bible wording carries its own time, so the newer wording of a verse wins on any device.
+function combineNotes(left,right){
+ const at=row=>{try{return JSON.parse(row[2]).at||0;}catch{return 0;}};
+ const map=new Map(left.map(row=>[row[0],row]));
+ for(const row of right){
+  const old=map.get(row[0]);
+  if(!old||at(row)>at(old)||at(row)===at(old)&&row[2]<old[2])map.set(row[0],row);
+ }
+ return [...map.values()].sort(byKey);
+}
 function captureFields(storage,now){
  const previous=storage.getItem(metaKey),base=validFields(previous?JSON.parse(previous):{marks:[],prefs:[]});
- base.edits??=[];
+ base.edits??=[];base.notes??=[];
  function observe(rows,values,absent,includeAbsent){
   const result=new Map(rows.map(row=>[row[0],row]));
   if(includeAbsent)for(const k of result.keys())if(!values.has(k))values.set(k,absent);
@@ -91,7 +114,8 @@ function captureFields(storage,now){
  }
  // A missing storage key on a fresh device carries no deletion intent.
  return {marks:observe(base.marks,new Map(marks.map(w=>[w,true])),false,raw!==null),
-  prefs:observe(base.prefs,prefs,null,false),edits:observe(base.edits,readEdits(storage),null,false)};
+  prefs:observe(base.prefs,prefs,null,false),edits:observe(base.edits,readEdits(storage),null,false),
+  notes:observe(base.notes,readNotes(storage),null,false)};
 }
 function writeIfChanged(storage,key,value){
  if(storage.getItem(key)===value)return false;
@@ -108,7 +132,7 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
    local=captureFields(storage,now());
    localPages=reader.storedPages(storage);
   }catch{throw problem('device');}
-  let marks=local.marks,prefs=local.prefs,edits=local.edits,changed=false;
+  let marks=local.marks,prefs=local.prefs,edits=local.edits,notes=local.notes,changed=false;
   const pages=new Map(localPages.map(page=>[page.id,page]));
   if(remote){
    if(remote.version!==1)throw problem('damaged');
@@ -121,7 +145,7 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
     const imported=store.importJSON(JSON.stringify(remote.study));
     changed=Boolean(imported.added||imported.reconciled);
    }catch{throw problem('damaged');}
-   marks=combineRows(marks,fields.marks);prefs=combineRows(prefs,fields.prefs);edits=combineRows(edits,fields.edits||[]);
+   marks=combineRows(marks,fields.marks);prefs=combineRows(prefs,fields.prefs);edits=combineRows(edits,fields.edits||[]);notes=combineNotes(notes,fields.notes||[]);
    for(const page of remotePages){
     const old=pages.get(page.id);
     if(!old||page.updated>old.updated||page.updated===old.updated&&JSON.stringify(page)<JSON.stringify(old))pages.set(page.id,page);
@@ -138,8 +162,13 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
     const current=storage.getItem(editsKey),same=current!==null&&JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(current)).sort(byKey)))===JSON.stringify(merged);
     if(!same){storage.setItem(editsKey,JSON.stringify(merged));changed=true;}
    }
+   if(notes.length){
+    const merged=Object.fromEntries(notes.map(([ref,,value])=>[ref,JSON.parse(value)]));
+    const current=storage.getItem(notesKey),same=current!==null&&JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(current)).sort(byKey)))===JSON.stringify(merged);
+    if(!same){storage.setItem(notesKey,JSON.stringify(merged));changed=true;}
+   }
   }
-  const fields={marks,prefs,edits};writeIfChanged(storage,metaKey,JSON.stringify(fields));
+  const fields={marks,prefs,edits,notes};writeIfChanged(storage,metaKey,JSON.stringify(fields));
   if(!store.status().persistent)throw problem('device');
   if(changed)restored();
   return {version:1,study:JSON.parse(store.exportJSON()),fields,pages:orderedPages};

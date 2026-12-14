@@ -34,6 +34,16 @@ The **Bibliya** tab (`#study/bible`, chapters at `#study/bible/gal-1` … `col-4
 
 Rebuild `dist/bible-text.json` from the eBible.org corpus (`corpus/azb-azb.txt`, `corpus/eng-engbsb.txt`, `metadata/vref.txt` in github.com/BibleNLP/ebible): `python3 -I scripts/build_bible.py VREF AZB ENG`. Code: `dist/study-bible.js`, `dist/bible.css`; test: `tests/study-bible.cjs`.
 
+**Three texts, shown or hidden.** The AZE, BSB and GRK buttons under the chapter picker show or hide each text; at least one stays on, and the choice is kept (`soz-toxumasi:bible-view:v1`). Every visible pane scrolls with the others.
+
+**Kindle-style lookup.** Selecting or long-pressing Azerbaijani text opens its English meaning: one word gives the full entry, several words give a line each.
+
+**Greek (GRK).** The Greek New Testament (NA28 words) shows each word over its literal English. Tapping one shows the dictionary form, the gloss for that verse, the grammar in words, a short Abbott-Smith definition and the Strong's number, and lights up the Berean words it most likely stands behind. Tapping a Berean word does the reverse. Those links are worked out by matching glosses (about two thirds of Greek words get one), so the reader marks them as approximate (təxmini). `dist/bible-greek.json` loads only when GRK is first shown.
+- Greek: STEP Bible (www.STEPBible.org), STEPBible-Data by Tyndale House Cambridge, CC BY 4.0: TAGNT (Greek text, glosses, grammar), TBESG (brief lexicon with Abbott-Smith definitions), TEGMC (grammar codes). Credited at the end of every chapter.
+- Rebuild: `python3 -I scripts/build_bible_greek.py TAGNT TBESG TEGMC` with the three files from github.com/STEPBible/STEPBible-Data (Translators Amalgamated OT+NT, Lexicons, Morphology codes).
+
+**His own wording.** The IBT text may not be changed or republished altered, so the reader never edits it. Tapping a verse number (or "Bu ayəni öz sözlərinlə yaz" in any word card) opens an editor prefilled with the verse; the saved wording shows under the original as "Sənin variantın", with changed words marked. It is kept in `soz-toxumasi:bible-notes:v1` as `{ref: {text, at}}` (an empty text records a removal), backed up and carried by `progress-keeper.js` and synced by `personal-save.js`, where the newer wording of each verse wins. Tests: `tests/study-bible.cjs`, `tests/progress-keeper.cjs`, `tests/bible-notes-save.cjs`.
+
 ## Spoken loanwords and Azerbaijani typed any way (December 2026)
 
 **Spoken loanwords.** `scripts/content/verification/spoken-loanwords.json` adds 471 words that people in Azerbaijan say and write but that the dictionaries leave out: peçat, razdevalka, razminka, salafan, klyonka (also klyoka), çeşka, yeşka and others. Each has sources, a register, the spellings people use, and short English glosses for the translator. The layer also adds the spoken senses of əməlli, əməlli-başlı and düz-əməlli, and the verb fərq atmaq (“Rəqiblərimizə əməlli fərq atmışıq” translates as “We have pulled well ahead of our rivals”). It is pending the owner's review.
