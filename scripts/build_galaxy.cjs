@@ -200,7 +200,7 @@ function placeSpellings(){
   r.x=cx;r.y=cy;r.radius=Math.max(...cs.map(c=>Math.hypot(c.x-cx,c.y-cy)+c.radius))+300;r.count=cs.reduce((s,c)=>s+c.count,0);
  }
  // Pack regions around the origin, keeping their compass directions.
- for(const r of regions){r.oldX=r.x;r.oldY=r.y;r.x*=.6;r.y*=1.25;}
+ for(const r of regions){r.oldX=r.x;r.oldY=r.y;r.x*=.61;r.y*=1.25;}
  separate(regions,900,{x:0,y:0});
  for(const r of regions)for(const i of r.clusters){const c=clusters[i];c.x+=r.x-r.oldX;c.y+=r.y-r.oldY;}
  // Region circles leave empty corners, so pull each region in as a rigid group until its clusters (not its circle)

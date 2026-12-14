@@ -1,6 +1,6 @@
 // Exact matches around one aligned variable preserve the human translation and its grammar.
-import {memoryPatterns} from './lexicon-data.js?v=ef565fb17d9c1802';
-import {fromEnglish,personalNames,firstMeaning,readNouns,nounForm,nominal,initial,lower} from './transfer-lexicon.js?v=7a41516ccee772d1';
+import {memoryPatterns} from './lexicon-data.js?v=d0617e371a61a862';
+import {fromEnglish,personalNames,firstMeaning,readNouns,nounForm,nominal,initial,lower} from './transfer-lexicon.js?v=5c900194b7c1f8b0';
 const indexes={az:new Map(),en:new Map()},knownNames=new Set('tom mary john alice leyla aysel kamal rəşad ayla murad nigar emin joe anna eldar aydın nərmin orxan'.split(' '));
 function key(s,lang){
  const normalized=lower(s,lang).replace(/\s+/gu,' ').trim().replace(/[.!]$/u,'');

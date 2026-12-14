@@ -26,7 +26,7 @@ def verb_family_payload():
     payload = {"entries": [], "revisions": [], "edges": []}
     seen = set()
 
-    def add(action, word, base, az, en, citation):
+    def add(action, word, base, az, en, citation, aliases=""):
         assert action in ("add", "revise") and az and en and word not in seen, word
         pos = "verb" if word.endswith(("maq", "mək")) else "noun"
         assert pos == "noun" or en.startswith("to "), word
@@ -35,6 +35,8 @@ def verb_family_payload():
         entry = {"word": word, "pos": pos, "az": az, "en": en, "senses": [], "sources": refs}
         if base:
             entry["base"] = base
+        if aliases:
+            entry["aliases"] = aliases.split(",")
         if citation == "grammar":
             entry["usage"] = "Qaydaya uyğun törəmə. İşlənmə mənası kontekstdən asılı ola bilər."
         payload["entries" if action == "add" else "revisions"].append(entry)
