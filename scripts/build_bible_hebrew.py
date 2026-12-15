@@ -30,7 +30,8 @@ CANTILLATION = re.compile('[֑-ֽ֯׀׃׆]')  # accents, meteg, paseq, sof pasuq
 
 def hebrew_surface(text):
     """The word as it is read: letters and vowel points, maqqef kept, separators and accents gone."""
-    return CANTILLATION.sub('', text.replace('/', '').replace('\\', '')).strip()
+    text = CANTILLATION.sub('', text.replace('/', '').replace('\\', '')).strip()
+    return re.sub(r'\s+[פס]$', '', text)  # the open and closed paragraph marks (pe, samekh) are not words
 
 
 def plain_translit(text):
@@ -117,7 +118,7 @@ def main():
         books[book['id']] = chapters
     data = {
         'source': {'label': 'HEB', 'title': 'İvrit dilində Əhdi-Ətiq (Leninqrad mətni)',
-                   'credit': 'Hebrew text, word glosses and grammar: STEP Bible (www.STEPBible.org), Translators Amalgamated Hebrew OT (TAHOT, Leningrad text via the Westminster Leningrad Codex, ETCBC grammar), with definitions from BDB via the STEP Bible brief lexicon (TBESH). Data by Tyndale House Cambridge, CC BY 4.0. Changes by Sözlər: cantillation marks are left out, and links to Berean Standard Bible words are worked out by Sözlər and are approximate.',
+                   'credit': 'Hebrew text, word glosses and grammar: STEP Bible (www.STEPBible.org), Translators Amalgamated Hebrew OT (TAHOT, Leningrad text via the Westminster Leningrad Codex, ETCBC grammar), with definitions from BDB via the STEP Bible brief lexicon (TBESH). Data by Tyndale House Cambridge, CC BY 4.0. Changes by Sözlər: cantillation and paragraph marks are left out, and links to Berean Standard Bible words are worked out by Sözlər and are approximate.',
                    'source': 'https://www.STEPBible.org', 'license': 'https://creativecommons.org/licenses/by/4.0/', 'licenseName': 'CC BY 4.0',
                    'dir': 'rtl'},
         'lemmas': dict(sorted(lemmas.items())), 'grammar': dict(sorted(grammar.items())), 'books': books,

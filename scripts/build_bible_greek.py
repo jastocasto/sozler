@@ -87,7 +87,7 @@ def read_grammar(path):
         if len(cells) >= 2 and cells[0] and '=' in cells[1] and i + 1 < len(lines):
             brief = lines[i + 1].split('\t')
             if len(brief) >= 2 and not brief[0] and brief[1].strip():
-                grammar.setdefault(cells[0].strip(), brief[1].strip())
+                grammar.setdefault(cells[0].strip(), brief[1].strip().strip('"').strip())
     return grammar
 
 

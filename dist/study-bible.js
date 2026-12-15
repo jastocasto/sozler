@@ -12,8 +12,8 @@
 
 const dataUrl = 'bible-text.json?v=5b9f636cf7ffeef0';
 const greekUrl = 'bible-greek.json?v=27f699957f577ddb';
-const hebrewUrl = 'bible-hebrew.json?v=8f1246fdee56ad38';
-const linksUrl = 'bible-links.json?v=5a093600a2eb0906';
+const hebrewUrl = 'bible-hebrew.json?v=c8fc48db25154263';
+const linksUrl = 'bible-links.json?v=f21452696e39744b';
 const placeKey = 'soz-toxumasi:bible:v1';
 const viewKey = 'soz-toxumasi:bible-view:v1';
 const windowsKey = 'soz-toxumasi:bible-windows:v1';

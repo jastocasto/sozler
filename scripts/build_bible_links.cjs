@@ -237,6 +237,10 @@ for (const k of both.keys()) {
   lexicon.set(a, list);
 }
 for (const [a, list] of [...lexicon].sort()) out.lexicon[a] = list.sort((x, y) => y[1] - x[1]).slice(0, 3);
-for (const [key, m] of [...renderings].sort()) out.renderings[key] = [...m].sort((x, y) => y[1] - x[1] || x[0].length - y[0].length || x[0].localeCompare(y[0])).slice(0, 4);
+for (const [key, m] of [...renderings].sort()) {
+  const list = [...m].sort((x, y) => y[1] - x[1] || x[0].length - y[0].length || x[0].localeCompare(y[0]));
+  // A one-off next to a common rendering is more likely a wrong link than a second meaning.
+  out.renderings[key] = list.filter(([, n], i) => i === 0 || n >= Math.max(2, list[0][1] / 10)).slice(0, 4);
+}
 fs.writeFileSync(path.join(dist, 'bible-links.json'), JSON.stringify(out));
 console.log(JSON.stringify({ rows: shown, training: units.length - shown, lexicon: lexicon.size, words: allWords, linked: linkedWords, share: +(linkedWords / allWords).toFixed(3), greekForms: renderings.size }));
