@@ -50,7 +50,30 @@ assert.deepEqual(helpers.diffWords('Mən Pauldan salam deyirəm.', 'Mən, Paul, 
   assert.equal(helpers.saveNote(storage, 'gal-1-1', 'Mən Pauldan', 'Mən Pauldan', 50).text, '', 'the original text again clears the note');
   assert.equal(helpers.readNotes(storage)['gal-1-1'].at, 101, 'a later change always has a later time');
   assert.throws(() => helpers.saveNote(storage, 'nope', 'x', 'y'));
+  // The open windows: the older on/off setting carries over, in reading order.
+  assert.deepEqual(helpers.readWindows(storage), ['az']);
+  storage.setItem(helpers.viewKey, JSON.stringify({az: false, en: true, gr: true}));
+  assert.deepEqual(helpers.readWindows(storage), ['en', 'gr']);
+  storage.setItem(helpers.windowsKey, JSON.stringify(['gr', 'az', 'gr', 'xx']));
+  assert.deepEqual(helpers.readWindows(storage), ['gr', 'az'], 'the saved order wins, without repeats');
+  storage.setItem(helpers.windowsKey, '[]');
+  assert.deepEqual(helpers.readWindows(storage), ['en', 'gr'], 'an empty list falls back');
 }
+// Search finds the exact word, in each text's own language.
+{
+  const refs = hits => hits.map(h => h.book + ' ' + h.chapter + ':' + h.label);
+  assert.deepEqual(refs(helpers.searchVerses('en', 'predestined', data, greek)), ['eph 1:5', 'eph 1:11']);
+  assert.deepEqual(helpers.searchVerses('en', 'predestination', data, greek), []);
+  assert.deepEqual(refs(helpers.searchVerses('en', 'PREDESTINED', data, greek)), ['eph 1:5', 'eph 1:11'], 'case does not matter');
+  assert.equal(helpers.searchVerses('en', 'predest', data, greek).length, 0, 'only whole words match');
+  const az = helpers.searchVerses('az', 'İSA MƏSİH', data, greek);
+  assert(az.length >= 3 && az[0].book === 'gal' && az[0].hits.length === 2, 'Azerbaijani phrases match in order');
+  assert.deepEqual(refs(helpers.searchVerses('gr', 'προορισας', data, greek)), ['eph 1:5'], 'Greek without accents');
+  assert.deepEqual(refs(helpers.searchVerses('gr', 'proorisas', data, greek)), ['eph 1:5'], 'Greek by its reading');
+  assert.equal(helpers.searchVerses('gr', 'Παῦλος', data, greek)[0].book, 'gal');
+}
+
+
 
 const app = boot({hash: '#study', width: 390, height: 844, reduced: true});
 const {$, window} = app;
@@ -58,16 +81,30 @@ const doc = window.document;
 const tab = doc.querySelector('[data-app-tab="bible"]');
 assert(tab, 'a Bible tab sits in the bottom navigation');
 assert(tab.querySelector('svg path'));
+let copied = null;
+try { Object.defineProperty(window.navigator, 'clipboard', {configurable: true, value: {writeText: async text => { copied = text; }}}); } catch {}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fire = (node, type) => node.dispatchEvent(new window.Event(type, {bubbles: true, cancelable: true}));
+// A mouse hold and drag from one word to another: the app draws its own selection.
+async function drag(from, to) {
+  fire(from, 'mousedown');
+  fire(to, 'mousemove');
+  assert(to.classList.contains('bible-sel') && from.classList.contains('bible-sel'), 'the dragged words light up');
+  fire(to, 'mouseup');
+  await wait(450);
+}
 tab.click();
 
 (async () => {
-  for (let i = 0; i < 50 && !$('studyBible').querySelector('.bible-verse'); i++) await new Promise(r => setTimeout(r, 20));
+  for (let i = 0; i < 50 && !$('studyBible').querySelector('.bible-verse'); i++) await wait(20);
   const host = $('studyBible');
   assert.equal(host.hidden, false);
   assert.equal(window.location.hash, '#study/bible/gal-1');
   assert.equal($('studyHeading').textContent, 'Müqəddəs Kitab');
   assert.equal(tab.getAttribute('aria-current'), 'page');
-  const az = host.querySelector('.bible-pane-az'), en = host.querySelector('.bible-pane-en');
+  assert.equal(host.querySelector('.bible-tools, .bible-view'), null, 'the old rows above the windows are gone');
+  const pane = id => host.querySelector('.bible-pane-' + id);
+  const az = pane('az'), en = pane('en');
   assert.equal(az.querySelectorAll('.bible-verse').length, 24);
   assert.equal(en.querySelectorAll('.bible-verse').length, 24);
   const first = az.querySelector('.bible-verse');
@@ -76,75 +113,177 @@ tab.click();
   assert.match(az.querySelector('.bible-credit').textContent, /Müqəddəs Kitab Sirkəti/);
   assert.match(en.querySelector('.bible-credit').textContent, /Public domain/);
 
-  host.querySelector('.bible-step[aria-label="Növbəti fəsil"]').click();
-  assert.equal(window.location.hash, '#study/bible/gal-2');
-  assert.equal(host.querySelector('.bible-chapter').value, '2');
+  // Each window's header: version, close, reference, search, add.
+  const bar = id => pane(id).querySelector('.bible-pane-bar');
+  assert.equal(bar('az').querySelector('.bible-version').textContent, 'AZE');
+  assert.equal(bar('en').querySelector('.bible-version').textContent, 'BSB');
+  assert.equal(bar('az').querySelector('.bible-ref').textContent, 'Qal 1:1');
+  assert.equal(bar('en').querySelector('.bible-ref').textContent, 'Gal 1:1');
+  assert(bar('az').querySelector('.bible-bar-search svg'));
+  assert.equal(bar('az').querySelector('.bible-bar-close').hidden, false);
 
-  const book = host.querySelector('.bible-book');
-  book.value = 'eph';
-  book.dispatchEvent(new window.Event('change'));
+  // The picker: book, then chapter, then verse.
+  bar('az').querySelector('.bible-ref').click();
+  let picker = host.querySelector('.bible-picker');
+  assert(picker, 'tapping the reference opens the picker');
+  const cells = () => [...picker.querySelectorAll('.bible-picker-cell')];
+  assert.deepEqual(cells().map(c => c.textContent), ['Qal', 'Ef', 'Fil', 'Kol']);
+  assert.equal(picker.querySelector('.is-current').textContent, 'Qal');
+  assert.equal(picker.querySelector('.bible-picker-place').textContent, 'Qal 1 : 1');
+  assert.equal(picker.querySelector('.bible-picker-part.is-on').textContent, 'Qal');
+  cells()[1].click();
+  assert.equal(picker.querySelector('.bible-picker-grid').dataset.page, 'chapters');
+  assert.equal(cells().length, 6);
+  cells()[1].click();
+  assert.equal(picker.querySelector('.bible-picker-grid').dataset.page, 'verses');
+  assert.equal(cells().length, 22, 'Ephesians 2 has 22 verses');
+  assert.equal(picker.querySelector('.bible-picker-place').textContent, 'Ef 2 : 1');
+  picker.querySelector('.bible-picker-back').click();
+  assert.equal(picker.querySelector('.bible-picker-grid').dataset.page, 'chapters');
+  cells()[0].click();
+  cells()[9].click();
+  assert.equal(host.querySelector('.bible-picker'), null);
   assert.equal(window.location.hash, '#study/bible/eph-1');
-  const range = [...host.querySelectorAll('.bible-pane-az .bible-verse')].find(p => p.dataset.from === '7');
+  const range = [...az.querySelectorAll('.bible-verse')].find(p => p.dataset.from === '7');
   assert.equal(range.dataset.to, '8');
   assert.equal(range.querySelector('.bible-num').textContent, '7–8');
+  bar('en').querySelector('.bible-ref').click();
+  picker = host.querySelector('.bible-picker');
+  assert.deepEqual(cells().map(c => c.textContent), ['Gal', 'Eph', 'Phil', 'Col'], 'the English window names books in English');
+  picker.querySelector('.bible-picker-go').click();
+  assert.equal(host.querySelector('.bible-picker'), null);
+  assert.equal(window.location.hash, '#study/bible/eph-1');
 
-  // Tapping an Azerbaijani word opens its dictionary entry.
-  const word = [...host.querySelectorAll('.bible-pane-az .bible-word')].find(w => w.textContent === 'Allahın');
+  // Tapping an Azerbaijani word opens its card right under the verse.
+  const word = [...az.querySelectorAll('.bible-word')].find(w => w.textContent === 'Allahın');
   word.click();
-  const lookup = host.querySelector('.bible-lookup');
-  assert(lookup, 'a word lookup opens');
-  assert.match(lookup.textContent, /Allah/);
-  assert.equal(lookup.querySelectorAll('.vocab-rate').length, 5);
-  lookup.querySelector('.bible-lookup-close').click();
+  let card = az.querySelector('.bible-lookup');
+  assert(card, 'a word card opens');
+  assert.equal(card.previousElementSibling, word.closest('.bible-verse'), 'under the verse it is about');
+  assert.match(card.textContent, /Allah/);
+  assert.equal(card.querySelectorAll('.vocab-rate').length, 5);
+  assert.match(card.textContent, /Söz ehtiyatına əlavə et/);
+  assert.match(card.querySelector('.bible-open-word').textContent, /Kainatda aç/);
+  card.querySelector('.bible-copy').click();
+  await wait(10);
+  if (copied !== null) assert.equal(copied, 'Allahın');
+  assert.match(card.querySelector('.bible-copy-note').textContent, /Kopyala/);
+  card.querySelector('.vocab-rate[data-rating="1"]').click();
+  assert.equal(card.querySelector('.vocab-rate[data-rating="1"]').getAttribute('aria-pressed'), 'true');
+  assert.match(card.querySelector('.bible-lookup-note').textContent, /Söz ehtiyatına əlavə olundu: Az/);
+  card.querySelector('.bible-lookup-close').click();
   assert.equal(host.querySelector('.bible-lookup'), null);
 
-  // Show and hide: the Greek pane loads on first show, and one text always stays on.
-  const chip = id => host.querySelector('.bible-chip[data-version="' + id + '"]');
-  const pane = id => host.querySelector('.bible-pane-' + id);
-  assert.equal(pane('gr').hidden, true);
-  assert.equal(chip('az').getAttribute('aria-pressed'), 'true');
-  chip('gr').click();
-  assert.equal(pane('gr').hidden, false);
-  assert.equal(chip('gr').getAttribute('aria-pressed'), 'true');
-  for (let i = 0; i < 100 && !pane('gr').querySelector('.bible-gk'); i++) await new Promise(r => setTimeout(r, 20));
-  assert.equal(pane('gr').querySelectorAll('.bible-verse').length, pane('en').querySelectorAll('.bible-verse').length);
-  assert.match(pane('gr').querySelector('.bible-credit').textContent, /STEP Bible/);
-  const chipWord = pane('gr').querySelector('.bible-gk');
-  assert.equal(chipWord.querySelector('.bible-gk-word').textContent, greek.books.eph[0][0][0][0]);
-  chipWord.click();
-  let box = host.querySelector('.bible-lookup');
-  assert.match(box.textContent, /Lüğət forması/);
-  assert.match(box.textContent, /Qrammatika/);
-  assert.match(box.textContent, /təxmini/);
-  assert(pane('en').querySelector('.bible-linked'), 'the Berean words behind it light up');
-  // Tapping an English word opens the Greek word behind it.
-  const english = [...pane('en').querySelectorAll('.bible-en-word')].find(w => w.textContent === 'Paul');
-  english.click();
-  box = host.querySelector('.bible-lookup');
-  assert.equal(box.querySelector('h2').textContent, 'Παῦλος');
-  box.querySelector('.bible-lookup-close').click();
-  chip('az').click();
-  chip('en').click();
-  assert.equal(pane('az').hidden, true);
-  assert.equal(pane('en').hidden, true);
-  chip('gr').click();
-  assert.equal(pane('gr').hidden, false, 'the last text shown cannot be hidden');
-  assert.deepEqual(JSON.parse(window.localStorage.getItem('soz-toxumasi:bible-view:v1')), {az: false, en: false, gr: true});
-  chip('az').click();
-  chip('en').click();
-  chip('gr').click();
+  // Hold and drag over several words: one card for the selection, with copy.
+  const words = [...az.querySelector('.bible-verse').querySelectorAll('.bible-word')];
+  await drag(words[0], words[2]);
+  assert.equal(host.querySelectorAll('.bible-sel').length, 0, 'the selection clears once the card opens');
+  card = az.querySelector('.bible-lookup');
+  assert(card, 'a card opens for the selection');
+  const phrase = words.slice(0, 3).map(w => w.textContent);
+  assert.equal(card.querySelector('h2').textContent, data.books[1].chapters[0].az[0][3].slice(0, data.books[1].chapters[0].az[0][3].indexOf(phrase[2]) + phrase[2].length));
+  assert(card.querySelector('.bible-copy'));
+  card.querySelector('.bible-copy').click();
+  await wait(10);
+  if (copied !== null) assert.equal(copied, card.querySelector('h2').textContent);
+  card.querySelector('.bible-lookup-close').click();
+
+  // Windows: close, add, switch; one always stays open.
+  bar('en').querySelector('.bible-bar-close').click();
+  assert.equal(en.hidden, true);
+  assert.equal(bar('az').querySelector('.bible-bar-close').hidden, true, 'the last window has no close button');
+  assert.deepEqual(JSON.parse(window.localStorage.getItem('soz-toxumasi:bible-windows:v1')), ['az']);
+  bar('az').querySelector('.bible-bar-add').click();
+  let menu = az.querySelector('.bible-menu');
+  assert.deepEqual([...menu.querySelectorAll('.bible-menu-item')].map(b => b.dataset.version), ['en', 'gr']);
+  menu.querySelector('[data-version="gr"]').click();
+  const gr = pane('gr');
+  assert.equal(gr.hidden, false);
+  for (let i = 0; i < 100 && !gr.querySelector('.bible-gk'); i++) await wait(20);
+  assert.equal(gr.querySelectorAll('.bible-verse').length, data.books[1].chapters[0].en.length);
+  assert.match(gr.querySelector('.bible-credit').textContent, /STEP Bible/);
+  assert.equal(bar('gr').querySelector('.bible-version').textContent, 'GRK');
+  const chip = gr.querySelector('.bible-gk');
+  assert.equal(chip.querySelector('.bible-gk-word').textContent, greek.books.eph[0][0][0][0]);
+  chip.click();
+  card = gr.querySelector('.bible-lookup');
+  assert.match(card.textContent, /Lüğət forması/);
+  assert.match(card.textContent, /Qrammatika/);
+  assert(card.querySelector('.bible-copy'));
+  card.querySelector('.bible-lookup-close').click();
+  // Tapping the version name switches the text in that window.
+  bar('gr').querySelector('.bible-version').click();
+  menu = gr.querySelector('.bible-menu');
+  assert.equal(menu.querySelector('[aria-checked="true"]').dataset.version, 'gr');
+  menu.querySelector('[data-version="en"]').click();
+  assert.equal(gr.hidden, true);
+  assert.equal(en.hidden, false);
+  assert.deepEqual(JSON.parse(window.localStorage.getItem('soz-toxumasi:bible-windows:v1')), ['az', 'en']);
+  assert.equal([...host.querySelectorAll('.bible-pane:not([hidden])')][1], en, 'in the place of the window it replaced');
+  // Choosing a text already open swaps the two windows.
+  bar('az').querySelector('.bible-version').click();
+  az.querySelector('.bible-menu [data-version="en"]').click();
+  assert.deepEqual(JSON.parse(window.localStorage.getItem('soz-toxumasi:bible-windows:v1')), ['en', 'az']);
+  bar('az').querySelector('.bible-version').click();
+  az.querySelector('.bible-menu [data-version="en"]').click();
+  assert.deepEqual(JSON.parse(window.localStorage.getItem('soz-toxumasi:bible-windows:v1')), ['az', 'en']);
+
+  // An English word, tapped or dragged: the Greek behind it.
+  const paul = [...en.querySelectorAll('.bible-en-word')].find(w => w.textContent === 'Paul');
+  paul.click();
+  card = en.querySelector('.bible-lookup');
+  for (let i = 0; i < 50 && !card.querySelector('.bible-gk-head'); i++) await wait(10);
+  assert.equal(card.querySelector('h2').textContent, 'Paul');
+  assert.equal(card.querySelector('.bible-gk-head').textContent, 'Παῦλος');
+  card.querySelector('.bible-lookup-close').click();
+
+  // Search in one window's text, then go to a verse.
+  bar('en').querySelector('.bible-bar-search').click();
+  let search = host.querySelector('.bible-search');
+  assert(search, 'the search opens');
+  const field = search.querySelector('input');
+  field.value = 'predestined';
+  fire(search.querySelector('form'), 'submit');
+  await wait(10);
+  const hits = [...search.querySelectorAll('.bible-search-hit')];
+  assert.equal(hits.length, 2);
+  assert.equal(hits[0].querySelector('.bible-search-ref').textContent, 'Eph 1:5');
+  assert.equal(hits[0].querySelector('mark').textContent, 'predestined');
+  hits[1].click();
+  assert.equal(host.querySelector('.bible-search'), null);
+  field.value = '';
+  bar('en').querySelector('.bible-bar-search').click();
+  search = host.querySelector('.bible-search');
+  assert.equal(search.querySelector('input').value, 'predestined', 'the last search is kept');
+  search.querySelector('input').value = 'predestination';
+  fire(search.querySelector('form'), 'submit');
+  await wait(10);
+  assert.match(search.querySelector('.bible-search-count').textContent, /tapılmadı/);
+  search.querySelector('input').value = 'Barnabas';
+  fire(search.querySelector('form'), 'submit');
+  await wait(10);
+  [...search.querySelectorAll('.bible-search-hit')][0].click();
+  assert.equal(window.location.hash, '#study/bible/gal-2', 'a result in another chapter opens it');
 
   // His own wording: kept beside the original, which stays unchanged.
-  const verse = pane('az').querySelector('.bible-verse');
+  host.querySelector('.bible-pane-az .bible-back-chapter').click();
+  assert.equal(window.location.hash, '#study/bible/gal-1');
+  bar('az').querySelector('.bible-ref').click();
+  picker = host.querySelector('.bible-picker');
+  cells()[1].click();
+  cells()[0].click();
+  picker.querySelector('.bible-picker-go').click();
+  assert.equal(window.location.hash, '#study/bible/eph-1');
+  const verse = az.querySelector('.bible-verse');
   const original = verse.textContent;
   verse.querySelector('.bible-num').click();
-  box = host.querySelector('.bible-lookup.bible-editor');
+  let box = host.querySelector('.bible-lookup.bible-editor');
   assert(box, 'tapping a verse number opens the wording editor');
-  const field = box.querySelector('textarea');
-  assert.equal(field.value, data.books[1].chapters[0].az[0][3]);
+  const text = box.querySelector('textarea');
+  assert.equal(text.value, data.books[1].chapters[0].az[0][3]);
   let fired = 0;
   window.addEventListener('soz-private-field', () => fired++);
-  field.value = field.value.replace('Pauldan', 'Paul');
+  text.value = text.value.replace('Pauldan', 'Paul');
   box.querySelector('.bible-save').click();
   assert.equal(fired, 1, 'the change is saved with his progress');
   const mine = verse.querySelector('.bible-mine');
@@ -159,13 +298,15 @@ tab.click();
   assert.equal(verse.querySelector('.bible-mine'), null);
   assert.equal(JSON.parse(window.localStorage.getItem('soz-toxumasi:bible-notes:v1'))['eph-1-1'].text, '');
 
-  // The last chapter is remembered.
+  // The place and the open windows are remembered.
   doc.querySelector('[data-app-tab="home"]').click();
   assert.equal(window.location.hash, '#study');
   tab.click();
-  for (let i = 0; i < 20 && window.location.hash === '#study/bible'; i++) await new Promise(r => setTimeout(r, 10));
+  for (let i = 0; i < 20 && window.location.hash === '#study/bible'; i++) await wait(10);
   assert.equal(window.location.hash, '#study/bible/eph-1');
-  host.querySelector('.bible-step[aria-label="Əvvəlki fəsil"]').click();
+  assert.equal(en.hidden, false);
+  assert.equal(pane('gr').hidden, true);
+  host.querySelector('.bible-pane-az .bible-back-chapter').click();
   assert.equal(window.location.hash, '#study/bible/gal-6');
   console.log('study-bible: ok');
   process.exit(0);
