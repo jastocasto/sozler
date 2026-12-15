@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build dist/bible-text.json: Galatians to Colossians, Azerbaijani and English side by side.
+"""Build dist/bible-text.json: Genesis 1 to 3 and Galatians to Colossians, Azerbaijani and English side by side.
 
 Sources (eBible.org corpus, one verse per line aligned to metadata/vref.txt):
   Azerbaijani: azb-azb.txt, Azərbaycan dilində Müqəddəs Kitab, Copyright (c) 2008 Müqəddəs Kitab Sirkəti,
@@ -12,11 +12,13 @@ A line holding only <range> means the previous verse's text also covers this ver
 import json, sys
 from pathlib import Path
 
+# (code, id, Azerbaijani name, short, English name, short, chapters kept or None for all)
 BOOKS = [
-    ('GAL', 'gal', 'Qalatiyalılara', 'Qal', 'Galatians', 'Gal'),
-    ('EPH', 'eph', 'Efeslilərə', 'Ef', 'Ephesians', 'Eph'),
-    ('PHP', 'php', 'Filipililərə', 'Fil', 'Philippians', 'Phil'),
-    ('COL', 'col', 'Kolosselilərə', 'Kol', 'Colossians', 'Col'),
+    ('GEN', 'gen', 'Yaradılış', 'Yar', 'Genesis', 'Gen', 3),
+    ('GAL', 'gal', 'Qalatiyalılara', 'Qal', 'Galatians', 'Gal', None),
+    ('EPH', 'eph', 'Efeslilərə', 'Ef', 'Ephesians', 'Eph', None),
+    ('PHP', 'php', 'Filipililərə', 'Fil', 'Philippians', 'Phil', None),
+    ('COL', 'col', 'Kolosselilərə', 'Kol', 'Colossians', 'Col', None),
 ]
 
 
@@ -55,8 +57,10 @@ def main():
     if not (len(refs) == len(az_lines) == len(en_lines)):
         raise SystemExit('source files are not aligned')
     books = []
-    for code, slug, az_name, az_short, en_name, en_short in BOOKS:
+    for code, slug, az_name, az_short, en_name, en_short, keep in BOOKS:
         az, en = column(refs, az_lines, code), column(refs, en_lines, code)
+        if keep:
+            az, en = ({c: v for c, v in col.items() if c <= keep} for col in (az, en))
         if sorted(az) != sorted(en):
             raise SystemExit(f'{code}: chapter lists differ')
         books.append({

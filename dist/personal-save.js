@@ -53,7 +53,8 @@ function validFields(fields){
  if(fields.notes!==undefined&&(!Array.isArray(fields.notes)||!valid(fields.notes,isVerse,v=>typeof v==='string'&&v.length<=12000&&noteValue(v))))throw problem('damaged');
  return fields;
 }
-const isVerse=ref=>typeof ref==='string'&&/^[a-z]{3}-\d{1,3}-\d{1,3}$/.test(ref);
+// 'gal-1-3' an older note beside the 2008 text, 'my.gal-1-3' his own translation, 'en.gal-1-3' his English.
+const isVerse=ref=>typeof ref==='string'&&/^(?:[a-z]{2}\.)?[a-z]{3}-\d{1,3}-\d{1,3}$/.test(ref);
 function noteValue(text){
  try{const value=JSON.parse(text),note=root.SozStudyBible?.checkedNote?root.SozStudyBible.checkedNote(value):value;
   return Boolean(note&&typeof note==='object'&&typeof note.text==='string');}catch{return false;}

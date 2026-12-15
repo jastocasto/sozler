@@ -1,4 +1,4 @@
-/* Müqəddəs Kitab: two panes, Azerbaijani above English, filling the height above the tabs. */
+/* Müqəddəs Kitab: up to four windows (his own translation, the 2008 text, English, the original) filling the height above the tabs. */
 :root { --bible-number:#9a6f00; }
 :root[data-soz-theme="dark"] { --bible-number:#f2c230; }
 .study-page[data-desk="bible"] { display:flex; flex-direction:column; overflow:hidden; }
@@ -125,7 +125,7 @@ p.bible-linked { background:none; box-shadow:inset 3px 0 0 var(--bible-number); 
 }
 .bible-mine-label { display:block; color:var(--bible-number); font:700 .75rem/1.3 var(--app-font); letter-spacing:.03em; text-transform:uppercase; }
 .bible-mine-new { background:color-mix(in srgb,var(--bible-number) 28%,transparent); color:inherit; border-radius:3px; padding:0 1px; }
-.bible-pane-az .bible-num { cursor:pointer; }
+.bible-num { cursor:pointer; }
 .bible-original { margin:6px 0 8px; padding:6px 10px; border-left:3px solid var(--app-line); color:var(--app-muted); font-size:.9375rem; line-height:1.45; }
 .study-page .bible-edit {
  width:100%; box-sizing:border-box; min-height:120px; margin:0 0 8px; padding:10px; border:1px solid var(--app-line); border-radius:10px;
@@ -231,3 +231,76 @@ p.bible-linked { background:none; box-shadow:inset 3px 0 0 var(--bible-number); 
 .study-page .bible-search-hit:hover { background:var(--app-soft); }
 .bible-search-ref { display:block; color:var(--bible-number); font:750 .8125rem/1.3 var(--app-font); font-variant-numeric:tabular-nums; }
 .bible-search-text mark { background:color-mix(in srgb,var(--bible-number) 30%,transparent); color:inherit; border-radius:3px; padding:0 1px; }
+
+/* His own translation: blank verses invite him to write; a bar shows how far the chapter has come. */
+.bible-my-word { cursor:pointer; border-radius:3px; }
+@media (hover:hover) { .bible-my-word:hover, .bible-en-word:hover { background:var(--app-soft); } }
+.bible-pane-my .bible-body { background:color-mix(in srgb,var(--bible-number) 5%,var(--app-ivory)); }
+.bible-pane-my .bible-version-label { color:var(--bible-number); }
+.study-page .bible-blank { margin-bottom:.45em; }
+.bible-empty {
+ display:inline-block; padding:2px 10px; border:1px dashed var(--app-line); border-radius:8px; color:var(--app-muted);
+ font:400 .9375rem/1.6 var(--app-font); cursor:pointer;
+}
+@media (hover:hover) { .bible-empty:hover { border-color:var(--bible-number); color:var(--app-ink); } }
+.study-page .bible-progress {
+ --done:0; margin:0 0 12px; padding:0 0 8px; color:var(--app-muted); font:600 .8125rem/1.35 var(--app-font);
+ background:linear-gradient(var(--bible-number),var(--bible-number)) left bottom / calc(var(--done) * 100%) 3px no-repeat,
+  linear-gradient(var(--app-line),var(--app-line)) left bottom / 100% 3px no-repeat;
+}
+.study-page .bible-progress.is-started { color:var(--app-ink); }
+
+/* His English: an edited verse has a marked number and his new words underlined. */
+.bible-edited .bible-num { text-decoration:underline 2px; text-underline-offset:3px; }
+.bible-edited .bible-num::after { content:"•"; margin-left:1px; color:var(--bible-number); font-style:normal; }
+.bible-changed { text-decoration:underline 2px color-mix(in srgb,var(--bible-number) 70%,transparent); text-underline-offset:3px; }
+.study-page .bible-credit p.bible-credit-own { color:var(--app-ink); }
+
+/* Taps answer at once; the verse being edited is lit up in every window. */
+.bible-pressed { background:color-mix(in srgb,var(--bible-number) 28%,transparent); transition:background .25s; }
+p.bible-editing { background:color-mix(in srgb,var(--bible-number) 12%,transparent); box-shadow:inset 3px 0 0 var(--bible-number); border-radius:0 6px 6px 0; padding-left:6px; }
+
+/* Hebrew reads right to left; its chips keep the English under each word. */
+.bible-body[dir="rtl"] .bible-gk { align-items:flex-end; margin:0 0 8px 2px; }
+.bible-body[dir="rtl"] .bible-gk-word { font-size:1.3125rem; }
+.bible-body[dir="rtl"] .bible-gk-gloss { text-align:right; }
+.bible-body[dir="rtl"] .bible-num { margin-left:4px; }
+.bible-body[dir="rtl"] .bible-back-chapter, .bible-body[dir="rtl"] .bible-credit { direction:ltr; text-align:left; }
+
+/* The verse editor. */
+.bible-editor { display:flex; flex-direction:column; gap:0; }
+.study-page .bible-edit-state { margin:2px 0 6px; color:var(--app-muted); font:600 .8125rem/1.3 var(--app-font); }
+.bible-edit-state::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--app-line); vertical-align:1px; }
+.bible-edit-state[data-state="saved"]::before { background:#2f8a4a; }
+.bible-edit-state[data-state="dirty"] { color:var(--app-ink); }
+.bible-edit-state[data-state="dirty"]::before { background:var(--bible-number); }
+.bible-editor.is-dirty .bible-edit { border-color:var(--bible-number); }
+.study-page .bible-edit-actions .study-button { flex:1 1 30%; min-width:0; padding-inline:8px; }
+.study-page .bible-edit-actions .study-button[hidden] { display:none; }
+.study-page .bible-edit-actions .bible-edit-next { flex-basis:40%; }
+.bible-edit-words { margin-top:6px; }
+.bible-edit-chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
+.study-page .bible-edit-chip {
+ --corner-size:8px;
+ display:inline-flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:44px; padding:4px 8px; border:1px solid var(--app-line);
+ border-radius:8px; background:var(--app-paper); color:var(--app-ink); text-align:left;
+}
+.study-page .bible-edit-chip:hover { background:var(--app-soft); }
+.bible-edit-chips[dir="rtl"] .bible-edit-chip { align-items:flex-end; }
+.bible-edit-chip-word { font:500 1.0625rem/1.2 var(--word-font,serif); }
+.bible-edit-chip-gloss { color:var(--app-muted); font:400 .75rem/1.2 var(--app-font); }
+.bible-edit-refs { margin-top:4px; }
+.bible-edit-ref { margin:8px 0 0; }
+.bible-edit-ref figcaption { color:var(--app-muted); font:700 .6875rem/1.3 var(--app-font); letter-spacing:.04em; text-transform:uppercase; }
+.bible-edit-ref .bible-original { margin:2px 0 4px; }
+
+/* A short line that confirms a save, over the tabs. */
+.bible-toast {
+ position:absolute; left:50%; bottom:16px; z-index:9; --corner-size:14px; max-width:calc(100% - 32px); margin:0; padding:10px 16px; border-radius:14px;
+ background:var(--app-ink); color:var(--app-ivory); font:600 .9375rem/1.3 var(--app-font); box-shadow:0 8px 22px #0004;
+ transform:translate(-50%,12px); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+}
+.bible-toast.is-on { opacity:1; transform:translate(-50%,0); }
+.bible-toast[data-tone="bad"] { background:#b3261e; color:#fff; }
+.bible-sheet ~ .bible-toast, #studyBible:has(.bible-sheet) .bible-toast { bottom:auto; top:12px; }
+@media (prefers-reduced-motion:reduce) { .bible-toast, .bible-pressed { transition:none; } }

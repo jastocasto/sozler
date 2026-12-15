@@ -66,11 +66,11 @@ def clean_definition(raw):
     return text
 
 
-def read_lexicon(path):
+def read_lexicon(path, prefix='G'):
     lemmas = {}
     for line in Path(path).read_text(encoding='utf-8').split('\n'):
         cells = line.split('\t')
-        if len(cells) < 8 or not re.match(r'^G\d{4}', cells[0]):
+        if len(cells) < 8 or not re.match(prefix + r'\d{4}', cells[0]):
             continue
         key = cells[1].split(' ')[0] or cells[0]
         entry = [cells[3].strip(), cells[4].strip(), cells[6].strip(), clean_definition(cells[7])]
@@ -166,6 +166,8 @@ def main():
     lemmas, grammar, books = {}, {}, {}
     total = linked = 0
     for book in text['books']:
+        if book['id'] not in BOOKS.values():  # Genesis has Hebrew, built by build_bible_hebrew.py
+            continue
         chapters = []
         for c, chapter in enumerate(book['chapters'], 1):
             rows = []

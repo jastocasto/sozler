@@ -112,7 +112,7 @@ function apply(copy,{storage,study,restoreBookmarks,validatePages=x=>x,checkEdit
   const current=notes.missing||!notes.value||typeof notes.value!=='object'||Array.isArray(notes.value)?{}:{...notes.value};
   for(const [ref,value] of Object.entries(copy.notes)){
    const note=checkNote(value);
-   if(note&&/^[a-z]{3}-\d{1,3}-\d{1,3}$/.test(ref)&&!(current[ref]?.at>=note.at)){current[ref]=note;result.notes++;}
+   if(note&&/^(?:[a-z]{2}\.)?[a-z]{3}-\d{1,3}-\d{1,3}$/.test(ref)&&!(current[ref]?.at>=note.at)){current[ref]=note;result.notes++;}
   }
   if(result.notes){try{storage.setItem(keys.notes,JSON.stringify(current));}catch{result.notes=0;}}
  }

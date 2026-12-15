@@ -55,6 +55,8 @@ bible_hash=hashlib.sha256((root/'bible-text.json').read_bytes()).hexdigest()[:16
 bible.write_text(re.sub(r"'bible-text\.json(?:\?v=[a-f0-9]+)?'",f"'bible-text.json?v={bible_hash}'",bible.read_text()))
 greek_hash=hashlib.sha256((root/'bible-greek.json').read_bytes()).hexdigest()[:16]
 bible.write_text(re.sub(r"'bible-greek\.json(?:\?v=[a-f0-9]+)?'",f"'bible-greek.json?v={greek_hash}'",bible.read_text()))
+hebrew_hash=hashlib.sha256((root/'bible-hebrew.json').read_bytes()).hexdigest()[:16]
+bible.write_text(re.sub(r"'bible-hebrew\.json(?:\?v=[a-f0-9]+)?'",f"'bible-hebrew.json?v={hebrew_hash}'",bible.read_text()))
 links_hash=hashlib.sha256((root/'bible-links.json').read_bytes()).hexdigest()[:16]
 bible.write_text(re.sub(r"'bible-links\.json(?:\?v=[a-f0-9]+)?'",f"'bible-links.json?v={links_hash}'",bible.read_text()))
 

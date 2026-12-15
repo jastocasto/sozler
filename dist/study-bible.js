@@ -1,23 +1,30 @@
-/* Müqəddəs Kitab: the Azerbaijani text, the Berean Standard Bible and the Greek New Testament,
-   verse by verse, in up to three windows that scroll together. Each window has its own header:
+/* Müqəddəs Kitab: the owner's own Azerbaijani translation, the 2008 Azerbaijani text, the Berean
+   Standard Bible and the original language (Greek for the New Testament, Hebrew for Genesis),
+   verse by verse, in up to four windows that scroll together. Each window has its own header:
    which text it shows, close, the place (tap to pick a book, chapter and verse), search and add.
-   The Azerbaijani words are shown exactly as published (CC BY-NC-ND 4.0): each word is wrapped
-   in a span only so a tap or a held-and-dragged selection can look it up. The owner's own wording
-   of a verse is kept apart, as a note beside the original, and never replaces the published text. */
+   The 2008 Azerbaijani words are shown exactly as published (CC BY-NC-ND 4.0): each word is wrapped
+   in a span only so a tap or a held-and-dragged selection can look it up, and it is never edited.
+   The owner's own translation is a separate text he writes verse by verse, starting blank. His
+   English starts as the Berean Standard Bible (public domain) and he edits it in place; the
+   original stays one tap away in the editor. Both are kept with his other notes and synced. */
 (function (root) {
 'use strict';
 
-const dataUrl = 'bible-text.json?v=5d064c5076fd282f';
+const dataUrl = 'bible-text.json?v=5b9f636cf7ffeef0';
 const greekUrl = 'bible-greek.json?v=27f699957f577ddb';
-const linksUrl = 'bible-links.json?v=e9eff0d7c7914c3c';
+const hebrewUrl = 'bible-hebrew.json?v=8f1246fdee56ad38';
+const linksUrl = 'bible-links.json?v=5a093600a2eb0906';
 const placeKey = 'soz-toxumasi:bible:v1';
 const viewKey = 'soz-toxumasi:bible-view:v1';
 const windowsKey = 'soz-toxumasi:bible-windows:v1';
 const notesKey = 'soz-toxumasi:bible-notes:v1';
+const mineShownKey = 'soz-toxumasi:bible-mine-shown:v1';
 const wordPattern = /[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu;
 const englishPattern = /[A-Za-z]+(?:['’][A-Za-z]+)*/g; // the same split the Greek build uses for links
-const notePattern = /^[a-z]{3}-\d{1,3}-\d{1,3}$/;
-const versions = [['az', 'AZE', 'Azərbaycanca'], ['en', 'BSB', 'English'], ['gr', 'GRK', 'Yunanca']];
+// A verse's notes: 'gal-1-3' is a note beside the 2008 text (older), 'my.gal-1-3' his own
+// Azerbaijani translation of the verse and 'en.gal-1-3' his English wording of it.
+const notePattern = /^(?:[a-z]{2}\.)?[a-z]{3}-\d{1,3}-\d{1,3}$/;
+const versions = [['my', 'MƏNİM', 'Mənim tərcüməm'], ['az', 'AZE', 'Azərbaycanca (2008)'], ['en', 'BSB', 'English'], ['gr', 'ORİJ', 'Yunanca / İvritcə']];
 const versionIds = versions.map(([id]) => id);
 const fetchers = {};
 
@@ -104,26 +111,73 @@ function diffWords(original, mine) {
   return pieces.map((piece, i) => [piece, isWord(piece) && !kept.has(i)]);
 }
 
+// Which word of the original each word of an edited text is: for each of `mine`, the index of the
+// same word in `original`, or -1 for a word that is new there. Words are compared in lower case.
+function alignTokens(original, mine) {
+  const a = original.map(w => w.toLowerCase()), b = mine.map(w => w.toLowerCase());
+  const table = Array.from({length: a.length + 1}, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+    table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+  const map = new Array(b.length).fill(-1);
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j]) { map[j] = i; i++; j++; }
+    else if (table[i + 1][j] >= table[i][j + 1]) i++;
+    else j++;
+  }
+  return map;
+}
+
+// His own Azerbaijani words linked to the words of the original: each word's dictionary form is
+// looked up in the links lexicon (which original words that form usually stands for, learnt from
+// the 2008 text), and a light verb after a word goes with it. words: [{key, pair, light}], one per
+// written word; original: the verse's Greek or Hebrew words. Returns [[wordIndex, originalIndex]].
+function linkOwn(words, original, lexicon) {
+  const scores = [], n = Math.max(1, words.length), m = Math.max(1, original.length);
+  words.forEach((word, i) => {
+    if (word.light) return;
+    const options = [...(lexicon[word.pair] || []), ...(lexicon[word.key] || [])];
+    original.forEach((orig, j) => {
+      const hit = options.find(([key]) => key && key === orig[3]);
+      if (hit) scores.push({i, j, score: hit[1] + .1 * (1 - Math.abs((i + .5) / n - (j + .5) / m))});
+    });
+  });
+  scores.sort((x, y) => y.score - x.score);
+  const taken = new Map(), linked = new Map();
+  for (const {i, j} of scores) {
+    if (linked.has(i)) continue;
+    const others = taken.get(j) || [];
+    if (others.length && !others.some(o => Math.abs(o - i) === 1)) continue;
+    linked.set(i, j);
+    taken.set(j, [...others, i]);
+  }
+  words.forEach((word, i) => { if (word.light && !linked.has(i) && linked.has(i - 1)) linked.set(i, linked.get(i - 1)); });
+  return [...linked].sort((x, y) => x[0] - y[0]);
+}
+
 // ---- search: whole words, in one text, across every book ----
-const greekLetters = /[Ͱ-Ͽἀ-῿]/u;
+const greekLetters = /[Ͱ-Ͽἀ-῿]/u, hebrewLetters = /[\u0590-\u05FF]/u;
 function fold(lang, text) {
   if (lang === 'az') return text.toLocaleLowerCase('az');
-  if (lang === 'gr') return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
+  if (lang === 'gr') return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[\u05BE'’ʼ.]/gu, '').toLowerCase().replace(/ς/g, 'σ');
+  if (lang === 'my') return text.toLocaleLowerCase('az');
   return text.toLowerCase();
 }
 const strip = word => word.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}]+$/gu, '');
 // The verses whose words hold the query's words, in order, each word whole.
-// lang: 'az' or 'en' search the verse text; 'gr' searches the Greek words (in Greek letters)
-// or their transliteration (in Latin letters). Each hit: {book, chapter, row, from, label, hits}.
-function searchVerses(lang, query, data, greek, limit = 500) {
+// lang: 'az' or 'en' search the verse text; 'my' his own translation; 'gr' searches the Greek or
+// Hebrew words (in their own letters) or their transliteration (in Latin letters).
+// textOf(lang, bookId, chapter, enRow), when given, is the text he sees (his own wording).
+// Each hit: {book, chapter, row, from, label, hits}.
+function searchVerses(lang, query, data, greek, limit = 500, textOf = null) {
   const pattern = lang === 'en' ? englishPattern : wordPattern;
-  const latin = lang === 'gr' && !greekLetters.test(query);
+  const latin = lang === 'gr' && !greekLetters.test(query) && !hebrewLetters.test(query);
   const wanted = (query.match(lang === 'gr' ? /[\p{L}\p{M}]+/gu : pattern) || []).map(w => fold(lang, w));
   const found = [];
   if (!wanted.length || !data || (lang === 'gr' && !greek)) return found;
   for (const book of data.books) book.chapters.forEach((chapter, c) => {
     const rows = lang === 'az' ? chapter.az : chapter.en;
-    rows.forEach(([label, from, , text], r) => {
+    rows.forEach((enRow, r) => {
+      const [label, from] = enRow, text = textOf && lang !== 'az' && lang !== 'gr' ? textOf(lang, book.id, c + 1, enRow) : enRow[3];
       if (found.length >= limit) return;
       const words = lang === 'gr'
         ? (greek.books[book.id]?.[c]?.[r] || []).map(w => fold('gr', strip(latin ? w[1] : w[0])))
@@ -170,12 +224,33 @@ function azReading(word) {
   }).filter(Boolean).join(' ');
 }
 
+// A Hebrew word read out in Azerbaijani letters, from the STEP Bible transliteration: sh is ş,
+// ch and kh are x, tz is ts, and the marks for the glottal stops are left out.
+function hebReading(translit) {
+  return String(translit || '').toLowerCase().replace(/[.'’ʼ\/\\-]/g, '').replace(/sh/g, 'ş').replace(/[ck]h/g, 'x')
+    .replace(/tz/g, 'ts').replace(/ei/g, 'ey').replace(/ai/g, 'ay').replace(/oi/g, 'oy').replace(/j/g, 'y').replace(/w/g, 'v');
+}
+
 function mount({host, model, analyze, study, openWord, navigate, storage = root.localStorage}) {
   const doc = host.ownerDocument, levels = root.SozStudyLibrary?.levels || ['Heç', 'Az', 'Babat', 'Rahat', 'Tam'];
   let data = null, greek = null, links = null, place = null, driver = null, panel = null, overlay = null;
   let marked = [], pendingVerse = 0, pendingFlash = false, frame = 0, press = null, lastTouch = 0, swallowClick = false;
-  let windows = readWindows(storage);
-  const queries = {};
+  let windows = readWindows(storage), noteCache = null, editing = null;
+  const queries = {}, keyCache = new Map();
+  // His own translation's window is shown once, at the top, so he finds it; after that it is his choice.
+  try {
+    if (!storage.getItem(mineShownKey)) {
+      if (!windows.includes('my')) { windows = ['my', ...windows]; storage.setItem(windowsKey, JSON.stringify(windows)); }
+      storage.setItem(mineShownKey, '1');
+    }
+  } catch {}
+  const notes = () => noteCache ??= readNotes(storage);
+  // The text he sees in his own windows: his translation (blank until he writes it), and his English
+  // wording or, where he has not changed a verse, the Berean Standard Bible.
+  function textOf(lang, bookId, chapter, enRow) {
+    const note = notes()[lang + '.' + bookId + '-' + chapter + '-' + enRow[1]];
+    return note?.text || (lang === 'en' ? enRow[3] : '');
+  }
 
   function el(tag, cls, text) {
     const node = doc.createElement(tag);
@@ -201,13 +276,18 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     return link;
   }
   const nameOf = id => versions.find(v => v[0] === id);
-  const sourceOf = id => id === 'gr' ? greek?.source : data?.sources[id];
-  const shortOf = (book, lang) => lang === 'az' ? book.azShort : book.enShort;
+  const mineSource = {label: 'MƏNİM', title: 'Mənim tərcüməm',
+    credit: 'Sənin öz tərcümən: ayələri oxuduqca özün yazırsan. Səndə və şəxsi kitabxananda saxlanılır.'};
+  const isHebrew = () => place?.book.id === 'gen';
+  const origCode = () => isHebrew() ? 'he' : 'grc';
+  const origName = () => isHebrew() ? 'İvritcə' : 'Yunanca';
+  const sourceOf = id => id === 'my' ? mineSource : id === 'gr' ? (isHebrew() ? greek?.hebrew : greek?.source) : data?.sources[id];
+  const shortOf = (book, lang) => lang === 'en' || lang === 'gr' ? book.enShort : book.azShort;
 
   // ---- windows ----
   function makePane(lang, name) {
     const pane = el('section', 'bible-pane bible-pane-' + lang);
-    pane.lang = lang === 'gr' ? 'grc' : lang;
+    pane.lang = lang === 'gr' ? 'grc' : lang === 'my' ? 'az' : lang;
     pane.setAttribute('aria-label', name);
     const bar = el('div', 'bible-pane-bar');
     bar.lang = 'az';
@@ -230,20 +310,21 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     body.setAttribute('aria-label', name);
     pane.append(bar, body);
     const result = {pane, label, version, shut, ref, add, body, lang, rows: [], words: [], index: new Map(),
-      tops: null, heights: null, max: 0, expect: null, selector: lang === 'az' ? '.bible-word' : lang === 'en' ? '.bible-en-word' : '.bible-gk'};
+      tops: null, heights: null, max: 0, expect: null,
+      selector: {my: '.bible-my-word', az: '.bible-word', en: '.bible-en-word', gr: '.bible-gk'}[lang]};
     for (const type of ['touchstart', 'mousedown', 'wheel', 'keydown'])
       body.addEventListener(type, () => { driver = result; result.expect = null; }, {passive: true});
     body.addEventListener('scroll', () => onScroll(result), {passive: true});
     watchPress(result);
     return result;
   }
-  const az = makePane('az', 'Azərbaycanca mətn'), en = makePane('en', 'English text'), gr = makePane('gr', 'Yunan mətni');
-  const panes = {az, en, gr}, all = [az, en, gr];
+  const my = makePane('my', 'Mənim tərcüməm'), az = makePane('az', 'Azərbaycanca mətn (2008)'), en = makePane('en', 'English text'), gr = makePane('gr', 'Orijinal mətn');
+  const panes = {my, az, en, gr}, all = [my, az, en, gr];
   const shown = () => windows.map(id => panes[id]);
   const status = el('p', 'study-note bible-status');
   status.setAttribute('role', 'status');
   const paneBox = el('div', 'bible-panes');
-  paneBox.append(az.pane, en.pane, gr.pane);
+  paneBox.append(my.pane, az.pane, en.pane, gr.pane);
   host.replaceChildren(status, paneBox);
 
   function applyWindows() {
@@ -306,7 +387,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       item.setAttribute('role', current ? 'menuitemradio' : 'menuitem');
       if (current) item.setAttribute('aria-checked', String(id === current));
       item.dataset.version = id;
-      item.append(el('strong', '', label), el('span', '', source?.title || name));
+      item.append(el('strong', '', source?.label || label), el('span', '', source?.title || name));
       box.append(item);
     }
     pane.pane.append(box);
@@ -343,13 +424,15 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     const hit = node?.closest?.(pane.selector);
     if (hit && pane.body.contains(hit)) return hit;
     const verse = node?.closest?.('.bible-verse');
-    return verse && pane.body.contains(verse) && !node.closest('.bible-num, .bible-mine') ? nearest(verse, x, y, pane.selector) : null;
+    return verse && pane.body.contains(verse) && !node.closest('.bible-num, .bible-mine, .bible-empty') ? nearest(verse, x, y, pane.selector) : null;
   }
   for (const pane of all) pane.body.addEventListener('click', event => {
     if (swallowClick) { swallowClick = false; return; }
     if (event.target.closest?.('.bible-lookup, button, a')) return;
     const row = pane.rows.find(r => r.node === event.target.closest?.('.bible-verse'));
-    if (pane === az && row && event.target.closest('.bible-num, .bible-mine')) { editVerse(row); return; }
+    if (pane === az && row && event.target.closest('.bible-mine')) { editVerse(row); return; }
+    // A verse number opens the editor: his English in the English window, his own translation elsewhere.
+    if (row && event.target.closest('.bible-num, .bible-empty')) { openEditor(pane === en ? 'en' : 'my', pane === az ? enIndexFor(row.from) : row.index); return; }
     const word = wordAt(pane, event.clientX, event.clientY, event.target);
     if (word) choose(pane, [word]);
   });
@@ -365,6 +448,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       if (event.touches.length !== 1) return;
       const t = event.touches[0], word = wordAt(pane, t.clientX, t.clientY, event.target);
       if (!word) return;
+      pressed(word);
       const held = {pane, x: t.clientX, y: t.clientY, anchor: word, words: [], active: false};
       held.timer = root.setTimeout(() => begin(held), holdTime);
       press = held;
@@ -387,8 +471,14 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       if (event.button || Date.now() - lastTouch < 800) return;
       const word = wordAt(pane, event.clientX, event.clientY, event.target);
       cancelPress();
+      if (word) pressed(word);
       if (word) press = {pane, x: event.clientX, y: event.clientY, anchor: word, words: [], active: false, mouse: true};
     });
+  }
+  // A short glow where the finger landed, so a tap is seen to have been taken.
+  function pressed(word) {
+    word.classList.add('bible-pressed');
+    root.setTimeout(() => word.classList.remove('bible-pressed'), 260);
   }
   doc.addEventListener('mousemove', event => {
     if (!press?.mouse) return;
@@ -447,7 +537,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   }
   // What a tap or a selection opens, by window.
   function choose(pane, words) {
-    if (pane === az) { if (words.length === 1) lookup(words[0]); else phraseLookup(words); }
+    if (pane === az || pane === my) { if (words.length === 1) lookup(pane, words[0]); else phraseLookup(pane, words); }
     else if (pane === en) englishLookup(words);
     else if (words.length === 1) greekLookup(words[0]);
     else greekPhrase(words);
@@ -489,13 +579,18 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
 
   function credit(pane, source, book, chapter) {
     const end = el('footer', 'bible-credit');
+    const english = pane === en || pane === gr;
     end.append(el('p', '', source.credit));
-    const links = el('p', 'bible-credit-links');
-    links.append(outLink(pane.lang === 'az' ? 'Mənbə ↗' : 'Source ↗', source.source));
-    if (source.license) links.append(doc.createTextNode(' · '), outLink((source.licenseName || 'CC BY-NC-ND 4.0') + ' ↗', source.license));
-    end.append(links);
+    if (pane === en && pane.rows.some(r => r.original !== undefined))
+      end.append(el('p', 'bible-credit-own', 'Nömrəsi işarəli ayələr sənin redaktəndir; orijinal BSB mətni ayənin nömrəsinə toxunanda görünür.'));
+    if (source.source) {
+      const links = el('p', 'bible-credit-links');
+      links.append(outLink(english ? 'Source ↗' : 'Mənbə ↗', source.source));
+      if (source.license) links.append(doc.createTextNode(' · '), outLink((source.licenseName || 'CC BY-NC-ND 4.0') + ' ↗', source.license));
+      end.append(links);
+    }
     if (chapter < book.chapters.length || data.books.indexOf(book) < data.books.length - 1)
-      end.prepend(button(pane.lang === 'az' ? 'Növbəti fəsil →' : 'Next chapter →', 'study-button bible-onward', () => step(1)));
+      end.prepend(button(english ? 'Next chapter →' : 'Növbəti fəsil →', 'study-button bible-onward', () => step(1)));
     return end;
   }
 
@@ -511,50 +606,116 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     if (last < text.length) parent.append(doc.createTextNode(text.slice(last)));
   }
 
+  // One verse of a window. In his English window an edited verse shows his wording, with its
+  // number marked and his new words underlined; each word still knows which BSB word it was,
+  // so the links to the original keep working.
+  function makeVerse(pane, enRow, index, book, chapter) {
+    const [label, from, to, text] = enRow;
+    const p = el('p', 'bible-verse');
+    p.dataset.from = from;
+    p.dataset.to = to;
+    p.dataset.row = String(index);
+    const num = el('span', 'bible-num', label);
+    p.append(num, doc.createTextNode(' '));
+    const row = {node: p, from, to, label, text, index};
+    if (pane === az) wrapWords(p, text, wordPattern, 'bible-word');
+    else if (pane === en) {
+      const mine = textOf('en', book.id, chapter, enRow);
+      wrapWords(p, mine, englishPattern, 'bible-en-word');
+      if (mine !== text) {
+        const map = alignTokens(text.match(englishPattern) || [], mine.match(englishPattern) || []);
+        Object.assign(row, {text: mine, original: text, map, unmap: new Map(map.map((o, i) => [o, i]).filter(([o]) => o >= 0))});
+        p.classList.add('bible-edited');
+        num.title = 'Sənin redaktən';
+        p.querySelectorAll('.bible-en-word').forEach((word, i) => { if (map[i] < 0) word.classList.add('bible-changed'); });
+      }
+    } else if (pane === my) {
+      row.text = textOf('my', book.id, chapter, enRow);
+      if (row.text) wrapWords(p, row.text, wordPattern, 'bible-my-word');
+      else {
+        p.classList.add('bible-blank');
+        const empty = el('span', 'bible-empty', 'Yazmaq üçün toxun');
+        empty.setAttribute('role', 'button');
+        empty.tabIndex = 0;
+        empty.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openEditor('my', index); } });
+        p.append(empty);
+      }
+    } else for (const [i, word] of (greek.books[book.id]?.[chapter - 1]?.[index] || []).entries()) {
+      const chip = el('span', 'bible-gk');
+      chip.dataset.i = String(i);
+      const surface = el('span', 'bible-gk-word', word[0]), gloss = el('span', 'bible-gk-gloss', word[2] || ' ');
+      gloss.lang = 'en';
+      gloss.dir = 'ltr';
+      chip.append(surface, gloss);
+      p.append(chip, doc.createTextNode(' '));
+    }
+    return row;
+  }
+
   function fill(pane, rows, book, chapter) {
     const fragment = doc.createDocumentFragment();
+    if (pane === gr) {
+      const hebrew = book.id === 'gen';
+      pane.pane.lang = hebrew ? 'he' : 'grc';
+      pane.body.dir = hebrew ? 'rtl' : 'ltr';
+    }
     if (chapter > 1 || data.books.indexOf(book) > 0)
-      fragment.append(button(pane.lang === 'az' ? '‹ Əvvəlki fəsil' : '‹ Previous chapter', 'bible-back-chapter', () => step(-1)));
+      fragment.append(button(pane === en || pane === gr ? '‹ Previous chapter' : '‹ Əvvəlki fəsil', 'bible-back-chapter', () => step(-1)));
+    if (pane === my) {
+      pane.progress = el('p', 'bible-progress');
+      pane.progress.setAttribute('role', 'status');
+      fragment.append(pane.progress);
+    }
     pane.rows = [];
-    rows.forEach(([label, from, to, text], index) => {
-      const p = el('p', 'bible-verse');
-      p.dataset.from = from;
-      p.dataset.to = to;
-      p.dataset.row = String(index);
-      p.append(el('span', 'bible-num', label), doc.createTextNode(' '));
-      if (pane === az) wrapWords(p, text, wordPattern, 'bible-word');
-      else if (pane === en) wrapWords(p, text, englishPattern, 'bible-en-word');
-      else for (const [i, word] of (greek.books[book.id]?.[chapter - 1]?.[index] || []).entries()) {
-        const chip = el('span', 'bible-gk');
-        chip.dataset.i = String(i);
-        const surface = el('span', 'bible-gk-word', word[0]), gloss = el('span', 'bible-gk-gloss', word[2] || ' ');
-        gloss.lang = 'en';
-        chip.append(surface, gloss);
-        p.append(chip, doc.createTextNode(' '));
-      }
-      const row = {node: p, from, to, label, text, index};
+    rows.forEach((enRow, index) => {
+      const row = makeVerse(pane, enRow, index, book, chapter);
       pane.rows.push(row);
       if (pane === az) paintMine(row);
-      fragment.append(p);
+      fragment.append(row.node);
     });
     const source = sourceOf(pane.lang);
     fragment.append(credit(pane, source, book, chapter));
     pane.label.textContent = source.label;
     pane.version.title = source.title;
     pane.body.replaceChildren(fragment);
-    pane.words = [...pane.body.querySelectorAll(pane.selector)];
-    pane.index = new Map(pane.words.map((w, i) => [w, i]));
-    pane.tops = null;
+    reindex(pane);
     pane.expect = null;
     pane.body.scrollTop = 0;
     watchSizes(pane);
+    if (pane === my) updateProgress();
+  }
+  function reindex(pane) {
+    pane.words = [...pane.body.querySelectorAll(pane.selector)];
+    pane.index = new Map(pane.words.map((w, i) => [w, i]));
+    pane.tops = null;
+  }
+  // Redraw one verse after he saves it, without moving the window.
+  function repaintRow(pane, r) {
+    const old = pane.rows[r];
+    if (!place || !old) return null;
+    const content = place.book.chapters[place.chapter - 1];
+    const row = makeVerse(pane, (pane === az ? content.az : content.en)[r], r, place.book, place.chapter);
+    old.node.replaceWith(row.node);
+    pane.rows[r] = row;
+    if (pane === az) paintMine(row);
+    reindex(pane);
+    sizes?.observe(row.node);
+    if (pane === my) updateProgress();
+    return row;
+  }
+  function updateProgress() {
+    if (!my.progress) return;
+    const done = my.rows.filter(r => r.text).length, total = my.rows.length;
+    my.progress.textContent = done ? done + ' / ' + total + ' ayə yazılıb' : 'Bu fəsil hələ boşdur: ayənin nömrəsinə və ya boş yerə toxun, yazmağa başla.';
+    my.progress.style.setProperty('--done', String(total ? done / total : 0));
+    my.progress.classList.toggle('is-started', done > 0);
   }
 
   function fillGreek() {
     if (!place) return;
     if (greek) { fill(gr, place.book.chapters[place.chapter - 1].en, place.book, place.chapter); return; }
     gr.rows = [];
-    const note = el('p', 'study-note', 'Yunan mətni yüklənir…');
+    const note = el('p', 'study-note', 'Orijinal mətn yüklənir…');
     gr.body.replaceChildren(note);
     loadGreek().then(() => {
       if (!place) return;
@@ -564,14 +725,18 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       if (lead) follow(lead, gr);
       updateRefs();
     }, () => {
-      note.replaceChildren(doc.createTextNode('Yunan mətni yüklənmədi. '), button('Yenidən cəhd et', 'study-button', fillGreek));
+      note.replaceChildren(doc.createTextNode('Orijinal mətn yüklənmədi. '), button('Yenidən cəhd et', 'study-button', fillGreek));
     });
   }
-  // The Greek words, and the links from Azerbaijani words to them (those may fail on their own).
+  // The Greek and Hebrew words, and the links from Azerbaijani words to them (those may fail on their own).
   function loadGreek() {
     if (greek) return Promise.resolve(greek);
-    const linked = fetchJSON(linksUrl).then(value => { links = value; }, () => {});
-    return fetchJSON(greekUrl).then(value => linked.then(() => { greek = value; return value; }));
+    const linked = fetchJSON(linksUrl).then(value => { links = value; keyCache.clear(); }, () => {});
+    return Promise.all([fetchJSON(greekUrl), fetchJSON(hebrewUrl)]).then(([g, h]) => linked.then(() => {
+      greek = {source: g.source, hebrew: h.source, lemmas: {...g.lemmas, ...h.lemmas}, grammar: {...g.grammar, ...h.grammar}, books: {...g.books, ...h.books}};
+      if (place) for (const row of my.rows) delete row.own;
+      return greek;
+    }));
   }
 
   function render(book, chapter, verse = 0) {
@@ -579,6 +744,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     closeOverlay();
     place = {book, chapter};
     const content = book.chapters[chapter - 1];
+    fill(my, content.en, book, chapter);
     fill(az, content.az, book, chapter);
     fill(en, content.en, book, chapter);
     if (greek || windows.includes('gr')) fillGreek();
@@ -795,7 +961,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   function openSearch(pane) {
     closeLookup();
     closeOverlay();
-    const lang = pane.lang, [, label] = nameOf(lang);
+    const lang = pane.lang, label = pane.label.textContent || nameOf(lang)[1];
     const box = el('div', 'bible-search');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', label + ' axtarışı');
@@ -809,8 +975,8 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     field.enterKeyHint = 'search';
     field.autocomplete = 'off';
     field.spellcheck = false;
-    field.lang = lang === 'gr' ? 'grc' : lang;
-    field.placeholder = lang === 'az' ? 'AZE mətnində söz axtar' : lang === 'en' ? 'Search a word in the BSB' : 'Yunanca söz və ya oxunuşu';
+    field.lang = lang === 'gr' ? origCode() : lang === 'my' ? 'az' : lang;
+    field.placeholder = {my: 'Öz tərcüməndə söz axtar', az: 'AZE mətnində söz axtar', en: 'Search a word in your English', gr: 'Yunanca, İvritcə söz və ya oxunuşu'}[lang];
     field.setAttribute('aria-label', field.placeholder);
     field.value = queries[lang] || '';
     form.append(field);
@@ -826,13 +992,13 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       queries[lang] = query;
       if (query.length < 2) { count.textContent = query ? 'Ən azı iki hərf yaz.' : ''; list.replaceChildren(); return; }
       const ready = lang === 'gr' ? loadGreek() : Promise.resolve();
-      if (lang === 'gr' && !greek) count.textContent = 'Yunan mətni yüklənir…';
+      if (lang === 'gr' && !greek) count.textContent = 'Orijinal mətn yüklənir…';
       ready.then(() => {
         if (overlay?.node !== box || field.value.trim() !== query) return;
-        const found = searchVerses(lang, query, data, greek);
+        const found = searchVerses(lang, query, data, greek, 500, textOf);
         count.textContent = found.length ? (found.length >= 500 ? '500+ ayə' : found.length + ' ayə') : '"' + query + '" tapılmadı.';
         list.replaceChildren(...found.slice(0, 300).map(hit => result(hit)));
-      }, () => { count.textContent = 'Yunan mətni yüklənmədi.'; });
+      }, () => { count.textContent = 'Orijinal mətn yüklənmədi.'; });
     };
     function result(hit) {
       const book = data.books.find(b => b.id === hit.book), chapter = book.chapters[hit.chapter - 1];
@@ -840,14 +1006,15 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       const open = button('', 'bible-search-hit', () => goTo(hit.book, hit.chapter, hit.from, true));
       open.append(el('span', 'bible-search-ref', shortOf(book, lang) + ' ' + hit.chapter + ':' + hit.label));
       const line = el('span', 'bible-search-text');
-      line.lang = lang === 'gr' ? 'grc' : lang;
+      line.lang = lang === 'gr' ? (hit.book === 'gen' ? 'he' : 'grc') : lang === 'my' ? 'az' : lang;
+      line.dir = 'auto';
       const wanted = new Set(hit.hits);
       if (lang === 'gr') {
         greek.books[hit.book][hit.chapter - 1][hit.row].forEach((word, i) => {
           line.append(wanted.has(i) ? el('mark', '', word[0]) : doc.createTextNode(word[0]), doc.createTextNode(' '));
         });
       } else {
-        const text = (lang === 'az' ? chapter.az : chapter.en)[hit.row][3];
+        const text = lang === 'az' ? chapter.az[hit.row][3] : textOf(lang, hit.book, hit.chapter, chapter.en[hit.row]);
         let last = 0, i = 0;
         for (const match of text.matchAll(lang === 'en' ? englishPattern : wordPattern)) {
           if (wanted.has(i++)) { line.append(doc.createTextNode(text.slice(last, match.index)), el('mark', '', match[0])); last = match.index + match[0].length; }
@@ -869,10 +1036,11 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   // ---- the card under the verse ----
   let lookupSheet = null;
   function closeLookup() {
+    if (editing) { const open = editing; editing = null; open.flush(); } // a change he made is never lost by closing
     if (panel) { panel.node.remove(); panel = null; for (const p of all) p.tops = null; }
     lookupSheet?.remove();
     lookupSheet = null;
-    for (const node of marked) node.classList.remove('bible-word-marked', 'bible-linked');
+    for (const node of marked) node.classList.remove('bible-word-marked', 'bible-linked', 'bible-editing');
     marked = [];
   }
   function mark(nodes, cls = 'bible-word-marked') {
@@ -924,6 +1092,43 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     for (let k = 0; k < flat.length; k += 3) if (picked.has(flat[k]) && !out.some(([e, j]) => e === flat[k + 1] && j === flat[k + 2])) out.push([flat[k + 1], flat[k + 2]]);
     return out;
   }
+  // His own words' links, worked out in the app from the links lexicon (see linkOwn).
+  const LIGHT = new Set(['etmək', 'olmaq', 'eləmək', 'olunmaq', 'edilmək', 'etdirmək', 'qılmaq']);
+  function ownKey(token) {
+    if (keyCache.has(token)) return keyCache.get(token);
+    const lexicon = links?.lexicon || {}, low = token.toLocaleLowerCase('az'), found = candidates(token);
+    let key = found?.node?.w || '';
+    if (!lexicon[key]) {
+      if (lexicon[low]) key = low;
+      else for (let n = low.length - 1; n >= 3; n--) if (lexicon[low.slice(0, n)]) { key = low.slice(0, n); break; }
+    }
+    const info = {key, light: LIGHT.has(found?.node?.w), verb: found?.node?.pos === 'verb'};
+    keyCache.set(token, info);
+    return info;
+  }
+  function ownLinks(row) {
+    if (!row.own) {
+      const words = (row.text.match(wordPattern) || []).map(ownKey);
+      const items = words.map((w, i) => ({...w, pair: !w.verb && words[i + 1]?.light ? w.key + ' +' : ''}));
+      row.own = linkOwn(items, greek?.books[place.book.id]?.[place.chapter - 1]?.[row.index] || [], links?.lexicon || {});
+    }
+    return row.own;
+  }
+  function linksOfMy(row, picked) {
+    const out = [];
+    for (const [i, j] of ownLinks(row)) if (picked.has(i) && !out.some(([, k]) => k === j)) out.push([row.index, j]);
+    return out;
+  }
+  const linksOf = (pane, row, picked) => pane === my ? linksOfMy(row, picked) : linksOfAz(row, picked);
+  function myWordsFor(targets) {
+    const found = [];
+    for (const [e, j] of targets) {
+      const row = my.rows[e];
+      if (!row?.text) continue;
+      for (const [i, k] of ownLinks(row)) if (k === j) found.push(row.node.querySelector('.bible-my-word[data-i="' + i + '"]'));
+    }
+    return found;
+  }
   // The Azerbaijani words that stand for these Greek words.
   function azWordsFor(targets) {
     const found = [], rows = links?.books?.[place.book.id]?.[place.chapter - 1] || [];
@@ -944,12 +1149,21 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     for (const [e, j] of targets) {
       const word = greek.books[place.book.id][place.chapter - 1][e]?.[j];
       if (!word) continue;
-      const verse = en.rows[e]?.node;
-      if (verse) for (const i of word[6]) others.push(verse.querySelector('.bible-en-word[data-i="' + i + '"]'));
+      const row = en.rows[e];
+      if (row) for (const i of word[6]) {
+        const at = row.unmap ? row.unmap.get(i) : i;
+        if (at !== undefined) others.push(row.node.querySelector('.bible-en-word[data-i="' + at + '"]'));
+      }
       others.push(gr.rows[e]?.node.querySelector('.bible-gk[data-i="' + j + '"]'));
     }
-    others.push(...azWordsFor(targets)); // in the picked window too: "təyin" lights up "əvvəlcədən ... etdi"
+    others.push(...azWordsFor(targets), ...myWordsFor(targets)); // in the picked window too: "təyin" lights up "əvvəlcədən ... etdi"
     mark(others.filter(node => node && !node.classList.contains('bible-word-marked')), 'bible-linked');
+  }
+  // English words he picked, as positions in the BSB verse (his edits keep the words he left alone).
+  function originalPicks(row, words) {
+    const out = new Set();
+    for (const word of words) { const i = Number(word.dataset.i), at = row?.map ? row.map[i] : i; if (at >= 0) out.add(at); }
+    return out;
   }
   // For a word picked in any window: which Greek words it stands for, once the Greek has loaded.
   function linkAcross(pane, words, box) {
@@ -959,11 +1173,11 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       if (pane === gr) targets = words.map(chip => [gr.rows[Number(chip.closest('.bible-verse').dataset.row)].index, Number(chip.dataset.i)]);
       else if (pane === en) {
         const verse = words[0].closest('.bible-verse'), e = Number(verse.dataset.row);
-        const picked = new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)));
+        const picked = originalPicks(en.rows[e], words.filter(w => w.closest('.bible-verse') === verse));
         (greek.books[place.book.id][place.chapter - 1][e] || []).forEach((w, j) => { if (w[6].some(i => picked.has(i))) targets.push([e, j]); });
       } else {
-        const verse = words[0].closest('.bible-verse'), row = az.rows[Number(verse.dataset.row)];
-        targets = row ? linksOfAz(row, new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)))) : [];
+        const verse = words[0].closest('.bible-verse'), row = pane.rows[Number(verse.dataset.row)];
+        targets = row ? linksOf(pane, row, new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)))) : [];
       }
       markAcross(pane, targets);
     }, () => {});
@@ -983,9 +1197,12 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     lookupSheet = box;
     return box;
   }
-  const azRowFor = verse => az.rows.find(r => r.from <= verse && verse <= r.to);
-  function wordingButton(row) {
-    return button('Bu ayəni öz sözlərinlə yaz', 'study-button bible-mine-open', () => editVerse(row));
+  const enIndexFor = verse => place.book.chapters[place.chapter - 1].en.findIndex(r => r[1] <= verse && verse <= r[2]);
+  // The button under a card that opens his translation of the verse.
+  function writeButton(pane, row) {
+    const e = pane === az ? enIndexFor(row.from) : row.index;
+    const label = pane === my && row.text ? 'Bu ayəni dəyiş' : 'Öz tərcüməndə yaz';
+    return button(label, 'study-button bible-mine-open', () => openEditor('my', e));
   }
 
   function candidates(text) {
@@ -1051,41 +1268,41 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     return button(word.w + ' · Kainatda aç ↗', 'study-button bible-open-word', () => openWord(word.w));
   }
 
-  function lookup(span) {
-    const text = span.textContent, row = az.rows.find(r => r.node === span.closest('.bible-verse'));
-    const box = openCard(text, az, span, {copyText: text});
+  function lookup(pane, span) {
+    const text = span.textContent, row = pane.rows.find(r => r.node === span.closest('.bible-verse'));
+    const box = openCard(text, pane, span, {copyText: text});
     mark([span]);
     const found = candidates(text);
     if (!found) {
-      box.append(el('p', 'study-note', 'Bu söz Sözlərdə tapılmadı.'), azGreek([span]));
-      if (row) box.append(wordingButton(row));
+      box.append(el('p', 'study-note', 'Bu söz Sözlərdə tapılmadı.'), azGreek(pane, [span]));
+      if (row) box.append(writeButton(pane, row));
       return;
     }
-    wordCard(found, text, box, row, [span]);
+    wordCard(found, text, box, row, [span], pane);
   }
-  function wordCard(found, text, box, row, words) {
+  function wordCard(found, text, box, row, words, pane = az) {
     const word = found.node, body = el('div', 'bible-lookup-body');
     if (word.w !== text && word.w !== text.toLocaleLowerCase('az')) body.append(el('p', 'bible-lookup-lemma', word.w));
     const meaning = el('div', 'bible-lookup-meaning');
     body.append(meaning);
     meaningOf(found, meaning);
-    if (words) body.append(azGreek(words));
+    if (words) body.append(azGreek(pane, words));
     studyTools(word, body);
     const actions = el('div', 'bible-lookup-actions');
     actions.append(universeButton(word));
-    if (row) actions.append(wordingButton(row));
+    if (row) actions.append(writeButton(pane, row));
     body.append(actions);
     box.append(body);
   }
 
-  function phraseLookup(words) {
-    const row = az.rows.find(r => r.node === words[0].closest('.bible-verse'));
+  function phraseLookup(pane, words) {
+    const row = pane.rows.find(r => r.node === words[0].closest('.bible-verse'));
     const text = wordsText(words);
-    const box = openCard(text, az, words.at(-1), {copyText: text});
+    const box = openCard(text, pane, words.at(-1), {copyText: text});
     mark(words);
     // The whole selection as one expression of the dictionary: a full card, with rating.
     const whole = phraseEntry(words.map(w => w.textContent).join(' '));
-    if (whole) { wordCard(whole, text, box, row, words); return; }
+    if (whole) { wordCard(whole, text, box, row, words, pane); return; }
     // Otherwise, any expressions inside it first, then each word.
     const list = el('ul', 'bible-phrase');
     const parts = words.slice(0, 16).map(w => w.textContent);
@@ -1094,7 +1311,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       if (!inner) continue;
       const item = el('li', 'bible-phrase-expression');
       const inside = words.slice(i, end);
-      const open = button(parts.slice(i, end).join(' '), 'bible-phrase-word', () => choose(az, inside));
+      const open = button(parts.slice(i, end).join(' '), 'bible-phrase-word', () => choose(pane, inside));
       const meaning = el('span', 'bible-phrase-meaning');
       meaningOf(inner, meaning, {short: true});
       item.append(open, meaning);
@@ -1103,43 +1320,47 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       break;
     }
     for (const span of words.slice(0, 16)) {
-      const item = el('li'), open = button(span.textContent, 'bible-phrase-word', () => choose(az, [span]));
+      const item = el('li'), open = button(span.textContent, 'bible-phrase-word', () => choose(pane, [span]));
       const meaning = el('span', 'bible-phrase-meaning'), found = candidates(span.textContent);
       if (found) meaningOf(found, meaning, {short: true});
       else meaning.append(el('span', 'study-note', '—'));
       item.append(open, meaning);
       list.append(item);
     }
-    box.append(list, el('p', 'study-note', 'Bir sözə toxun: tam izahı, Kainat düyməsi və reytinq açılsın.'), azGreek(words));
-    if (row) box.append(wordingButton(row));
+    box.append(list, el('p', 'study-note', 'Bir sözə toxun: tam izahı, Kainat düyməsi və reytinq açılsın.'), azGreek(pane, words));
+    if (row) box.append(writeButton(pane, row));
   }
 
   // ---- Greek ----
   // On an Azerbaijani card: the Greek word behind the picked words, how to say it in
   // Azerbaijani letters, and what it means in Azerbaijani (the links are approximate).
-  function azGreek(words) {
+  function azGreek(pane, words) {
     const box = el('div', 'bible-az-greek');
-    box.append(el('p', 'study-note', 'Yunan sözü axtarılır…'));
+    box.append(el('p', 'study-note', 'Orijinal söz axtarılır…'));
     loadGreek().then(() => {
       if (!box.isConnected && !box.parentNode) return;
       box.replaceChildren();
-      const verse = words[0].closest('.bible-verse'), row = az.rows[Number(verse?.dataset.row)];
-      const targets = row ? linksOfAz(row, new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)))) : [];
-      if (!targets.length) { box.append(el('p', 'study-note', 'Bu sözün yunan qarşılığı tapılmadı (bağlantılar təxminidir).')); return; }
-      box.append(el('p', 'bible-deck-ask', 'Yunanca (təxmini):'));
+      const verse = words[0].closest('.bible-verse'), row = pane.rows[Number(verse?.dataset.row)];
+      const targets = row ? linksOf(pane, row, new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)))) : [];
+      if (!targets.length) { box.append(el('p', 'study-note', 'Bu sözün ' + origName().toLocaleLowerCase('az').replace(/c[aə]$/, '') + ' qarşılığı tapılmadı (bağlantılar təxminidir).')); return; }
+      box.append(el('p', 'bible-deck-ask', origName() + ' (təxmini):'));
       for (const [e, j] of targets.slice(0, 3)) {
         const word = greek.books[place.book.id][place.chapter - 1][e]?.[j];
         if (!word) continue;
         const lemma = greek.lemmas[word[3]], head = el('p', 'bible-gk-head', bare(word[0]));
-        head.lang = 'grc';
+        head.lang = origCode();
         box.append(head);
-        gkLine(box, 'Oxunuşu:', azReading(bare(word[0])), 'bible-gk-az', 'az');
+        gkLine(box, 'Oxunuşu:', readingOf(word), 'bible-gk-az', 'az');
         gkLine(box, 'Azərbaycanca mənası:', azRenderings(word[3]) || words.map(w => w.textContent).join(' '), 'bible-gk-azmeaning', 'az');
-        if (lemma) gkLine(box, 'Lüğət forması:', lemma[0] + ' (' + azReading(lemma[0]) + ') — ' + lemma[2], 'bible-gk-lemma', 'en');
+        if (lemma) gkLine(box, 'Lüğət forması:', lemma[0] + ' (' + lemmaReading(word, lemma) + ') — ' + lemma[2], 'bible-gk-lemma', 'en');
       }
-    }, () => { box.replaceChildren(el('p', 'study-note', 'Yunan sözləri yüklənmədi.')); });
+    }, () => { box.replaceChildren(el('p', 'study-note', 'Orijinal sözlər yüklənmədi.')); });
     return box;
   }
+  const hebrewKey = word => /^H/.test(word[3] || '');
+  // How to say a word of the original in Azerbaijani letters.
+  const readingOf = word => hebrewKey(word) ? hebReading(word[1]) : azReading(bare(word[0]));
+  const lemmaReading = (word, lemma) => hebrewKey(word) ? hebReading(lemma[1]) : azReading(lemma[0]);
   function greekWord(chip) {
     const verse = chip.closest('.bible-verse'), row = gr.rows[Number(verse.dataset.row)];
     return {row, word: greek.books[place.book.id][place.chapter - 1][row.index][Number(chip.dataset.i)]};
@@ -1152,18 +1373,18 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     p.append(v);
     body.append(p);
   }
-  const bare = word => word.replace(/[.,;:·’'"᾽]+$/u, '');
-  // How Galatians to Colossians put this Greek word in Azerbaijani, most often first.
+  const bare = word => word.replace(/[.,;:·’'"᾽׃]+$/u, '');
+  // How the 2008 text puts this word of the original in Azerbaijani, most often first.
   const azRenderings = key => (links?.renderings?.[key] || []).map(([text]) => text).slice(0, 3).join(' · ');
   function greekDetails(word, body, linkedText) {
     const [, translit, literal, key, code, meaning] = word;
     const lemma = greek.lemmas[key];
     const line = (label, value, cls, lang) => gkLine(body, label, value, cls, lang);
-    if (translit) line('Oxunuşu:', translit, 'bible-gk-translit', 'el-Latn');
-    line('Azərbaycan hərfləri ilə:', azReading(bare(word[0])), 'bible-gk-az', 'az');
+    if (translit) line('Oxunuşu:', translit, 'bible-gk-translit', hebrewKey(word) ? 'he-Latn' : 'el-Latn');
+    line('Azərbaycan hərfləri ilə:', readingOf(word), 'bible-gk-az', 'az');
     if (azRenderings(key)) line('Azərbaycanca:', azRenderings(key) + ' (təxmini)', 'bible-gk-azmeaning', 'az');
     line('Hərfi:', literal.replace(/[.,;:]+$/, ''), 'bible-lookup-en', 'en');
-    if (lemma) line('Lüğət forması:', lemma[0] + ' (' + lemma[1] + ') — ' + lemma[2], '', 'en');
+    if (lemma) line('Lüğət forması:', lemma[0] + ' (' + lemma[1].replace(/\./g, '') + ') — ' + lemma[2], '', 'en');
     if (meaning) line('Bu yerdə:', meaning, '', 'en');
     line('Qrammatika:', code.split(' + ').map(c => greek.grammar[c] || c).join(' + '), '', 'en');
     if (linkedText !== undefined) line('BSB-də:', linkedText ? linkedText + ' (təxmini)' : 'uyğun söz tapılmadı (təxmini)', '', 'en');
@@ -1173,25 +1394,26 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   function greekLookup(chip) {
     const {row, word} = greekWord(chip);
     const surface = bare(word[0]);
-    const box = openCard(surface, gr, chip, {lang: 'grc', copyText: surface});
+    const box = openCard(surface, gr, chip, {lang: origCode(), copyText: surface});
     mark([chip]);
-    const english = en.rows[row.index]?.node, linked = english ? word[6].map(i => english.querySelector('.bible-en-word[data-i="' + i + '"]')).filter(Boolean) : [];
+    const english = en.rows[row.index];
+    const linked = english ? word[6].map(i => english.unmap ? english.unmap.get(i) : i).filter(i => i !== undefined)
+      .map(i => english.node.querySelector('.bible-en-word[data-i="' + i + '"]')).filter(Boolean) : [];
     mark(linked, 'bible-linked');
     const body = el('div', 'bible-lookup-body');
     greekDetails(word, body, linked.map(n => n.textContent).join(' '));
-    const azRow = azRowFor(row.from);
-    if (azRow) body.append(wordingButton(azRow));
+    body.append(writeButton(gr, row));
     box.append(body);
   }
   function greekPhrase(chips) {
     const text = wordsText(chips);
-    const box = openCard(text, gr, chips.at(-1), {lang: 'grc', copyText: text});
+    const box = openCard(text, gr, chips.at(-1), {lang: origCode(), copyText: text});
     mark(chips);
     const list = el('ul', 'bible-phrase');
     for (const chip of chips.slice(0, 16)) {
       const {word} = greekWord(chip), lemma = greek.lemmas[word[3]];
       const item = el('li'), open = button(word[0], 'bible-phrase-word', () => choose(gr, [chip]));
-      open.lang = 'grc';
+      open.lang = origCode();
       const meaning = el('span', 'bible-phrase-meaning', word[2] + (lemma ? ' · ' + lemma[0] : ''));
       meaning.lang = 'en';
       item.append(open, meaning);
@@ -1206,22 +1428,25 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     mark(words);
     const body = el('div', 'bible-lookup-body');
     box.append(body);
-    const wait = el('p', 'study-note', 'Yunan sözləri yüklənir…');
+    const wait = el('p', 'study-note', 'Orijinal sözlər yüklənir…');
+    const verse = words[0].closest('.bible-verse'), row = en.rows[Number(verse.dataset.row)];
+    const edit = button('Bu ayəni redaktə et', 'study-button bible-mine-open', () => openEditor('en', row.index));
+    edit.lang = 'az';
     body.append(wait);
+    box.append(edit);
     loadGreek().then(() => {
       if (!body.isConnected) return;
       wait.remove();
-      const verse = words[0].closest('.bible-verse'), row = en.rows[Number(verse.dataset.row)];
-      const picked = new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)));
+      const picked = originalPicks(row, words.filter(w => w.closest('.bible-verse') === verse));
       const behind = (greek.books[place.book.id][place.chapter - 1][row.index] || []).filter(w => w[6].some(i => picked.has(i)));
       if (!behind.length) {
-        body.append(el('p', 'study-note', 'Bu sözün arxasındakı yunan sözü tapılmadı. Bağlantılar təxminidir.'));
+        body.append(el('p', 'study-note', row.map && !picked.size ? 'Bu söz sənin əlavəndir: BSB-də yoxdur.' : 'Bu sözün arxasındakı orijinal söz tapılmadı. Bağlantılar təxminidir.'));
         return;
       }
-      body.append(el('p', 'bible-deck-ask', 'Yunanca (təxmini):'));
+      body.append(el('p', 'bible-deck-ask', origName() + ' (təxmini):'));
       if (behind.length === 1) {
         const word = behind[0], name = el('p', 'bible-gk-head', word[0]);
-        name.lang = 'grc';
+        name.lang = origCode();
         body.append(name);
         greekDetails(word, body);
         return;
@@ -1230,21 +1455,21 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       for (const word of behind.slice(0, 12)) {
         const lemma = greek.lemmas[word[3]];
         const item = el('li'), name = el('span', 'bible-phrase-word', word[0]);
-        name.lang = 'grc';
+        name.lang = origCode();
         const meaning = el('span', 'bible-phrase-meaning', word[2] + (lemma ? ' · ' + lemma[0] + ' (' + lemma[1] + ')' : ''));
         meaning.lang = 'en';
         item.append(name, meaning);
         list.append(item);
       }
       body.append(list);
-    }, () => { wait.textContent = 'Yunan sözləri yüklənmədi.'; });
+    }, () => { wait.textContent = 'Orijinal sözlər yüklənmədi.'; });
   }
 
   // ---- the owner's own wording, kept beside the published text ----
   const refOf = row => place.book.id + '-' + place.chapter + '-' + row.from;
   function paintMine(row) {
     row.node.querySelector('.bible-mine')?.remove();
-    const note = readNotes(storage)[refOf(row)];
+    const note = notes()[refOf(row)];
     if (!note?.text) return;
     const mine = el('span', 'bible-mine');
     mine.setAttribute('role', 'button');
@@ -1256,7 +1481,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     row.node.append(mine);
   }
   function editVerse(row) {
-    const ref = refOf(row), current = readNotes(storage)[ref];
+    const ref = refOf(row), current = notes()[ref];
     const box = openSheet(place.book.azShort + ' ' + place.chapter + ':' + row.label + ' · Sənin variantın');
     box.classList.add('bible-editor');
     mark([row.node], 'bible-linked');
@@ -1269,6 +1494,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     field.spellcheck = false;
     const actions = el('div', 'bible-lookup-actions');
     const done = () => {
+      noteCache = null;
       paintMine(row);
       az.tops = null;
       root.dispatchEvent?.(new root.Event('soz-private-field'));
@@ -1280,7 +1506,168 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     box.append(original, field, actions);
     root.setTimeout(() => { if (box.isConnected) field.focus({preventScroll: true}); });
   }
-  function repaintNotes() { if (place) { for (const row of az.rows) paintMine(row); az.tops = null; } }
+  // ---- his own translation and his English, verse by verse ----
+  function toast(text, tone = '') {
+    let node = host.querySelector(':scope > .bible-toast');
+    if (!node) {
+      node = el('p', 'bible-toast g2-surface');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      host.append(node);
+    }
+    node.textContent = text;
+    node.dataset.tone = tone;
+    node.classList.remove('is-on');
+    void node.offsetWidth;
+    node.classList.add('is-on');
+    root.clearTimeout(node.timer);
+    node.timer = root.setTimeout(() => node.classList.remove('is-on'), 2400);
+  }
+  const clock = at => { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const plainGloss = text => String(text || '').replace(/<[^>]*>|[\[\]]/g, '').replace(/[.,;:]+$/, '').trim();
+  function insertAt(field, text) {
+    const value = field.value, start = field.selectionStart ?? value.length, end = field.selectionEnd ?? start;
+    const before = value.slice(0, start), after = value.slice(end);
+    const piece = (before && !/\s$/.test(before) ? ' ' : '') + text + (after && !/^[\s.,;:!?]/.test(after) ? ' ' : '');
+    field.value = before + piece + after;
+    const at = before.length + piece.length;
+    field.setSelectionRange?.(at, at);
+    field.dispatchEvent(new root.Event('input'));
+    field.focus?.({preventScroll: true});
+  }
+  // The editor for one verse of his translation ('my') or his English ('en'). It rises from the
+  // bottom with the verse lit up above it; the original-language words sit under the field, each
+  // ready to drop in, with the 2008 text and the BSB beside them to read. Leaving the editor in any
+  // way saves what he wrote, except "Ləğv et", which drops the change.
+  function openEditor(lang, e) {
+    if (!place || e < 0) return;
+    const book = place.book, chapter = place.chapter, content = book.chapters[chapter - 1], enRow = content.en[e];
+    if (!enRow) return;
+    const [label, from] = enRow, ref = book.id + '-' + chapter + '-' + from, key = lang + '.' + ref;
+    const original = lang === 'en' ? enRow[3] : '';
+    const where = (lang === 'en' ? book.enShort : book.azShort) + ' ' + chapter + ':' + label;
+    const box = openSheet(where + ' · ' + (lang === 'en' ? 'Sənin English mətnin' : 'Mənim tərcüməm'));
+    box.classList.add('bible-editor');
+    box.dataset.lang = lang;
+    box.lang = 'az';
+    driver = null;
+    scrollToVerse(from);
+    updateRefs();
+    const light = () => { for (const pane of shown()) { const r = pane.rows.find(x => x.from <= from && from <= x.to); if (r) mark([r.node], 'bible-editing'); } };
+    light();
+    let saved = notes()[key];
+    const baseline = () => saved?.text || original;
+    const state = el('p', 'bible-edit-state');
+    state.setAttribute('role', 'status');
+    const field = el('textarea', 'bible-edit');
+    field.value = baseline();
+    field.rows = 4;
+    field.lang = lang === 'en' ? 'en' : 'az';
+    field.dir = 'auto';
+    field.spellcheck = lang === 'en';
+    field.placeholder = lang === 'en' ? 'Your wording of this verse' : 'Bu ayəni öz sözlərinlə yaz…';
+    field.setAttribute('aria-label', lang === 'en' ? 'Your English wording' : 'Öz tərcümən');
+    const clean = () => field.value.replace(/\r\n?/g, '\n').trim();
+    const dirty = () => clean() !== baseline().trim();
+    const actions = el('div', 'bible-lookup-actions bible-edit-actions');
+    const prev = button('‹ Əvvəlki', 'study-button bible-edit-prev', () => { save(); openEditor(lang, e - 1); });
+    prev.disabled = e === 0;
+    const keep = button('Saxla', 'study-button bible-save', () => { if (!save()) toast('Dəyişiklik yoxdur'); });
+    const last = e + 1 >= content.en.length;
+    const next = button(last ? 'Saxla və bağla' : 'Saxla, növbəti ›', 'study-button bible-edit-next', () => {
+      save();
+      if (last) { closeLookup(); toast('Fəslin sonu'); } else openEditor(lang, e + 1);
+    });
+    const restore = button(lang === 'en' ? 'BSB-yə qaytar' : 'Sil', 'study-button bible-remove', () => { field.value = original; save(); });
+    const drop = button('Ləğv et', 'study-button bible-cancel', () => { editing = null; closeLookup(); });
+    actions.append(prev, keep, next, restore, drop);
+    function paint() {
+      const changed = dirty();
+      box.classList.toggle('is-dirty', changed);
+      state.dataset.state = changed ? 'dirty' : saved?.text ? 'saved' : 'empty';
+      state.textContent = changed ? 'Saxlanılmayıb' : saved?.text ? 'Saxlanılıb · ' + clock(saved.at)
+        : lang === 'en' ? 'BSB-dəki kimidir, dəyişilməyib' : 'Bu ayə hələ yazılmayıb';
+      restore.hidden = !saved?.text;
+      keep.disabled = !changed;
+    }
+    function save() {
+      if (!dirty()) return false;
+      let note;
+      try { note = saveNote(storage, key, field.value, original); } catch { toast('Saxlamaq olmadı', 'bad'); return false; }
+      noteCache = null;
+      saved = note;
+      root.dispatchEvent?.(new root.Event('soz-private-field'));
+      if (place?.book === book && place.chapter === chapter) {
+        const row = repaintRow(lang === 'en' ? en : my, e);
+        if (row && box.isConnected) mark([row.node], 'bible-editing');
+        if (row && lang === 'en') { en.tops = null; }
+      }
+      toast(note.text ? 'Saxlanıldı · ' + where : (lang === 'en' ? 'BSB mətninə qaytarıldı · ' : 'Silindi · ') + where, note.text ? 'good' : '');
+      if (box.isConnected) paint();
+      return true;
+    }
+    editing = {flush: save};
+    field.addEventListener('input', paint);
+    field.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); if (!save()) toast('Dəyişiklik yoxdur'); }
+    });
+    // The words of the original, to read and to drop into the field.
+    const words = el('div', 'bible-edit-words');
+    words.append(el('p', 'bible-deck-ask', 'Orijinal sözlər · toxun, mətnə əlavə olunsun'));
+    const chips = el('div', 'bible-edit-chips');
+    words.append(chips);
+    loadGreek().then(() => {
+      if (!box.isConnected) return;
+      chips.dir = book.id === 'gen' ? 'rtl' : 'ltr';
+      for (const word of greek.books[book.id]?.[chapter - 1]?.[e] || []) {
+        const english = plainGloss(word[2]);
+        const azerbaijani = (links?.renderings?.[word[3]]?.[0]?.[0]) || '';
+        const put = lang === 'en' ? english : azerbaijani || english;
+        if (!put) continue;
+        const chip = button('', 'bible-edit-chip', () => insertAt(field, put));
+        const surface = el('span', 'bible-edit-chip-word', bare(word[0]));
+        surface.lang = book.id === 'gen' ? 'he' : 'grc';
+        const gloss = el('span', 'bible-edit-chip-gloss', put);
+        gloss.lang = lang === 'en' || !azerbaijani ? 'en' : 'az';
+        gloss.dir = 'ltr';
+        chip.append(surface, gloss);
+        chip.title = readingOf(word) + ' · ' + english;
+        chip.setAttribute('aria-label', bare(word[0]) + ': ' + put + ' əlavə et');
+        chips.append(chip);
+      }
+      if (!chips.childElementCount) chips.append(el('p', 'study-note', 'Orijinal sözlər tapılmadı.'));
+    }, () => { chips.replaceChildren(el('p', 'study-note', 'Orijinal sözlər yüklənmədi.')); });
+    // What to read beside it.
+    const refs = el('div', 'bible-edit-refs');
+    const quote = (title, text, quoteLang, extra) => {
+      const item = el('figure', 'bible-edit-ref');
+      const caption = el('figcaption', '', title);
+      const body = el('blockquote', 'bible-original', text);
+      body.lang = quoteLang;
+      item.append(caption, body);
+      if (extra) item.append(extra);
+      refs.append(item);
+    };
+    if (lang === 'my') {
+      for (const row of content.az.filter(r => r[1] <= from && from <= r[2]))
+        quote('AZE 2008 · yalnız oxumaq üçün', row[3], 'az');
+      const old = notes()[book.id + '-' + chapter + '-' + (content.az.find(r => r[1] <= from && from <= r[2])?.[1])];
+      if (old?.text) quote('Köhnə qeydin', old.text, 'az', button('Mətnə köçür', 'bible-deck-link', () => { field.value = clean() ? clean() + ' ' + old.text : old.text; paint(); field.focus?.(); }));
+      const english = textOf('en', book.id, chapter, enRow);
+      quote(english === enRow[3] ? 'BSB' : 'Sənin English mətnin', english, 'en');
+    } else quote('BSB orijinalı', original, 'en');
+    box.append(state, field, actions, words, refs);
+    paint();
+    root.setTimeout(() => { if (box.isConnected) { field.focus?.({preventScroll: true}); const end = field.value.length; field.setSelectionRange?.(end, end); } });
+  }
+
+  function repaintNotes() {
+    noteCache = null;
+    if (!place) return;
+    for (const row of az.rows) paintMine(row);
+    for (const pane of [my, en]) pane.rows.forEach((_, r) => repaintRow(pane, r));
+    az.tops = null;
+  }
   root.addEventListener?.('storage', event => { if (event.key === notesKey) repaintNotes(); });
   root.addEventListener?.('soz-library-restored', repaintNotes);
 
@@ -1317,5 +1704,5 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   return {open, close, inspect: () => place && {book: place.book.id, chapter: place.chapter, windows: [...windows]}};
 }
 
-root.SozStudyBible = {mount, azReading, readRoute, readView, readWindows, readNotes, saveNote, checkedNote, diffWords, searchVerses, notesKey, viewKey, windowsKey};
+root.SozStudyBible = {mount, azReading, hebReading, readRoute, readView, readWindows, readNotes, saveNote, checkedNote, diffWords, alignTokens, linkOwn, searchVerses, notePattern, notesKey, viewKey, windowsKey, mineShownKey};
 })(typeof window !== 'undefined' ? window : globalThis);

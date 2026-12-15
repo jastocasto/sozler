@@ -82,6 +82,9 @@ function open(storage, store, extra = {}) {
     const back = keeper.apply({notes:{...notes.notes, bad:{text:'x', at:1}}}, {storage:lost, study:small, restoreBookmarks:() => ({added:0})}, 'merge');
     assert.equal(back.notes, 1, 'only the missing verse is added, and a newer removal stays');
     assert.deepEqual(JSON.parse(lost.getItem('soz-toxumasi:bible-notes:v1')), {'gal-1-1':{text:'', at:12}, 'eph-2-8':{text:'qalır', at:3}});
+    const own = keeper.apply({notes:{'my.gen-1-1':{text:'Başlanğıcda', at:20}, 'en.gal-1-1':{text:'Paul', at:21}, 'xyz.gal-1-1':{text:'x', at:1}}}, {storage:lost, study:small, restoreBookmarks:() => ({added:0})}, 'merge');
+    assert.equal(own.notes, 2, 'his own translation and English come back too');
+    assert.equal(JSON.parse(lost.getItem('soz-toxumasi:bible-notes:v1'))['my.gen-1-1'].text, 'Başlanğıcda');
     const gathered = keeper.gather({storage:lost, study:small});
     assert.equal(gathered.notes['eph-2-8'].text, 'qalır');
   }
