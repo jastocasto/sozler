@@ -9,6 +9,7 @@
 
 const dataUrl = 'bible-text.json?v=5d064c5076fd282f';
 const greekUrl = 'bible-greek.json?v=27f699957f577ddb';
+const linksUrl = 'bible-links.json?v=2fd7223af539afff';
 const placeKey = 'soz-toxumasi:bible:v1';
 const viewKey = 'soz-toxumasi:bible-view:v1';
 const windowsKey = 'soz-toxumasi:bible-windows:v1';
@@ -136,9 +137,42 @@ function searchVerses(lang, query, data, greek, limit = 500) {
   return found;
 }
 
+// ---- a Greek word read out in Azerbaijani letters ----
+// A plain reading of New Testament Greek, spelled the way an Azerbaijani reader would sound it
+// out: γ is q (g before e, i, ü), θ is t, χ is x, υ is ü, η and ω are e and o, ου is u, αυ and
+// ευ are av and ev, and a rough breathing adds h. It is a guide to saying the word, not a rule.
+const greekPairs = [['ου', 'u'], ['αι', 'ay'], ['ει', 'ey'], ['οι', 'oy'], ['υι', 'üy'], ['αυ', 'av'], ['ευ', 'ev'], ['ηυ', 'ev'],
+  ['γγ', 'nq'], ['γκ', 'nk'], ['γξ', 'nks'], ['γχ', 'nx']];
+const greekSingle = {α: 'a', β: 'b', γ: 'q', δ: 'd', ε: 'e', ζ: 'z', η: 'e', θ: 't', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'ks', ο: 'o',
+  π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'ü', φ: 'f', χ: 'x', ψ: 'ps', ω: 'o'};
+function azReading(word) {
+  return String(word || '').split(/\s+/).map(part => {
+    const plain = part.normalize('NFD');
+    const rough = /^[^\p{L}]*\p{L}\p{M}*(?:\p{L}\p{M}*)?/u.exec(plain)?.[0].includes('\u0314');
+    const apart = new Set(); // a diaeresis keeps two vowels apart: Μωϋσῆς
+    let letters = '';
+    for (const ch of plain) {
+      if (ch === '\u0308') { apart.add(letters.length - 1); continue; }
+      if (/\p{M}/u.test(ch)) continue;
+      if (/\p{L}/u.test(ch)) letters += ch.toLowerCase();
+    }
+    let out = '';
+    for (let i = 0; i < letters.length;) {
+      const two = letters.slice(i, i + 2), pair = !apart.has(i + 1) && greekPairs.find(([g]) => g === two);
+      if (pair) { out += two === 'γγ' && /[εηιυ]/.test(letters[i + 2] || '') ? 'ng' : pair[1]; i += 2; continue; }
+      let sound = greekSingle[letters[i]] ?? letters[i];
+      if (letters[i] === 'γ' && /[εηιυ]/.test(letters[i + 1] || '')) sound = 'g';
+      out += sound;
+      i++;
+    }
+    if (rough && out) out = (out.startsWith('r') ? '' : 'h') + out;
+    return /^[^\p{L}]*\p{Lu}/u.test(plain) ? out.charAt(0).toLocaleUpperCase('az') + out.slice(1) : out;
+  }).filter(Boolean).join(' ');
+}
+
 function mount({host, model, analyze, study, openWord, navigate, storage = root.localStorage}) {
   const doc = host.ownerDocument, levels = root.SozStudyLibrary?.levels || ['Heç', 'Az', 'Babat', 'Rahat', 'Tam'];
-  let data = null, greek = null, place = null, driver = null, panel = null, overlay = null;
+  let data = null, greek = null, links = null, place = null, driver = null, panel = null, overlay = null;
   let marked = [], pendingVerse = 0, pendingFlash = false, frame = 0, press = null, lastTouch = 0, swallowClick = false;
   let windows = readWindows(storage);
   const queries = {};
@@ -417,6 +451,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     else if (pane === en) englishLookup(words);
     else if (words.length === 1) greekLookup(words[0]);
     else greekPhrase(words);
+    if (panel) linkAcross(pane, words, panel.node);
   }
 
   // The words as they read in the verse, spaces and hyphens included.
@@ -532,8 +567,11 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       note.replaceChildren(doc.createTextNode('Yunan mətni yüklənmədi. '), button('Yenidən cəhd et', 'study-button', fillGreek));
     });
   }
+  // The Greek words, and the links from Azerbaijani words to them (those may fail on their own).
   function loadGreek() {
-    return greek ? Promise.resolve(greek) : fetchJSON(greekUrl).then(value => { greek = value; return value; });
+    if (greek) return Promise.resolve(greek);
+    const linked = fetchJSON(linksUrl).then(value => { links = value; }, () => {});
+    return fetchJSON(greekUrl).then(value => linked.then(() => { greek = value; return value; }));
   }
 
   function render(book, chapter, verse = 0) {
@@ -831,7 +869,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   // ---- the card under the verse ----
   let lookupSheet = null;
   function closeLookup() {
-    if (panel) { const pane = panel.pane; panel.node.remove(); panel = null; pane.tops = null; }
+    if (panel) { panel.node.remove(); panel = null; for (const p of all) p.tops = null; }
     lookupSheet?.remove();
     lookupSheet = null;
     for (const node of marked) node.classList.remove('bible-word-marked', 'bible-linked');
@@ -840,7 +878,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   function mark(nodes, cls = 'bible-word-marked') {
     for (const node of nodes) { node.classList.add(cls); marked.push(node); }
   }
-  // A card that opens right under the verse it is about, in the same window.
+  // A card docked under the windows: the text keeps scrolling above it.
   function openCard(title, pane, near, {lang = 'az', copyText = ''} = {}) {
     closeLookup();
     const box = el('aside', 'bible-lookup g2-surface');
@@ -863,19 +901,71 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     }
     head.append(close);
     box.append(head, note);
-    const verse = near.closest('.bible-verse');
-    verse.after(box);
+    box.classList.add('bible-dock');
+    paneBox.after(box);
     panel = {node: box, pane};
-    pane.tops = null;
+    for (const p of all) p.tops = null;
     driver = pane;
-    root.setTimeout(() => reveal(pane, box));
+    root.setTimeout(() => keepInView(pane, near));
     return box;
   }
-  function reveal(pane, box) {
-    if (!box.isConnected) return;
-    const body = pane.body, r = box.getBoundingClientRect?.(), b = body.getBoundingClientRect?.();
+  // The windows get shorter when the card docks, so bring the chosen word back into sight.
+  function keepInView(pane, node) {
+    if (!node?.isConnected) return;
+    const body = pane.body, r = node.getBoundingClientRect?.(), b = body.getBoundingClientRect?.();
     if (!r || !b || !b.height) return;
-    if (r.bottom > b.bottom) { driver = pane; pane.expect = null; body.scrollTop += Math.min(r.bottom - b.bottom + 8, Math.max(0, r.top - b.top - 48)); }
+    if (r.bottom > b.bottom - 8 || r.top < b.top) { driver = pane; pane.expect = null; body.scrollTop += r.top - b.top - Math.min(48, b.height / 3); }
+  }
+
+  // ---- the same Greek word in every window ----
+  // An Azerbaijani word's links: [[enRow, greekIndex], ...] for the words picked in one AZE row.
+  function linksOfAz(row, picked) {
+    const flat = links?.books?.[place.book.id]?.[place.chapter - 1]?.[az.rows.indexOf(row)] || [], out = [];
+    for (let k = 0; k < flat.length; k += 3) if (picked.has(flat[k]) && !out.some(([e, j]) => e === flat[k + 1] && j === flat[k + 2])) out.push([flat[k + 1], flat[k + 2]]);
+    return out;
+  }
+  // The Azerbaijani words that stand for these Greek words.
+  function azWordsFor(targets) {
+    const found = [], rows = links?.books?.[place.book.id]?.[place.chapter - 1] || [];
+    rows.forEach((flat, r) => {
+      const row = az.rows[r];
+      if (!row) return;
+      for (let k = 0; k < flat.length; k += 3) if (targets.some(([e, j]) => e === flat[k + 1] && j === flat[k + 2])) {
+        const node = row.node.querySelector('.bible-word[data-i="' + flat[k] + '"]');
+        if (node) found.push(node);
+      }
+    });
+    return found;
+  }
+  // Light up, in the other open windows, the words that translate the same Greek words.
+  function markAcross(from, targets) {
+    if (!targets.length) return;
+    const others = [];
+    for (const [e, j] of targets) {
+      const word = greek.books[place.book.id][place.chapter - 1][e]?.[j];
+      if (!word) continue;
+      if (from !== en) { const verse = en.rows[e]?.node; if (verse) for (const i of word[6]) others.push(verse.querySelector('.bible-en-word[data-i="' + i + '"]')); }
+      if (from !== gr) others.push(gr.rows[e]?.node.querySelector('.bible-gk[data-i="' + j + '"]'));
+    }
+    if (from !== az) others.push(...azWordsFor(targets));
+    mark(others.filter(node => node && !node.classList.contains('bible-word-marked')), 'bible-linked');
+  }
+  // For a word picked in any window: which Greek words it stands for, once the Greek has loaded.
+  function linkAcross(pane, words, box) {
+    loadGreek().then(() => {
+      if (!box.isConnected || !place) return;
+      let targets = [];
+      if (pane === gr) targets = words.map(chip => [gr.rows[Number(chip.closest('.bible-verse').dataset.row)].index, Number(chip.dataset.i)]);
+      else if (pane === en) {
+        const verse = words[0].closest('.bible-verse'), e = Number(verse.dataset.row);
+        const picked = new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)));
+        (greek.books[place.book.id][place.chapter - 1][e] || []).forEach((w, j) => { if (w[6].some(i => picked.has(i))) targets.push([e, j]); });
+      } else {
+        const verse = words[0].closest('.bible-verse'), row = az.rows[Number(verse.dataset.row)];
+        targets = row ? linksOfAz(row, new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)))) : [];
+      }
+      markAcross(pane, targets);
+    }, () => {});
   }
   // The wording editor is bigger, so it rises from the bottom instead.
   function openSheet(title) {
@@ -966,18 +1056,19 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     mark([span]);
     const found = candidates(text);
     if (!found) {
-      box.append(el('p', 'study-note', 'Bu söz Sözlərdə tapılmadı.'));
+      box.append(el('p', 'study-note', 'Bu söz Sözlərdə tapılmadı.'), azGreek([span]));
       if (row) box.append(wordingButton(row));
       return;
     }
-    wordCard(found, text, box, row);
+    wordCard(found, text, box, row, [span]);
   }
-  function wordCard(found, text, box, row) {
+  function wordCard(found, text, box, row, words) {
     const word = found.node, body = el('div', 'bible-lookup-body');
     if (word.w !== text && word.w !== text.toLocaleLowerCase('az')) body.append(el('p', 'bible-lookup-lemma', word.w));
     const meaning = el('div', 'bible-lookup-meaning');
     body.append(meaning);
     meaningOf(found, meaning);
+    if (words) body.append(azGreek(words));
     studyTools(word, body);
     const actions = el('div', 'bible-lookup-actions');
     actions.append(universeButton(word));
@@ -993,7 +1084,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     mark(words);
     // The whole selection as one expression of the dictionary: a full card, with rating.
     const whole = phraseEntry(words.map(w => w.textContent).join(' '));
-    if (whole) { wordCard(whole, text, box, row); return; }
+    if (whole) { wordCard(whole, text, box, row, words); return; }
     // Otherwise, any expressions inside it first, then each word.
     const list = el('ul', 'bible-phrase');
     const parts = words.slice(0, 16).map(w => w.textContent);
@@ -1002,7 +1093,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       if (!inner) continue;
       const item = el('li', 'bible-phrase-expression');
       const inside = words.slice(i, end);
-      const open = button(parts.slice(i, end).join(' '), 'bible-phrase-word', () => phraseLookup(inside));
+      const open = button(parts.slice(i, end).join(' '), 'bible-phrase-word', () => choose(az, inside));
       const meaning = el('span', 'bible-phrase-meaning');
       meaningOf(inner, meaning, {short: true});
       item.append(open, meaning);
@@ -1011,34 +1102,65 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
       break;
     }
     for (const span of words.slice(0, 16)) {
-      const item = el('li'), open = button(span.textContent, 'bible-phrase-word', () => lookup(span));
+      const item = el('li'), open = button(span.textContent, 'bible-phrase-word', () => choose(az, [span]));
       const meaning = el('span', 'bible-phrase-meaning'), found = candidates(span.textContent);
       if (found) meaningOf(found, meaning, {short: true});
       else meaning.append(el('span', 'study-note', '—'));
       item.append(open, meaning);
       list.append(item);
     }
-    box.append(list, el('p', 'study-note', 'Bir sözə toxun: tam izahı, Kainat düyməsi və reytinq açılsın.'));
+    box.append(list, el('p', 'study-note', 'Bir sözə toxun: tam izahı, Kainat düyməsi və reytinq açılsın.'), azGreek(words));
     if (row) box.append(wordingButton(row));
   }
 
   // ---- Greek ----
+  // On an Azerbaijani card: the Greek word behind the picked words, how to say it in
+  // Azerbaijani letters, and what it means in Azerbaijani (the links are approximate).
+  function azGreek(words) {
+    const box = el('div', 'bible-az-greek');
+    box.append(el('p', 'study-note', 'Yunan sözü axtarılır…'));
+    loadGreek().then(() => {
+      if (!box.isConnected && !box.parentNode) return;
+      box.replaceChildren();
+      const verse = words[0].closest('.bible-verse'), row = az.rows[Number(verse?.dataset.row)];
+      const targets = row ? linksOfAz(row, new Set(words.filter(w => w.closest('.bible-verse') === verse).map(w => Number(w.dataset.i)))) : [];
+      if (!targets.length) { box.append(el('p', 'study-note', 'Bu sözün yunan qarşılığı tapılmadı (bağlantılar təxminidir).')); return; }
+      box.append(el('p', 'bible-deck-ask', 'Yunanca (təxmini):'));
+      for (const [e, j] of targets.slice(0, 3)) {
+        const word = greek.books[place.book.id][place.chapter - 1][e]?.[j];
+        if (!word) continue;
+        const lemma = greek.lemmas[word[3]], head = el('p', 'bible-gk-head', bare(word[0]));
+        head.lang = 'grc';
+        box.append(head);
+        gkLine(box, 'Oxunuşu:', azReading(bare(word[0])), 'bible-gk-az', 'az');
+        gkLine(box, 'Azərbaycanca mənası:', azRenderings(word[3]) || words.map(w => w.textContent).join(' '), 'bible-gk-azmeaning', 'az');
+        if (lemma) gkLine(box, 'Lüğət forması:', lemma[0] + ' (' + azReading(lemma[0]) + ') — ' + lemma[2], 'bible-gk-lemma', 'en');
+      }
+    }, () => { box.replaceChildren(el('p', 'study-note', 'Yunan sözləri yüklənmədi.')); });
+    return box;
+  }
   function greekWord(chip) {
     const verse = chip.closest('.bible-verse'), row = gr.rows[Number(verse.dataset.row)];
     return {row, word: greek.books[place.book.id][place.chapter - 1][row.index][Number(chip.dataset.i)]};
   }
+  function gkLine(body, label, value, cls, lang) {
+    const p = el('p', 'bible-gk-line' + (cls ? ' ' + cls : ''));
+    p.append(el('span', 'bible-gk-label', label + ' '));
+    const v = el('span', '', value);
+    if (lang) v.lang = lang;
+    p.append(v);
+    body.append(p);
+  }
+  const bare = word => word.replace(/[.,;:·’'"᾽]+$/u, '');
+  // How Galatians to Colossians put this Greek word in Azerbaijani, most often first.
+  const azRenderings = key => (links?.renderings?.[key] || []).map(([text]) => text).slice(0, 3).join(' · ');
   function greekDetails(word, body, linkedText) {
     const [, translit, literal, key, code, meaning] = word;
     const lemma = greek.lemmas[key];
-    const line = (label, value, cls, lang) => {
-      const p = el('p', 'bible-gk-line' + (cls ? ' ' + cls : ''));
-      p.append(el('span', 'bible-gk-label', label + ' '));
-      const v = el('span', '', value);
-      if (lang) v.lang = lang;
-      p.append(v);
-      body.append(p);
-    };
+    const line = (label, value, cls, lang) => gkLine(body, label, value, cls, lang);
     if (translit) line('Oxunuşu:', translit, 'bible-gk-translit', 'el-Latn');
+    line('Azərbaycan hərfləri ilə:', azReading(bare(word[0])), 'bible-gk-az', 'az');
+    if (azRenderings(key)) line('Azərbaycanca:', azRenderings(key) + ' (təxmini)', 'bible-gk-azmeaning', 'az');
     line('Hərfi:', literal.replace(/[.,;:]+$/, ''), 'bible-lookup-en', 'en');
     if (lemma) line('Lüğət forması:', lemma[0] + ' (' + lemma[1] + ') — ' + lemma[2], '', 'en');
     if (meaning) line('Bu yerdə:', meaning, '', 'en');
@@ -1049,7 +1171,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   }
   function greekLookup(chip) {
     const {row, word} = greekWord(chip);
-    const surface = word[0].replace(/[.,;:·’'"]+$/u, '');
+    const surface = bare(word[0]);
     const box = openCard(surface, gr, chip, {lang: 'grc', copyText: surface});
     mark([chip]);
     const english = en.rows[row.index]?.node, linked = english ? word[6].map(i => english.querySelector('.bible-en-word[data-i="' + i + '"]')).filter(Boolean) : [];
@@ -1067,7 +1189,7 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     const list = el('ul', 'bible-phrase');
     for (const chip of chips.slice(0, 16)) {
       const {word} = greekWord(chip), lemma = greek.lemmas[word[3]];
-      const item = el('li'), open = button(word[0], 'bible-phrase-word', () => greekLookup(chip));
+      const item = el('li'), open = button(word[0], 'bible-phrase-word', () => choose(gr, [chip]));
       open.lang = 'grc';
       const meaning = el('span', 'bible-phrase-meaning', word[2] + (lemma ? ' · ' + lemma[0] : ''));
       meaning.lang = 'en';
@@ -1194,5 +1316,5 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
   return {open, close, inspect: () => place && {book: place.book.id, chapter: place.chapter, windows: [...windows]}};
 }
 
-root.SozStudyBible = {mount, readRoute, readView, readWindows, readNotes, saveNote, checkedNote, diffWords, searchVerses, notesKey, viewKey, windowsKey};
+root.SozStudyBible = {mount, azReading, readRoute, readView, readWindows, readNotes, saveNote, checkedNote, diffWords, searchVerses, notesKey, viewKey, windowsKey};
 })(typeof window !== 'undefined' ? window : globalThis);

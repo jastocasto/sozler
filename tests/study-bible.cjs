@@ -18,6 +18,25 @@ assert.equal(data.books[1].chapters[0].az[6][0], '7–8');
 assert.match(data.sources.az.credit, /CC BY-NC-ND 4\.0/);
 assert.match(data.sources.en.credit, /Berean Standard Bible/);
 
+// The links from Azerbaijani words to Greek words: inside each verse, and approximate.
+const links = JSON.parse(fs.readFileSync(path.join(__dirname, '../dist/bible-links.json'), 'utf8'));
+assert.match(links.source, /approximate/);
+for (const book of data.books) book.chapters.forEach((chapter, c) => chapter.az.forEach((row, r) => {
+  const flat = links.books[book.id][c][r] || [], count = (row[3].match(/[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu) || []).length;
+  assert.equal(flat.length % 3, 0);
+  for (let k = 0; k < flat.length; k += 3) {
+    const en = chapter.en[flat[k + 1]];
+    assert(flat[k] < count && en && en[2] >= row[1] && en[1] <= row[2], book.id + ' ' + (c + 1) + ':' + row[0] + ': a link stays inside its verse');
+  }
+}));
+{
+  const verse = data.books[1].chapters[0].az[4][3].match(/[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*/gu), flat = links.books.eph[0][4];
+  const words = JSON.parse(fs.readFileSync(path.join(__dirname, '../dist/bible-greek.json'), 'utf8')).books.eph[0];
+  const toPredestined = verse.filter((w, i) => { for (let k = 0; k < flat.length; k += 3) if (flat[k] === i) return words[flat[k + 1]][flat[k + 2]][3] === 'G4309'; return false; });
+  assert.deepEqual(toPredestined, ['əvvəlcədən', 'təyin', 'etdi'], 'Eph 1:5: "əvvəlcədən təyin etdi" stands for προορίσας');
+  assert.equal(links.renderings.G5485[0][0], 'lütf');
+}
+
 // The Greek file: every BSB verse row has its Greek words, credited to STEP Bible under CC BY 4.0.
 const greek = JSON.parse(fs.readFileSync(path.join(__dirname, '../dist/bible-greek.json'), 'utf8'));
 assert.match(greek.source.credit, /STEP Bible/);
@@ -63,6 +82,13 @@ assert.deepEqual(helpers.diffWords('Mən Pauldan salam deyirəm.', 'Mən, Paul, 
 {
   const refs = hits => hits.map(h => h.book + ' ' + h.chapter + ':' + h.label);
   assert.deepEqual(refs(helpers.searchVerses('en', 'predestined', data, greek)), ['eph 1:5', 'eph 1:11']);
+  // A Greek word in Azerbaijani letters.
+  assert.equal(helpers.azReading('προορίσας'), 'proorisas');
+  assert.equal(helpers.azReading('Χριστοῦ'), 'Xristu');
+  assert.equal(helpers.azReading('ἀγάπη'), 'aqape');
+  assert.equal(helpers.azReading('ἄγγελος'), 'angelos');
+  assert.equal(helpers.azReading('υἱοθεσίαν'), 'hüyotesian', 'a rough breathing adds h');
+  assert.equal(helpers.azReading('Μωϋσῆς'), 'Moüses', 'a diaeresis keeps the vowels apart');
   assert.deepEqual(helpers.searchVerses('en', 'predestination', data, greek), []);
   assert.deepEqual(refs(helpers.searchVerses('en', 'PREDESTINED', data, greek)), ['eph 1:5', 'eph 1:11'], 'case does not matter');
   assert.equal(helpers.searchVerses('en', 'predest', data, greek).length, 0, 'only whole words match');
@@ -154,12 +180,14 @@ tab.click();
   assert.equal(host.querySelector('.bible-picker'), null);
   assert.equal(window.location.hash, '#study/bible/eph-1');
 
-  // Tapping an Azerbaijani word opens its card right under the verse.
+  // Tapping an Azerbaijani word opens its card, docked under the windows.
   const word = [...az.querySelectorAll('.bible-word')].find(w => w.textContent === 'Allahın');
   word.click();
-  let card = az.querySelector('.bible-lookup');
+  let card = host.querySelector('.bible-lookup');
   assert(card, 'a word card opens');
-  assert.equal(card.previousElementSibling, word.closest('.bible-verse'), 'under the verse it is about');
+  assert(card.classList.contains('bible-dock'));
+  assert.equal(card.previousElementSibling, host.querySelector('.bible-panes'), 'docked under the windows, not inside the text');
+  assert.equal(az.querySelector('.bible-lookup'), null);
   assert.match(card.textContent, /Allah/);
   assert.equal(card.querySelectorAll('.vocab-rate').length, 5);
   assert.match(card.textContent, /Söz ehtiyatına əlavə et/);
@@ -178,7 +206,7 @@ tab.click();
   const words = [...az.querySelector('.bible-verse').querySelectorAll('.bible-word')];
   await drag(words[0], words[2]);
   assert.equal(host.querySelectorAll('.bible-sel').length, 0, 'the selection clears once the card opens');
-  card = az.querySelector('.bible-lookup');
+  card = host.querySelector('.bible-lookup');
   assert(card, 'a card opens for the selection');
   const phrase = words.slice(0, 3).map(w => w.textContent);
   assert.equal(card.querySelector('h2').textContent, data.books[1].chapters[0].az[0][3].slice(0, data.books[1].chapters[0].az[0][3].indexOf(phrase[2]) + phrase[2].length));
@@ -206,11 +234,33 @@ tab.click();
   const chip = gr.querySelector('.bible-gk');
   assert.equal(chip.querySelector('.bible-gk-word').textContent, greek.books.eph[0][0][0][0]);
   chip.click();
-  card = gr.querySelector('.bible-lookup');
+  card = host.querySelector('.bible-lookup');
   assert.match(card.textContent, /Lüğət forması/);
   assert.match(card.textContent, /Qrammatika/);
   assert(card.querySelector('.bible-copy'));
+  assert.match(card.querySelector('.bible-gk-az').textContent, /Azərbaycan hərfləri ilə/);
   card.querySelector('.bible-lookup-close').click();
+  // An Azerbaijani word lights up the Greek word it stands for, and the card shows that word.
+  const proorisas = greek.books.eph[0][4][0][0];
+  const before = [...az.querySelectorAll('.bible-verse')].find(p => p.dataset.from === '5');
+  const ahead = [...before.querySelectorAll('.bible-word')].find(w => w.textContent === 'əvvəlcədən');
+  ahead.click();
+  card = host.querySelector('.bible-lookup');
+  for (let i = 0; i < 50 && !card.querySelector('.bible-az-greek .bible-gk-head'); i++) await wait(10);
+  assert.equal(card.querySelector('.bible-az-greek .bible-gk-head').textContent, proorisas);
+  assert.equal(card.querySelector('.bible-az-greek .bible-gk-az').textContent, 'Oxunuşu: proorisas');
+  assert.match(card.querySelector('.bible-az-greek .bible-gk-azmeaning').textContent, /əvvəlcədən təyin etmək/);
+  assert.equal(card.querySelectorAll('.vocab-rate').length, 5, 'rating stays');
+  assert(card.querySelector('.bible-open-word'), 'the universe button stays');
+  const lit = [...gr.querySelectorAll('.bible-linked')].map(n => n.querySelector('.bible-gk-word').textContent);
+  assert.deepEqual(lit, [proorisas], 'the Greek window lights up the same word');
+  card.querySelector('.bible-lookup-close').click();
+  assert.equal(host.querySelectorAll('.bible-linked').length, 0);
+  // And the other way: the Greek word lights up all the Azerbaijani words for it.
+  [...gr.querySelectorAll('.bible-gk')].find(c => c.querySelector('.bible-gk-word').textContent === proorisas).click();
+  for (let i = 0; i < 50 && !az.querySelector('.bible-linked'); i++) await wait(10);
+  assert.deepEqual([...az.querySelectorAll('.bible-linked')].map(n => n.textContent), ['əvvəlcədən', 'təyin', 'etdi']);
+  host.querySelector('.bible-lookup-close').click();
   // Tapping the version name switches the text in that window.
   bar('gr').querySelector('.bible-version').click();
   menu = gr.querySelector('.bible-menu');
@@ -231,10 +281,12 @@ tab.click();
   // An English word, tapped or dragged: the Greek behind it.
   const paul = [...en.querySelectorAll('.bible-en-word')].find(w => w.textContent === 'Paul');
   paul.click();
-  card = en.querySelector('.bible-lookup');
+  card = host.querySelector('.bible-lookup');
   for (let i = 0; i < 50 && !card.querySelector('.bible-gk-head'); i++) await wait(10);
   assert.equal(card.querySelector('h2').textContent, 'Paul');
   assert.equal(card.querySelector('.bible-gk-head').textContent, 'Παῦλος');
+  for (let i = 0; i < 50 && !az.querySelector('.bible-linked'); i++) await wait(10);
+  assert.deepEqual([...az.querySelectorAll('.bible-linked')].map(n => n.textContent), ['Pauldan'], 'the English word lights up the Azerbaijani one');
   card.querySelector('.bible-lookup-close').click();
 
   // Search in one window's text, then go to a verse.
