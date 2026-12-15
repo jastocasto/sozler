@@ -186,6 +186,7 @@ p.bible-linked { background:none; box-shadow:inset 3px 0 0 var(--bible-number); 
  width:22px; height:18px; padding:0; border:0; background:transparent; position:relative;
 }
 .bible-picker-dot::after { content:""; position:absolute; left:8px; top:6px; width:6px; height:6px; border-radius:50%; background:var(--app-line); }
+.study-page .bible-picker-dot[aria-pressed="true"] { background:transparent; box-shadow:none; }
 .bible-picker-dot[aria-pressed="true"]::after { background:var(--app-ink); }
 .study-page .bible-picker-go {
  --corner-size:10px;
