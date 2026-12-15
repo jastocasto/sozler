@@ -254,6 +254,7 @@ tab.click();
   assert(card.querySelector('.bible-open-word'), 'the universe button stays');
   const lit = [...gr.querySelectorAll('.bible-linked')].map(n => n.querySelector('.bible-gk-word').textContent);
   assert.deepEqual(lit, [proorisas], 'the Greek window lights up the same word');
+  assert.deepEqual([...az.querySelectorAll('.bible-linked')].map(n => n.textContent), ['təyin', 'etdi'], 'and the other Azerbaijani words for it');
   card.querySelector('.bible-lookup-close').click();
   assert.equal(host.querySelectorAll('.bible-linked').length, 0);
   // And the other way: the Greek word lights up all the Azerbaijani words for it.

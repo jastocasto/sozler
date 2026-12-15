@@ -9,7 +9,7 @@
 
 const dataUrl = 'bible-text.json?v=5d064c5076fd282f';
 const greekUrl = 'bible-greek.json?v=27f699957f577ddb';
-const linksUrl = 'bible-links.json?v=2fd7223af539afff';
+const linksUrl = 'bible-links.json?v=e9eff0d7c7914c3c';
 const placeKey = 'soz-toxumasi:bible:v1';
 const viewKey = 'soz-toxumasi:bible-view:v1';
 const windowsKey = 'soz-toxumasi:bible-windows:v1';
@@ -937,17 +937,18 @@ function mount({host, model, analyze, study, openWord, navigate, storage = root.
     });
     return found;
   }
-  // Light up, in the other open windows, the words that translate the same Greek words.
+  // Light up, in every open window, the words that translate the same Greek words.
   function markAcross(from, targets) {
     if (!targets.length) return;
     const others = [];
     for (const [e, j] of targets) {
       const word = greek.books[place.book.id][place.chapter - 1][e]?.[j];
       if (!word) continue;
-      if (from !== en) { const verse = en.rows[e]?.node; if (verse) for (const i of word[6]) others.push(verse.querySelector('.bible-en-word[data-i="' + i + '"]')); }
-      if (from !== gr) others.push(gr.rows[e]?.node.querySelector('.bible-gk[data-i="' + j + '"]'));
+      const verse = en.rows[e]?.node;
+      if (verse) for (const i of word[6]) others.push(verse.querySelector('.bible-en-word[data-i="' + i + '"]'));
+      others.push(gr.rows[e]?.node.querySelector('.bible-gk[data-i="' + j + '"]'));
     }
-    if (from !== az) others.push(...azWordsFor(targets));
+    others.push(...azWordsFor(targets)); // in the picked window too: "təyin" lights up "əvvəlcədən ... etdi"
     mark(others.filter(node => node && !node.classList.contains('bible-word-marked')), 'bible-linked');
   }
   // For a word picked in any window: which Greek words it stands for, once the Greek has loaded.

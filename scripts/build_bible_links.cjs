@@ -196,6 +196,6 @@ for (const u of units) {
   }
 }
 const out = { source: 'Links between Azerbaijani (IBT 2008) and Greek (STEP Bible TAGNT) words, worked out by Sözlər; approximate.', books, renderings: {} };
-for (const [key, m] of [...renderings].sort()) out.renderings[key] = [...m].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 4);
+for (const [key, m] of [...renderings].sort()) out.renderings[key] = [...m].sort((x, y) => y[1] - x[1] || x[0].length - y[0].length || x[0].localeCompare(y[0])).slice(0, 4);
 fs.writeFileSync(path.join(dist, 'bible-links.json'), JSON.stringify(out));
 console.log(JSON.stringify({ rows: units.length, words: allWords, linked: linkedWords, share: +(linkedWords / allWords).toFixed(3), greekForms: renderings.size }));
