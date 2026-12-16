@@ -9,6 +9,15 @@ const assert=require('node:assert/strict');
  const missed=azerbaijaniIdioms.filter(r=>!readAzerbaijaniIdioms(r.example).found.some(f=>f.phrase===r.phrase)).map(r=>r.phrase);
  assert.deepEqual(missed,['başı daşdan-daşa dəymək']);
  assert.equal(az('İmtahanda başımı itirdim və hər şeyi unutdum.'),'İmtahanda çaşıb qaldım və hər şeyi unutdum.');
+ // A verbless idiom keeps its copula ending, person and an intensifier.
+ assert.equal(az('Başım çox qarışıqdır.'),'Çox məşğulam.');
+ assert.equal(az('Başımız qarışıqdır.'),'Məşğuluq.');
+ assert.equal(az('Onun əli açıqdır.'),'O səxavətlidir.');
+ assert.equal(az('Gözüm yolda qaldı.'),'Çox gözlədim.');
+ assert.equal(az('Telefonumun şarjı bitib.'),'Telefonumun batareyası boşalıb.');
+ // A name inside the idiom does not capitalize the reading mid-sentence.
+ assert.equal(az('Bu ev Adəmdən qalmadır.'),'Bu ev çox köhnədir.');
+ assert.equal(az('Naxçıvana duz aparma.'),'Lazımsız iş görmə.');
  assert.equal(az('Başını itirdinmi?'),'Çaşıb qaldınmı?');
  assert.equal(az('Biz başımızı itirməyəcəyik.'),'Biz çaşıb qalmayacağıq.');
  assert.equal(az('Onlar başlarını itirdilər.'),'Onlar çaşıb qaldılar.');

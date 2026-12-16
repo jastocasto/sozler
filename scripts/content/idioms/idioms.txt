@@ -60,7 +60,7 @@ dilə tutmaq | verb | Xoş sözlərlə birini razı salmağa çalışmaq. | to c
 dili topuq çalmaq | verb | Danışarkən pərt olub kəkələmək, sözü düz deyə bilməmək. | to stammer, trip over one's words | kəkələmək | Həyəcandan dili topuq çaldı. | They tripped over their words with nerves. | colloquial | high | kəkələmək |
 dil-ağız eləmək | verb | Şirin dillə birini yola gətirmək. | to coax with sweet talk | xoş sözlərlə razı salmaq | Nə qədər dil-ağız elədim, razı olmadı. | However much I sweet-talked them, they wouldn't agree. | colloquial | high | |
 dili qısa olmaq | verb | Kiməsə borclu olduğu üçün ona etiraz edə bilməmək. | to be unable to talk back (being in someone's debt) | | Ondan borc almışam, dilim qısadır. | I owe them money, so I can't talk back. | colloquial | high | |
-dili uzun | adjective | Ədəbsiz, ağzına gələni deyən; həyasız. | cheeky, impudent | | Dili uzun uşaq böyüklərə cavab qaytarır. | A cheeky child talks back to adults. | colloquial | high | |
+dili uzun | adjective | Ədəbsiz, ağzına gələni deyən; həyasız. | cheeky, impudent | həyasız | Dili uzun uşaq böyüklərə cavab qaytarır. | A cheeky child talks back to adults. | colloquial | high | |
 dilini udmaq | verb | Susmaq, danışa bilməmək (adətən sual şəklində deyilir). | to fall silent (have you swallowed your tongue?) | susmaq | Niyə danışmırsan, dilini udmusan? | Why aren't you talking? Cat got your tongue? | colloquial | medium | |
 dilə düşmək | verb | Hamının danışdığı mövzuya çevrilmək. | to become the talk of the town | söz-söhbət mövzusu olmaq | Onların toyu bütün kənddə dilə düşdü. | Their wedding became the talk of the whole village. | standard | high | |
 əl saxlamaq | verb | Bir işi görməkdən çəkinmək, onu təxirə salmaq. | to hold off, refrain | çəkinmək | Hələlik maşın almaqdan əl saxlayırıq. | We're holding off on buying a car for now. | standard | high | çəkinmək |
@@ -180,7 +180,7 @@ dərd eləmək | verb | Narahat olmaq, qəm yemək. | to worry, fret | narahat o
 kələk gəlmək | verb | Hiylə ilə aldatmaq. | to trick, con | hiylə işlətmək | Mənə kələk gəlmə! | Don't try to trick me! | colloquial | high | aldatmaq |
 pul kəsmək | verb | Çoxlu pul qazanmaq. | to rake in money | pul qazanmaq | Yayda dənizkənarı kafelər yaxşı pul kəsir. | Seaside cafés rake in money in summer. | slang | medium | |
 nömrə çıxarmaq | verb | Gözlənilməz, adətən xoşagəlməz hərəkət etmək, oyun çıxarmaq. | to pull a stunt | gözlənilməz hərəkət etmək | Yenə nə nömrə çıxarmısan? | What stunt have you pulled this time? | slang | medium | |
-nə var nə yox | phrase | Salamlaşarkən hal-əhval soruşmaq üçün deyilir. | what's up?, what's new? | necəsən | Salam, nə var nə yox? | Hi, what's new? | colloquial | high | |
+nə var nə yox | phrase | Salamlaşarkən hal-əhval soruşmaq üçün deyilir. | what's up?, what's new? | nə yenilik var | Salam, nə var nə yox? | Hi, what's new? | colloquial | high | |
 eybi yoxdur | phrase | «Problem deyil, narahat olma» mənasında. | no problem, it's all right | problem deyil | Gecikdin? Eybi yoxdur. | You're late? It's all right. | colloquial | high | |
 baş üstə | phrase | Razılıq və hörmətlə «oldu, edərəm» mənasında. | gladly, at your service | məmnuniyyətlə | Sabah gələrsən? Baş üstə! | Will you come tomorrow? Gladly! | colloquial | high | |
 gözün aydın | phrase | Sevindirici xəbər münasibətilə təbrik. | congratulations (on good news or someone's arrival) | təbrik edirəm | Oğlun qayıdıb? Gözün aydın! | Your son is back? Congratulations! | colloquial | high | |
@@ -201,3 +201,22 @@ qadan alım | phrase | Əzizləmə ifadəsi (hərfi: «dərdini alım»). | term
 başına dönüm | phrase | Əzizləmə ifadəsi: «canım, əzizim». | term of endearment (literally: may I circle around you) | əzizim | Başına dönüm, bir az otur. | Sit down a while, my dear. | colloquial | high | |
 a balam | phrase | Mehriban müraciət: «əzizim, uşağım». | my dear, my child (affectionate address) | əzizim | A balam, niyə yemirsən? | Why aren't you eating, my dear? | colloquial | high | |
 qaqa | noun | Kişilər arasında dostcasına müraciət (Bakı loru danışığı). | bro, mate (Baku slang) | dostum | Qaqa, sabah görüşək. | Bro, let's meet tomorrow. | slang | medium | |
+# Added Dec 16 2026 from testing real sentences. AI-written meanings; each needs the owner's review.
+# Onomastic idioms (Adəmdən qalma, Nuh əyyamından qalma, Naxçıvana duz aparmaq, quş südü ilə böyümək, qiyməti ceyran belinə çıxmaq, Məcnuna dönmək, əfi ilana dönmək)
+# are listed in Aysu Mirzəyeva's 2026 dissertation abstract on onomastic phraseologisms (aak.gov.az, Aysu_Avtoreferat_AZ.pdf); meanings below are in my own words.
+başı qarışıq | adjective | İşi çox olan, məşğul. | busy, tied up | məşğul | Bu gün başım çox qarışıqdır, sonra zəng edərəm. | I'm very busy today; I'll call later. | colloquial | high | məşğul |
+əli açıq | adjective | Səxavətli, əliaçıq. | generous, open-handed | səxavətli | Onun əli açıqdır, heç kimi əliboş qaytarmır. | They're generous and never send anyone away empty-handed. | colloquial | high | səxavətli |
+ürəyi yumşaq | adjective | Rəhmli, tez təsirlənən. | soft-hearted | yumşaq ürəkli | Anamın ürəyi yumşaqdır, hamıya kömək edir. | My mother is soft-hearted and helps everyone. | colloquial | high | rəhmli |
+Adəmdən qalma | adjective | Çox köhnə, qədim. | ancient, as old as the hills | çox köhnə | Bu ev Adəmdən qalmadır. | This house is as old as the hills. | colloquial | high | köhnə |
+Nuh əyyamından qalma | adjective | Çox köhnə, dəbdən düşmüş. | ancient, antiquated | çox köhnə | Bu telefon Nuh əyyamından qalmadır. | This phone is ancient. | colloquial | high | köhnə |
+bir dəfə də olsa | phrase | Heç olmasa bircə dəfə. | at least once, just this once | heç olmasa bir dəfə | Bir dəfə də olsa, mənə qulaq as. | Listen to me just this once. | colloquial | high | |
+Allah kömək olsun | phrase | İşləyən adama xoş arzu: «uğurlar, gücün çatsın». | God help you (said to someone at work) | Allah sizə kömək etsin | Usta, Allah kömək olsun! | God help you at your work, master! | colloquial | high | |
+gözü yolda qalmaq | verb | Birini çox gözləmək, intizar çəkmək. | to wait and wait for someone | çox gözləmək | Gözüm yolda qaldı, niyə gec gəldin? | I waited and waited; why are you late? | colloquial | high | gözləmək |
+sözünü yerə salmaq | verb | Birinin xahişini yerinə yetirməmək. | to turn down someone's request | {xahiş:acc} rədd etmək | Sözümü yerə salma, xahiş edirəm. | Please don't turn down my request. | colloquial | high | |
+Naxçıvana duz aparmaq | verb | Bir şeyi bol olduğu yerə aparmaq; bilənə öyrətmək. | to carry coals to Newcastle | lazımsız iş görmək | Ona riyaziyyat öyrətməklə Naxçıvana duz aparırsan. | Teaching them maths is carrying coals to Newcastle. | colloquial | high | |
+quş südü ilə böyümək | verb | Çox əzizlənərək, hər şeylə təmin olunaraq böyümək. | to grow up pampered | hər şeyi olan bir ailədə əzizlənərək böyümək | O, quş südü ilə böyüyüb. | They grew up pampered. | colloquial | high | |
+qiyməti ceyran belinə çıxmaq | verb | Qiyməti çox bahalaşmaq. | for prices to shoot up | {qiymət:nom} çox artmaq | Ətin qiyməti ceyran belinə çıxıb. | The price of meat has shot up. | colloquial | high | bahalaşmaq |
+Məcnuna dönmək | verb | Sevgidən dəli-divanə olmaq. | to be driven mad by love | sevgidən ağlını itirmək | O qızı görəndən Məcnuna döndü. | After seeing that girl, he went mad with love. | literary | medium | |
+əfi ilana dönmək | verb | Çox hirslənmək, qəzəbdən özündən çıxmaq. | to fly into a rage | çox qəzəblənmək | Bunu eşidəndə əfi ilana döndü. | When they heard this, they flew into a rage. | colloquial | high | hirslənmək |
+şarjı bitmək | verb | Telefonun və ya cihazın batareyası boşalmaq. | for a battery to run out | {batareya:nom} boşalmaq | Telefonumun şarjı bitib. | My phone's battery has run out. | colloquial | high | |
+isti geyinmək | verb | Soyuqda qalın, isti paltar geymək. | to dress warmly | isti paltar geyinmək | Hava soyuqdur, isti geyin. | It's cold, dress warmly. | standard | high | |

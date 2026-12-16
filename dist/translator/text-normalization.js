@@ -1,7 +1,7 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
 import * as nounModule from '../morphology.js?v=a7e9dae75e67dd9c';
-import {readChatText,latinText} from './chat-readings.js?v=4fc29dc083e8c4b3';
+import {readChatText,latinText} from './chat-readings.js?v=45dcc85e6ec3c83a';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
@@ -24,9 +24,11 @@ export async function spelling(text,lang){
   return replacement?asTyped(replacement,word,lang):raw;
  });
  const standard=lang==='az'?await readChatText(fixed):fixed;
- const {repairWord}=await import('./typos.js?v=07d44b7575abc11e');
+ const {repairWord}=await import('./typos.js?v=20cd4d05ffc99f5d');
+ let attested=()=>false;
+ if(lang==='az'){try{attested=(await import('./keyboard.js?v=00dcde52854c410f')).attestedWord||attested;}catch{}}
  const repaired=standard.replace(token,(raw,word)=>{
-  if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5)return raw;
+  if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5||attested(word.toLocaleLowerCase('az')))return raw;
   return repairWord(word,lang);
  });
  return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;

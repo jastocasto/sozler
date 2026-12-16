@@ -1,4 +1,4 @@
-export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=4fc29dc083e8c4b3';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=45dcc85e6ec3c83a';
 export {messageSpans,chatClause,communityTitle} from './conversation.js?v=d61f99f42c6d1c71';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
@@ -6,7 +6,7 @@ export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=1802
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=1bc05eb267087b06';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=27170fd0d159e8f7';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -83,7 +83,20 @@ const az = [
  words('onun ürəyinə su səpildi','o rahatladı'),
  words('sənin ürəyinə su səpildi','sən rahatladın'),
  words('vaxtını almayım','çox vaxtını tutmaq istəmirəm'),
- words('vaxtınızı almayım','çox vaxtınızı tutmaq istəmirəm')
+ words('vaxtınızı almayım','çox vaxtınızı tutmaq istəmirəm'),
+ // Lakin reads the same as amma, which the model translates more steadily.
+ words('lakin','amma'),
+ // Həftəsonu is written as one word in chat; the model knows həftə sonu (weekend).
+ [/(^|[^\p{L}\p{M}])(həftəson)(?=u)/giu,'həftə son'],
+ // "Maaşı gözləyirəm" after another clause reads as being paid; name the wait.
+ [/(^|[^\p{L}\p{M}])(maaşı)\s+(?=gözlə)/giu,'maaşın gəlməsini '],
+ // Spoken yaman before another word is an intensifier (yaman yorulmuşam: I'm very tired).
+ [/(^|[^\p{L}\p{M}])(yaman)(?=\s+(?!adam|söz|gün|iş|xəbər|halda)[\p{L}\p{M}])/giu,'çox'],
+ // News style "oyun öncəsi" reads as "oyundan əvvəl".
+ [/(^|[^\p{L}\p{M}])([\p{L}\p{M}]{3,}) öncəsi(?![\p{L}\p{M}])/giu,stem=>{
+  const vowels=stem.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu)||['a'];
+  return stem+(/[aıou]/u.test(vowels[vowels.length-1])?'dan':'dən')+' əvvəl';
+ }]
 ];
 
 // An affirmative instruction can end with a second instruction in an -ing clause.
@@ -181,6 +194,45 @@ export function idiomsIn(text,source){
  return source==='az'?[...new Set(readAzerbaijaniIdioms(text).found.map(item=>item.phrase))]:[];
 }
 
+// Azerbaijani place names the model mistakes for other words or cities
+// (Gəncə: "young", Naxçıvan: "Nashville", Quba: "hospital"). Before the model,
+// each stands in as a well-known city with the same vowel harmony and final
+// letter, so every case ending stays correct; the English name goes back after.
+const azPlaces=new Map(Object.entries({
+ Gəncə:'Ganja',Sumqayıt:'Sumgait',Mingəçevir:'Mingachevir',Şirvan:'Shirvan',Naxçıvan:'Nakhchivan',Lənkəran:'Lankaran',
+ Şəki:'Shaki',Yevlax:'Yevlakh',Şuşa:'Shusha',Xankəndi:'Khankendi',Quba:'Guba',Qusar:'Gusar',Qəbələ:'Gabala',
+ Şamaxı:'Shamakhi',Zaqatala:'Zagatala',Balakən:'Balakan',Lerik:'Lerik',Astara:'Astara',Masallı:'Masalli',
+ Ağdam:'Aghdam',Füzuli:'Fuzuli',Laçın:'Lachin',Kəlbəcər:'Kalbajar',Tovuz:'Tovuz',Göyçay:'Goychay',İsmayıllı:'Ismayilli',
+ Xaçmaz:'Khachmaz',Salyan:'Salyan',Sabirabad:'Sabirabad',Cəlilabad:'Jalilabad',Bərdə:'Barda',Ağdaş:'Agdash',
+ Naftalan:'Naftalan',Xızı:'Khizi',Qobustan:'Gobustan',Siyəzən:'Siyazan',Şabran:'Shabran',Daşkəsən:'Dashkasan',
+ Gədəbəy:'Gadabay',Zəngilan:'Zangilan',Qubadlı:'Gubadli',Cəbrayıl:'Jabrayil',Ordubad:'Ordubad',Culfa:'Julfa',Şərur:'Sharur'
+}));
+const placeStandIns={front_v:['Cenevrə','Geneva'],back_v:['Ankara','Ankara'],back_c:['Tehran','Tehran'],front_c:['Berlin','Berlin'],round_c:['London','London']};
+const placePattern=new RegExp('(^|[^\\p{L}\\p{M}])('+[...azPlaces.keys()].sort((a,b)=>b.length-a.length).join('|')+')(?=[\\p{L}\\p{M}]*)','gu');
+function placeClass(name){
+ const low=name.toLocaleLowerCase('az'),vowel=low.match(/[aəıioöuüe]/gu)?.at(-1),open=/[aəıioöuüe]$/u.test(low);
+ if(!vowel||/[öü]/u.test(vowel))return null;
+ if(/[ou]/u.test(vowel))return open?null:'round_c';
+ return (/[aı]/u.test(vowel)?'back':'front')+(open?'_v':'_c');
+}
+// The first place of each kind, in source order, with the city standing in for it.
+function placesIn(text){
+ const used=new Set(),found=[];
+ for(const match of text.matchAll(placePattern)){
+  const name=match[2],kind=placeClass(name);
+  if(!kind||used.has(kind))continue;
+  const [standAz,standEn]=placeStandIns[kind];
+  if(text.includes(standAz)||new RegExp('\\b'+standEn+'\\b','u').test(text))continue;
+  used.add(kind);found.push({name,english:azPlaces.get(name),standAz,standEn,index:match.index+match[1].length});
+ }
+ return found;
+}
+function standInPlaces(text){
+ const places=placesIn(text).sort((a,b)=>b.index-a.index);
+ for(const {name,standAz,index} of places)text=text.slice(0,index)+standAz+text.slice(index+name.length);
+ return text;
+}
+
 export function clarify(text,source,{inferQuestion=true}={}) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
@@ -195,6 +247,7 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   text=markPerfectQuestion(expandSpokenForms(spokenCompounds(text)));
   // Idioms and slang read as plain wording in the same tense and person (başımı itirdim: çaşıb qaldım).
   text=readAzerbaijaniIdioms(text).text;
+  text=standInPlaces(text);
  }else text=readEnglishIdioms(text);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
@@ -249,6 +302,40 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/\b(?:(?:disseminated|dispersed|widespread|scattered|diffuse) )?sclerosis\b/iu,
     (word,offset)=>offset===0?'Multiple sclerosis':'multiple sclerosis');
   }
+  // Kinship words the model reads with their Turkish sense (baba: grandfather, not father).
+  const kin=sourceText.match(/(?:^|[^\p{L}])(ata|baba)(?:lar)?(?:m|n|sı|mız|nız|ları)?(?:ın|nın|ı|nı|a|na|da|nda|dan|ndan|la|gil)?(?![\p{L}])/giu)||[];
+  const order=kin.map(word=>/baba/iu.test(word));
+  if(order.includes(true)&&!/\bgrandfathers?\b/iu.test(target)){
+   const fathers=target.match(/\bfathers?\b/giu)||[];
+   const grandparents=order.filter(Boolean).length;
+   let n=0;
+   // Only baba: every "father" is a grandfather. Both words: when the model
+   // gave one "father" for each, keep the source order.
+   if(!order.includes(false)&&fathers.length&&fathers.length<=grandparents)target=target.replace(/\b(F|f)ather(s?)\b/gu,(_,f,plural)=>(f==='F'?'Grandfather':'grandfather')+plural);
+   else if(order.includes(false)&&fathers.length===order.length)target=target.replace(/\b(F|f)ather(s?)\b/gu,(word,f,plural)=>order[n++]?(f==='F'?'Grandfather':'grandfather')+plural:word);
+  }
+  if(/(?:^|[^\p{L}])bibi(?:m|n|si|miz|niz)?(?![\p{L}])/iu.test(sourceText)&&!/\bBibi\b/u.test(sourceText.replace(/(?:^|[^\p{L}])bibi/giu,''))){
+   const own={m:'my aunt',n:'your aunt',miz:'our aunt',niz:'your aunt',si:'their aunt'};
+   const form=/(?:^|[^\p{L}])bibi(m|n|si|miz|niz)?(?![\p{L}])/iu.exec(sourceText)[1]?.toLocaleLowerCase('az');
+   target=target.replace(/\bBibi\b/u,(word,offset)=>{const value=own[form]||'the aunt';return offset===0?value[0].toUpperCase()+value.slice(1):value;});
+  }
+  // Sabah on its own is tomorrow; the model often reads it as the morning.
+  if(/(?:^|[^\p{L}])sabah(?:dır|dı|dırmı|kı)?(?![\p{L}])/iu.test(sourceText)&&!/səhər|sabahı|sabahın|sabahınız|sabahlar|xeyir/iu.test(sourceText)&&!/\btomorrow\b/iu.test(target))
+   target=target.replace(/\bin the morning\b/u,'tomorrow');
+  // Hürmək is to bark.
+  if(/(?:^|[^\p{L}])hür(?:dü|üb|ürdü|ür|üyür|məyə|mək)/iu.test(sourceText))
+   target=target.replace(/\b(?:was |were )?(?:barmed|freed|barked)\b/u,'barked');
+  // Bişirdi is a single past act, not a habit; keep a named dish the model dropped.
+  if(/(?:^|[^\p{L}])bişirdi/iu.test(sourceText)&&!/bişirərdi/iu.test(sourceText))target=target.replace(/\bused to (?:cook|make)\b/u,'cooked');
+  const dishes=[['dolma','dolma'],['plov','pilaf'],['qutab','qutab'],['düşbərə','dushbara'],['dovğa','dovga'],['şorba','soup'],['paxlava','pakhlava'],['şəkərbura','shekerbura']];
+  for(const [az,en] of dishes){
+   if(!new RegExp('(?:^|[^\\p{L}])'+az,'iu').test(sourceText)||new RegExp('\\b'+en+'\\b','iu').test(target))continue;
+   target=target.replace(/\b(cooked|made|baked|prepared)\b(?! (?:a|an|the|some|\p{Lu}))/u,'$1 '+en);
+  }
+  // Put each Azerbaijani place name back where its stand-in city came out.
+  for(const {english,standEn} of placesIn(sourceText))target=target.replace(new RegExp('\\b'+standEn+'\\b','u'),english);
+  // Bakı is Baku, never Bangkok.
+  if(/(?:^|[^\p{L}])bakı/iu.test(sourceText)&&!/bangkok/iu.test(sourceText))target=target.replace(/\bBangkok\b/gu,'Baku');
   // A meeting moved to a new date has been rescheduled, even if we do
   // not know whether the date was moved forward or back.
   if (/(?:iclası|görüşü|tədbiri|dərsi|imtahanı|konserti|oyunu) (?:gələn|növbəti) (?:həftəyə|aya|ilə) keçiriblər/iu.test(sourceText)) {

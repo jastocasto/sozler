@@ -2,7 +2,7 @@
 // An Azerbaijani idiom is found in any tense, person and possessor (başımı itirdim,
 // ürəyin yanmasın), and the plain wording takes the same tense, person and possessor.
 import * as conjugation from '../conjugation-engine.js?v=6c8a3da80ae90327';
-import {azerbaijaniIdioms,englishIdioms} from './idioms-data.js?v=248b7935e5c2c5d1';
+import {azerbaijaniIdioms,englishIdioms} from './idioms-data.js?v=28baff83f36210a8';
 
 const engine=globalThis.ConjugationEngine||conjugation.default;
 const ROWS=engine.rows.map(row=>row.id);
@@ -60,7 +60,7 @@ function matchOwners(part,word){
 
 // Subject genitives (onun da üzü güldü, ananın ciyəri yandı) become plain subjects.
 const NOMINATIVE={mənim:'mən',sənin:'sən',onun:'o',bizim:'biz',sizin:'siz',onların:'onlar'};
-function render(rule,owner,verb,before,between=''){
+function render(rule,owner,verb,before,between='',{predicate=null,intensifier=''}={}){
  const out=[];let replacedBefore=false;
  const effectiveOwner=owner||3;
  for(const part of rule.plain){
@@ -90,8 +90,39 @@ function render(rule,owner,verb,before,between=''){
   else if(between)out.push(between);
   out.push(verb.question?form+'m'+engine.harmony(form).I:verb.condition?form+'s'+engine.harmony(form).A:form);
  }
+ if(!rule.plainVerb&&out.length){
+  const lastWord=out.pop();
+  let word=lastWord;
+  if(predicate){
+   const person=rule.ownerIsSubject&&owner&&predicate.person===3?owner:predicate.person;
+   word+=predicateEnding(lastWord.split(' ').pop(),{past:predicate.past,person});
+  }
+  if(intensifier)out.push(intensifier);
+  out.push(word);
+ }
  return {text:out.join(' '),replacedBefore};
 }
+
+// A predicate ending on the last word of an adjective idiom (dili uzundur, başım qarışıqdı, yorğunam).
+const PREDICATE=[
+ [/^d[ıiuü]r(l[aə]r)?$/u,m=>({past:false,person:m[1]?6:3})],
+ [/^y?[aə]m$/u,()=>({past:false,person:1})],[/^s[aə]n$/u,()=>({past:false,person:2})],
+ [/^y?[ıiuü][qk]$/u,()=>({past:false,person:4})],[/^s[ıiuü]n[ıiuü]z$/u,()=>({past:false,person:5})],
+ [/^y?[dt][ıiuü](m|n|q|k|n[ıiuü]z|l[aə]r)?$/u,m=>({past:true,person:{m:1,n:2,q:4,k:4,l:6}[m[1]?.[0]]||(m[1]?5:3)})]
+];
+function predicateOf(word,base){
+ const lower=azLower(word);
+ if(!lower.startsWith(base)||lower===base)return null;
+ const rest=lower.slice(base.length);
+ for(const [pattern,read] of PREDICATE){const m=pattern.exec(rest);if(m)return read(m);}
+ return null;
+}
+function predicateEnding(word,{past,person}){
+ const h=engine.harmony(word),vowel=/[aəıioöuüe]$/u.test(word);
+ if(past)return (vowel?'yd':'d')+h.I+['m','n','','q','n'+h.I+'z','l'+h.A+'r'][person-1].replace(/^q$/u,h.Q);
+ return [(vowel?'y':'')+h.A+'m','s'+h.A+'n','d'+h.I+'r',(vowel?'y':'')+h.I+h.Q,'s'+h.I+'n'+h.I+'z','d'+h.I+'r'+'l'+h.A+'r'][person-1];
+}
+const INTENSIFIERS=new Set(['çox','lap','bərk','yaman','tamam','həddən','elə','bir','az','də','da']);
 
 function atEnd(text,index){return /^\s*(?:[.!?…]+\s*)?$/u.test(text.slice(index));}
 
@@ -104,9 +135,17 @@ export function readAzerbaijaniIdioms(text){
   const width=rule.parts.length+(rule.verb?1:0);
   for(let i=0;i+width<=tokens.length;i++){
    let owners=null,ok=true;
+   let predicate=null,shift=0,intensifier='';
    for(let k=0;k<rule.parts.length&&ok;k++){
-    const part=rule.parts[k],word=tokens[i+k].word;
-    if(typeof part==='string'){ok=azLower(word)===part;continue;}
+    // A subject idiom without a verb lets one intensifier in (başım çox qarışıqdır).
+    if(k===1&&!rule.verb&&rule.ownerIsSubject&&i+k+1<tokens.length&&INTENSIFIERS.has(azLower(tokens[i+k].word))&&azLower(tokens[i+k].word)!==rule.parts[1]){intensifier=tokens[i+k].word;shift=1;}
+    if(i+k+shift>=tokens.length){ok=false;break;}
+    const part=rule.parts[k],word=tokens[i+k+shift].word;
+    if(typeof part==='string'){
+     ok=azLower(word)===part;
+     if(!ok&&!rule.verb&&k===rule.parts.length-1&&rule.plain.length){predicate=predicateOf(word,part);ok=Boolean(predicate);}
+     continue;
+    }
     const o=matchOwners(part,word);
     // Owner 0 is the bare noun (baş), which goes with any owner.
     if(!o.length)ok=false;
@@ -117,9 +156,9 @@ export function readAzerbaijaniIdioms(text){
    const owner=owners?(owners.includes(3)?3:owners[0]):null;
    // Words must be adjacent: only spaces between them.
    const spaced=(a,b)=>/^\s+$/u.test(text.slice(tokens[a].end,tokens[b].start));
-   for(let k=1;k<rule.parts.length&&ok;k++)if(!spaced(i+k-1,i+k))ok=false;
+   for(let k=1;k<rule.parts.length+shift&&ok;k++)if(!spaced(i+k-1,i+k))ok=false;
    if(!ok)continue;
-   let verb=null,verbAt=i+rule.parts.length;
+   let verb=null,verbAt=i+rule.parts.length+shift;
    if(rule.verb){
     for(let skip=0;skip<=(rule.gap||0)&&verbAt+skip<tokens.length;skip++){
      if(!spaced(verbAt+skip-1,verbAt+skip))break;
@@ -129,14 +168,14 @@ export function readAzerbaijaniIdioms(text){
     }
     if(!verb)continue;
    }else verbAt-=1;
-   const last=rule.verb?verbAt:i+rule.parts.length-1;
+   const last=rule.verb?verbAt:i+rule.parts.length-1+shift;
    if(edits.some(e=>i<e.to&&last+1>e.from))continue;
    if(rule.where==='end'&&!atEnd(text,tokens[last].end))continue;
    found.push({phrase:rule.phrase,start:tokens[i].start,end:tokens[last].end});
    if(!rule.plain.length&&!rule.plainVerb)continue;
    const before=i>0&&spaced(i-1,i)&&!edits.some(e=>e.to===i)?tokens[i-1]:null;
    const between=rule.verb&&verbAt>i+rule.parts.length?text.slice(tokens[i+rule.parts.length].start,tokens[verbAt-1].end):'';
-   const reading=render(rule,owner,verb,before,between);
+   const reading=render(rule,owner,verb,before,between,{predicate,intensifier});
    if(!reading)continue;
    const from=reading.replacedBefore?i-1:i;
    if(rule.ownerIsSubject&&owner&&!reading.replacedBefore){
@@ -155,7 +194,9 @@ export function readAzerbaijaniIdioms(text){
  for(const edit of edits){
   const original=text.slice(edit.start,edit.end);
   let value=edit.text;
-  if(original[0]!==azLower(original[0]))value=value[0].toLocaleUpperCase('az')+value.slice(1);
+  // A capital starts the sentence only there; a name inside it (Adəmdən qalma) gives no capital.
+  const opens=/(?:^|[.!?…:;]\s*|["“«(—–-]\s*)$/u.test(text.slice(0,edit.start).trimEnd()+(edit.start&&/\s/u.test(text[edit.start-1])?' ':''))||!text.slice(0,edit.start).trim();
+  if(original[0]!==azLower(original[0])&&opens)value=value[0].toLocaleUpperCase('az')+value.slice(1);
   text=text.slice(0,edit.start)+value+text.slice(edit.end);
  }
  return {text,found:found.sort((a,b)=>a.start-b.start)};

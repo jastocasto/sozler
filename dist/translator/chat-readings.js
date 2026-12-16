@@ -61,14 +61,14 @@ export function standardChatText(text) {
 // the letters a Russian keyboard leaves ambiguous).
 export async function latinText(text){
  if(!/[\u0400-\u04ff]/u.test(text))return text;
- try {return (await import('./keyboard.js?v=00dcde52854c410f')).cyrillicText(text);} catch {return text;}
+ try {return (await import('./keyboard.js?v=90be6225ce9d6a20')).cyrillicText(text);} catch {return text;}
 }
 
 // Only Azerbaijani translation needs the larger keyboard model. The reviewed
 // phrase reader still works if the optional download is interrupted.
 export async function readChatText(text){
  let keyboard;
- try {keyboard=await import('./keyboard.js?v=00dcde52854c410f');} catch {return standardChatText(text);}
+ try {keyboard=await import('./keyboard.js?v=90be6225ce9d6a20');} catch {return standardChatText(text);}
  // Restore each uninterrupted run of words independently. Punctuation, a new
  // message or an identifier ends the context used for choosing a spelling.
  const parts=Array.from(text.matchAll(tokens));

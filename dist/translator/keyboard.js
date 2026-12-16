@@ -26,6 +26,12 @@ for(const [bucket,row] of Object.entries(supplement.vocabulary)){
   families.get(k).push({word,weight:Number(bucket)});
  }
 }
+// A word spelled exactly as in the chat vocabulary is a real word, never a typo
+// (bizim is not bilim, çoxdur is not yoxdur).
+export function attestedWord(word){
+ const k=fold(word);
+ return !!families.get(k)?.some(form=>form.word===word);
+}
 const neighbors=new Map(data.context.map(row=>{const [w,...cues]=row.split(' ');return [w,new Set(cues)];}));
 const possibleNames=new Set(data.names.split(' '));
 const literals=new Set(data.literal.split(' '));
