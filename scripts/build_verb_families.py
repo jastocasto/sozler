@@ -10,7 +10,7 @@ GRAMMAR = {"title": "Azərbaycan dilinin tədrisi məsələləri · feilin məna
 
 
 def sources(citation):
-    if citation == "source":
+    if citation in ("source", "owner"):
         return []
     if citation == "grammar":
         return [GRAMMAR]
@@ -39,6 +39,8 @@ def verb_family_payload():
             entry["aliases"] = aliases.split(",")
         if citation == "grammar":
             entry["usage"] = "Qaydaya uyğun törəmə. İşlənmə mənası kontekstdən asılı ola bilər."
+        if citation == "owner":
+            entry["usage"] = "Saytın sahibinin danışıqda eşitdiyi ifadə. Mənası hələ dəqiqləşdirilir."
         payload["entries" if action == "add" else "revisions"].append(entry)
         if base:
             proof = {"scope": "root-family", "language": "az", "from": word,

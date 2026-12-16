@@ -216,6 +216,8 @@ redirects_path=IN/'dictionary-redirects.tsv'
 if redirects_path.exists():
  runtime['dictionaryRedirects']=[line.split('\t') for line in redirects_path.read_text().splitlines()]
 (DIST/'verification.js').write_text('window.WORD_WEB_VERIFICATION='+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n')
+# AI-written idioms and slang (needs review) add their own layer and the interpreter's readings.
+subprocess.run(['node','scripts/build_idioms.cjs'],cwd=ROOT,check=True)
 attribution={'method':'AI-assisted entry-by-entry review against cached multilingual dictionary glosses, native Azerbaijani Wiktionary revisions, and targeted dictionary research. Correctness is sense-specific. Automatic graph checks do not constitute linguistic verification. This is not a professional linguistic certification.',
  'display_languages':['az','en'],'policy':'Source-compared means the displayed sense was compared with cited dictionary evidence, not that every possible sense is certified. Unresolved disputes remain labelled. Original dictionary layers and grammatical archives remain intact.',
  'license':'New editorial paraphrases and adaptations are shared under CC BY-SA 4.0. Wiktionary excerpts retain contributor attribution. Other dictionary sites are referenced for factual sense verification; their prose is not republished.',

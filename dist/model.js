@@ -559,11 +559,11 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  }
  // The later print review can add attested expressions as well as correct existing senses.
  // Allocate fresh IDs after the spelling entries, but keep that layer contiguous for serialization.
- const {dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,spokenLoanwords,commonWordReview:commonReview}=verification;
- const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,spokenLoanwords].filter(Boolean);
+ const {dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,spokenLoanwords,idioms,commonWordReview:commonReview}=verification;
+ const editions=[dictionaryEdition,scripture,readerPhrases,verbFamilies,spokenUsage,poetry,everydayTerms,trafficLaw,compoundVerbs,spokenLoanwords,idioms].filter(Boolean);
  const edition=editions.length?Object.fromEntries(['entries','revisions','edges'].map(field=>[field,editions.flatMap(layer=>layer[field])])):null;
  const sourceMethods=new Map();
- for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage'],[verbFamilies,'verb-family'],[spokenUsage,'phrase-usage'],[poetry,'poetry-context'],[trafficLaw,'traffic-law']]) {
+ for (const [layer,method] of [[scripture,'scripture-context'],[readerPhrases,'phrase-usage'],[verbFamilies,'verb-family'],[spokenUsage,'phrase-usage'],[poetry,'poetry-context'],[trafficLaw,'traffic-law'],[idioms,'authored']]) {
   for (const item of [...(layer?.entries||[]),...(layer?.revisions||[])])sourceMethods.set(item.word,method);
  }
  if(edition){
@@ -585,7 +585,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   const {az,en,pos,senses,sources,register,example,usage,aliases,picture}=entry,bilingualSenses=[{az,en},...senses];
   const method=sourceMethods.get(node.w)||'paraphrase';
   Object.assign(node,{az,en,pos,bilingualSenses,bilingualMethod:'edited',definitionMethod:method,
-   definitionAuditStatus:method==='verb-family'?'editorial':'source-compared',definitionSources:sources.length?sources:node.definitionSources,
+   definitionAuditStatus:method==='verb-family'?'editorial':method==='authored'?'needs-review':'source-compared',definitionSources:sources.length?sources:node.definitionSources,
    english:normalize(bilingualSenses.map(s=>s.en).join('; ')),azerbaijani:normalize(bilingualSenses.map(s=>s.az).join('; '))});
   if(entry.base)node.definitionBase=entry.base;
   if(register)node.definitionRegister=register;

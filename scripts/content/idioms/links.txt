@@ -1,0 +1,86 @@
+# Links that give thin common words a place in the universe: word | word | type | why (Azerbaijani)
+# AI-written, marked for review like the idioms. Pairs that are already linked are skipped.
+yanvar | fevral | topic | İlin ardıcıl ayları
+fevral | mart | topic | İlin ardıcıl ayları
+mart | aprel | topic | İlin ardıcıl ayları
+aprel | may | topic | İlin ardıcıl ayları
+may | iyun | topic | İlin ardıcıl ayları
+iyun | iyul | topic | İlin ardıcıl ayları
+iyul | avqust | topic | İlin ardıcıl ayları
+avqust | sentyabr | topic | İlin ardıcıl ayları
+sentyabr | oktyabr | topic | İlin ardıcıl ayları
+oktyabr | noyabr | topic | İlin ardıcıl ayları
+noyabr | dekabr | topic | İlin ardıcıl ayları
+dekabr | yanvar | topic | İlin ardıcıl ayları
+dekabr | qış | topic | Qış ayı
+yanvar | qış | topic | Qış ayı
+fevral | qış | topic | Qış ayı
+mart | yaz | topic | Yaz ayı
+aprel | yaz | topic | Yaz ayı
+may | yaz | topic | Yaz ayı
+iyun | yay | topic | Yay ayı
+iyul | yay | topic | Yay ayı
+avqust | yay | topic | Yay ayı
+sentyabr | payız | topic | Payız ayı
+oktyabr | payız | topic | Payız ayı
+noyabr | payız | topic | Payız ayı
+fevral | ay | topic | Ayın adı
+mart | ay | topic | Ayın adı
+aprel | ay | topic | Ayın adı
+may | ay | topic | Ayın adı
+iyun | ay | topic | Ayın adı
+iyul | ay | topic | Ayın adı
+avqust | ay | topic | Ayın adı
+sentyabr | ay | topic | Ayın adı
+oktyabr | ay | topic | Ayın adı
+noyabr | ay | topic | Ayın adı
+dekabr | ay | topic | Ayın adı
+bazar ertəsi | çərşənbə axşamı | topic | Həftənin ardıcıl günləri
+cümə axşamı | cümə | topic | Həftənin ardıcıl günləri
+cümə | şənbə | topic | Həftənin ardıcıl günləri
+şənbə | bazar | topic | Həftənin ardıcıl günləri
+bazar | bazar ertəsi | topic | Həftənin ardıcıl günləri
+bazar ertəsi | həftə | topic | Həftənin günü
+çərşənbə axşamı | həftə | topic | Həftənin günü
+çərşənbə | həftə | topic | Həftənin günü
+cümə axşamı | həftə | topic | Həftənin günü
+cümə | həftə | topic | Həftənin günü
+şənbə | həftə | topic | Həftənin günü
+yaz | fəsil | topic | İlin fəsli
+yay | fəsil | topic | İlin fəsli
+payız | fəsil | topic | İlin fəsli
+qış | fəsil | topic | İlin fəsli
+yay | payız | topic | Ardıcıl fəsillər
+qış | yaz | topic | Ardıcıl fəsillər
+altında | üstündə | ant | Biri aşağını, biri yuxarını bildirir
+arasında | içində | topic | Yer bildirən qoşmalar
+altında | arasında | topic | Yer bildirən qoşmalar
+üstündə | içində | topic | Yer bildirən qoşmalar
+ərzində | müddət | topic | Zaman müddətini bildirir
+ərzində | zamanı | topic | Zaman bildirən qoşmalar
+vasitəsilə | ilə | syn | Vasitə bildirir
+tərəfindən | ilə | topic | İşi görəni və ya vasitəni bildirir
+həmçinin | də | syn | Əlavə bildirir
+həmçinin | həm | topic | Əlavə bildirir
+bəlkə | yəqin | topic | Ehtimal bildirir
+yəni | demək | topic | İzah bildirir
+idi | imiş | topic | Keçmiş zamanın köməkçi formaları
+deyil | yox | topic | İnkar bildirir
+deyil | var | topic | İnkar və təsdiq
+ən | daha | topic | Müqayisə dərəcələri
+indi | sonra | topic | Zaman zərflikləri
+indi | əvvəl | topic | Zaman zərflikləri
+orada | burda | ant | Uzaq və yaxın yer
+səhər | axşam | ant | Günün əks vaxtları
+gecə | gündüz | ant | Günün əks vaxtları
+səhər | günorta | topic | Günün vaxtları
+günorta | axşam | topic | Günün vaxtları
+axşam | gecə | topic | Günün vaxtları
+ağız-ağıza vermək | ağız | topic | Bu sözlə qurulan ifadə
+dil-ağız eləmək | dil | topic | Bu sözlə qurulan ifadə
+üz vermək | üz | topic | Bu sözlə qurulan ifadə
+qan-tər içində | tər | topic | Bu sözlə qurulan ifadə
+ağıl vermək | məsləhət | syn | Mənaca yaxın ifadə
+ağ olmaq | ağ | topic | Bu sözlə qurulan ifadə
+keçmiş olsun | sağalmaq | topic | Xəstəyə deyilən xoş arzu
+a balam | bala | topic | Bu sözlə qurulan müraciət

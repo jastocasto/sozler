@@ -1,11 +1,11 @@
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=3eacfa47de30acbe';
-import {exampleReading} from './example-transfer.js?v=154ddb397661b1ea';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=2a46f97c87200bd0';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=5c900194b7c1f8b0';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=eb3c9f60c094509c';
+import * as context from './context.js?v=a2e8ceaa61fa96c4';
+import {exampleReading} from './example-transfer.js?v=7cc28ca99ef65dc8';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=aa687f531b6b54be';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=6334d0b860c89f16';
+import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=b3a0f2d3a6fd588d';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});

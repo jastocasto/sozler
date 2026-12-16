@@ -1,0 +1,82 @@
+# English idioms and chat slang the interpreter reads as plainer English before translating into Azerbaijani.
+# pattern | plain English | where
+# {verb} is inflected (base, -s, past, participle, -ing) in step with the plain wording's {verb}.
+# {obj} keeps me/you/him/her/us/them; {poss} keeps my/your/his/her/our/their.
+# where: end = only when the phrase ends the sentence; alone = only when it is the whole message.
+{break} a leg | {wish} you luck | end
+a piece of cake | very easy |
+{be} under the weather | {feel} unwell |
+{spill} the beans | {reveal} the secret |
+{let} the cat out of the bag | {reveal} the secret |
+{hit} the sack | {go} to bed |
+{hit} the hay | {go} to bed |
+{call} it a day | {stop} working for today |
+{cost} an arm and a leg | {be} very expensive |
+once in a blue moon | very rarely |
+the last straw | the final problem that made it unbearable |
+{bite} the bullet | {do} the difficult thing anyway |
+{beat} around the bush | {avoid} saying it directly |
+on the same page | in agreement |
+{get} the hang of | {learn} how to do |
+in hot water | in trouble |
+{pull} {poss} leg | {joke} with {obj} |
+a blessing in disguise | something good that first seemed bad |
+no big deal | not important |
+{hang} in there | {do} not give up |
+{keep} an eye on | {watch} |
+{break} the ice | {start} a friendly conversation |
+{sit} tight | {wait} patiently |
+{cut} corners | {do} the work badly to save time |
+{go} the extra mile | {make} an extra effort |
+{get} out of hand | {get} out of control |
+not rocket science | not complicated |
+{see} eye to eye | {agree} completely |
+{feel} blue | {feel} sad |
+{throw} in the towel | {give} up |
+{burn} the midnight oil | {work} late into the night |
+{hit} the road | {leave} |
+{miss} the boat | {miss} the opportunity |
+{sleep} on it | {think} about it overnight |
+{take} it easy | {relax} |
+{chill} out | {relax} |
+{freak} out | {panic} |
+{hang} out | {spend} time together |
+{mess} up | {make} a mistake |
+{figure} out | {understand} |
+{run} out of | {use} all of |
+my bad | my mistake |
+for real | really |
+no way | absolutely not | end
+what's up | how are you | alone
+what's up? | how are you? | alone
+{be} broke | {have} no money |
+{be} on cloud nine | {be} extremely happy |
+{be} over the moon | {be} extremely happy |
+{be} fed up with | {be} tired of |
+{be} sick and tired of | {be} completely tired of |
+up in the air | not yet decided |
+in a nutshell | in short |
+by the skin of {poss} teeth | only just |
+{kill} two birds with one stone | {do} two things at once |
+{rain} on {poss} parade | {spoil} {poss} plans |
+{be} all ears | {listen} carefully |
+{get} cold feet | {become} too nervous to go ahead |
+{give} {obj} the cold shoulder | {ignore} {obj} |
+the ball is in your court | it is your decision now |
+gonna | going to |
+wanna | want to |
+gotta | have to |
+kinda | kind of |
+sorta | sort of |
+dunno | don't know |
+lemme | let me |
+gimme | give me |
+y'all | you all |
+tbh | to be honest |
+btw | by the way |
+idk | I don't know |
+imo | in my opinion |
+asap | as soon as possible |
+thx | thanks |
+pls | please |
+plz | please |

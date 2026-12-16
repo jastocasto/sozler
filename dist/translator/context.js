@@ -6,6 +6,7 @@ export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=1802
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=1bc05eb267087b06';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -175,6 +176,11 @@ export function clarifyOffTargetThrow(text){
  })).join('');
 }
 
+// Idioms named in a sentence, in dictionary form, for the "İfadəni araşdır" links (başımı itirdim: başını itirmək).
+export function idiomsIn(text,source){
+ return source==='az'?[...new Set(readAzerbaijaniIdioms(text).found.map(item=>item.phrase))]:[];
+}
+
 export function clarify(text,source,{inferQuestion=true}={}) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
@@ -187,7 +193,9 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   text=clarifyOffTargetThrow(text);
   if(inferQuestion)text=restoreQuestion(text);
   text=markPerfectQuestion(expandSpokenForms(spokenCompounds(text)));
- }
+  // Idioms and slang read as plain wording in the same tense and person (başımı itirdim: çaşıb qaldım).
+  text=readAzerbaijaniIdioms(text).text;
+ }else text=readEnglishIdioms(text);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{

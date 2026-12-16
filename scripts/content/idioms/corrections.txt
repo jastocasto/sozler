@@ -1,0 +1,9 @@
+# Main meanings of common words that the dictionary had wrong or too narrow.
+# word | pos | Azerbaijani | English | other senses (Azerbaijani ~ English ;; ...) | example | example in English
+# AI-written, marked for review.
+pulsuz | adjective | Pul ödənilmədən verilən, havayı. | free, free of charge | Danışıqda: pulu olmayan, kasıb. ~ (colloquial) broke, penniless | Uşaqlar üçün giriş pulsuzdur. | Entry is free for children.
+adlı | adjective | Müəyyən adı olan; «... adında». | named, called | Adı çıxmış, tanınmış («adlı-sanlı»). ~ famous, renowned (as in adlı-sanlı) | Kamran adlı bir dostum var. | I have a friend named Kamran.
+üzv | noun | Bir təşkilata, qrupa və ya ailəyə daxil olan şəxs. | member | Bədən hissəsi, orqan, əza. ~ body part, organ, limb | O, kitab klubunun üzvüdür. | She is a member of the book club.
+dövr | noun | Tarixin və ya həyatın müəyyən zaman kəsiyi. | period, era, time | Dönmə, fırlanma, təkrarlanan hərəkət. ~ turn, rotation, cycle | Uşaqlıq dövrüm kənddə keçib. | My childhood years were spent in the village.
+malik | adjective | Bir şeyə sahib olan («malik olmaq» – sahib olmaq). | possessing, having (malik olmaq: to have, possess) | Sahib. ~ owner | Bu şəhər zəngin tarixə malikdir. | This city has a rich history.
+oğlu | noun | «Oğul» sözünün mənsubiyyət forması: onun oğlu; ata adından sonra «... oğlu». | his or her son; son of (in a full name, as in Vüqar Əli oğlu) | | Onun oğlu məktəbə gedir. | Her son goes to school.

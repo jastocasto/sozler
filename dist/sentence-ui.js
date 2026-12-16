@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=2a46f97c87200bd0',context:'./translator/context.js?v=3eacfa47de30acbe',engine:'./translator/engine.js?v=68485b413cb8c950',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=aa687f531b6b54be',context:'./translator/context.js?v=a2e8ceaa61fa96c4',engine:'./translator/engine.js?v=fbb68db544d420a8',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -217,6 +217,10 @@ function mount({host,model,analyze,navigate,openWord}) {
    for(const note of [...result.notes,...notes])content.append(el('p','study-note',note));
    if(result.route)content.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
    if(expression)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
+   const context=await loadRuntime('context').catch(()=>null);
+   if(!extras.contains(disclosure))return;
+   for(const phrase of context?.idiomsIn?.(original,result.source)||[])
+    if(phrase!==expression?.node.w&&model.byWord.has(phrase))content.append(button(phrase,'study-text-link',()=>openWord(phrase)));
    content.append(literalReading(original,result.source));
    if(!result.complete){
     try {
