@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e4c20234bf227978';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=c98ba35a96e9b69c';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -324,6 +324,7 @@ const discourse = new Map([
  ['ay sağ ol','Oh, thank you'],['mənə nə','What do I care'],['səndən nə gizlədim','To be honest'],
  ['xeyirli olsun','Congratulations'],['gözün aydın','Congratulations'],['gözünüz aydın','Congratulations'],
  ['ayıbdır','Shame on you'],['özündən muğayat ol','Take care of yourself'],['özünüzdən muğayat olun','Take care of yourselves'],['özünə yaxşı bax','Take care of yourself'],['özünüzə yaxşı baxın','Take care of yourselves'],['ayıbdı','Shame on you'],['ayıb olsun','Shame on you'],
+ ['hər nəysə','Anyway'],['nəysə','Anyway'],['ağzına sağlıq','Well said'],['əllərinə sağlıq','Thank you'],['əllərinizə sağlıq','Thank you'],['düzdür','True'],
  ['əlinə sağlıq','Thank you'],['əlinizə sağlıq','Thank you'],['səhv etmirəmsə',"If I'm not mistaken"],['yanılmıramsa',"If I'm not mistaken"]
 ]);
 // These introduce a finite clause in speech, often without a written comma.
@@ -395,7 +396,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=9dc0a4acf7212218').catch(()=>null);
+const loadContext=()=>import('./context.js?v=5038ffd98b289367').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -439,7 +440,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=cadc222186ffd534');
+   const rules=await import('./rule-engine.js?v=708c65d2a8c48b9e');
    known=await rules.translateClause(standard,source,reviewed);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));

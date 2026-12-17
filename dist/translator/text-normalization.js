@@ -11,8 +11,14 @@ function asTyped(word,original,lang){
  if(original.length>1&&original===original.toLocaleUpperCase(lang))return word.toLocaleUpperCase(lang);
  return original[0]===original[0].toLocaleUpperCase(lang)?word[0].toLocaleUpperCase(lang)+word.slice(1):word;
 }
+// A message in capitals (YOUTUBE COMMENTS) reads in sentence case.
+function sentenceCase(text,lang){
+ const letters=text.match(/\p{L}/gu)||[];
+ if(letters.length<8||letters.some(c=>c!==c.toLocaleUpperCase(lang)))return text;
+ return text.toLocaleLowerCase(lang).replace(/(^\s*|[.!?]\s+)(\p{L})/gu,(m,lead,c)=>lead+c.toLocaleUpperCase(lang));
+}
 export async function spelling(text,lang){
- if(lang==='az')text=await latinText(text);
+ if(lang==='az')text=sentenceCase(await latinText(text),'az');
  const preserved=[];
  let prefix='@SozDil';
  while(text.includes(prefix))prefix+='X';
@@ -26,7 +32,7 @@ export async function spelling(text,lang){
  let standard=lang==='az'?await readChatText(fixed):fixed;
  // Cox opening an Azerbaijani sentence is çox (very), not the surname.
  if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
- const {repairWord,accentReading,knownAz,isName}=await import('./typos.js?v=a6cd8d5b03397b31');
+ const {repairWord,accentReading,knownAz,isName}=await import('./typos.js?v=878a011d0199f76e');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  const repaired=standard.replace(token,(raw,word,offset)=>{

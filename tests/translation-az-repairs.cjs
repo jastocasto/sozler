@@ -108,5 +108,13 @@ const assert=require('node:assert/strict');
  assert.equal(await spelling('Onun dili uzundur','az'),'Onun dili uzundur');
  assert.equal(await spelling('haradan izleyirsiniz','az'),'haradan izləyirsiniz');
  assert.equal(await spelling('Bu ne biabirciliqdi','az'),'Bu nə biabırçılıqdır');
+ // Spoken speech round 6: elə bilir, dəyməz, capitals, az qalsın.
+ assert.equal(clarify('O elə bilir ki, hər şeyi bilir','az'),'O düşünür ki, hər şeyi bilir');
+ assert.equal(clarify('Mən elə bilirdim ki, o gəlməyəcək','az'),'Mən düşünürdüm ki, o gəlməyəcək');
+ assert.equal(clarify('Elə bildim ki, sən getmisən','az'),'Elə bildim ki, sən getmisən');
+ assert.equal(clarify('Bir cihaz üçün dəyməz','az'),'Bir cihaz üçün buna dəyməz');
+ assert.equal(restoreTerms('Az qalsın unudurdum','I\'ve almost forgotten','az'),'I almost forgot');
+ assert.equal(await spelling('ONDA MƏNƏ DƏ VİDEO ÇƏKMƏK DÜŞƏR','az'),'Onda mənə də video çəkmək düşər');
+ assert.equal(await spelling('Bu çox gözəldir. BƏLİ','az'),'Bu çox gözəldir. BƏLİ');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});

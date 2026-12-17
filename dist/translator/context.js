@@ -168,7 +168,7 @@ const az = [
  // A finite yatıb at the end of a clause is "is asleep", not an order.
  [/(^|[^\p{L}\p{M}])(yatıb(?:lar)?)(?=\s*[,.!?…]|\s*$)/giu,word=>'yatır'+word.slice(5)],
  // A subjectless "you have (done)" at the end of a statement can read as negative (Yeni ev almısınız: "didn't buy").
- [/(^|(?:^|[.!]\s+|,\s+))((?![^.!?]*(?:^|\s)(?:sən|siz|səni|sizi)(?:\s|$))[^.!?,]*?\s\p{Ll}+(?<!m[aə])m[ıiuü]ş?(san|sən|sınız|siniz|sunuz|sünüz))(?=\s*[.!]|\s*$)/gu,
+ [/(^|(?:^|[.!]\s+|,\s+))((?![^.!?]*?(?<![\p{L}\p{M}])(?:[Ss]ən|[Ss]iz|[Ss]əni|[Ss]izi)(?:\s|$))[^.!?,]*?\s\p{Ll}+(?<!m[aə])m[ıiuü]ş?(san|sən|sınız|siniz|sunuz|sünüz))(?=\s*[.!]|\s*$)/gu,
   (clause,ending)=>(/^s[ıiuü]n/u.test(ending)?'siz ':'sən ')+clause[0].toLocaleLowerCase('az')+clause.slice(1)],
  // An idiom of fear read as plain wording after qorxudan says it twice.
  [/(^|[^\p{L}\p{M}])(qorxudan çox qorx)(?=\p{L})/giu,'çox bərk qorx'],
@@ -210,6 +210,12 @@ const az = [
  [/(^|[^\p{L}\p{M}])(nədi|nədir|niyə|hara|kimdi|kimdir) (ya)(?=\s*[?!.]*\s*$)/giu,(word)=>word],
  [/(^|[^\p{L}\p{M}])(gülməkdən ol(?:dum|duq|uram|uruq|urdum|urduq))(?![\p{L}\p{M}])/giu,word=>'gülməkdən '+({oldum:'öldüm',olduq:'öldük',oluram:'ölürəm',oluruq:'ölürük',olurdum:'ölürdüm',olurduq:'ölürdük'})[word.toLocaleLowerCase('az').split(' ')[1]]],
  [/(^)(ay can,?\s*)(?=\p{L})/giu,''],
+ // Elə bilir: thinks (wrongly), not knows.
+ [/(^|[^\p{L}\p{M}])(elə bil(?:ir|irəm|irsən|irik|irsiniz|irlər|irdi|irdim|irdik))(?=\s+ki\b|\s*,)/giu,word=>'düşün'+({ir:'ür',irəm:'ürəm',irsən:'ürsən',irik:'ürük',irsiniz:'ürsünüz',irlər:'ürlər',irdi:'ürdü',irdim:'ürdüm',irdik:'ürdük'})[word.toLocaleLowerCase('az').slice(7)]],
+ [/(^|[^\p{L}\p{M}])(elə bil(?:ir|irəm|irsən|irik|irsiniz|irlər|irdi|irdim|irdik))(?=\s+\p{L})(?!\s+ki\b)/giu,word=>'düşün'+({ir:'ür',irəm:'ürəm',irsən:'ürsən',irik:'ürük',irsiniz:'ürsünüz',irlər:'ürlər',irdi:'ürdü',irdim:'ürdüm',irdik:'ürdük'})[word.toLocaleLowerCase('az').slice(7)]+' ki,'],
+ // Dəyər, dəyməz alone: worth it.
+ [/(^)(dəyərmi)(?=\s*\?)/giu,'buna dəyərmi'],
+ [/(^|[^\p{L}\p{M}])(üçün dəyməz)(?=\s*[,.!…]|\s*$)/giu,'üçün buna dəyməz'],
  // Spoken words the model misreads (YouTube speech, Dec 17 2026).
  // Tənha is lonely, not a slur; qaşqabaqlı is sulky.
  [/(^|[^\p{L}\p{M}])(tənha(?:yam|yıq|san|sınız|dır|lar)?)(?![\p{L}\p{M}])/giu,word=>'yalnız'+word.slice(5).replace(/^y/u,'').replace(/^ı/u,'a')],
@@ -726,6 +732,8 @@ export function restoreTerms(sourceText,target,source) {
   if(/zövq alıram/iu.test(sourceText))target=target.replace(/\bI['’]ll enjoy\b/u,'I enjoy');
   if(/ürəyimi ovsunla/iu.test(sourceText))target=target.replace(/\b(?:he|she|it)(?:['’]s| has)? (?:touched|broken|broke|stolen|stole|bewitched|captured) my heart\b/iu,m=>(/^[A-Z]/u.test(m)?'It':'it')+' won my heart');
   target=target.replace(/\b(H|h)ealth (?:in|to) your mouth\b/u,(m,h)=>h==='H'?'Well said':'well said');
+  // Az qalsın: almost, in the past.
+  if(/az qal(?:sın|a)\s+unud/iu.test(sourceText))target=target.replace(/\bI['’]ve almost forgotten\b/u,'I almost forgot').replace(/\bI['’]d almost forgotten\b/u,'I almost forgot');
   // A question keeps its question mark.
   if(/\?\s*$/u.test(sourceText)&&!/\?/u.test(target)&&/[.\p{L}]\s*$/u.test(target))target=target.replace(/\.?\s*$/u,'?');
   // Bu arada at the start of speech: by the way.
