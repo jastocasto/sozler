@@ -215,6 +215,8 @@ const az = [
  [/(^|[^\p{L}\p{M}])(rəy)(?= hesab olun)/giu,'fikir'],
  [/(^|[^\p{L}\p{M}])(o boyda yolu)(?![\p{L}\p{M}])/giu,'o qədər yolu'],
  [/(^|[^\p{L}\p{M}])(günün altında)(?![\p{L}\p{M}])/giu,'günəşin altında'],
+ // In chat, at with a photo, location or number is send.
+ [/(^|[^\p{L}\p{M}])((?:lokasiya(?:nı)?|şəkil|şəkli|şəkilləri|foto(?:nu|ları)?|nömrə(?:ni|ni mənə)?|link(?:i)?|video(?:nu)?|səsli) at)(?=(?:ar|ın|arsan|arsınız)?(?![\p{L}\p{M}]))/giu,w=>w.slice(0,-2)+'göndər'],
  // A lone verb in the past perfect (Yatmışdım) reads with its pronoun.
  [/(^\s*)(\p{L}+m[ıiuü]şd[ıiuü](?:m|q|k|n[ıiuü]z|n)?)(?=\s*[.!?…]*\s*$)/u,w=>{const low=w.toLocaleLowerCase('az');const who=/d[ıiuü]m$/u.test(low)?'Mən':/d[ıiuü][qk]$/u.test(low)?'Biz':/d[ıiuü]n[ıiuü]z$/u.test(low)?'Siz':/d[ıiuü]n$/u.test(low)?'Sən':'O';return who+' '+low;}],
  [/(^|[.!?]\s*)(maşallah,?\s*)(?=\p{L})/giu,''],
@@ -758,6 +760,11 @@ export function restoreTerms(sourceText,target,source) {
   if(/(?:^|[^\p{L}])gözləyir(?:əm|ik|sən|siniz|lər)?(?![\p{L}])/iu.test(sourceText)&&!/izlə|baxır/iu.test(sourceText))target=target.replace(/\b(I['’]m|We['’]re|You['’]re|They['’]re|He['’]s|She['’]s) watching\b/u,'$1 waiting').replace(/\bwaiting in the (cafe|café|restaurant|car|office|station|airport|park)\b/u,'waiting at the $1');
   if(/(?:^|[^\p{L}])gəlirəm(?![\p{L}])/iu.test(sourceText)&&!/qayıd/iu.test(sourceText))target=target.replace(/\bI['’]ll be back\b/u,"I'll be there");
   if(/pul at(?:dım|dı|dıq|aram|ıram)/iu.test(sourceText))target=target.replace(/\bthrew (?:the |some )?money\b/u,'sent money').replace(/\bthrow (?:the |some )?money\b/u,'send money').replace(/\b(?:on|to) the card\b/u,/kartına/iu.test(sourceText)?'to your card':'to the card');
+  if(/hər şey yaxşı olacaq/iu.test(sourceText))target=target.replace(/\b(?:it['’]s all going to be (?:good|fine|ok(?:ay)?)|everything['’]s going to be good|everything will be good|all will be good)\b/iu,m=>(/^I/u.test(m)?'E':'e')+'verything will be fine');
+  // Çay qoyum? An offer: shall I, not let's.
+  if(/^\s*(?:\p{L}+\s+)?\p{L}+(?:y[ıiuü]m|[ıiuü]m)\s*\?\s*$/u.test(sourceText)&&!/(?:^|\s)(?:mənim|evim|adım)/iu.test(sourceText))target=target.replace(/^Let['’]s (\p{L}+)(.*)\?$/u,(m,v,rest)=>'Shall I '+v.toLowerCase()+rest+'?');
+  if(/(?:^|\s)(?:edim|eləyim)\s*\?\s*$/iu.test(sourceText))target=target.replace(/^(?:Did I|Do I|Will I|I['’]ll|I will) (\p{L}+)(.*)\?$/u,(m,v,rest)=>'Shall I '+v.toLowerCase()+rest+'?');
+  if(/(?:^|[^\p{L}])nağd/iu.test(sourceText)&&!/\bcash\b/iu.test(target))target=target.replace(/\b(I['’]ll|We['’]ll|You['’]ll) (?:give|pay) (?:the |you the )?money\b/u,'$1 pay in cash');
   if(/zövq alıram/iu.test(sourceText))target=target.replace(/\bI['’]ll enjoy\b/u,'I enjoy');
   if(/ürəyimi ovsunla/iu.test(sourceText))target=target.replace(/\b(?:he|she|it)(?:['’]s| has)? (?:touched|broken|broke|stolen|stole|bewitched|captured) my heart\b/iu,m=>(/^[A-Z]/u.test(m)?'It':'it')+' won my heart');
   target=target.replace(/\b(H|h)ealth (?:in|to) your mouth\b/u,(m,h)=>h==='H'?'Well said':'well said');
@@ -777,6 +784,8 @@ export function restoreTerms(sourceText,target,source) {
   if(/(?:^|[^\p{L}])hələ (?:tez|erkən)dir/iu.test(sourceText))target=target.replace(/\btoo early\b/u,'still early');
   // An article before a vowel (a owner) reads an.
   target=target.replace(/(^|[^\p{L}'’])([Aa]) (?=(?:[aei]|o(?!ne\b|nce\b))\p{Ll})/gu,'$1$2n ');
+  // A two-word reply with a stray capital (I'm Worried) reads lower case.
+  target=target.replace(/^(I['’]m|It['’]s|You['’]re|We['’]re|He['’]s|She['’]s|They['’]re) (\p{Lu})(\p{Ll}+)([.!?]*)$/u,(m,lead,first,rest,end)=>namesIn(sourceText).some(n=>n.english===first+rest)||placesIn(sourceText).some(p=>p.english===first+rest)?m:lead+' '+first.toLowerCase()+rest+end);
   // A short reply set in Title Case (Where Are You From?) reads as a sentence; names keep their capital.
   const titled=target.trim().split(/\s+/u);
   if(titled.length>=3&&titled.length<=9&&titled.every(w=>!/\p{L}/u.test(w)||/^[^\p{L}]*\p{Lu}/u.test(w))&&!/^\p{Lu}+[.!?]?$/u.test(target.trim().split(/\s+/u)[1]||'')){

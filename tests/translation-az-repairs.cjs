@@ -133,5 +133,11 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Tıxacda qaldım','I\'m stuck in the','az'),'I\'m stuck in traffic');
  assert.equal(restoreTerms('Kafedə gözləyirəm','I\'m watching in the cafe','az'),'I\'m waiting at the cafe');
  assert.equal(restoreTerms('Qar yağır','It snows','az'),'It\'s snowing');
+ // Round 8: chat sends, offers, cash, short replies.
+ assert.equal(clarify('Şəkli at','az'),'Şəkli göndər');
+ assert.equal(restoreTerms('Çay qoyum?','Let\'s make tea?','az'),'Shall I make tea?');
+ assert.equal(restoreTerms('Kömək edim?','I\'ll help?','az'),'Shall I help?');
+ assert.equal(restoreTerms('Narahatam','I\'m Worried','az'),'I\'m worried');
+ assert.equal(restoreTerms('Pulu nağd verəcəm','I\'ll give the money','az'),'I\'ll pay in cash');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
