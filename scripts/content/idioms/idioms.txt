@@ -220,3 +220,12 @@ Məcnuna dönmək | verb | Sevgidən dəli-divanə olmaq. | to be driven mad by 
 əfi ilana dönmək | verb | Çox hirslənmək, qəzəbdən özündən çıxmaq. | to fly into a rage | çox qəzəblənmək | Bunu eşidəndə əfi ilana döndü. | When they heard this, they flew into a rage. | colloquial | high | hirslənmək |
 şarjı bitmək | verb | Telefonun və ya cihazın batareyası boşalmaq. | for a battery to run out | {batareya:nom} boşalmaq | Telefonumun şarjı bitib. | My phone's battery has run out. | colloquial | high | |
 isti geyinmək | verb | Soyuqda qalın, isti paltar geymək. | to dress warmly | isti paltar geyinmək | Hava soyuqdur, isti geyin. | It's cold, dress warmly. | standard | high | |
+imtahandan kəsilmək | verb | İmtahandan keçə bilməmək. | to fail an exam | imtahandan keçməmək | Qardaşım imtahandan kəsildi. | My brother failed the exam. | colloquial | high | |
+ödü ağzına gəlmək | verb | Çox bərk qorxmaq. | to be scared out of one's wits | çox qorxmaq | Qaranlıqda səs eşidəndə ödüm ağzıma gəldi. | I was scared out of my wits when I heard a noise in the dark. | colloquial | high | qorxmaq |
+ödü partlamaq | verb | Çox bərk qorxmaq. | to be scared to death | çox qorxmaq | Maşın birdən qarşımıza çıxanda ödüm partladı. | I was scared to death when the car suddenly came at us. | colloquial | high | qorxmaq |
+ağzı açıq qalmaq | verb | Çox təəccüblənmək, heyrətlənmək. | to be left open-mouthed, stunned | çox təəccüblənmək | Bu xəbəri eşidəndə ağzım açıq qaldı. | I was stunned when I heard the news. | colloquial | high | heyrətlənmək |
+əli boşa çıxmaq | verb | İstədiyini əldə edə bilməmək. | to come away empty-handed | heç nə əldə etməmək | Bütün günü axtardım, amma əlim boşa çıxdı. | I searched all day but came away empty-handed. | colloquial | high | |
+qanı qaralmaq | verb | Çox kədərlənmək, əhvalı pozulmaq. | to be upset, feel down | çox kədərlənmək | Bu xəbəri eşidəndə qanım qaraldı. | I was upset when I heard the news. | colloquial | high | kədərlənmək |
+dili tutulmaq | verb | Heyrətdən və ya qorxudan danışa bilməmək. | to be tongue-tied, speechless | danışa bilməmək | Onu görəndə dilim tutuldu. | I was speechless when I saw them. | colloquial | high | |
+əli əlinə dəyməmək | verb | Çox tələsmək, işdən başını qaldıra bilməmək. | to be rushed off one's feet | çox məşğul olmaq | Bu gün əlim əlimə dəymir. | I'm rushed off my feet today. | colloquial | high | |
+işdən çıxarmaq | verb | Birini işdən azad etmək. | to fire, dismiss from a job | işdən azad etmək | Onu işdən çıxardılar. | They fired them. | standard | high | işdən qovmaq |

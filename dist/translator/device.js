@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=3549800a2b1b1b0e';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a1da390fa1dd4e72';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -316,12 +316,22 @@ function embeddedQuestion(text) {
 const discourse = new Map([
  ['iş elə gətirdi ki','As it happened'],['düzünü desəm','To be honest'],
  ['sözün düzü','To tell the truth'],['bildiyimə görə','As far as I know'],
- ['deyilənə görə','Reportedly']
+ ['deyilənə görə','Reportedly'],
+ // Spoken openers the model drops or garbles (neynək: dropped; əşi: repeated "no").
+ ['neynək','Oh well'],['nə etmək olar','Oh well'],['əşi','Come on'],['yox əşi','No way'],['vallah','Honestly'],
+ ['canım','Darling'],['qurban olum','Darling'],['afərin','Well done'],['afərin sənə','Well done'],['əhsən','Well done'],
+ ['qısası','In short'],['bir sözlə','In short'],['boş ver','Forget it'],['eybi yox','Never mind'],['eybi yoxdur','Never mind'],
+ ['ay sağ ol','Oh, thank you'],['mənə nə','What do I care'],['səndən nə gizlədim','To be honest'],
+ ['xeyirli olsun','Congratulations'],['gözün aydın','Congratulations'],['gözünüz aydın','Congratulations'],
+ ['ayıbdır','Shame on you'],['özündən muğayat ol','Take care of yourself'],['özünüzdən muğayat olun','Take care of yourselves'],['özünə yaxşı bax','Take care of yourself'],['özünüzə yaxşı baxın','Take care of yourselves'],['ayıbdı','Shame on you'],['ayıb olsun','Shame on you'],
+ ['əlinə sağlıq','Thank you'],['əlinizə sağlıq','Thank you'],['səhv etmirəmsə',"If I'm not mistaken"],['yanılmıramsa',"If I'm not mistaken"]
 ]);
 // These introduce a finite clause in speech, often without a written comma.
 const spokenLeads=new Map([
  ['mənə elə gəlir ki','It seems to me that'],['düşünürəm ki','I think'],
- ['deyək ki',"Let's say"],['tutaq ki','Suppose'],['çox güman ki','Most likely,']
+ ['deyək ki',"Let's say"],['tutaq ki','Suppose'],['çox güman ki','Most likely,'],
+ ['səhv etmirəmsə',"If I'm not mistaken,"],['yanılmıramsa',"If I'm not mistaken,"],
+ ['de görüm','Tell me,'],['deyin görüm','Tell me,']
 ]);
 const requests = new Map(Object.entries({
  opening:'open',closing:'close',waiting:'wait',sending:'send',telling:'tell',calling:'call',
@@ -349,11 +359,11 @@ function prepare(text,source,clarify,clauseReading,forms,construction) {
  if(frame)return {input:clarify(frame.input,source),frame};
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
- const spoken=source==='az' && /^(mənə elə gəlir ki|düşünürəm ki|deyək ki|tutaq ki|çox güman ki)(?:,\s*|\s+)([\s\S]+)$/iu.exec(text.trim());
- if(spoken)return {input:clarify(spoken[2],source),intro:spokenLeads.get(spoken[1].toLocaleLowerCase('az')),spoken:true};
+ const spoken=source==='az' && /^(mənə elə gəlir ki|düşünürəm ki|deyək ki|tutaq ki|çox güman ki|səhv etmirəmsə|yanılmıramsa|de görüm|deyin görüm)(?:,\s*|\s+)([\s\S]+)$/iu.exec(text.trim());
+ if(spoken)return {input:clarify(spoken[2],source),intro:spokenLeads.get(spoken[1].toLocaleLowerCase('az')),spoken:true,clause:spoken[2]};
  const intro=lead && discourse.get(lead[1].toLocaleLowerCase('az'));
  const sourceSentence=intro?lead[2]:question || (source==='en' && politeRequest(text)) || text;
- return {input:clarify(sourceSentence,source),intro,question};
+ return {input:clarify(sourceSentence,source),intro,question,clause:intro?lead[2]:''};
 }
 function finish(text,source,prepared,raw,restoreTerms) {
  if (!raw) throw Error('No translation returned.');
@@ -361,7 +371,9 @@ function finish(text,source,prepared,raw,restoreTerms) {
  let answer=restoreTerms(text,raw,source);
  if (prepared.frame) return prepared.frame.render(answer);
  if (intro) {
-  const clause=answer.replace(/^(The|My|Our|We|He|She|They|You|It|There|This|That)(?=\s)/u,word=>word.toLowerCase());
+  // After the opener, keep a capital only for I or a name that is capitalized in the source clause too.
+  const named=/^\p{Lu}/u.test(prepared.clause||'')&&!/^(?:It|It['’]s|The|There|This|That|These|Those|We|He|She|They|You|My|Our|Your|His|Her|Their|A|An|In|At|On|To|From|With|Yesterday|Today|Tomorrow|Now|Everything|Everyone|Nobody|Nothing|What|Why|How|Where|When|Who|Don['’]t|Do|Does|Is|Are|Can|Let['’]s)(?=[\s,]|$)/u.test(answer);
+  const clause=named?answer:answer.replace(/^(\p{Lu})(\p{Ll}*)(?=[\s,'’.!?]|$)/u,(word,first,rest)=>word==='I'?word:first.toLowerCase()+rest);
   return intro+(prepared.spoken?' ':', ')+clause;
  }
  if (source==='az' && /\bxahiş edirik[.!]?$/iu.test(text.trim()))
@@ -383,7 +395,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=44618824a4fcb8dc').catch(()=>null);
+const loadContext=()=>import('./context.js?v=a9ee86b5e089032d').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -427,7 +439,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=9547867a6f3eac4b');
+   const rules=await import('./rule-engine.js?v=c3e1fa245da0bcc5');
    known=await rules.translateClause(standard,source,reviewed);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));

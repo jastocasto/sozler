@@ -1,12 +1,13 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=45dcc85e6ec3c83a';
-export {messageSpans,chatClause,communityTitle} from './conversation.js?v=d61f99f42c6d1c71';
+export {messageSpans,chatClause,communityTitle} from './conversation.js?v=e41b1611654689e3';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=18021b59e5a0ea7e';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=27170fd0d159e8f7';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=d13020153403ae43';
+import {personalNames,fromAz,knownAzForm} from './transfer-lexicon.js?v=87437ae481fd1ea0';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -96,7 +97,77 @@ const az = [
  [/(^|[^\p{L}\p{M}])([\p{L}\p{M}]{3,}) öncəsi(?![\p{L}\p{M}])/giu,stem=>{
   const vowels=stem.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu)||['a'];
   return stem+(/[aıou]/u.test(vowels[vowels.length-1])?'dan':'dən')+' əvvəl';
- }]
+ }],
+ // Chat spellings the model misreads (nətərsən: "what do you do", nağayrırsan: "are you naughty").
+ words('nətərsən','necəsən'),words('nətərsiz','necəsiz'),words('nətərsiniz','necəsiniz'),words('nətəri','necə'),words('nətər','necə'),
+ words('nağayrırsan|nağayırırsan|nağayırsan|naqayrırsan','nə edirsən'),words('nağayrırsız|nağayırırsınız|nağayrırsınız','nə edirsiniz'),
+ words('nolub','nə olub'),words('nooldu','nə oldu'),
+ // Spoken first-person plural future (gedəcik, deməyəciyik) reads as the written form.
+ [/(^|[^\p{L}\p{M}])([\p{L}\p{M}]{2,}?(?:y?[aə]c)(?:[ıi]q|[ıi]k|[ıi]y[ıi]k|[ıi]y[ıi]q))(?![\p{L}\p{M}])/giu,word=>{
+  if(/^(?:azacı[qk]|balacı[qk]|kiçicik|küçəcik|ucacı[qk]|incəcik|nazikcik)$/iu.test(word))return word;
+  return word.replace(/([aə])c(?:[ıi]q|[ıi]k|[ıi]y[ıi]k|[ıi]y[ıi]q)$/u,(_,v)=>v==='a'?'acağıq':'əcəyik');
+ }],
+ // Yanılmaq (to be mistaken) reads as "sorted" or "burned"; səhv etmək keeps tense and person.
+ [/(^|[^\p{L}\p{M}])(yanıl(?:[ıi]r|d[ıi]|m[ıa]|m[ıi]ş|[ıi]b|[aə]c|s[aə]|[aə]r)?[\p{L}]*)(?![\p{L}\p{M}])/giu,word=>{
+  const suffix=word.slice(5).replace(/ı/gu,'i').replace(/a/gu,'ə').replace(/q/gu,'k').replace(/ğ/gu,'y');
+  if(!suffix)return 'səhv et';
+  return 'səhv '+(/^[iəeüö]/u.test(suffix)?'ed':'et')+suffix;
+ }],
+ // Yiyə (owner) in speech: buranın yiyəsi var? The model knows sahib.
+ [/(^|[^\p{L}\p{M}])(yiyə(?:si|sidir|sinin|sinə|sini|siz|m|miz|n))(?![\p{L}\p{M}])/giu,word=>'sahib'+word.slice(4).replace(/^si/u,'i').replace(/^m$/u,'im').replace(/^miz$/u,'imiz').replace(/^n$/u,'in')],
+ // A matter that "closes" is settled.
+ words('məsələ bağlandı','məsələ həll olundu'),
+ // Bir yerdə before a "let us" verb means together, not somewhere.
+ [/(^|[^\p{L}\p{M}])(bir yerdə)(?=\s+[\p{L}]+(?:aq|ək|yaq|yək|arıq|ərik)(?![\p{L}\p{M}]))/giu,'birlikdə'],
+ // Endirim reads as "drop it" or "give it a go"; güzəşt is read as a discount.
+ [/(^|[^\p{L}\p{M}])(endirim)(?=(?:lər|i|ə|də|dən|li|in|lərə|ləri)?(?![\p{L}\p{M}]))/giu,'güzəşt'],
+ // Təzə before a bought or new thing is yeni; təzə alone keeps "fresh" or "just".
+ [/(^|[^\p{L}\p{M}])(təzə)(?=\s+(?:ev|maşın|telefon|mənzil|iş|paltar|ayaqqabı|kompüter|velosiped|dost|qonşu|müəllim|il)(?:[\p{L}]*)(?![\p{L}\p{M}]))/giu,'yeni'],
+ // Everyday commands and replies.
+ words('qalın geyin','isti paltar geyin'),words('qalın geyinin','isti paltar geyinin'),
+ [/(^|[^\p{L}\p{M}])(səs sal(?:ma|mayın|mayaq|ır|ırlar|ırsan|dı|dılar))(?![\p{L}\p{M}])/giu,word=>'səs-küy '+word.slice(4)],
+ words('hələ tezdir','hələ erkəndir'),
+ words('uç burdan|uç buradan','rədd ol buradan'),words('rəd ol','rədd ol'),
+ [/(^|[^\p{L}\p{M}])(işim var)(?=\s*[.!…]|\s*$)/giu,'məşğulam'],
+ [/(^|[^\p{L}\p{M}])(özün bil(?:ərsən)?)(?=\s*[.!…]|\s*$)/giu,'qərar sənindir'],
+ words('ayıbdı','ayıbdır'),
+ // Guya at the start of a clause is "supposedly, as if".
+ [/(^|[.!?]\s+)(guya(?: ki)?)(?=\s)/giu,'sanki'],
+ // A finite yatıb at the end of a clause is "is asleep", not an order.
+ [/(^|[^\p{L}\p{M}])(yatıb(?:lar)?)(?=\s*[,.!?…]|\s*$)/giu,word=>'yatır'+word.slice(5)],
+ // A subjectless "you have (done)" at the end of a statement can read as negative (Yeni ev almısınız: "didn't buy").
+ [/(^|(?:^|[.!]\s+|,\s+))((?![^.!?]*(?:^|\s)(?:sən|siz|səni|sizi)(?:\s|$))[^.!?,]*?\s\p{Ll}+(?<!m[aə])m[ıiuü]ş?(san|sən|sınız|siniz|sunuz|sünüz))(?=\s*[.!]|\s*$)/gu,
+  (clause,ending)=>(/^s[ıiuü]n/u.test(ending)?'siz ':'sən ')+clause[0].toLocaleLowerCase('az')+clause.slice(1)],
+ // An idiom of fear read as plain wording after qorxudan says it twice.
+ [/(^|[^\p{L}\p{M}])(qorxudan çox qorx)(?=\p{L})/giu,'çox bərk qorx'],
+ // Kefim yoxdur: I'm not in the mood.
+ [/(^|[^\p{L}\p{M}])(kef(?:im|in|i|imiz|iniz|ləri))(?=\s+yox)/giu,word=>'həvəs'+word.slice(3)],
+ // Ərköyün (spoiled) and tamahkar (greedy) are words the model does not know.
+ [/(^|[^\p{L}\p{M}])(ərköyün)(?=[\p{L}]*(?![\p{L}\p{M}]))/giu,'korlanmış'],
+ [/(^|[^\p{L}\p{M}])(tamahkar[\p{L}]*)(?![\p{L}\p{M}])/giu,word=>'acgöz'+word.slice(8).replace(/[aı]/gu,v=>v==='a'?'ə':'ü').replace(/[ui]/gu,'ü')],
+ // Bircə is "just, only": the model reads it as a name.
+ words('bircə dəqiqə','bir dəqiqə'),words('bircə','yalnız'),
+ // Spoken words the model misreads (YouTube speech, Dec 17 2026).
+ // Tənha is lonely, not a slur; qaşqabaqlı is sulky.
+ [/(^|[^\p{L}\p{M}])(tənha(?:yam|yıq|san|sınız|dır|lar)?)(?![\p{L}\p{M}])/giu,word=>'yalnız'+word.slice(5).replace(/^y/u,'').replace(/^ı/u,'a')],
+ [/(^|[^\p{L}\p{M}])(qaşqabaqlı[\p{L}]*)(?![\p{L}\p{M}])/giu,word=>'kefsiz'+word.slice(10).replace(/[aı]/gu,v=>v==='a'?'ə':'i')],
+ // Mən öləm: I swear. Düz deyirəm: I'm telling the truth.
+ words('mən öləm','and içirəm'),words('öləm ki','and içirəm ki'),words('düz deyirəm','doğru deyirəm'),
+ // Bir dayan: wait a second. Dəymə ona: leave him alone.
+ [/(^|[^\p{L}\p{M}])(bir dayan(?:ın)?)(?=\s*[,.!…]|\s*$)/giu,word=>/ın$/u.test(word)?'bir dəqiqə gözləyin':'bir dəqiqə gözlə'],
+ [/(^|[^\p{L}\p{M}])(dəymə(?:yin)? (?:ona|onlara|mənə|uşağa))(?![\p{L}\p{M}])/giu,word=>(/yin/u.test(word)?'toxunmayın ':'toxunma ')+word.replace(/^\S+\s/u,'')],
+ [/(^|[^\p{L}\p{M}])(qoy rahat olsun)(?![\p{L}\p{M}])/giu,'qoy rahat qalsın'],
+ // Əşi, keç bunları: forget all that.
+ [/(^|[^\p{L}\p{M}])(keç (?:bunları|onları|bunu|onu))(?=\s*[,.!…]|\s*$)/giu,word=>'unut '+word.slice(4)],
+ // Köməyin dəydi: your help came in handy.
+ [/(^|[^\p{L}\p{M}])(köməy(?:in|iniz|i|im) dəydi)(?![\p{L}\p{M}])/giu,word=>word.replace(/dəydi$/u,'faydalı oldu')],
+ // Onun rəsmi is his drawing, not "his official".
+ [/(^|[^\p{L}\p{M}])((?:onun|sənin|mənim|bizim|sizin|uşağın|qızın|oğlun) rəsmi(?:dir)?)(?![\p{L}\p{M}])/giu,word=>word.replace(/ rəsmi(dir)?$/u,(_,dir)=>' çəkdiyi şəkil'+(dir?'dir':''))],
+ // Sən demə at the start of a clause: it turns out.
+ [/(^|[.!?]\s+|,\s+)(sən demə,?)(?=\s+\p{L}+\s+\p{L})/giu,'məlum olur ki,'],
+ // İmtahan yaxşı keçsin: a wish that it goes well.
+ [/(^|[^\p{L}\p{M}])(\p{L}+ (?:yaxşı|uğurlu|xoş) keçsin)(?![\p{L}\p{M}])/giu,word=>{const [noun,how]=word.split(' ');return 'ümid edirəm '+noun.toLocaleLowerCase('az')+' '+how+' keçəcək';}],
+ words('yaxşı yadıma saldın','yaxşı ki mənə xatırlatdın'),words('yadıma saldın','mənə xatırlatdın'),words('yadıma saldınız','mənə xatırlatdınız')
 ];
 
 // An affirmative instruction can end with a second instruction in an -ing clause.
@@ -233,6 +304,148 @@ function standInPlaces(text){
  return text;
 }
 
+// Azerbaijani first names the model reads as words (Əli: "the hand", Rəşad:
+// "the picture", Günel: "the day"). Each stands in as an English name with
+// the same vowel harmony and final sound, so the case ending still fits, and
+// the romanized name goes back after. A name that is also a common word
+// (Bahar, Səma, Lalə) counts only inside a sentence, where the capital shows it.
+const nameStandIns={back_v:[['Anna','Anna'],['Mariya','Maria']],back_c:[['Ryan','Ryan'],['Jonatan','Jonathan']],round_v:[['Bruno','Bruno'],['Marko','Marco']],
+ round_c:[['Bob','Bob'],['Tom','Tom']],front_v:[['Heidi','Heidi'],['Sofi','Sofi|Sophie']],front_c:[['Peter','Peter'],['Daniel','Daniel']]};
+const nameEndings=['','nın','nin','nun','nün','ın','in','un','ün','nı','ni','nu','nü','ı','i','u','ü','ya','yə','a','ə',
+ 'da','də','dan','dən','yla','ylə','la','lə','gil','gilə','gildə','gildən','lar','lər','dır','dir','dur','dür','dı','di','du','dü','ydı','ydi','ydu','ydü'];
+// Names that are also everyday words count as names only inside a sentence or before a title (Vüqar müəllim).
+const wordNames=new Set(('murad nigar vüqar fidan lalə kamal adil vaqif sadiq kərim arif nadir aslan elxan ilqar ziya polad mehman mübariz vəfa şəfa ülvi '+
+ 'aydın ümid arzu sevinc bahar səma günəş ulduz nur gül ilham xəyal səadət şirin zəfər mələk pəri nərgiz maral ceyran könül ayna damla inci zümrüd almaz '+
+ 'səda nicat röya gülnar sona aqil kamil natiq zahid mahir məsud cəlal camal həbib hafiz izzət xəzər şahin elnur vüsal təranə qalib azad vahid sabit rauf fuad yaşar '+
+ 'aqşin tofiq seymur ramil anar emin elçin rəhim rəsul məlik şərif nəbi əsəd tahir zakir habil qabil fazil salman ruslan çinarə günay aytac ayan').split(' '));
+// Of those, the ones whose everyday sense rarely opens a sentence count there too.
+const openingNames=new Set(('murad nigar vüqar fidan kamal vaqif sadiq kərim nadir elxan ilqar polad mehman mübariz natiq zahid mahir məsud həbib hafiz izzət '+
+ 'tahir zakir fazil rauf fuad tofiq seymur ramil anar emin elçin rəhim rəsul şərif nəbi əsəd habil qabil salman ruslan aqşin aqil kamil cəlal camal vüsal '+
+ 'təranə günay aytac elnur rəşad nicat röya gülnar').split(' '));
+const nameWord=/(^|[^\p{L}\p{M}'’])(\p{Lu}[\p{Ll}\p{M}]{1,20})(?=$|[^\p{L}\p{M}])/gu;
+const romanLetters={Ə:'A',ə:'a',Ü:'U',ü:'u',Ö:'O',ö:'o',Ğ:'Gh',ğ:'gh',Ş:'Sh',ş:'sh',Ç:'Ch',ç:'ch',X:'Kh',x:'kh',C:'J',c:'j',Q:'G',q:'g',I:'I',ı:'i',İ:'I'};
+const romanName=name=>[...name].map(ch=>romanLetters[ch]??ch).join('');
+function nameClass(name){
+ const low=name.toLocaleLowerCase('az'),vowel=low.match(/[aəıioöuüe]/gu)?.at(-1),open=/[aəıioöuüe]$/u.test(low);
+ if(!vowel||/[öü]/u.test(vowel))return null;
+ if(/[ou]/u.test(vowel))return open?'round_v':'round_c';
+ return (/[aı]/u.test(vowel)?'back':'front')+(open?'_v':'_c');
+}
+// Common names win an ambiguous split (Leylanı: Leyla-nı, not the rare Leylan-ı).
+const commonNames=new Set(('leyla aynur aysel günel nigar ləman səbinə nərmin aytən fidan lalə günay ülviyyə sevinc gülnar röya aygün səmra nurlan kamran '+
+ 'orxan rəşad murad tural elvin elnur fərid samir nicat ramil tofiq anar elçin zaur cavid kənan toğrul emil əli vəli vüqar rauf fuad ruslan seymur aqşin '+
+ 'ülvi mehman elşən elmar rövşən namiq elşad nail kamal vaqif rəhim həsən hüseyn məmməd əhməd yusif ibrahim ismayıl nadir polad zeynəb fatimə mələk aişə '+
+ 'xədicə zəhra nərgiz şəbnəm səadət kəmalə cəmilə gülşən tamilla nailə vüsalə təranə rəna sona pərvin nəzrin aytac gülnarə şəhla sevda nuray aylin '+
+ 'nilufər elmira esmira mətanət afaq xumar mehriban ülkər samirə aidə arzu aydın bahar ilham ümid ulduz').split(' '));
+// Names that the dictionary's own text uses mostly as ordinary words (əvvəl, buran, salam).
+const wordyNames=new Set('bircə tək təkcə yalnız novruz bayram qurban ramazan eyni ibarət üzrə əvvəl sevən dalğa nail quşu said dilli qılınc qalxan duran rain salam bağı saman balaban rail anat səyahət balası fikrin radar isi haqqı amin sait ildırım qotaz ram xanım oğuz ehtimal qırqovul malı babalı çaylı mixək nabat atalı isin fəsil anası sayıb sərv cəmi əmri pərvər marks sail tapılan taclı iqlimə sayalı səma atalar qaytaran dözən pəncəli mülkü zəngi hicri rənginə yengə baki qızılgül elçi torağay aruz qanı alışan kalam elminə illər soylu mirvari ruhiyyə zalı bəndi istəməz xanı nübar məntiqə sahilə aya rahib mürid elin katibə noğul krım daşdan sədəf ziba dostu naminə xeyri çəməni əmən mayıl temir raid sevgilim təsvirə cığalı əlif sidqi fədai sayqa yaşa bələdiyyə sünbülə bəhri razi türkmən minkir səmən xəmsə nazil rabid gülən samuray uluq cəhdi küsən şamı cövhəri afərin minbaşı odabaşı rahibə toybəyi zərbaf demir terzi dayıdostu hacıxanım verdi mövsümə şərəfə buran innab rəngin babası qızlar sanı tacik'.split(' '));
+function splitName(word){
+ let best=null;
+ for(let cut=word.length;cut>=2;cut--){
+  const stem=word.slice(0,cut),rest=word.slice(cut),low=stem.toLocaleLowerCase('az');
+  if(!nameEndings.includes(rest)||!personalNames.has(low))continue;
+  if(commonNames.has(low))return {stem,rest};
+  best??={stem,rest};
+ }
+ return best;
+}
+// The first name of each kind, in source order, with its stand-in.
+function namesIn(text){
+ const used=new Set(),found=[];
+ for(const match of text.matchAll(nameWord)){
+  const word=match[2],index=match.index+match[1].length,parts=splitName(word);
+  if(!parts||azPlaces.has(parts.stem)||standInWords.has(parts.stem))continue;
+  const before=text.slice(0,index);
+  const head=before.replace(/[\s"«“'‘(—–-]+$/u,''),opening=!head||/[.!?…:]$/u.test(head);
+  const after=text.slice(index+word.length),stemLow=parts.stem.toLocaleLowerCase('az');
+  const titled=/^\s+(?:müəllim|xanım|bəy|həkim|dayı|əmi|bibi|xala|ağa|can)(?![\p{L}\p{M}])/iu.test(after);
+  // A capital after a word-name makes a title (Ali Məhkəmə), unless it is a name or surname too.
+  const next=/^\s+(\p{Lu}[\p{Ll}\p{M}]+)/u.exec(after)?.[1],nextTitle=next&&!splitName(next)&&!/(?:ov|ova|yev|yeva|li|lı|lu|lü|zadə)(?:[\p{Ll}]{0,4})$/u.test(next);
+  const wordLow=word.toLocaleLowerCase('az');
+  if(/^(?:inşallah|maşallah|allah|bismillah|xudaya|ilahi)/u.test(wordLow))continue;
+  // A form of an everyday word (Əlim: my hand, Buranın: of this place) is no name, unless the name is a common one.
+  const pure=!fromAz(stemLow)&&!wordyNames.has(stemLow)&&!/(?:stan|iya|ya)$/u.test(stemLow)&&(commonNames.has(stemLow)||!knownAzForm(wordLow));
+  if(!titled&&!pure&&((opening&&!openingNames.has(stemLow))||!wordNames.has(stemLow)||nextTitle))continue;
+  const kind=nameClass(parts.stem);
+  if(!kind)continue;
+  // Two names of one kind take the two stand-ins; one already in the text is skipped.
+  const free=nameStandIns[kind].filter(([az,en])=>!used.has(en)&&!new RegExp('(?:^|[^\\p{L}])(?:'+az+'|'+en+')','u').test(text));
+  if(!free.length)continue;
+  const [standAz,standEn]=free[0];
+  used.add(standEn);found.push({...parts,kind,word,index,standAz,standEn,english:romanName(parts.stem)});
+ }
+ return found;
+}
+const standInWords=new Set(Object.values(nameStandIns).flat().map(([az])=>az));
+const nameGenitive={back_v:'nın',back_c:'ın',round_v:'nun',round_c:'un',front_v:'nin',front_c:'in'};
+const gilHome={'gil':' ailəsi','gilə':' evinə','gildə':' evində','gildən':' evindən'};
+function standInNames(text){
+ for(const {word,rest,standAz,index,kind} of namesIn(text).sort((a,b)=>b.index-a.index)){
+  // Əligildə: at Ali's (house); the model does not know -gil.
+  const tail=gilHome[rest]?nameGenitive[kind]+gilHome[rest]:rest;
+  text=text.slice(0,index)+standAz+tail+text.slice(index+word.length);
+ }
+ return text;
+}
+// Anamgilə, xalamgildə: to or at a relative's home. The model does not know -gil.
+function kinHomes(text){
+ return text.replace(/(^|[^\p{L}\p{M}])((?:ana|ata|nənə|baba|xala|bibi|dayı|əmi|bacı|qardaş|dost|qonşu|baldız|qayın|qayn|elti|yeznə)(?:m|n|mız|miz|nız|niz|ım|ın|ımız|ınız|im|in|imiz|iniz|um|un|umuz|unuz))gil(ə|də|dən)(?![\p{L}\p{M}])/giu,(_,start,kin,kase)=>{
+  const vowel=kin.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu).at(-1);
+  const gen={a:'ın',ı:'ın',o:'un',u:'un',ö:'ün',ü:'ün'}[vowel]||'in';
+  return start+kin+gen+' evi'+({'ə':'nə','də':'ndə','dən':'ndən'})[kase.toLocaleLowerCase('az')];
+ });
+}
+// In-law words the model does not know (baldızım: "my sister", eltim: "the hand").
+// Each stands in as the plain kin word with the same owner; "-in-law" goes back after.
+const inLaws=[
+ [/^(baldız)(ım|ın|ı)(?=[aəıiuü]|[dl]|$)/u,'bacı','sister'],
+ [/^(elti)(m|n|si)(?=[aəıiuü]|[dln]|$)/u,'bacı','sister'],
+ [/^(qayn|qayın)(ım|ın|ı)(?=[aəıiuü]|[dl]|$)/u,'qardaş','brother'],
+ [/^(yeznə)(m|n|si)(?=[aəıiuü]|[dln]|$)/u,'qardaş','brother'],
+ [/^(bacanağ)(ım|ın|ı)(?=[aəıiuü]|[dl]|$)/u,'qardaş','brother'],
+ [/^(qayınata|qaynata)(m|n|sı)(?=[aəıiuü]|[dln]|$)/u,'ata','father'],
+ // Xala and bibi (aunts) stand in as dayı, which the model reads as uncle; aunt goes back after.
+ [/^(xala)(m|n|sı)(?=[aəıiuü]|[dln]|$)/u,'dayı','uncle','aunt'],
+ [/^(bibi)(m|n|si)(?=[aəıiuü]|[dln]|$)/u,'dayı','uncle','aunt']
+];
+const ownerOf=(poss,vowelFinal)=>{const p=poss.replace(/^[ıiuü](?=[mn])/u,'').replace(/^s?[ıi]$/u,'ı');return p==='ı'?(vowelFinal?'sı':'ı'):p;};
+const backCase=tail=>tail.replace(/[əiü]/gu,v=>({ə:'a',i:'ı',ü:'u'})[v]).replace(/^n(?=[ıa])/u,'n');
+function inLawsIn(text){
+ const found=[];
+ for(const match of text.matchAll(/(^|[^\p{L}\p{M}])(\p{L}+)/gu)){
+  const word=match[2],low=word.toLocaleLowerCase('az');
+  for(const [pattern,plain,english,back] of inLaws){
+   const m=pattern.exec(low);
+   if(!m)continue;
+   const tail=low.slice(m[0].length);
+   if(tail&&!/^(?:a|ə|ı|i|ın|in|nın|nin|da|də|dan|dən|la|lə|na|nə|nı|ni|nda|ndə|ndan|ndən|dır|dir|gil)$/u.test(tail))break;
+   let owner=ownerOf(m[2],/[aə]$/u.test(plain));
+   if(owner==='ı'&&/[aıoue]$/u.test(plain))owner='sı';
+   if(!/[aəıiouöü]$/u.test(plain)&&/^[mn]/u.test(owner))owner='ı'+owner;
+   found.push({word,index:match.index+match[1].length,plain:plain+owner+backCase(tail),stem:plain,english,back});
+   break;
+  }
+ }
+ return found;
+}
+function standInLaws(text){
+ for(const {word,index,plain,stem} of inLawsIn(text).reverse()){
+  if(new RegExp('(?:^|[^\\p{L}])'+stem+'(?:m|n|sı|ım|ın|ı|mız|ımız|lar)?(?![\\p{L}])','iu').test(text))continue;
+  const value=word[0]!==word[0].toLocaleLowerCase('az')?plain[0].toLocaleUpperCase('az')+plain.slice(1):plain;
+  text=text.slice(0,index)+value+text.slice(index+word.length);
+ }
+ return text;
+}
+
+// Xəzər dənizi is the Caspian; it stands in as the Black Sea, which the model knows.
+const caspianCases={'':'','n':'n','nin':'n','nə':'ə','ndə':'də','ndən':'dən','ni':'i'};
+function standInCaspian(text){
+ // Xəzər Universiteti is Khazar University; Harvard stands in for it.
+ text=text.replace(/(^|[^\p{L}])Xəzər (?=Universitet)/gu,'$1Harvard ');
+ text=text.replace(/(^|[^\p{L}])Xəzər(ə|də|dən|in)(?![\p{L}\p{M}])(?!\s+\p{Lu})/gu,(_,start,ending)=>start+'Xəzər dənizi'+({'ə':'nə','də':'ndə','dən':'ndən','in':'nin'})[ending]);
+ return text.replace(/(^|[^\p{L}])Xəzər dənizi(nin|nə|ndə|ndən|ni|n)?(?![\p{L}\p{M}])/gu,(_,start,ending='')=>start+'Qara dəniz'+caspianCases[ending]);
+}
+
 export function clarify(text,source,{inferQuestion=true}={}) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
@@ -247,7 +460,7 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   text=markPerfectQuestion(expandSpokenForms(spokenCompounds(text)));
   // Idioms and slang read as plain wording in the same tense and person (başımı itirdim: çaşıb qaldım).
   text=readAzerbaijaniIdioms(text).text;
-  text=standInPlaces(text);
+  text=standInPlaces(standInNames(standInLaws(kinHomes(standInCaspian(text)))));
  }else text=readEnglishIdioms(text);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
@@ -319,6 +532,37 @@ export function restoreTerms(sourceText,target,source) {
    const form=/(?:^|[^\p{L}])bibi(m|n|si|miz|niz)?(?![\p{L}])/iu.exec(sourceText)[1]?.toLocaleLowerCase('az');
    target=target.replace(/\bBibi\b/u,(word,offset)=>{const value=own[form]||'the aunt';return offset===0?value[0].toUpperCase()+value.slice(1):value;});
   }
+  // Put "-in-law" back on each kin word that stood in for an in-law.
+  for(const {stem,english,back} of inLawsIn(kinHomes(sourceText))){
+   const plainAt=sourceText.search(new RegExp('(?:^|[^\\p{L}])'+stem+'(?:m|n|sı|ım|ın|ı|mız|ımız|lar)?(?![\\p{L}])','iu'));
+   if(plainAt>=0){
+    // Both the kin word and the in-law: mark the one in the in-law's place when the model gave two.
+    const lawAt=inLawsIn(kinHomes(sourceText)).find(x=>x.stem===stem).index;
+    if((target.match(new RegExp('\\b'+english+'\\b(?!-in-law)','giu'))||[]).length===2){
+     let n=0;const pick=lawAt>plainAt?1:0;
+     target=target.replace(new RegExp('\\b('+english+')\\b(?!-in-law)','giu'),w=>n++===pick?(back?(w[0]==='U'?'Aunt':'aunt'):w+'-in-law'):w);
+    }
+    continue;
+   }
+   target=back?target.replace(new RegExp('\\b'+english+'(s?)\\b','iu'),(w,plural)=>(w[0]==='U'?'Aunt':'aunt')+plural):target.replace(new RegExp('\\b('+english+')(?!-in-law)\\b','iu'),'$1-in-law');
+  }
+  // An aunt who stood in as an uncle stays "she" when no man is named beside her.
+  if(/\baunt\b/iu.test(target)&&!/(?:^|[^\p{L}])(?:dayı|əmi|ata|baba|qardaş|oğl|oğul|ər(?:im|in|i)|kişi|yeznə|qayın|qayn)/iu.test(sourceText)){
+   const at=target.search(/\baunt\b/iu);
+   target=target.slice(0,at)+target.slice(at).replace(/\b(he|He|him|his|His)\b/gu,w=>({he:'she',He:'She',him:'her',his:'her',His:'Her'})[w]);
+  }
+  // Biri ilə yola getmək is to get along with someone.
+  if(/\p{L}(?:la|lə)\s+(?:heç\s+|yaxşı\s+)?yola (?:get|ged)/iu.test(sourceText))
+   target=target.replace(/\b(go|goes|went|going|gone|get|gets|got|getting)( (?:well |along ))?(?= with\b)/iu,(_,verb)=>({go:'get',goes:'gets',went:'got',going:'getting',gone:'got',get:'get',gets:'gets',got:'got',getting:'getting'})[verb.toLowerCase()]+' along');
+  if(/yola getmir/iu.test(sourceText)&&!/istəmir/iu.test(sourceText))target=target.replace(/\b(doesn['’]t|don['’]t) want to get along\b/u,'$1 get along');
+  // Anamla, atamla: with my mother, not with her mother.
+  for(const [az,en] of [['anam','mother'],['atam','father'],['bacım','sister'],['qardaşım','brother'],['arvadım','wife'],['ərim','husband'],['oğlum','son'],['qızım','daughter'],['nənəm','grandmother'],['babam','grandfather']])
+   if(new RegExp('(?:^|[^\\p{L}])'+az+'l[aə](?![\\p{L}])','iu').test(sourceText))target=target.replace(new RegExp('\\bwith (?:her|his|their) '+en+'\\b','u'),'with my '+en);
+  // -dan gəlirəm from a home or a workplace is coming from it.
+  if(/[dt][aə]n gəlir(?:əm|ik|sən|siz)?(?![\p{L}])/iu.test(sourceText))
+   target=target.replace(/\b(I['’]m|We['’]re|You['’]re) from (?=(?:my|our|your|the|his|her|their|\p{Lu}\p{Ll}+['’]s) (?:[\p{L}'’]+ )?(?:house|home|work|school|office|shop|market|place)\b)/u,'$1 coming from ');
+  // Bəyənmək a video or a post is to like it.
+  if(/(?:^|[^\p{L}])bəyən/iu.test(sourceText)&&/video|paylaşım|post|şəkil|kanal|səhifə/iu.test(sourceText))target=target.replace(/\b(L|l)ove\b/u,'$1ike');
   // Sabah on its own is tomorrow; the model often reads it as the morning.
   if(/(?:^|[^\p{L}])sabah(?:dır|dı|dırmı|kı)?(?![\p{L}])/iu.test(sourceText)&&!/səhər|sabahı|sabahın|sabahınız|sabahlar|xeyir/iu.test(sourceText)&&!/\btomorrow\b/iu.test(target))
    target=target.replace(/\bin the morning\b/u,'tomorrow');
@@ -327,6 +571,12 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/\b(?:was |were )?(?:barmed|freed|barked)\b/u,'barked');
   // Bişirdi is a single past act, not a habit; keep a named dish the model dropped.
   if(/(?:^|[^\p{L}])bişirdi/iu.test(sourceText)&&!/bişirərdi/iu.test(sourceText))target=target.replace(/\bused to (?:cook|make)\b/u,'cooked');
+  // Dolma is not a filling; name the kind the source names.
+  const dolma=/(?:^|[^\p{L}])(yarpaq|kələm|bibər|badımcan|pomidor)?\s*dolma/iu.exec(sourceText);
+  if(dolma&&!/\bdolma\b/iu.test(target)){
+   const kind={yarpaq:'vine leaf dolma',kələm:'cabbage dolma',bibər:'stuffed peppers',badımcan:'stuffed aubergines',pomidor:'stuffed tomatoes'}[(dolma[1]||'').toLocaleLowerCase('az')]||'dolma';
+   target=target.replace(/\b(?:(?:the|a) )?(?:(?:leaf|cabbage|pepper|vine) )?(?:fillings?|stuffings?|stuffed (?:leaves|cabbage))\b/iu,m=>(/^the /iu.test(m)?'':'')+kind);
+  }
   const dishes=[['dolma','dolma'],['plov','pilaf'],['qutab','qutab'],['düşbərə','dushbara'],['dovğa','dovga'],['şorba','soup'],['paxlava','pakhlava'],['şəkərbura','shekerbura']];
   for(const [az,en] of dishes){
    if(!new RegExp('(?:^|[^\\p{L}])'+az,'iu').test(sourceText)||new RegExp('\\b'+en+'\\b','iu').test(target))continue;
@@ -334,6 +584,38 @@ export function restoreTerms(sourceText,target,source) {
   }
   // Put each Azerbaijani place name back where its stand-in city came out.
   for(const {english,standEn} of placesIn(sourceText))target=target.replace(new RegExp('\\b'+standEn+'\\b','u'),english);
+  // Put each first name back where its stand-in came out; a dative name with de- is told.
+  for(const {english,standEn,rest} of namesIn(sourceText)){
+   target=target.replace(new RegExp('\\b(?:'+standEn+')\\b','u'),english);
+   if(/^gil[əd]/u.test(rest))target=target.replace(new RegExp('\\b((?:to|at|from) )'+english+"\\b(?!['’]s)",'u'),"$1"+english+"'s");
+   if(/^y?[aə]$/u.test(rest))target=target.replace(new RegExp('\\b(?:said|says|say) (?:to )?'+english+'\\b','u'),m=>m.replace(/\b(?:said|says|say) (?:to )?/u,w=>({said:'told ',says:'tells ',say:'tell '})[w.split(' ')[0]]));
+  }
+  if(/Xəzər Universitet/u.test(sourceText)&&!/Harvard/u.test(sourceText))target=target.replace(/\bHarvard\b/u,'Khazar');
+  if(/Xəzər(?: dənizi|ə|də|dən|in)(?![\p{L}\p{M}])/u.test(sourceText)&&!/Qara dəniz/iu.test(sourceText))target=target.replace(/\bBlack Sea\b/gu,'Caspian Sea');
+  if(/(?:^|[^\p{L}])kef(?:im|in|i|imiz|iniz|ləri)\s+yox/iu.test(sourceText))target=target.replace(/\bnot interested\b/u,'not in the mood');
+  // Yaxşı keçsin wishes it goes well.
+  if(/keçsin(?![\p{L}])/iu.test(sourceText))target=target.replace(/\bI hope (the|your|my|our) ([\p{L}]+) (?:will be good|will go well|is good|will pass well)\b/u,'I hope $1 $2 goes well');
+  // Onun rəsmi stood in as "the picture he took": it is a drawing.
+  if(/(?:onun|sənin|mənim|bizim|sizin|uşağın|qızın|oğlun) rəsmi/iu.test(sourceText))target=target.replace(/\bpicture (he|she|they|you|I|we) (?:took|made)\b/u,'drawing $1 made');
+  // Dəymə ona: leave him alone; qoy rahat olsun: let him be.
+  if(/dəymə(?:yin)? (?:ona|onlara|mənə|uşağa)/iu.test(sourceText))target=target.replace(/\bDon['’]t touch (it|him|her|them|me|the child)\b/u,'Leave $1 alone');
+  if(/qoy rahat (?:olsun|qalsın)/iu.test(sourceText))target=target.replace(/\blet (it|him|her|them) (?:relax|rest|be comfortable)\b/u,'let $1 be');
+  // Köməyin dəydi: your help came in handy.
+  if(/köməy\p{L}* dəydi/iu.test(sourceText))target=target.replace(/\bhas been (?:very )?helpful\b/u,'came in handy');
+  // Görüşə bilərik: can we meet, not "can we see you".
+  if(/görüş(?:ə|mək) (?:bilərik|olar)/iu.test(sourceText))target=target.replace(/\b(Can|can) (we|I) see you\b/u,'$1 $2 meet');
+  // Yaxşı ki at the start: good thing, not luckily.
+  if(/^\s*yaxşı ki,?\s/iu.test(sourceText))target=target.replace(/^Luckily,? /u,'Good thing ').replace(/^Fortunately,? /u,'Good thing ');
+  // Hələ tezdir: it is still early, not too early.
+  if(/(?:^|[^\p{L}])hələ (?:tez|erkən)dir/iu.test(sourceText))target=target.replace(/\btoo early\b/u,'still early');
+  // An article before a vowel (a owner) reads an.
+  target=target.replace(/(^|[^\p{L}'’])([Aa]) (?=(?:[aei]|o(?!ne\b|nce\b))\p{Ll})/gu,'$1$2n ');
+  // A short reply set in Title Case (Where Are You From?) reads as a sentence; names keep their capital.
+  const titled=target.trim().split(/\s+/u);
+  if(titled.length>=3&&titled.length<=9&&titled.every(w=>!/\p{L}/u.test(w)||/^[^\p{L}]*\p{Lu}/u.test(w))&&!/^\p{Lu}+[.!?]?$/u.test(target.trim().split(/\s+/u)[1]||'')){
+   const keep=new Set(['I',...namesIn(sourceText).map(n=>n.english),...placesIn(sourceText).map(p=>p.english),'Baku','Azerbaijan','God','Allah']);
+   target=target.replace(/(\s)(\p{Lu})([\p{Ll}'’]*)/gu,(m,space,first,rest)=>keep.has((first+rest).replace(/['’].*$/u,''))?m:space+first.toLowerCase()+rest);
+  }
   // Bakı is Baku, never Bangkok.
   if(/(?:^|[^\p{L}])bakı/iu.test(sourceText)&&!/bangkok/iu.test(sourceText))target=target.replace(/\bBangkok\b/gu,'Baku');
   // A meeting moved to a new date has been rescheduled, even if we do
@@ -356,6 +638,10 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/(^|[^\p{L}])(qəpik|qəpiyə|qəpiyi|qəpiyin|qəpikdən|qəpiklik)(?!\p{L})/giu,(_,prefix,coin)=>prefix+coins[coin.toLocaleLowerCase('az')]);
   }
  }
+ // A stray capital after a joining word (But Just listen) reads lower case.
+ target=target.replace(/\b(But|And|So|Or|but|and|so|or) (Just|Only|Even|Also|Then|Still)\b/gu,(_,join,word)=>join+' '+word.toLowerCase());
+ // A sentence that opens with a capital in the source opens with one in the translation.
+ if(/^\s*\p{Lu}/u.test(sourceText))target=target.replace(/^(\s*)(\p{Ll})/u,(_,space,first)=>space+first.toUpperCase());
  return target;
 }
 

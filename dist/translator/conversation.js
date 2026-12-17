@@ -131,7 +131,8 @@ export function chatClause(text,source){
   const head=intro[1].toLocaleLowerCase('az'),rest=intro[2];
   if(head.includes('xahiş')&&!/(?:[my][ıiuü]n|[ıiuü]n|m[aə])[.!]?$/iu.test(rest))return null;
   const lead=head.startsWith('bildiy')?'As you know, ':head==='amma'?'But ':head.startsWith('amma')?'But please, ':'Please ';
-  return framed(rest,answer=>lead+lowerLead(head.includes('xahiş')?answer.replace(/^please,?\s+/iu,''):answer));
+  const plain=answer=>/^\p{Lu}/u.test(rest)?answer:answer.replace(/^(\p{Lu})(\p{Ll}+)(?![\p{L}'’])/u,(w,f,r)=>f.toLowerCase()+r);
+  return framed(rest,answer=>lead+plain(lowerLead(head.includes('xahiş')?answer.replace(/^please,?\s+/iu,''):answer)));
  }
  if(/^allah (?:uzaq eləsin|eləməsin|etməsin|göstərməsin)$/iu.test(body))return {answer:'God forbid'+end};
  const retired=/^(?:(mən|sən|biz|siz|onlar) )?(?:pensiyaya|təqaüdə) çıxmış (?:(köhnə|təcrübəli) )?(\p{L}+)$/iu.exec(body);

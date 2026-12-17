@@ -71,6 +71,13 @@ function pair(az,en){
 for(const line of fs.readFileSync(path.join(__dirname,'content/translation/tatoeba-dev.tsv'),'utf8').trim().split(/\r?\n/)){
  const [from,to,az,en]=line.split('\t'); if(from==='aze_Latn'&&to==='eng')pair(az,en);
 }
+// Greetings and set phrases, with or without final punctuation; questions keep theirs.
+for(const line of fs.readFileSync(path.join(__dirname,'content/translation/everyday-phrases.tsv'),'utf8').split(/\r?\n/)){
+ if(!line.trim()||line.startsWith('#'))continue;
+ const [az,en]=line.split('\t');
+ if(az.endsWith('?')){pair(az,en);continue;}
+ for(const end of ['','.','!'])pair(az+end,en+end);
+}
 for (const n of ranked) if(Array.isArray(n.definitionExample)) pair(...n.definitionExample);
 for (const x of window.SozStudyContent) pair(x.az,x.en);
 for (const x of window.SozUsageEvidence.phrases){pair(x.phrase,x.english);pair(x.example,x.translation);}

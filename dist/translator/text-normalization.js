@@ -24,7 +24,7 @@ export async function spelling(text,lang){
   return replacement?asTyped(replacement,word,lang):raw;
  });
  const standard=lang==='az'?await readChatText(fixed):fixed;
- const {repairWord}=await import('./typos.js?v=20cd4d05ffc99f5d');
+ const {repairWord}=await import('./typos.js?v=6eff47deffa62df3');
  let attested=()=>false;
  if(lang==='az'){try{attested=(await import('./keyboard.js?v=00dcde52854c410f')).attestedWord||attested;}catch{}}
  const repaired=standard.replace(token,(raw,word)=>{
