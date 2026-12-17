@@ -1,7 +1,7 @@
 // Correct an unknown token only if a single common spelling is one keyboard edit away.
 // All exact dictionary headwords and productive noun/verb forms outrank a correction.
-import {lexicon,englishSpellings} from './lexicon-data.js?v=3f8c228b85631a66';
-import {lower,knownAzForm,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=3a81d923333a2f32';
+import {lexicon,englishSpellings} from './lexicon-data.js?v=2b97520cb75c1e1c';
+import {lower,knownAzForm,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=bb4f0160b57d2da0';
 const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
 const indexes={},cache={az:new Map(),en:new Map()};
 const attestedEnglish=new Set(englishSpellings.split(' '));

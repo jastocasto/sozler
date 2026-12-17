@@ -765,6 +765,11 @@ export function restoreTerms(sourceText,target,source) {
   if(/^\s*(?:\p{L}+\s+)?\p{L}+(?:y[ıiuü]m|[ıiuü]m)\s*\?\s*$/u.test(sourceText)&&!/(?:^|\s)(?:mənim|evim|adım)/iu.test(sourceText))target=target.replace(/^Let['’]s (\p{L}+)(.*)\?$/u,(m,v,rest)=>'Shall I '+v.toLowerCase()+rest+'?');
   if(/(?:^|\s)(?:edim|eləyim)\s*\?\s*$/iu.test(sourceText))target=target.replace(/^(?:Did I|Do I|Will I|I['’]ll|I will) (\p{L}+)(.*)\?$/u,(m,v,rest)=>'Shall I '+v.toLowerCase()+rest+'?');
   if(/(?:^|[^\p{L}])nağd/iu.test(sourceText)&&!/\bcash\b/iu.test(target))target=target.replace(/\b(I['’]ll|We['’]ll|You['’]ll) (?:give|pay) (?:the |you the )?money\b/u,'$1 pay in cash');
+  // A vlog opening: mən Elgün və mən ... is I'm Elgun, and I'm.
+  target=target.replace(/\bI (\p{Lu}\p{Ll}+) and I (?:am|are)\b/u,"I'm $1, and I'm");
+  if(/(?:^|[^\p{L}])arzulayıram|arzu edirəm/iu.test(sourceText))target=target.replace(/\bI want peace (?:to|in) the world\b/u,'I wish for peace in the world').replace(/\bI want (?=you\b)/u,'I wish ');
+  if(/bacı-qardaş/iu.test(sourceText))target=target.replace(/\b(?:(your|my|our|their) )?(?:sisters?|brothers?)(?: and (?:sisters?|brothers?))?\b/iu,(m,own)=>own?own+' brothers and sisters':'siblings');
+  if(/(?:^|[,\s])hələlik\s*[.!]*\s*$/iu.test(sourceText)&&!/\bbye\b/iu.test(target))target=target.replace(/\s*,?\s*([.!]*)\s*$/u,', bye for now$1');
   if(/zövq alıram/iu.test(sourceText))target=target.replace(/\bI['’]ll enjoy\b/u,'I enjoy');
   if(/ürəyimi ovsunla/iu.test(sourceText))target=target.replace(/\b(?:he|she|it)(?:['’]s| has)? (?:touched|broken|broke|stolen|stole|bewitched|captured) my heart\b/iu,m=>(/^[A-Z]/u.test(m)?'It':'it')+' won my heart');
   target=target.replace(/\b(H|h)ealth (?:in|to) your mouth\b/u,(m,h)=>h==='H'?'Well said':'well said');

@@ -139,5 +139,9 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Kömək edim?','I\'ll help?','az'),'Shall I help?');
  assert.equal(restoreTerms('Narahatam','I\'m Worried','az'),'I\'m worried');
  assert.equal(restoreTerms('Pulu nağd verəcəm','I\'ll give the money','az'),'I\'ll pay in cash');
+ // Round 9: vlog openings, wishes, siblings, bye for now.
+ assert.equal(restoreTerms('mən Elgün və mən sizlərlə','I Elgun and I are with you','az'),'I\'m Elgun, and I\'m with you');
+ assert.equal(restoreTerms('Bacı-qardaşınızla yola gedin.','Get along with your sister.','az'),'Get along with your brothers and sisters.');
+ assert.equal(restoreTerms('Sabah görüşərik, hələlik','I\'ll see you tomorrow,','az'),'I\'ll see you tomorrow, bye for now');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
