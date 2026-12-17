@@ -5,7 +5,7 @@ import {readChatText,latinText} from './chat-readings.js?v=ae8f11a653a244ac';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
- az:{kitba:'kitab',kitbı:'kitabı',məktəbdənn:'məktəbdən',məktb:'məktəb',sabha:'sabah',bilmirme:'bilmirəm',sağolun:'sağ olun',çoxsağol:'çox sağ ol',təşəkkurlər:'təşəkkürlər',təşəkkur:'təşəkkür',heyif:'heyf',əlbətdə:'əlbəttə'}
+ az:{kitba:'kitab',kitbı:'kitabı',məktəbdənn:'məktəbdən',məktb:'məktəb',sabha:'sabah',bilmirme:'bilmirəm',sağolun:'sağ olun',çoxsağol:'çox sağ ol',təşəkkurlər:'təşəkkürlər',təşəkkur:'təşəkkür',heyif:'heyf',ləzət:'ləzzət',ləzətdi:'ləzzətdir',ləzətdir:'ləzzətdir',ləzətli:'ləzzətli',ləzətlidi:'ləzzətlidir',əlbətdə:'əlbəttə'}
 };
 function asTyped(word,original,lang){
  if(original.length>1&&original===original.toLocaleUpperCase(lang))return word.toLocaleUpperCase(lang);
@@ -46,7 +46,7 @@ function sentenceCase(text,lang,known=()=>false,weight=()=>-1,kept=()=>false){
  });
 }
 export async function spelling(text,lang){
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=e58b30f844c9d31b');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=13336d7ba1113266');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
@@ -80,6 +80,8 @@ export async function spelling(text,lang){
    }
   }
   if(word.length<5||attested(low))return raw;
+  // A known word with spoken -dı for -dır (saatdı, maşındı) is not a typo.
+  if(lang==='az'&&/d[ıiuü]$/u.test(low)&&low.length>=6){const stem=low.slice(0,-2);if(keptWord(stem)||attested(stem)||knownAz(stem)&&stem.length>=4)return raw;}
   return repairWord(word,lang);
  });
  return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;

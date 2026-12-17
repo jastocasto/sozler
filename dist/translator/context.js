@@ -205,6 +205,18 @@ const az = [
  [/(^|[^\p{L}\p{M}])(düz deyir)(?=\s*[,.!…?]|\s*$)/giu,'o haqlıdır'],
  [/(^|[^\p{L}\p{M}])(eyni fikirdəyəm)(?![\p{L}\p{M}])/giu,'razıyam'],
  [/(^|[^\p{L}\p{M}])(rəzalət)(?=d[ıi]r?|\s|[,.!?]|$)/giu,'biabırçılıq'],
+ // Nə zor maşındı: zor here is slang for great.
+ [/(^|[.!?]\s*)([Nn]ə zor \p{L}+?(?:d[ıiuü])?)(?=\s|[,.!?]|$)/gu,w=>(w[0]==='N'?'N':'n')+'ə əla'+w.slice(6).replace(/(d[ıiuü])$/u,'$1r')],
+ [/(^|[^\p{L}\p{M}])(xudbin)(?=lik|\s|[,.!?]|$|lər|dir|di)/giu,'eqoist'],
+ // İki saatdı: for two hours, not sold.
+ [/(^|[^\p{L}\p{M}])((?:\d+|bir|[iİ]ki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|[iİ]yirmi|neçə|xeyli|çox) (?:saat|gün|il|ay|həftə|dəqiqə|saniyə)d[ıiuü])(?![\p{L}\p{M}])/giu,w=>w+'r'],
+ // Bir dənə with a noun: one, not another.
+ [/(^|[^\p{L}\p{M}])([Bb]ir dənə)(?=\s+(?!də(?:\s|$))\p{L})/gu,w=>w.slice(0,3)],
+ [/(^|[^\p{L}\p{M}])(rəy)(?= hesab olun)/giu,'fikir'],
+ [/(^|[^\p{L}\p{M}])(o boyda yolu)(?![\p{L}\p{M}])/giu,'o qədər yolu'],
+ [/(^|[^\p{L}\p{M}])(günün altında)(?![\p{L}\p{M}])/giu,'günəşin altında'],
+ // A lone verb in the past perfect (Yatmışdım) reads with its pronoun.
+ [/(^\s*)(\p{L}+m[ıiuü]şd[ıiuü](?:m|q|k|n[ıiuü]z|n)?)(?=\s*[.!?…]*\s*$)/u,w=>{const low=w.toLocaleLowerCase('az');const who=/d[ıiuü]m$/u.test(low)?'Mən':/d[ıiuü][qk]$/u.test(low)?'Biz':/d[ıiuü]n[ıiuü]z$/u.test(low)?'Siz':/d[ıiuü]n$/u.test(low)?'Sən':'O';return who+' '+low;}],
  [/(^|[.!?]\s*)(maşallah,?\s*)(?=\p{L})/giu,''],
  [/(\p{L}|[^\p{L}\p{M},\s])(,?\s*maşallah)(?=\s*[,.!…]|\s*$)/giu,''],
  [/(^|[^\p{L}\p{M}])(nədi|nədir|niyə|hara|kimdi|kimdir) (ya)(?=\s*[?!.]*\s*$)/giu,(word)=>word],
@@ -729,6 +741,23 @@ export function restoreTerms(sourceText,target,source) {
   if(/^\s*ay can\b/iu.test(sourceText)&&!/^Aww\b/u.test(target))target='Aww, '+target.replace(/^\s*(\p{Lu})(?=\p{Ll})/u,(m,c)=>c.toLowerCase());
   if(/haradan izləyir/iu.test(sourceText))target=target.replace(/\b(W|w)here (?:do you watch(?: it)?|are you watching)\?/u,(m,w)=>w+'here are you watching from?');
   if(/(?:^|[^\p{L}])dəhşətdir/iu.test(sourceText))target=target.replace(/\bIt['’]s (?:a )?[Hh]orror\b/u,"It's terrible");
+  // Kökə with a case ending (kökəni, kökələr) or with food words is a bun, not a root or fat.
+  if(/(?:^|[^\p{L}])kökə(?:ni|si|sini|ləri?|yə|dən|lərdən)(?![\p{L}])|(?:^|[^\p{L}])kökə(?:\s+\p{L}+)?\s+(?:ye|bişir|al|çay)/iu.test(sourceText))target=target.replace(/\b(the |a |some )?(?:fat|root|roots|fatty|kökə)\b/iu,(m,art)=>(art&&art.trim()!=='a'?art:'the ')+(/kökələr/iu.test(sourceText)?'buns':'bun')).replace(/^the bun/u,'The bun');
+  if(/o (?:boyda|qədər) yolu/iu.test(sourceText))target=target.replace(/\bcome (?:that|this) (?:great )?way\b/u,'come all this way');
+  // The past perfect (görmüşdüm) is had seen, not have seen.
+  {const perfect=sourceText.match(/(?:^|[^\p{L}])\p{L}+m[ıiuü]şd[ıiuü](?:m|q|k|n[ıiuü]z|n|lar|lər)?(?![\p{L}])/giu)||[];
+   if(perfect.length===1&&!/\b(?:had|'d)\b/u.test(target)){
+    const part=String.raw`(?:been|\p{L}+ed|gone|done|seen|eaten|left|made|said|told|come|become|got|gotten|taken|given|written|known|slept|bought|brought|found|heard|kept|lost|met|paid|read|sent|spent|thought|won|forgotten|fallen|run|begun|drunk|broken|chosen|spoken|stolen|woken|worn|driven|flown|grown|shown)`;
+    target=target.replace(new RegExp(String.raw`\b(I|We|You|They)['’]ve (already |never |just |not )?(${part})\b`,'u'),(m,who,adv,v)=>who+' had '+(adv||'')+v)
+     .replace(new RegExp(String.raw`\b(He|She|It|he|she|it)['’]s (already |never |just )?(${part})\b`,'u'),(m,who,adv,v)=>v==='been'||/ed$|en$|one$|ne$|ot$|ft$|ld$|id$|de$|me$|wn$|pt$|st$|et$|ad$|nt$|ht$|on$|un$|nk$/u.test(v)?who+' had '+(adv||'')+v:m)
+     .replace(/\b(I|We|You|They) haven['’]t\b/u,"$1 hadn't");
+   }}
+  // Chat about getting somewhere (Dec 17 2026).
+  if(/tıxac/iu.test(sourceText))target=target.replace(/\b(I['’]m|We['’]re|He['’]s|She['’]s|I was|We were) (?:stuck )?(?:on|in) the(?: (?:scream|road|plug|cork|jam|traffic))?(?=\s*[,.!?]|\s*$)/u,'$1 stuck in traffic');
+  if(/(?:^|[^\p{L}])yağ(?:ır|acaq)(?![\p{L}])/iu.test(sourceText))target=target.replace(/\bIt snows\b/u,"It's snowing").replace(/\bIt rains\b/u,"It's raining");
+  if(/(?:^|[^\p{L}])gözləyir(?:əm|ik|sən|siniz|lər)?(?![\p{L}])/iu.test(sourceText)&&!/izlə|baxır/iu.test(sourceText))target=target.replace(/\b(I['’]m|We['’]re|You['’]re|They['’]re|He['’]s|She['’]s) watching\b/u,'$1 waiting').replace(/\bwaiting in the (cafe|café|restaurant|car|office|station|airport|park)\b/u,'waiting at the $1');
+  if(/(?:^|[^\p{L}])gəlirəm(?![\p{L}])/iu.test(sourceText)&&!/qayıd/iu.test(sourceText))target=target.replace(/\bI['’]ll be back\b/u,"I'll be there");
+  if(/pul at(?:dım|dı|dıq|aram|ıram)/iu.test(sourceText))target=target.replace(/\bthrew (?:the |some )?money\b/u,'sent money').replace(/\bthrow (?:the |some )?money\b/u,'send money').replace(/\b(?:on|to) the card\b/u,/kartına/iu.test(sourceText)?'to your card':'to the card');
   if(/zövq alıram/iu.test(sourceText))target=target.replace(/\bI['’]ll enjoy\b/u,'I enjoy');
   if(/ürəyimi ovsunla/iu.test(sourceText))target=target.replace(/\b(?:he|she|it)(?:['’]s| has)? (?:touched|broken|broke|stolen|stole|bewitched|captured) my heart\b/iu,m=>(/^[A-Z]/u.test(m)?'It':'it')+' won my heart');
   target=target.replace(/\b(H|h)ealth (?:in|to) your mouth\b/u,(m,h)=>h==='H'?'Well said':'well said');
@@ -739,7 +768,7 @@ export function restoreTerms(sourceText,target,source) {
   // Bu arada at the start of speech: by the way.
   if(/^\s*bu arada\b/iu.test(sourceText))target=target.replace(/^In the meantime,? /u,'By the way, ').replace(/^Meanwhile,? /u,'By the way, ');
   // Görüşək? Shall we meet, not "will we see you".
-  if(/g[öo]r[üu][şs][əe]k\s*\?/iu.test(sourceText))target=target.replace(/\bWill we see you\b/u,'Shall we meet').replace(/\bShall we see you\b/u,'Shall we meet');
+  if(/g[öo]r[üu][şs][əe]k\s*\?/iu.test(sourceText))target=target.replace(/\b(?:Will we see you|We['’]ll see you|Shall we see each other|Will we see each other)\b/u,'Shall we meet').replace(/\bShall we see you\b/u,'Shall we meet');
   // Görüşə bilərik: can we meet, not "can we see you".
   if(/görüş(?:ə|mək) (?:bilərik|olar)/iu.test(sourceText))target=target.replace(/\b(Can|can) (we|I) see you\b/u,'$1 $2 meet');
   // Yaxşı ki at the start: good thing, not luckily.

@@ -120,5 +120,18 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Az qalsın unudurdum','I\'ve almost forgotten','az'),'I almost forgot');
  assert.equal(await spelling('ONDA MƏNƏ DƏ VİDEO ÇƏKMƏK DÜŞƏR','az'),'Onda mənə də video çəkmək düşər');
  assert.equal(await spelling('Bu çox gözəldir. BƏLİ','az'),'Bu çox gözəldir. BƏLİ');
+ // Round 7: chat, past perfect, kökə, spoken -dı, slang zor.
+ assert.equal(clarify('Nə zor maşındı','az'),'Nə əla maşındır');
+ assert.equal(clarify('İki saatdı səni gözləyirəm','az'),'İki saatdır səni gözləyirəm');
+ assert.equal(clarify('Bir dənə maşın gəlsin','az'),'Bir maşın gəlsin');
+ assert.equal(clarify('Yatmışdım','az'),'Mən yatmışdım');
+ assert.equal(await spelling('İki saatdı səni gözləyirəm','az'),'İki saatdı səni gözləyirəm');
+ assert.equal(await spelling('Ləzətdi','az'),'Ləzzətdir');
+ assert.equal(restoreTerms('Mən onu görmüşdüm','I\'ve seen him','az'),'I had seen him');
+ assert.equal(restoreTerms('O getmişdi','He\'s gone','az'),'He had gone');
+ assert.equal(restoreTerms('Kökəni ver','Give the root','az'),'Give the bun');
+ assert.equal(restoreTerms('Tıxacda qaldım','I\'m stuck in the','az'),'I\'m stuck in traffic');
+ assert.equal(restoreTerms('Kafedə gözləyirəm','I\'m watching in the cafe','az'),'I\'m waiting at the cafe');
+ assert.equal(restoreTerms('Qar yağır','It snows','az'),'It\'s snowing');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
