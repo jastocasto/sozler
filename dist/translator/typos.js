@@ -38,7 +38,7 @@ function vocabulary(lang){
 // Closed-class words and spoken forms that are correct as written. Without them
 // a one-letter neighbour wins (bizim: bilim, lakin: sakin, olursa: olursan).
 const keptAz=new Set(('mənim məndən mənimlə sənin səndən səninlə onların onlardan onlara onları onlarda onunla '+
- 'bizim bizdən bizimlə sizin sizdən sizinlə bunun bundan bunlar bunların bunları bunlara bunlarda bunlardan '+
+ 'biz bizi bizə bizdə siz sizi sizə sizdə bir bizim bizdən bizimlə sizin sizdən sizinlə bunun bundan bunlar bunların bunları bunlara bunlarda bunlardan '+
  'həmin həminki kimsə nəsə hamısı hamını hamıya birini birinə birindən birinin ikisi ikisini ikisinə üçünü '+
  'onun ona onu onda ondan bunun buna bunu bunda bundan guya lakin ancaq yalnız həmçinin hara harada haradan haraya haradadır hardan hardadır burdan ordan yadda sirri etdirir etdirmək etdirdi qurunu').split(' '));
 // Returns the standard form, the word itself when it is already correct, or null.
@@ -66,6 +66,7 @@ function knownOrCopula(form){
  return null;
 }
 export const knownAz=s=>keptAz.has(s)||knownAzForm(s);
+export const keptWord=s=>keptAz.has(s);
 export const isName=s=>personalNames.has(s);
 export function accentReading(s){
  if(s.length<4||s.length>18||!/^[a-zəıöüğçşx]+$/u.test(s)||!/[eiougcs]/u.test(s))return null;

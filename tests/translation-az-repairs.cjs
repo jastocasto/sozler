@@ -104,6 +104,10 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Vallah bilmirəm','Oh my God, I don\'t know','az'),'Honestly, I don\'t know');
  // Words typed without Azerbaijani letters.
  assert.equal(await spelling('Sesin cox xosdu','az'),'Səsin çox xoşdur');
+ assert.equal(await spelling('Sesin cox xosdu. ALLAH SIZI QORUSUN','az'),'Səsin çox xoşdur. Allah sizi qorusun');
+ assert.equal(await spelling('BIZ DƏ SIZI SEVIRIK','az'),'Biz də sizi sevirik');
+ assert.equal(await spelling('QIZIM ÇOX GÖZƏLDIR','az'),'Qızım çox gözəldir');
+ assert.equal(await spelling('ABŞ və NATO razılaşdı.','az'),'ABŞ və NATO razılaşdı.');
  assert.equal(await spelling('o gulmekden oldu','az'),'o gülməkdən oldu');
  assert.equal(await spelling('Onun dili uzundur','az'),'Onun dili uzundur');
  assert.equal(await spelling('haradan izleyirsiniz','az'),'haradan izləyirsiniz');

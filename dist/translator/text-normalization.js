@@ -12,13 +12,44 @@ function asTyped(word,original,lang){
  return original[0]===original[0].toLocaleUpperCase(lang)?word[0].toLocaleUpperCase(lang)+word.slice(1):word;
 }
 // A message in capitals (YOUTUBE COMMENTS) reads in sentence case.
-function sentenceCase(text,lang){
- const letters=text.match(/\p{L}/gu)||[];
- if(letters.length<8||letters.some(c=>c!==c.toLocaleUpperCase(lang)))return text;
- return text.toLocaleLowerCase(lang).replace(/(^\s*|[.!?]\s+)(\p{L})/gu,(m,lead,c)=>lead+c.toLocaleUpperCase(lang));
+// A plain I in capitals may be i or ı when the keyboard has no İ: the reading the
+// vocabulary knows wins, then the one that keeps vowel harmony.
+function capsWord(word,known,weight,kept){
+ const low=word.toLocaleLowerCase('az');
+ const spots=[...word].flatMap((c,i)=>c==='I'?[i]:[]);
+ if(!spots.length||spots.length>6)return low;
+ let best=low,bestScore=null;
+ for(let mask=0;mask<1<<spots.length;mask++){
+  const chars=[...low];
+  spots.forEach((at,n)=>{chars[at]=mask>>n&1?'i':'ı';});
+  const form=chars.join('');
+  let clash=0,last='';
+  for(const c of form){
+   if(!'aıoueəiöü'.includes(c))continue;
+   if(last&&(c==='i'||c==='ı')&&('aıou'.includes(last)!==(c==='ı')))clash++;
+   last=c;
+  }
+  const w=weight(form);
+  const score=[known(form)||w>=0?1:0,w,kept(form)?1:0,-clash,mask];
+  const at=bestScore?score.findIndex((v,i)=>v!==bestScore[i]):0;
+  if(!bestScore||at>=0&&score[at]>bestScore[at]){best=form;bestScore=score;}
+ }
+ return best;
+}
+function sentenceCase(text,lang,known=()=>false,weight=()=>-1,kept=()=>false){
+ const plainI=!text.includes('İ');
+ return text.replace(/[^.!?\n]+[.!?]*/gu,segment=>{
+  const letters=segment.match(/\p{L}/gu)||[];
+  if(letters.length<6||letters.some(c=>c!==c.toLocaleUpperCase(lang)))return segment;
+  const lowered=plainI?segment.replace(/\p{L}+/gu,w=>capsWord(w,known,weight,kept)):segment.toLocaleLowerCase(lang);
+  return lowered.replace(/^(\s*)(\p{L})/u,(m,lead,c)=>lead+c.toLocaleUpperCase(lang));
+ });
 }
 export async function spelling(text,lang){
- if(lang==='az')text=sentenceCase(await latinText(text),'az');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=e58b30f844c9d31b');
+ let attested=()=>false,weight=()=>-1;
+ if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
+ if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
  const preserved=[];
  let prefix='@SozDil';
  while(text.includes(prefix))prefix+='X';
@@ -32,9 +63,6 @@ export async function spelling(text,lang){
  let standard=lang==='az'?await readChatText(fixed):fixed;
  // Cox opening an Azerbaijani sentence is çox (very), not the surname.
  if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
- const {repairWord,accentReading,knownAz,isName}=await import('./typos.js?v=878a011d0199f76e');
- let attested=()=>false,weight=()=>-1;
- if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  const repaired=standard.replace(token,(raw,word,offset)=>{
   if(!word||word.length<4)return raw;
   const low=word.toLocaleLowerCase('az');
