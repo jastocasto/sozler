@@ -28,6 +28,10 @@ for(const [bucket,row] of Object.entries(supplement.vocabulary)){
 }
 // A word spelled exactly as in the chat vocabulary is a real word, never a typo
 // (bizim is not bilim, çoxdur is not yoxdur).
+// How often the chat vocabulary saw this exact spelling (0 when never).
+export function spellingWeight(word){
+ return families.get(fold(word))?.find(form=>form.word===word)?.weight??-1;
+}
 export function attestedWord(word){
  const k=fold(word);
  return !!families.get(k)?.some(form=>form.word===word);

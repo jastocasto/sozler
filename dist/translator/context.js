@@ -1,4 +1,4 @@
-export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=45dcc85e6ec3c83a';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=ae8f11a653a244ac';
 export {messageSpans,chatClause,communityTitle} from './conversation.js?v=e41b1611654689e3';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
@@ -7,12 +7,44 @@ export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} f
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=d13020153403ae43';
-import {personalNames,fromAz,knownAzForm} from './transfer-lexicon.js?v=87437ae481fd1ea0';
+import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=87437ae481fd1ea0';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
 function words(pattern, replacement) {
  return [new RegExp('(^|[^\\p{L}\\p{M}])('+pattern+')(?![\\p{L}\\p{M}])','giu'), replacement];
+}
+
+
+// Darıxmaq for someone is "to miss" them, which the model reads as "excited" or "bored".
+// It stands in as xatırlamaq (remember) with the same object and tense, and "remember" turns back into "miss".
+const missPronouns={sənin:'səni',mənim:'məni',onun:'onu',bizim:'bizi',sizin:'sizi',onların:'onları',səndən:'səni',məndən:'məni',ondan:'onu',bizdən:'bizi',sizdən:'sizi',onlardan:'onları'};
+function missObject(word){
+ const low=word.toLocaleLowerCase('az');
+ if(missPronouns[low])return missPronouns[low];
+ const stem=word.replace(/(?:dan|dən)$/u,'');
+ const vowel=(stem.toLocaleLowerCase('az').match(/[aıouəeiöü](?=[^aıouəeiöü]*$)/u)||['a'])[0];
+ const ending={a:'ı',ı:'ı',o:'u',u:'u',ə:'i',e:'i',i:'i',ö:'ü',ü:'ü'}[vowel];
+ return stem+(/[aıouəeiöü]$/iu.test(stem)?'n':'')+ending;
+}
+function missVerb(verb){
+ const m=verb.match(/^darıx(ır|mış|mı(?=s)|dı|acağ|acaq)(\p{L}*)$/u);
+ if(!m)return null;
+ const [,tense,person]=m;
+ if(tense==='dı')return 'xatırladı'+person;
+ if(tense==='acağ'||tense==='acaq')return 'xatırlayac'+tense.slice(3)+person;
+ return 'xatırlayır'+person;
+}
+const missPattern='(?:(?:sənin|mənim|onun|bizim|sizin|onların|\\p{L}+)\\s+üçün|(?:\\p{L}+(?:dan|dən))\\s+ötrü)\\s+(?:(?:çox|lap|yaman|bərk|elə)\\s+)?darıx\\p{L}+|darıx\\p{L}+\\s+(?:(?:sənin|mənim|onun|bizim|sizin|onların|\\p{L}+)\\s+üçün|\\p{L}+(?:dan|dən)\\s+ötrü)';
+function standInMiss(phrase){
+ const parts=phrase.split(/\s+/u);
+ const verbAt=parts.findIndex(w=>/^darıx/iu.test(w));
+ const verb=missVerb(parts[verbAt].toLocaleLowerCase('az'));
+ if(!verb)return phrase;
+ const objectWord=verbAt===0?parts[1]:parts[0];
+ const adverb=parts.find(w=>/^(?:çox|lap|yaman|bərk|elə)$/iu.test(w));
+ const out=missObject(objectWord)+' '+(adverb?'çox ':'')+verb;
+ return /^\p{Lu}/u.test(phrase)?out[0].toLocaleUpperCase('az')+out.slice(1):out;
 }
 
 const english = [
@@ -147,6 +179,37 @@ const az = [
  [/(^|[^\p{L}\p{M}])(tamahkar[\p{L}]*)(?![\p{L}\p{M}])/giu,word=>'acgöz'+word.slice(8).replace(/[aı]/gu,v=>v==='a'?'ə':'ü').replace(/[ui]/gu,'ü')],
  // Bircə is "just, only": the model reads it as a name.
  words('bircə dəqiqə','bir dəqiqə'),words('bircə','yalnız'),
+ // Yola salmaq is to see someone off; it stands in as qarşılamaq and "met" turns into "saw ... off".
+ [/(^|[^\p{L}\p{M}])(yola ?sal\p{L}*)(?![\p{L}\p{M}])/giu,word=>{const tail=word.replace(/^yola ?sal/iu,'');return /^[aıouəeiöü]/u.test(tail)?'qarşılay'+tail:'qarşıla'+tail;}],
+ // Üzünü yerə salmamaq: not to turn someone down.
+ [/(^|[^\p{L}\p{M}])(üz(?:ümü|ünü|ünüzü|ümüzü|lərini) yerə sal\p{L}*)(?![\p{L}\p{M}])/giu,word=>{
+  const owner={ümü:'imi',ünü:'ini',ünüzü:'inizi',ümüzü:'imizi',lərini:'lərini'}[word.toLocaleLowerCase('az').match(/^üz(\p{L}+?) /u)[1]];
+  return 'xahiş'+owner+' rədd et'+word.replace(/^.*?sal/u,'').replace(/a/gu,'ə').replace(/ı/gu,'i').replace(/^dı/u,'di');
+ }],
+ // Spoken asides from vlogs.
+ [/(^|[^\p{L}\p{M}])(yanlış anlama(?:yın)?)(?=\s*[,.!…]|\s*$)/giu,word=>/yın$/u.test(word)?'məni səhv başa düşməyin':'məni səhv başa düşmə'],
+ [/(^|[^\p{L}\p{M}])(qırağa)(?=\s+qoy)/giu,'kənara'],
+ [/(^|[^\p{L}\p{M}])(ağlım kəsəndən(?: bəri)?)(?![\p{L}\p{M}])/giu,'uşaqlıqdan bəri'],
+ [/(^|[^\p{L}\p{M}])(yaxa(?:mı|nı|mızı) buraxma\p{L}*)(?![\p{L}\p{M}])/giu,word=>{const owner={'mı':'mən','nı':'sən','mızı':'biz'}[word.toLocaleLowerCase('az').match(/^yaxa(\p{L}+?) /u)?.[1]]||'mən';return ({mən:'məndən',sən:'səndən',biz:'bizdən'})[owner]+' əl çək'+word.replace(/^.*?buraxma/u,'mə').replace(/a/gu,'ə').replace(/ı/gu,'i');}],
+ [/(^|[^\p{L}\p{M}])((?:like|layk) ?(?:ed|et|eləy|elə)\p{L}*)(?![\p{L}\p{M}])/giu,word=>'bəyən'+word.replace(/^(?:like|layk) ?(?:ed|et|eləy|elə)/iu,'')],
+ [/(^|[^\p{L}\p{M}])(xatalı)(?![\p{L}\p{M}])/giu,'təhlükəli'],
+ // Darıxmaq for someone: miss them (see standInMiss).
+ [new RegExp('(^|[^\\p{L}\\p{M}])('+missPattern+')(?![\\p{L}\\p{M}])','giu'),phrase=>standInMiss(phrase)],
+ // Darıxıram with nobody named: I'm bored.
+ [/(^|[^\p{L}\p{M}])(darıxıram)(?=\s*[,.!…]|\s*$)/giu,'mənə darıxdırıcıdır'],
+ // Comment-section phrases (YouTube comments, Dec 17 2026).
+ [/(^|[^\p{L}\p{M}])(bir dünya(?:san|sınız|dır|dı))(?![\p{L}\p{M}])/giu,word=>'əla'+word.replace(/^bir dünya/iu,'')],
+ [/(^|[^\p{L}\p{M}])(göyə qalx(?:ıb|ır|dı|acaq|ıblar|ırlar|dılar))(?![\p{L}\p{M}])/giu,word=>'çox art'+word.replace(/^göyə qalx/iu,'')],
+ [/(^|[^\p{L}\p{M}])(duz)(?=\s+(?:dey|danış))/giu,'düz'],
+ [/(^|[.!?]\s*)(vallah)(?=\s+\p{L})/giu,'Vallah,'],
+ [/(^|[^\p{L}\p{M}])(düz deyir)(?=\s*[,.!…?]|\s*$)/giu,'o haqlıdır'],
+ [/(^|[^\p{L}\p{M}])(eyni fikirdəyəm)(?![\p{L}\p{M}])/giu,'razıyam'],
+ [/(^|[^\p{L}\p{M}])(rəzalət)(?=d[ıi]r?|\s|[,.!?]|$)/giu,'biabırçılıq'],
+ [/(^|[.!?]\s*)(maşallah,?\s*)(?=\p{L})/giu,''],
+ [/(\p{L}|[^\p{L}\p{M},\s])(,?\s*maşallah)(?=\s*[,.!…]|\s*$)/giu,''],
+ [/(^|[^\p{L}\p{M}])(nədi|nədir|niyə|hara|kimdi|kimdir) (ya)(?=\s*[?!.]*\s*$)/giu,(word)=>word],
+ [/(^|[^\p{L}\p{M}])(gülməkdən ol(?:dum|duq|uram|uruq|urdum|urduq))(?![\p{L}\p{M}])/giu,word=>'gülməkdən '+({oldum:'öldüm',olduq:'öldük',oluram:'ölürəm',oluruq:'ölürük',olurdum:'ölürdüm',olurduq:'ölürdük'})[word.toLocaleLowerCase('az').split(' ')[1]]],
+ [/(^)(ay can,?\s*)(?=\p{L})/giu,''],
  // Spoken words the model misreads (YouTube speech, Dec 17 2026).
  // Tənha is lonely, not a slur; qaşqabaqlı is sulky.
  [/(^|[^\p{L}\p{M}])(tənha(?:yam|yıq|san|sınız|dır|lar)?)(?![\p{L}\p{M}])/giu,word=>'yalnız'+word.slice(5).replace(/^y/u,'').replace(/^ı/u,'a')],
@@ -338,6 +401,8 @@ const commonNames=new Set(('leyla aynur aysel günel nigar ləman səbinə nərm
  'xədicə zəhra nərgiz şəbnəm səadət kəmalə cəmilə gülşən tamilla nailə vüsalə təranə rəna sona pərvin nəzrin aytac gülnarə şəhla sevda nuray aylin '+
  'nilufər elmira esmira mətanət afaq xumar mehriban ülkər samirə aidə arzu aydın bahar ilham ümid ulduz').split(' '));
 // Names that the dictionary's own text uses mostly as ordinary words (əvvəl, buran, salam).
+// Words people call out to that are not names (Qardaş, sən ...).
+const calledWords=new Set('qardaş bacı dost ana ata əmi dayı xala bibi qağa uşaqlar müəllim usta oğlum qızım balam əzizim canım xanım bəy'.split(' '));
 const wordyNames=new Set('bircə tək təkcə yalnız novruz bayram qurban ramazan eyni ibarət üzrə əvvəl sevən dalğa nail quşu said dilli qılınc qalxan duran rain salam bağı saman balaban rail anat səyahət balası fikrin radar isi haqqı amin sait ildırım qotaz ram xanım oğuz ehtimal qırqovul malı babalı çaylı mixək nabat atalı isin fəsil anası sayıb sərv cəmi əmri pərvər marks sail tapılan taclı iqlimə sayalı səma atalar qaytaran dözən pəncəli mülkü zəngi hicri rənginə yengə baki qızılgül elçi torağay aruz qanı alışan kalam elminə illər soylu mirvari ruhiyyə zalı bəndi istəməz xanı nübar məntiqə sahilə aya rahib mürid elin katibə noğul krım daşdan sədəf ziba dostu naminə xeyri çəməni əmən mayıl temir raid sevgilim təsvirə cığalı əlif sidqi fədai sayqa yaşa bələdiyyə sünbülə bəhri razi türkmən minkir səmən xəmsə nazil rabid gülən samuray uluq cəhdi küsən şamı cövhəri afərin minbaşı odabaşı rahibə toybəyi zərbaf demir terzi dayıdostu hacıxanım verdi mövsümə şərəfə buran innab rəngin babası qızlar sanı tacik'.split(' '));
 function splitName(word){
  let best=null;
@@ -365,7 +430,9 @@ function namesIn(text){
   if(/^(?:inşallah|maşallah|allah|bismillah|xudaya|ilahi)/u.test(wordLow))continue;
   // A form of an everyday word (Əlim: my hand, Buranın: of this place) is no name, unless the name is a common one.
   const pure=!fromAz(stemLow)&&!wordyNames.has(stemLow)&&!/(?:stan|iya|ya)$/u.test(stemLow)&&(commonNames.has(stemLow)||!knownAzForm(wordLow));
-  if(!titled&&!pure&&((opening&&!openingNames.has(stemLow))||!wordNames.has(stemLow)||nextTitle))continue;
+  // A name called out before a comma, with "you" in the rest (Hikmət, dəli olmusan?).
+  const vocative=opening&&wordLow===stemLow&&personalNames.has(stemLow)&&!calledWords.has(stemLow)&&/^,\s/u.test(after)&&/(?:san|sən|sınız|siniz|sunuz|sünüz|\?)/u.test(after.split(/[.!]/u)[0]);
+  if(!titled&&!vocative&&!pure&&((opening&&!openingNames.has(stemLow))||!wordNames.has(stemLow)||nextTitle))continue;
   const kind=nameClass(parts.stem);
   if(!kind)continue;
   // Two names of one kind take the two stand-ins; one already in the text is skipped.
@@ -428,6 +495,16 @@ function inLawsIn(text){
  }
  return found;
 }
+
+// "Deyir ki, köçüm": a reported wish in the imperative is "says I should move". The model reads it as a plain statement.
+function reportedWishes(text){
+ return text.replace(/((?:^|[^\p{L}])(?:deyir|dedi|deyirlər|dedilər|deyib|deyirdi|deyirsən|deyirsiz|deyirsiniz)\s+ki,?\s+)([^.!?…]*?)(\p{L}+)(?=\s*[.!?…]|\s*$)/giu,(whole,lead,middle,last)=>{
+  const reading=readVerbs(last.toLocaleLowerCase('az')).find(r=>r.tense==='imperative'&&[0,2,3,5].includes(r.person));
+  if(!reading)return whole;
+  const made=verbs.make(profile(reading.row),'necessity',reading.person,reading.negative);
+  return made?lead+middle+made:whole;
+ });
+}
 function standInLaws(text){
  for(const {word,index,plain,stem} of inLawsIn(text).reverse()){
   if(new RegExp('(?:^|[^\\p{L}])'+stem+'(?:m|n|sı|ım|ın|ı|mız|ımız|lar)?(?![\\p{L}])','iu').test(text))continue;
@@ -460,14 +537,14 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   text=markPerfectQuestion(expandSpokenForms(spokenCompounds(text)));
   // Idioms and slang read as plain wording in the same tense and person (başımı itirdim: çaşıb qaldım).
   text=readAzerbaijaniIdioms(text).text;
-  text=standInPlaces(standInNames(standInLaws(kinHomes(standInCaspian(text)))));
+  text=standInPlaces(standInNames(standInLaws(kinHomes(standInCaspian(reportedWishes(text))))));
  }else text=readEnglishIdioms(text);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{
    const value=typeof replacement==='function'?replacement(match,...args):replacement;
    const first=match[0];
-   return prefix+(first!==first.toLocaleLowerCase(locale)?value[0].toLocaleUpperCase(locale)+value.slice(1):value);
+   return prefix+(value&&first!==first.toLocaleLowerCase(locale)?value[0].toLocaleUpperCase(locale)+value.slice(1):value);
   });
  }
  return text;
@@ -562,7 +639,7 @@ export function restoreTerms(sourceText,target,source) {
   if(/[dt][aə]n gəlir(?:əm|ik|sən|siz)?(?![\p{L}])/iu.test(sourceText))
    target=target.replace(/\b(I['’]m|We['’]re|You['’]re) from (?=(?:my|our|your|the|his|her|their|\p{Lu}\p{Ll}+['’]s) (?:[\p{L}'’]+ )?(?:house|home|work|school|office|shop|market|place)\b)/u,'$1 coming from ');
   // Bəyənmək a video or a post is to like it.
-  if(/(?:^|[^\p{L}])bəyən/iu.test(sourceText)&&/video|paylaşım|post|şəkil|kanal|səhifə/iu.test(sourceText))target=target.replace(/\b(L|l)ove\b/u,'$1ike');
+  if(/(?:^|[^\p{L}])(?:bəyən|like|layk)/iu.test(sourceText)&&/video|paylaşım|post|şəkil|kanal|səhifə/iu.test(sourceText))target=target.replace(/\b(L|l)ove\b/u,'$1ike');
   // Sabah on its own is tomorrow; the model often reads it as the morning.
   if(/(?:^|[^\p{L}])sabah(?:dır|dı|dırmı|kı)?(?![\p{L}])/iu.test(sourceText)&&!/səhər|sabahı|sabahın|sabahınız|sabahlar|xeyir/iu.test(sourceText)&&!/\btomorrow\b/iu.test(target))
    target=target.replace(/\bin the morning\b/u,'tomorrow');
@@ -602,6 +679,59 @@ export function restoreTerms(sourceText,target,source) {
   if(/qoy rahat (?:olsun|qalsın)/iu.test(sourceText))target=target.replace(/\blet (it|him|her|them) (?:relax|rest|be comfortable)\b/u,'let $1 be');
   // Köməyin dəydi: your help came in handy.
   if(/köməy\p{L}* dəydi/iu.test(sourceText))target=target.replace(/\bhas been (?:very )?helpful\b/u,'came in handy');
+  // Yola salmaq stood in as qarşılamaq: met someone is saw them off.
+  if(/(?:^|[^\p{L}])yola ?sal/iu.test(sourceText)){
+   const seen={met:'saw',welcomed:'saw',meet:'see',welcome:'see',meets:'sees',welcomes:'sees',meeting:'seeing',welcoming:'seeing'};
+   target=target.replace(/\b(met|welcomed|meet|welcome|meets|welcomes|meeting|welcoming)\s+((?:the |my |your |his |her |our |their |a |an )?[\p{L}'’-]+(?: (?!and\b|then\b|at\b|to\b|in\b|on\b|from\b)[\p{L}'’-]+)?|him|her|them|me|us|you)(?=\s+(?:at|to|in|on|and|then|from)\b|\s*[,.!?;]|\s*$)/u,(w,verb,object)=>seen[verb]+' '+object+' off');
+  }
+  // Kənara qoymaq: set aside.
+  if(/(?:kənara|qırağa|bir tərəfə) qoy/iu.test(sourceText)&&!/\baside\b/u.test(target))target=target.replace(/\b(Let['’]s|let['’]s|I['’]ll|We['’]ll|I|We) (?:take|set|put|leave) ((?:this|that|the|these|those|it|them)(?: [\p{L}]+)?)\b/u,'$1 set $2 aside');
+  // A reported wish: "says I should", not "says I have to".
+  if(/(?:deyir|dedi|deyirlər|dedilər|deyib|deyirdi)\s+ki/iu.test(sourceText))target=target.replace(/\b(says|said|say) (I|we|he|she|they) (?:have|has|had) to\b/u,'$1 $2 should');
+  // Darıxmaq stood in as xatırlamaq: remember is miss.
+  if(new RegExp(missPattern,'iu').test(sourceText)){
+   const past=/darıxdı/iu.test(sourceText),future=/darıxaca[qğ]/iu.test(sourceText);
+   target=target.replace(/\b(R|r)emember(?:ed|ing|s)?\b/u,(w,r)=>{
+    const miss=r==='R'?'Miss':'miss';
+    if(/ing$/u.test(w))return miss+'ing';
+    if(/s$/u.test(w))return miss+'es';
+    return past&&!future?miss+'ed':miss;
+   }).replace(/\b(I|We|You|They) (miss|missed) (\S+(?: \S+)?) a lot\b/u,'$1 $2 $3 so much');
+   if(past)target=target.replace(/\b(I|We|You|They|He|She) miss\b/u,'$1 missed');
+  }
+  if(/(?:^|[^\p{L}])darıxıram(?=\s*[,.!…]|\s*$)/iu.test(sourceText))target=target.replace(/\bIt['’]s (?:B|b)oring\b/u,"I'm bored").replace(/\bI['’]m Bored\b/u,"I'm bored");
+  // Bircə dəqiqə: wait a minute.
+  target=target.replace(/\bWait for a (minute|second|moment)\b/u,'Wait a $1');
+  // Comment-section phrases (YouTube comments, Dec 17 2026).
+  // Allah ... qorusun: a wish, May God protect you, not a forecast.
+  if(/(?:^|[^\p{L}])allah\b[^.!?]*?\p{L}+s[ıiuü]n(?:lar)?(?![\p{L}])/iu.test(sourceText))target=target.replace(/\bGod will (\p{L}+)/u,'May God $1');
+  // A comment that ends on davam: keep it up.
+  if(/(?:^|,\s*)davam(?: edin| et)?\s*[.!]*\s*$/iu.test(sourceText))target=target.replace(/\b(?:continue|go ahead|keep going|go on)(?=[.!]*\s*$)/iu,'keep it up');
+  // Maşallah: kept as said.
+  if(/(?:^|[^\p{L}])maşallah(?![\p{L}])/iu.test(sourceText)&&!/ashallah/iu.test(target)){
+   if(/^\s*maşallah/iu.test(sourceText))target='Mashallah, '+target.replace(/^\s*(\p{Lu})(?=\p{Ll})/u,(m,c)=>c.toLowerCase());
+   else target=target.replace(/\s*([.!?…]*)\s*$/u,', mashallah$1');
+  }
+  // Səsin at the start of a comment speaks to the singer: your voice.
+  if(/^\s*səsin\s/iu.test(sourceText))target=target.replace(/^The (?:sound|voice)\b/u,'Your voice');
+  // Kim ... izləyir? Who's watching.
+  if(/^\s*kim\b[^?]*\bizləyir\s*\?/iu.test(sourceText))target=target.replace(/^Who watches\b/u,"Who's watching");
+  // Vallah opening a sentence: honestly, not a call to God.
+  if(/^\s*vallah\b/iu.test(sourceText))target=target.replace(/^(?:God|By God|I swear to God|Oh my (?:God|god)),? /u,'Honestly, ');
+  // Səsi, səsin with praise: a singer's voice, not a sound.
+  if(/(?:^|[^\p{L}])səs(?:i|in|iniz|ləri|dir)?(?![\p{L}])/iu.test(sourceText)&&/(?:gözəl|xoş|məlahətli|möhtəşəm|əla|şirin)/iu.test(sourceText)&&!/musiqi|mahnı/iu.test(sourceText))target=target.replace(/\b(T|t)he sound\b/u,(m,t)=>t+'he voice').replace(/\b(a|an) (beautiful|nice|great|lovely|wonderful|sweet) sound\b/u,'$1 $2 voice').replace(/\bsound is\b/u,'voice is');
+  if(/^\s*ay can\b/iu.test(sourceText)&&!/^Aww\b/u.test(target))target='Aww, '+target.replace(/^\s*(\p{Lu})(?=\p{Ll})/u,(m,c)=>c.toLowerCase());
+  if(/haradan izləyir/iu.test(sourceText))target=target.replace(/\b(W|w)here (?:do you watch(?: it)?|are you watching)\?/u,(m,w)=>w+'here are you watching from?');
+  if(/(?:^|[^\p{L}])dəhşətdir/iu.test(sourceText))target=target.replace(/\bIt['’]s (?:a )?[Hh]orror\b/u,"It's terrible");
+  if(/zövq alıram/iu.test(sourceText))target=target.replace(/\bI['’]ll enjoy\b/u,'I enjoy');
+  if(/ürəyimi ovsunla/iu.test(sourceText))target=target.replace(/\b(?:he|she|it)(?:['’]s| has)? (?:touched|broken|broke|stolen|stole|bewitched|captured) my heart\b/iu,m=>(/^[A-Z]/u.test(m)?'It':'it')+' won my heart');
+  target=target.replace(/\b(H|h)ealth (?:in|to) your mouth\b/u,(m,h)=>h==='H'?'Well said':'well said');
+  // A question keeps its question mark.
+  if(/\?\s*$/u.test(sourceText)&&!/\?/u.test(target)&&/[.\p{L}]\s*$/u.test(target))target=target.replace(/\.?\s*$/u,'?');
+  // Bu arada at the start of speech: by the way.
+  if(/^\s*bu arada\b/iu.test(sourceText))target=target.replace(/^In the meantime,? /u,'By the way, ').replace(/^Meanwhile,? /u,'By the way, ');
+  // Görüşək? Shall we meet, not "will we see you".
+  if(/g[öo]r[üu][şs][əe]k\s*\?/iu.test(sourceText))target=target.replace(/\bWill we see you\b/u,'Shall we meet').replace(/\bShall we see you\b/u,'Shall we meet');
   // Görüşə bilərik: can we meet, not "can we see you".
   if(/görüş(?:ə|mək) (?:bilərik|olar)/iu.test(sourceText))target=target.replace(/\b(Can|can) (we|I) see you\b/u,'$1 $2 meet');
   // Yaxşı ki at the start: good thing, not luckily.

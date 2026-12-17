@@ -1,11 +1,11 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
 import * as nounModule from '../morphology.js?v=a7e9dae75e67dd9c';
-import {readChatText,latinText} from './chat-readings.js?v=45dcc85e6ec3c83a';
+import {readChatText,latinText} from './chat-readings.js?v=ae8f11a653a244ac';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
- az:{kitba:'kitab',kitbı:'kitabı',məktəbdənn:'məktəbdən',məktb:'məktəb',sabha:'sabah',bilmirme:'bilmirəm',sağolun:'sağ olun',çoxsağol:'çox sağ ol',təşəkkurlər:'təşəkkürlər',təşəkkur:'təşəkkür',əlbətdə:'əlbəttə'}
+ az:{kitba:'kitab',kitbı:'kitabı',məktəbdənn:'məktəbdən',məktb:'məktəb',sabha:'sabah',bilmirme:'bilmirəm',sağolun:'sağ olun',çoxsağol:'çox sağ ol',təşəkkurlər:'təşəkkürlər',təşəkkur:'təşəkkür',heyif:'heyf',əlbətdə:'əlbəttə'}
 };
 function asTyped(word,original,lang){
  if(original.length>1&&original===original.toLocaleUpperCase(lang))return word.toLocaleUpperCase(lang);
@@ -23,12 +23,29 @@ export async function spelling(text,lang){
   const replacement=explicit||(lang==='az'&&key?.startsWith('bad')&&eggplantPatchSpellings.get(foldPatchSpelling(key)));
   return replacement?asTyped(replacement,word,lang):raw;
  });
- const standard=lang==='az'?await readChatText(fixed):fixed;
- const {repairWord}=await import('./typos.js?v=6eff47deffa62df3');
- let attested=()=>false;
- if(lang==='az'){try{attested=(await import('./keyboard.js?v=00dcde52854c410f')).attestedWord||attested;}catch{}}
- const repaired=standard.replace(token,(raw,word)=>{
-  if(!word||rusWords.has(word.toLocaleLowerCase('az'))||word.length<5||attested(word.toLocaleLowerCase('az')))return raw;
+ let standard=lang==='az'?await readChatText(fixed):fixed;
+ // Cox opening an Azerbaijani sentence is çox (very), not the surname.
+ if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
+ const {repairWord,accentReading,knownAz,isName}=await import('./typos.js?v=a6cd8d5b03397b31');
+ let attested=()=>false,weight=()=>-1;
+ if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
+ const repaired=standard.replace(token,(raw,word,offset)=>{
+  if(!word||word.length<4)return raw;
+  const low=word.toLocaleLowerCase('az');
+  if(rusWords.has(low))return raw;
+  // A word written without Azerbaijani letters may still be in the chat
+  // vocabulary (sesin) or open a sentence (Sesin): only the letters are restored.
+  if(lang==='az'&&!/[əıöüğçş]/u.test(low)&&!knownAz(low)){
+   const opening=/(?:^|[.!?]\s*)$/u.test(standard.slice(0,offset));
+   const titled=word===word[0].toLocaleUpperCase('az')+low.slice(1);
+   if((word===low||titled&&opening&&!isName(low))){
+    const restored=accentReading(low);
+    // A spelling the chat vocabulary sees as often as the restored one stays (onun, not önün).
+    if(restored&&weight(low)>=0&&weight(low)>=weight(restored))return raw;
+    if(restored)return titled?restored[0].toLocaleUpperCase('az')+restored.slice(1):restored;
+   }
+  }
+  if(word.length<5||attested(low))return raw;
   return repairWord(word,lang);
  });
  return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;
