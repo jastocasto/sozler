@@ -96,6 +96,13 @@ for (const node of model.nodes) {
     assert(!pointer.test(sense.en) && !pointer.test(sense.az), node.w);
   }
 }
+// Passive light verbs from transitive etmək verbs (həsr etmək -> həsr olunmaq, həsr edilmək).
+for (const [word, base, gloss] of [['həsr olunmaq', 'həsr etmək', /dedicated/], ['həsr edilmək', 'həsr etmək', /dedicated/], ['istifadə olunmaq', 'istifadə etmək', /used/], ['dəvət olunmaq', 'dəvət etmək', /invited/]]) {
+  const node = model.byWord.get(word);
+  assert(node, word);
+  assert.match(node.en, gloss, word);
+  assert(linked(node, base, 'root'), word);
+}
 const { meaningText } = require('../dist/model.js');
 assert.equal(meaningText('See you later.'), 'See you later.');
 assert.equal(meaningText('To go outside; Used other than figuratively or idiomatically: see X, Y.'), 'To go outside');

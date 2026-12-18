@@ -207,6 +207,8 @@ const az = [
  [/(^|[^\p{L}\p{M}])(rəzalət)(?=d[ıi]r?|\s|[,.!?]|$)/giu,'biabırçılıq'],
  // Nə zor maşındı: zor here is slang for great.
  [/(^|[.!?]\s*)([Nn]ə zor \p{L}+?(?:d[ıiuü])?)(?=\s|[,.!?]|$)/gu,w=>(w[0]==='N'?'N':'n')+'ə əla'+w.slice(6).replace(/(d[ıiuü])$/u,'$1r')],
+ // yuyulub, ütülənməyib (hələ): a done step then a not-done step needs "but", or the negative is lost.
+ [/(^|[^\p{L}\p{M}])(\p{L}+(?:ub|üb|ıb|ib), (?:hələ )?\p{L}+m(?:əyib|ayıb)(?: hələ)?)(?![\p{L}\p{M}])/gu,w=>{const yet=/hələ/u.test(w),c=w.replace(/ hələ/gu,'').replace(/, hələ /u,', ');const [a,b]=c.split(', ');return a+', amma '+(yet?'hələ ':'')+b;}],
  // Azərbaycana lazımdır: Azerbaijan needs it (a named place or person takes the need, not "you").
  [/(^|[^\p{L}\p{M}])((?!(?:Mənə|Sənə|Ona|Bizə|Sizə|Onlara|Buna|Ora|Bura)\s)\p{Lu}[\p{Ll}\p{M}]+?y?[aə] lazımdır)(?![\p{L}\p{M}])/gu,w=>{const word=w.slice(0,-9),stem=word.replace(/y?[aə]$/u,''),vowel=stem.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu)?.at(-1)||'a',ending={a:'ı',ı:'ı',o:'u',u:'u',ö:'ü',ü:'ü'}[vowel]||'i';return stem+(/[aəıioöuüe]$/u.test(stem)?'n':'')+ending+'n buna ehtiyacı var';}],
  // Boş yerə with a verb of talking or worry: for nothing.
@@ -829,6 +831,23 @@ export function restoreTerms(sourceText,target,source) {
   if(/çörəkpul/iu.test(sourceText))target=target.replace(/\b(make|earn|making|earning|get|getting) (?:a |the )?bread\b/iu,(m,v)=>v+' a living');
   if(/pulum çatmır/iu.test(sourceText))target=target.replace(/\bI don['’]t have (?:the |enough )?money(?: now)?\b/u,"I can't afford it");
   if(/(?:^|[^\p{L}])dərman/iu.test(sourceText)&&!/narkoti/iu.test(sourceText))target=target.replace(/\b(drink|drank|drunk|drinking) (?:the |a |your )?drugs?\b/iu,(m,v)=>({drink:'take',drank:'took',drunk:'taken',drinking:'taking'})[v.toLowerCase()]+' your medicine').replace(/\bdrugs\b/gu,'medicine').replace(/\ba drug\b/gu,'your medicine').replace(/\bthe drug\b/gu,'the medicine');
+  // sabaha (təxirə salındı, kimi, hazır): to/by tomorrow, never "in the morning".
+  if(/(?:^|[^\p{L}])sabah(?:a|adək|acan|kı günə)(?![\p{L}])/iu.test(sourceText)&&!/səhər/iu.test(sourceText)){
+   target=target.replace(/\b(postponed|delayed|put off|moved) (?:to|until|in) the morning\b/u,'$1 until tomorrow').replace(/\bwas held in the morning\b/u,'was moved to tomorrow').replace(/\b([Kk]eep|[Ss]ave|[Ll]eave) (it|this|that) in the morning\b/u,'$1 $2 for tomorrow').replace(/\buntil the morning\b/u,'until tomorrow').replace(/\bto the morning\b/u,'to tomorrow').replace(/\bin the morning\b/u,'by tomorrow');
+  }
+  if(/(?:^|[^\p{L}])sabah səhər(?![\p{L}])/iu.test(sourceText)&&!/\btomorrow\b/iu.test(target))target=target.replace(/\bin the morning\b/u,'tomorrow morning');
+  // süfrə açmaq is setting the table.
+  if(/süfrə(?:ni)? açıl|süfrə(?:ni)? aç/iu.test(sourceText))target=target.replace(/\btable (was|is|has been|had been) (not )?opened\b/u,(m,a,n)=>'table '+(n?(a==='was'?"wasn't":a==='is'?"isn't":a.replace(/ been$/,'')+' not been'):a)+' set').replace(/\b([Oo])pen(ed|s)? the table\b/u,(m,o,e)=>(o==='O'?'S':'s')+'et'+(e==='s'?'s':'')+' the table');
+  // yatıb: is asleep now.
+  if(/(?:^|[^\p{L}])yatıb(?:dır)?[.!]?\s*$/iu.test(sourceText))target=target.replace(/\b(child|baby|boy|girl|he|she|He|She) sleeps\.?$/u,(m,w)=>w+' is asleep.').replace(/\.\.$/u,'.');
+  // təmir olunur: going on now.
+  if(/təmir (?:olunur|edilir)(?![\p{L}])/iu.test(sourceText))target=target.replace(/\b(is|are) repaired\b/u,'$1 being repaired');
+  // sadəcə gəlin/gəl: "just come", not "just come on".
+  if(/sadəcə gəl(?:in)?(?![\p{L}])/iu.test(sourceText))target=target.replace(/\bjust come on\b/u,'just come');
+  // Uşaq (one child) is a child, not a boy, unless the source says oğlan.
+  if(/^\s*uşaq\s/iu.test(sourceText)&&!/oğlan/iu.test(sourceText))target=target.replace(/^The boy\b/u,'The child');
+  // ..., bir də yoxlayın: a new sentence for the request, not ", and check".
+  if(/,\s*(?:bir də|yenə|təkrar)\s+\p{L}+(?:yın|yin|ın|in|un|ün)[.!]?\s*$/iu.test(sourceText))target=target.replace(/, and (check|try|call|ask|send|enter|look)\b/u,(m,v)=>'. '+v[0].toUpperCase()+v.slice(1));
   if(/(?:^|[^\p{L}])küləkdir/iu.test(sourceText))target=target.replace(/\bIt['’]s the wind\b/u,"It's windy");
   if(/halal olsun/iu.test(sourceText))target=target.replace(/\b[Ii]t['’]s (?:legal|halal|lawful)\b/u,m=>(m[0]==='I'?'W':'w')+'ell done').replace(/\bbe halal\b/u,'well done');
   if(/necə keçdi/iu.test(sourceText))target=target.replace(/^How['’]s the (\p{L}+)\?$/u,'How did the $1 go?').replace(/^How was the (\p{L}+) passed\?$/u,'How did the $1 go?');
@@ -867,6 +886,12 @@ export function restoreTerms(sourceText,target,source) {
   // A dialogue dash the source does not have goes.
   if(!/^\s*[-–—]/u.test(sourceText))target=target.replace(/^\s*[-–—]\s+/u,'');
   // Turkish yarın is sabah in Azerbaijani.
+  // wedding is toy; nikah is only the marriage registration or ceremony.
+  if(/\bwedding/iu.test(sourceText)&&!/\b(?:marriage|registry|registration|religious|mosque|nikah)\b/iu.test(sourceText))target=target.replace(/([Nn])ikah(?=\p{L}*)/gu,(m,n)=>n==='N'?'Toy':'toy').replace(/([Tt])oy(ın|ına|ında|ından|ını)\b/gu,(m,t,e)=>t+'oy'+({'ın':'un','ına':'una','ında':'unda','ından':'undan','ını':'unu'}[e]));
+  // seat is taken / card declined, when the sentence is longer than the saved line.
+  if(/\bseat is taken\b/iu.test(sourceText))target=target.replace(/\b(yer|oturacaq) alın(?:ır|dı|ıb)(?![\p{L}])/u,'yer tutulub');
+  if(/\bcard (?:was|has been|got|is) declined\b/iu.test(sourceText))target=target.replace(/\b(Kartım|kartım) (?:azaldı|aşağı düşdü|rədd edildi)/u,(m,k)=>(k[0]==='K'?'Kartımdan':'kartımdan')+' ödəniş keçmədi');
+  if(/\bsold out\b/iu.test(sourceText))target=target.replace(/\b([Bb]ilet(?:lər)?(?:i)?) satılır\b/u,'$1 satılıb qurtarıb');
   if(/\brunning late\b/iu.test(sourceText))target=target.replace(/(?:(Mən|Biz) )?gec qaç(ıram|ırıq)/u,(m,who,end)=>end==='ıram'?'gecikirəm':'gecikirik').replace(/^(\p{Ll})/u,c=>c.toLocaleUpperCase('az'));
   if(/\bcalm down\b/iu.test(sourceText))target=target.replace(/([Ss])akit aşağı/u,'$1akit ol');
   if(/^\s*(?:(?:I|We)(?:['’]m| am| are|['’]re) (?:so |very |truly |deeply )?sorry for your loss)[.!]?\s*$/iu.test(sourceText)&&/məğlubiyyət|itki/iu.test(target))target='Başınız sağ olsun.';

@@ -166,5 +166,14 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Əsəbiləşmə, sakit ol.','Get angry, shut up.','az'),'Don\'t get angry, calm down.');
  assert.equal(restoreTerms('Toyda çox oynadıq.','We played a lot in the game.','az'),'We danced a lot at the wedding.');
  assert.equal(restoreTerms('Toya gəlin!','Let\'s get to the wedding!','az'),'Come to the wedding!');
+ // Round 14: passives, tomorrow, seats, cards, tickets.
+ assert.equal(clarify('Paltarlar yuyulub, ütülənməyib hələ.','az'),'Paltarlar yuyulub, amma hələ ütülənməyib.');
+ assert.equal(restoreTerms('Görüş sabaha təxirə salındı.','The meeting was postponed in the morning.','az'),'The meeting was postponed until tomorrow.');
+ assert.equal(restoreTerms('Sabah səhər gəl.','Come in the morning.','az'),'Come tomorrow morning.');
+ assert.equal(restoreTerms('Yol təmir olunur.','The road is repaired.','az'),'The road is being repaired.');
+ assert.equal(restoreTerms('Ödəniş təsdiqlənmədi, bir də yoxlayın.','The payment has not been confirmed, and check again.','az'),'The payment has not been confirmed. Check again.');
+ assert.equal(restoreTerms("I've been invited to their wedding.",'Onların nikahına dəvət olunmuşam.','en'),'Onların toyuna dəvət olunmuşam.');
+ assert.equal(restoreTerms('Sorry, this seat is taken.','Bağışlayın, bu yer alındı.','en'),'Bağışlayın, bu yer tutulub.');
+ assert.equal(restoreTerms('My card got declined at the store.','Mağazada kartım aşağı düşdü.','en'),'Mağazada kartımdan ödəniş keçmədi.');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
