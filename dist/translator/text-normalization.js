@@ -46,7 +46,7 @@ function sentenceCase(text,lang,known=()=>false,weight=()=>-1,kept=()=>false){
  });
 }
 export async function spelling(text,lang){
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=184d80dd9940352e');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=0a924bc19c89ad7f');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);

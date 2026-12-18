@@ -213,6 +213,8 @@ const az = [
  [/(^|[^\p{L}\p{M}])(boş yerə)(?=\s+(?:danış|de[mdy]|narahat|xərclə|gözlə|əziyyət|ağla|söylə|çalış|vaxt|üzül|qorx))/giu,'boşuna'],
  // Dolanmaq with money: get by on.
  [/(^|[^\p{L}\p{M}])((?:\d+|bir|iki|üç|beş|on|yüz|min) manata dolan)(?=\p{L})/giu,w=>w.replace(/manata dolan$/iu,'manatla dolan')],
+ // Toplantı neçədədir? at what time, not "what is".
+ [/(^|[^\p{L}\p{M}])((?<!saat\s)neçədə(?:dir|dır)?)(?=\s*\?|\s+(?:başlayır|bitir|açılır|bağlanır|olacaq|gəlir|çıxır)\b)/giu,w=>'saat '+w.toLocaleLowerCase('az')],
  [/(^|[^\p{L}\p{M}])(xudbin)(?=lik|\s|[,.!?]|$|lər|dir|di)/giu,'eqoist'],
  // İki saatdı: for two hours, not sold.
  [/(^|[^\p{L}\p{M}])((?:\d+|bir|[iİ]ki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|[iİ]yirmi|neçə|xeyli|çox) (?:saat|gün|il|ay|həftə|dəqiqə|saniyə)d[ıiuü])(?![\p{L}\p{M}])/giu,w=>w+'r'],
@@ -821,6 +823,16 @@ export function restoreTerms(sourceText,target,source) {
   if(/manatla dolan|manata dolan/iu.test(sourceText))target=target.replace(/\b(can|could) walk for\b/u,'$1 get by on').replace(/\bwalk for\b/u,'get by on');
   // Atalar sözü: an old saying, not the Fathers.
   if(/atalar(?:ın)? (?:belə )?(?:bir )?söz/iu.test(sourceText))target=target.replace(/\bThe Fathers have a saying\b/u,'There is an old saying').replace(/\bthe Fathers' saying\b/u,'an old saying');
+  // Everyday errands and chat (Dec 18 2026).
+  if(/^\s*(?:\p{L}+\s+)?\p{L}+(?:y[ıiuü]m|[ıiuü]m)\s*\?\s*$/u.test(sourceText)&&!/(?:^|\s)(?:mənim|evim|adım|mənə|məni)/iu.test(sourceText))target=target.replace(/^(?!(?:Do|Does|Did|Is|Are|Am|Was|Were|Can|Could|Will|Would|Shall|Should|May|Might|Must|What|Where|When|Why|Who|How|Which|Have|Has|Let)\b)(\p{Lu}\p{Ll}+)(?: me)?\b(.*)\?$/u,(m,v,rest)=>'Shall I '+v.toLowerCase()+rest+'?');
+  if(/(?:^|\s)(?:nə|hara|harda|harada|haraya|necə|nəyi|kimi|nə vaxt|haçan)\s+(?:\p{L}+\s+)?\p{L}+(?:y[əa]k|[əa]k|y[əa]q|[əa]q)\s*\?\s*$/iu.test(sourceText))target=target.replace(/^(What|Where|How|When|Who|Which) (?:do|should|will) we\b/u,'$1 shall we');
+  if(/çörəkpul/iu.test(sourceText))target=target.replace(/\b(make|earn|making|earning|get|getting) (?:a |the )?bread\b/iu,(m,v)=>v+' a living');
+  if(/pulum çatmır/iu.test(sourceText))target=target.replace(/\bI don['’]t have (?:the |enough )?money(?: now)?\b/u,"I can't afford it");
+  if(/(?:^|[^\p{L}])dərman/iu.test(sourceText)&&!/narkoti/iu.test(sourceText))target=target.replace(/\b(drink|drank|drunk|drinking) (?:the |a |your )?drugs?\b/iu,(m,v)=>({drink:'take',drank:'took',drunk:'taken',drinking:'taking'})[v.toLowerCase()]+' your medicine').replace(/\bdrugs\b/gu,'medicine').replace(/\ba drug\b/gu,'your medicine').replace(/\bthe drug\b/gu,'the medicine');
+  if(/(?:^|[^\p{L}])küləkdir/iu.test(sourceText))target=target.replace(/\bIt['’]s the wind\b/u,"It's windy");
+  if(/halal olsun/iu.test(sourceText))target=target.replace(/\b[Ii]t['’]s (?:legal|halal|lawful)\b/u,m=>(m[0]==='I'?'W':'w')+'ell done').replace(/\bbe halal\b/u,'well done');
+  if(/necə keçdi/iu.test(sourceText))target=target.replace(/^How['’]s the (\p{L}+)\?$/u,'How did the $1 go?').replace(/^How was the (\p{L}+) passed\?$/u,'How did the $1 go?');
+  if(/(?:burda|orda|burada|orada|tərəfdə|küncdə|qabaqda|yanında|dayanacaqda) saxla/iu.test(sourceText))target=target.replace(/\bKeep it (on|at|in|here|there)\b/u,(m,p)=>'Stop '+p).replace(/\bon the (right|left) side\b/u,'on the $1');
   // Bakı is Baku, never Bangkok.
   if(/(?:^|[^\p{L}])bakı/iu.test(sourceText)&&!/bangkok/iu.test(sourceText))target=target.replace(/\bBangkok\b/gu,'Baku');
   // A meeting moved to a new date has been rescheduled, even if we do

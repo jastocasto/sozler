@@ -149,5 +149,13 @@ const assert=require('node:assert/strict');
  assert.equal(clarify('Mənə su lazımdır','az'),'Mənə su lazımdır');
  assert.equal(restoreTerms('Bu 5 manatdır','It\'s 5 bucks','az'),'It\'s 5 manats');
  assert.equal(restoreTerms('Ataların belə bir sözü var:','The Fathers have a saying:','az'),'There is an old saying:');
+ // Round 11: errands, offers, shall we, living, medicine, well done.
+ assert.equal(restoreTerms('Taksi çağırım?','Call me a taxi?','az'),'Shall I call a taxi?');
+ assert.equal(restoreTerms('Harada görüşək?','Where do we meet?','az'),'Where shall we meet?');
+ assert.equal(restoreTerms('Çörəkpulu qazanmaq çətindir.','It\'s hard to make bread.','az'),'It\'s hard to make a living.');
+ assert.equal(restoreTerms('Ev almaq istəyirəm, amma pulum çatmır.','I want to buy a house, but I don\'t have money.','az'),'I want to buy a house, but I can\'t afford it.');
+ assert.equal(restoreTerms('Təbrik edirəm, halal olsun!','Congratulations, it\'s legal!','az'),'Congratulations, well done!');
+ assert.equal(restoreTerms('Sağ tərəfdə saxla.','Keep it on the right side.','az'),'Stop on the right.');
+ assert.equal(clarify('Toplantı neçədədir?','az'),'Toplantı saat neçədədir?');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
