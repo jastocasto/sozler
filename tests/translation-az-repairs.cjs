@@ -161,5 +161,10 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Are you busy?','- Məşğulsunuz?','en'),'Məşğulsunuz?');
  assert.equal(restoreTerms('See you tomorrow at five.','Yarın beşdə görüşərik.','en'),'Sabah beşdə görüşərik.');
  assert.equal(restoreTerms('We are so sorry for your loss.','Məğlubiyyətə görə çox üzülük.','en'),'Başınız sağ olsun.');
+ // Round 13: family, mourning, feelings, weddings.
+ assert.equal(restoreTerms('Babam dünyasını dəyişib.','My grandfather changed the world.','az'),'My grandfather passed away.');
+ assert.equal(restoreTerms('Əsəbiləşmə, sakit ol.','Get angry, shut up.','az'),'Don\'t get angry, calm down.');
+ assert.equal(restoreTerms('Toyda çox oynadıq.','We played a lot in the game.','az'),'We danced a lot at the wedding.');
+ assert.equal(restoreTerms('Toya gəlin!','Let\'s get to the wedding!','az'),'Come to the wedding!');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});

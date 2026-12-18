@@ -833,6 +833,25 @@ export function restoreTerms(sourceText,target,source) {
   if(/halal olsun/iu.test(sourceText))target=target.replace(/\b[Ii]t['’]s (?:legal|halal|lawful)\b/u,m=>(m[0]==='I'?'W':'w')+'ell done').replace(/\bbe halal\b/u,'well done');
   if(/necə keçdi/iu.test(sourceText))target=target.replace(/^How['’]s the (\p{L}+)\?$/u,'How did the $1 go?').replace(/^How was the (\p{L}+) passed\?$/u,'How did the $1 go?');
   if(/(?:burda|orda|burada|orada|tərəfdə|küncdə|qabaqda|yanında|dayanacaqda) saxla/iu.test(sourceText))target=target.replace(/\bKeep it (on|at|in|here|there)\b/u,(m,p)=>'Stop '+p).replace(/\bon the (right|left) side\b/u,'on the $1');
+  // Family, mourning and feelings (Dec 18 2026).
+  if(/dünyasını dəyiş|rəhmətə get/iu.test(sourceText))target=target.replace(/\b(?:has |have )?(?:changed (?:the|his|her|their) world|went to (?:the hospital|mercy|heaven|the mercy)|has gone to (?:the hospital|mercy|heaven))\b/u,'passed away');
+  if(/(?:^|[^\p{L}])qırx(?:ı|ına|ında)(?![\p{L}])/iu.test(sourceText)&&!/\d/u.test(sourceText))target=target.replace(/\bthe forty\b/u,'the fortieth-day memorial');
+  if(/(?:^|[^\p{L}])hüzr/iu.test(sourceText))target=target.replace(/\b(?:the )?place of (?:peace|presence|mourning)\b/u,'the mourning gathering');
+  if(/(?:^|[^\p{L}])küs/iu.test(sourceText))target=target.replace(/\bpissed (at|with)\b/u,'mad $1').replace(/\bpissed off\b/u,'upset');
+  if(/sakit ol/iu.test(sourceText)&&!/susun|sus\b|kəs səsini/iu.test(sourceText))target=target.replace(/\bshut up\b/u,'calm down');
+  if(/(?:^|[.!?]\s+)[Gg]əlin(?:imiz|im|in|iniz)? (?:çox |lap )?\p{L}+d[ıiuü]r/u.test(sourceText))target=target.replace(/^Let['’]s be (very |really )?(\p{L}+)/u,(m,adv,adj)=>'The bride is '+(adv||'')+adj);
+  if(/(?:^|[.!?]\s+)[Bb]əy (?:çox |lap )?\p{L}+/u.test(sourceText))target=target.replace(/^Bee\b/u,'The groom');
+  if(/\p{L}+(?:y[aə]|[aə]) gəlin\s*[.!]*\s*$/u.test(sourceText))target=target.replace(/^Let['’]s (?:go|get|come) to\b/u,'Come to');
+  // Toy is a wedding, not a game; dancing there is oynamaq.
+  if(/(?:^|[^\p{L}])toy(?:u|a|da|dan|un|dur|dır|umuz|unuz|lar|larda)?(?![\p{L}])/iu.test(sourceText)&&!/oyun|matç|futbol|oyuncaq|toyuq/iu.test(sourceText)){
+   target=target.replace(/\b(?:the |a )?game(s)?\b/gu,(m,pl)=>(/^a /u.test(m)?'a ':'the ')+'wedding'+(pl||'')).replace(/\bin the wedding\b/u,'at the wedding');
+   if(/oyna/iu.test(sourceText))target=target.replace(/\b(We|They|I|You|He|She) played\b/u,'$1 danced').replace(/\bplay(ed|ing)? a lot\b/u,(m,e)=>'danc'+(e||'e')+' a lot');}
+  if(/^\s*qorxma(?:yın)?\b/iu.test(sourceText))target=target.replace(/^Don['’]t worry\b/u,"Don't be afraid");
+  if(/^\s*unutma(?:yın)?\s*,/iu.test(sourceText))target=target.replace(/^Don['’]t remember\b/u,"Don't forget");
+  // A negative command at the start (Əsəbiləşmə, ...) keeps its don't.
+  {const first=/^\s*(\p{L}+)(?=[\s,!.]|$)/u.exec(sourceText)?.[1]?.toLocaleLowerCase('az');
+   if(first&&/[^\s](?:ma|mə)$/u.test(first)&&first.length>=5){const stem=first.slice(0,-2);
+    if((knownAzForm(stem+'maq')||knownAzForm(stem+'mək'))&&!/^(?:alma|dolma|qazma|bəzmə|sürmə|əymə)$/u.test(first))target=target.replace(/^(?!Don['’]t|Do not|Never|No\b|Stop\b|Leave\b|Let\b|Quit\b|Stay\b|Keep\b|Avoid\b|Hands\b|Forget\b)(\p{Lu})(\p{Ll}+)\b/u,(m,a,b)=>"Don't "+a.toLowerCase()+b);}}
   // Bakı is Baku, never Bangkok.
   if(/(?:^|[^\p{L}])bakı/iu.test(sourceText)&&!/bangkok/iu.test(sourceText))target=target.replace(/\bBangkok\b/gu,'Baku');
   // A meeting moved to a new date has been rescheduled, even if we do
