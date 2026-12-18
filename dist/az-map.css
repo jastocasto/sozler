@@ -1,0 +1,104 @@
+/* Azərbaycan xəritəsi: the map fills the height above the tabs; the place card docks below it. */
+:root { --map-sea:#c9dde6; --map-near:#e6e3d8; --map-land:#f6f2e4; --map-edge:#8f8a78; --map-district:#d7d1bd; --map-water:#4a84b0; --map-lake:#a9cbe0; --map-dot:#2b2a24; --map-region:#7b6a4b; --map-peak:#7a5a3a; --map-pick:#c2410c; }
+:root[data-soz-theme="dark"] { --map-sea:#17252c; --map-near:#22211d; --map-land:#302e27; --map-edge:#8a8473; --map-district:#45423a; --map-water:#7db3dc; --map-lake:#2c4a5c; --map-dot:#f5f0e4; --map-region:#d8c39a; --map-peak:#d9b583; --map-pick:#fb923c; }
+.study-page[data-desk="map"] { display:flex; flex-direction:column; overflow:hidden; }
+.study-page[data-desk="map"] .study-frame { display:flex; flex-direction:column; flex:1; min-height:0; width:100%; max-width:none; padding:0; margin:0; }
+.study-page[data-desk="map"] .study-heading { display:none; }
+#studyMap:not([hidden]) { display:flex; flex-direction:column; flex:1; min-height:0; position:relative; background:var(--map-sea); }
+.study-page .az-map-status { margin:16px; }
+
+.az-map-bar {
+ flex:none; display:flex; flex-direction:column; gap:8px; z-index:3; background:var(--app-ivory); border-bottom:1px solid var(--app-line);
+ padding:10px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+}
+.az-map-search { position:relative; max-width:640px; width:100%; margin-inline:auto; }
+.study-page .az-map-search input {
+ --corner-size:14px; width:100%; min-height:44px; padding:8px 14px; border:1px solid var(--app-line); background:var(--app-paper); color:var(--app-ink);
+ font-size:1rem; -webkit-appearance:none; appearance:none;
+}
+.az-map-search input::placeholder { color:var(--app-muted); }
+.az-map-results {
+ --corner-size:14px; position:absolute; left:0; right:0; top:calc(100% + 4px); margin:0; padding:4px 0; list-style:none; z-index:6;
+ background:var(--app-paper); border:1px solid var(--app-line); box-shadow:0 10px 24px #0003; max-height:min(55vh,380px); overflow-y:auto;
+}
+.az-map-results li + li { border-top:1px solid var(--app-line); }
+.study-page .az-map-result { display:flex; justify-content:space-between; align-items:baseline; gap:12px; width:100%; min-height:44px; padding:8px 14px; border:0; background:transparent; color:var(--app-ink); text-align:start; font-weight:600; }
+.az-map-result small { color:var(--app-muted); font-weight:500; font-size:.8rem; }
+.study-page .az-map-none { padding:10px 14px; color:var(--app-muted); }
+.az-map-filters { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:640px; width:100%; margin-inline:auto; }
+.az-map-filters::-webkit-scrollbar { display:none; }
+.study-page .az-map-chip {
+ --corner-size:12px; flex:none; min-height:36px; padding:6px 12px; border:1px solid var(--app-line); background:var(--app-paper); color:var(--app-ink);
+ font-size:.875rem; font-weight:600; white-space:nowrap; position:relative;
+}
+.study-page .az-map-chip::before { content:""; position:absolute; inset:-4px 0; } /* 44px tall touch target */
+.study-page .az-map-chip[aria-pressed="true"] { background:var(--app-ink); color:var(--app-paper); border-color:var(--app-ink); }
+
+.az-map-view { position:relative; flex:1; min-height:120px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+.az-map-view:active { cursor:grabbing; }
+.az-map-svg { display:block; width:100%; height:100%; }
+.az-sea { fill:var(--map-sea); }
+.az-near { fill:var(--map-near); stroke:var(--map-edge); stroke-width:.6px; stroke-opacity:.55; vector-effect:non-scaling-stroke; }
+.az-home { fill:var(--map-land); }
+.az-outline { fill:none; stroke:var(--map-edge); stroke-width:1.4px; vector-effect:non-scaling-stroke; stroke-linejoin:round; pointer-events:none; }
+.az-districts path { fill:none; stroke:var(--map-district); stroke-width:.7px; vector-effect:non-scaling-stroke; pointer-events:none; }
+.az-lakes path { fill:var(--map-lake); stroke:var(--map-water); stroke-width:.6px; vector-effect:non-scaling-stroke; pointer-events:none; }
+.az-rivers path { fill:none; stroke:var(--map-water); stroke-width:1.6px; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+.az-rivers.az-dim path { stroke-opacity:.35; }
+.az-rivers path.az-river-on { stroke:var(--map-pick); stroke-width:3.4px; stroke-opacity:1; }
+.az-river-hits path { fill:none; stroke:transparent; stroke-width:16px; vector-effect:non-scaling-stroke; }
+.az-hit { fill:transparent; }
+.az-dot { fill:var(--map-dot); stroke:var(--map-land); stroke-width:calc(var(--u) * 1.4px); }
+.az-dot-core { fill:var(--map-land); }
+.az-peak { fill:var(--map-peak); }
+.az-river .az-dot,.az-lake .az-dot,.az-reservoir .az-dot { fill:var(--map-water); }
+.az-island .az-dot { fill:var(--map-region); }
+.az-label,.az-neighbour { font-family:var(--app-font); paint-order:stroke; stroke:var(--map-land); stroke-width:calc(var(--u) * 3px); stroke-linejoin:round; pointer-events:none; }
+.az-label { fill:var(--app-ink); font-weight:550; }
+.az-capital .az-label,.az-city .az-label { font-weight:700; }
+.az-village .az-label { font-weight:450; }
+.az-river .az-label,.az-lake .az-label,.az-reservoir .az-label,.az-sea .az-label { fill:var(--map-water); font-style:italic; font-weight:600; }
+.az-sea .az-label,.az-river .az-label { stroke:var(--map-sea); }
+.az-sea .az-label { letter-spacing:.12em; }
+.az-region .az-label { fill:var(--map-region); font-weight:650; letter-spacing:.06em; text-transform:uppercase; }
+.az-mountain .az-label { fill:var(--map-peak); }
+.az-neighbour { fill:var(--app-muted); stroke:var(--map-near); font-weight:600; letter-spacing:.14em; text-transform:uppercase; opacity:.8; }
+.az-selected .az-dot,.az-selected .az-peak { fill:var(--map-pick); }
+.az-selected .az-label { fill:var(--map-pick); font-weight:750; }
+.az-place { cursor:pointer; }
+
+.az-map-zoom { position:absolute; right:max(10px,env(safe-area-inset-right,0px)); bottom:10px; display:flex; flex-direction:column; gap:6px; z-index:2; }
+.study-page .az-map-zoom-btn {
+ --corner-size:12px; width:44px; height:44px; padding:0; border:1px solid var(--app-line); background:var(--app-paper); color:var(--app-ink);
+ font-size:1.35rem; line-height:1; font-weight:600; box-shadow:0 3px 10px #0002;
+}
+.study-page .az-map-info { font:italic 700 1.05rem/1 Georgia,serif; }
+
+.az-map-card {
+ --corner-size:18px; flex:none; max-height:min(52%,440px); overflow-y:auto; overscroll-behavior:contain; z-index:4;
+ background:var(--app-paper); color:var(--app-ink); border-top:1px solid var(--app-line); box-shadow:0 -8px 22px #0002;
+ padding:12px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+ border-radius:var(--corner-size) var(--corner-size) 0 0;
+}
+.az-map-card > * { max-width:640px; margin-inline:auto; }
+.az-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.study-page .az-card-head h2 { margin:2px 0 0; font:500 1.6rem/1.15 var(--word-font,var(--app-font)); letter-spacing:-.02em; }
+.study-page .az-card-kind { margin:2px 0 0; color:var(--app-muted); font-size:.85rem; font-weight:600; }
+.study-page .az-card-close { flex:none; width:44px; height:44px; margin:-6px -10px 0 0; border:0; background:transparent; color:var(--app-ink); font-size:1.7rem; line-height:1; }
+.az-card-facts { margin-top:6px; }
+.study-page .az-card-facts p { margin:0; font-weight:600; font-size:.95rem; font-variant-numeric:tabular-nums; }
+.az-card-part { margin-top:12px; }
+.study-page .az-card-part h3,.study-page .az-card-words h3 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 4px; font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--app-muted); }
+.study-page .az-card-az { margin:0 0 4px; font-size:1.02rem; line-height:1.5; }
+.study-page .az-card-en { margin:0 0 8px; font-size:.9rem; line-height:1.45; color:var(--app-muted); }
+.az-card-sure { padding:2px 8px; border-radius:8px; font-size:.72rem; letter-spacing:.02em; text-transform:none; font-weight:650; background:var(--app-soft); color:var(--app-ink); }
+.az-sure-1 { background:color-mix(in srgb,#4c7963 22%,var(--app-paper)); }
+.az-sure-3 { background:color-mix(in srgb,#b45309 22%,var(--app-paper)); }
+.az-card-words { margin-top:12px; }
+.az-card-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.study-page .az-card-word { --corner-size:12px; min-height:44px; padding:6px 12px; border:1px solid var(--app-line); background:var(--app-soft); color:var(--app-ink); font-weight:600; }
+.study-page .az-card-note { margin:10px 0 0; color:var(--app-muted); font-size:.85rem; font-style:italic; }
+
+.desk-map { --tile-color:#2f7a8c; --tile-fill:color-mix(in srgb,var(--tile-color) 7%,var(--app-paper)); --tile-edge:color-mix(in srgb,var(--tile-color) 42%,var(--app-line)); }
+:root[data-soz-theme="dark"] .desk-map { --tile-color:#8fcbd9; }
+@media (forced-colors:active) { .az-rivers path,.az-outline { stroke:CanvasText; } .az-label { stroke:Canvas; fill:CanvasText; } }
