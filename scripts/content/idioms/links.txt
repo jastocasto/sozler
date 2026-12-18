@@ -84,3 +84,7 @@ ağıl vermək | məsləhət | syn | Mənaca yaxın ifadə
 ağ olmaq | ağ | topic | Bu sözlə qurulan ifadə
 keçmiş olsun | sağalmaq | topic | Xəstəyə deyilən xoş arzu
 a balam | bala | topic | Bu sözlə qurulan müraciət
+qıjı | çuşka | syn | Sleng: kobud, mədəniyyətsiz cavan oğlan
+jezl | polis | topic | Yol polisinin işarə çubuğu
+jezlləmək | jezl | topic | Jezllə işarə vermək
+dvijeniyalı | dvijeniya | topic | Dvijeniya sözündən düzəlib

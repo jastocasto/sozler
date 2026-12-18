@@ -6,7 +6,7 @@ export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=1802
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=d13020153403ae43';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=9f7c47f46aeaec3b';
 import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=87437ae481fd1ea0';
 
 // Translate clear idioms through plainer wording in the source language. The
@@ -209,6 +209,9 @@ const az = [
  [/(^|[.!?]\s*)([Nn]ə zor \p{L}+?(?:d[ıiuü])?)(?=\s|[,.!?]|$)/gu,w=>(w[0]==='N'?'N':'n')+'ə əla'+w.slice(6).replace(/(d[ıiuü])$/u,'$1r')],
  // yuyulub, ütülənməyib (hələ): a done step then a not-done step needs "but", or the negative is lost.
  [/(^|[^\p{L}\p{M}])(\p{L}+(?:ub|üb|ıb|ib), (?:hələ )?\p{L}+m(?:əyib|ayıb)(?: hələ)?)(?![\p{L}\p{M}])/gu,w=>{const yet=/hələ/u.test(w),c=w.replace(/ hələ/gu,'').replace(/, hələ /u,', ');const [a,b]=c.split(', ');return a+', amma '+(yet?'hələ ':'')+b;}],
+ // Russian-loan street words: malades (molodets) is afərin; xalturka etmək is earning on the side.
+ [/(^|[^\p{L}\p{M}])(malades|maladets|maladyes|molodets)(?![\p{L}\p{M}])/giu,w=>w[0]===w[0].toLocaleUpperCase('az')?'Afərin':'afərin'],
+ [/(^|[^\p{L}\p{M}])((?:xalturka|əlavə iş) (?:edir|eləyir|vurur|edirəm|eləyirəm|edirik|edirsən|edib|eləyib|etdi|elədi))(?![\p{L}\p{M}])/giu,w=>{const v=w.split(' ').pop();const map={edir:'qazanır',eləyir:'qazanır',vurur:'qazanır',edirəm:'qazanıram',eləyirəm:'qazanıram',edirik:'qazanırıq',edirsən:'qazanırsan',edib:'qazanıb',eləyib:'qazanıb',etdi:'qazandı',elədi:'qazandı'};return 'əlavə pul '+map[v.toLocaleLowerCase('az')];}],
  // Azərbaycana lazımdır: Azerbaijan needs it (a named place or person takes the need, not "you").
  [/(^|[^\p{L}\p{M}])((?!(?:Mənə|Sənə|Ona|Bizə|Sizə|Onlara|Buna|Ora|Bura)\s)\p{Lu}[\p{Ll}\p{M}]+?y?[aə] lazımdır)(?![\p{L}\p{M}])/gu,w=>{const word=w.slice(0,-9),stem=word.replace(/y?[aə]$/u,''),vowel=stem.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu)?.at(-1)||'a',ending={a:'ı',ı:'ı',o:'u',u:'u',ö:'ü',ü:'ü'}[vowel]||'i';return stem+(/[aəıioöuüe]$/u.test(stem)?'n':'')+ending+'n buna ehtiyacı var';}],
  // Boş yerə with a verb of talking or worry: for nothing.
@@ -457,7 +460,7 @@ function namesIn(text){
   // A capital after a word-name makes a title (Ali Məhkəmə), unless it is a name or surname too.
   const next=/^\s+(\p{Lu}[\p{Ll}\p{M}]+)/u.exec(after)?.[1],nextTitle=next&&!splitName(next)&&!/(?:ov|ova|yev|yeva|li|lı|lu|lü|zadə)(?:[\p{Ll}]{0,4})$/u.test(next);
   const wordLow=word.toLocaleLowerCase('az');
-  if(/^(?:inşallah|maşallah|allah|bismillah|xudaya|ilahi)/u.test(wordLow))continue;
+  if(/^(?:inşallah|maşallah|allah|bismillah|xudaya|ilahi|malad[ey]?[ts]|maladyes|molodets)/u.test(wordLow))continue;
   // A form of an everyday word (Əlim: my hand, Buranın: of this place) is no name, unless the name is a common one.
   const pure=!fromAz(stemLow)&&!wordyNames.has(stemLow)&&!/(?:stan|iya|ya)$/u.test(stemLow)&&(commonNames.has(stemLow)||!knownAzForm(wordLow));
   // A name called out before a comma, with "you" in the rest (Hikmət, dəli olmusan?).
@@ -840,6 +843,19 @@ export function restoreTerms(sourceText,target,source) {
   if(/süfrə(?:ni)? açıl|süfrə(?:ni)? aç/iu.test(sourceText))target=target.replace(/\btable (was|is|has been|had been) (not )?opened\b/u,(m,a,n)=>'table '+(n?(a==='was'?"wasn't":a==='is'?"isn't":a.replace(/ been$/,'')+' not been'):a)+' set').replace(/\b([Oo])pen(ed|s)? the table\b/u,(m,o,e)=>(o==='O'?'S':'s')+'et'+(e==='s'?'s':'')+' the table');
   // yatıb: is asleep now.
   if(/(?:^|[^\p{L}])yatıb(?:dır)?[.!]?\s*$/iu.test(sourceText))target=target.replace(/\b(child|baby|boy|girl|he|she|He|She) sleeps\.?$/u,(m,w)=>w+' is asleep.').replace(/\.\.$/u,'.');
+  // Street words: probka/tıxac is traffic, otkat a kickback, blin a mild "damn", qıjı/çuşka a chav.
+  if(/(?:probka|tıxac)\p{L}*\s+(?:qal|düş|iliş)/iu.test(sourceText)&&!/\btraffic\b/iu.test(target))target=target.replace(/\b(was|got|am|is|were) (?:hooked|stuck)\b/u,'$1 stuck in traffic').replace(/\bwas on the road\b/u,'got stuck in traffic on the road');
+  target=/(?:probka|tıxac)\p{L}*\s+(?:qal|düş|iliş)/iu.test(sourceText)?target.replace(/\bstayed (?:(\p{L}+) )?in the traffic jam\b/u,(m,w)=>'got stuck in traffic'+(w&&/^səhər$/iu.test(w)?' this morning':w&&/^axşam$/iu.test(w)?' this evening':'')):target;
+  if(/(?:^|[^\p{L}])otkat/iu.test(sourceText))target=target.replace(/\b(?:a |the )?(?:ticket|discount|rollback|pullback|bribe)\b/u,'a kickback');
+  else if(/(?:^|[^\p{L}])rüşvət/iu.test(sourceText))target=target.replace(/\b(?:a |the )?ticket\b/u,'a bribe');
+  // malades: Well done, even when the model drops it.
+  if(/^\s*(?:malades|maladets|maladyes|molodets)(?![\p{L}])/iu.test(sourceText)&&!/^(?:Well done|Bravo|Good job|Great)/iu.test(target))target=/^\s*\p{L}+\s*[.!]*\s*$/u.test(sourceText)?'Well done!':'Well done, '+target.replace(/^(\p{Lu})(?=\p{Ll})/u,c=>c==='I'?c:c.toLowerCase());
+  // prava: a driving licence; dvijeniyalı: lively, always on the move.
+  if(/(?:^|[^\p{L}])prava/iu.test(sourceText))target=target.replace(/\b(?:a |the )?pravas?\b/iu,"a driving licence").replace(/\bhave a driving licence\b/u,'have a driving licence');
+  if(/dvijeniyal[ıi]/iu.test(sourceText))target=target.replace(/\bliving\b/u,'lively').replace(/\balive\b/u,'lively');
+  if(/^\s*blin\b/iu.test(sourceText))target=target.replace(/^Blin\b/u,'Damn').replace(/^(?:Pancake|Pancakes)\b/u,'Damn');
+  if(/(?:oğlan|qız|uşaq|bu|o)\s+(?:qıjı|qiji|çuşka|cuska)(?:dır|dir|dı|di)?\s*[.!]?\s*$/iu.test(sourceText)&&!/\bchavs?\b/u.test(target))target=target.replace(/^This is the (boy|girl|guy|kid)\.?$/u,'This $1 is a chav.').replace(/^(?:He|She) is (?:the |a )?(boy|girl|guy)\.?$/u,'He is a chav.');
+  if(/(?:^|[^\p{L}])(?:qıjı|qiji|çuşka|cuska)/iu.test(sourceText)&&!/meşə|bitki|yarpaq|bağ|gül/iu.test(sourceText))target=target.replace(/\b(?:the |a )?(sluts?|bush(?:es)?|ferns?|pigs?)\b/u,(m,w)=>/s$/u.test(w)&&!/^bush$/u.test(w)||/es$/u.test(w)?'chavs':'a chav');
   // təmir olunur: going on now.
   if(/təmir (?:olunur|edilir)(?![\p{L}])/iu.test(sourceText))target=target.replace(/\b(is|are) repaired\b/u,'$1 being repaired');
   // sadəcə gəlin/gəl: "just come", not "just come on".

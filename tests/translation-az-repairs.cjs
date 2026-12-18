@@ -175,5 +175,13 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms("I've been invited to their wedding.",'Onların nikahına dəvət olunmuşam.','en'),'Onların toyuna dəvət olunmuşam.');
  assert.equal(restoreTerms('Sorry, this seat is taken.','Bağışlayın, bu yer alındı.','en'),'Bağışlayın, bu yer tutulub.');
  assert.equal(restoreTerms('My card got declined at the store.','Mağazada kartım aşağı düşdü.','en'),'Mağazada kartımdan ödəniş keçmədi.');
+ // Dec 18: Russian-loan street words.
+ assert.equal(clarify('Malades, yaxşı oynadın!','az'),'Afərin, yaxşı oynadın!');
+ assert.equal(clarify('Axşamlar xalturka edir.','az'),'Axşamlar əlavə pul qazanır.');
+ assert.equal(restoreTerms('Səhər probkada qaldım.','I stayed Səhər in the traffic jam.','az'),'I got stuck in traffic this morning.');
+ assert.equal(restoreTerms('Otkat istədi.','He asked for a bribe.','az'),'He asked for a kickback.');
+ assert.equal(restoreTerms('Bu oğlan qıjıdır.','This is the boy.','az'),'This boy is a chav.');
+ assert.equal(restoreTerms('Onun pravası yoxdur.',"He doesn't have a prava.",'az'),"He doesn't have a driving licence.");
+ assert.equal(restoreTerms('Blin, telefonum yoxdur.',"Pancake, I don't have a phone.",'az'),"Damn, I don't have a phone.");
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
