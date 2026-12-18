@@ -143,5 +143,11 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('mən Elgün və mən sizlərlə','I Elgun and I are with you','az'),'I\'m Elgun, and I\'m with you');
  assert.equal(restoreTerms('Bacı-qardaşınızla yola gedin.','Get along with your sister.','az'),'Get along with your brothers and sisters.');
  assert.equal(restoreTerms('Sabah görüşərik, hələlik','I\'ll see you tomorrow,','az'),'I\'ll see you tomorrow, bye for now');
+ // Round 10: lowered names, dative needs, manats, old sayings.
+ assert.equal(restoreTerms('Salam, mən Elgünəm','Hello, I\'m elgun','az'),'Hello, I\'m Elgun');
+ assert.equal(clarify('Sənə lazım olmaya bilər, amma Azərbaycana lazımdır','az').includes('ehtiyacı var'),true);
+ assert.equal(clarify('Mənə su lazımdır','az'),'Mənə su lazımdır');
+ assert.equal(restoreTerms('Bu 5 manatdır','It\'s 5 bucks','az'),'It\'s 5 manats');
+ assert.equal(restoreTerms('Ataların belə bir sözü var:','The Fathers have a saying:','az'),'There is an old saying:');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});

@@ -207,6 +207,12 @@ const az = [
  [/(^|[^\p{L}\p{M}])(rəzalət)(?=d[ıi]r?|\s|[,.!?]|$)/giu,'biabırçılıq'],
  // Nə zor maşındı: zor here is slang for great.
  [/(^|[.!?]\s*)([Nn]ə zor \p{L}+?(?:d[ıiuü])?)(?=\s|[,.!?]|$)/gu,w=>(w[0]==='N'?'N':'n')+'ə əla'+w.slice(6).replace(/(d[ıiuü])$/u,'$1r')],
+ // Azərbaycana lazımdır: Azerbaijan needs it (a named place or person takes the need, not "you").
+ [/(^|[^\p{L}\p{M}])((?!(?:Mənə|Sənə|Ona|Bizə|Sizə|Onlara|Buna|Ora|Bura)\s)\p{Lu}[\p{Ll}\p{M}]+?y?[aə] lazımdır)(?![\p{L}\p{M}])/gu,w=>{const word=w.slice(0,-9),stem=word.replace(/y?[aə]$/u,''),vowel=stem.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu)?.at(-1)||'a',ending={a:'ı',ı:'ı',o:'u',u:'u',ö:'ü',ü:'ü'}[vowel]||'i';return stem+(/[aəıioöuüe]$/u.test(stem)?'n':'')+ending+'n buna ehtiyacı var';}],
+ // Boş yerə with a verb of talking or worry: for nothing.
+ [/(^|[^\p{L}\p{M}])(boş yerə)(?=\s+(?:danış|de[mdy]|narahat|xərclə|gözlə|əziyyət|ağla|söylə|çalış|vaxt|üzül|qorx))/giu,'boşuna'],
+ // Dolanmaq with money: get by on.
+ [/(^|[^\p{L}\p{M}])((?:\d+|bir|iki|üç|beş|on|yüz|min) manata dolan)(?=\p{L})/giu,w=>w.replace(/manata dolan$/iu,'manatla dolan')],
  [/(^|[^\p{L}\p{M}])(xudbin)(?=lik|\s|[,.!?]|$|lər|dir|di)/giu,'eqoist'],
  // İki saatdı: for two hours, not sold.
  [/(^|[^\p{L}\p{M}])((?:\d+|bir|[iİ]ki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|[iİ]yirmi|neçə|xeyli|çox) (?:saat|gün|il|ay|həftə|dəqiqə|saniyə)d[ıiuü])(?![\p{L}\p{M}])/giu,w=>w+'r'],
@@ -797,6 +803,24 @@ export function restoreTerms(sourceText,target,source) {
    const keep=new Set(['I',...namesIn(sourceText).map(n=>n.english),...placesIn(sourceText).map(p=>p.english),'Baku','Azerbaijan','God','Allah']);
    target=target.replace(/(\s)(\p{Lu})([\p{Ll}'’]*)/gu,(m,space,first,rest)=>keep.has((first+rest).replace(/['’].*$/u,''))?m:space+first.toLowerCase()+rest);
   }
+  // A name that the model lowered (Hello, I'm elgun) keeps its capital.
+  for(const m of sourceText.matchAll(/(^|[^\p{L}\p{M}])(\p{Lu}[\p{Ll}\p{M}]{2,20})(?![\p{L}\p{M}])/gu)){
+   const word=m[2],low=word.toLocaleLowerCase('az');
+   for(let cut=word.length;cut>=3;cut--){
+    const stem=low.slice(0,cut);
+    if(!personalNames.has(stem)||stem.length<4)continue;
+    const english=romanName(word.slice(0,cut)),lowered=new RegExp('(^|[^\\p{L}])'+english.toLowerCase()+'(?![\\p{L}])','gu');
+    if(!lowered.test(target))continue;
+    target=target.replace(lowered,(_,start)=>start+english);
+    break;
+   }
+  }
+  // Money in manats stays in manats, not bucks.
+  if(/(?:^|[^\p{L}])manat/iu.test(sourceText))target=target.replace(/\bbucks\b/gu,'manats').replace(/\bbuck\b/gu,'manat');
+  // Dolanmaq with money: get by on, not walk.
+  if(/manatla dolan|manata dolan/iu.test(sourceText))target=target.replace(/\b(can|could) walk for\b/u,'$1 get by on').replace(/\bwalk for\b/u,'get by on');
+  // Atalar sözü: an old saying, not the Fathers.
+  if(/atalar(?:ın)? (?:belə )?(?:bir )?söz/iu.test(sourceText))target=target.replace(/\bThe Fathers have a saying\b/u,'There is an old saying').replace(/\bthe Fathers' saying\b/u,'an old saying');
   // Bakı is Baku, never Bangkok.
   if(/(?:^|[^\p{L}])bakı/iu.test(sourceText)&&!/bangkok/iu.test(sourceText))target=target.replace(/\bBangkok\b/gu,'Baku');
   // A meeting moved to a new date has been rescheduled, even if we do
