@@ -1,6 +1,6 @@
 /* Azərbaycan xəritəsi: the map fills the height above the tabs; the place card docks below it. */
 :root { --map-sea:#c9dde6; --map-near:#e6e3d8; --map-land:#f6f2e4; --map-edge:#8f8a78; --map-district:#d7d1bd; --map-water:#4a84b0; --map-lake:#a9cbe0; --map-dot:#2b2a24; --map-region:#7b6a4b; --map-peak:#7a5a3a; --map-pick:#c2410c; }
-:root[data-soz-theme="dark"] { --map-sea:#17252c; --map-near:#22211d; --map-land:#302e27; --map-edge:#8a8473; --map-district:#45423a; --map-water:#7db3dc; --map-lake:#2c4a5c; --map-dot:#f5f0e4; --map-region:#d8c39a; --map-peak:#d9b583; --map-pick:#fb923c; }
+:root[data-soz-theme="dark"] { --map-sea:#17252c; --map-near:#1e1d1a; --map-land:#3a372e; --map-edge:#a59f8c; --map-district:#45423a; --map-water:#7db3dc; --map-lake:#2c4a5c; --map-dot:#f5f0e4; --map-region:#d8c39a; --map-peak:#d9b583; --map-pick:#fb923c; }
 .study-page[data-desk="map"] { display:flex; flex-direction:column; overflow:hidden; }
 .study-page[data-desk="map"] .study-frame { display:flex; flex-direction:column; flex:1; min-height:0; width:100%; max-width:none; padding:0; margin:0; }
 .study-page[data-desk="map"] .study-heading { display:none; }

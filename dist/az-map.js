@@ -10,7 +10,7 @@ const MIN_ZOOM={capital:0,city:0,sea:0,region:0,town:0,river:0,mountain:1.25,res
 const RANK={capital:0,city:1,sea:2,river:3,town:4,region:5,mountain:6,reservoir:7,lake:8,island:9,village:10};
 const CONFIDENCE={1:['Mənası aydındır','The meaning is generally agreed'],2:['Ehtimal olunan izah','A likely explanation'],3:['Mənşəyi dəqiq deyil','The origin is uncertain']};
 const SCOPE={city:'şəhər, DSK 2024',district:'rayon, 2019 siyahıyaalma',est:'rayon, 2019 təxmini',reg:'rayon, qeydiyyatda olan köçkün əhali, 2019'};
-const NEIGHBOURS=[['Rusiya',47.35,41.9],['Gürcüstan',45.55,41.72],['Ermənistan',45.05,40.35],['İran',47.6,38.45]];
+const NEIGHBOURS=[['Rusiya',47.35,41.9],['Gürcüstan',45.55,41.72],['Ermənistan',45.35,39.85],['İran',47.6,38.45]];
 const MAX_ZOOM=9;
 const fold=s=>s.toLocaleLowerCase('az').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ə/g,'e').replace(/ı/g,'i');
 const number=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
