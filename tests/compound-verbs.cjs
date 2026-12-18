@@ -104,7 +104,7 @@ for (const [word, base, gloss] of [['həsr olunmaq', 'həsr etmək', /dedicated/
   assert(linked(node, base, 'root'), word);
 }
 // Dec 18: street words he asked for (qıjı slang, dvijeniyalı, jezl, jezlləmək).
-for (const [word, gloss] of [['dvijeniyalı', /./], ['jezlləmək', /^to /], ['jezl', /baton/], ['qıjı', /fern/]]) {
+for (const [word, gloss] of [['dvijeniyalı', /./], ['jezlləmək', /^to /], ['jezl', /baton/], ['qıjı', /fern/], ['kompleks yaratmaq', /^to /], ['siz allah', /please/], ['sən öl', /swear/], ['başı çatmaq', /^to /]]) {
   const node = model.byWord.get(word);
   assert(node, word);
   assert.match(node.en, gloss, word);

@@ -6,7 +6,7 @@ export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=1802
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=9f7c47f46aeaec3b';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=c5326fffa8380cc9';
 import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=87437ae481fd1ea0';
 
 // Translate clear idioms through plainer wording in the source language. The
@@ -212,6 +212,20 @@ const az = [
  // Russian-loan street words: malades (molodets) is afərin; xalturka etmək is earning on the side.
  [/(^|[^\p{L}\p{M}])(malades|maladets|maladyes|molodets)(?![\p{L}\p{M}])/giu,w=>w[0]===w[0].toLocaleUpperCase('az')?'Afərin':'afərin'],
  [/(^|[^\p{L}\p{M}])((?:xalturka|əlavə iş) (?:edir|eləyir|vurur|edirəm|eləyirəm|edirik|edirsən|edib|eləyib|etdi|elədi))(?![\p{L}\p{M}])/giu,w=>{const v=w.split(' ').pop();const map={edir:'qazanır',eləyir:'qazanır',vurur:'qazanır',edirəm:'qazanıram',eləyirəm:'qazanıram',edirik:'qazanırıq',edirsən:'qazanırsan',edib:'qazanıb',eləyib:'qazanıb',etdi:'qazandı',elədi:'qazandı'};return 'əlavə pul '+map[v.toLocaleLowerCase('az')];}],
+ // Ağlı/başı çatmır: does not understand (the model reads "has no mind"). Dative object turns accusative.
+ [/(^|[^\p{L}\p{M}])((?:(?:onun|mənim|sənin|bizim|sizin|onların) )?(?:ağl|baş)(?:ı|ım|ın|ımız|ınız|ları) (?:\p{L}+ ){0,3}?çatm(?:ır|adı|ırdı)(?:mı)?)(?![\p{L}\p{M}])/giu,w=>{
+  const m=/^(?:(\p{L}+) )?(?:ağl|baş)(ı|ım|ın|ımız|ınız|ları) ((?:\p{L}+ ){0,3}?)çatm(ır|adı|ırdı)(mı)?$/iu.exec(w);if(!m)return w;
+  const [,pron,own,obj,tense,q]=m;
+  const back=t=>{const v=(t.match(/[aıouəeiöü]/giu)||['ə']).at(-1).toLocaleLowerCase('az');return {a:'ı',ı:'ı',o:'u',u:'u',ə:'i',e:'i',i:'i',ö:'ü',ü:'ü'}[v];};
+  const object=obj.trim()?obj.trim().split(' ').map((x,i,a)=>i<a.length-1?x:x.replace(/(y)?([əa])$/u,(e,y,v)=>(y?'n':'')+back(x.slice(0,-1)))).join(' ')+' ':'';
+  const end={ı:'',ları:'lər',ım:'əm',ın:'sən',ımız:'ük',ınız:'sünüz'}[own.toLocaleLowerCase('az')];
+  const verb=tense==='adı'?'başa düşmədi'+({ı:'',ları:'lər',ım:'m',ın:'n',ımız:'k',ınız:'niz'}[own.toLocaleLowerCase('az')]):tense==='ırdı'?'başa düşmürdü'+({ı:'',ları:'lər',ım:'m',ın:'n',ımız:'k',ınız:'nüz'}[own.toLocaleLowerCase('az')]):'başa düşmür'+end;
+  const subject=pron?({onun:'o',mənim:'mən',sənin:'sən',bizim:'biz',sizin:'siz',onların:'onlar'}[pron.toLocaleLowerCase('az')]||pron)+' ':'';
+  return subject+object+verb+(q?(tense==='ır'&&own==='ın'?'mü':'mü'):'');}],
+ // Nə istəyirsən, elə: do whatever you want (elə is "do" here, not emphasis).
+ [/(^|[.!?]\s*)(nə istəyirsən(?:iz)?,\s*elə(?:yin)?)(?=\s*[.!]*\s*$)/giu,w=>/iz/u.test(w)?'nə istəyirsinizsə edin':'nə istəyirsən et'],
+ // Sual sonunda vurğulu "elə" (nə eləyirsən elə?): drop it here; restoreTerms adds the emphasis.
+ [/(^|[^\p{L}\p{M}])((?:nə|niyə|nəyə|hara|harda|haraya|kim|kimi|necə|neynirsən|nəyi)(?:\s+\p{L}+){1,3}\s+elə)(?=\s*\?+\s*$)/giu,w=>w.replace(/\s+elə$/u,'')],
  // Azərbaycana lazımdır: Azerbaijan needs it (a named place or person takes the need, not "you").
  [/(^|[^\p{L}\p{M}])((?!(?:Mənə|Sənə|Ona|Bizə|Sizə|Onlara|Buna|Ora|Bura)\s)\p{Lu}[\p{Ll}\p{M}]+?y?[aə] lazımdır)(?![\p{L}\p{M}])/gu,w=>{const word=w.slice(0,-9),stem=word.replace(/y?[aə]$/u,''),vowel=stem.toLocaleLowerCase('az').match(/[aəıioöuüe]/gu)?.at(-1)||'a',ending={a:'ı',ı:'ı',o:'u',u:'u',ö:'ü',ü:'ü'}[vowel]||'i';return stem+(/[aəıioöuüe]$/u.test(stem)?'n':'')+ending+'n buna ehtiyacı var';}],
  // Boş yerə with a verb of talking or worry: for nothing.
@@ -843,6 +857,19 @@ export function restoreTerms(sourceText,target,source) {
   if(/süfrə(?:ni)? açıl|süfrə(?:ni)? aç/iu.test(sourceText))target=target.replace(/\btable (was|is|has been|had been) (not )?opened\b/u,(m,a,n)=>'table '+(n?(a==='was'?"wasn't":a==='is'?"isn't":a.replace(/ been$/,'')+' not been'):a)+' set').replace(/\b([Oo])pen(ed|s)? the table\b/u,(m,o,e)=>(o==='O'?'S':'s')+'et'+(e==='s'?'s':'')+' the table');
   // yatıb: is asleep now.
   if(/(?:^|[^\p{L}])yatıb(?:dır)?[.!]?\s*$/iu.test(sourceText))target=target.replace(/\b(child|baby|boy|girl|he|she|He|She) sleeps\.?$/u,(m,w)=>w+' is asleep.').replace(/\.\.$/u,'.');
+  // Sual sonunda vurğulu "elə": what on earth, what exactly.
+  if(/(?:^|\s)(?:nə|niyə|nəyə|hara|harda|haraya|kim|kimi|necə|neynirsən|nəyi)(?:\s+\p{L}+){1,3}\s+elə\s*\?+\s*$/iu.test(sourceText)&&!/\b(?:on earth|exactly|actually)\b/u.test(target)){
+   const exact=/(?:istə|nəzərdə)/iu.test(sourceText);
+   target=target.replace(/^(What|Why|Where|Who|How)\b/u,w=>w+(exact&&w==='What'?' exactly':' on earth'));
+  }
+  if(/^\s*(?:bunu |onu )?belə elə(?:yin)?\s*[.!]*\s*$/iu.test(sourceText)&&!/^Do\b/u.test(target))target=/yin/iu.test(sourceText)?'Do it like this, please.':'Do it like this.';
+  // Siz Allah: one "please" is enough.
+  if(/(?:^|[^\p{L}])(?:siz|sən) allah/iu.test(sourceText))target=target.replace(/^Please,? please\b/u,'Please');
+  // Sən öl? on its own: really?
+  if(/^\s*sən öl\s*\?+\s*$/iu.test(sourceText))target='Seriously? Swear on it?';
+  // kompleks in speech: a hang-up; kompleksli: insecure.
+  if(/(?:^|[^\p{L}])kompleks(?:i|im|in|ləri|ləri var)\b.*\bvar|kompleksi (?:var|yoxdur)/iu.test(sourceText))target=target.replace(/\b(?:It|He|She) has a complex\b/u,m=>'They have a hang-up').replace(/\bhas (?:a )?complex(?:es)?\b/u,'has hang-ups');
+  if(/(?:^|[^\p{L}])kompleksli (?:adam|oğlan|qız|biri|insan)/iu.test(sourceText))target=target.replace(/\b(?:a )?(?:very )?complex (guy|man|person|woman|girl|boy)\b/u,(m,n)=>(/very/u.test(m)?'a very insecure ':'an insecure ')+n);
   // Street words: probka/tıxac is traffic, otkat a kickback, blin a mild "damn", qıjı/çuşka a chav.
   if(/(?:probka|tıxac)\p{L}*\s+(?:qal|düş|iliş)/iu.test(sourceText)&&!/\btraffic\b/iu.test(target))target=target.replace(/\b(was|got|am|is|were) (?:hooked|stuck)\b/u,'$1 stuck in traffic').replace(/\bwas on the road\b/u,'got stuck in traffic on the road');
   target=/(?:probka|tıxac)\p{L}*\s+(?:qal|düş|iliş)/iu.test(sourceText)?target.replace(/\bstayed (?:(\p{L}+) )?in the traffic jam\b/u,(m,w)=>'got stuck in traffic'+(w&&/^səhər$/iu.test(w)?' this morning':w&&/^axşam$/iu.test(w)?' this evening':'')):target;

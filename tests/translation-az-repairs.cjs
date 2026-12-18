@@ -183,5 +183,14 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Bu oğlan qıjıdır.','This is the boy.','az'),'This boy is a chav.');
  assert.equal(restoreTerms('Onun pravası yoxdur.',"He doesn't have a prava.",'az'),"He doesn't have a driving licence.");
  assert.equal(restoreTerms('Blin, telefonum yoxdur.',"Pancake, I don't have a phone.",'az'),"Damn, I don't have a phone.");
+ // Dec 18: emphatic elə, siz Allah, sən öl, başı çatmır, kompleks.
+ assert.equal(clarify('Nə eləyirsən elə?','az'),'Nə eləyirsən?');
+ assert.equal(restoreTerms('Nə eləyirsən elə?','What are you doing?','az'),'What on earth are you doing?');
+ assert.equal(restoreTerms('Nə istəyirsən elə?','What do you want?','az'),'What exactly do you want?');
+ assert.equal(clarify('Nə istəyirsən, elə.','az'),'Nə istəyirsən et.');
+ assert.equal(clarify('Onun başı bu işlərə çatmır.','az'),'O bu işləri başa düşmür.');
+ assert.equal(clarify('Mənim ağlım çatmır.','az'),'Mən başa düşmürəm.');
+ assert.equal(restoreTerms('Siz Allah, bir az səbr edin.','Please, please, be patient.','az'),'Please, be patient.');
+ assert.equal(restoreTerms('Çox kompleksli adamdır.',"He's a very complex guy.",'az'),"He's a very insecure guy.");
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});

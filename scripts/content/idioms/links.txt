@@ -88,3 +88,8 @@ qıjı | çuşka | syn | Sleng: kobud, mədəniyyətsiz cavan oğlan
 jezl | polis | topic | Yol polisinin işarə çubuğu
 jezlləmək | jezl | topic | Jezllə işarə vermək
 dvijeniyalı | dvijeniya | topic | Dvijeniya sözündən düzəlib
+kompleks yaratmaq | kompleks | topic | Kompleks sözü ilə qurulub
+siz allah | sən allah | syn | Cəm və tək müraciət
+sən öl | and içmək | topic | Danışıqda and
+başı çatmaq | ağlı kəsmək | syn | Eyni məna: anlamağa ağlı yetmək
+elə | belə | topic | Sualın sonunda vurğu: «nə eləyirsən elə?»
