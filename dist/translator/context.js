@@ -845,6 +845,13 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/\bcents?\b/giu,m=>m.toLowerCase()==='cent'?'qapik':'qapiks');
   }
  } else {
+  // A dialogue dash the source does not have goes.
+  if(!/^\s*[-–—]/u.test(sourceText))target=target.replace(/^\s*[-–—]\s+/u,'');
+  // Turkish yarın is sabah in Azerbaijani.
+  if(/\brunning late\b/iu.test(sourceText))target=target.replace(/(?:(Mən|Biz) )?gec qaç(ıram|ırıq)/u,(m,who,end)=>end==='ıram'?'gecikirəm':'gecikirik').replace(/^(\p{Ll})/u,c=>c.toLocaleUpperCase('az'));
+  if(/\bcalm down\b/iu.test(sourceText))target=target.replace(/([Ss])akit aşağı/u,'$1akit ol');
+  if(/^\s*(?:(?:I|We)(?:['’]m| am| are|['’]re) (?:so |very |truly |deeply )?sorry for your loss)[.!]?\s*$/iu.test(sourceText)&&/məğlubiyyət|itki/iu.test(target))target='Başınız sağ olsun.';
+  target=target.replace(/(^|[^\p{L}])([Yy])arın(?![\p{L}])/gu,(m,start,y)=>start+(y==='Y'?'Sabah':'sabah'));
   if (/\bmultiple sclerosis\b/iu.test(sourceText) && onlyOne(sourceText,/\bsclerosis\b/giu) &&
       onlyOne(target,/(?:^|[^\p{L}])skleroz/giu) && !/dağınıq skleroz/iu.test(target)) {
    target=target.replace(/(^|[^\p{L}])(?:(?:çox(?:saylı)?|çoxlu|yayılmış) )?skleroz/iu,

@@ -157,5 +157,9 @@ const assert=require('node:assert/strict');
  assert.equal(restoreTerms('Təbrik edirəm, halal olsun!','Congratulations, it\'s legal!','az'),'Congratulations, well done!');
  assert.equal(restoreTerms('Sağ tərəfdə saxla.','Keep it on the right side.','az'),'Stop on the right.');
  assert.equal(clarify('Toplantı neçədədir?','az'),'Toplantı saat neçədədir?');
+ // Round 12: English into Azerbaijani chat.
+ assert.equal(restoreTerms('Are you busy?','- Məşğulsunuz?','en'),'Məşğulsunuz?');
+ assert.equal(restoreTerms('See you tomorrow at five.','Yarın beşdə görüşərik.','en'),'Sabah beşdə görüşərik.');
+ assert.equal(restoreTerms('We are so sorry for your loss.','Məğlubiyyətə görə çox üzülük.','en'),'Başınız sağ olsun.');
  console.log('translation-az-repairs: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
