@@ -37,7 +37,7 @@
 .az-map-view { position:relative; flex:1; min-height:120px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
 .az-map-view:active { cursor:grabbing; }
 .az-map-svg { display:block; width:100%; height:100%; }
-.az-sea { fill:var(--map-sea); }
+.az-water-bg { fill:var(--map-sea); }
 .az-near { fill:var(--map-near); stroke:var(--map-edge); stroke-width:.6px; stroke-opacity:.55; vector-effect:non-scaling-stroke; }
 .az-home { fill:var(--map-land); }
 .az-outline { fill:none; stroke:var(--map-edge); stroke-width:1.4px; vector-effect:non-scaling-stroke; stroke-linejoin:round; pointer-events:none; }
@@ -47,7 +47,7 @@
 .az-rivers.az-dim path { stroke-opacity:.35; }
 .az-rivers path.az-river-on { stroke:var(--map-pick); stroke-width:3.4px; stroke-opacity:1; }
 .az-river-hits path { fill:none; stroke:transparent; stroke-width:16px; vector-effect:non-scaling-stroke; }
-.az-hit { fill:transparent; }
+.az-hit { fill:transparent; stroke:none; }
 .az-dot { fill:var(--map-dot); stroke:var(--map-land); stroke-width:calc(var(--u) * 1.4px); }
 .az-dot-core { fill:var(--map-land); }
 .az-peak { fill:var(--map-peak); }
@@ -66,6 +66,7 @@
 .az-selected .az-dot,.az-selected .az-peak { fill:var(--map-pick); }
 .az-selected .az-label { fill:var(--map-pick); font-weight:750; }
 .az-place { cursor:pointer; }
+.az-marks,.az-labels,.az-peak,.az-dot-core { stroke:none; }
 
 .az-map-zoom { position:absolute; right:max(10px,env(safe-area-inset-right,0px)); bottom:10px; display:flex; flex-direction:column; gap:6px; z-index:2; }
 .study-page .az-map-zoom-btn {

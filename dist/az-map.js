@@ -41,7 +41,7 @@ function mount({host,openWord}){
  // Map.
  const viewport=el('div','az-map-view');
  const map=svg('svg',{class:'az-map-svg',role:'img','aria-label':'Azərbaycan xəritəsi'});
- const back=svg('rect',{x:-2000,y:-2000,width:W+4000,height:H+4000,class:'az-sea'});
+ const back=svg('rect',{x:-2000,y:-2000,width:W+4000,height:H+4000,class:'az-water-bg'});
  const land=svg('g',{class:'az-land'});
  for(const n of data.land)land.append(svg('path',{d:n.d,class:'az-near'}));
  land.append(svg('path',{d:data.home,class:'az-home'}));
