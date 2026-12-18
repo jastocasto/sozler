@@ -216,7 +216,7 @@ const az = [
  // Dolanmaq with money: get by on.
  [/(^|[^\p{L}\p{M}])((?:\d+|bir|iki|üç|beş|on|yüz|min) manata dolan)(?=\p{L})/giu,w=>w.replace(/manata dolan$/iu,'manatla dolan')],
  // Toplantı neçədədir? at what time, not "what is".
- [/(^|[^\p{L}\p{M}])((?<!saat\s)neçədə(?:dir|dır)?)(?=\s*\?|\s+(?:başlayır|bitir|açılır|bağlanır|olacaq|gəlir|çıxır)\b)/giu,w=>'saat '+w.toLocaleLowerCase('az')],
+ [/(^|[^\p{L}\p{M}])((?<!saat\s)neçədə(?:dir|dır)?)(?=\s*\?|\s*$)/giu,w=>'saat '+w.toLocaleLowerCase('az')],
  [/(^|[^\p{L}\p{M}])(xudbin)(?=lik|\s|[,.!?]|$|lər|dir|di)/giu,'eqoist'],
  // İki saatdı: for two hours, not sold.
  [/(^|[^\p{L}\p{M}])((?:\d+|bir|[iİ]ki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|[iİ]yirmi|neçə|xeyli|çox) (?:saat|gün|il|ay|həftə|dəqiqə|saniyə)d[ıiuü])(?![\p{L}\p{M}])/giu,w=>w+'r'],

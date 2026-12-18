@@ -5,7 +5,8 @@ const assert=require('node:assert/strict');
  assert.equal(clarify('Sabah gedəcəm.','az'),'Sabah gedəcəyəm.');
  assert.equal(clarify('Paltaryuyan maşın almısız?','az'),'Paltaryuyan maşın almısınızmı?');
  assert.equal(clarify('Nə almısız?','az'),'Nə almısınız?');
- for(const question of ['Sabahkı oyun haradadır','Açılış mərasimi neçədədir','Bu çanta neçəyədir']){
+ assert.equal(clarify('Açılış mərasimi neçədədir','az'),'Açılış mərasimi saat neçədədir?');
+ for(const question of ['Sabahkı oyun haradadır','Bu çanta neçəyədir']){
   assert.equal(clarify(question,'az'),question+'?');
  }
  for(const input of ['Cədvəldə bir neçə vaxt var','Hər hansı cavab məqbuldur','Kim gəlsə, çay ver','Onun kimi işləyir','Qatarın neçədə gəldiyini bilirəm','Bu dərmanı neçədə bir içirsən.','Bilmirəm qatar neçədə gəlir','Mən soruşdum qatar neçədə gəlir','Bu avtobus neçədə bir gəlir']){
