@@ -56,6 +56,15 @@ def verb_family_payload():
             prefix, az, en = line.split("|")
             for auxiliary, citation in [("edilmək", "2:5"), ("olunmaq", "3:522")]:
                 add("add", f"{prefix} {auxiliary}", f"{prefix} etmək", az, en, citation)
+
+    # Passives of transitive "X etmək" verbs that the dictionaries leave out (həsr etmək -> həsr olunmaq, həsr edilmək).
+    for line in (CONTENT / "light-verb-passives.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            prefix, en, forms = line.split("|")
+            for auxiliary in forms.split(","):
+                other = "edilmək" if auxiliary == "olunmaq" else "olunmaq"
+                az = f"Başqası tərəfindən {prefix} {other}; «{prefix} etmək» feilinin məchul növü."
+                add("add", f"{prefix} {auxiliary}", f"{prefix} etmək", az, en, "grammar")
     return payload
 
 
