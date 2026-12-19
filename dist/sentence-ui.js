@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=151252c0b6d504ae',context:'./translator/context.js?v=ea859f0877c36bd7',engine:'./translator/engine.js?v=413f04d2a0f797ad',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=2346d4bab46ea8a7',context:'./translator/context.js?v=ea859f0877c36bd7',engine:'./translator/engine.js?v=2b574de7d2d6224a',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);

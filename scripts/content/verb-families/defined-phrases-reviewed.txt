@@ -1,0 +1,46 @@
+# Phrases inside definitions that are ordinary examples (an adverb with a verb, a sample object), not set expressions,
+# so they get no entry of their own. tests/defined-phrases.cjs fails on any other unlisted phrase.
+ayaqqabıya pəncə-daban vurdurmaq
+bir şeyi nümayiş etdirmək
+bir şeyi nümayiş göstərmək
+borcu artıqlamasilə qaytarmaq
+dərindən-dərin ah çəkmək
+ehtiyac etmək
+gözəl oxumaq
+gündüzlü-gecəli işləmək
+hal-hekayətini danışmaq
+ilahi açığa çıxarmaq
+ilahi olaraq aşkara çıxarmaq
+iştahaartıran yemək
+kip-möhkəm bağlamaq
+kişisayağı danışmaq
+köçlü-külfətli gəlmək
+kəndyuxarı getmək
+lotu-lotuyana danışmaq
+lotuyana danışmaq
+marşsayağı səslənmək
+meymunsayağı yamsılamaq
+müsabiqə-baxış keçirmək
+mənzil-məkan sahibi olmaq
+nağara-zurna ilə qarşılamaq
+nənə-balalı getmək
+olan-keçəni danışmaq
+paltar-palazlı köçmək
+paltar-palazını yığmaq
+partizansayağı döyüşmək
+paçabənd etmək
+pis-yaxşı dolanmaq
+qonağa qarşı nəzakətli olmaq
+rusca-farsca danışmaq
+savaşlı-dalaşlı yaşamaq
+saç-bığı ağarmaq
+stəkanı dodaqbadodaq doldurmaq
+təpçevir təpmək
+uşaqsayağı sevinmək
+xörək-çörək hazırlamaq
+yapışdırmaqla yapışdırmaq
+yarımdövrə ilə oturmaq
+yata sulamaq
+yazı-oxu öyrənmək
+əməlli-başlı işləmək
+əməlli-başlı qorxmaq

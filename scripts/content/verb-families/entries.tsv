@@ -242,3 +242,78 @@ add|yamaq salınmaq|yamaq salmaq|Yamaqla düzəldilmək.|to be patched|grammar
 add|əlindən alınmaq|əlindən almaq|Birinin əlindən götürülmək, ondan məhrum edilmək.|to be taken away (from someone)|grammar
 add|könlü alınmaq|könlünü almaq|Təsəlli verilmək, razı salınmaq.|to be comforted or appeased|grammar
 add|barmaq eləmək|barmaq|Bir işə gizlicə əl qatıb onun nəticəsini pərdə arxasında öz istədiyi kimi düzəltmək; «barmaq qarışdırmaq» ifadəsinə yaxındır.|to rig or fix something behind the scenes; to secretly meddle so that it turns out as one wants|owner
+# Dec 19 2026: set phrases that a headword's own definition names ("şamil etmək, olmaq ifadələrində") but that had no entry; found by scripts/audit_defined_phrases.py
+add|şamil etmək|şamil|Bir qaydanı, qərarı və ya hökmü kimə və ya nəyəsə aid etmək, onu da əhatə edəcək şəkildə genişləndirmək.|to apply something to; to extend something to cover|source
+add|akkreditə etmək|akkreditə|Jurnalisti, diplomatı və ya təşkilatı rəsmi qeydiyyata almaq, ona rəsmi səlahiyyət vermək.|to accredit|source
+add|improvizə etmək|improvizə|Hazırlıqsız, yerindəcə yaratmaq və ya ifa etmək.|to improvise|source
+add|vulkanizə etmək|vulkanizə|Kauçuku kükürdlə qızdıraraq rezinə çevirmək; vulkanlaşdırmaq.|to vulcanize|source
+add|vulqarizə etmək|vulqarizə|Bir fikri və ya şeyi bayağılaşdırmaq, kobud və sadələşdirilmiş şəkildə təqdim etmək.|to vulgarize; to oversimplify crudely|source
+add|komandalıq etmək|komandalıq|Başqalarına əmr vermək, hökm etmək; ağalıq etmək.|to order people about; to boss around|source
+add|tikə-para etmək|tikə-para|Bir şeyi xırda tikələrə, parçalara ayırmaq; parça-parça etmək.|to tear or cut to pieces|source
+add|saf-çürük etmək|saf-çürük|Yaxşını pisdən ayırmaq; diqqətlə yoxlayıb götür-qoy etmək.|to sort the good from the bad; to weigh carefully|source
+add|dəlil-dəlalət etmək|dəlil-dəlalət|Öyüd-nəsihətlə birini doğru yola gətirmək.|to counsel someone onto the right path|source
+add|sərf-nəzər etmək|sərf-nəzər|Bir şeyə fikir verməmək, onu nəzərə almamaq; ondan vaz keçmək.|to disregard; to leave aside|source
+add|skaçat etmək|skaçat|Danışıqda: internetdən yükləmək.|to download (slang)|source
+add|skaçat eləmək|skaçat|Danışıqda: internetdən yükləmək.|to download (slang)|source
+add|bədəbəd eləmək|bədəbəd|Danışıqda: verilmiş sözün üstündən qaçmaq, sözündən dönmək.|to go back on one's word|source
+add|qomarğa eləmək|qomarğa|Gədəbəy və Qazax şivələrində: birini və ya bir şeyi hər tərəfdən dövrəyə almaq.|to surround on all sides (dialect)|source
+add|əl-ətək eləmək|əl-ətək|Köhnəlmiş: yalvarıb xahiş etmək.|to beg, to plead (dated)|source
+add|asım-asım olmaq|asım-asım|Yetişmiş meyvələr haqqında: göz oxşayaraq salxım-salxım sallanmaq.|to hang temptingly in clusters (of ripe fruit)|source
+add|canbir-dilbir olmaq|canbir-dilbir|Bir-biri ilə tam həmfikir, mehriban və yekdil olmaq.|to be of one heart and mind|source
+add|hayıl-mayıl olmaq|hayıl-mayıl|Danışıqda: birinə və ya bir şeyə heyran, valeh olmaq; vurulmaq.|to be infatuated; to be smitten|source
+add|hayıl-mayıl qalmaq|hayıl-mayıl|Danışıqda: heyran, valeh qalmaq; gördüyündən özünü itirmək.|to be left spellbound|source
+add|həmağuş olmaq|həmağuş|Bir-birini qucaqlamaq, qucaqlaşmaq.|to embrace each other|source
+add|tor-top olmaq|tor-top|Şikəst, əlil olmaq.|to be crippled; to become disabled|source
+add|ürcah olmaq|ürcah|Təsadüfən rastlaşmaq, qarşılaşmaq.|to run into someone; to come across by chance|source
+add|üz-göz olmaq|üz-göz|Biri ilə çəkişib aranı vurmaq, küsülü olmaq.|to fall out with someone|source
+add|lazım olmaq|lazım|Birinə gərək olmaq, zəruri olmaq.|to be needed; to be necessary|source
+add|burunovması vermək|burunovması|Birinə danlaq və ya cəza ilə dərs vermək, ağlını başına gətirmək.|to teach someone a lesson|source
+add|yanıq vermək|yanıq|Qəsdən birini qıcıqlandırmaq, acığını tutdurmaq.|to provoke someone on purpose; to wind someone up|source
+add|yanığını çıxmaq|yanıq|İçindəki acığı, kini çıxmaq.|to vent one's resentment|source
+add|dirə çəkmək|dirə|Birinə zülm etmək, onu incidib əzab vermək.|to torment someone|source
+add|dirə tutmaq|dirə|Birinə zülm etmək, onu incidib əzab vermək.|to torment someone|source
+add|güclük çəkmək|güclük|Çətinlik, zəhmət çəkmək; bir işi güclə görmək.|to have difficulty; to struggle|source
+add|qıyya vurmaq|qıyya|Ucadan, cingiltili çığırtı qoparmaq.|to let out a loud, shrill cry|source
+add|valay vurmaq|valay|Səndələmək, yırğalanmaq.|to stagger; to reel|source
+add|zəhlə tökmək|zəhlə|Birini çox bezdirmək, səbrini tükəndirmək.|to pester; to get on someone's nerves|source
+add|zəhlə aparmaq|zəhlə|Birini çox bezdirmək, səbrini tükəndirmək.|to pester; to drive someone up the wall|source
+add|köynək-köynək ət tökmək|köynək-köynək|Çox utanmaq, xəcalətdən yerə girmək.|to be terribly ashamed|source
+add|qan-qan demək|qan-qan|Qana susamaq, qan istəmək.|to thirst for blood|source
+add|kəlləbəkəllə gəlmək|kəlləbəkəllə|Üz-üzə gəlib toqquşmaq və ya mübarizəyə girişmək.|to clash head-on|source
+add|hədə-hərbə gəlmək|hədə-hərbə|Hədələmək, qorxutmaq.|to make threats|source
+add|lağ-loğaza qoymaq|lağ-loğaz|Birini məsxərəyə qoymaq, ələ salmaq.|to mock; to make fun of|source
+add|ovsanadan çıxarmaq|ovsana|Görülmüş yaxşılığı unutmaq, onun qədrini bilməmək.|to forget a kindness; to be ungrateful|source
+add|qaraqovmaya salmaq|qaraqovma|Birini təqib edib sıxışdırmaq.|to hound someone; to chase someone down|source
+add|qeydinə qalmaq|qeyd|Birinin qayğısını çəkmək.|to look after someone; to care for|source
+add|sımsığına dəymək|sımsıq|Birinin kefinə, ovqatına toxunmaq; əhvalını pozmaq.|to upset someone's mood|source
+add|badımcanlığa atmaq|badımcanlıq|Zarafatla: diski və ya topu hədəfdən xeyli kənara atmaq.|to throw wildly off target (joking)|source
+add|hazırlığa getmək|hazırlıq|İmtahana hazırlaşmaq üçün əlavə dərslərə, repetitora getmək.|to go to exam-prep tutoring|source
+add|özünü mazata qoymaq|mazat|Nazlanmaq, özünü çəkmək, qiymətini artırmağa çalışmaq.|to play hard to get|source
+add|özünü dolandırmaq|dolandırmaq|Yaşayışını təmin etmək, güzəranını keçirmək.|to support oneself; to get by|source
+add|özünü yetirmək|yetirmək|Bir yerə vaxtında çatmaq, tələsib gəlib çıxmaq.|to get somewhere in time|source
+add|müqavimət göstərmək|müqavimət|Qarşı durmaq, müqavimət etmək.|to resist; to put up resistance|source
+add|yardım göstərmək|yardım|Kömək etmək.|to help; to give assistance|source
+add|ingilissayağı getmək|ingilissayağı|Vidalaşmadan, xəbərsiz çıxıb getmək.|to leave without saying goodbye|source
+add|izsiz-soraqsız yoxa çıxmaq|izsiz-soraqsız|Heç bir iz, xəbər qoymadan yoxa çıxmaq.|to vanish without a trace|source
+add|izsiz-tozsuz yoxa çıxmaq|izsiz-tozsuz|Heç bir iz, nişanə qoymadan yoxa çıxmaq.|to vanish without a trace|source
+add|halal-haram bilməmək|halal-haram|Haqla nahaqqı ayırmamaq; vicdansız davranmaq.|to have no scruples|source
+add|haram-halal bilməmək|haram-halal|Haqla nahaqqı ayırmamaq; vicdansız davranmaq.|to have no scruples|source
+add|hay-həşir salmaq|hay-həşir|Böyük səs-küy, qarışıqlıq salmaq; qiyamət qoparmaq.|to raise a huge commotion|source
+add|qan-xata törətmək|qan-xata|Qan tökülməsinə, dava-dalaşa, böyük bəlaya səbəb olmaq.|to cause bloodshed or serious trouble|source
+add|qansız-qadasız qurtarmaq|qansız-qadasız|Bir işi qan tökülmədən, bəlasız başa vurmaq.|to come through without bloodshed or mishap|source
+add|qarınafətir işləmək|qarınafətir|Danışıqda: muzd almadan, yalnız qarın toxluğuna işləmək.|to work just for one's keep|source
+add|qoltuğudolu gəlmək|qoltuğudolu|Əliboş yox, hədiyyə ilə gəlmək.|to come bearing gifts|source
+add|qoyun-qoltuq yatmaq|qoyun-qoltuq|Qucaqlaşıb yatmaq.|to sleep in each other's arms|source
+add|salam-sifariş göndərmək|salam-sifariş|Uzaqdakı birinə salam və xəbər göndərmək.|to send greetings and news|source
+add|soğan-çörəklə dolanmaq|soğan-çörək|Çox kasıb, ən sadə yeməklə güzəran keçirmək.|to live on bread and onions; to scrape by|source
+add|yer-yataq salmaq|yer-yataq|Yatmaq üçün yorğan-döşək salmaq.|to lay out bedding|source
+add|yuxudan kal durmaq|kal|Yuxusunu almadan, yarıyuxulu oyanmaq.|to wake up groggy|source
+add|zor-xoş razı salmaq|zor-xoş|Gah zorla, gah xoşluqla birini razı salmaq.|to talk someone round by any means|source
+add|çıxış-qaçış yolu qalmamaq|çıxış-qaçış|Çətin vəziyyətdən qurtulmaq üçün heç bir yol qalmamaq.|to have no way out|source
+add|ürək-göbək qalmamaq|ürək-göbək|Zarafatla: gülməkdən uğunub getmək.|to split one's sides laughing|source
+add|şirin yatmaq|şirin|Rahat və dərin yatmaq.|to sleep soundly|source
+add|şit-şoruna baxmaq|şit-şor|Xörəyin dadına baxmaq.|to taste food for salt|source
+add|doğma-ögey ayırmaq|doğma-ögey|Öz adamı ilə yadı ayırmaq, ayrı-seçkilik salmaq.|to treat one's own and outsiders unequally|source
+add|birə-altı qaytarmaq|birə-altı|Aldığını altı qat artıq qaytarmaq.|to repay sixfold|source
+add|güc-zor işlətmək|güc-zor|Zor tətbiq etmək, məcbur etmək.|to use force|source
+add|başucalığı gətirmək|başucalığı|Fəxr, şərəf gətirmək; birini və ya xalqı ucaltmaq.|to bring honour; to do someone proud|source
