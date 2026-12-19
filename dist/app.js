@@ -465,27 +465,28 @@ for(const[type,name]of Object.entries(keyNames)){
 $('resetFilters').onclick=()=>{state.filters=new Set(Object.keys(types));visibleFilters();detail();galaxy?.setFilters(state.filters);};
 $('fitButton').onclick=()=>{setSheet(false);galaxy?.focus();};
 $('universeButton').onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
-// A browser can suppress the click on the tap immediately following a map drag.
-// Handle one stationary finger on Home and keep its normal click for other inputs.
-for(const homeControl of [$('universeButton'),$('brandHome')]){
- let homeContact=null;
+// A browser can suppress the click immediately after a map drag or a word
+// swipe. Activate these controls on a single stationary tap, exactly once.
+const tapTargets=new Set(document.querySelectorAll('#universeButton,#brandHome,#wheelBest,.wheel-middle,.wheel-controls button'));
+let tapContact=null;
 document.addEventListener('touchstart',event=>{
- const finger=event.touches[0];
- homeContact=event.touches.length===1&&homeControl.contains(event.target)?{id:finger.identifier,x:finger.clientX,y:finger.clientY}:null;
+ const finger=event.touches[0],control=event.target.closest?.('button,a');
+ tapContact=event.touches.length===1&&tapTargets.has(control)?{control,id:finger.identifier,x:finger.clientX,y:finger.clientY}:null;
 },{passive:true});
-function isHomeTap(finger){
- return homeContact&&finger&&finger.identifier===homeContact.id&&Math.hypot(finger.clientX-homeContact.x,finger.clientY-homeContact.y)<=10;
+function isTap(control,finger){
+ return tapContact?.control===control&&finger&&finger.identifier===tapContact.id&&Math.hypot(finger.clientX-tapContact.x,finger.clientY-tapContact.y)<=10;
 }
-homeControl.addEventListener('touchmove',event=>{if(!isHomeTap(event.touches[0]))homeContact=null;},{passive:true});
-homeControl.addEventListener('touchcancel',()=>{homeContact=null;},{passive:true});
-homeControl.addEventListener('touchend',event=>{
- const finger=event.changedTouches[0];
- const activate=isHomeTap(finger)&&!event.touches.length&&homeControl.contains(document.elementFromPoint(finger.clientX,finger.clientY));
- homeContact=null;
- if(!event.cancelable)return;
- event.preventDefault();
- if(activate)homeControl.click();
-},{passive:false});
+for(const control of tapTargets){
+ control.addEventListener('touchmove',event=>{if(!isTap(control,event.touches[0]))tapContact=null;},{passive:true});
+ control.addEventListener('touchcancel',()=>{tapContact=null;},{passive:true});
+ control.addEventListener('touchend',event=>{
+  const finger=event.changedTouches[0];
+  const activate=isTap(control,finger)&&!event.touches.length&&control.contains(document.elementFromPoint(finger.clientX,finger.clientY));
+  tapContact=null;
+  if(!event.cancelable)return;
+  event.preventDefault();
+  if(activate)control.click();
+ },{passive:false});
 }
 $('backButton').onclick=()=>{const id=state.history.pop();if(id!==undefined)select(model.byId.get(id),false,true,null,false,'back');};
 let interesting=null;
@@ -793,12 +794,12 @@ function mapFromStudy(word,readingPage){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
- back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute;
+ const wheel=screen==='wheel',comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!wheel;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
-  back.lang=phraseRoute||comparison||bibleRoute?'az':'en';
-  back.textContent=readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':bibleRoute?'← Müqəddəs Kitab':'← Back to cards';
+  back.lang=wheel||phraseRoute||comparison||bibleRoute?'az':'en';
+  back.textContent=wheel?'← Söz halqası':readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':bibleRoute?'← Müqəddəs Kitab':'← Back to cards';
  }
  setRoute('#w='+encodeURIComponent(node.w));
  showMap(false);select(node,true,false);

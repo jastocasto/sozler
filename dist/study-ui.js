@@ -39,7 +39,7 @@ function readRoute(hash) {
  const path=hash.slice(7);
  if(path==='progress')return 'vocab';
  if(path==='words/find')return 'words';
- if(['phrases','weekly','long','time','compare','words','words/sample','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
+ if(['wheel','phrases','weekly','long','time','compare','words','words/sample','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
   /^(?:patterns|grammar|signals|long)\/[a-z-]+$/.test(path) ||
   /^(?:phrases|vocab\/phrase)\/[^/]{1,180}$/.test(path) || /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|repeat|review(?:\/[0-3])?|bank\/[0-4]|list\/[0-4])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
@@ -85,6 +85,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  boxes.compare=$('studyComparison');
  boxes.bible=$('studyBible');
  boxes.map=$('studyMap');
+ boxes.wheel=$('studyWheel');
  function element(tag,cls,text) {
   const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;
  }
@@ -112,7 +113,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  }});
  const weekly=root.SozWeeklyGrammar.mount({host:boxes.weekly,study,navigate,onChange:storageFeedback});
  const long=root.SozLongSentences.mount({host:boxes.long,study,navigate,onChange:storageFeedback});
- let time,comparison,bible,azMap;
+ let time,comparison,bible,azMap,wheel;
  const cloze=root.SozCloze.mount({host:boxes.grammar,study,navigate,onChange:storageFeedback});
  const patterns=root.SozStudyPatterns.mount({host:boxes.patterns,engine,study,navigate,onChange:storageFeedback});
  const sentences=root.SozSentenceUI.mount({host:boxes.sentences,model,analyze,navigate,openWord});
@@ -173,6 +174,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   return list;
  }
  const icons={
+  wheel:'M12 6a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM4 14a2 2 0 1 0 0-4 2 2 0 1 0 0 4Zm16 0a2 2 0 1 0 0-4 2 2 0 1 0 0 4Zm-8 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5.5 10.5l5-5m3 0 5 5m0 3-5 5M4.3 14a8 8 0 0 0 5.7 5.7',
   phrases:'M3 4h18v12H9l-5 4v-4H3z M7 8h10 M7 12h6',vocab:'M5 7h12v14H5z M9 3h12v14',weekly:'M4 18V5h6c2 0 3 1 3 2v13c0-2-2-2-4-2H4Zm9-11c0-2 2-2 4-2h4v13h-4c-2 0-4 0-4 2',
   long:'M3 6h18 M3 11h10 M3 16h7 M13 16h3 M16 9h5v5 M21 9l-6 6',
   book:'M5 4h13a1 1 0 0 1 1 1v15H7a3 3 0 0 1-3-3V6a2 2 0 0 1 1-2z M4 17c0-1 1-2 3-2h12 M9 4v6l2-1 2 1V4',
@@ -201,6 +203,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const focus=weekly.status();
   tile('weekly','Həftənin qrammatikası',focus.topic.form+' · '+focus.done+'/4',()=>navigate('weekly'));
   tile('phrases','İfadə kitabı','Gündəlik danışıq və yazışma',()=>navigate('phrases'));
+  tile('wheel','Söz halqası','Hərfləri birləşdir, söz tap',()=>navigate('wheel'));
   const longest=long.status();
   tile('long','Uzun cümlələr',(longest.review?'Təkrar · ':'')+longest.pattern.form+' · '+longest.done+'/5',()=>navigate('long'));
   boxes.today.replaceChildren(grid);
@@ -283,6 +286,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  }
  function close() {
   if(current==='time')time.close();
+  if(current==='wheel')wheel?.close();
   if(current==='compare')comparison.close();
   if(current==='bible'||current?.startsWith('bible/'))bible?.close();
   if(current==='map'||current?.startsWith('map/'))azMap?.close();
@@ -305,7 +309,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const bank=tab==='vocab'&&key.startsWith('list/')?Number(key.slice(5)):null;
   const area=bank===null?boxes[tab]||boxes.today:boxes.words;
   for(const box of new Set(Object.values(boxes)))box.hidden=box!==area;
-  const titles={phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',bible:'Müqəddəs Kitab',map:'Azərbaycan xəritəsi',today:'Ana səhifə',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Söz ehtiyatı',words:'My words',media:'Listening desk',read:'Kitabım','reading-practice':'Reading practice',settings:'Ayarlar',word:'Word practice',practice:'Daily practice'};
+  const titles={wheel:'Söz halqası',phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',bible:'Müqəddəs Kitab',map:'Azərbaycan xəritəsi',today:'Ana səhifə',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Söz ehtiyatı',words:'My words',media:'Listening desk',read:'Kitabım','reading-practice':'Reading practice',settings:'Ayarlar',word:'Word practice',practice:'Daily practice'};
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dateHeading(currentDay):'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
@@ -334,6 +338,10 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   else if(tab==='phrases'){let term='';try{term=decodeURIComponent(key);}catch{}phrases.open(term);}
   else if(tab==='weekly')weekly.open();
   else if(tab==='long')long.open(key);
+  else if(tab==='wheel'){
+   wheel??=root.SozWheelUI.mount({host:boxes.wheel,model,openWord,navigate});
+   wheel.open();
+  }
   else if(tab==='time'){time??=root.SozStudyTime.mount(boxes.time);time.open();}
   else if(tab==='bible'){bible??=root.SozStudyBible.mount({host:boxes.bible,model,analyze,study,openWord,navigate});bible.open(key);}
   else if(tab==='map'){azMap??=root.SozAzMap.mount({host:boxes.map,openWord});azMap.open(key);}
@@ -364,7 +372,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
     sourceLink.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(dest);};
    }
   }else renderToday();
-  $('studyHeading').lang=['today','weekly','long','sentences','phrases','time','compare','bible','map','vocab','read','settings'].includes(tab)?'az':'en';
+  $('studyHeading').lang=['today','wheel','weekly','long','sentences','phrases','time','compare','bible','map','vocab','read','settings'].includes(tab)?'az':'en';
   $('studyPage').dataset.desk=tab;
   $('studyDate').lang='az';
   $('studyHeading').textContent=title;document.title=title+' — SÖZ';storageFeedback();

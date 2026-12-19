@@ -1,0 +1,195 @@
+const assert=require('node:assert/strict');
+const {boot}=require('./galaxy-harness.cjs');
+
+let now=0;
+const app=boot({hash:'#study',reduced:true,configureWindow(w){w.performance.now=()=>now;}});
+const {window,$,model,intervals,storage,captures}=app;
+const game=window.SozWordWheel,centers=game.centers;
+const lower=s=>s.toLocaleLowerCase('az'),upper=s=>s.toLocaleUpperCase('az');
+const signature=s=>[...s].sort().join('');
+assert.equal(lower('IİƏŞÇÖÜĞ'),'ıiəşçöüğ');
+assert(game.fits('ata','atab'));
+assert(!game.fits('ata','atbb'));
+assert(!game.fits('iti','ıtı'));
+assert(!game.fits('it','iti'));
+
+// A jump to any other centre (including across the shuffle button) should
+// never collect a neighbour or mistakenly backtrack through the last tile.
+for(const [a,start] of centers.entries()){
+ assert.equal(game.hit(start),a);
+ for(const [b,middle] of centers.entries()){
+  if(a===b)continue;
+  for(const [c,end] of centers.entries()){
+   if(b===c)continue;
+   const path=[a];
+   game.trace(path,start,middle);
+   assert.deepEqual(path,[a,b]);
+   game.trace(path,middle,end);
+   assert.deepEqual(path,a===c?[a]:[a,b,c]);
+  }
+ }
+}
+const fast=[0];
+game.trace(fast,centers[0],{x:200,y:425});
+assert.deepEqual(fast,[0,4],'catch a crossed tile even when the sample lands beyond the wheel');
+game.trace(fast,{x:170,y:175},{x:170,y:0});
+assert.deepEqual(fast,[0,4],'brushing an earlier tile should not backtrack');
+game.trace(fast,{x:200,y:175},centers[0]);
+assert.deepEqual(fast,[0]);
+assert.equal(game.hit({x:200,y:200}),-1);
+
+const tile=$('studyToday').querySelector('.desk-wheel button');
+tile.click();
+assert.equal(window.location.hash,'#study/wheel');
+assert.equal($('studyHeading').textContent,'Söz halqası');
+const host=$('studyWheel'),dial=host.querySelector('.wheel-dial');
+const letters=()=>[...dial.querySelectorAll('.wheel-letter')].map(b=>lower(b.textContent)).join('');
+const middle=dial.querySelector('.wheel-middle'),dialog=host.querySelector('dialog');
+const before=letters();
+middle.click();
+const board=letters();
+assert.notEqual(board,before);
+assert.equal(signature(board),signature(before));
+assert.equal($('wheelTime').textContent,'2:00');
+assert($('wheelPause').disabled);
+const seed=game.seeds.find(s=>signature(s)===signature(board));
+const round=game.deal(seed,model.nodes);
+const examples=[...round.words].filter(w=>w.length<6);
+const points=()=>Number($('wheelPoints').textContent);
+const live=()=>$('wheelLive').textContent;
+const indices=word=>{
+ const available=[...board];
+ return [...word].map(c=>{
+  const index=available.indexOf(c);
+  assert(index>=0);
+  available[index]='';
+  return index;
+ });
+};
+dial.getBoundingClientRect=()=>({left:8,top:180,width:320,height:320});
+function finger(type,index,id=5){
+ const {x,y}=centers[index];
+ app.pointer('pointer'+type,id,8+x*.8,180+y*.8,dial);
+}
+function stroke(word){
+ const path=indices(word);
+ finger('down',path.shift());
+ const end=path.pop();
+ for(const i of path)finger('move',i);
+ finger('up',end); // last move coalesced into the lift
+}
+function tap(i){finger('down',i);finger('up',i);}
+function advance(ms){
+ now+=ms;
+ intervals.slice().forEach(tick=>tick());
+}
+function resume(){
+ dialog.querySelector('.wheel-dialog-top button').click();
+ dialog.dispatchEvent(new window.Event('close')); // linkedom has no native dialog close event
+}
+finger('down',0);finger('move',1);
+assert.equal(captures.get(5),dial);
+finger('down',3,6);finger('move',4,6);finger('up',5,6);
+assert.equal(live(),upper(board.slice(0,2)));
+finger('move',4);finger('move',1);
+assert.equal(live(),upper(board.slice(0,2)));
+finger('cancel',1);finger('up',2);
+assert.equal(points(),0);assert.equal(captures.size,0);
+assert(!dial.querySelector('.selected'));
+assert.equal(board.length,8);
+finger('down',0);
+const coalesced=new window.Event('pointermove');
+const sample=i=>({clientX:8+centers[i].x*.8,clientY:180+centers[i].y*.8});
+Object.assign(coalesced,sample(4),{pointerId:5,getCoalescedEvents:()=>[sample(1),sample(3)]});
+dial.dispatchEvent(coalesced);
+assert.equal(live(),upper(board[0]+board[1]+board[3]+board[4]));
+finger('cancel',4);
+tap(0);tap(1);tap(2);tap(0);
+assert.equal(live(),upper(board.slice(0,3)),'tapping an already used tile never submits a word');
+tap(1);tap(1);tap(0);
+assert(!dial.querySelector('.selected'));
+tap(0);middle.click();
+assert.equal(points(),0);assert.match(live(),/3 hərf/);
+
+const [word,second]=examples;
+stroke(word);
+assert.equal(points(),word.length);
+stroke(word);assert.equal(points(),word.length);assert.match(live(),/tapmısan/);
+indices(second).forEach(tap);
+assert.equal(middle.getAttribute('aria-label'),'Sözü yoxla');
+middle.click();
+assert.equal(points(),word.length+second.length);
+for(const w of examples.slice(2,5))stroke(w);
+assert.equal($('wheelHint').textContent,upper(seed[0])+' _ _ _ _ _ _ '+upper(seed.at(-1)));
+const sum=examples.slice(0,5).reduce((s,w)=>s+w.length,0);
+assert.equal(points(),sum);
+stroke(seed);assert.equal(points(),sum+16);
+assert.equal($('wheelFound').firstElementChild.textContent,upper(seed));
+assert.equal($('wheelCount').textContent,'6 / '+round.words.size);
+
+advance(3500);
+assert.equal($('wheelTime').textContent,'1:57');
+// Mobile browsers can omit the native click after the preceding swipe.
+const pause=$('wheelPause'),touch={identifier:7,clientX:180,clientY:702};
+window.document.elementFromPoint=()=>pause;
+for(const type of ['touchstart','touchend']){
+ const event=new window.Event(type,{bubbles:true,cancelable:true});
+ Object.assign(event,{touches:type==='touchstart'?[touch]:[],changedTouches:[touch]});
+ pause.dispatchEvent(event);
+ if(type==='touchend')assert(event.defaultPrevented);
+}
+assert(dialog.hasAttribute('open'));
+advance(45000);
+assert.equal($('wheelTime').textContent,'1:57');resume();
+advance(2000);assert.equal($('wheelTime').textContent,'1:55');
+$('studyHome').click();advance(180000);
+assert(window.document.querySelector('.wheel-sound').hidden);
+$('studyToday').querySelector('.desk-wheel button').click();
+assert(dialog.hasAttribute('open'));resume();
+assert.equal(letters(),board);assert.equal(points(),sum+16);
+finger('down',0);advance(115000);finger('up',1);
+assert.equal(captures.size,0);
+assert(!host.querySelector('.wheel-results').hidden);
+assert.equal(host.querySelector('.wheel-total').textContent,(sum+16)+' xal');
+assert.equal(JSON.parse(storage.get('soz-toxumasi:wheel-scores'))[0].score,sum+16);
+
+// No separate game dictionary. Every possible answer needs both meanings.
+model.ensureText();
+const checked=new Set();
+assert.equal(new Set(game.seeds.map(signature)).size,game.seeds.length);
+for(const seed of game.seeds){
+ const {words}=game.deal(seed,model.nodes);
+ assert(words.size>=24&&words.size<=75,seed);
+ assert.deepEqual([...words].filter(w=>w.length===8),[seed]);
+ let common=0;
+ for(const w of words){
+  const node=model.byWord.get(w);
+  if(w.length<=5&&model.frequency(node)?.rank<=5000)common++;
+  if(checked.has(w))continue;
+  assert(!node.nameOnly,w);
+  const info=window.WordInfo.describeWord(node,model.byWord);
+  assert(info.definition&&info.definitionEnglish,w);
+  checked.add(w);
+ }
+ assert(common>=10,seed);
+}
+assert.equal($('wheelAnswers').children.length,6);
+$('wheelAnswers').firstElementChild.click();
+assert.equal($('wheelDialogTitle').textContent,word);
+assert(dialog.querySelector('.wheel-meaning p[lang=en]').textContent);
+resume();
+$('wheelMisses').click();
+assert.equal($('wheelAnswers').children.length,round.words.size-6);
+const missed=lower($('wheelAnswers').firstElementChild.textContent);
+$('wheelAnswers').firstElementChild.click();
+assert.equal($('wheelDialogTitle').textContent,missed);
+dialog.querySelector('.wheel-main').click();
+assert.equal($('mapReaderReturn').getAttribute('href'),'#study/wheel');
+window.location.hash='#study/wheel';window.dispatchEvent(new window.Event('hashchange'));
+assert.equal($('wheelMisses').getAttribute('aria-pressed'),'true');
+$('wheelReplay').click();
+assert.notEqual(signature(letters()),signature(board));
+assert.equal(points(),0);assert.equal($('wheelTime').textContent,'2:00');
+assert.equal(Number($('wheelRecord').textContent),sum+16);
+assert.equal(app.errors.length,0);
+console.log('PASS Söz halqası, swipes, tap entry, timers, Kainat and '+checked.size+' bilingual words on '+game.seeds.length+' wheels.');
