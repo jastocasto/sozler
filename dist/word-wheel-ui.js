@@ -247,14 +247,14 @@ function mount({host,model,openWord,navigate}){
   stopClock();controls.reset();
  }
  function renderScore(){
-  const total=round.found.size,solved=round.found.has(round.seed);
+  const total=round.found.size,target=round.clue;
   find('#wheelPoints').textContent=round.score;
   find('#wheelRecord').textContent=Math.max(scores[0]?.score||0,round.score);
   find('#wheelCount').textContent=total+' / '+round.words.size;
-  bonus.classList.toggle('unlocked',solved||total>=5);
+  bonus.classList.toggle('unlocked',!target||total>=5);
   [...bonus.querySelectorAll('i')].forEach((dot,i)=>dot.classList.toggle('filled',i<total));
-  const clue=upper(round.seed[0])+' _ _ _ _ _ _ '+upper(round.seed.at(-1));
-  find('#wheelHint').textContent=solved?upper(round.seed)+' · 16 xal':total>=5?clue:(5-total)+' söz tap, ipucu al';
+  find('#wheelHint').textContent=!target?'Bonus · '+round.bonus+' xal':total>=5?
+   upper(target[0])+' _ _ _ _ _ _ '+upper(target.at(-1)):(5-total)+' söz tap, ipucu al';
  }
  function submit(word){
   updateClock();if(finished)return;
@@ -276,7 +276,7 @@ function mount({host,model,openWord,navigate}){
  }
  function deal(){
   if(!deck.length){
-   deck=game.shuffle(game.seeds);
+   deck=game.makeDeck(model);
    if(deck.at(-1)===round?.seed)deck.unshift(deck.pop());
   }
   round=game.deal(deck.pop(),model.nodes);
@@ -310,15 +310,18 @@ function mount({host,model,openWord,navigate}){
  }
  find('#wheelPause').onclick=showPause;
  find('#wheelRules').onclick=()=>{
-  const rules=make('ul','wheel-rules');
+  const rules=make('ul','wheel-rules'),data=root.SozWheelData;
+  const totals=make('p','',(data.familiar.length+data.extended.length).toLocaleString('az')+
+   ' hərf dəsti · '+data.wordCount.toLocaleString('az')+' söz');
   for(const line of [
    '2 dəqiqəyə mümkün qədər çox söz tap. Hər söz ən azı 3 hərfdən ibarət olmalıdır.',
+   'Kainatda həm azərbaycanca, həm də ingiliscə izahı olan sözlər sayılır.',
    'Barmağını hərflərin üzərində sürüşdür. Sözü yoxlamaq üçün barmağını qaldır.',
    'Hər dairədən bir dəfə keç. Səhv etsən, əvvəlki hərfə qayıt.',
    'Hərflərə bir-bir toxunub ortadakı işarə ilə sözü yoxlaya bilərsən.',
-   'Hər hərfə 1 xal verilir. 8 hərfli söz 16 xal qazandırır. 5 söz tapsan, həmin sözün ilk və son hərfini görəcəksən.'
+   'Hər hərfə 1 xal verilir. Hər 8 hərfli söz 16 xal qazandırır. 5 söz tapanda ipucu açılır.'
   ])rules.append(make('li','',line));
-  showPanel('Qaydalar',rules,button('Bağla',dismiss,'wheel-main g2-surface'));
+  showPanel('Qaydalar',totals,rules,button('Bağla',dismiss,'wheel-main g2-surface'));
  };
  find('#wheelFinish').onclick=()=>showPanel('Oyunu bitirək?',
   button('Davam et',dismiss,'wheel-main g2-surface'),button('Nəticəni göstər',finish,'g2-surface'));
@@ -399,7 +402,7 @@ function mount({host,model,openWord,navigate}){
   heading.textContent=round.score>previous?'Yeni rekord!':remaining?'Nəticə':'Vaxt bitdi';
   find('.wheel-total').textContent=round.score+' xal';
   find('.wheel-summary').replaceChildren();
-  for(const [label,value] of [['Söz',total],['Ən uzun',upper(round.longest)||'—'],['Bonus',round.found.has(round.seed)?'16 xal':'—']]){
+  for(const [label,value] of [['Söz',total],['Ən uzun',upper(round.longest)||'—'],['Bonus',round.bonus?round.bonus+' xal':'—']]){
    const field=make('div');
    field.append(make('span','',label),make('strong','',value));
    find('.wheel-summary').append(field);

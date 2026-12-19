@@ -52,7 +52,9 @@ assert.notEqual(board,before);
 assert.equal(signature(board),signature(before));
 assert.equal($('wheelTime').textContent,'2:00');
 assert($('wheelPause').disabled);
-const seed=game.seeds.find(s=>signature(s)===signature(board));
+const seeds=game.makeDeck(model);
+const seed=seeds.find(s=>signature(s)===signature(board));
+assert(model.frequency(model.byWord.get(seed)).rank<=10000);
 const round=game.deal(seed,model.nodes);
 const examples=[...round.words].filter(w=>w.length<6);
 const points=()=>Number($('wheelPoints').textContent);
@@ -156,11 +158,11 @@ assert.equal(JSON.parse(storage.get('soz-toxumasi:wheel-scores'))[0].score,sum+1
 // No separate game dictionary. Every possible answer needs both meanings.
 model.ensureText();
 const checked=new Set();
-assert.equal(new Set(game.seeds.map(signature)).size,game.seeds.length);
-for(const seed of game.seeds){
+assert.equal(new Set(seeds.map(signature)).size,seeds.length);
+for(const seed of seeds){
  const {words}=game.deal(seed,model.nodes);
- assert(words.size>=24&&words.size<=75,seed);
- assert.deepEqual([...words].filter(w=>w.length===8),[seed]);
+ assert(words.size>=20&&words.size<=100,seed);
+ assert(seed.length===8&&words.has(seed));
  let common=0;
  for(const w of words){
   const node=model.byWord.get(w);
@@ -173,6 +175,14 @@ for(const seed of game.seeds){
  }
  assert(common>=10,seed);
 }
+assert.equal(checked.size,window.SozWheelData.wordCount);
+assert(checked.size>=20000);
+const pair=game.deal('danışmaq',model.nodes);
+assert.equal(game.scoreWord(pair,'danışmaq').points,16);
+assert.equal(pair.clue,'daşınmaq');
+assert.equal(game.scoreWord(pair,'daşınmaq').points,16);
+assert.equal(pair.bonus,32);assert(!pair.clue);
+assert.equal(game.scoreWord(pair,'daşınmaq').error,'Bu sözü tapmısan');
 assert.equal($('wheelAnswers').children.length,6);
 $('wheelAnswers').firstElementChild.click();
 assert.equal($('wheelDialogTitle').textContent,word);
@@ -192,4 +202,4 @@ assert.notEqual(signature(letters()),signature(board));
 assert.equal(points(),0);assert.equal($('wheelTime').textContent,'2:00');
 assert.equal(Number($('wheelRecord').textContent),sum+16);
 assert.equal(app.errors.length,0);
-console.log('PASS Söz halqası, swipes, tap entry, timers, Kainat and '+checked.size+' bilingual words on '+game.seeds.length+' wheels.');
+console.log('PASS Söz halqası, swipes, tap entry, timers, Kainat and '+checked.size+' bilingual words on '+seeds.length+' wheels.');

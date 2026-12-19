@@ -5,6 +5,7 @@ import hashlib,re,subprocess,sys
 root=Path(__file__).resolve().parent.parent/'dist'
 subprocess.run([sys.executable, root.parent/'scripts/build_verb_cases.py'], check=True)
 subprocess.run(['node', root.parent/'scripts/build_settings_coverage.cjs'], check=True)
+subprocess.run(['node', root.parent/'scripts/build_word_wheel.cjs'], check=True)
 subprocess.run(['node', root.parent/'scripts/build_translation_lexicon.cjs'], check=True)
 subprocess.run([sys.executable, root.parent/'scripts/build_keyboard_supplement.py'], check=True)
 

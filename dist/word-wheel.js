@@ -2,36 +2,19 @@
 (function (root) {
 'use strict';
 
-// Common eight-letter words chosen for their short, playable subsets. Every
-// set is checked against the dictionary (including both meanings) in the tests.
-const seeds = `
-sərnişin göyərçin sevinmək dondurma bağlantı nərdivan mehriban portağal
-dizayner smartfon mühəndis mübadilə tamamilə müdaxilə mülahizə ultrasəs
-sevilmək rəqəmsal dahiyanə vicdanlı rahatlıq göstəriş meydança xəbərsiz
-görkəmli botanika baxılmaq saxlanma sonradan tapılmaq xəstəlik təşkilat
-atmosfer verilmək doğrudan paylanma standart gündəlik piramida paylaşım
-keçinmək müşahidə dəyərsiz asteroid bağırsaq qatılmaq bəxtiyar podratçı
-labirint mutasiya həftəlik mühazirə aydınlıq dirçəliş oturacaq istehsal
-yardımçı ədalətli bataqlıq teleqram yararsız yaxından yaşatmaq çəkinmək
-yapışmaq tələsmək həbsxana ofisiant sahibkar yarımçıq faydasız fırlanma
-qalereya dəyişkən funksiya bağlanış təhsilli pilotsuz tullamaq təsnifat
-müşavirə təbliğat insanlıq görünməz toplantı çevrilmə tərəfdaş vəssalam
-əfsanəvi vuruşmaq müstəqil sıçrayış təqribən müstəsna həvəskar ödənişli
-əsasnamə konfrans mexanika terapiya parametr şöhrətli miniatür pilləkən
-müharibə komandan davranış istifadə yığışmaq qabaqcıl tapşırıq hazırlıq
-stansiya istiqraz yeyilmək qabarcıq başçılıq kəsişmək qapılmaq batareya
-personaj tullanma yalandan evlənmək dağıtmaq yönəlmək şahmatçı dəhşətli
-təşəkkür qüdrətli praktika bağlanma sistemli təsadüfi vaxtında vətəndaş
-populyar qurutmaq mexanizm istiqlal vurulmaq qəhrəman qurultay qiymətli
-istixana səsləmək tənqidçi hiyləgər atletika feminist minlərlə tədricən
-nisbətən landşaft müxtəlif çəyirtkə zərərsiz mühafizə tamaşaçı istintaq
-bölüşmək təfəkkür müvəkkil müşayiət arxeoloq ədviyyat diqqətlə inqilabi
-köməklik dərindən öyrətmək ünsiyyət akvarium getdikcə toqquşma şiddətli
-mahiyyət üzləşmək allergik çökəklik qurulmaq reportaj tərtibat şüalanma
-yüklənmə zəifləmə öyrənmək insident inşaatçı məsləhət tərəfdar xəbərdar
-mütəmadi inzibati təşviqat təşəkkül yığıncaq elektron vulkanik estetika
-teleskop aqressiv atıcılıq bakalavr əvəzində gülüstan icraiyyə yuyulmaq
-`.trim().split(/\s+/);
+// A familiar eight-letter target starts the session. Mix in the wider
+// vocabulary as soon as the second round, with no repeats within a deck.
+const data=root.SozWheelData;
+const incomplete=new Set(data.incomplete);
+function makeDeck(model) {
+ const familiar=shuffle(data.familiar),extended=shuffle(data.extended),deck=[];
+ while(familiar.length||extended.length){
+  if(familiar.length)deck.push(familiar.pop());
+  if(extended.length)deck.push(extended.pop());
+  if(extended.length)deck.push(extended.pop());
+ }
+ return deck.reverse().map(id=>model.byId.get(id).w);
+}
 
 function shuffle(items) {
  const copy=Array.from(items);
@@ -59,20 +42,27 @@ function fits(word,letters) {
 }
 
 function deal(seed,nodes) {
- const words=new Set();
+ const words=new Set(),unscored=new Set();
  for(const node of nodes){
-  if(!node.nameOnly&&fits(node.w,seed))words.add(node.w);
+  if(node.nameOnly||!fits(node.w,seed))continue;
+  if(incomplete.has(node.id))unscored.add(node.w);
+  else words.add(node.w);
  }
- return {seed,words,letters:rearrange(seed),found:new Set(),score:0,longest:''};
+ return {seed,words,unscored,letters:rearrange(seed),found:new Set(),score:0,bonus:0,clue:seed,longest:''};
 }
 
 function scoreWord(round,word) {
  if(word.length<3)return {error:'Ən azı 3 hərf seç'};
+ if(round.unscored.has(word))return {error:'İzahı tam deyil'};
  if(!round.words.has(word))return {error:'Söz tapılmadı'};
  if(round.found.has(word))return {error:'Bu sözü tapmısan'};
  round.found.add(word);
  if(word.length>round.longest.length)round.longest=word;
  const points=word.length===8?16:word.length;
+ if(word.length===8){
+  round.bonus+=points;
+  if(word===round.clue)round.clue=[...round.words].find(w=>w.length===8&&!round.found.has(w));
+ }
  round.score+=points;
  return {points};
 }
@@ -116,5 +106,5 @@ function spelling(letters,path) {
  return path.map(index=>letters[index]).join('');
 }
 
-root.SozWordWheel={seeds,shuffle,rearrange,fits,deal,scoreWord,centers,hit,step,trace,spelling};
+root.SozWordWheel={makeDeck,rearrange,fits,deal,scoreWord,centers,hit,step,trace,spelling};
 })(typeof window!=='undefined'?window:globalThis);
