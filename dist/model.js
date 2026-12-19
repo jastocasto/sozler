@@ -84,6 +84,55 @@ function compactEntryLookup(nodes){
  };
 }
 const noTypedForms={keys:new Set(),node:null,prefix:()=>false};
+// A word heard but not seen is often typed as it sounds: ə as a or e, q as g,
+// x as h, j as c, ğ as g, a doubled letter as one ("mutamadi" for mütəmadi). soundKey
+// gives such spellings one key; spellingNeighbours then allows one wrong letter
+// in 5 to 7 letters and two in longer words (a swap of neighbours counts as one).
+const soundKey=key=>key.replace(/e/g,'a').replace(/j/g,'c').replace(/q/g,'g').replace(/x/g,'h').replace(/(.)\1+/g,'$1');
+function editWithin(a,b,max){
+ if(Math.abs(a.length-b.length)>max)return max+1;
+ let before=null,prev=Array.from({length:b.length+1},(_,j)=>j);
+ for(let i=1;i<=a.length;i++){
+  const row=[i];let best=i;
+  for(let j=1;j<=b.length;j++){
+   let v=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+   if(before&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,before[j-2]+1);
+   row.push(v);if(v<best)best=v;
+  }
+  if(best>max)return max+1;before=prev;prev=row;
+ }
+ return prev[b.length];
+}
+const soundIndexes=new WeakMap();
+function spellingNeighbours(nodes,folded,accept=null){
+ if(!/^[a-z' -]+$/.test(folded))return [];
+ const sound=soundKey(folded),letters=sound.replace(/[ '-]/g,'').length;if(letters<3)return [];
+ // Built once per word list: sound keys grouped by length, so a query only
+ // compares words of nearly the same length.
+ let index=soundIndexes.get(nodes);
+ if(!index){
+  index={exact:new Map(),byLength:[]};
+  for(const n of nodes){
+   if(n.nameOnly)continue;
+   const key=n.soundKey??=soundKey(n.key);
+   if(!index.exact.has(key))index.exact.set(key,[]);index.exact.get(key).push(n);
+   (index.byLength[key.length]??=[]).push([key,n]);
+  }
+  soundIndexes.set(nodes,index);
+ }
+ const ok=n=>!accept||accept(n),same=(index.exact.get(sound)||[]).filter(ok);
+ if(same.length)return same;
+ const max=letters<4?0:letters<8?1:2,found=[];if(!max)return [];
+ let best=max;
+ for(let length=sound.length-max;length<=sound.length+max;length++){
+  for(const [key,n] of index.byLength[length]||[]){
+   if(key[0]!==sound[0])continue;
+   const distance=editWithin(sound,key,best);
+   if(distance<=best&&ok(n)){if(distance<best){best=distance;found.length=0;}found.push(n);}
+  }
+ }
+ return found;
+}
 function typedSearch(query,folded,lookupAlias,byWord,compactLookup){
  const forms=typedAzerbaijani?typedAzerbaijani.searchForms(query):[];
  const keys=new Set(forms.map(normalize).filter(key=>key&&key!==folded));
@@ -704,8 +753,9 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')])||lookupAlias(w);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10){
-  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
-  for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?4:n.english.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
+  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[],[]];
+  for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?5:n.english.includes(s)||az.includes(s)?6:9;if(score<9)buckets[score].push(n);}
+  if(!buckets[0].length&&!buckets[1].length&&!buckets[2].length&&!buckets[3].length){buckets[4]=spellingNeighbours(nodes,s);const near=new Set(buckets[4]);for(const i of [5,6])buckets[i]=buckets[i].filter(n=>!near.has(n));}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||a.w.length-b.w.length||collator.compare(a.w,b.w));results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
  function neighborhood(n,depth,filters){
@@ -753,7 +803,7 @@ function restoreModel(core,{fetchJSON}={}){
  let preparedKeys=0,preparedText=0;
  function prepareSearch(limit=Infinity){
   let budget=limit;
-  for(;preparedKeys<count&&budget>0;budget--){const n=nodes[preparedKeys++];n.lower=n.w.toLocaleLowerCase('az');n.key=normalize(n.w);}
+  for(;preparedKeys<count&&budget>0;budget--){const n=nodes[preparedKeys++];n.lower=n.w.toLocaleLowerCase('az');n.key=normalize(n.w);n.soundKey=soundKey(n.key);}
   if(textLoaded)for(;preparedText<count&&budget>0;budget--){const i=preparedText++,n=nodes[i];if(personal.has(n.w))continue;n.english=englishExceptions[i]??searchText(n.en,n.bilingualSenses,'en');n.azerbaijani=azerbaijaniExceptions[i]??searchText(n.az,n.bilingualSenses,'az');}
   return preparedKeys===count&&(!textLoaded||preparedText===count);
  }
@@ -874,8 +924,9 @@ function restoreModel(core,{fetchJSON}={}){
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')])||lookupAlias(w);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
  function search(q,limit=10,accept=null){
-  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[]];
-  for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?4:en.includes(s)||az.includes(s)?5:9;if(score<9)buckets[score].push(n);}
+  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[],[]];
+  for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?5:en.includes(s)||az.includes(s)?6:9;if(score<9)buckets[score].push(n);}
+  if(!buckets[0].length&&!buckets[1].length&&!buckets[2].length&&!buckets[3].length){buckets[4]=spellingNeighbours(nodes,s,accept);const near=new Set(buckets[4]);for(const i of [5,6])buckets[i]=buckets[i].filter(n=>!near.has(n));}
   const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||(core.frequency?commonness(a)-commonness(b)||0:0)||a.w.length-b.w.length||rankById[a.id]-rankById[b.id]);results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
  }
  function neighborhood(n,depth,filters){
