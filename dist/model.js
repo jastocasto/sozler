@@ -84,54 +84,223 @@ function compactEntryLookup(nodes){
  };
 }
 const noTypedForms={keys:new Set(),node:null,prefix:()=>false};
-// A word heard but not seen is often typed as it sounds: ə as a or e, q as g,
-// x as h, j as c, ğ as g, a doubled letter as one ("mutamadi" for mütəmadi). soundKey
-// gives such spellings one key; spellingNeighbours then allows one wrong letter
-// in 5 to 7 letters and two in longer words (a swap of neighbours counts as one).
-const soundKey=key=>key.replace(/e/g,'a').replace(/j/g,'c').replace(/q/g,'g').replace(/x/g,'h').replace(/(.)\1+/g,'$1');
-function editWithin(a,b,max){
- if(Math.abs(a.length-b.length)>max)return max+1;
- let before=null,prev=Array.from({length:b.length+1},(_,j)=>j);
+// Compare the spelling people typed, including the first letter. Distance is in
+// tenths of an edit. A swap is one slip, and a doubled letter or a familiar
+// sound substitution should cost less than replacing an unrelated letter.
+// Look up the costs in the inner loop without allocating strings per letter.
+function substitutionTable(az){
+ const costs=new Uint8Array(26*26).fill(10);
+ const pair=(a,b,cost)=>{costs[a*26+b]=costs[b*26+a]=cost;};
+ for(let i=0;i<26;i++)pair(i,i,0);
+ for(const row of ['qwertyuiop','asdfghjkl','zxcvbnm']){
+  for(let i=1;i<row.length;i++)pair(row.charCodeAt(i-1)-97,row.charCodeAt(i)-97,8);
+ }
+ if(az)for(const p of ['ae','gq','kq','hx','cj','bp','dt','kx','vf','sz'])pair(p.charCodeAt(0)-97,p.charCodeAt(1)-97,5);
+ return costs;
+}
+const azCosts=substitutionTable(true),enCosts=substitutionTable(false);
+const gapCost=(s,i)=>s[i]===s[i-1]?4:'aeiou'.includes(s[i])?9:10;
+function editCost(a,b,limit,rows,costs){
+ let before=rows[0],prev=rows[1],row=rows[2];
+ const insert=rows[3];
+ prev[0]=0;
+ for(let j=1;j<=b.length;j++){
+  insert[j]=gapCost(b,j-1);
+  prev[j]=prev[j-1]+insert[j];
+ }
  for(let i=1;i<=a.length;i++){
-  const row=[i];let best=i;
+  const remove=gapCost(a,i-1),offset=(a.charCodeAt(i-1)-97)*26-97;
+  let best=row[0]=prev[0]+remove;
   for(let j=1;j<=b.length;j++){
-   let v=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
-   if(before&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,before[j-2]+1);
-   row.push(v);if(v<best)best=v;
+   let cost=prev[j-1]+costs[offset+b.charCodeAt(j-1)];
+   if(prev[j]+remove<cost)cost=prev[j]+remove;
+   if(row[j-1]+insert[j]<cost)cost=row[j-1]+insert[j];
+   if(i>1&&j>1&&before[j-2]+6<cost){
+    // A transposition may also involve a sound-alike (maulim → müəllim).
+    const swap=costs[offset+b.charCodeAt(j-2)]+costs[(a.charCodeAt(i-2)-97)*26+b.charCodeAt(j-1)-97];
+    if(swap<=5&&before[j-2]+6+swap<cost)cost=before[j-2]+6+swap;
+   }
+   row[j]=cost;
+   if(cost<best)best=cost;
   }
-  if(best>max)return max+1;before=prev;prev=row;
+  if(best>limit)return limit+1;
+  const temp=before;before=prev;prev=row;row=temp;
  }
  return prev[b.length];
 }
-const soundIndexes=new WeakMap();
-function spellingNeighbours(nodes,folded,accept=null){
- if(!/^[a-z' -]+$/.test(folded))return [];
- const sound=soundKey(folded),letters=sound.replace(/[ '-]/g,'').length;if(letters<3)return [];
- // Built once per word list: sound keys grouped by length, so a query only
- // compares words of nearly the same length.
- let index=soundIndexes.get(nodes);
- if(!index){
-  index={exact:new Map(),byLength:[]};
+
+// A letter mask rejects unrelated candidates before the edit calculation.
+// Repeated letters share a bit. Their actual count and order still matter above.
+function letterMask(key){
+ let mask=0;
+ for(let i=0;i<key.length;i++)mask|=1<<(key.charCodeAt(i)-97);
+ return mask;
+}
+function tooMany(bits,max){
+ while(bits&&max>0){bits&=bits-1;max--;}
+ return bits!==0;
+}
+const plainSpelling=key=>key.replace(/[\s,'’‐‑–-]/gu,'');
+const directEnglish=node=>/^(?:(?:to|a|an|the) )?([a-z]{3,32})(?:[,;.!]|$)/.exec(node.english||'')?.[1];
+function spellingIndex(nodes){
+ const heads=[],glosses=[];
+ let prepared=0,translated=0;
+ function add(table,node,key,form=null){
+  if(!key||!/^[a-z]{3,40}$/.test(key))return;
+  (table[key.length]??=[]).push({node,key,mask:letterMask(key),form});
+ }
+ // Follow prepareSearch's idle slices. Meanings can arrive after the headwords.
+ function prepare(end=nodes.length,textEnd=nodes.length){
+  for(;prepared<end;prepared++){
+   const n=nodes[prepared];add(heads,n,plainSpelling(n.key));
+  }
+  for(;translated<textEnd;translated++){
+   const n=nodes[translated];if(!n.nameOnly)add(glosses,n,directEnglish(n));
+  }
+ }
+ function refreshGloss(n,previous){
+  const key=directEnglish(n);
+  if(key===previous)return;
+  const bucket=glosses[previous?.length];
+  const i=bucket?.findIndex(entry=>entry.node===n);
+  if(i>=0)bucket.splice(i,1);
+  if(translated&&nodes.indexOf(n)<translated)add(glosses,n,key);
+ }
+ // The forms archive contains attested inflections, each linked to a headword.
+ // Index them only once, and show the corrected form alongside its base word.
+ function addForms(forms,byWord){
+  for(const [word,records] of forms){
+   if(word.length<5||byWord.has(word))continue;
+   for(const record of records){
+    const base=byWord.get(record.lemma||record.base);
+    if(base)add(heads,base,plainSpelling(record.key||normalize(word)),word);
+   }
+  }
+ }
+ function closest(query,folded,typed,accept,commonness,hasPrefix){
+  if(query.length>55)return [];
+  const words=query.split(/\s+/u).length;
+  if(words>5)return [];
+  const forms=new Set([folded,...typed.keys].map(plainSpelling).filter(s=>/^[a-z]{3,36}$/.test(s)));
+  if(!forms.size)return [];
+  // Retain evidence from letters the user *did* type on an Azerbaijani
+  // keyboard. Missing accents stay optional for Latin-only input.
+  const accents=new Set(query.toLowerCase().match(/[ıəöüğşç]/g));
+  const matches=new Map(),rows=Array.from({length:4},()=>new Uint16Array(41));
+  function compare(s,english){
+   const length=s.length,mask=letterMask(s);
+   const skeleton=!english&&length<8&&!/[aeiou]/.test(s);
+   const edits=length<=4?1:length<=7?2:length<=12?3:4;
+   const limit=english?(length<5?6:length<8?10:16):
+    length===3?10:length===4?12:length===5?16:length<=7?20:length<=10?24:length<=14?30:36;
+   const table=english?glosses:heads,costs=english?enCosts:azCosts;
+   const different=english?Math.floor(limit/8):Math.max(2,edits);
+   for(let size=Math.max(3,length-edits);size<=length+(skeleton?length:edits);size++){
+    for(const {node,key,mask:bits,form} of table[size]||[]){
+     if(tooMany(mask&~bits,different)||tooMany(bits&~mask,skeleton?4:different))continue;
+     if(!english&&size>length&&key.startsWith(s)&&(form||node.key.startsWith(s)))continue;
+     if(node.nameOnly&&length<4||form&&length<5)continue;
+     const consonants=skeleton&&size>length&&!(mask&~bits)&&key.replace(/[aeiou]/g,'')===s;
+     if(size>length+edits&&!consonants)continue;
+     const cost=consonants?5+size-length+(s[0]===key[0]?0:3):editCost(s,key,limit,rows,costs);
+     if(cost>limit||form&&cost>10||node.nameOnly&&cost>10||accept&&!accept(node))continue;
+     // Don't turn a short sentence like "I am" into a guessed single word.
+     if(words>1&&cost&&((form||node.w).split(/\s+/u).length!==words||length<8&&cost>10))continue;
+     const rank=commonness(node);
+     if(english&&cost&&rank>10000&&node.quality!=='curated')continue;
+     const usage=rank<=500?-2:rank<=2000?-1:rank<=5000?0:rank<=15000?1:3;
+     let score=cost+usage+(node.nameOnly?3:0)+(english&&cost?1:0)+(form?4:0);
+     for(const c of accents)if(!(form||node.lower).includes(c))score+=3;
+     // An omitted letter inside a word is more likely than changing both ends.
+     if(!skeleton&&size===length+1&&s[0]===key[0]&&s[length-1]===key[size-1]&&cost<=10)score-=2;
+     const old=matches.get(node);
+     if(!old||old.score>score)matches.set(node,{node,cost,score,rank,spelling:english?key:form||node.w});
+    }
+   }
+  }
+  for(const form of [...forms].slice(0,4))compare(form,false);
+  if(/^[A-Za-z]{3,32}$/.test(query))compare(folded,true);
+  // The query can itself be an unfinished word with a typo. Only retry
+  // longer completions when both literal prefixes and whole words failed.
+  if(!hasPrefix&&!matches.size&&/^[a-z]{6,30}$/.test(folded)){
+   const start=folded.slice(0,3),end=folded.slice(-3);
+   const len=folded.length,mask=letterMask(folded);
+   for(const bucket of heads.slice(len+2))for(const {key,mask:bits,node,form} of bucket||[]){
+    if(form||tooMany(mask&~bits,1)||accept&&!accept(node))continue;
+    if(!key.startsWith(start)&&!key.slice(0,len+1).includes(end))continue;
+    const cost=Math.min(...[-1,0,1].map(d=>editCost(folded,key.slice(0,len+d),10,rows,azCosts)));
+    if(cost<=10)matches.set(node,{node,cost,score:cost+key.length-len,rank:commonness(node),spelling:node.w});
+   }
+  }
+  const sorted=[...matches.values()].sort((a,b)=>Number(!!a.cost)-Number(!!b.cost)||
+   a.score-b.score||a.cost-b.cost||a.rank-b.rank||a.node.w.length-b.node.w.length);
+  if(!sorted.length)return [];
+  return sorted.filter(match=>sorted[0].cost?match.score<=sorted[0].score+7:!match.cost).slice(0,5);
+ }
+ return {prepare,refreshGloss,closest,addForms};
+}
+
+// The build-time dictionary and the compact browser model share the same
+// precedence. Guesses belong to the search results only, never resolveWord.
+function makeSearch({nodes,byWord,formsByWord,aliases,lookupAlias,compactLookup,index,prepare,compare,commonness=()=>Infinity}){
+ index.addForms(formsByWord,byWord);
+ return function search(q,limit=10,accept=null,hints=null){
+  const query=q.trim().normalize('NFC'),s=normalize(query),exact=query.toLocaleLowerCase('az');
+  if(!s||limit<=0)return [];
+  prepare();
+  const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup);
+  const alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node;
+  const [action,otherAction]=actionSpellings(exact,s);
+  const buckets=Array.from({length:4},()=>[]);
   for(const n of nodes){
-   if(n.nameOnly)continue;
-   const key=n.soundKey??=soundKey(n.key);
-   if(!index.exact.has(key))index.exact.set(key,[]);index.exact.get(key).push(n);
-   (index.byLength[key.length]??=[]).push([key,n]);
+   const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:
+    n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:4;
+   if(score<4&&(!accept||accept(n)))buckets[score].push(n);
   }
-  soundIndexes.set(nodes,index);
- }
- const ok=n=>!accept||accept(n),same=(index.exact.get(sound)||[]).filter(ok);
- if(same.length)return same;
- const max=letters<4?0:letters<8?1:2,found=[];if(!max)return [];
- let best=max;
- for(let length=sound.length-max;length<=sound.length+max;length++){
-  for(const [key,n] of index.byLength[length]||[]){
-   if(key[0]!==sound[0])continue;
-   const distance=editWithin(sound,key,best);
-   if(distance<=best&&ok(n)){if(distance<best){best=distance;found.length=0;}found.push(n);}
+  const results=[];
+  function append(bucket){
+   if(results.length>=limit)return;
+   bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||
+    Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||
+    commonness(a)-commonness(b)||a.w.length-b.w.length||compare(a,b));
+   for(const n of bucket){
+    if(!results.includes(n))results.push(n);
+    if(results.length>=limit)break;
+   }
   }
- }
- return found;
+  append(buckets[0]);append(buckets[1]);
+  const prefixes=buckets[2];
+  if(!results.length){
+   const near=index.closest(query,s,typed,accept,commonness,prefixes.length>0);
+   // Keep ordinary autocomplete useful. A close correction can beat a
+   // distant completion, but still leave room for words starting this way.
+   if(near.length&&prefixes.length&&near[0].cost){
+    prefixes.sort((a,b)=>commonness(a)-commonness(b)||a.w.length-b.w.length||compare(a,b));
+    const strong=near[0].score<=4&&prefixes[0].key.length>s.length+2;
+    if(!strong)results.push(...prefixes.splice(0,Math.min(limit,prefixes.length>=4&&near[0].score>6?2:1)));
+    near.length=Math.min(near.length,3);
+   }
+   for(const match of near){
+    if(results.length>=limit)break;
+    if(results.includes(match.node))continue;
+    results.push(match.node);
+    if(match.cost)hints?.set(match.node,match.spelling);
+   }
+  }
+  append(prefixes);append(buckets[3]);
+  // A full scan of definitions is only needed when the word hits don't fill
+  // the menu. In particular, typing the first few letters stays inexpensive.
+  if(results.length<limit){
+   const starts=[],contains=[];
+   for(const n of nodes){
+    const az=n.azerbaijani||'',en=n.english||'';
+    if(!en.includes(s)&&!az.includes(s)||accept&&!accept(n))continue;
+    (en.startsWith(s)||az.startsWith(s)?starts:contains).push(n);
+   }
+   append(starts);append(contains);
+  }
+  return results;
+ };
 }
 function typedSearch(query,folded,lookupAlias,byWord,compactLookup){
  const forms=typedAzerbaijani?typedAzerbaijani.searchForms(query):[];
@@ -752,12 +921,8 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  const lookupAlias=buildEntryLookup(nodes),compactLookup=compactEntryLookup(nodes);
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')])||lookupAlias(w);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
- function search(q,limit=10){
-  const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[],[]];
-  for(const n of nodes){const az=n.azerbaijani||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:n.english.startsWith(s)||az.startsWith(s)?5:n.english.includes(s)||az.includes(s)?6:9;if(score<9)buckets[score].push(n);}
-  if(!buckets[0].length&&!buckets[1].length&&!buckets[2].length&&!buckets[3].length){buckets[4]=spellingNeighbours(nodes,s);const near=new Set(buckets[4]);for(const i of [5,6])buckets[i]=buckets[i].filter(n=>!near.has(n));}
-  const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||a.w.length-b.w.length||collator.compare(a.w,b.w));results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
- }
+ const index=spellingIndex(nodes);
+ const search=makeSearch({nodes,byWord,formsByWord,aliases,lookupAlias,compactLookup,index,prepare:()=>index.prepare(),compare:(a,b)=>collator.compare(a.w,b.w)});
  function neighborhood(n,depth,filters){
   const items=[{node:n,depth:0,type:'root',parent:null}],seen=new Set([n.id]);
   const all=related(n,filters);let topicCount=0;
@@ -800,11 +965,13 @@ function restoreModel(core,{fetchJSON}={}){
  // Search fields are not needed to draw the map. prepareSearch(limit) fills
  // them a slice at a time; search fills the rest. Word keys (lower, key) need
  // only the headword; meaning text (english, azerbaijani) waits for the text.
+ const index=spellingIndex(nodes);
  let preparedKeys=0,preparedText=0;
  function prepareSearch(limit=Infinity){
   let budget=limit;
-  for(;preparedKeys<count&&budget>0;budget--){const n=nodes[preparedKeys++];n.lower=n.w.toLocaleLowerCase('az');n.key=normalize(n.w);n.soundKey=soundKey(n.key);}
+  for(;preparedKeys<count&&budget>0;budget--){const n=nodes[preparedKeys++];n.lower=n.w.toLocaleLowerCase('az');n.key=normalize(n.w);}
   if(textLoaded)for(;preparedText<count&&budget>0;budget--){const i=preparedText++,n=nodes[i];if(personal.has(n.w))continue;n.english=englishExceptions[i]??searchText(n.en,n.bilingualSenses,'en');n.azerbaijani=azerbaijaniExceptions[i]??searchText(n.az,n.bilingualSenses,'az');}
+  index.prepare(preparedKeys,preparedText);
   return preparedKeys===count&&(!textLoaded||preparedText===count);
  }
  const byWord=new Map(),byId=new Map();let maxId=0;
@@ -822,8 +989,10 @@ function restoreModel(core,{fetchJSON}={}){
  }
  function setPersonalDefinition(word,edit){
   const n=byWord.get(word);if(!n)return false;
+  const previous=directEnglish(n);
   if(personal.has(word)){unlay(n);originals.delete(word);personal.delete(word);n.azerbaijani=searchText(n.az||'',n.bilingualSenses,'az');n.english=searchText(n.en||'',n.bilingualSenses,'en');}
   if(edit){personal.set(word,{az:edit.az,en:edit.en,senses:(edit.senses||[]).map(s=>({az:s.az,en:s.en}))});overlay(n);}
+  index.refreshGloss(n,previous);
   return true;
  }
  function originalDefinition(word){
@@ -923,12 +1092,10 @@ function restoreModel(core,{fetchJSON}={}){
  const lookupAlias=buildEntryLookup(nodes),compactLookup=compactEntryLookup(nodes);
  function resolveWord(w,seen=new Set()){if(seen.has(w))return;seen.add(w);return byWord.get(w)||byWord.get(aliases[w])||(formsByWord.get(w)||[]).map(n=>resolveWord(n.lemma||n.base,seen)).find(Boolean)||byWord.get(lookupSpellings.get(normalize(w)))||byWord.get(aliases[w.toLocaleLowerCase('az')])||lookupAlias(w);}
  function archiveMode(w){return (formsByWord.get(w)||[]).some(n=>n.kind==='nominal')?'forms':'grammar';}
- function search(q,limit=10,accept=null){
-  prepareSearch();const query=q.trim(),s=normalize(query),exact=query.toLocaleLowerCase('az');if(!s)return[];const typed=typedSearch(query,s,lookupAlias,byWord,compactLookup),alternate=lookupAlias(query)||byWord.get(searchSpellings.get(s)||lookupSpellings.get(s)||aliases[exact]||chatReading(query))||typed.node,[action,otherAction]=actionSpellings(exact,s),buckets=[[],[],[],[],[],[],[]];
-  for(const n of nodes){if(accept&&!accept(n))continue;const az=n.azerbaijani||'',en=n.english||'';const score=n.lower===exact?0:n.key===s||n===alternate||typed.keys.has(n.key)||actionPriority(n,action,otherAction)>0?1:n.key.startsWith(s)||typed.prefix(n.key)?2:n.key.includes(s)?3:en.startsWith(s)||az.startsWith(s)?5:en.includes(s)||az.includes(s)?6:9;if(score<9)buckets[score].push(n);}
-  if(!buckets[0].length&&!buckets[1].length&&!buckets[2].length&&!buckets[3].length){buckets[4]=spellingNeighbours(nodes,s,accept);const near=new Set(buckets[4]);for(const i of [5,6])buckets[i]=buckets[i].filter(n=>!near.has(n));}
-  const results=[];for(const bucket of buckets){bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||(core.frequency?commonness(a)-commonness(b)||0:0)||a.w.length-b.w.length||rankById[a.id]-rankById[b.id]);results.push(...bucket.slice(0,limit-results.length));if(results.length>=limit)break;}return results;
- }
+ const search=makeSearch({nodes,byWord,formsByWord,aliases,lookupAlias,compactLookup,index,commonness,prepare(){
+  prepareSearch();
+  index.prepare(nodes.length,preparedText);
+ },compare:(a,b)=>rankById[a.id]-rankById[b.id]});
  function neighborhood(n,depth,filters){
   const items=[{node:n,depth:0,type:'root',parent:null}],seen=new Set([n.id]);
   const all=related(n,filters);let topicCount=0;

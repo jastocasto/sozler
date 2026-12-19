@@ -2,7 +2,7 @@ export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-r
 export {messageSpans,chatClause,communityTitle} from './conversation.js?v=e41b1611654689e3';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
-export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=18021b59e5a0ea7e';
+export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=7ef5ef246a21a900';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
