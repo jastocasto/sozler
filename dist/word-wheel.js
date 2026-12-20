@@ -67,6 +67,93 @@ function scoreWord(round,word) {
  return {points};
 }
 
+// Compact renderings of longer definitions in the bilingual dictionary.
+const gameGlosses = {
+ 'ağıl':'reason, sound judgment, animal pen',
+ 'amilofil':'starch-storing plant',
+ 'barsil':'member of the Barsil people',
+ 'çilədağı':'mint-family herb',
+ 'çöp':'straw, token drawn by lot',
+ 'inkir':'Nakir, an angel in Islamic tradition',
+ 'kardifon':'device for listening to heart signals',
+ 'kazan':'historical Bulgar tribe',
+ 'kirpiotu':'goosefoot-family herb',
+ 'kustod':'catchword at the foot of a page',
+ 'maran':'derogatory term for Jewish converts in Iberia',
+ 'məsih':'Messiah, Christ',
+ 'neofrost':'separate fridge and freezer cooling',
+ 'nitroz':'using nitrogen oxides in acid production',
+ 'nömrəlik':'-room, -line (capacity)',
+ 'ovdan':'underground water reservoir',
+ 'ovdansız':'without an underground water reservoir',
+ 'pitç':'characters per inch, investor pitch',
+ 'povest':'novella',
+ 'qaqulik':'member of an Azerbaijani street subculture',
+ 'qaqulya':'member of an Azerbaijani street subculture',
+ 'qapı':'door, goal',
+ 'qold':'historical name for a Nanai person',
+ 'qurudaşı':'dried yogurt and minced meat dish',
+ 'rats':'infant mortality estimation formula',
+ 'rayts':'share subscription rights',
+ 'reali':'culture-specific term or concept',
+ 'rekambio':'return bill for recovering a payment',
+ 'remiz':'heddle assembly of a loom',
+ 'rikabə':'manuscript catchword system',
+ 'saci':'member of the Sajid dynasty',
+ 'sağdış':'wedding attendant, best man',
+ 'sağol':'thanks, goodbye',
+ 'saz':'string instrument, in good shape, lively',
+ 'sitokin':'protein that signals between cells',
+ 'taxt':'throne, platform bed',
+ 'taxta':'plank, board, strip',
+ 'təlxə':'colubrid snake',
+ 'tiv':'member of the Tiv people',
+ 'tut':'mulberry, mulberry tree',
+ 'yamçı':'coachman, carriage driver',
+ 'yay':'summer, bow, spring',
+ 'yayın':'of summer, spread it'
+};
+
+function shortMeaning(node) {
+ if (!node.personalEdit && Object.hasOwn(gameGlosses, node.w)) return gameGlosses[node.w];
+ const definitions = [node.en, ...(node.bilingualSenses || []).map(sense => sense?.en)];
+ const groups = [];
+ const seen = new Map();
+ let fallback = '';
+ for (const definition of definitions) {
+  const text = root.WordWeb.meaningText(definition);
+  if (!text) continue;
+  // Parentheses and explanatory clauses can supply dictionary detail without
+  // being part of the short English gloss shown during play.
+  for (const sense of text.replace(/\s*\([^()]*\)/g, '').split(/;|\.(?=\s+[A-Z])/u)) {
+   const phrase = sense.trim()
+    .replace(/^(?:also|figuratively|colloquially)[ ,]+/i, '')
+    .replace(/^(?:an?|the) /i, '')
+    .replace(/\s*[.!]+$/, '').trim();
+   if (!phrase) continue;
+   fallback ||= phrase;
+   const head = phrase.split(/:\s|,\s+(?=(?:an?|the|especially|such as|used|usually|typically|often)\b)|\s+in certain\s/i, 1)[0];
+   const short = head.split(/,\s*/u).map(gloss => gloss.trim());
+   if (short.some(gloss => gloss.length > 38 || gloss.split(/\s+/u).length > 6)) continue;
+   const choices = short.filter(Boolean);
+   if (!choices.length) continue;
+   // Prioritize one gloss from each different sense before adding synonyms.
+   const previous = choices.map(gloss => seen.get(gloss.toLowerCase())).find(Boolean);
+   const group = previous || [];
+   if (!previous) groups.push(group);
+   for (const gloss of choices) {
+    const key = gloss.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.set(key, group);
+    group.push(gloss);
+   }
+  }
+ }
+ const primary = groups.map(group => group[0]);
+ const alternates = groups.flatMap(group => group.slice(1));
+ return [...primary, ...alternates].slice(0, 3).join(', ') || fallback;
+}
+
 // These units match the wheel viewBox. The distance from any straight
 // centre-to-centre chord to a skipped tile is at least 43.9 units.
 const centers=Array.from({length:8},(_,i)=>({
@@ -106,5 +193,5 @@ function spelling(letters,path) {
  return path.map(index=>letters[index]).join('');
 }
 
-root.SozWordWheel={makeDeck,rearrange,fits,deal,scoreWord,centers,hit,step,trace,spelling};
+root.SozWordWheel={makeDeck,rearrange,fits,deal,scoreWord,shortMeaning,centers,hit,step,trace,spelling};
 })(typeof window!=='undefined'?window:globalThis);

@@ -5,6 +5,11 @@ let now=0;
 const app=boot({hash:'#study',reduced:true,configureWindow(w){w.performance.now=()=>now;}});
 const {window,$,model,intervals,storage,captures}=app;
 const game=window.SozWordWheel,centers=game.centers;
+assert.equal(game.shortMeaning({w:'taxt'}),'throne, platform bed');
+assert.equal(game.shortMeaning({w:'çay',en:'tea; river',bilingualSenses:[{en:'tea; river'}, {en:'river'}]}),'tea, river');
+assert.equal(game.shortMeaning({w:'ağac',en:'tree',bilingualSenses:[
+ {en:'tree'}, {en:'wood, timber'}, {en:'stick, walking-stick, staff'}
+]}),'tree, wood, stick');
 const lower=s=>s.toLocaleLowerCase('az'),upper=s=>s.toLocaleUpperCase('az');
 const signature=s=>[...s].sort().join('');
 assert.equal(lower('IİƏŞÇÖÜĞ'),'ıiəşçöüğ');
@@ -59,6 +64,20 @@ const round=game.deal(seed,model.nodes);
 const examples=[...round.words].filter(w=>w.length<6);
 const points=()=>Number($('wheelPoints').textContent);
 const live=()=>$('wheelLive').textContent;
+const effect=()=>$('wheelScoreEffects').firstElementChild;
+const gloss=()=>$('wheelGloss').querySelector('span[lang=en]');
+function reward(word,amount){
+ assert.equal(effect()?.querySelector('strong').textContent,'+'+amount);
+ assert.equal($('wheelGloss').querySelector('strong')?.textContent,word);
+ assert(gloss()?.textContent&&gloss().textContent!=='…');
+}
+function typeWord(word){
+ for(const key of [...word,'Enter']){
+  const event=new window.Event('keydown',{bubbles:true,cancelable:true});
+  Object.assign(event,{key});
+  window.document.body.dispatchEvent(event);
+ }
+}
 const indices=word=>{
  const available=[...board];
  return [...word].map(c=>{
@@ -116,16 +135,27 @@ assert.equal(points(),0);assert.match(live(),/3 hərf/);
 const [word,second]=examples;
 stroke(word);
 assert.equal(points(),word.length);
+reward(word,word.length);
+effect().dispatchEvent(new window.Event('animationend'));
+assert(!effect(),'Points are cleared after their fade');
 stroke(word);assert.equal(points(),word.length);assert.match(live(),/tapmısan/);
+assert(!effect(),'A repeat is never awarded a second pop-up');
+assert.equal($('wheelGloss').querySelector('strong').textContent,word);
 indices(second).forEach(tap);
 assert.equal(middle.getAttribute('aria-label'),'Sözü yoxla');
 middle.click();
 assert.equal(points(),word.length+second.length);
-for(const w of examples.slice(2,5))stroke(w);
+reward(second,second.length);
+const typed=examples[2];
+typeWord(typed);
+reward(typed,typed.length);
+for(const w of examples.slice(3,5))stroke(w);
 assert.equal($('wheelHint').textContent,upper(seed[0])+' _ _ _ _ _ _ '+upper(seed.at(-1)));
 const sum=examples.slice(0,5).reduce((s,w)=>s+w.length,0);
 assert.equal(points(),sum);
 stroke(seed);assert.equal(points(),sum+16);
+reward(seed,16);
+assert(effect().classList.contains('wheel-score-bonus'));
 assert.equal($('wheelFound').firstElementChild.textContent,upper(seed));
 assert.equal($('wheelCount').textContent,'6 / '+round.words.size);
 
@@ -146,6 +176,7 @@ assert.equal($('wheelTime').textContent,'1:57');resume();
 advance(2000);assert.equal($('wheelTime').textContent,'1:55');
 $('studyHome').click();advance(180000);
 assert(window.document.querySelector('.wheel-sound').hidden);
+assert(!effect());
 $('studyToday').querySelector('.desk-wheel button').click();
 assert(dialog.hasAttribute('open'));resume();
 assert.equal(letters(),board);assert.equal(points(),sum+16);
@@ -200,6 +231,7 @@ assert.equal($('wheelMisses').getAttribute('aria-pressed'),'true');
 $('wheelReplay').click();
 assert.notEqual(signature(letters()),signature(board));
 assert.equal(points(),0);assert.equal($('wheelTime').textContent,'2:00');
+assert.equal($('wheelGloss').textContent,'');
 assert.equal(Number($('wheelRecord').textContent),sum+16);
 assert.equal(app.errors.length,0);
 console.log('PASS Söz halqası, swipes, tap entry, timers, Kainat and '+checked.size+' bilingual words on '+seeds.length+' wheels.');

@@ -162,6 +162,7 @@ function mount({host,model,openWord,navigate}){
  const dial=find('.wheel-dial'),play=find('.wheel-play'),results=find('.wheel-results');
  const time=find('#wheelTime'),track=find('.wheel-track div'),live=find('#wheelLive');
  const found=find('#wheelFound'),bonus=find('.wheel-bonus');
+ const gloss=find('#wheelGloss'),scoreEffects=find('#wheelScoreEffects');
  const dialog=find('dialog'),body=find('.wheel-dialog-body');
  const sound=button('',toggleSound,'page-bar-button wheel-sound');
  document.getElementById('studyHeaderActions').prepend(sound);
@@ -210,10 +211,51 @@ function mount({host,model,openWord,navigate}){
   live.dataset.state=word?'spelling':'ready';
   live.textContent=word?upper(word):'Hərfləri birləşdir';
  }
- function message(text,state){
+ function message(text,state,announcement){
   root.clearTimeout(feedback);
   live.dataset.state=state;live.textContent=text;
+  if(announcement)live.append(make('span','sr-only',announcement));
   feedback=root.setTimeout(()=>preview(''),1200);
+ }
+ function popPoints(points){
+  const effect=make('div','wheel-score-effect');
+  effect.classList.toggle('wheel-score-bonus',points===16);
+  const badge=make('div','wheel-score-badge g2-surface');
+  badge.append(make('strong','','+'+points),make('span','','xal'));
+  effect.append(badge);
+  scoreEffects.replaceChildren(effect);
+  const timeout=root.setTimeout(()=>effect.remove(),1350);
+  effect.addEventListener('animationend',()=>{
+   root.clearTimeout(timeout);
+   effect.remove();
+  },{once:true});
+ }
+ function showGloss(word){
+  const node=model.byWord.get(word);
+  const line=make('p'),translation=make('span');
+  const name=make('strong','',word);
+  translation.lang='en';
+  line.append(name,' · ',translation);
+  gloss.replaceChildren(line);
+  function render(){
+   const english=game.shortMeaning(node);
+   translation.textContent=english||'…';
+   return Boolean(english);
+  }
+  render();
+  if(model.textLoaded())return;
+  // A word may be found before the dictionary finishes its initial load.
+  // Update only the line created for this word, even if another one scores first.
+  const request=root.navigator.onLine===false?model.ensureText():model.ensureCardSenses(node);
+  if(request===true){render();return;}
+  function complete(){
+   if(line.parentNode!==gloss||render())return;
+   translation.lang='az';
+   translation.textContent='İzah yüklənmədi';
+  }
+  Promise.resolve(request).catch(()=>{
+   if(line.parentNode===gloss)return model.ensureText();
+  }).then(complete,complete);
  }
  function renderTime(){
   const seconds=Math.ceil(remaining/1000);
@@ -264,7 +306,10 @@ function mount({host,model,openWord,navigate}){
   found.prepend(make('span','wheel-chip g2-surface',upper(word)));
   found.scrollTop=0;
   renderScore();
-  message(upper(word)+'  +'+points,'success');tone(points===16?1050:780,true);
+  message(upper(word),'success',' · '+points+' xal');
+  popPoints(points);
+  showGloss(word);
+  tone(points===16?1050:780,true);
   if(round.found.size===round.words.size)finish();
  }
  function shuffle(){
@@ -282,6 +327,7 @@ function mount({host,model,openWord,navigate}){
   round=game.deal(deck.pop(),model.nodes);
   remaining=duration;started=false;finished=false;entry=null;
   play.hidden=false;results.hidden=true;find('#wheelPause').disabled=true;
+  gloss.replaceChildren();scoreEffects.replaceChildren();
   found.textContent='İlk hərfi seçəndə vaxt başlayır.';
   controls.arrange(round.letters);renderScore();renderTime();
   host.closest('.study-page').scrollTop=0;
@@ -442,6 +488,7 @@ function mount({host,model,openWord,navigate}){
  }
  function close(){
   active=false;sound.hidden=true;
+  scoreEffects.replaceChildren();
   document.removeEventListener('keydown',controls.keydown);
   document.removeEventListener('visibilitychange',visibility);
   root.removeEventListener('pagehide',hide);
