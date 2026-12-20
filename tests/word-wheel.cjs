@@ -62,6 +62,11 @@ assert.equal(signature(board),signature(before));
 assert.equal($('wheelTime').textContent,'2:00');
 assert($('wheelPause').disabled);
 const seeds=game.makeDeck(model);
+const firstRounds=seeds.slice(-24).reverse();
+for(let start=0;start<firstRounds.length;start+=6){
+ const boards=firstRounds.slice(start,start+4).join('');
+ assert(boards.includes('ö')&&boards.includes('ü'),'Ö and Ü recur within short groups of rounds');
+}
 const seed=seeds.find(s=>signature(s)===signature(board));
 assert(model.frequency(model.byWord.get(seed)).rank<=10000);
 const answerIndex=game.answerIndex(model);
@@ -70,7 +75,22 @@ const examples=['it','kimə','kimin',...[...round.words].filter(w=>w.length>=3&&
 assert(['it','kimə','kimin'].every(word=>round.words.has(word)));
 assert(!round.words.has('im'),'Two tiles still need a dictionary word');
 const nounRound=game.deal('devrilmə',answerIndex);
-assert(['ev','evə','evdə','evlər'].every(word=>nounRound.words.has(word)));
+assert(nounRound.words.has('ev'));
+for(const word of ['evə','evdə','evlər']) {
+ assert(game.fits(word,nounRound.seed));
+ assert(!nounRound.words.has(word),word+' is a generated noun form');
+}
+const pomegranate=game.deal(seeds.find(word=>game.fits('nara',word)),answerIndex);
+assert(pomegranate.words.has('nar'));
+assert(game.scoreWord(pomegranate,'nara').error);
+for(const code of ['th','kq','kat','aq']){
+ const board=seeds.find(word=>game.fits(code,word));
+ assert(!game.deal(board,answerIndex).words.has(code),code+' is notation');
+ assert(!answerIndex.headword(code),code+' must stay out of the results');
+}
+for(const word of ['at','al','as','bor','əliaşağı','əliyuxa']){
+ assert(answerIndex.headword(word),word+' has a lexical meaning');
+}
 const points=()=>Number($('wheelPoints').textContent);
 const live=()=>$('wheelLive').textContent;
 const effect=()=>$('wheelScoreEffects').firstElementChild;
@@ -201,11 +221,13 @@ assert.equal(JSON.parse(storage.get('soz-toxumasi:wheel-scores'))[0].score,sum+1
 // Every playable spelling has a bilingual headword or links to a grammar form.
 model.ensureText();
 const checked=new Set();
+let addedVowelBoards=0;
 assert.equal(new Set(seeds.map(signature)).size,seeds.length);
 for(const seed of seeds){
  const {words}=game.deal(seed,answerIndex);
  const headwords=[...words].filter(w=>w.length>=3&&answerIndex.headword(w));
- assert(headwords.length>=20&&headwords.length<=100,seed);
+ const vowelBoard=/[öü]/u.test(seed);
+ assert(headwords.length>=(vowelBoard?16:20)&&headwords.length<=100,seed);
  assert(seed.length===8&&words.has(seed));
  let common=0;
  for(const w of words){
@@ -220,8 +242,10 @@ for(const seed of seeds){
   }
   checked.add(w);
  }
- assert(common>=10,seed);
+ assert(common>=(vowelBoard?7:10),seed);
+ if(vowelBoard&&(headwords.length<20||common<10))addedVowelBoards++;
 }
+assert(addedVowelBoards>0,'The build adds real boards with the less represented vowels');
 assert.equal(checked.size,window.SozWheelData.wordCount);
 assert(checked.size>=20000);
 const pair=game.deal('danışmaq',answerIndex);

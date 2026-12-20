@@ -366,7 +366,8 @@ function mount({host,model,openWord,navigate}){
    ' hərf dəsti · '+data.wordCount.toLocaleString('az')+' söz');
   for(const line of [
    '2 dəqiqəyə mümkün qədər çox söz tap. Hər söz ən azı '+game.minWordLength+' hərfdən ibarət olmalıdır.',
-   'Həm lüğətdəki sözlər, həm də “kimin”, “kimə”, “evlər” kimi qrammatik formalar sayılır.',
+   'Lüğət sözləri və “kimin”, “kimə” kimi əvəzlik formaları sayılır.',
+   'İsimlərin hal formaları, qısaltmalar və işarələr xal vermir.',
    'Barmağını hərflərin üzərində sürüşdür. Sözü yoxlamaq üçün barmağını qaldır.',
    'Hər dairədən bir dəfə keç. Səhv etsən, əvvəlki hərfə qayıt.',
    'Hərflərə bir-bir toxunub ortadakı işarə ilə sözü yoxlaya bilərsən.',

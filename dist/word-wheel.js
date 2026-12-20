@@ -18,13 +18,40 @@ function letterSubsets(letters){
  return keys;
 }
 function makeDeck(model) {
- const familiar=shuffle(data.familiar),extended=shuffle(data.extended),deck=[];
+ const familiar=shuffle(data.familiar),extended=shuffle(data.extended),ids=[];
  while(familiar.length||extended.length){
-  if(familiar.length)deck.push(familiar.pop());
-  if(extended.length)deck.push(extended.pop());
-  if(extended.length)deck.push(extended.pop());
+  if(familiar.length)ids.push(familiar.pop());
+  if(extended.length)ids.push(extended.pop());
+  if(extended.length)ids.push(extended.pop());
  }
- return deck.reverse().map(id=>model.byId.get(id).w);
+ const words=ids.map(id=>model.byId.get(id).w);
+ const featured=shuffle(['ö','ü']).map(letter=>({
+  letter,
+  pool:words.filter(word=>word.includes(letter)).reverse()
+ }));
+ const total=words.length;
+ const upcoming=words.reverse(),used=new Set(),deck=[];
+ function take(pool){
+  while(pool.length){
+   const word=pool.pop();
+   if(used.has(word))continue;
+   used.add(word);
+   return word;
+  }
+ }
+ // Keep the first board familiar. In each group of six, draw forward
+ // an Ö and a Ü board if those letters haven't come up naturally.
+ while(deck.length<total){
+  const group=[];
+  for(let i=0;i<6&&deck.length<total;i++){
+   const feature=i===1?featured[0]:i===3?featured[1]:null;
+   const wanted=feature&&!group.some(word=>word.includes(feature.letter))?take(feature.pool):null;
+   const word=wanted||take(upcoming);
+   group.push(word);
+   deck.push(word);
+  }
+ }
+ return deck.reverse();
 }
 
 function shuffle(items) {
@@ -53,13 +80,13 @@ function fits(word,letters) {
 }
 
 function answerIndex(model) {
- const byLetters=new Map(),forms=new Map(),incomplete=new Set(data.incomplete);
+ const byLetters=new Map(),forms=new Map(),incomplete=new Set(data.incomplete),excluded=new Set(data.excluded);
  function register(word){
   const key=letterKey(word);
   if(!byLetters.has(key))byLetters.set(key,new Set());
   byLetters.get(key).add(word);
  }
- for(const node of model.nodes)if(!node.nameOnly&&isWord(node.w))register(node.w);
+ for(const node of model.nodes)if(!node.nameOnly&&!excluded.has(node.id)&&isWord(node.w))register(node.w);
  for(const [word,baseId,en,az] of data.forms){
   const base=model.byId.get(baseId);
   if(!base)continue;
@@ -68,7 +95,7 @@ function answerIndex(model) {
  }
  return {byLetters,forms,headword(word){
   const node=model.byWord.get(word);
-  return node&&!node.nameOnly&&!incomplete.has(node.id)?node:null;
+  return node&&!node.nameOnly&&!incomplete.has(node.id)&&!excluded.has(node.id)?node:null;
  }};
 }
 
