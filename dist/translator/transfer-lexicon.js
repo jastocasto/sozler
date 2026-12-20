@@ -2,7 +2,7 @@
 import {lexicon,memory,names} from './lexicon-data.js?v=3622638b73fd4dd9';
 import * as azVerbs from '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as enVerbs from '../conjugation-english.js?v=c308cdab4d85715e';
-import * as nouns from '../morphology.js?v=a7e9dae75e67dd9c';
+import * as nouns from '../morphology.js?v=65a86dea8f66ce81';
 export const verbs=globalThis.ConjugationEngine||azVerbs.default;
 export const english=globalThis.ConjugationEnglish||enVerbs.default;
 export const nominal=globalThis.SozMorphology||nouns.default;

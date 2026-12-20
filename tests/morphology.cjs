@@ -18,6 +18,9 @@ function expect(query, word, segments, labels, english) {
   return a;
 }
 // Nouns: plural, possessive, case, -kı and "to be", including stem changes.
+expect('kimin', 'kim', 'kimin', ['yiyəlik'], 'whose');
+expect('kimə', 'kim', 'kimə', ['yönlük'], 'to whom');
+expect('kimdən', 'kim', 'kimdən', ['çıxışlıq'], 'from whom');
 expect('kitablarımızdan', 'kitab', 'kitab·lar·ımız·dan', ['cəm', 'bizim', 'çıxışlıq'], 'from our books');
 expect('uşaqlarımıza', 'uşaq', 'uşaq·lar·ımız·a', ['cəm', 'bizim', 'yönlük'], 'to our children');
 expect('çörəyimiz', 'çörək', 'çörəy·imiz', ['bizim'], 'our bread');

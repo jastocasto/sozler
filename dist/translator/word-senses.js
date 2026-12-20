@@ -58,7 +58,7 @@ function capitalized(value,example,lang){
 let loading;
 async function vocabulary(){
  if(!loading)loading=(async()=>{
-  const morph=globalThis.SozMorphology||(await import('../morphology.js?v=a7e9dae75e67dd9c')).default||globalThis.SozMorphology;
+  const morph=globalThis.SozMorphology||(await import('../morphology.js?v=65a86dea8f66ce81')).default||globalThis.SozMorphology;
   const conjugation=globalThis.ConjugationEngine||(await import('../conjugation-engine.js?v=6c8a3da80ae90327')).default||globalThis.ConjugationEngine;
   return buildVocabulary(morph.declension,conjugation.make);
  })().catch(()=>{loading=null;return null;});

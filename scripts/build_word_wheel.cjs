@@ -1,8 +1,10 @@
-// Build from the same headwords, primary meanings and frequency ranks as Kainat.
-// Only compact IDs ship to the phone. No second dictionary or answer lists.
+// Build from Kainat's dictionary and the shared grammar tables. Ship only the
+// playable forms, with short meanings and links to their existing headwords.
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const dist=path.join(__dirname,'../dist'),web=require('../dist/model.js');
+const wheel=require('../dist/word-wheel.js'),morphology=require('../dist/morphology.js');
+const stems=require('./content/nouns/stems.json');
 const model=web.restoreModel(require('../dist/soz-core.json'),{
  fetchJSON:url=>JSON.parse(fs.readFileSync(path.join(dist,url.split('?')[0]),'utf8'))
 });
@@ -10,38 +12,82 @@ model.ensureText();
 if(!model.textLoaded())throw Error('Missing dictionary text');
 
 const rank=node=>model.frequency(node)?.rank||Infinity;
-const azWord=/^[abcçdeəfgğhxıijkqlmnoöprsştuüvyz]{3,8}$/u;
-const incomplete=[],byLetters=new Map();
+const incomplete=[],byLetters=new Map(),headwords=new Map();
+function addToBucket(index,word,value){
+ const key=wheel.letterKey(word);
+ if(!index.has(key))index.set(key,[]);
+ index.get(key).push(value);
+}
 for(const node of model.nodes){
- if(node.nameOnly||!azWord.test(node.w))continue;
+ if(node.nameOnly||!wheel.isWord(node.w))continue;
  if(!web.meaningText(node.az)||!web.meaningText(node.en)){
   incomplete.push(node.id);
   continue;
  }
- const key=[...node.w].sort().join('');
- if(!byLetters.has(key))byLetters.set(key,[]);
- byLetters.get(key).push(node);
+ headwords.set(node.w,node);
+ addToBucket(byLetters,node.w,node);
 }
 
-const familiar=[],extended=[],all=new Set();
+const formIndex=new Map(),forms=new Map();
+function addForm(word,base,english,label){
+ if(!base||!wheel.isWord(word)||base.w===word||!english||forms.has(word))return;
+ const row=[word,base.id,english,label];
+ forms.set(word,row);
+ addToBucket(formIndex,word,row);
+}
+for(const [word,form] of morphology.pronounForms){
+ const base=headwords.get(form.base);
+ if(base)addForm(word,base,form.english,base.w+' · '+form.az);
+}
+
+// Allow regular case and plural forms of common nouns. For less frequent
+// nouns and possessives, take the spellings recorded in the forms archive.
+const archived=new Map();
+for(const record of model.nominalRecords){
+ if(!wheel.isWord(record.w))continue;
+ const base=record.lemma||record.base;
+ if(!archived.has(base))archived.set(base,new Set());
+ archived.get(base).add(record.w);
+}
+const nouns=[...headwords.values()].filter(node=>node.pos==='noun'&&node.w.length<8).sort((a,b)=>rank(a)-rank(b));
+for(const node of nouns){
+ const common=rank(node)<=10000,observed=archived.get(node.w);
+ if(!common&&!observed)continue;
+ const tables=morphology.declension(node.w,stems[node.w]?.[0]);
+ // The final table (their) repeats the third-person possessive spelling.
+ for(const [owner,{rows}] of tables.slice(0,-1).entries()){
+  if(owner&&!observed)continue;
+  for(const row of rows){
+   for(const plural of [false,true]){
+    const word=plural?row.plural:row.singular;
+    if(!wheel.isWord(word)||headwords.has(word)||forms.has(word))continue;
+    if((owner||!common)&&!observed?.has(word))continue;
+    const form={plural,poss:owner?owner-1:null,kase:row.id==='nom'?null:row.id};
+    const english=morphology.nominalEnglish(node,form);
+    const label=[node.w,...morphology.nominalLabel(form).map(part=>part.az)].join(' · ');
+    addForm(word,node,english,label);
+   }
+  }
+ }
+}
+
+const familiar=[],extended=[],all=new Set(),usedForms=new Map();
 for(const [letters,targets] of byLetters){
  if(letters.length!==8)continue;
- // A sorted subset is already its own anagram key. Deduplicate the masks
- // that produce identical subsets when the wheel has repeated letters.
- const keys=new Set(),words=[];
- for(let mask=1;mask<256;mask++){
-  let part='';
-  for(let i=0;i<8;i++)if(mask&(1<<i))part+=letters[i];
-  if(part.length<3||keys.has(part))continue;
-  keys.add(part);
-  const matches=byLetters.get(part);
-  if(matches)words.push(...matches);
- }
+ const keys=wheel.letterSubsets(letters);
+ const words=[...keys].filter(key=>key.length>=3).flatMap(key=>byLetters.get(key)||[]);
+ // Judge the variety of a board by its main words, independent of endings.
  if(words.length<20||words.length>100)continue;
  if(words.filter(n=>n.w.length<=5&&rank(n)<=5000).length<10)continue;
  const first=targets.reduce((a,b)=>rank(b)<rank(a)?b:a);
  (rank(first)<=10000?familiar:extended).push(first.id);
- for(const n of words)all.add(n.w);
+ for(const key of keys){
+  for(const node of byLetters.get(key)||[])all.add(node.w);
+  for(const row of formIndex.get(key)||[]){
+   usedForms.set(row[0],row);
+   all.add(row[0]);
+  }
+ }
 }
 if(all.size<20000)throw Error('Word wheel coverage fell below 20,000 bilingual answers');
 const lines=values=>{
@@ -52,6 +98,7 @@ const lines=values=>{
 };
 const output='// Generated by scripts/build_word_wheel.cjs from soz-core.json.\n'+
  'window.SozWheelData={wordCount:'+all.size+',\n'+
- 'familiar:'+lines(familiar)+',\nextended:'+lines(extended)+',\nincomplete:'+lines(incomplete)+'};\n';
+ 'familiar:'+lines(familiar)+',\nextended:'+lines(extended)+',\nincomplete:'+lines(incomplete)+',\nforms:[\n'+
+ [...usedForms.values()].sort((a,b)=>a[0].localeCompare(b[0],'az')).map(row=>JSON.stringify(row)).join(',\n')+'\n]};\n';
 fs.writeFileSync(path.join(dist,'word-wheel-data.js'),output);
-console.log(familiar.length+extended.length,'wheels,',all.size,'distinct bilingual answers');
+console.log(familiar.length+extended.length,'wheels,',all.size,'distinct bilingual answers,',usedForms.size,'grammar forms');

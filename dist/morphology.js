@@ -35,6 +35,13 @@ const PRONOUN_FORMS=new Map();
 {
  const personal={mən:['məni','mənim','mənə','məndə','məndən','mənimlə','me','my'],sən:['səni','sənin','sənə','səndə','səndən','səninlə','you','your'],biz:['bizi','bizim','bizə','bizdə','bizdən','bizimlə','us','our'],siz:['sizi','sizin','sizə','sizdə','sizdən','sizinlə','you','your'],onlar:['onları','onların','onlara','onlarda','onlardan','onlarla','them','their']};
  for(const [base,list] of Object.entries(personal))PRONOUN_CASES.forEach(([kase,az,en],i)=>PRONOUN_FORMS.set(list[i],{base,az,english:kase==='acc'?list[6]:kase==='gen'?list[7]:en+' '+list[6]}));
+ const questions={
+  kim:[['kimi','whom'],['kimin','whose'],['kimə','to whom'],['kimdə','with whom, in whom'],['kimdən','from whom'],['kimlə','with whom']],
+  nə:[['nəyi','what (as object)'],['nəyin','of what'],['nəyə','to what'],['nədə','in what'],['nədən','from what'],['nəylə','with what']]
+ };
+ for(const [base,forms] of Object.entries(questions)){
+  forms.forEach(([form,english],i)=>PRONOUN_FORMS.set(form,{base,az:PRONOUN_CASES[i][1],english}));
+ }
  const demonstrative={bu:['bun','this','these'],o:['on','him/her/it','them'],şu:['şun','that','those']};
  for(const [base,[stem,one,many]] of Object.entries(demonstrative)){
   const h=harmony(stem);
@@ -105,7 +112,7 @@ function pluralize(phrase){
 function simpleGloss(node){
  const first=String(node?.en||'').split(/[;,(]/)[0].trim().replace(/\.$/,'').replace(/^(a|an|the) /i,'');
  // Descriptive glosses ("diminutive of kitab", "act of …") do not take "my" or "from" well.
- if(!first||first.split(' ').length>3||/^to /i.test(first)||/[^a-z' -]/i.test(first)||/^(diminutive|plural|alternative|variant|form|act|state|process|quality|abbreviation|short form|one who|person who|something)\b|\bof\b/i.test(first))return '';
+ if(!first||first.split(' ').length>3||/^to /i.test(first)||!/^[a-z](?:[a-z' -]*[a-z])?$/i.test(first)||/^(diminutive|plural|alternative|variant|form|act|state|process|quality|abbreviation|short form|one who|person who|something)\b|\bof\b/i.test(first))return '';
  const word=first.split(' ')[0];
  return word.length>1&&word===word.toUpperCase()?first:first.charAt(0).toLowerCase()+first.slice(1);
 }
@@ -266,5 +273,5 @@ function declension(word,shape){
   return {owner,rows:CASE_ROWS.map(row=>({...row,singular:kase(forms[0].base,forms[0].raw,row.id,forms[0].third),plural:kase(forms[1].base,forms[1].raw,row.id,forms[1].third)}))};
  });
 }
-const api={create,nominalForms,pluralize,declension,CASE_ROWS,POSSESSORS};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SozMorphology=api;
+const api={create,nominalForms,nominalEnglish,nominalLabel,pronounForms:PRONOUN_FORMS,pluralize,declension,CASE_ROWS,POSSESSORS};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SozMorphology=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,11 +1,22 @@
-/* Eight physical positions. Every spelling comes from the same headwords as Kainat. */
+/* Eight physical positions. Answers come from the bilingual dictionary and grammar tables. */
 (function (root) {
 'use strict';
 
 // A familiar eight-letter target starts the session. Mix in the wider
 // vocabulary as soon as the second round, with no repeats within a deck.
 const data=root.SozWheelData;
-const incomplete=new Set(data.incomplete);
+const minWordLength=2;
+const isWord=word=>/^[abcçdeəfgğhxıijkqlmnoöprsştuüvyz]{2,8}$/u.test(word);
+const letterKey=word=>[...word].sort().join('');
+function letterSubsets(letters){
+ const sorted=letterKey(letters),keys=new Set();
+ for(let mask=1;mask<(1<<sorted.length);mask++){
+  let part='';
+  for(let i=0;i<sorted.length;i++)if(mask&(1<<i))part+=sorted[i];
+  if(part.length>=minWordLength)keys.add(part);
+ }
+ return keys;
+}
 function makeDeck(model) {
  const familiar=shuffle(data.familiar),extended=shuffle(data.extended),deck=[];
  while(familiar.length||extended.length){
@@ -32,7 +43,7 @@ function rearrange(letters) {
 }
 
 function fits(word,letters) {
- if(word.length<3||word.length>letters.length)return false;
+ if(word.length<minWordLength||word.length>letters.length)return false;
  for(const letter of word){
   const index=letters.indexOf(letter);
   if(index<0)return false;
@@ -41,18 +52,39 @@ function fits(word,letters) {
  return true;
 }
 
-function deal(seed,nodes) {
+function answerIndex(model) {
+ const byLetters=new Map(),forms=new Map(),incomplete=new Set(data.incomplete);
+ function register(word){
+  const key=letterKey(word);
+  if(!byLetters.has(key))byLetters.set(key,new Set());
+  byLetters.get(key).add(word);
+ }
+ for(const node of model.nodes)if(!node.nameOnly&&isWord(node.w))register(node.w);
+ for(const [word,baseId,en,az] of data.forms){
+  const base=model.byId.get(baseId);
+  if(!base)continue;
+  forms.set(word,{base,en,az});
+  register(word);
+ }
+ return {byLetters,forms,headword(word){
+  const node=model.byWord.get(word);
+  return node&&!node.nameOnly&&!incomplete.has(node.id)?node:null;
+ }};
+}
+
+function deal(seed,index) {
  const words=new Set(),unscored=new Set();
- for(const node of nodes){
-  if(node.nameOnly||!fits(node.w,seed))continue;
-  if(incomplete.has(node.id))unscored.add(node.w);
-  else words.add(node.w);
+ for(const key of letterSubsets(seed)){
+  for(const word of index.byLetters.get(key)||[]){
+   if(index.forms.has(word)||index.headword(word))words.add(word);
+   else unscored.add(word);
+  }
  }
  return {seed,words,unscored,letters:rearrange(seed),found:new Set(),score:0,bonus:0,clue:seed,longest:''};
 }
 
 function scoreWord(round,word) {
- if(word.length<3)return {error:'Ən azı 3 hərf seç'};
+ if(word.length<minWordLength)return {error:'Ən azı '+minWordLength+' hərf seç'};
  if(round.unscored.has(word))return {error:'İzahı tam deyil'};
  if(!round.words.has(word))return {error:'Söz tapılmadı'};
  if(round.found.has(word))return {error:'Bu sözü tapmısan'};
@@ -75,6 +107,7 @@ const gameGlosses = {
  'çilədağı':'mint-family herb',
  'çöp':'straw, token drawn by lot',
  'inkir':'Nakir, an angel in Islamic tradition',
+ 'it':'dog, cop (slang)',
  'kardifon':'device for listening to heart signals',
  'kazan':'historical Bulgar tribe',
  'kirpiotu':'goosefoot-family herb',
@@ -193,5 +226,7 @@ function spelling(letters,path) {
  return path.map(index=>letters[index]).join('');
 }
 
-root.SozWordWheel={makeDeck,rearrange,fits,deal,scoreWord,shortMeaning,centers,hit,step,trace,spelling};
+const api={minWordLength,isWord,letterKey,letterSubsets,makeDeck,rearrange,fits,answerIndex,deal,scoreWord,shortMeaning,centers,hit,step,trace,spelling};
+if(typeof module==='object'&&module.exports)module.exports=api;
+else root.SozWordWheel=api;
 })(typeof window!=='undefined'?window:globalThis);

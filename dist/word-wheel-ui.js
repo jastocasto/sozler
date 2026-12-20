@@ -159,6 +159,7 @@ function bindDial(dial,{begin,preview,submit,shuffle,tick,enabled}){
 
 function mount({host,model,openWord,navigate}){
  const find=selector=>host.querySelector(selector);
+ const answers=game.answerIndex(model);
  const dial=find('.wheel-dial'),play=find('.wheel-play'),results=find('.wheel-results');
  const time=find('#wheelTime'),track=find('.wheel-track div'),live=find('#wheelLive');
  const found=find('#wheelFound'),bonus=find('.wheel-bonus');
@@ -231,19 +232,23 @@ function mount({host,model,openWord,navigate}){
   },{once:true});
  }
  function showGloss(word){
-  const node=model.byWord.get(word);
+  const node=answers.headword(word),form=answers.forms.get(word);
   const line=make('p'),translation=make('span');
   const name=make('strong','',word);
   translation.lang='en';
   line.append(name,' · ',translation);
   gloss.replaceChildren(line);
   function render(){
-   const english=game.shortMeaning(node);
+   const headword=node?game.shortMeaning(node):'';
+   const inflection=form?.en.replace(/ \(as object\)$/u,'')||'';
+   const english=inflection&&headword
+    ? [...new Set([...inflection.split(', '),...headword.split(', ')])].slice(0,3).join(', ')
+    : inflection||headword;
    translation.textContent=english||'…';
    return Boolean(english);
   }
   render();
-  if(model.textLoaded())return;
+  if(!node||model.textLoaded())return;
   // A word may be found before the dictionary finishes its initial load.
   // Update only the line created for this word, even if another one scores first.
   const request=root.navigator.onLine===false?model.ensureText():model.ensureCardSenses(node);
@@ -276,7 +281,7 @@ function mount({host,model,openWord,navigate}){
    deadline=root.performance.now()+remaining;
    timer=root.setInterval(updateClock,100);
    find('#wheelPause').disabled=false;
-   if(!round.found.size)found.textContent='Ən azı 3 hərfdən söz düzəlt.';
+   if(!round.found.size)found.textContent='Ən azı '+game.minWordLength+' hərfdən söz düzəlt.';
   }
   updateClock();
   return !finished;
@@ -324,7 +329,7 @@ function mount({host,model,openWord,navigate}){
    deck=game.makeDeck(model);
    if(deck.at(-1)===round?.seed)deck.unshift(deck.pop());
   }
-  round=game.deal(deck.pop(),model.nodes);
+  round=game.deal(deck.pop(),answers);
   remaining=duration;started=false;finished=false;entry=null;
   play.hidden=false;results.hidden=true;find('#wheelPause').disabled=true;
   gloss.replaceChildren();scoreEffects.replaceChildren();
@@ -360,8 +365,8 @@ function mount({host,model,openWord,navigate}){
   const totals=make('p','',(data.familiar.length+data.extended.length).toLocaleString('az')+
    ' hərf dəsti · '+data.wordCount.toLocaleString('az')+' söz');
   for(const line of [
-   '2 dəqiqəyə mümkün qədər çox söz tap. Hər söz ən azı 3 hərfdən ibarət olmalıdır.',
-   'Kainatda həm azərbaycanca, həm də ingiliscə izahı olan sözlər sayılır.',
+   '2 dəqiqəyə mümkün qədər çox söz tap. Hər söz ən azı '+game.minWordLength+' hərfdən ibarət olmalıdır.',
+   'Həm lüğətdəki sözlər, həm də “kimin”, “kimə”, “evlər” kimi qrammatik formalar sayılır.',
    'Barmağını hərflərin üzərində sürüşdür. Sözü yoxlamaq üçün barmağını qaldır.',
    'Hər dairədən bir dəfə keç. Səhv etsən, əvvəlki hərfə qayıt.',
    'Hərflərə bir-bir toxunub ortadakı işarə ilə sözü yoxlaya bilərsən.',
@@ -403,21 +408,32 @@ function mount({host,model,openWord,navigate}){
  find('#wheelRanking').onclick=ranking;
 
  function showMeaning(word){
-  const node=model.byWord.get(word);
+  const form=answers.forms.get(word),node=answers.headword(word);
   const meaning=make('div','wheel-meaning');
+  function addPair(az,en){
+   const english=make('p','',en);english.lang='en';
+   meaning.append(make('p','',az),english);
+  }
   function render(){
-   const details=root.WordInfo.describeWord(node,model.byWord);
-   const english=make('p','',details.definitionEnglish);english.lang='en';
-   meaning.replaceChildren(make('p','',details.definition),english);
+   meaning.replaceChildren();
+   if(form)addPair(form.az,form.en);
+   if(node&&model.primaryReady(node)){
+    const details=root.WordInfo.describeWord(node,model.byWord);
+    addPair(details.definition,details.definitionEnglish);
+   }
   }
   function load(){
-   if(model.primaryReady(node)){render();return;}
-   meaning.textContent='İzah yüklənir…';
+   render();
+   if(!node||model.primaryReady(node))return;
+   if(!form)meaning.textContent='İzah yüklənir…';
    Promise.resolve(model.ensurePrimary(node)).catch(()=>model.ensureText()).then(render,()=>{
-    meaning.replaceChildren(button('Yenidən cəhd et',load,'g2-surface'));
+    render();
+    meaning.append(button('Yenidən cəhd et',load,'g2-surface'));
    });
   }
-  showPanel(word,meaning,button('Kainatda aç',()=>{dismiss();openWord(word);},'wheel-main g2-surface'));
+  const base=node?.w||form.base.w;
+  const label=base===word?'Kainatda aç':'«'+base+'» sözünü Kainatda aç';
+  showPanel(word,meaning,button(label,()=>{dismiss();openWord(base);},'wheel-main g2-surface'));
   load();
  }
  function showAnswers(missed){
