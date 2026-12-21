@@ -180,6 +180,12 @@ const everyday = [
     english:'With the greatest care, as something precious',
     example:'Nənəmin məktublarını göz bəbəyi kimi qoruyuram.', translation:'I treasure my grandmother’s letters and guard them carefully.',
     sourcesToRead:[['İzahlı lüğət · bəbək','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=262']]
+  },
+  {
+    phrase:'toydan sonra nağara', topic:'conversation', level:'B2', anchor:'toydan sonra nağara', register:'Danışıq dili · kinayəli',
+    az:'Toy bitəndən sonra nağara çalmağın nə faydası var? Kimsə bir işi çox gec görəndə, xüsusən də köməyə gec çatanda belə deyirlər.',
+    english:'A bit late now! Too little, too late.',
+    example:'Oyun qurtardı, sən indi gəlirsən? Toydan sonra nağara!', translation:'The game’s over and you’re only showing up now? A bit late now!'
   }
 ];
 

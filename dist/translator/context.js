@@ -6,7 +6,7 @@ export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b28
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=c5326fffa8380cc9';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=4e78acaf089e99b4';
 import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=87437ae481fd1ea0';
 
 // Translate clear idioms through plainer wording in the source language. The

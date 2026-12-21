@@ -31,6 +31,8 @@ const assert=require('node:assert/strict');
  assert.equal(az('Bazarda bir xalça gözümü tutdu.'),'Bazarda bir xalça xoşuma gəldi.');
  assert.equal(az('Kimsə seçkiyə barmaq edib.'),'Kimsə seçkiyə gizlicə qarışıb.');
  assert.equal(az('Gecikdin? Eybi yoxdur.'),'Gecikdin? Problem deyil.');
+ assert.equal(az('Toydan sonra nağara!'),'Artıq gecdir!');
+ assert.equal(az('Toydan sonra nağara çaldıq.'),'Toydan sonra nağara çaldıq.');
  // Literal heads, eyes and hearts stay as they are.
  for(const text of ['Başım ağrıyır.','O, gözünü yumdu.','Həkim ürəyimi yoxladı.','Elə bil yağış yağacaq.'])assert.equal(az(text),text);
  const en=readEnglishIdioms;
