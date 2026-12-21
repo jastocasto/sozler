@@ -23,7 +23,7 @@ function canvasMock(window){
  };
  return counts;
 }
-function boot({width=390,height=844,hash='#kainat',search='',saved=[],reduced=false,atlasMotion=reduced?'system':null,layers=false,configureWindow,fetchJSON=require('./layers.cjs').fetchJSON}={}){
+function boot({width=390,height=844,hash='#kainat',search='',classic=false,saved=[],reduced=false,atlasMotion=reduced?'system':null,layers=false,configureWindow,fetchJSON=require('./layers.cjs').fetchJSON}={}){
  const dom=parseHTML(fs.readFileSync(path.join(dir,'index.html'),'utf8')).window,frames=new Map(),intervals=[],resizeObservers=[],errors=[];
  // Linkedom's window proxies writes to Node globals. Give each viewport its own browser globals.
  const window={};
@@ -60,7 +60,7 @@ function boot({width=390,height=844,hash='#kainat',search='',saved=[],reduced=fa
   }
   if(file==='galaxy-view.js'&&atlasMotion){
    const mount=window.GalaxyView.mount;
-   window.GalaxyView.mount=options=>mount({...options,motionPreference:atlasMotion});
+   window.GalaxyView.mount=options=>mount({...options,motionPreference:atlasMotion,...(classic?{layout:undefined}:{})});
   }
  }
  assert.equal(errors.length,0,errors.map(x=>String(x)).join('\n'));

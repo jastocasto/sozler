@@ -127,25 +127,33 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
  return function reconcile(remote){
   const store=study();
   store.refresh();
-  if(!store.status().persistent)throw problem('device');
-  let local,localPages;
-  try{
-   local=captureFields(storage,now());
-   localPages=reader.storedPages(storage);
-  }catch{throw problem('device');}
-  let marks=local.marks,prefs=local.prefs,edits=local.edits,notes=local.notes,changed=false;
-  const pages=new Map(localPages.map(page=>[page.id,page]));
+  // Keep the read path open when a device journal is damaged. The validated
+  // backup can still supply missing ratings, even if an upload is unsafe.
+  let incoming,remotePages,changed=false;
   if(remote){
    if(remote.version!==1)throw problem('damaged');
-   const fields=validFields(remote.fields);
-   let remotePages;
    try{
+    incoming=validFields(remote.fields);
     remotePages=reader.validatePages(remote.pages);
-    const place=fields.prefs.find(row=>row[0]==='place');
+    const place=incoming.prefs.find(row=>row[0]==='place');
     if(place)reader.validatePlace(place[2]);
     const imported=store.importJSON(JSON.stringify(remote.study));
     changed=Boolean(imported.added||imported.reconciled);
    }catch{throw problem('damaged');}
+  }
+  let local,localPages;
+  try{
+   local=captureFields(storage,now());
+   localPages=reader.storedPages(storage);
+  }catch{
+   // A broken local reading shelf must not hide recovered flashcards.
+   if(changed)restored();
+   throw problem('device');
+  }
+  let {marks,prefs,edits,notes}=local;
+  const pages=new Map(localPages.map(page=>[page.id,page]));
+  if(remote){
+   const fields=incoming;
    marks=combineRows(marks,fields.marks);prefs=combineRows(prefs,fields.prefs);edits=combineRows(edits,fields.edits||[]);notes=combineNotes(notes,fields.notes||[]);
    for(const page of remotePages){
     const old=pages.get(page.id);
@@ -170,8 +178,10 @@ function library({storage,study,reader,restored=()=>{},now=Date.now}){
    }
   }
   const fields={marks,prefs,edits,notes};writeIfChanged(storage,metaKey,JSON.stringify(fields));
-  if(!store.status().persistent)throw problem('device');
   if(changed)restored();
+  const status=store.status();
+  if(status.reason==='invalid-data'||status.skipped)throw problem('partial');
+  if(!status.persistent)throw problem('device');
   return {version:1,study:JSON.parse(store.exportJSON()),fields,pages:orderedPages};
  };
 }
@@ -215,6 +225,7 @@ function mount({study,restored}){
   setup:'Bulud yaddaşı hələ qoşulmayıb. Məlumatlarınız bu cihazda saxlanılır.',
   offline:'Oflaynsınız. Bağlantı qayıdanda dəyişikliklər saxlanacaq.',code:'Şəxsi kod düzgün deyil.',
   service:'Şəxsi yaddaşa hazırda qoşulmaq olmur.',device:'Brauzer şəxsi məlumatları bu cihazda saxlaya bilmədi.',
+  partial:'Bəzi məşq qeydləri oxunmadı. Şəxsi nüsxənin üzərinə yazılmadı.',
   large:'Kitabxana bir dəfəyə göndərilə biləcək həcmdən böyükdür.',damaged:'Şəxsi nüsxə oxunmadı. Məlumatlarınızın üzərinə yazılmadı.',
   secure:'Şəxsi yaddaş üçün HTTPS və müasir brauzer lazımdır.',retry:'Dəyişikliklər yenidən yoxlanacaq.'};
  function show(state){
@@ -286,6 +297,7 @@ function mount({study,restored}){
   input.value='';show('local');void checkSettings();
  });
  root.addEventListener('soz-private-settings',checkSettings);
+ root.addEventListener('soz-private-check',()=>{if(savedCode)void run();});
  root.addEventListener('soz-personal-change',changed);
  root.addEventListener('soz-reading-changed',changed);
  root.addEventListener('soz-private-field',()=>{

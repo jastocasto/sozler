@@ -18,7 +18,7 @@ const model = createModel(...args);
 const galaxy = require('../dist/galaxy.js');
 const atlas = galaxy.createAtlas(w.WORD_GALAXY_DATA,model);
 // The page draws the same atlas in its world shapes; camera checks use that arrangement.
-const shaped = galaxy.createAtlas(w.WORD_GALAXY_DATA,model,require('../dist/world-shapes.js').layout);
+const shaped = galaxy.createAtlas(w.WORD_GALAXY_DATA,model,galaxy.worldLayout);
 
 assert.equal(model.nodes.length,original.nodes.length);
 assert.equal(model.byWord.size,atlas.points.length);

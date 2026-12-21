@@ -45,11 +45,13 @@ function gather({storage,study}){
 // copy's words, pages and edits wherever this browser has lost its own.
 function grow(previous,next){
  if(!previous)return next;
- const events=new Map(journalEvents(previous.journal).map(e=>[e?.id,e]));
- const before=events.size;
- for(const e of journalEvents(next.journal))events.set(e?.id,e);
+ // Answer IDs and edit IDs occupy separate namespaces in the study model.
+ const id=e=>(e?.op==='answer'?'answer:':'edit:')+e?.id;
+ const events=new Map(journalEvents(previous.journal).map(e=>[id(e),e]));
+ const incoming=journalEvents(next.journal);
+ for(const e of incoming)events.set(id(e),e);
  let journal=next.journal;
- if(events.size>journalEvents(next.journal).length){
+ if(events.size>incoming.length){
   try{const data=JSON.parse(next.journal);data.events=[...events.values()];journal=JSON.stringify(data);}
   catch{journal=previous.journal;}
  }
@@ -65,7 +67,7 @@ function grow(previous,next){
   place:next.place??previous.place??null,
   edits:Object.keys(edits).length?edits:null,
   notes:Object.keys(notes).length?notes:null,
-  records:Math.max(before,events.size),
+  records:events.size,
  };
 }
 function mergePages(current,incoming,validate){
@@ -82,7 +84,11 @@ function apply(copy,{storage,study,restoreBookmarks,validatePages=x=>x,checkEdit
  const result={records:0,bookmarks:0,pages:0,edits:0,notes:0};
  if(!copy)return result;
  if(copy.journal){
-  try{result.records=study.importJSON(copy.journal,{lenient:true}).added;}catch{}
+  try{
+   const imported=study.importJSON(copy.journal,{lenient:true});
+   result.records=imported.added;
+   if(imported.skipped)result.unread=true;
+  }catch{result.unread=true;}
  }
  const bookmarks=readKey(storage,keys.bookmarks);
  if(Array.isArray(copy.bookmarks)&&copy.bookmarks.length&&(mode==='merge'||bookmarks.missing)){
@@ -133,7 +139,14 @@ function idbStore(indexedDB=root.indexedDB){
   req.onsuccess=()=>{value=req.result;};
   tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error);
  }));
- return {get:key=>run('readonly',s=>s.get(key)),put:(key,value)=>run('readwrite',s=>s.put(value,key))};
+ // Read, merge and write under one IndexedDB transaction. Another tab
+ // finishing a save cannot replace a more complete journal with a stale one.
+ const merge=(key,snapshot)=>open().then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction('copies','readwrite'),copies=tx.objectStore('copies'),req=copies.get(key);
+  req.onsuccess=()=>copies.put({...grow(req.result,snapshot),savedAt:Date.now()},key);
+  tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error);
+ }));
+ return {get:key=>run('readonly',s=>s.get(key)),put:(key,value)=>run('readwrite',s=>s.put(value,key)),merge};
 }
 
 // ---- carrying progress between addresses ----
@@ -161,25 +174,34 @@ async function carryLink(copy){
 }
 
 function mount({study,restoreBookmarks,onRestored=()=>{},toast=()=>{},storage=root.localStorage,store=idbStore(),
- host=root.location?.hostname,doc=root.document,session=root.sessionStorage,referrer=doc?.referrer||''}){
+ host=root.location?.hostname,search=root.location?.search,doc=root.document,session=root.sessionStorage,referrer=doc?.referrer||''}){
  const reader=root.SozStudyReader,edits=root.SozWordEdits;
  const context=()=>({storage,study:study(),restoreBookmarks,
   validatePages:reader?.validatePages||(x=>x),checkEdit:edits?.checkedEdit||(x=>x),
   checkNote:root.SozStudyBible?.checkedNote||(x=>x)});
  const told=r=>[[r.records,'study record'],[r.bookmarks,'saved word'],[r.pages,'reading page'],[r.notes,'Bible verse note']]
   .filter(([n])=>n).map(([n,label])=>n+' '+label+(n===1?'':'s')).join(', ');
- let saving=null,again=false,timer=null;
+ let saving=null,queued=null,timer=null;
  async function save(){
   if(!store)return;
-  if(saving){again=true;return saving;}
+  // Capture even a rapid second rating before yielding to IndexedDB. While
+  // one write is in flight, only the newest complete snapshot needs to wait.
+  try{queued=gather({storage,study:study()});}catch{return;}
+  if(saving)return saving;
   saving=(async()=>{
-   try{
-    const previous=await store.get('latest'),next=grow(previous,gather({storage,study:study()}));
-    next.savedAt=Date.now();await store.put('latest',next);
-   }catch{}
+   while(queued){
+    const snapshot=queued;queued=null;
+    try{
+     if(store.merge)await store.merge('latest',snapshot);
+     else{
+      const previous=await store.get('latest'),next=grow(previous,snapshot);
+      next.savedAt=Date.now();await store.put('latest',next);
+     }
+    }catch{}
+   }
   })();
   await saving;saving=null;
-  if(again){again=false;return save();}
+  if(queued)return save();
  }
  const soon=()=>{clearTimeout(timer);timer=setTimeout(save,1500);};
  async function restoreOwnCopy(){
@@ -199,7 +221,8 @@ function mount({study,restoreBookmarks,onRestored=()=>{},toast=()=>{},storage=ro
   try{
    const copy=await decodeCarry(text),result=apply(copy,context(),'merge');
    onRestored(result);
-   toast(told(result)?'Brought over '+told(result)+'.':'Your progress was already here. Nothing new to bring over.');
+   if(result.unread||study().status().pending)toast('Some records could not be copied. Keep the original on the other address.');
+   else toast(told(result)?'Brought over '+told(result)+'.':'Your progress was already here. Nothing new to bring over.');
    return result;
   }catch{toast('That progress link could not be read. Use a backup file from Settings instead.');return null;}
  }
@@ -207,15 +230,21 @@ function mount({study,restoreBookmarks,onRestored=()=>{},toast=()=>{},storage=ro
   if(!olderHosts.includes(host)||!doc?.body)return null;
   const counts=study().counts?.()||{events:0};
   let carried=0;try{carried=Number(storage.getItem(carriedKey))||0;}catch{}
-  try{if(session?.getItem('soz-carry-later'))return null;}catch{}
-  if(!counts.events||counts.events<=carried)return null;
+  const retry=new URLSearchParams(search).get('recover')==='1';
+  if(!retry){
+   try{if(session?.getItem('soz-carry-later'))return null;}catch{}
+   if(!counts.events||counts.events<=carried)return null;
+  }
   const bar=doc.createElement('div');bar.className='carry-banner';bar.setAttribute('role','region');bar.setAttribute('aria-label','Move progress');
   const text=doc.createElement('p');
-  text.textContent='Your progress on this address ('+counts.rated+' rated words) is not on the main address, '+mainHost+'. Move it there?';
-  const go=doc.createElement('button');go.type='button';go.className='carry-go';go.textContent='Move my progress';
+  const hasData=counts.events||readKey(storage,keys.bookmarks).value?.length||readKey(storage,keys.pages).value?.length;
+  text.textContent=hasData?'This address has its own library ('+counts.rated+' rated words). Merge it with your library at '+mainHost+'?'
+   :'No saved words or practice records found on this address in this browser.';
+  const go=doc.createElement('button');go.type='button';go.className='carry-go';go.textContent=hasData?'Copy to main site':'Back to Settings';
   const later=doc.createElement('button');later.type='button';later.className='carry-later';later.textContent='Not now';
   later.onclick=()=>{try{session?.setItem('soz-carry-later','1');}catch{}bar.remove();};
   go.onclick=async()=>{
+   if(!hasData){root.location.assign('https://'+mainHost+'/#study/settings');return;}
    go.disabled=true;go.textContent='Preparing…';
    try{
     const link=await carryLink(gather({storage,study:study()}));
@@ -227,13 +256,45 @@ function mount({study,restoreBookmarks,onRestored=()=>{},toast=()=>{},storage=ro
   bar.append(text,go,later);doc.body.append(bar);
   return bar;
  }
+ // Browsers isolate storage by address. Each older site reads only its own
+ // library and offers a user-initiated copy, even after a dismissed prompt.
+ function recoverySettings(){
+  const button=doc?.getElementById?.('studyRecover'),status=doc?.getElementById?.('studyRecoverStatus');
+  const links=doc?.getElementById?.('studyRecoverLinks');
+  if(!button||!status||!links)return;
+  button.onclick=async()=>{
+   button.disabled=true;
+   try{
+    const result=await restoreOwnCopy();
+    const count=study().counts().rated;
+    status.textContent=(result===null?'Bu cihazda əlavə nüsxəni oxumaq mümkün olmadı. ':
+     result.unread||study().status().pending?'Bəzi qeydləri bərpa etmək mümkün olmadı. ':
+     result.records+' məşq qeydi və '+result.bookmarks+' işarələnmiş söz bərpa olundu. ')+
+     'Qiymətləndirilmiş sözlərin sayı: '+count+'.';
+    root.dispatchEvent?.(new root.Event('soz-private-check'));
+   }finally{button.disabled=false;}
+  };
+  const note=doc.createElement('p');note.className='study-note';
+  note.textContent=host===mainHost?'Əvvəl başqa ünvanda məşq etmisənsə, həmin ünvanı bu brauzerdə yoxla.':'Hər ünvanın ayrıca yaddaşı var. Əsas saytda da sözlərini yoxla.';
+  links.append(note);
+  for(const address of host===mainHost?olderHosts:[mainHost]){
+   const row=doc.createElement('div'),link=doc.createElement('a');
+   link.className='study-text-link';link.textContent=address;
+   link.href='https://'+address+'/'+(address===mainHost?'':'?recover=1')+'#study/vocab';
+   row.append(link);links.append(row);
+  }
+ }
+ recoverySettings();
  const ready=(async()=>{
   await restoreOwnCopy();
   await receiveCarry();
   await save();
   offerCarry();
  })();
- for(const name of ['soz-personal-change','soz-private-field','soz-reading-changed','soz-library-restored'])root.addEventListener?.(name,soon);
+ // Start the second write on the rating itself. Mobile browsers can suspend
+ // a page before a delayed timer or a pagehide callback ever runs.
+ root.addEventListener?.('soz-personal-change',save);
+ for(const name of ['soz-private-field','soz-reading-changed','soz-library-restored'])root.addEventListener?.(name,soon);
  root.addEventListener?.('pagehide',save);
  doc?.addEventListener?.('visibilitychange',()=>{if(doc.visibilityState==='hidden')save();});
  return {ready,save};

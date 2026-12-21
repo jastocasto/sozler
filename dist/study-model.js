@@ -428,12 +428,41 @@ function create(options = {}) {
     return {good, kept};
   }
   function encode(values) { return JSON.stringify({format, version:1, events:values}); }
+  // Only salvage complete top-level events in a truncated device journal written
+  // by encode(). Never rewrite its source, or loosen validation for file imports.
+  function recoverPrefix(raw) {
+    const header = encode([]).slice(0,-2);
+    if (!raw.startsWith(header)) return;
+    let start = header.length, depth = 0, quoted = false;
+    for (let i=start; i<raw.length; i++) {
+      const c = raw[i];
+      if (quoted) {
+        if (c === '\\') i++;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === '{' || c === '[') depth++;
+      else if (c === '}' || c === ']') {
+        if (--depth < 0) return;
+        if (depth === 0) {
+          try { include(checkedEvent(JSON.parse(raw.slice(start,i+1)), false)); } catch {}
+          if (raw[i+1] !== ',') return;
+          start = i+2;
+        }
+      }
+    }
+  }
   function loadShard(key, raw) {
-    if (typeof raw !== 'string') { invalidShards.delete(key); return; }
-    if (loaded.get(key) === raw) { invalidShards.delete(key); return; }
+    if (typeof raw !== 'string') {
+      invalidShards.delete(key); skipped.delete(key); loaded.delete(key); return;
+    }
+    if (loaded.get(key) === raw) return;
     let parsed;
     try { parsed = decodeJournal(raw); }
-    catch { invalidShards.add(key); return; }
+    catch {
+      invalidShards.add(key); skipped.delete(key); loaded.set(key, raw);
+      recoverPrefix(raw);
+      return;
+    }
     invalidShards.delete(key);
     for (const event of parsed.good) include(event);
     if (parsed.kept.length) skipped.set(key, parsed.kept.length); else skipped.delete(key);
@@ -446,6 +475,8 @@ function create(options = {}) {
     if (!storage) return;
     try {
       if (enumerable) {
+        // A restored or removed broken shard must not leave sync blocked.
+        for (const key of [...invalidShards, ...skipped.keys()]) loadShard(key, storage.getItem(key));
         for (let i=0; i<storage.length; i++) {
           const key = storage.key(i);
           if (key?.startsWith(prefix)) loadShard(key, storage.getItem(key));
@@ -552,7 +583,8 @@ function create(options = {}) {
     if (typeof text !== 'string') throw new Error('Provide a Sozler study backup file');
     // Validate the entire input before changing the existing library. A lenient
     // restore (the device's own copies) leaves out only records it cannot read.
-    const decoded = lenient ? decodeJournal(text).good : decode(text), identities = new Map(events), incoming = [];
+    const parsed = lenient ? decodeJournal(text) : {good:decode(text),kept:[]};
+    const decoded = parsed.good, identities = new Map(events), incoming = [];
     for (const event of decoded) {
       const key = eventKey(event), old = identities.get(key);
       if (old && (old.op !== event.op || old.kind !== event.kind || old.key !== event.key ||
@@ -572,7 +604,8 @@ function create(options = {}) {
       if (existed) reconciled++; else added++;
     }
     persist(true);
-    return {added, duplicates:incoming.length - added, reconciled, total:events.size};
+    const skippedCount = parsed.kept.length + decoded.length - incoming.length;
+    return {added, duplicates:incoming.length - added, reconciled, total:events.size, ...(skippedCount ? {skipped:skippedCount} : {})};
   }
   function summary(totalWords) {
     const data = current(), day = today(), work = data.days.get(day), ratings = [0, 0, 0, 0, 0];

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const galaxy = require('../dist/galaxy.js');
 const dictionary = require('../dist/model.js');
-const {layout} = require('../dist/world-shapes.js');
+const {worldLayout:layout} = galaxy;
 
 const context = vm.createContext({window:{WordWeb:dictionary}});
 for (const file of ['name-spellings', 'name-meanings', 'personal-names', 'galaxy-data']) {

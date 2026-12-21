@@ -2,7 +2,7 @@
 // An Azerbaijani idiom is found in any tense, person and possessor (başımı itirdim,
 // ürəyin yanmasın), and the plain wording takes the same tense, person and possessor.
 import * as conjugation from '../conjugation-engine.js?v=6c8a3da80ae90327';
-import {azerbaijaniIdioms,englishIdioms} from './idioms-data.js?v=613d24c47d98f884';
+import {azerbaijaniIdioms,englishIdioms} from './idioms-data.js?v=b8f7475948cf4010';
 
 const engine=globalThis.ConjugationEngine||conjugation.default;
 const ROWS=engine.rows.map(row=>row.id);

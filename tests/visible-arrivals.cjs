@@ -4,7 +4,7 @@ const geometry = require('./assert-web-geometry.cjs');
 const C = require('../dist/connection-layout.js');
 
 for (const [width, height, reduced] of [[390,844,false], [1440,900,false], [390,844,true]]) {
-  const h = boot({width,height,reduced,atlasMotion:'system'});
+  const h = boot({width,height,reduced,atlasMotion:'system',search:'?layout=classic'});
   const {window,runFrames} = h;
   const state = () => window.SozApp.inspect();
   const dom = window.document;
@@ -79,7 +79,7 @@ for (const [width, height, reduced] of [[390,844,false], [1440,900,false], [390,
   if (width===390 && !reduced) {
     // In the world shapes a word's closest relatives rarely sit within reach of the
     // centre; the classic arrangement keeps etmək beside eləmək for the run-up check.
-    const h = boot({width,height,reduced,atlasMotion:'system',search:'?layout=classic'});
+    const h = boot({width,height,reduced,atlasMotion:'system',classic:true});
     const {window,runFrames} = h;
     const state = () => window.SozApp.inspect();
     const dom = window.document;

@@ -54,8 +54,8 @@ async function main(){
  const bookmarks='soz-toxumasi:saved',shelf='soz-toxumasi:reader:v1',place='soz-toxumasi:reader-place';
  const page={id:'private-page',title:'Kitabım',page:'12',text:'Bu səhifə yalnız mənimdir.',updated:100};
  let time=1000;
- function phone(){
-  const storage=new Storage(),study=create({storage});const reconcile=save.library({storage,study:()=>study,reader:global.SozStudyReader,now:()=>++time});
+ function phone(restored){
+  const storage=new Storage(),study=create({storage});const reconcile=save.library({storage,restored,study:()=>study,reader:global.SozStudyReader,now:()=>++time});
   return {storage,study,sync:(send=request)=>save.synchronize({keys,request:send,reconcile})};
  }
  const a=phone();a.study.rateWord('qismət olsa',2);a.study.setSettings({vocabKind:'verbs',vocabTrack:'auto'});
@@ -82,6 +82,28 @@ async function main(){
  const fresh=phone();await fresh.sync();assert.equal(fresh.study.word('bilmək').rating,3);
  assert.equal(fresh.study.word('su').rating,1);assert.deepEqual(JSON.parse(fresh.storage.getItem(bookmarks)),['kitab']);
  const beforeMalformed=writes;
+ // A single damaged day must not stop a good cloud backup from loading,
+ // or allow that incomplete device to replace the good remote snapshot.
+ let updates=0;
+ const damaged=phone(()=>updates++),badDay='soz-toxumasi:study:v1:broken-day';
+ damaged.storage.setItem(badDay,'unfinished');
+ damaged.study.rateCard('ay',2,'new');
+ await assert.rejects(damaged.sync(),e=>e.kind==='partial');
+ assert.equal(updates,1);
+ assert.equal(damaged.study.word('ay').rating,2);
+ assert.equal(damaged.study.word('bilmək').rating,3);
+ assert.equal(create({storage:damaged.storage}).word('su').rating,1);
+ assert.equal(damaged.storage.getItem(badDay),'unfinished');
+ await assert.rejects(damaged.sync(),e=>e.kind==='partial');
+ assert.equal(writes,beforeMalformed);
+ assert.equal(updates,1);
+ damaged.storage.removeItem(badDay);
+ damaged.study.refresh();assert.equal(damaged.study.status().persistent,true);
+ const badShelf=phone();
+ badShelf.storage.setItem(shelf,'broken JSON');
+ await assert.rejects(badShelf.sync(),e=>e.kind==='device');
+ assert.equal(badShelf.study.word('su').rating,1);
+ assert.equal(badShelf.storage.getItem(shelf),'broken JSON');
  fresh.storage.setItem(shelf,'broken JSON');
  await assert.rejects(fresh.sync(),e=>e.kind==='device');
  assert.equal(writes,beforeMalformed,'A damaged local reader shelf must never replace the cloud copy.');

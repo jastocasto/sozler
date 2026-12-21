@@ -99,10 +99,10 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  }
  $('studyHeaderActions').append(root.SozTheme.button(document));
  function storageFeedback() {
-  const bar=$('studyStorageStatus'),state=study.status();bar.hidden=state.persistent;
-  if(!state.persistent)bar.textContent=state.reason==='invalid-data'
-   ? 'Some saved study data could not be read. Keep a backup of this session and use Settings & backup to restore a known copy.'
-   : 'This browser could not save all of your progress. Download a backup in Settings & backup before closing this page.';
+  const bar=$('studyStorageStatus'),state=study.status();bar.hidden=state.persistent&&!state.skipped;
+  if(!bar.hidden)bar.textContent=state.pending||(!state.persistent&&state.reason!=='invalid-data')
+   ? 'This browser could not save all of your progress. Download a backup in Settings & backup before closing this page.'
+   : 'Some study records could not be read. '+study.counts().rated+' rated words loaded. Check your saved copies in Settings.';
  }
  const catalog=root.SozStudyVocab.catalog(model);
  const library=root.SozStudyLibrary.mount({host:boxes.words,study,model,getWord:catalog.get,openWord,onChange:storageFeedback,
@@ -399,10 +399,13 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   if(!reading)$('studyPage').scrollTop=0;
   if(!reading||!boxes.read.contains(document.activeElement))$('studyHeading').focus?.({preventScroll:true});
  }
- function resume(){
+ let refreshDeck=false;
+ function resume(event){
+  if(event?.type==='soz-library-restored')refreshDeck=true;
   if(!current||document.hidden)return;
   study.refresh();storageFeedback();
-  if(study.day()!==currentDay || ['today','grammar','words','vocab'].includes(current)||current.startsWith('vocab/list/'))open(current,true);
+  const restored=refreshDeck;refreshDeck=false;
+  if((restored&&current.startsWith('vocab/'))||study.day()!==currentDay || ['today','grammar','words','vocab'].includes(current)||current.startsWith('vocab/list/'))open(current,true);
  }
  document.addEventListener('visibilitychange',resume);root.addEventListener?.('pageshow',resume);
  root.addEventListener?.('soz-library-restored',resume);

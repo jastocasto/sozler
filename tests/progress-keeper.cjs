@@ -65,6 +65,21 @@ function open(storage, store, extra = {}) {
     assert.equal(b.study.status().persistent, true);
     assert.equal(repo(full).word('dəniz').rating, 1);
   }
+  // Capture a rapid sequence even when storage disappears while the
+  // first write is still pending. Use a separate writer like a second tab.
+  {
+    const store = new CopyStore(), storage = new TestStorage();
+    const phone = open(storage,store);await phone.k.ready;
+    const writer = repo(storage);
+    writer.rateCard('kitab',2,'new');const first = phone.k.save();
+    writer.rateCard('uşaq',1,'new');const second = phone.k.save();
+    writer.rateCard('su',0,'new');const third = phone.k.save();
+    storage.data.clear();
+    await Promise.all([first,second,third]);
+    const restored = open(new TestStorage(),store);await restored.k.ready;
+    assert.equal(restored.study.counts().rated,3);
+    assert.deepEqual(restored.study.bankWords(2),['kitab']);
+  }
   // The copy only grows: a smaller journal never replaces a larger one.
   {
     const big = repo(new TestStorage());big.rateWord('a', 1);big.rateWord('b', 2);big.rateWord('c', 3);
@@ -124,10 +139,41 @@ function open(storage, store, extra = {}) {
     await shown.ready;
     const banner = document.querySelector('.carry-banner');
     assert.match(banner.textContent, /2 rated words.*sozler-aze\.vercel\.app/);
+    assert.doesNotMatch(banner.textContent,/not on the main address/);
     banner.querySelector('.carry-later').click();
+    storage.setItem('soz-toxumasi:carried','2');
+    const retry = open(storage,new CopyStore(),{doc:document,host:keeper.olderHosts[0],session,search:'?recover=1'});
+    await retry.k.ready;
+    assert.equal(document.querySelector('.carry-go').textContent,'Copy to main site');
+    document.querySelector('.carry-later').click();
     assert.equal(document.querySelector('.carry-banner'), null);
     const main = keeper.mount({study:() => study, restoreBookmarks:bookmarksFor(storage), storage, store:new CopyStore(), doc:document, host:'sozler-aze.vercel.app', session:new TestStorage()});
     await main.ready;assert.equal(document.querySelector('.carry-banner'), null);
+  }
+  {
+    const {parseHTML} = require('linkedom');
+    const {document} = parseHTML('<html><body><button id="studyRecover"></button><p id="studyRecoverStatus"></p><div id="studyRecoverLinks"></div></body></html>');
+    const store = new CopyStore(), storage = new TestStorage(), old = repo(new TestStorage());
+    old.rateCard('söz',3,'new');
+    const copy = {journal:old.exportJSON()};
+    const phone = open(storage,store,{host:keeper.mainHost,doc:document});
+    await phone.k.ready;
+    const links = [...document.querySelectorAll('#studyRecoverLinks a')];
+    assert.deepEqual(links.map(a=>a.href),keeper.olderHosts.map(h=>'https://'+h+'/?recover=1#study/vocab'));
+    await store.put('latest',copy);
+    await document.getElementById('studyRecover').onclick();
+    assert.equal(phone.study.word('söz').rating,3);
+    assert.equal(phone.restored.length,1);
+    await document.getElementById('studyRecover').onclick();
+    assert.equal(phone.study.counts().events,1);
+    const bad = new TestStorage();
+    bad.setItem('soz-toxumasi:study:v1:unreadable','broken data');
+    const backup = new CopyStore();await backup.put('latest',copy);
+    const restored = open(bad,backup);
+    await restored.k.ready;
+    assert.equal(restored.study.word('söz').rating,3);
+    assert.equal(bad.getItem('soz-toxumasi:study:v1:unreadable'),'broken data');
+    assert.equal(repo(bad).counts().events,1);
   }
   console.log('PASS progress keeper: restores lost records, keeps ratings through a full browser storage, only grows, and carries progress between addresses.');
 })().catch(error => { console.error(error); process.exit(1); });

@@ -186,6 +186,12 @@ const everyday = [
     az:'Bir şeyin qaydasında olmadığını hiss edirsən, amma nəyin düz olmadığını dəqiq bilmirsən.',
     english:'Something feels off.',
     example:'Burada nəsə nito var.', translation:'Something feels off here.'
+  },
+  {
+    phrase:'toydan sonra nağara', topic:'conversation', level:'B2', anchor:'toydan sonra nağara', register:'Danışıq dili · kinayəli',
+    az:'Toy bitəndən sonra nağara çalmağın nə faydası var? Kimsə bir işi çox gec görəndə, xüsusən də köməyə gec çatanda belə deyirlər.',
+    english:'A bit late now! Too little, too late.',
+    example:'Oyun qurtardı, sən indi gəlirsən? Toydan sonra nağara!', translation:'The game’s over and you’re only showing up now? A bit late now!'
   }
 ];
 

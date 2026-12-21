@@ -32,6 +32,8 @@ const assert=require('node:assert/strict');
  assert.equal(az('Kimsə seçkiyə barmaq edib.'),'Kimsə seçkiyə gizlicə qarışıb.');
  assert.equal(az('Gecikdin? Eybi yoxdur.'),'Gecikdin? Problem deyil.');
  // In a vowel-final predicate the spoken present and the past differ by a buffer y.
+ assert.equal(az('Toydan sonra nağara!'),'Artıq gecdir!');
+ assert.equal(az('Toydan sonra nağara çaldıq.'),'Toydan sonra nağara çaldıq.');
  assert.equal(az('Bu nitodu.'),'Bu qəribədir.');
  assert.equal(az('Bu nitoydu.'),'Bu qəribəydi.');
  assert.equal(az('Çox nito oldum.'),'Çox pis oldum.');

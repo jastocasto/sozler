@@ -9,7 +9,7 @@ function start(){ go('#study');$('studyToday').querySelector('.desk-vocab .desk-
 function prompt(){return session.querySelector('.vocab-prompt h2')?.textContent;}
 function rate(level){session.querySelector('.vocab-rate[data-rating="'+level+'"]').click();}
 function updated(){store.refresh();window.dispatchEvent(new window.Event('pageshow'));}
-const phrases=['göz kimi','bomba kimi','hər vaxtınız xeyir olsun','qismət olsa','nə olar','nə olur olsun','nə olsun ki','niyə olmur'];
+const phrases=['göz kimi','bomba kimi','hər vaxtınız xeyir olsun','qismət olsa','nə olar','nə olur olsun','nə olsun ki','niyə olmur','toydan sonra nağara'];
 for(const word of phrases){
  const entry=book.find(word);
  assert.equal(entry.phrase,word);

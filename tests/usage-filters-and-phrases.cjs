@@ -49,7 +49,7 @@ assert.equal(page.querySelectorAll('.phrase-entry').length,data.phrases.filter(p
 genre.value='topic:conversation';genre.dispatchEvent(new window.Event('change'));
 assert(page.textContent.includes('sən öl'));assert(!page.textContent.includes('tez-bazar'));
 genre.value='';genre.dispatchEvent(new window.Event('change'));
-for(const [query,word] of [['ab hava','ab-hava'],['TEZ BAZAR','tez-bazar'],['sen ol','sən öl']]){
+for(const [query,word] of [['ab hava','ab-hava'],['TEZ BAZAR','tez-bazar'],['sen ol','sən öl'],['toydan sonra nagara','toydan sonra nağara']]){
  assert.equal(phraseBook.find(query).phrase,word);
  h.input('search',query);
  const option=[...$('searchResults').querySelectorAll('.search-option')].find(node=>node.textContent.includes('İfadə kitabı'));
@@ -57,6 +57,13 @@ for(const [query,word] of [['ab hava','ab-hava'],['TEZ BAZAR','tez-bazar'],['sen
  const entry=[...page.querySelectorAll('.phrase-entry')].find(card=>card.open);
  assert(entry);assert.equal(entry.querySelector('summary strong').textContent,word);
  assert.equal(entry.querySelector('mark').textContent.toLocaleLowerCase('az'),word);
- assert(entry.querySelector('.phrase-meaning'));assert(entry.querySelector('.phrase-references a'));
+ assert.equal(entry.querySelector('.phrase-meaning').textContent,phraseBook.find(query).az);
+ if(word!=='toydan sonra nağara')assert(entry.querySelector('.phrase-references a'));
 }
+const late=phraseBook.find('Toydan sonra nagara!');
+assert.equal(late.phrase,'toydan sonra nağara');
+const node=model.byWord.get(late.phrase);
+assert.match(node.en,/too late to be useful/);
+const related=model.adjacency.get(node.id).map(link=>link.node.w);
+for(const word of ['toy','nağara','gecikmək'])assert(related.includes(word),word);
 console.log('PASS ten cumulative map and search boundaries, intersecting popularity and level filters, source counts, cross-linked phrase search and fill-in practice.');

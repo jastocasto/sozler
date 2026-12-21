@@ -423,3 +423,31 @@ console.log('PASS personal ratings, repeating flashcards, green and the English 
  assert.equal(r.summary().today.cardTarget,10);assert.equal(r.summary().today.newMastered,0);
  time=initialDay;
 }
+
+// A partial final write must not conceal earlier, complete flashcards or
+// change what was stored. The same truncated file is still rejected on import.
+{
+  const storage = new TestStorage(), first = repo(storage);
+  first.rateCard('ev', 2, 'new');
+  first.rateCard('gün', 3, 'new');
+  first.rateCard('su', 1, 'new');
+  const key = storage.key(0), good = storage.getItem(key);
+  const fragment = good.slice(0,good.lastIndexOf('"deck"') + 2);
+  storage.setItem(key,fragment);
+  const reopened = repo(storage);
+  assert.equal(reopened.status().reason,'invalid-data');
+  assert.deepEqual(reopened.counts(),{events:2,rated:2});
+  assert.equal(reopened.word('ev').rating,2);
+  assert.equal(reopened.word('gün').rating,3);
+  assert.throws(()=>reopened.importJSON(fragment));
+  assert.equal(storage.getItem(key),fragment);
+  assert.equal(reopened.importJSON(good).added,1);
+  assert.equal(storage.getItem(key),fragment);
+  assert.equal(repo(storage).counts().rated,3);
+  storage.setItem(key,good);
+  reopened.refresh();
+  assert.equal(reopened.status().persistent,true);
+  assert.deepEqual(reopened.counts(),{events:3,rated:3});
+  storage.setItem(key,good.replace('"version":1','"version":2'));
+  assert.equal(repo(storage).counts().rated,1,'Unknown journal versions are never guessed');
+}

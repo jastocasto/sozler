@@ -93,3 +93,4 @@ siz allah | sən allah | syn | Cəm və tək müraciət
 sən öl | and içmək | topic | Danışıqda and
 başı çatmaq | ağlı kəsmək | syn | Eyni məna: anlamağa ağlı yetmək
 elə | belə | topic | Sualın sonunda vurğu: «nə eləyirsən elə?»
+toydan sonra nağara | gecikmək | topic | İşin vaxtında görülməməsi
