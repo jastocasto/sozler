@@ -69,6 +69,32 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
  const build=boxes.build,chat=boxes.chat;
  const rounds=new Map();
  let level='short',conversation;
+ const englishKey='soz-toxumasi:builder-english';
+ let showEnglish=true;
+ try{showEnglish=root.localStorage.getItem(englishKey)!=='off';}catch{}
+ function englishButton(prompt){
+  const toggle=button('',()=>{
+   showEnglish=!showEnglish;
+   sync();
+   try{root.localStorage.setItem(englishKey,showEnglish?'on':'off');}catch{}
+  },'builder-english');
+  toggle.setAttribute('aria-label','İngiliscə cümlə');
+  toggle.setAttribute('aria-controls',prompt.id);
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  const path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  svg.append(path);toggle.append(svg);
+  function sync(){
+   prompt.hidden=!showEnglish;
+   toggle.setAttribute('aria-pressed',String(showEnglish));
+   toggle.title=showEnglish?'İngiliscə cümləni gizlət':'İngiliscə cümləni göstər';
+   path.setAttribute('d',showEnglish
+    ?'M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6ZM14.6 12a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 1 1 5.2 0'
+    :'M4 4l16 16M9.7 6.2Q10.8 6 12 6c6.2 0 10 6 10 6s-1 1.6-3 3.2M6.3 7.8A17 17 0 0 0 2 12s3.8 6 10 6q2.7 0 5-1.1M10.2 10.2a2.6 2.6 0 0 0 3.6 3.6');
+  }
+  sync();
+  return toggle;
+ }
  function steps(marks,current){
   const row=el('div','game-steps');
   row.setAttribute('aria-hidden','true');
@@ -141,9 +167,11 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
   const {answer}=task;
   const head=bar('Cümlə',(index+1)+' / '+cards.length);
   const prompt=el('div','builder-prompt g2-surface');
+  prompt.id='builderEnglishPrompt';
   prompt.append(el('p','',card.en,'en'));
   head.insertBefore(steps(marks,index),head.lastChild);
   build.dataset.level=level;
+  head.append(englishButton(prompt));
   build.append(head,prompt);
   if(task.solved){
    const solution=el('div','builder-solved');

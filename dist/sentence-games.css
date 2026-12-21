@@ -33,6 +33,13 @@
 #studyBuild .game-tabs button { padding-inline:3px; }
 #studyBuild .game-steps { flex:1; margin:0 6px; }
 #studyBuild .game-steps i { height:4px; }
+#studyBuild .builder-english {
+ display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; margin-block:-5px;
+ --corner-size:14px; color:var(--app-muted); background:transparent; box-shadow:none;
+}
+#studyBuild .builder-english[aria-pressed=false] { color:var(--accent); background:var(--app-soft); }
+.builder-english svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.builder-prompt[hidden] { display:none; }
 .builder-prompt {
  display:grid; align-content:center; min-height:clamp(78px,13dvh,132px); padding:8px 5px;
  font:500 clamp(1.45rem,6.2vw,1.94rem)/1.23 var(--word-font);

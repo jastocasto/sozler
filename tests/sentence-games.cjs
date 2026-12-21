@@ -14,13 +14,16 @@ const phrase=()=>sentences.find(card=>card.en===text(build,'.builder-prompt'));
 const fill=tile=>all(build,'.builder-tray button').find(b=>!b.disabled&&b.textContent===tile).click();
 const answer=()=>all(build,'.builder-answer button').map(b=>b.textContent);
 const reply=line=>all(chat,'.chat-options button').find(b=>b.textContent===line.az).click();
-assert.equal(sentences.length,90);
+assert.equal(sentences.length,140);
+assert.equal(new Set(sentences.map(s=>s.en)).size,sentences.length);
+assert.equal(new Set(sentences.map(s=>game.printed(s,s.orders[0]))).size,sentences.length);
 assert.equal(dialogues.length,24);
-assert.equal(new Set(game.lessonKeys).size,138);
+assert.equal(new Set(game.lessonKeys).size,188);
 assert(game.lessonKeys.every(key=>window.SozStudyGames.lessonKeys.includes(key)));
 for(const card of [...sentences,...dialogues])assert(model.byWord.has(card.word),card.word);
-for(const level of ['short','daily','long'])assert.equal(sentences.filter(c=>c.level===level).length,20);
-assert.equal(sentences.filter(c=>c.level==='advanced').length,30);
+for(const [level,count] of Object.entries({short:20,daily:20,long:40,advanced:60})){
+ assert.equal(sentences.filter(c=>c.level===level).length,count,level);
+}
 for(const card of sentences){
  assert(card.why&&card.en&&card.parts.every(Boolean)&&'?.!'.includes(card.end));
  assert(card.parts.every(part=>part===','||!/[.,!?:;]/.test(part)),card.key);
@@ -72,7 +75,21 @@ assert(!hand.includes(short[0])&&!hand.includes(short[3]));
 click($('studyToday'),'.desk-build button');
 assert.equal(phrase(),sentences[0]);
 assert(build.querySelector('.game-next').disabled);
-fill('sənə');fill('sabah');fill('edəcəyəm');fill('zəng');
+const englishVisible=visible=>{
+ const toggle=build.querySelector('.builder-english');
+ assert.equal(toggle.getAttribute('aria-pressed'),String(visible));
+ assert.equal($(toggle.getAttribute('aria-controls')).hidden,!visible);
+};
+englishVisible(true);
+fill('sənə');fill('sabah');
+const draft=build.querySelector('.builder-answer button');
+click(build,'.builder-english');
+englishVisible(false);
+assert.equal(window.localStorage.getItem('soz-toxumasi:builder-english'),'off');
+assert.equal(build.querySelector('.builder-answer button'),draft);
+assert.deepEqual(answer(),['sənə','sabah']);
+assert.equal(progress().today.attempts,0);
+fill('edəcəyəm');fill('zəng');
 // Drag across a neighbour, return it, and release outside without removing it.
 function drag(from,x,release='pointerup'){
  const tiles=all(build,'.builder-answer button');
@@ -95,6 +112,7 @@ click(build,'.game-next');
 assert.equal(progress().today.attempts,1);
 click(build,'.game-tabs button:nth-child(3)');
 assert.equal(phrase().level,'long');
+englishVisible(false);
 click(build,'.builder-hint');
 assert.equal(answer()[0],phrase().parts[0]);
 click(build,'.game-tabs button:first-child');
@@ -113,6 +131,7 @@ assert.equal(answer().length,3);
 fill('edəcəyəm');
 click(build,'.game-next');
 assert.equal(text(build,'.game-sentence'),'Sənə sabah zəng edəcəyəm.');
+englishVisible(false);
 assert.match(text(build,'.builder-alternate'),/Sabah sənə zəng edəcəyəm/);
 assert.equal(progress().tracked,0);
 assert.equal(store.lesson(phrase().key).evidence.recall.conditions.supported.attempts,1);
@@ -122,6 +141,10 @@ assert.equal($('mapReaderReturn').getAttribute('href'),'#study/build');
 go('#study/build');
 assert(build.querySelector('.builder-solved'));
 click(build,'.game-next');
+englishVisible(false);
+click(build,'.builder-english');
+englishVisible(true);
+assert.equal(window.localStorage.getItem('soz-toxumasi:builder-english'),'on');
 const seen=new Set([sentences[0].key]);
 for(let i=1;i<5;i++){
  const card=phrase();seen.add(card.key);card.parts.forEach(fill);
@@ -182,4 +205,4 @@ assert.equal(progress().assessed,0);
 click(chat,'.lesson-retry');assert.equal(text(chat,'.chat-goal'),first.goal);
 assert.match(text(chat,'.game-count'),/1 \/ 2/);
 assert.deepEqual(errors,[]);
-console.log('PASS 90 sentence puzzles and 48 conversation turns, hints, alternate orders, scoring, review, Kainat and opt-in saves.');
+console.log('PASS 140 sentence puzzles and 48 conversation turns, hints, alternate orders, scoring, review, Kainat and opt-in saves.');
