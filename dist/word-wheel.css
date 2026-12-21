@@ -4,11 +4,11 @@
  --tile-fill:color-mix(in srgb,var(--blue) 5%,var(--app-paper));
  --tile-edge:color-mix(in srgb,var(--blue) 36%,var(--app-line));
 }
-.study-page[data-desk="wheel"] {
+.study-page:is([data-desk="wheel"],[data-desk="crossword"]) {
  display:flex; flex-direction:column; overscroll-behavior:none;
 }
-.study-page[data-desk="wheel"] .study-topbar { flex:none; --page-rail:88px; }
-.study-page[data-desk="wheel"] .study-layout {
+.study-page:is([data-desk="wheel"],[data-desk="crossword"]) .study-topbar { flex:none; --page-rail:88px; }
+.study-page:is([data-desk="wheel"],[data-desk="crossword"]) .study-layout {
  display:flex; flex-direction:column; flex:1; min-height:0; padding:0;
  width:min(1000px,calc(100% - max(26px,env(safe-area-inset-left) + env(safe-area-inset-right))));
 }

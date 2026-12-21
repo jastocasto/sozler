@@ -19,7 +19,8 @@
  --mastery-babat:var(--gold);
  --mastery-rahat:var(--green);
  --mastery-tam:#5b9cf0;
- --app-tab-base:65px;
+ /* Leave room for a two-line label when the user enlarges the text. */
+ --app-tab-base:max(65px,calc(33px + 2rem));
  --app-tabs-height:calc(var(--app-tab-base) + env(safe-area-inset-bottom,0px));
  --app-content-height:calc(100dvh - var(--app-tabs-height));
  --canvas:var(--app-ivory);

@@ -23,6 +23,13 @@ function button(label,action,cls=''){
 // The same normalized coordinates drive hit testing, the trail, and the
 // letter centres. The dial is square and its bounds are read once per stroke.
 function bindDial(dial,{begin,preview,submit,shuffle,tick,enabled}){
+ const carving=dial.querySelector('.wheel-carving');
+ for(let i=0;i<8;i++){
+  const petal=document.createElementNS('http://www.w3.org/2000/svg','use');
+  petal.setAttribute('href','#'+dial.querySelector('defs g').id);
+  petal.setAttribute('transform','rotate('+(i*45+22.5)+' 200 200)');
+  carving.append(petal);
+ }
  const middle=dial.querySelector('.wheel-middle');
  const trail=dial.querySelector('polyline'),tip=dial.querySelector('line');
  const path=[];
@@ -157,33 +164,23 @@ function bindDial(dial,{begin,preview,submit,shuffle,tick,enabled}){
  return {reset,arrange,keydown,cancelStroke(){if(contact)reset();}};
 }
 
-function mount({host,model,openWord,navigate,games}){
- const find=selector=>host.querySelector(selector);
- const answers=game.answerIndex(model);
- const dial=find('.wheel-dial'),play=find('.wheel-play'),results=find('.wheel-results');
- const time=find('#wheelTime'),track=find('.wheel-track div'),live=find('#wheelLive');
- const found=find('#wheelFound'),bonus=find('.wheel-bonus');
- const gloss=find('#wheelGloss'),scoreEffects=find('#wheelScoreEffects');
- const dialog=find('dialog'),body=find('.wheel-dialog-body');
+// Both games use one dictionary index and the same dial geometry. Clone the
+// empty dial before app.js registers its stationary touch controls.
+const otherDial=document.querySelector('#studyWheel .wheel-dial').cloneNode(true);
+otherDial.querySelector('defs g').id='crosswordPetal';
+document.querySelector('#studyCrossword .wheel-space').append(otherDial);
+const indices=new WeakMap();
+function indexFor(model){
+ if(!indices.has(model))indices.set(model,game.answerIndex(model));
+ return indices.get(model);
+}
+
+function soundController(){
  const sound=button('',toggleSound,'page-bar-button wheel-sound');
  document.getElementById('studyHeaderActions').prepend(sound);
- let active=false,round,deck=[],started=false,finished=false,remaining=duration,deadline=null,timer=0,feedback=0;
- let scores=[],muted=false,audio=null,entry=null;
- try {
-  muted=root.localStorage.getItem(muteKey)==='1';
-  const saved=JSON.parse(root.localStorage.getItem(scoresKey)||'[]');
-  if(Array.isArray(saved))scores=saved.filter(row=>Number.isFinite(row?.score)&&typeof row.name==='string').slice(0,10);
- }catch{}
- const controls=bindDial(dial,{begin,preview,submit,shuffle,tick:count=>tone(320+count*55),
-  enabled:()=>active&&!finished&&!dialog.hasAttribute('open')});
- const carving=find('.wheel-carving');
- for(let i=0;i<8;i++){
-  const petal=document.createElementNS('http://www.w3.org/2000/svg','use');
-  petal.setAttribute('href','#wheelPetal');
-  petal.setAttribute('transform','rotate('+(i*45+22.5)+' 200 200)');
-  carving.append(petal);
- }
+ let muted=false,audio=null;
  function paintSound(){
+  try{muted=root.localStorage.getItem(muteKey)==='1';}catch{}
   sound.setAttribute('aria-label',muted?'Səsi aç':'Səsi söndür');
   sound.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path d="'+
    (muted?'M16 9l6 6m0-6-6 6':'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14')+'"/></svg>';
@@ -204,34 +201,14 @@ function mount({host,model,openWord,navigate,games}){
   }catch{ /* Audio is optional on mobile browsers. */ }
  }
  function toggleSound(){
-  muted=!muted;paintSound();tone(660);
+  muted=!muted;tone(660);
   try{root.localStorage.setItem(muteKey,muted?'1':'0');}catch{}
+  paintSound();
  }
- function preview(word){
-  root.clearTimeout(feedback);
-  live.dataset.state=word?'spelling':'ready';
-  live.textContent=word?upper(word):'Hərfləri birləşdir';
- }
- function message(text,state,announcement){
-  root.clearTimeout(feedback);
-  live.dataset.state=state;live.textContent=text;
-  if(announcement)live.append(make('span','sr-only',announcement));
-  feedback=root.setTimeout(()=>preview(''),1200);
- }
- function popPoints(points){
-  const effect=make('div','wheel-score-effect');
-  effect.classList.toggle('wheel-score-bonus',points===16);
-  const badge=make('div','wheel-score-badge g2-surface');
-  badge.append(make('strong','','+'+points),make('span','','xal'));
-  effect.append(badge);
-  scoreEffects.replaceChildren(effect);
-  const timeout=root.setTimeout(()=>effect.remove(),1350);
-  effect.addEventListener('animationend',()=>{
-   root.clearTimeout(timeout);
-   effect.remove();
-  },{once:true});
- }
- function showGloss(word){
+ return {sound,paintSound,tone};
+}
+
+function showGloss(gloss,model,answers,word){
   const node=answers.headword(word),form=answers.forms.get(word);
   const line=make('p'),translation=make('span');
   const name=make('strong','',word);
@@ -261,6 +238,48 @@ function mount({host,model,openWord,navigate,games}){
   Promise.resolve(request).catch(()=>{
    if(line.parentNode===gloss)return model.ensureText();
   }).then(complete,complete);
+ }
+
+function mount({host,model,openWord,navigate,games}){
+ const find=selector=>host.querySelector(selector);
+ const answers=indexFor(model);
+ const dial=find('.wheel-dial'),play=find('.wheel-play'),results=find('.wheel-results');
+ const time=find('#wheelTime'),track=find('.wheel-track div'),live=find('#wheelLive');
+ const found=find('#wheelFound'),bonus=find('.wheel-bonus');
+ const gloss=find('#wheelGloss'),scoreEffects=find('#wheelScoreEffects');
+ const dialog=find('dialog'),body=find('.wheel-dialog-body');
+ const {sound,paintSound,tone}=soundController();
+ let active=false,round,deck=[],started=false,finished=false,remaining=duration,deadline=null,timer=0,feedback=0;
+ let scores=[],entry=null;
+ try {
+  const saved=JSON.parse(root.localStorage.getItem(scoresKey)||'[]');
+  if(Array.isArray(saved))scores=saved.filter(row=>Number.isFinite(row?.score)&&typeof row.name==='string').slice(0,10);
+ }catch{}
+ const controls=bindDial(dial,{begin,preview,submit,shuffle,tick:count=>tone(320+count*55),
+  enabled:()=>active&&!finished&&!dialog.hasAttribute('open')});
+ function preview(word){
+  root.clearTimeout(feedback);
+  live.dataset.state=word?'spelling':'ready';
+  live.textContent=word?upper(word):'Hərfləri birləşdir';
+ }
+ function message(text,state,announcement){
+  root.clearTimeout(feedback);
+  live.dataset.state=state;live.textContent=text;
+  if(announcement)live.append(make('span','sr-only',announcement));
+  feedback=root.setTimeout(()=>preview(''),1200);
+ }
+ function popPoints(points){
+  const effect=make('div','wheel-score-effect');
+  effect.classList.toggle('wheel-score-bonus',points===16);
+  const badge=make('div','wheel-score-badge g2-surface');
+  badge.append(make('strong','','+'+points),make('span','','xal'));
+  effect.append(badge);
+  scoreEffects.replaceChildren(effect);
+  const timeout=root.setTimeout(()=>effect.remove(),1350);
+  effect.addEventListener('animationend',()=>{
+   root.clearTimeout(timeout);
+   effect.remove();
+  },{once:true});
  }
  function renderTime(){
   const seconds=Math.ceil(remaining/1000);
@@ -313,7 +332,7 @@ function mount({host,model,openWord,navigate,games}){
   renderScore();
   message(upper(word),'success',' · '+points+' xal');
   popPoints(points);
-  showGloss(word);
+  showGloss(gloss,model,answers,word);
   tone(points===16?1050:780,true);
   if(round.found.size===round.words.size)finish();
  }
@@ -520,5 +539,5 @@ function mount({host,model,openWord,navigate,games}){
  return {open,close};
 }
 
-root.SozWheelUI={mount};
+root.SozWheelUI={mount,bindDial,indexFor,soundController,showGloss,duration};
 })(window);

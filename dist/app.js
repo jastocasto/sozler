@@ -471,7 +471,7 @@ $('fitButton').onclick=()=>{setSheet(false);galaxy?.focus();};
 $('universeButton').onclick=()=>{setSheet(false);closeSearch();galaxy?.home();};
 // A browser can suppress the click immediately after a map drag or a word
 // swipe. Activate these controls on a single stationary tap, exactly once.
-const tapTargets=new Set(document.querySelectorAll('#universeButton,#brandHome,#wheelBest,.wheel-middle,.wheel-controls button'));
+const tapTargets=new Set(document.querySelectorAll('#universeButton,#brandHome,#wheelBest,.wheel-middle,.wheel-controls button,#crossPause,#crossAgain,#studyCrossword dialog button'));
 let tapContact=null;
 document.addEventListener('touchstart',event=>{
  const finger=event.touches[0],control=event.target.closest?.('button,a');
@@ -808,7 +808,7 @@ function mapFromStudy(word,readingPage){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const game={driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',wheel:'Söz halqası',pairs:'Söz cütləri',forms:'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ const game={driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
  back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!game;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
