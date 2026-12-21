@@ -9,7 +9,7 @@ const go = hash => {
 };
 const tile = key => $('studyToday').querySelector('.desk-' + key + ' button');
 const titles = [...$('studyToday').querySelectorAll('.desk-title')].map(item => item.textContent);
-assert.deepEqual(titles, ['Söz bazarı','Fel təsrifləri','Saat və tarix','Söz müqayisəsi','Azərbaycan xəritəsi','Kitabım','Həftənin qrammatikası','İfadə kitabı','Söz halqası','Söz cütləri','Formanı seç','Uzun cümlələr']);
+assert.deepEqual(titles, ['Söz bazarı','Fel təsrifləri','Saat və tarix','Söz müqayisəsi','Azərbaycan xəritəsi','Kitabım','Həftənin qrammatikası','İfadə kitabı','Söz halqası','Söz cütləri','Cümləni qur','Söhbəti davam etdir','Formanı seç','Uzun cümlələr']);
 tile('vocab').click();
 assert.equal(window.location.hash, '#study/vocab');
 assert($('studyVocab').querySelector('.vocab-bank-grid'));

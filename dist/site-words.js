@@ -34,6 +34,15 @@ function index(){
   for(const variant of row.accept||[])passage(variant,{label:'Study'});
  }
  for(const row of root.SozFormPractice?.items||[])passage(row.az,{label:'Formanı seç'});
+ for(const row of root.SozSentenceGamesData?.sentences||[])passage(row.parts.join(' '),{label:'Cümləni qur'});
+ for(const scene of root.SozSentenceGamesData?.dialogues||[]){
+  const source={label:'Söhbəti davam etdir'};
+  for(const turn of scene.turns){
+   passage(turn.az,source);
+   for(const reply of turn.choices)passage(reply.az,source);
+  }
+  passage(scene.ending[0],source);
+ }
  for(const row of root.SozClozeItems||[])passage(row.sentence.replace('___',row.answer),{label:'Study'});
  for(const pattern of root.SozStudyPatternData||[])for(const ex of pattern.examples||[])
   for(const k of ['side','main','sideAz','mainAz'])passage(ex[k],{label:'Study'});

@@ -3,7 +3,7 @@
 'use strict';
 const practice=root.SozFormPractice.items;
 const pairKeys={mine:'pairs:mine',common:'pairs:common',wheel:'pairs:wheel'};
-const lessonKeys=[...practice.map(item=>item.key),...Object.values(pairKeys)];
+const lessonKeys=[...practice.map(item=>item.key),...Object.values(pairKeys),...root.SozSentenceGames.lessonKeys];
 const lower=text=>text.normalize('NFC').trim().toLocaleLowerCase('az').replace(/\s+/gu,' ');
 const initial=text=>text[0].toLocaleUpperCase('az')+text.slice(1);
 const shuffle=root.SozWordWheel.shuffle;
@@ -362,7 +362,8 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
   pairsHost.append(grid,line);
   paint();
  }
- return {forms,pairs,fromWheel,saveButton,hasWheel:()=>missed.length>0};
+ const sentenceGames=root.SozSentenceGames.mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs});
+ return {...sentenceGames,forms,pairs,fromWheel,saveButton,hasWheel:()=>missed.length>0};
 }
 root.SozStudyGames={mount,lessonKeys,formSet,pairCandidates,accepts};
 })(globalThis);
