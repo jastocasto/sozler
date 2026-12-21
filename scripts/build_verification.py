@@ -163,10 +163,12 @@ for source,pair in bilingual['texts'].items():
  translations[source]=new;translation_reviews.append({'source':source,'before':pair,'after':new,'method':method})
 meta={'entries':len(by),'active_entries':len(by)-len(excluded),'quarantined_entries':len(excluded),'assessed_entries':len(reviewed),'source_compared_entries':len(compared),'corrected_entries':len(overrides),'uncertain_entries':sum(s=='needs-review' for s in status.values()),'blocked_connections':len(blocked),'added_or_retyped_connections':len(newedges),'repaired_registered_translations':len(translations)}
 runtime={'excluded':excluded,'overrides':overrides,'status':status,'blocked':blocked,'edges':newedges,'evidence':evidence,'texts':translations,'meta':meta}
-(DIST/'verification.js').write_text('window.WORD_WEB_VERIFICATION='+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n')
 # Measure the actual active graph after deduplication, exclusion and precedence.
 after_path=ROOT/'.verification-after.json'
-subprocess.run(['node','scripts/export_current_model.cjs',str(after_path)],cwd=ROOT,check=True)
+# Measure the intermediate layer in memory. An interrupted build must never
+# leave the incomplete verification pass in place of the published layers.
+subprocess.run(['node','scripts/export_current_model.cjs',str(after_path),'--without-verification','--verification-stdin'],
+               input=json.dumps(runtime,ensure_ascii=False),text=True,cwd=ROOT,check=True)
 after=read(after_path);after_path.unlink()
 old_keys={key(*e[:3]) for e in base['edges']};new_keys={key(*e[:3]) for e in after['edges']}
 meta.update({'connections_before':len(base['edges']),'connections_after':len(after['edges']),'removed_active_connections':len(old_keys-new_keys),'new_active_connections':len(new_keys-old_keys)})
@@ -215,6 +217,15 @@ runtime['semanticReadings']=semantic_readings(ROOT/'scripts/content/verification
 redirects_path=IN/'dictionary-redirects.tsv'
 if redirects_path.exists():
  runtime['dictionaryRedirects']=[line.split('\t') for line in redirects_path.read_text().splitlines()]
+# The compact model already includes the previous idioms. The idiom compiler
+# needs ownership of those headwords and links to distinguish them from
+# unrelated dictionary entries when it reconstructs the layer.
+previous = DIST/'verification.js'
+if previous.exists():
+ old_data = json.loads(previous.read_text().split('=',1)[1].strip().removesuffix(';'))
+ if 'idioms' in old_data:
+  runtime['idioms'] = old_data['idioms']
+ del old_data
 (DIST/'verification.js').write_text('window.WORD_WEB_VERIFICATION='+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n')
 # AI-written idioms and slang (needs review) add their own layer and the interpreter's readings.
 subprocess.run(['node','scripts/build_idioms.cjs'],cwd=ROOT,check=True)

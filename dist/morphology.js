@@ -203,6 +203,27 @@ function create({model,normalize,engine,verbs,english,englishData}){
   }
   return out;
  }
+ // A search hint for long endings outside the archive, e.g. kitablarmizda.
+ // Keep analyze() strict for readers, translations and the grammar tools.
+ function suggestEnding(query,accept){
+  const key=normalize(query.trim());
+  if(!/^[a-z]{7,32}$/.test(key))return null;
+  indexes();
+  for(let i=key.length-3;i>=2;i--){
+   for(const node of keyIndex.get(key.slice(0,i))||[]){
+    if(node.pos!=='noun'||node.nameOnly||accept&&!accept(node))continue;
+    for(const f of nominalForms(node.lower)){
+     if(f.text.length!==key.length+1||f.extra)continue;
+     const form=normalize(f.text);
+     // One omitted vowel, with the root and all other letters intact.
+     for(let j=i;j<form.length;j++){
+      if(isVowel(form[j])&&form.slice(0,j)+form.slice(j+1)===key)return {node,form:f.text};
+     }
+    }
+   }
+  }
+  return null;
+ }
  // Analyses of a typed word, best first: exact spelling before simplified
  // letters, longer bases before shorter ones, fewer endings before more.
  // A declined pronoun (bunu → bu, mənim → mən), or null.
@@ -220,7 +241,7 @@ function create({model,normalize,engine,verbs,english,englishData}){
   const seen=new Set();found=found.filter(a=>{const key=a.parts.map(p=>p.az).join()+'|'+(a.english||a.word);if(seen.has(key))return false;seen.add(key);return true;});
   return found.slice(0,limit);
  }
- return {analyze,pronoun,warm:indexes};
+ return {analyze,suggestEnding,pronoun,warm:indexes};
 }
 // Noun tables: one form per case, singular and plural, for each possessor.
 // `shape` is the stem change before a vowel ending, decided at build time

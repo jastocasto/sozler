@@ -4,6 +4,7 @@
 function mount({host,model,openWord,openCard,openCards}){
  const doc=host.ownerDocument,{sources}=root.SozUsageEvidence,book=root.SozPhraseBook,phrases=book.entries();
  const genres={spoken:'Danışıq və podkast',interview:'Yazılı müsahibə',book:'Kitab',chat:'Yazışma'};
+ const purposes=Object.fromEntries(book.intentions.map(([id,az])=>[id,az]));
  const topics={greetings:'Salam və nəzakət',conversation:'Söhbət və reaksiya',plans:'Vaxt və plan',opinions:'Fikir və əlaqə'};
  const sourceLabels={...genres,dictionary:'Lüğət və nəşrlər'};
  const teachingOrder=new Map(phrases.filter(p=>!p.sources).map((p,i)=>[p.phrase,i]));
@@ -24,7 +25,7 @@ function mount({host,model,openWord,openCard,openCards}){
  query.setAttribute('aria-label','İfadə və ya məna axtar');
  const filter=el('select','study-input');filter.setAttribute('aria-label','Mövzu və ya mənbə');
  const all=el('option','','Bütün ifadələr');all.value='';filter.append(all);
- for(const [label,items,prefix] of [['Mövzu',topics,'topic:'],['Mənbə',sourceLabels,'']]){
+ for(const [label,items,prefix] of [['Nə etmək istəyirsən?',purposes,'use:'],['Mövzu',topics,'topic:'],['Mənbə',sourceLabels,'']]){
   const group=el('optgroup');group.label=label;
   for(const [value,title] of Object.entries(items)){
    const option=el('option','',title);option.value=prefix+value;group.append(option);
@@ -45,15 +46,23 @@ function mount({host,model,openWord,openCard,openCards}){
   example.append(doc.createTextNode(p.example.slice(0,start)),el('mark','',p.example.slice(start,end)),doc.createTextNode(p.example.slice(end)));
   return example;
  }
+ function reply(p){
+  const box=el('details','phrase-reply'),summary=el('summary','','Sən nə deyərdin?');
+  const line=el('p','phrase-example',p.reply[0]),en=el('p','phrase-gloss',p.reply[1]);
+  line.lang='az';en.lang='en';
+  box.append(summary,el('small','study-note','Mümkün cavab'),line,en);
+  return box;
+ }
  function card(p,expand){
   const details=el('details','phrase-entry'),summary=el('summary','');
   const title=el('strong','',p.phrase),en=el('span','phrase-gloss',p.english);en.lang='en';
   summary.append(title,en);details.append(summary);
-  const body=el('div','phrase-body'),meta=el('small','study-note',[p.level,p.register||p.function].filter(Boolean).join(' · '));
+  const body=el('div','phrase-body'),meta=el('small','study-note',[...new Set([p.level,p.register,p.function])].filter(Boolean).join(' · '));
   const translation=el('p','phrase-gloss',p.translation);translation.lang='en';
   body.append(meta);
   if(p.az)body.append(el('p','phrase-meaning',p.az));
   body.append(el('h3','phrase-source-label','Məşq nümunəsi'),exampleLine(p),translation);
+  if(p.reply)body.append(reply(p));
   if(p.variants?.length)body.append(el('h3','phrase-source-label','Digər variantlar'),el('p','phrase-gloss',p.variants.join(' · ')));
   for(const sense of p.senses||[]){
    const extra=el('p','phrase-gloss',sense.en);extra.lang='en';
@@ -97,11 +106,17 @@ function mount({host,model,openWord,openCard,openCards}){
  function browse(selected=''){
   if(!host.contains(controls))host.replaceChildren(controls,status,results);
   const q=book.key(query.value),value=filter.value,genre=Object.hasOwn(genres,value)?value:'';
+  // If a phrase or chat spelling matches exactly, practise that phrase alone.
+  // A reply containing the same words should not change the drill.
+  const exact=book.find(q);
   rows=phrases.filter(p=>{
+   if(selected)return p.phrase===selected;
+   if(exact&&p.phrase!==exact.phrase)return false;
+   if(value.startsWith('use:')&&!p.uses.some(([id])=>id===value.slice(4)))return false;
    if(value.startsWith('topic:')&&topic(p)!==value.slice(6))return false;
    if(genre&&!hits(p,genre).length)return false;
    if(value==='dictionary'&&!p.sourcesToRead?.length)return false;
-   return !q||[p.phrase,p.english,p.az,p.function,...(p.variants||[]),...(p.textings||[]),...(p.senses||[]).flatMap(s=>[s.az,s.en])].some(text=>book.key(text).includes(q));
+   return !q||[p.phrase,p.english,p.az,p.function,p.register,p.example,p.translation,...p.uses.flatMap(([,az,en])=>[az,en]),...(p.reply||[]),...(p.variants||[]),...(p.textings||[]),...(p.senses||[]).flatMap(s=>[s.az,s.en])].some(text=>book.key(text).includes(q));
   });
   const score=p=>hits(p,genre||'spoken').length;
   const order=p=>teachingOrder.get(p.phrase)??phrases.length;
@@ -135,6 +150,7 @@ function mount({host,model,openWord,openCard,openCards}){
    if(readings.some(form=>normalize(form)===answer))response='Düzdür!';
    else if(equivalent||p.textings?.some(form=>book.key(form)===book.key(answer)))response='Standart yazılış «'+(equivalent||p.phrase)+'» şəklindədir.';
    feedback.append(el('strong','',response),el('p','phrase-example',p.example));
+   if(p.reply)feedback.append(reply(p));
    const next=button('Davam et','study-cta',()=>{index++;showPrompt();});feedback.append(next);next.focus();
   }
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();reveal();}});

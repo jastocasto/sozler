@@ -23,6 +23,7 @@ def version_imports(module, paths):
  module.write_text(text)
 
 translator=root/'translator'
+version_imports(translator/'conversation.js',['./everyday.js'])
 version_imports(translator/'clause-readings.js',['../name-spellings.js','./question-cues.js'])
 version_imports(translator/'register.js',['./clause-readings.js'])
 version_imports(translator/'word-senses.js',['../morphology.js','../conjugation-engine.js'])
@@ -37,7 +38,7 @@ version_imports(translator/'modal-forms.js',['../conjugation-engine.js','../conj
 version_imports(translator/'transfer-lexicon.js',['./lexicon-data.js','../conjugation-engine.js','../conjugation-english.js','../morphology.js'])
 version_imports(translator/'example-transfer.js',['./lexicon-data.js','./transfer-lexicon.js'])
 version_imports(translator/'typos.js',['./lexicon-data.js','./transfer-lexicon.js'])
-version_imports(translator/'text-normalization.js',['../morphology.js','./chat-readings.js','./typos.js'])
+version_imports(translator/'text-normalization.js',['./everyday.js','../morphology.js','./chat-readings.js','./typos.js'])
 version_imports(translator/'transfer.js',['./transfer-lexicon.js','../time-language.js'])
 version_imports(translator/'rule-engine.js',['../conjugation-engine.js','../sentence-lookup.js','./context.js','./modal-forms.js','./text-normalization.js','./example-transfer.js','./transfer-lexicon.js','./transfer.js'])
 version_imports(translator/'device.js',['./coverage.js','./context.js','./modal-forms.js','./text-normalization.js','./rule-engine.js'])

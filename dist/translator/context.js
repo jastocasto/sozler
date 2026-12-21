@@ -1,8 +1,8 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=ae8f11a653a244ac';
-export {messageSpans,chatClause,communityTitle} from './conversation.js?v=9f4b28e03ba07c9e';
+export {messageSpans,chatClause,communityTitle,everyday} from './conversation.js?v=39c525fa44176563';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
-export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b28fdb207ef0fc1';
+export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b29de4eac75cdf2';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
@@ -104,7 +104,7 @@ const az = [
  // Within an adjective+noun phrase, preserve the judgment about money.
  words('pulgir(?=\\s+(?:qadın|kişi|adam|insan))', 'pula həris olan'),
  // Locative and ablative contractions in conversation.
- words('orda(n|kı|dır)?',(word)=>word.replace(/orda/iu,'orada')),
+ [/(?<!q[ıi]z[ıi]l)(^|[^\p{L}\p{M}])(orda(?:n|kı|dır)?)(?![\p{L}\p{M}])/giu,word=>word.replace(/orda/iu,'orada')],
  words('burda(n|kı|dır)?',(word)=>word.replace(/burda/iu,'burada')),
  words('harda(n|sa)?',(word)=>word.replace(/harda/iu,'harada')),
  // The synonymous compound takes back-vowel case endings.

@@ -41,7 +41,11 @@
   background: var(--app-paper); border-color: var(--app-line); color: var(--app-ink);
   border-radius: 12px; box-shadow: 0 12px 28px #21211b17;
 }
-.galaxy-studio .search-option:hover, .galaxy-studio .search-option[aria-selected=true] { background: var(--app-soft); }
+.galaxy-studio .search-results .search-option {
+  color:var(--app-ink); font:600 17px/1.35 var(--word-font); letter-spacing:normal;
+  overflow-wrap:anywhere;
+}
+.galaxy-studio .search-results :is(.search-option,.grammar-shortcut,.wheel-shortcut):is(:hover,[aria-selected=true]) { background: var(--app-soft); }
 .galaxy-studio .search-results :is(.search-option,.preview-az,.analysis-form b,.wheel-shortcut) { color:var(--app-ink); }
 .galaxy-studio .search-results :is(.analysis-joint,.preview-en) { color:var(--app-muted); }
 .galaxy-studio .search-results :is(.preview-az,.preview-en) { font:400 .8125rem/1.4 var(--app-font); letter-spacing:normal; }

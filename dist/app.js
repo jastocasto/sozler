@@ -416,6 +416,10 @@ function renderMeaning(n){
  for(const sense of info.extraSenses){
   const li=html('li'),az=html('span','sense-az',sense.az||pendingAz),en=html('span','sense-en',sense.en||pendingEn);
   az.lang='az';en.lang='en';li.append(az,en);
+  if(sense.example){
+   const sentence=html('q','example-az',sense.example[0]),reading=html('span','example-en',sense.example[1]);
+   sentence.lang='az';reading.lang='en';li.append(sentence,reading);
+  }
   for(const ref of sense.refs||[])li.append(sourceLink(ref));
   senseList.append(li);
  }
@@ -591,7 +595,8 @@ window.SozSiteWords?.holdDefinitions($('meaningCard'),(word,lang)=>{
  }).catch(()=>{});
  $('search').value=word;$('search').focus({preventScroll:true});showSearch();
 });
-function showSearch(){const query=$('search').value;const result=$('searchResults');result.replaceChildren();if(!query.trim()){closeSearch();return;}let forms=[];
+function showSearch(){const query=$('search').value;const result=$('searchResults');result.replaceChildren();result.scrollTop=0;if(!query.trim()){closeSearch();return;}let forms=[];
+ const hints=new Map();
  if(poemForms){
   const poem=window.SozPoems.find(p=>p.id===$('atlasPoem').value);
   const q=normalize(query.trim()), ranks=new Map();
@@ -612,12 +617,17 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
    }
    state.searchItems=state.searchItems.slice(0,12);
   }
+  if(!state.searchItems.length)state.searchItems=model.search(query,9,atlasWordFilter,hints);
  }else{
  const foldedQuery=normalize(query.trim());
- state.searchItems=model.search(query,9,atlasWordFilter);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===foldedQuery);
+ state.searchItems=model.search(query,9,atlasWordFilter,hints);forms=[...model.grammarSearch(query),...model.nominalSearch(query)].filter(n=>n.key===foldedQuery);
  if(forms.length&&!model.byWord.has(query.trim())){const bases=[...new Set(forms.map(f=>model.resolveWord(f.lemma||f.base)).filter(Boolean))];state.searchItems=[...bases,...state.searchItems.filter(n=>!bases.includes(n))].slice(0,9);}
  const reading=model.byWord.has(query.trim().toLocaleLowerCase('az'))?null:window.WordWeb.chatReading(query);
  const analyses=(morphology?.analyze(reading||query)||[]).filter(a=>a.node),exact=state.searchItems[0]?.lower===query.trim().toLocaleLowerCase('az');
+ if(!state.searchItems.length&&!analyses.length&&!forms.length){
+  const guess=morphology?.suggestEnding(query,atlasWordFilter);
+  if(guess){state.searchItems.push(guess.node);hints.set(guess.node,guess.form);}
+ }
  const analysisItems=analyses.flatMap(a=>a.kind==='verb'?[{analysis:a},{conjugationOf:a}]:[{analysis:a}]);
  const lookup=model.lookupAlias(query);
  const explicit=state.searchItems.filter((node,index)=>index===0&&(exact||node.key===foldedQuery)||node===lookup||window.WordWeb.isPreferredSearchResult(query,node));
@@ -626,7 +636,9 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  if(!exact&&scripture&&Object.hasOwn(scripture,printed))state.searchItems.splice(explicit.length+analysisItems.length,0,{w:printed,bibleRef:scripture[printed]});
  if(window.SozSentenceLookup.shouldOffer(query)){
   const tag={sentenceQuery:query};
-  if(exact||explicit.length||analysisItems.length||forms.length)state.searchItems.push(tag);else state.searchItems.unshift(tag);
+  if(exact||explicit.length||analysisItems.length||forms.length)state.searchItems.push(tag);
+  else if(hints.has(state.searchItems[0]))state.searchItems.splice(1,0,tag);
+  else state.searchItems.unshift(tag);
  }
  const englishQuery=heldEnglish?.word===query;
  if(englishQuery)state.searchItems=[...heldEnglish.hits,...state.searchItems.filter(n=>!heldEnglish.hits.includes(n))];
@@ -695,6 +707,8 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   if(n.bibleRef){result.append(scriptureOption(n,i));continue;}
   const b=html('button','search-option');b.dataset.word=n.w;b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);const head=html('span','search-word-heading'),f=model.learnerLevel(n);
   head.append(html('strong','',n.w),html('small','search-level',f.level||'Səviyyə məlum deyil'));
+  const spelling=hints.get(n);
+  if(spelling)head.append(html('small','search-register',spelling===n.w?'Oxşar yazılış':'Bəlkə “'+spelling+'”?'));
   if(n.personalName)head.append(html('small','search-register','Şəxs adı'));
   const usageLabel=window.WordInfo.registerLabel(n);
   if(usageLabel)head.append(html('small','search-register',usageLabel));

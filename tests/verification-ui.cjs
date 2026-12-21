@@ -4,8 +4,8 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),{pa
  const text=fs.readFileSync('dist/verification-report.html','utf8'),{window:report}=parseHTML(text),data=JSON.parse(fs.readFileSync('dist/verification-attribution.json')),context=vm.createContext({window:report,document:report.document,location:{hash:'#w=polyak'},URLSearchParams,URL,fetch:async()=>({ok:true,json:async()=>data})});for(const script of report.document.querySelectorAll('script')){
   const src=script.getAttribute('src');
   if(src){
-   assert.match(src,/^study-theme\.js(?:\?v=[a-f0-9]+)?$/);
-   vm.runInContext(fs.readFileSync('dist/study-theme.js','utf8'),context);
+   assert.match(src,/^(?:study-theme|continuous-corners)\.js(?:\?v=[a-f0-9]+)?$/);
+   vm.runInContext(fs.readFileSync('dist/'+src.split('?')[0],'utf8'),context);
    context.SozTheme=report.SozTheme;
   }else vm.runInContext(script.textContent,context);
  }

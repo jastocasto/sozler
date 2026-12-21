@@ -29,6 +29,7 @@ for(const p of data.phrases){
 h.input('search','mene ele gelir');
 const shortcut=$('searchResults').firstElementChild;assert(shortcut.textContent.includes('İfadə kitabı'));shortcut.click();
 const page=$('studyPhrases'),card=page.querySelector('.phrase-entry');assert(card.open);
+const reply=card.querySelector(".phrase-reply");assert(reply&&!reply.open);assert.match(reply.textContent,/nobody’s here yet/i);
 assert(card.textContent.includes('50:27'));assert.equal(page.querySelectorAll('.phrase-entry').length,1);
 page.querySelector('.phrase-controls button').click();assert(page.querySelector('label').textContent.includes('_____'));
 page.querySelector('#phrase-answer').value='mənə elə gəlir';
@@ -48,6 +49,10 @@ const genre=page.querySelector('select');genre.value='spoken';genre.dispatchEven
 assert.equal(page.querySelectorAll('.phrase-entry').length,data.phrases.filter(p=>Object.keys(p.sources).some(id=>data.sources[id].genre==='spoken')).length);
 genre.value='topic:conversation';genre.dispatchEvent(new window.Event('change'));
 assert(page.textContent.includes('sən öl'));assert(!page.textContent.includes('tez-bazar'));
+for(const [id,, ,phrases] of phraseBook.intentions){
+ genre.value='use:'+id;genre.dispatchEvent(new window.Event('change'));
+ assert.deepEqual([...page.querySelectorAll('.phrase-entry strong')].map(item=>item.textContent).sort(),Array.from(phrases).sort());
+}
 genre.value='';genre.dispatchEvent(new window.Event('change'));
 for(const [query,word] of [['ab hava','ab-hava'],['TEZ BAZAR','tez-bazar'],['sen ol','sən öl'],['toydan sonra nagara','toydan sonra nağara']]){
  assert.equal(phraseBook.find(query).phrase,word);

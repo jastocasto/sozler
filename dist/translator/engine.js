@@ -1,34 +1,40 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=cc7218cfaa791650';
-import {remembered} from './transfer-lexicon.js?v=95cc9d4b72f87842';
-import {hasConversationalGrammar} from './conversation.js?v=9f4b28e03ba07c9e';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=769c7d41d56e4ed4';
+import {remembered} from './transfer-lexicon.js?v=5116bb88571e1130';
+import {everyday,hasConversationalGrammar} from './conversation.js?v=39c525fa44176563';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=a8e837cb446dbd2c');
-const neural=()=>import('./device.js?v=730060c610e90ba6');
+const rules=()=>import('./rule-engine.js?v=dedab824d4bb4d02');
+const neural=()=>import('./device.js?v=32e9c92d04ef46b2');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){
  lookup.checkLength(text);
  if(source!=='en'&&source!=='az')throw new RangeError('Choose English or Azerbaijani.');
 }
-function savedReading(text,source,reviewed){
- const result=reviewed?.(text,source)||lookup.exactTranslation(text,source)||remembered(text,source);
- if(!result||text.endsWith('?')&&!result.endsWith('?'))return '';
- return /[.!?]$/u.test(text)&&!/[.!?]$/u.test(result)?result+text.at(-1):result;
+function reading(text,source,reviewed){
+ const exact=reviewed?.(text,source)||lookup.exactTranslation(text,source);
+ // Example memory can have a different pronoun, emphasis or sense. Check
+ // the complete construction first, just as we do in the clause translator.
+ const pattern=exact?null:everyday(text,source);
+ if(pattern)return {answer:pattern[source==='az'?'en':'az'],method:'rules'};
+ const result=exact||remembered(text,source);
+ const valid=result&&(!text.endsWith('?')||result.endsWith('?'));
+ const answer=valid?(/[.!?]$/u.test(text)&&!/[.!?]$/u.test(result)?result+text.at(-1):result):'';
+ return {answer,method:'reviewed'};
 }
 export async function translateDetailed(text,source,progress=()=>{},reviewed,beam=3){
  validate(text,source);
  let unavailable=supportsModel()?null:'unsupported-device',fallbackReason;
  const parts=[],methods=new Set(),unresolved=[];
- const saved=(part,lang)=>savedReading(part,lang,reviewed);
+ const saved=(part,lang)=>reading(part,lang,reviewed).answer;
  // Keep the exact line separators. A failing paragraph must not discard the
  // successful translations on either side or retry a failed download for each line.
  for(const line of text.split(/([\r\n]+)/u)){
   if(!/\p{L}/u.test(line)){parts.push(line);continue;}
   const body=line.trim();
-  let answer=saved(body,source),method='reviewed';
+  let {answer,method}=reading(body,source,reviewed);
   let fallback;
   if(!answer&&!unavailable&&hasConversationalGrammar(body,source)){
    fallback=await (await rules()).translateDetailed(body,source,progress,reviewed);
@@ -67,7 +73,7 @@ export async function translateParts(texts,source,progress,beam){
  const answers=texts.slice(),pending=[];
  for(const [i,text] of texts.entries()){
   if(!/\p{L}/u.test(text))continue;
-  const saved=savedReading(text,source);
+  const saved=reading(text,source).answer;
   if(saved)answers[i]=saved;
   else pending.push(i);
  }

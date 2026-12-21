@@ -1,6 +1,7 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import * as nounModule from '../morphology.js?v=65a86dea8f66ce81';
+import {everyday} from './everyday.js?v=c623ff95bb21c8c3';
+import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
 import {readChatText,latinText} from './chat-readings.js?v=ae8f11a653a244ac';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
@@ -46,7 +47,18 @@ function sentenceCase(text,lang,known=()=>false,weight=()=>-1,kept=()=>false){
  });
 }
 export async function spelling(text,lang){
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=26ea2e18fcd1f5c0');
+ // A supported complete clause supplies the spelling as well as the reading.
+ // Preserve separators, case and punctuation in the suggestion.
+ if(lang==='az'){
+  const matched=everyday(text,lang);
+  if(matched){
+   const tokens=matched.az.match(/\p{L}+/gu);
+   let i=0;
+   if(tokens.length===text.match(/\p{L}+/gu)?.length)
+    return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
+  }
+ }
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=79ffb984879acee9');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);

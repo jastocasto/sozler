@@ -36,6 +36,11 @@ const poemFilter=d.getElementById('atlasPoem'),search=d.getElementById('search')
 poemFilter.value='poem-sigmazam';poemFilter.dispatchEvent(new window.Event('change'));
 search.value='kövnü';search.dispatchEvent(new window.Event('input'));
 assert.equal(d.getElementById('search-option-0').dataset.word,'kövn');
+search.value='kövnz';search.dispatchEvent(new window.Event('input'));
+assert.equal(d.getElementById('search-option-0').dataset.word,'kövn');
+assert.match(d.getElementById('search-option-0').textContent,/Oxşar yazılış/);
+search.value='jitab';search.dispatchEvent(new window.Event('input'));
+assert(!d.querySelector('#searchResults [data-word="kitab"]'),'corrections respect the selected poem');
 search.value='kompüter';search.dispatchEvent(new window.Event('input'));
 assert.equal(d.querySelectorAll('#searchResults [data-word]').length,0);
 d.getElementById('dismissWord').click();assert(d.getElementById('meaningCard').hidden);

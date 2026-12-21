@@ -128,5 +128,16 @@ def gap_review(directory):
         else:
             raise ValueError('Unknown print relationship '+rule)
         edge(a,b,'syn' if rule in ('see','equivalent') else 'topic',az,en,source(volume+'.'+page))
-    return {'revisions':list(entries.values()),'actions':actions,
+    # These are authored teaching readings. Never assign a source review flag
+    # from a previous gloss to a new reading of the same spelling.
+    contexts = defaultdict(list)
+    for word,key,az,en,example,translation in records(directory/'context-readings.tsv'):
+        key, _, pos = key.partition('@')
+        rows = contexts[word]
+        if not all(v.strip() for v in (word,key,az,en,example,translation)) or any(s['id']==key for s in rows):
+            raise ValueError('Incomplete or duplicate context reading: '+word+' / '+key)
+        rows.append({'id':key, 'az':az, 'en':en, 'example':[example,translation], 'refs':[]})
+        if pos:
+            rows[-1]['pos'] = pos
+    return {'revisions':list(entries.values()),'actions':actions, 'contexts':dict(contexts),
             'links':[[a,b,kind,proofs] for (a,b,kind),proofs in sorted(evidence.items())]}

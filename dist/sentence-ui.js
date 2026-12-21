@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=cc7218cfaa791650',context:'./translator/context.js?v=cdb3fcc683e08c51',engine:'./translator/engine.js?v=19e613daa9b55881',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=769c7d41d56e4ed4',context:'./translator/context.js?v=85501d40bdfd4706',engine:'./translator/engine.js?v=94f5c5a4b8291d64',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -219,6 +219,27 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(expression)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
    const context=await loadRuntime('context').catch(()=>null);
    if(!extras.contains(disclosure))return;
+   const match=context?.everyday?.(original,result.source);
+   const entry=root.SozPhraseBook?.find(match?.phrase||(result.source==='az'?original:fields.az.value));
+   if(entry)content.append(button('İfadə kitabı · '+entry.phrase,'study-text-link',()=>navigate('phrases/'+encodeURIComponent(entry.phrase))));
+   if(match?.word && model.byWord.has(match.word)){
+    const node=model.byWord.get(match.word);
+    try {await model.ensureCardSenses(node);} catch { /* The dictionary link also works during a retry. */ }
+    if(!extras.contains(disclosure))return;
+    for(const id of [match.sense,match.also].filter(Boolean)){
+     const sense=node.bilingualSenses?.find(s=>s.id===id);
+     const title=match.also?(id==='market'?'bazara':'bazar günü'):match.word;
+     if(expression?.node.w!==match.word)content.append(button(title,'study-text-link',()=>openWord(match.word)));
+     if(!sense)continue;
+     const gloss=el('p','study-note',sense.en);gloss.lang='en';
+     content.append(el('p','',sense.az),gloss);
+    }
+   }
+   if(match?.reply){
+    const reveal=el('details','phrase-reply'),en=el('p','phrase-gloss',match.reply[1]);en.lang='en';
+    reveal.append(el('summary','','Sən nə deyərdin?'),el('p','phrase-example',match.reply[0]),en);
+    content.append(reveal);
+   }
    for(const phrase of context?.idiomsIn?.(original,result.source)||[])
     if(phrase!==expression?.node.w&&model.byWord.has(phrase))content.append(button(phrase,'study-text-link',()=>openWord(phrase)));
    content.append(literalReading(original,result.source));
@@ -330,7 +351,7 @@ function mount({host,model,analyze,navigate,openWord}) {
     const normalization=await loadRuntime('normalization').catch(()=>null);
     if(id!==revision)return;
     const mixed=normalization&&normalization.nativeCodeSwitch(text)!==text;
-    if(mixed||context.spellingReadings?.(text)||changed>=2||raw.length===1&&changed===1){
+    if(mixed||context.everyday?.(text,'az')||context.spellingReadings?.(text)||changed>=2||raw.length===1&&changed===1){
      fields.az.value=text;edit('az',false,true);return;
     }
    }
@@ -363,6 +384,8 @@ function mount({host,model,analyze,navigate,openWord}) {
     if(fixed!==input)spelling.replaceChildren(el('span','interpret-variant-label','Yazılış təklifi '),fixed);
     if(reviewedWhole){unfinished=false;return;}
    }
+   const pattern=context?.everyday?.(job.text,source);
+   if(pattern){complete(job,source==='az'?pattern.en:pattern.az);return;}
    if(source==='az' && job.text.includes(' ') && job.text.length<=60){
     try {await model.ensureText();} catch { /* Continue with the sentence translator. */ }
     if(id!==revision)return;

@@ -1,0 +1,170 @@
+// Match complete constructions only. Folding is for recognition of a whole
+// pattern, never an instruction to respell isolated words, names or URLs.
+const azKey = s => s.toLocaleLowerCase('az').replace(/sh|ch|[wıəöüğşç]/gu,
+ c=>({sh:'s',ch:'c',w:'s',ı:'i',ə:'e',ö:'o',ü:'u',ğ:'g',ş:'s',ç:'c'})[c]);
+const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
+const people = [
+ ['mən','I','am','was','edirəm','etdim','etmirəm','etmədim','gəlirəm','gedirəm'],
+ ['sən','you','are','were','edirsən','etdin','etmirsən','etmədin','gəlirsən','gedirsən'],
+ ['o','they','are','were','edir','etdi','etmir','etmədi','gəlir','gedir'],
+ ['biz','we','are','were','edirik','etdik','etmirik','etmədik','gəlirik','gedirik'],
+ ['siz','you','are','were','edirsiniz','etdiniz','etmirsiniz','etmədiniz','gəlirsiniz','gedirsiniz'],
+ ['onlar','they','are','were','edirlər','etdilər','etmirlər','etmədilər','gəlirlər','gedirlər']
+];
+const objects = [
+ ['mənimlə','me'],['səninlə','you'],['onunla','them'],['bizimlə','us'],['sizinlə','you'],['onlarla','them'],
+ ['komandamla','my team'],['komandamızla','our team'],['qızımla','my daughter'],['oğlumla','my son'],
+ ['dostumla','my friend'],['ailəmlə','my family'],['işimlə','my work']
+];
+const directions = [
+ ['məşqə','to practice'],['evə','home'],['işə','to work'],['məktəbə','to school'],['bazara','to the market'],
+ ['oyuna','to the game'],['parka','to the park'],['dərsə','to class'],['görüşə','to the meeting']
+];
+const days = [
+ ['bazar günü','on Sunday'],['bazar ertəsi','on Monday'],['çərşənbə axşamı','on Tuesday'],['çərşənbə günü','on Wednesday'],
+ ['cümə axşamı','on Thursday'],['cümə günü','on Friday'],['şənbə günü','on Saturday'],['sabah','tomorrow'],['bu gün','today'],['bu axşam','tonight']
+];
+const findAz=(table,s)=>table.find(([az])=>azKey(az)===s);
+const findEn=(table,s)=>table.find(([,en])=>en.toLowerCase()===s);
+const azPredicates=new Map();
+for(const person of people)for(let slot=4;slot<=9;slot++)azPredicates.set(azKey(person[slot]),{person,slot});
+const presentBe={i:'am',you:'are',he:'is',she:'is',we:'are',they:'are'};
+const pastBe={i:'was',you:'were',he:'was',she:'was',we:'were',they:'were'};
+function azClause(s,question){
+ const words=s.split(' '),predicate=azPredicates.get(words.pop());
+ if(!predicate)return;
+ const {person,slot}=predicate;
+ const [az,en,present,past]=person;
+ // Agreement lets us recover dropped subjects, without dropping a conflicting
+ // explicit pronoun or a proper name that the rule cannot account for.
+ const explicit=words[0]===azKey(az);
+ if(explicit)words.shift();
+ const subject=explicit?az+' ':'';
+ const be=slot===5||slot===7?past:present;
+ const lead=question?be+' '+en:en+' '+be;
+ if(slot<8){
+  if(words.pop()!=='fexr')return;
+  const emphatic=words.at(-1)==='cox';
+  if(emphatic)words.pop();
+  const object=findAz(objects,words.join(' '));
+  if(!object)return;
+  return [subject+object[0]+(emphatic?' çox':'')+' fəxr '+person[slot],
+   lead+(slot>=6?' not':'')+(emphatic?' very':'')+' proud of '+object[1]];
+ }
+ const goal=findAz(directions,words.pop());
+ if(!goal)return;
+ const when=words.length?findAz(days,words.join(' ')):null;
+ if(words.length&&!when)return;
+ return [subject+(when?when[0]+' ':'')+goal[0]+' '+person[slot],
+  lead+(slot===8?' coming ':' going ')+goal[1]+(when?' '+when[1]:'')];
+}
+function enClause(s,question){
+ s=s.replace(/^(i|you|we|they|he|she)['’](m|re|s) /u, (whole,p,suffix)=>
+   ({m:'am',re:'are',s:'is'})[suffix]===presentBe[p]?p+' '+presentBe[p]+' ':whole);
+ const words=s.split(' '),first=words.shift(),second=words.shift();
+ const [sub,be]=question?[second,first]:[first,second];
+ if(!Object.hasOwn(presentBe,sub))return;
+ const past=pastBe[sub]===be;
+ if(!past&&presentBe[sub]!==be)return;
+ const person=people[({i:0,you:1,he:2,she:2,we:3,they:5})[sub]];
+ const negative=words[0]==='not';if(negative)words.shift();
+ const emphatic=words[0]==='very';if(emphatic)words.shift();
+ let body;
+ if(words[0]==='proud'&&words[1]==='of'){
+  const object=findEn(objects,words.slice(2).join(' '));
+  if(!object)return;
+  body=object[0]+(emphatic?' çox':'')+' fəxr '+person[4+Number(past)+2*Number(negative)];
+ }else{
+  if(negative||past||emphatic||!['coming','going'].includes(words[0]))return;
+  const slot=words.shift()==='coming'?8:9;
+  let rest=words.join(' ');
+  const day=days.find(([,en])=>rest.endsWith(' '+en.toLowerCase()));
+  if(day)rest=rest.slice(0,-day[1].length-1);
+  const goal=findEn(directions,rest);
+  if(!goal)return;
+  body=(day?day[0]+' ':'')+goal[0]+' '+person[slot];
+ }
+ return [person[0]+' '+body,s];
+}
+function presence(s,lang){
+ const places=[['orada','there'],['burada','here'],['evdə','at home'],['işdə','at work'],['məşqdə','at practice'],['məktəbdə','at school']];
+ const kinds=[['kim var','who is'],['nə var','what is'],['heç kim yoxdur','nobody is'],['heç nə yoxdur','there is nothing']];
+ for(const [az,en] of places){
+  const place=azKey(az);
+  for(const [state,verb] of kinds){
+   if(lang==='az'&&s!==place+' '+azKey(state))continue;
+   if(lang==='en'&&s!==verb+' '+en)continue;
+   return [az+' '+state,verb+' '+en];
+  }
+ }
+}
+// Income takes possessive suffixes. The same letters at the end of a
+// destination clause have a verb reading instead.
+function income(s,lang){
+ const amounts=[['gəlirim','my income'],['gəlirin','your income'],['gəlirimiz','our income'],['gəlir','income']];
+ const changes=[['artıb','has gone up'],['azalıb','has gone down'],['dəyişməyib','hasn’t changed']];
+ for(const [noun,en] of amounts)for(const [change,translation] of changes){
+  const az='aylıq '+noun+' '+change;
+  const english=en.replace('income','monthly income')+' '+translation;
+  if(lang==='az'?s===azKey(az):s.replaceAll("'",'’')===english)return [az,english];
+ }
+}
+function thinking(s,lang){
+ const start=lang==='az'?/^mene ele gelir ki,? /u:/^(?:i think|it seems to me)(?: that)? /u;
+ if(!start.test(s))return;
+ const rest=s.replace(start,'');
+ // Only support statements we can translate in full, including both clauses.
+ const pair=income(rest,lang)||(lang==='az'?azClause(rest,false):enClause(rest,false));
+ if(!pair)return;
+ const [az,en]=pair;
+ return ['mənə elə gəlir ki, '+az,'I think '+en.replace(/^i /u,'I ')];
+}
+function emphasis(s,lang){
+ for(const [i,person] of people.entries()){
+  const [az,en,be]=person;
+  for(const [slot,verb] of [[8,'coming'],[9,'leaving']]){
+   const stem=slot===8?person[slot]:['çıxıram','çıxırsan','çıxır','çıxırıq','çıxırsınız','çıxırlar'][i];
+   const phrase='elə indi '+stem;
+   const english=en+' '+be+' '+verb+' right now';
+   if(lang==='en'&&s===english.toLowerCase())return [az+' '+phrase,english];
+   if(lang==='az'&&s===azKey(phrase))return [phrase,english];
+   if(lang==='az'&&s===azKey(az+' '+phrase))return [az+' '+phrase,english];
+  }
+ }
+}
+export function everyday(text,lang){
+ const raw=text.trim().normalize('NFC');
+ if(!raw||raw.length>110||/[\r\n]/u.test(raw))return;
+ const end=raw.match(/[.!?…]+$/u)?.[0]||'';
+ const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
+ if(!body)return;
+ const q=end.includes('?') || (lang==='en'&&/^(?:am|are|is|was|were) /iu.test(body));
+ let s=lang==='az'?azKey(body):body.toLowerCase();
+ const named=lang==='az'?s==='qizil orda':/^(?:the )?golden horde$/u.test(s);
+ if(named)return {az:'Qızıl Orda'+end,en:'The Golden Horde'+end,word:'orda',sense:'historical'};
+ if(lang==='az')s=s.replace(/^o, /u,'o ').replace(/^orda /u,'orada ').replace(/^burda /u,'burada ');
+ else s=s.replace(/^(who|what)['’]s /u,'$1 is ');
+ const statement=q?null:income(s,lang)||thinking(s,lang)||emphasis(s,lang);
+ const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
+ if(!pair)return;
+ const [az,en]=pair;
+ const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
+ const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};
+ if(az.startsWith('aylıq ')){
+  const reply=az.endsWith('artıb')?['Nə qədər artıb?','By how much?']:
+   az.endsWith('azalıb')?['Nə qədər azalıb?','How much has it gone down?']:['Nə vaxtdan?','Since when?'];
+  return {...result,word:'gəlir',sense:'income',reply};
+ }
+ if(az.startsWith('mənə elə gəlir ki,'))return {...result,word:'gəlir',sense:'impression',phrase:'mənə elə gəlir',reply:['Mən də elə düşünürəm.','I think so too.']};
+ if(az.includes('elə indi '))return {...result,word:'elə',sense:'emphasis',reply:['Yaxşı, gözləyirəm.','Okay, I’ll wait.']};
+ if(az==='orada kim var')return {...result,word:'orda',sense:'place',reply:['Heç kim.','Nobody.']};
+ if(az.includes('səninlə')&&az.endsWith('fəxr edirəm'))return {...result,word:'fəxr etmək',sense:'pride',reply:['Çox sağ ol, bunu eşitmək mənə xoşdur.','Thanks, that’s good to hear.']};
+ if(az.includes('fəxr '))return {...result,word:'fəxr etmək',sense:'pride'};
+ if(az.startsWith('orada '))return {...result,word:'orda',sense:'place'};
+ if(az.includes('bazar günü'))return {...result,word:'bazar',sense:'sunday',
+  also:az.includes('bazara ')?'market':null,reply:['Saat neçədə?', 'What time?']};
+ if(az.includes('bazara '))return {...result,word:'bazar',sense:'market'};
+ if(az.endsWith('gəlir')&&q)return {...result,word:'gəlir',sense:'motion',reply:['Hə, bir az gec gələcək.','Yes, they’ll be a bit late.']};
+ if(az.endsWith('gəlir'))return {...result,word:'gəlir',sense:'motion'};
+ return result;
+}

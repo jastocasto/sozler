@@ -1,3 +1,5 @@
+import {everyday} from './everyday.js?v=c623ff95bb21c8c3';
+export {everyday};
 // Keep the original message boundaries and emoji outside the neural decoder.
 // “))” is a smile in chat, but can also close two real parentheses.
 const delimiters = /[\x60][^\x60\n]*[\x60]|(?:https?:\/\/|www\.)[^\s<>]+|[\r\n]+|(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?)*)+|\(+|\)+/gu;
@@ -143,6 +145,8 @@ function nitoReading(line){
 }
 
 export function chatClause(text,source){
+ const pattern=everyday(text,source);
+ if(pattern)return {answer:source==='az'?pattern.en:pattern.az};
  if(source==='en')return communityTitle(text);
  const line=text.trim();
  if(/n[iİ]to/iu.test(line)){
