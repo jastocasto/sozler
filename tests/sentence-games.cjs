@@ -14,17 +14,21 @@ const phrase=()=>sentences.find(card=>card.en===text(build,'.builder-prompt'));
 const fill=tile=>all(build,'.builder-tray button').find(b=>!b.disabled&&b.textContent===tile).click();
 const answer=()=>all(build,'.builder-answer button').map(b=>b.textContent);
 const reply=line=>all(chat,'.chat-options button').find(b=>b.textContent===line.az).click();
-assert.equal(sentences.length,60);
+assert.equal(sentences.length,90);
 assert.equal(dialogues.length,24);
-assert.equal(new Set(game.lessonKeys).size,108);
+assert.equal(new Set(game.lessonKeys).size,138);
 assert(game.lessonKeys.every(key=>window.SozStudyGames.lessonKeys.includes(key)));
 for(const card of [...sentences,...dialogues])assert(model.byWord.has(card.word),card.word);
 for(const level of ['short','daily','long'])assert.equal(sentences.filter(c=>c.level===level).length,20);
+assert.equal(sentences.filter(c=>c.level==='advanced').length,30);
 for(const card of sentences){
  assert(card.why&&card.en&&card.parts.every(Boolean)&&'?.!'.includes(card.end));
- assert.equal(new Set(card.parts).size,card.parts.length);
+ assert(card.parts.every(part=>part===','||!/[.,!?:;]/.test(part)),card.key);
+ if(card.level==='advanced')assert(card.parts.length>=7);
+ assert(!/^,| ,|,,|,[.?!]/.test(game.printed(card,card.orders[0])));
+
  for(const order of card.orders){
-  assert.equal([...order].sort().join(),card.orders[0].join());
+  assert.equal([...order].sort((a,b)=>a-b).join(),card.orders[0].join());
   assert(game.prefix(card,order).solved);
   assert.equal(game.prefix(card,order.slice(0,2)).size,2);
  }
@@ -39,6 +43,18 @@ for(const scene of dialogues){
   assert(turn.choices.every(c=>c.az&&c.en&&c.reason));
  }
 }
+const rects=[
+ {top:0,bottom:44,left:0,right:180,width:180},
+ {top:0,bottom:44,left:188,right:232,width:44},
+ {top:52,bottom:96,left:44,right:120,width:76}
+];
+assert.equal(game.dropAt(rects,2,175,36).index,0,'respect a long word on the selected row');
+assert.equal(game.dropAt(rects,0,210,18).to,1,'drop on the next word to swap');
+assert.equal(game.dropAt(rects,1,90,18).to,0,'swap backwards');
+assert.equal(game.dropAt(rects,-1,184,25).to,1,'insert from the tray into a gap');
+assert.equal(game.dropAt(rects,-1,0,70).to,2,'insert before a wrapped row');
+assert.equal(game.dropAt(rects,-1,220,90).to,3,'append after the last row');
+assert.equal(game.dropAt([],-1,25,18).to,0);
 // A missed due exercise outranks due, unseen and future cards. Avoid
 // repeating the previous hand when another hand is available.
 const short=sentences.filter(c=>c.level==='short');
@@ -57,12 +73,27 @@ click($('studyToday'),'.desk-build button');
 assert.equal(phrase(),sentences[0]);
 assert(build.querySelector('.game-next').disabled);
 fill('sənə');fill('sabah');fill('edəcəyəm');fill('zəng');
+// Drag across a neighbour, return it, and release outside without removing it.
+function drag(from,x,release='pointerup'){
+ const tiles=all(build,'.builder-answer button');
+ build.querySelector('.builder-panel').getBoundingClientRect=()=>({left:0,right:340,top:0,bottom:68});
+ tiles.forEach((t,i)=>t.getBoundingClientRect=()=>({left:10+80*i,right:80+80*i,top:10,bottom:54,width:70,height:44}));
+ for(const type of ['pointerdown','pointermove',release]){
+  const e=new window.Event(type,{bubbles:true,cancelable:true});
+  Object.assign(e,{pointerId:7,button:0,pointerType:'mouse',clientX:type==='pointerdown'?45+80*from:x,clientY:32});
+  tiles[from].dispatchEvent(e);
+ }
+ assert(!build.querySelector('.builder-lift'));
+}
+drag(0,125);assert.deepEqual(answer(),['sabah','sənə','edəcəyəm','zəng']);
+drag(1,45);drag(0,285,'pointercancel');drag(0,400);
+assert.deepEqual(answer(),['sənə','sabah','edəcəyəm','zəng']);
 click(build,'.game-next');
 assert.equal(progress().today.attempts,1);
 assert.equal(text(build,'.guided'),'edəcəyəm');
 click(build,'.game-next');
 assert.equal(progress().today.attempts,1);
-click(build,'.game-tabs button:last-child');
+click(build,'.game-tabs button:nth-child(3)');
 assert.equal(phrase().level,'long');
 click(build,'.builder-hint');
 assert.equal(answer()[0],phrase().parts[0]);
@@ -105,6 +136,23 @@ assert.equal(phrase(),sentences[0]);
 phrase().parts.forEach(fill);click(build,'.game-next');click(build,'.game-next');
 assert.equal(build.querySelector('.lesson-retry'),null);
 click(build,'.game-next');assert(!seen.has(phrase().key));
+// Identical comma tiles are interchangeable even if a hint is used next.
+const advanced=sentences.filter(s=>s.level==='advanced');
+const double=advanced.find(s=>s.key==='build:weather');
+const original=sentences.indexOf(double),start=sentences.indexOf(advanced[0]);
+[sentences[start],sentences[original]]=[double,advanced[0]];
+click(build,'.game-tabs button:last-child');
+assert.equal(phrase(),double);
+const comma=double.parts.indexOf(','),last=double.parts.lastIndexOf(',');
+const take=id=>click(build,'.builder-tray [data-piece="'+id+'"]');
+for(let i=0;i<last;i++)take(i===comma?last:i);
+click(build,'.builder-hint');
+assert.deepEqual(answer(),Array.from(double.parts).slice(0,last+1));
+for(let i=last+1;i<double.parts.length;i++)take(i);
+assert.deepEqual(answer(),Array.from(double.parts));
+assert(!build.querySelector('.game-next').disabled);
+click(build,'.game-next');
+assert.equal(text(build,'.game-sentence'),'Dedilər ki, günortadan sonra yağış yağacaq, amma göy üzü hələ də açıqdır.');
 go('#study');click($('studyToday'),'.desk-chat button');
 const first=dialogues[0].turns[0];
 assert.equal(text(chat,'.chat-goal'),first.goal);
@@ -126,7 +174,7 @@ for(let i=0;i<6;i++){
 assert.equal(scenes.size,3);
 assert.match(text(chat,'.game-title'),/5 \/ 6/);
 assert.equal(all(chat,'.lesson-note').length,3);
-assert.equal(progress().today.attempts,14);
+assert.equal(progress().today.attempts,15);
 assert.equal(progress().tracked,0);
 assert.equal(store.lesson(first.key).evidence.recognize.conditions.supported.attempts,2);
 click(chat,'.lesson-note .game-save');assert.equal(progress().tracked,1);
@@ -134,4 +182,4 @@ assert.equal(progress().assessed,0);
 click(chat,'.lesson-retry');assert.equal(text(chat,'.chat-goal'),first.goal);
 assert.match(text(chat,'.game-count'),/1 \/ 2/);
 assert.deepEqual(errors,[]);
-console.log('PASS 60 sentence puzzles and 48 conversation turns, hints, alternate orders, scoring, review, Kainat and opt-in saves.');
+console.log('PASS 90 sentence puzzles and 48 conversation turns, hints, alternate orders, scoring, review, Kainat and opt-in saves.');

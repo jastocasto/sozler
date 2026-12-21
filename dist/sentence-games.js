@@ -5,9 +5,9 @@
 const {sentences,dialogues}=root.SozSentenceGamesData;
 const shuffle=root.SozWordWheel.shuffle;
 const lessonKeys=[...sentences,...dialogues.flatMap(s=>s.turns)].map(t=>t.key);
-const levels=[['short','Qısa'],['daily','Gündəlik'],['long','Uzun']];
+const levels=[['short','Qısa'],['daily','Gündəlik'],['long','Uzun'],['advanced','Çətin']];
 const capitalize=s=>s[0].toLocaleUpperCase('az')+s.slice(1);
-const printed=(card,order)=>capitalize(order.map(i=>card.parts[i]).join(' '))+card.end;
+const printed=(card,order)=>capitalize(order.map(i=>card.parts[i]).join(' ').replaceAll(' ,',','))+card.end;
 function prefix(card,answer){
  // Use the best matching reading, including when the learner starts a
  // different valid order before requesting a hint.
@@ -44,6 +44,26 @@ function deal(pool,study,previous,count){
   ranked.unshift(...ranked.splice(first,1));
  }
  return ranked.slice(0,count).map(r=>r.card);
+}
+// Work in rows first. A long word in the same row should win over a
+// closer centre on the next line. The source keeps its space until drop.
+function dropAt(rects,from,x,y){
+ if(!rects.length)return {to:0};
+ let row=Infinity,nearest=Infinity,index=0;
+ rects.forEach((r,i)=>{
+  const vertical=Math.max(0,r.top-y,y-r.bottom);
+  const horizontal=Math.max(0,r.left-x,x-r.right);
+  if(vertical<row||vertical===row&&horizontal<nearest){
+   row=vertical;nearest=horizontal;index=i;
+  }
+ });
+ const r=rects[index];
+ // Dropping on a neighbour's centre moves into its position in either
+ // direction. The near edge is also usable for inserting between tiles.
+ const bias=from<0?0:Math.min(9,r.width*.18)*Math.sign(from-index);
+ const after=x>=(r.left+r.right)/2+bias;
+ const slot=index+Number(after);
+ return {index,after,to:slot-Number(from>=0&&slot>from)};
 }
 function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
  const build=boxes.build,chat=boxes.chat;
@@ -122,7 +142,9 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
   const head=bar('Cümlə',(index+1)+' / '+cards.length);
   const prompt=el('div','builder-prompt g2-surface');
   prompt.append(el('p','',card.en,'en'));
-  build.append(head,steps(marks,index),prompt);
+  head.insertBefore(steps(marks,index),head.lastChild);
+  build.dataset.level=level;
+  build.append(head,prompt);
   if(task.solved){
    const solution=el('div','builder-solved');
    solution.setAttribute('role','status');
@@ -137,7 +159,7 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
    resetView(build);
    return;
   }
-  const output=el('div','builder-answer g2-surface'),tray=el('div','builder-tray');
+  const output=el('div','builder-answer'),tray=el('div','builder-tray');
   output.setAttribute('role','group');output.setAttribute('aria-label','Cümlən');
   tray.setAttribute('role','group');tray.setAttribute('aria-label','Sözlər');
   const feedback=el('p','builder-feedback');feedback.setAttribute('role','status');
@@ -148,10 +170,14 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
    if(match.solved)return;
    if(!task.hint){round.hints++;task.hint=true;}
    // Move the next tile into place, leaving the rest of the draft intact.
-   const id=match.order[match.size],at=answer.indexOf(id);
+   // Identical tiles, especially two commas, can trade places. Never take
+   // a tile away from the already correct prefix when supplying the next one.
+   const expected=card.parts[match.order[match.size]];
+   const id=match.order.find(i=>card.parts[i]===expected&&!answer.slice(0,match.size).includes(i));
+   const at=answer.indexOf(id);
    if(at>=0)answer.splice(at,1);
    answer.splice(match.size,0,id);
-   paint('İpucu · '+card.parts[id],match.size);
+   paint('İpucu · '+(expected===','?'vergül':expected),match.size,id,at<0?bank.get(id).getBoundingClientRect():null);
   },'builder-hint');
   const check=button('Yoxla',()=>{
    if(answer.length!==card.parts.length||task.solved)return;
@@ -161,35 +187,66 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
    if(match.solved){task.solved=true;renderBuild();return;}
    task.failed=true;
    const focus=match.order[match.size];
-   paint('“'+card.parts[focus]+'” hissəsini işarələnmiş yerə gətir.',match.size);
+   paint(card.parts[focus]===','?'Vergülü işarələnmiş yerə gətir.':'“'+card.parts[focus]+'” hissəsini işarələnmiş yerə gətir.',match.size);
   },'game-next');
+  for(const [control,d] of [
+   [clear,'M3 11a9 9 0 1 1 3 8 M3 4v7h7'],
+   [hint,'M10 3 8 9 2 11l6 2 2 6 2-6 6-2-6-2z M19 2v5 M16.5 4.5h5 M19 16v5 M16.5 18.5h5'],
+   [check,'M4 12l5 5L20 6']
+  ]){
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+   path.setAttribute('d',d);svg.append(path);control.prepend(svg);
+  }
   tools.append(clear,hint,check);
+  const count=el('span','builder-pieces');
+  const caption=el('div','builder-caption');
+  caption.append(el('span','','Cümlən'),count);
+  const panel=el('div','builder-panel g2-surface');
+  panel.append(caption,output);
   const bank=new Map();
+  function piece(id,activate){
+   const tile=button(card.parts[id],activate,'builder-tile');
+   tile.dataset.piece=id;
+   if(card.parts[id]===','){
+    tile.classList.add('builder-comma');tile.setAttribute('aria-label','Vergül');
+   }
+   return tile;
+  }
   for(const id of task.tray){
-   const tile=button(card.parts[id],()=>{
+   const tile=piece(id,e=>{
     if(answer.includes(id))return;
-    answer.push(id);paint();
-    const next=[...bank.values()].find(b=>!b.disabled)||check;
-    next.focus({preventScroll:true});
-   },'builder-tile');
+    place(id,answer.length,tile.getBoundingClientRect());
+    if(!e.detail)([...bank.values()].find(b=>!b.disabled)||check).focus({preventScroll:true});
+   });
    bank.set(id,tile);tray.append(tile);
   }
-  function move(from,to){
-   if(from===to||from<0||to<0||to>=answer.length)return;
-   answer.splice(to,0,answer.splice(from,1)[0]);paint();
-   output.children[to].focus({preventScroll:true});
+  function place(id,to,origin){
+   const from=answer.indexOf(id);
+   if(from===to||to<0||to>=answer.length+Number(from<0))return;
+   if(from>=0)answer.splice(from,1);
+   answer.splice(to,0,id);paint('',-1,id,origin);
+   if(!origin)output.children[to].focus({preventScroll:true});
   }
-  function paint(message='',mark=-1){
+  function paint(message='',mark=-1,moved,origin){
+   const animate=output.animate&&!root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const before=new Map();
+   if(animate){
+    for(const tile of output.querySelectorAll('button'))before.set(Number(tile.dataset.piece),tile.getBoundingClientRect());
+    if(origin)before.set(moved,origin);
+   }
    output.replaceChildren();
    for(const [id,tile] of bank)tile.disabled=answer.includes(id);
    answer.forEach((id,i)=>{
-    const tile=button(card.parts[id],()=>{
-     answer.splice(i,1);paint();bank.get(id).focus({preventScroll:true});
-    },'builder-tile');
-    tile.setAttribute('aria-label',card.parts[id]+' · sil');
+    const tile=piece(id,e=>{
+     answer.splice(i,1);paint();
+     if(!e.detail)bank.get(id).focus({preventScroll:true});
+    });
+    tile.setAttribute('aria-label',(card.parts[id]===','?'Vergül':card.parts[id])+' · sil');
+    tile.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
     tile.addEventListener('keydown',e=>{
      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-     e.preventDefault();move(i,i+(e.key==='ArrowLeft'?-1:1));
+     e.preventDefault();place(id,i+(e.key==='ArrowLeft'?-1:1));
     });
     if(i===mark)tile.classList.add('guided');
     output.append(tile);
@@ -197,66 +254,124 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
    clear.disabled=!answer.length;
    check.disabled=answer.length!==card.parts.length;
    hint.disabled=prefix(card,answer).solved;
-   if(!answer.length)output.append(el('span','builder-placeholder','Sözlərə toxunaraq cümləni qur'));
-   feedback.textContent=message||(!answer.length?'':answer.length===1?'Silmək üçün sözə toxun':'Sıranı dəyişmək üçün sözü sürüşdür');
+   count.textContent=answer.length+' / '+card.parts.length;
+   panel.classList.toggle('filled',!check.disabled);
+   if(!answer.length)output.append(el('span','builder-placeholder','Sözə toxun və ya bura sürüklə'));
+   feedback.textContent=message||(!answer.length?'':answer.length===1?'Silmək üçün sözə toxun':'Yerini dəyişmək üçün sözü tutub sürüklə');
+   if(animate)answer.forEach((id,i)=>{
+    const tile=output.children[i],old=before.get(id);
+    if(!old)return;
+    const rect=tile.getBoundingClientRect(),dx=old.left-rect.left,dy=old.top-rect.top;
+    if(!dx&&!dy)return;
+    tile.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],
+     {duration:id===moved?220:160,easing:'cubic-bezier(.2,.8,.25,1)'});
+   });
   }
-  bindMove(output,move);
-  build.append(output,tray,feedback,tools);
+  build.append(panel,tray,feedback,tools);
+  bindMove(output,tray,panel,place);
   paint();resetView(build);
  }
- function bindMove(area,move){
-  let contact=null,skip=false;
-  area.addEventListener('pointerdown',e=>{
-   if(contact||e.isPrimary===false||e.button!==0)return;
-   skip=false;
-   const tile=e.target.closest('button');if(!tile)return;
-   const tiles=Array.from(area.children),from=tiles.indexOf(tile);
-   contact={tile,tiles,from,to:from,id:e.pointerId,x:e.clientX,y:e.clientY,
-    rects:tiles.map(t=>t.getBoundingClientRect())};
-   tile.setPointerCapture(e.pointerId);
-  });
-  function locate(e){
-   const c=contact,dx=e.clientX-c.x,dy=e.clientY-c.y;
-   if(!c.drag&&Math.hypot(dx,dy)<7)return;
-   c.drag=true;
-   c.tile.classList.add('dragging');
-   c.tile.style.transform='translate('+dx+'px,'+dy+'px)';
-   let best=Infinity;
-   c.rects.forEach((rect,i)=>{
-    const distance=Math.hypot(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2);
-    if(distance<best){best=distance;c.to=i;}
-   });
-   c.tiles.forEach((t,i)=>t.classList.toggle('drop-here',i===c.to&&i!==c.from));
+ function bindMove(area,tray,panel,place){
+  const page=area.closest('.study-page');
+  let contact=null,skip=null;
+  function lift(c){
+   if(contact!==c||c.ghost||!c.tile.isConnected)return;
+   // Reordering immediately after a tap should use the settled tile positions.
+   for(const tile of area.querySelectorAll('button'))tile.getAnimations?.().forEach(a=>a.finish());
+   const rect=c.tile.getBoundingClientRect();
+   c.ghost=el('span','builder-tile builder-lift g2-surface',c.tile.textContent);
+   c.ghost.setAttribute('aria-hidden','true');
+   Object.assign(c.ghost.style,{width:rect.width+'px',height:rect.height+'px',top:rect.top+'px',left:rect.left+'px'});
+   build.append(c.ghost);
+   c.tile.classList.add('lifting');
+   c.targets=Array.from(area.querySelectorAll('button'));
+   c.from=c.targets.indexOf(c.tile);
+   c.scroll=page.scrollTop;
+   c.rects=c.targets.map(t=>t.getBoundingClientRect());
+   c.bounds=panel.getBoundingClientRect();
+   c.viewport=page.getBoundingClientRect();
+   c.reach=page.scrollHeight-page.clientHeight;
+   c.y=c.startY;c.x=c.startX;
+   track(c);
   }
-  area.addEventListener('pointermove',e=>{if(contact?.id===e.pointerId)locate(e);});
-  // Consume tile drags so a fast swipe isn't treated as a page fling
-  // whose momentum has to be stopped by the next tap.
-  area.addEventListener('touchmove',e=>{
-   if(contact?.drag&&e.cancelable)e.preventDefault();
-  },{passive:false});
+  function track(c){
+   const {x,y,bounds}=c;
+   const offset=page.scrollTop-c.scroll;
+   c.ghost.style.transform='translate3d('+(x-c.startX)+'px,'+(y-c.startY-(c.touch?30:6))+'px,0)';
+   const over=x>=bounds.left-10&&x<=bounds.right+10&&y+offset>=bounds.top-12&&y+offset<=bounds.bottom+12;
+   const hit=over?dropAt(c.rects,c.from,x,y+offset):null;
+   c.to=hit?.to;
+   const mark=hit&&c.to!==c.from?c.targets[hit.index]:null;
+   if(mark!==c.mark||hit?.after!==c.after){
+    c.mark?.classList.remove('insert-before','insert-after');
+    if(mark)mark.classList.add(hit.after?'insert-after':'insert-before');
+    c.mark=mark;c.after=hit?.after;
+   }
+   panel.classList.toggle('receiving',over);
+   // A tall exercise can extend beyond a short screen. Scroll the study
+   // container at its edges while leaving the lifted word under the finger.
+   const up=y<c.viewport.top+90&&page.scrollTop>0&&bounds.top-offset<90;
+   const down=y>c.viewport.bottom-44&&page.scrollTop<c.reach&&bounds.bottom-offset>c.viewport.bottom;
+   if((up||down)&&!c.frame)c.frame=root.requestAnimationFrame(()=>{
+    c.frame=null;
+    if(contact!==c||!area.isConnected||build.hidden)return;
+    page.scrollTop+=up?-7:7;
+    track(c);
+   });
+  }
+  function start(e){
+   if(contact||e.isPrimary===false||e.button!==0)return;
+   skip=null;
+   const tile=e.target.closest('button');
+   if(!tile||tile.disabled)return;
+   const c=contact={tile,id:e.pointerId,startX:e.clientX,startY:e.clientY,touch:e.pointerType==='touch'};
+   tile.setPointerCapture(e.pointerId);
+   c.timer=root.setTimeout(()=>lift(c),210);
+  }
+  function update(e){
+   const c=contact;if(!c||c.id!==e.pointerId)return;
+   if(!c.ghost&&Math.hypot(e.clientX-c.startX,e.clientY-c.startY)<8)return;
+   lift(c);
+   if(!c.ghost)return;
+   c.x=e.clientX;c.y=e.clientY;track(c);
+  }
   function end(e){
    const c=contact;if(!c||c.id!==e.pointerId)return;
-   if(e.type==='pointerup')locate(e);
-   contact=null;
-   c.tile.style.transform='';
-   c.tiles.forEach(t=>t.classList.remove('dragging','drop-here'));
-   if(c.drag){
-    skip=true;
-    if(e.type==='pointerup'&&c.from!==c.to){
-     // Keep the touched element alive through touchend. Removing it in
-     // pointerup can swallow the next tap on a different control.
-     const finish=()=>{if(c.tile.parentNode===area&&area.isConnected)move(c.from,c.to);};
-     if(e.pointerType==='touch')root.requestAnimationFrame(finish);else finish();
-    }
+   const drop=e.type==='pointerup';
+   if(drop)update(e);
+   contact=null;root.clearTimeout(c.timer);
+   if(!c.ghost)return;
+   skip=c.tile;
+   const origin=c.ghost.getBoundingClientRect();
+   c.ghost.remove();
+   c.tile.classList.remove('lifting');
+   c.mark?.classList.remove('insert-before','insert-after');
+   panel.classList.remove('receiving');
+   if(drop&&c.to!=null&&c.to!==c.from){
+    const finish=()=>{
+     if(c.tile.isConnected&&!c.tile.disabled&&c.targets.every((t,i)=>t===area.children[i])){
+      place(Number(c.tile.dataset.piece),c.to,origin);
+     }
+    };
+    // Keep the captured button alive through touchend on iOS.
+    if(c.touch)root.requestAnimationFrame(finish);else finish();
    }
   }
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(event,end);
-  area.addEventListener('click',e=>{
-   if(skip&&e.detail){e.preventDefault();e.stopImmediatePropagation();}
-   skip=false;
-  },true);
+  for(const zone of [area,tray]){
+   zone.addEventListener('pointerdown',start);
+   zone.addEventListener('pointermove',update);
+   for(const name of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(name,end);
+   zone.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault();});
+   zone.addEventListener('touchmove',e=>{if(contact?.ghost&&e.cancelable)e.preventDefault();},{passive:false});
+   zone.addEventListener('click',e=>{
+    if(skip&&e.detail&&skip===e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();}
+    skip=null;
+   },true);
+   zone.addEventListener('keydown',e=>{
+    if(contact&&e.key==='Escape')end({pointerId:contact.id});
+   });
+  }
  }
-
  function startChat(cards){
   cards??=deal(dialogues,study,conversation?.cards||[],3);
   conversation={cards,marks:cards.flatMap(scene=>scene.turns.map(()=>null)),hints:0,index:0,task:null};
@@ -327,5 +442,5 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
  }
  return {build:openBuild,chat:openChat};
 }
-root.SozSentenceGames={mount,lessonKeys,printed,prefix,scramble,deal};
+root.SozSentenceGames={mount,lessonKeys,printed,prefix,scramble,deal,dropAt};
 })(globalThis);

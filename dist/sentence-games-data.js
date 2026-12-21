@@ -5,9 +5,15 @@
 const sentences=[];
 function deck(level,rows){
  for(const [id,word,en,line,why,also=''] of rows){
-  const parts=line.slice(0,-1).split('|');
-  const order=parts.map((_,i)=>i);
-  const orders=[order,...also.split(' ').filter(Boolean).map(s=>Array.from(s,d=>Number(d)-1))];
+  // Alternate readings refer to the authored chunks. Expand each comma
+  // after ordering so the learner can place it independently in every reading.
+  const parts=[];
+  const chunks=line.slice(0,-1).split('|').map(chunk=>{
+   const ids=[parts.push(chunk.replace(/,$/,''))-1];
+   if(chunk.endsWith(','))ids.push(parts.push(',')-1);
+   return ids;
+  });
+  const orders=[chunks.flat(),...also.split(' ').filter(Boolean).map(s=>Array.from(s).flatMap(d=>chunks[Number(d)-1]))];
   sentences.push({key:'build:'+id,word,level,en,parts,orders,end:line.slice(-1),why});
  }
 }
@@ -76,6 +82,38 @@ deck('long',[
  ['again-until','cəhd','I’ll keep trying until I get it right.','düz|edənə|qədər|cəhd|edəcəyəm.','Edənə qədər marks the end of the effort. Cəhd edəcəyəm means “I’ll try”.'],
  ['plan','dəyişmək','If you change your mind, let me know in advance.','fikrini|dəyişsən,|mənə|əvvəlcədən|xəbər|ver.','Dəyişsən carries the condition. Xəbər ver is the everyday way to say “let me know”.','124356'],
  ['despite','oynamaq','Although we were tired, we played until the end.','yorğun|olmağımıza|baxmayaraq,|sona|qədər|oynadıq.','Olmağımıza baxmayaraq concedes the difficulty. Sona qədər means “until the end”.']
+]);
+deck('advanced',[
+ ['late-call','zəng etmək','If you think you’ll be late, call me before you leave home.','gecikəcəyini|düşünürsənsə,|evdən|çıxmazdan|əvvəl|mənə|zəng|et.','Gecikəcəyini is the thought inside düşünürsənsə. The condition ends at the comma. Çıxmazdan əvvəl gives the deadline for the call.','12634578'],
+ ['rain-stop','dayanmaq','Even if the rain stops, we won’t start until the field dries out.','yağış|dayansa da,|meydança|quruyana|qədər|oyuna|başlamayacağıq.','Dayansa da allows for the rain stopping. Quruyana qədər sets the limit on how long the players will wait.','1263457'],
+ ['game-on','bilmək','Do you know whether tomorrow’s game has been postponed because of the weather?','sabahkı|oyunun|hava şəraitinə|görə|təxirə|salınıb-salınmadığını|bilirsən?','The paired verb salınıb-salınmadığını asks “whether it has been postponed”. Oyunun names what might have been postponed.','3412567'],
+ ['early-message','çatmaq','Had you texted me earlier, I could have made it to practice on time.','mənə|bir az|tez|yazsaydın,|məşqə|vaxtında|çata|bilərdim.','Yazsaydın imagines a different past. Çata bilərdim says what would have been possible then.','23145678 12346578 23146578'],
+ ['past-door','çıxmaq','Just as I was about to leave home, I realized I’d left my keys inside.','evdən|çıxmaq|üzrə idim ki,|açarlarımı|içəridə|unutduğumu|başa|düşdüm.','Çıxmaq üzrə idim puts you on the verge of leaving. Ki introduces the sudden realization. Unutduğumu names what I realized.','12354678'],
+ ['no-matter','izah etmək','No matter how much I explained, I couldn’t get him to understand what I meant.','nə qədər|izah|etsəm də,|nə|demək|istədiyimi|ona|başa|sala bilmədim.','Nə qədər … etsəm də means “however much I did it”. Nə demək istədiyimi is the whole message I was trying to get across.','123745689'],
+ ['look-again','oxumaq','The more I read what you wrote yesterday, the better I understand why you’re worried.','dünən|yazdıqlarını|oxuduqca|niyə|narahat|olduğunu|daha yaxşı|başa|düşürəm.','Yazdıqlarını turns “what you wrote” into the object of oxuduqca. The second embedded phrase answers “what do I understand?”'],
+ ['last-bus','avtobus','Unless we leave now, we’ll miss the last bus to the city center.','indi|yola|düşməsək,|şəhərin|mərkəzinə|gedən|son|avtobusu|qaçıracağıq.','Düşməsək means “if we don’t set off”. Gedən describes the bus by where it goes.'],
+ ['speak-first','imkan','Before making a decision, we should give everyone a chance to say what they think.','qərar|verməzdən|əvvəl|hər kəsə|öz|fikrini|söyləmək|imkanı|verməliyik.','Hər kəsə marks who receives the opportunity. Fikrini söyləmək describes what that opportunity is for.','412356789'],
+ ['after-lunch','görüşmək','If the meeting ends earlier than we expect, let’s meet near the office after lunch.','iclas|gözlədiyimizdən|tez|bitsə,|nahardan|sonra|ofisin|yaxınlığında|görüşək.','The ending -dən in gözlədiyimizdən sets up a comparison with what we expect. Bitsə is the condition for the suggestion görüşək.','123478569'],
+ ['old-friend','görmək','I recognized the friend I hadn’t seen in years as soon as I heard his voice.','illərdir|görmədiyim|dostumu|səsini|eşidən|kimi|tanıdım.','Görmədiyim describes dostumu. Eşidən kimi connects hearing his voice with recognizing him immediately.','4561237'],
+ ['busy','cavab vermək','I couldn’t reply to your message because I was driving when you wrote to me.','mənə|yazanda|maşın|sürdüyüm|üçün|mesajına|cavab|verə bilmədim.','Yazanda sets the time within the reason maşın sürdüyüm üçün. Cavab vermək takes the dative mesajına.'],
+ ['choose','demək','Tell me which book you liked best out of the ones I gave you.','sənə|verdiyim|kitablardan|hansını|daha çox|bəyəndiyini|mənə|de.','Kitablardan introduces the set you’re choosing from. Hansını is the particular one you liked.'],
+ ['weather','hava','They said it would rain in the afternoon, but the sky is still clear.','dedilər ki,|günortadan|sonra|yağış|yağacaq,|amma|göy üzü|hələ də|açıqdır.','The first comma opens what was said. The second comes before amma, which introduces the contrast.','123456879'],
+ ['later','vaxt','I thought we had plenty of time, but it turned out the train had already left.','elə|bilirdim ki,|hələ|çox|vaxtımız var,|sən demə,|qatar|artıq|gedibmiş.','Sən demə introduces a surprise. Gedibmiş tells us the speaker discovered the train had already left.','123456879'],
+ ['evening','ev','When I got home in the evening, I saw that someone had forgotten to turn off the light.','axşam|evə|çatanda|gördüm ki,|kimsə|işığı|söndürməyi|unudub.','Gördüm ki introduces what I discovered on arriving. Kimsə is an unidentified person.'],
+ ['lesson','soruşmaq','Instead of pretending you understand everything, ask about the parts you don’t understand.','hər şeyi|başa düşmüş|kimi|davranmaq|əvəzinə|başa düşmədiyin|yerləri|soruş.','Başa düşmüş kimi davranmaq means “to act as if you’ve understood”. Əvəzinə follows the entire action you’re replacing.'],
+ ['schedule','dəyişmək','If they change the practice time again, please let us know as soon as you find out.','məşqin|vaxtını|yenə|dəyişsələr,|zəhmət olmasa,|bilən|kimi|bizə|xəbər ver.','Dəyişsələr leaves the decision to others. Bilən kimi tells the listener how soon to pass the news along.','312456789'],
+ ['which-route','yol','I asked the driver which way we should go to avoid getting stuck in traffic.','tıxacda|qalmamaq|üçün|hansı|yolla|getməli olduğumuzu|sürücüdən|soruşdum.','Qalmamaq üçün gives a negative purpose. Getməli olduğumuzu embeds “we should go” in the question. Sürücüdən marks whom I asked.','71234568'],
+ ['speaking','danışmaq','The more I talk to people in Azerbaijani, the less afraid I am of making mistakes.','insanlarla|azərbaycanca|danışdıqca|səhv|etməkdən|daha az|qorxuram.','Danışdıqca links two gradual changes. Qorxmaq takes -dən, so the action you fear becomes səhv etməkdən.','2134567'],
+ ['wrong-stop','düşmək','It wasn’t until I got off the bus that I realized I was at the wrong stop.','yalnız|avtobusdan|düşəndən|sonra|səhv|dayanacaqda|olduğumu|anladım.','Yalnız focuses on the timing. Düşəndən sonra tells us when the realization finally came.'],
+ ['reminder','yad','If I forget to bring the disc tomorrow, remind me before I leave the house.','sabah|diski|gətirməyi|unutsam,|evdən|çıxmazdan|əvvəl|yadıma|sal.','Gətirməyi turns “to bring” into the object of unutsam. Yadıma sal literally asks you to put it back in my memory.','213456789'],
+ ['waited-long','gözləmək','We waited for him for so long that by the time he came, the game was over.','onu|o qədər|gözlədik ki,|o|gələndə|oyun|artıq|bitmişdi.','O qədər … ki introduces a result. Bitmişdi puts the end of the game before his arrival.','12345768'],
+ ['team','kömək etmək','Had my teammates not helped me, I wouldn’t have managed to finish the game.','komanda|yoldaşlarım|mənə|kömək|etməsəydilər,|oyunu|başa|çatdıra|bilməzdim.','Etməsəydilər imagines the help being absent. Başa çatdıra bilməzdim expresses what I would have been unable to finish.','312456789'],
+ ['find-address','yazmaq','Could you write down how to get from the station to the place where we’re meeting?','vağzaldan|görüşəcəyimiz|yerə|necə|getməli|olduğumu|yaza|bilərsən?','Görüşəcəyimiz describes a future meeting place. The embedded question ends with olduğumu, showing that I’m the one making the trip.','23145678'],
+ ['recheck','yoxlamaq','Before sending the message, I checked again to see whether I’d written the address correctly.','mesajı|göndərməzdən|əvvəl|ünvanı|düz|yazıb-yazmadığımı|bir də|yoxladım.','Yazıb-yazmadığımı makes a yes-or-no question the object of yoxladım. Bir də here means “one more time”.','12374568'],
+ ['night','yatmaq','Even though I went to bed early last night, I could barely get up this morning.','dünən|axşam|tez|yatsam da,|bu gün|səhər|güclə|ayağa|qalxdım.','Yatsam da sets up an expectation. Güclə describes how hard it was to do the opposite of what you would expect.'],
+ ['team-plan','oynamaq','We still haven’t decided who will play in my place if I can’t make it tomorrow.','sabah|gələ|bilməsəm,|mənim|yerimə|kimin|oynayacağına|hələ|qərar verməmişik.','Kimin is the subject inside the clause. Oynayacağına ends in the dative because qərar vermək takes a decision about something.','123645789'],
+ ['directions','başa düşmək','If you don’t understand what I’m saying, tell me so that I can explain it another way.','nə|dediyimi|başa|düşmürsənsə,|mənə|de ki,|başqa|cür|izah edim.','Nə dediyimi is what you don’t understand. De ki introduces the purpose of telling me. İzah edim is what I can then do.'],
+ ['home-late','gəlmək','If you know what time you’ll get home, let me know so I won’t worry.','evə|saat|neçədə|gələcəyini|bilirsənsə,|mənə|xəbər ver ki,|narahat|olmayım.','Gələcəyini closes the question inside bilirsənsə. The final olmayım expresses the result you want to prevent.','231456789']
 ]);
 const dialogues=[];
 function scene(id,title,person,word,first,second,ending){
