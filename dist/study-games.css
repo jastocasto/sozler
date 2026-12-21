@@ -149,3 +149,7 @@
  .game-contrast { font-size:.97rem; padding-top:4px; }
  .game-contrast p[lang=en] { font-size:.84rem; }
 }
+/* Allow the non-native border layer to sample the final tile color on selection. */
+@supports not (corner-shape:squircle) {
+ .pair-tile { transition-property:color; }
+}

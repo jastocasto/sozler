@@ -9,7 +9,6 @@
  --app-font:Inter,"Segoe UI",system-ui,sans-serif;
  --word-font:Georgia,"Times New Roman",serif;
  --app-corner:squircle;
- --app-corner-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M24 0H40C64 0 64 0 64 24V40C64 64 64 64 40 64H24C0 64 0 64 0 40V24C0 0 0 0 24 0Z'/%3E%3C/svg%3E");
  --word-card-size:23px;
  --word-display-size:clamp(1.65rem,5vw,2.5rem);
  --action-text-size:.875rem;
@@ -31,18 +30,27 @@
 }
 /* A rounded rectangle gets the shared curve even on a newly added screen.
    True circles, including the clock and SVG atlas glyphs, retain their geometry. */
-:where(*) { corner-shape:var(--app-corner); }
+:where(*),:where(*)::before,:where(*)::after { corner-shape:var(--app-corner); }
 :where(.is-circle,.study-library-dot,.rating-dot,.practice-checkmark,.line-swatch,.loading-orbit,
- .interpret-switch,.vocab-details-button,.tense-step-buttons button,#pictureNext,.close-button) { corner-shape:round; }
+ .interpret-switch,.vocab-details-button,.tense-step-buttons button,#pictureNext,.close-button),
+:where(.map-key,.map-legend span,.region-directory button,.interpret-panel label,.vocab-new,
+ .bible-edit-state,.time-reference li,.game-review-row.needs-practice strong,.meaning-context,.route-type)::before,
+:where(.atlas-leader,.bible-picker-dot,.study-map-rating button,.vocab-drop-targets [data-current])::after { corner-shape:round; }
+progress::-webkit-progress-bar { corner-shape:var(--app-corner); }
+progress::-webkit-progress-value { corner-shape:var(--app-corner); }
+progress::-moz-progress-bar { corner-shape:var(--app-corner); }
 .g2-surface { border-radius:var(--corner-size,14px); }
-@supports not (corner-shape:squircle) {
- @supports (-webkit-mask-box-image-source:none) or (mask-border-source:none) {
-  .g2-surface {
-   border-radius:0;
-   -webkit-mask-box-image:var(--app-corner-mask) 24 fill / var(--corner-size,14px) / 0 stretch;
-   mask-border:var(--app-corner-mask) 24 fill / var(--corner-size,14px) / 0 stretch;
-  }
- }
+/* Continuous-corners fallback uses a scalable SVG in the border layer.
+   Clip only artwork, never a control with a menu or an outside indicator. */
+[data-g2="face"] {
+ background-color:transparent !important;
+ border-image:var(--g2-art) 0 fill / 0 !important;
+}
+select[data-g2="face"] { -webkit-appearance:none; appearance:none; padding-inline-end:28px !important; }
+[data-g2="mask"] {
+ border-radius:0 !important;
+ -webkit-mask:var(--g2-art) center / 100% 100% no-repeat;
+ mask:var(--g2-art) center / 100% 100% no-repeat;
 }
 [data-rating="0"] { --rating:var(--mastery-hec); }
 [data-rating="1"] { --rating:var(--mastery-az); }

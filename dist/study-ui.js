@@ -180,8 +180,8 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   return list;
  }
  const icons={
-  build:'M3 5h7v5H3z M14 5h7v5h-7z M3 14h12v5H3z M19 14v5 M17 16.5h4',
-  chat:'M14 12H8l-4 3v-3H2V3h14v7 M10 15v3h6l4 3v-3h2V9h-3 M6 7h6',
+  build:'M5 4h3c3 0 3 0 3 3s0 3-3 3H5c-3 0-3 0-3-3s0-3 3-3Z M18 4h1c3 0 3 0 3 3s0 3-3 3h-1c-3 0-3 0-3-3s0-3 3-3Z M5 14h6c3 0 3 0 3 3s0 3-3 3H5c-3 0-3 0-3-3s0-3 3-3Z M20 15v4m-2-2h4',
+  chat:'M7 3h4c5 0 5 0 5 5s0 5-5 5H9l-5 4v-4c-2 0-2 0-2-5s0-5 5-5Z M19 8c3 0 3 0 3 5s0 5-2 5v4l-5-4h-2c-3 0-3 0-3-2 M6 8h6',
   pairs:'M3 4h6v6H3z M15 14h6v6h-6z M9 7c5 0 1 10 6 10 M3 14h6v6H3z M15 4h6v6h-6z',
   forms:'M3 5h18 M3 10h7 M14 10h7 M3 15h6 M13 17l3 3 5-6',
   wheel:'M12 6a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM4 14a2 2 0 1 0 0-4 2 2 0 1 0 0 4Zm16 0a2 2 0 1 0 0-4 2 2 0 1 0 0 4Zm-8 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5.5 10.5l5-5m3 0 5 5m0 3-5 5M4.3 14a8 8 0 0 0 5.7 5.7',
