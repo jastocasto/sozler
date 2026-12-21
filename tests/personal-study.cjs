@@ -44,7 +44,11 @@ assert.equal($('studyHeading').textContent,'gözəl');
 assert($('studyPracticeContent').textContent.includes('What does this word mean?'));
 
 tab('home');
-assert.equal($('studyToday').querySelectorAll('.desk-tile').length,14);
+assert.equal($('studyToday').querySelectorAll('.desk-tile').length,15);
+$('studyToday').querySelector('.desk-driving .desk-tile').click();
+assert.equal($('studyHeading').textContent,'Sürücülük imtahanı');
+assert($('studyDriving').querySelectorAll('.driving-tile').length>0);
+tab('home');
 assert(!$('studyToday').querySelector('.desk-banks,.desk-progress,.desk-media,.desk-practice,.desk-translate'));
 go('#study/media');
 assert.equal($('studyMediaContent').querySelector('[target="_blank"]').rel,'noopener noreferrer');
