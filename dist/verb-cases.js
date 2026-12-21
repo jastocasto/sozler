@@ -75,6 +75,12 @@
    }
    return;
   }
+  const drills=root.SozFormPractice?.items.filter(item=>item.verb===entry.word)||[];
+  if(drills.length){
+   const play=append(section,'a','Formanı seç · bu fellə məşq et','az');
+   play.className='verb-game-link';
+   play.href='#study/forms/'+encodeURIComponent(entry.word);
+  }
   for(const frame of entry.frames){
    const line=append(section,'div','');line.className='verb-pattern';
    const slots=frame.split('+');
@@ -88,6 +94,12 @@
    for(const slot of slots){
     const [, ,name,note]=forms[slot];
     append(line,'small',name+' · '+note);
+   }
+   const sample=drills.find(item=>item.slot===frame);
+   if(sample&&!matching.some(row=>row[1]===sample.az)){
+    const pair=append(line,'div','');pair.className='verb-pattern-example';
+    append(pair,'p',sample.az,'az');
+    append(pair,'small',sample.en,'en');
    }
    for(const [,az,en,ref] of matching){
     const example=append(line,'div','');example.className='verb-pattern-example';
@@ -107,5 +119,5 @@
    render(body,entry);
   }
  }
- root.SozVerbCases={forWord,cue,render,showPanel};
+ root.SozVerbCases={forWord,cue,render,showPanel,slotName:slot=>forms[slot][2],question:slot=>forms[slot][0]};
 })(globalThis);

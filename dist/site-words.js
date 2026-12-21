@@ -33,6 +33,7 @@ function index(){
   passage(row.az,{label:'Study'});
   for(const variant of row.accept||[])passage(variant,{label:'Study'});
  }
+ for(const row of root.SozFormPractice?.items||[])passage(row.az,{label:'Formanı seç'});
  for(const row of root.SozClozeItems||[])passage(row.sentence.replace('___',row.answer),{label:'Study'});
  for(const pattern of root.SozStudyPatternData||[])for(const ex of pattern.examples||[])
   for(const k of ['side','main','sideAz','mainAz'])passage(ex[k],{label:'Study'});

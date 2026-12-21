@@ -157,7 +157,7 @@ function bindDial(dial,{begin,preview,submit,shuffle,tick,enabled}){
  return {reset,arrange,keydown,cancelStroke(){if(contact)reset();}};
 }
 
-function mount({host,model,openWord,navigate}){
+function mount({host,model,openWord,navigate,games}){
  const find=selector=>host.querySelector(selector);
  const answers=game.answerIndex(model);
  const dial=find('.wheel-dial'),play=find('.wheel-play'),results=find('.wheel-results');
@@ -434,7 +434,7 @@ function mount({host,model,openWord,navigate}){
   }
   const base=node?.w||form.base.w;
   const label=base===word?'Kainatda aç':'«'+base+'» sözünü Kainatda aç';
-  showPanel(word,meaning,button(label,()=>{dismiss();openWord(base);},'wheel-main g2-surface'));
+  showPanel(word,meaning,games.saveButton(base),button(label,()=>{dismiss();openWord(base);},'wheel-main g2-surface'));
   load();
  }
  function showAnswers(missed){
@@ -473,6 +473,10 @@ function mount({host,model,openWord,navigate}){
   find('#wheelHits').textContent='Tapdıqların ('+total+')';
   find('#wheelMisses').textContent='Qaçırdıqların ('+(round.words.size-total)+')';
   find('#wheelShared').textContent='';
+  const missed=[...round.words].filter(w=>!round.found.has(w)&&answers.headword(w));
+  const practice=find('#wheelPractice');
+  practice.hidden=missed.length<2;
+  practice.onclick=()=>games.fromWheel(missed);
   showAnswers(!total);
   host.closest('.study-page').scrollTop=0;
   heading.focus({preventScroll:true});

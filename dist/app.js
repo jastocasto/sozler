@@ -794,12 +794,12 @@ function mapFromStudy(word,readingPage){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const wheel=screen==='wheel',comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
- back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!wheel;
+ const game={wheel:'Söz halqası',pairs:'Söz cütləri',forms:'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!game;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
-  back.lang=wheel||phraseRoute||comparison||bibleRoute?'az':'en';
-  back.textContent=wheel?'← Söz halqası':readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':bibleRoute?'← Müqəddəs Kitab':'← Back to cards';
+  back.lang=game||phraseRoute||comparison||bibleRoute?'az':'en';
+  back.textContent=game?'← '+game:readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':bibleRoute?'← Müqəddəs Kitab':'← Back to cards';
  }
  setRoute('#w='+encodeURIComponent(node.w));
  showMap(false);select(node,true,false);

@@ -128,6 +128,28 @@ function scoreWord(round,word) {
 
 // Compact renderings of longer definitions in the bilingual dictionary.
 const gameGlosses = {
+ 'ad':'name, noun',
+ 'axı':'after all, but',
+ 'böyük':'big, adult, elder',
+ 'çevrilmək':'to turn, to become, to be translated',
+ 'demək':'to say, to mean',
+ 'domen':'domain',
+ 'düşmək':'to fall, to get off, to descend',
+ 'əmin':'sure, certain',
+ 'ən':'most',
+ 'ərazi':'area, territory',
+ 'ətraflı':'in detail, detailed',
+ 'həyat':'life',
+ 'idi':'was, were',
+ 'ikinci':'second',
+ 'qarşı':'opposite, against, toward',
+ 'sağ':'right, healthy, alive',
+ 'sovet':'council, Soviet',
+ 'şey':'thing, object',
+ 'uşaq':'child, kid',
+ 'xarici':'foreign, external',
+ 'xətti':'linear',
+ 'zaman':'time, era, tense',
  'ağıl':'reason, sound judgment, animal pen',
  'amilofil':'starch-storing plant',
  'barsil':'member of the Barsil people',
@@ -253,7 +275,7 @@ function spelling(letters,path) {
  return path.map(index=>letters[index]).join('');
 }
 
-const api={minWordLength,isWord,letterKey,letterSubsets,makeDeck,rearrange,fits,answerIndex,deal,scoreWord,shortMeaning,centers,hit,step,trace,spelling};
+const api={minWordLength,isWord,letterKey,letterSubsets,makeDeck,shuffle,rearrange,fits,answerIndex,deal,scoreWord,shortMeaning,centers,hit,step,trace,spelling};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.SozWordWheel=api;
 })(typeof window!=='undefined'?window:globalThis);
