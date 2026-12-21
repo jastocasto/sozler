@@ -2,7 +2,7 @@
 // An Azerbaijani idiom is found in any tense, person and possessor (başımı itirdim,
 // ürəyin yanmasın), and the plain wording takes the same tense, person and possessor.
 import * as conjugation from '../conjugation-engine.js?v=6c8a3da80ae90327';
-import {azerbaijaniIdioms,englishIdioms} from './idioms-data.js?v=fa2c0e4699d5f879';
+import {azerbaijaniIdioms,englishIdioms} from './idioms-data.js?v=613d24c47d98f884';
 
 const engine=globalThis.ConjugationEngine||conjugation.default;
 const ROWS=engine.rows.map(row=>row.id);
@@ -114,6 +114,8 @@ function predicateOf(word,base){
  const lower=azLower(word);
  if(!lower.startsWith(base)||lower===base)return null;
  const rest=lower.slice(base.length);
+ // After a vowel the past needs a buffer y (nitoydu). Bare -du is the spoken present (nitodur).
+ if(/[aəıioöuü]$/u.test(base)&&/^d[ıiuü]$/u.test(rest))return {past:false,person:3};
  for(const [pattern,read] of PREDICATE){const m=pattern.exec(rest);if(m)return read(m);}
  return null;
 }

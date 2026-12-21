@@ -1,5 +1,5 @@
 // Lexical transfer uses the same declensions and finite forms as the study screens.
-import {lexicon,memory,names} from './lexicon-data.js?v=3622638b73fd4dd9';
+import {lexicon,memory,names} from './lexicon-data.js?v=97e8c114bfe294b7';
 import * as azVerbs from '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as enVerbs from '../conjugation-english.js?v=c308cdab4d85715e';
 import * as nouns from '../morphology.js?v=65a86dea8f66ce81';

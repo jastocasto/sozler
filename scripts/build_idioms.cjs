@@ -91,7 +91,7 @@ function compilePlain(plain){
 const proofFor=(from,senseAz,senseEn)=>({scope:'sense',language:'az',from,editorial:true,senseAz,senseEn,refs:[]});
 function buildAzerbaijani(rows,byWord,known){
  const entries=[],edges=[],rules=[];
- for(const [phrase,pos,az,en,plain,exAz,exEn,register,sure,syn,where] of rows){
+ for(const [phrase,pos,az,en,plain,exAz,exEn,register,sure,syn,where,lookups] of rows){
   if(!phrase||!pos||!az||!en||!exAz||!exEn||!['high','medium'].includes(sure))throw Error('Incomplete idiom row: '+phrase);
   const word=lower(phrase);
   const tokens=word.split(/\s+/u);
@@ -101,6 +101,7 @@ function buildAzerbaijani(rows,byWord,known){
   const fresh=!known.has(word);
   if(fresh){
    const entry={word,pos,az,en,senses:[],sources:[],register,example:[exAz,exEn]};
+   if(lookups)entry.aliases=lookups.split(',').map(s=>lower(s.trim())).filter(Boolean);
    entry.usage=sure==='medium'?'Süni intellektin yazdığı ifadə; mənası və işlənməsi hələ dəqiqləşdirilməlidir.':'Süni intellektin yazdığı ifadə; mənbə ilə yoxlanılmalıdır.';
    entries.push(entry);
    known.add(word);
@@ -247,7 +248,7 @@ function main(){
  const previous=(data.idioms?.entries||[]).map(e=>e.word);
  const {words:known,byWord,model}=existingHeadwords(previous);
  for(const [key,layer] of Object.entries(data))if(key!=='idioms'&&layer&&Array.isArray(layer.entries))for(const e of layer.entries)known.add(lower(e.word));
- const az=buildAzerbaijani(readRows('idioms.txt',11),byWord,known);
+ const az=buildAzerbaijani(readRows('idioms.txt',12),byWord,known);
  const english=buildEnglish(readRows('english.txt',3));
  const ownLinks=new Set((data.idioms?.edges||[]).map(([a,b])=>[a,b].sort().join('|')));
  const links=buildLinks(readRows('links.txt',4),model,ownLinks,new Set(az.entries.map(e=>e.word)));

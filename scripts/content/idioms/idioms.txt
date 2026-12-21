@@ -1,6 +1,6 @@
 # Idioms, set phrases and everyday slang. AI-written from general knowledge; every row needs the owner's review.
 # Fields separated by " | ":
-# phrase | pos | Azerbaijani meaning | English meaning | plain wording for the interpreter | example (az) | example (en) | register | sure | synonyms (comma list) | where
+# phrase | pos | Azerbaijani meaning | English meaning | plain wording for the interpreter | example (az) | example (en) | register | sure | synonyms (comma list) | where | optional search aliases (comma list)
 # plain: a plainer Azerbaijani wording the interpreter reads in place of the idiom, in the same tense and person.
 #   {lemma:case} or {lemma/soft:case} or {lemma/drop:case} is a possessive noun that takes the idiom's owner (mənim, sənin ...).
 #   {pron:acc} / {pron:dat} is the owner as a pronoun (məni, mənə ...). Empty: the interpreter leaves the idiom as it is.
@@ -251,3 +251,5 @@ siz allah | interjection | (Danışıq) Yalvarış, xahiş bildirir: «Allah xat
 sən allah | interjection | (Danışıq) Bir nəfərə yalvarış, xahiş: «Allah xatirinə». | please, for God's sake (to one person) | xahiş edirəm | Sən Allah, mənə zəng elə. | Please call me. | colloquial | high | siz allah |
 sən öl | interjection | (Danışıq) And: «sənin canına and olsun», sözün doğruluğunu təsdiqləmək üçün deyilir; sual kimi «doğrudan?», xahiş kimi «yalvarıram». | I swear (on your life); really?; please, I beg you | and olsun | Sən öl, düz deyirəm. | I swear I'm telling the truth. | colloquial | high | and içmək |
 başı çatmaq | verb | (Danışıq, çox vaxt inkarda) Bir şeyi anlamağa ağlı yetmək; «başı çatmır» – anlamır, ağlı kəsmir. | to have the wits to understand; (in the negative) not to get it | {ağıl/drop:nom} çatmaq | Onun başı bu işlərə çatmır. | He doesn't get these things. | colloquial | medium | ağlı kəsmək |
+nito | adjective | (Danışıq dili, rusca «не то» ifadəsindən) Qəribə, gözlənildiyi kimi olmayan, adamda «nəsə düz deyil» hissi yaradan. | not quite right, a little off, odd | qəribə | Bu işdə nəsə nito var. | Something’s off about this. | colloquial | high | qəribə | | ni to, ne to, не то, nitodu, nitodur
+nito olmaq | verb | (Danışıq dili) Özünü narahat və ya pis hiss etmək, bir hadisəyə görə pərt olmaq. | to feel bad, uneasy or awkward about something | pis olmaq | Ad gününü unutduğuma görə çox nito oldum. | I felt really bad about forgetting your birthday. | colloquial | high | kefi pozulmaq | | nito oldum, ni to olmaq

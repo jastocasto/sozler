@@ -1,12 +1,12 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=ae8f11a653a244ac';
-export {messageSpans,chatClause,communityTitle} from './conversation.js?v=e41b1611654689e3';
+export {messageSpans,chatClause,communityTitle} from './conversation.js?v=9f4b28e03ba07c9e';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b28fdb207ef0fc1';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=c5326fffa8380cc9';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=0bb946e20e30ce57';
 import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=87437ae481fd1ea0';
 
 // Translate clear idioms through plainer wording in the source language. The

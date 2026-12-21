@@ -5,6 +5,8 @@ const { boot } = require('./galaxy-harness.cjs');
 const { model, $, input, window } = boot({ reduced: true });
 model.ensureText();
 for (const [query, word] of [
+  ['Nito', 'nito'], ['ni to', 'nito'], ['ne to', 'nito'], ['не то', 'nito'], ['nitodu', 'nito'],
+  ['nito oldum', 'nito olmaq'], ['nito oldun', 'nito olmaq'],
   ['əks olunmaq', 'əks olunmaq'], ['əks olunub', 'əks olunmaq'],
   ['əks olmaq', 'əks olmaq'], ['əks etdirilmək', 'əks etdirilmək'],
   ['əks elətdirmək', 'əks etdirmək'], ['eks   eletdirmek', 'əks etdirmək'],
@@ -37,6 +39,14 @@ assert(passive.definitionSources.some(ref => ref.url.endsWith('madde-29.md')));
 assert(opposite.definitionSources.some(ref => ref.url.endsWith('2004-07-12-93.md')));
 
 const linked = (a, b, type) => model.related(a).some(({node, edge}) => node.w === b && edge.type === type);
+const nito = model.byWord.get('nito');
+assert.equal(nito.definitionRegister, 'colloquial');
+assert.match(nito.en, /not quite right/);
+assert.match(nito.az, /nəsə düz deyil/);
+assert(linked(nito, 'qəribə', 'syn'));
+assert(linked(nito, 'nito olmaq', 'root'));
+assert.match(model.byWord.get('nito olmaq').en, /feel bad/);
+assert.equal(window.SozPhraseBook.find('nese nito var').anchor, nito.w);
 assert(linked(passive, active.w, 'root'));
 assert(linked(passive, 'əksolunma', 'root'));
 assert(linked(passive, 'əks etdirilmək', 'syn'));

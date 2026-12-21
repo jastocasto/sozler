@@ -46,7 +46,7 @@ function sentenceCase(text,lang,known=()=>false,weight=()=>-1,kept=()=>false){
  });
 }
 export async function spelling(text,lang){
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=83579fa6c8334d75');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=ea5c3281b3595f95');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
@@ -87,6 +87,8 @@ export async function spelling(text,lang){
  return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;
 }
 const groups=[
+ // The Azerbaijani keyboard reader transcribes Cyrillic «не то» as «nə to».
+ ['nito','ni_to ne_to не_то nə_to'],
  ['məncə','ya_dumayu ya_dumaiu ja_dumaju mne_kazhetsya mne_kajetsya'],['bilmirəm','ya_ne_znayu ya_ne_znaiu ya_ne_znaju ja_ne_znaju ne_znaju'],
  ['başa düşmürəm','ne_ponimayu ya_ne_ponimayu ne_ponimaiu'],['başa düşdüm','ya_ponyal ya_ponyala ya_ponial ya_poniala'],
  ['istəyirəm','ya_xochu ya_hochu ya_khochu'],['istəmirəm','ya_ne_xochu ya_ne_hochu ne_xochu ne_hochu'],

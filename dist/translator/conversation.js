@@ -111,9 +111,44 @@ function boast(text){
  if(!parts.every(p=>p&&Object.hasOwn(boasts,p.stem)))return null;
  return parts.map(p=>be(p.who)+' '+boasts[p.stem]).join(', ');
 }
+// Russian не то describes something amiss. With a personal form of olmaq it can express discomfort.
+function nitoReading(line){
+ const body=line.replace(/[.!?]+$/u,''),end=line.slice(body.length)||'.';
+ const s=body.replace(/NITO/gu,'nito').toLocaleLowerCase('az').replace(/[ \t]+/gu,' ');
+ const question=end.includes('?');
+ const degree=amount=>amount==='bir az '?'a little ':amount?'really ':'';
+ const feeling=/^(?:(mən|sən|biz|siz|onlar) (d[əa] )?)?(bir az |çox |lap )?nito ol(du|madı)(m|n|q|nuz|nız|lar)$/u.exec(s);
+ if(feeling){
+  const [,subject,also,amount,tense,suffix]=feeling;
+  const who={m:'I',n:'you',q:'we',nuz:'you',nız:'you',lar:'they'}[suffix];
+  if(subject&&pronouns[subject]!==who)return null;
+  const negative=tense==='madı';
+  const start=question?(negative?"Didn't ":'Did ')+who+' feel':
+   who[0].toUpperCase()+who.slice(1)+(negative?" didn't feel":' felt');
+  return start+' '+degree(amount)+'bad'+(also?(negative?' either':' too'):'')+end;
+ }
+ if(question)return null;
+ if(s==='nito')return 'Not quite right'+end;
+ if(s==='nitodu'||s==='nitodur')return "It's a bit off"+end;
+ if(s==='nitoydu')return 'It was a bit off'+end;
+ if(s==='nito olmaq')return 'To feel bad or awkward'+end;
+ const situation=/^(?:(burada|burda|bu işdə) )?nəsə nito(?: var|dur|du)?$/u.exec(s);
+ if(situation)return "Something's off"+(situation[1]==='bu işdə'?' about this':situation[1]?' here':'')+end;
+ const remark=/^(bu|o) (bir az |çox )?nito(dur|du|ydu| idi)?$/u.exec(s);
+ if(remark)return (remark[1]==='bu'?'This':'That')+(['ydu',' idi'].includes(remark[3])?' seemed ':' seems ')+
+  degree(remark[2])+'off'+end;
+ const self=/^özümü (bir az |çox )?nito hiss edirəm$/u.exec(s);
+ if(self)return 'I feel '+degree(self[1])+'off'+end;
+ return null;
+}
+
 export function chatClause(text,source){
  if(source==='en')return communityTitle(text);
  const line=text.trim();
+ if(/n[iİ]to/iu.test(line)){
+  const answer=nitoReading(line);
+  if(answer)return {answer};
+ }
  if(!line||/[?\n;“”«»"]/u.test(line))return null;
  const body=line.replace(/[.!]+$/u,''),end=line.slice(body.length)||'.';
  const apology=/^(?:(məni|bizi|onu|onları) )?üzrlü say(?:ın)?$/iu.exec(body);

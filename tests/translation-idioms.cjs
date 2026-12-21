@@ -31,6 +31,12 @@ const assert=require('node:assert/strict');
  assert.equal(az('Bazarda bir xalça gözümü tutdu.'),'Bazarda bir xalça xoşuma gəldi.');
  assert.equal(az('Kimsə seçkiyə barmaq edib.'),'Kimsə seçkiyə gizlicə qarışıb.');
  assert.equal(az('Gecikdin? Eybi yoxdur.'),'Gecikdin? Problem deyil.');
+ // In a vowel-final predicate the spoken present and the past differ by a buffer y.
+ assert.equal(az('Bu nitodu.'),'Bu qəribədir.');
+ assert.equal(az('Bu nitoydu.'),'Bu qəribəydi.');
+ assert.equal(az('Çox nito oldum.'),'Çox pis oldum.');
+ assert.equal(az('Nito olmadıq.'),'Pis olmadıq.');
+ assert.equal(az('İnkoqnito rejimi.'),'İnkoqnito rejimi.');
  // Literal heads, eyes and hearts stay as they are.
  for(const text of ['Başım ağrıyır.','O, gözünü yumdu.','Həkim ürəyimi yoxladı.','Elə bil yağış yağacaq.'])assert.equal(az(text),text);
  const en=readEnglishIdioms;

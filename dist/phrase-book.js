@@ -180,6 +180,12 @@ const everyday = [
     english:'With the greatest care, as something precious',
     example:'Nənəmin məktublarını göz bəbəyi kimi qoruyuram.', translation:'I treasure my grandmother’s letters and guard them carefully.',
     sourcesToRead:[['İzahlı lüğət · bəbək','https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_1.pdf#page=262']]
+  },
+  {
+    phrase:'nəsə nito var', topic:'conversation', level:'B1', anchor:'nito', register:'Danışıq dili · sleng',
+    az:'Bir şeyin qaydasında olmadığını hiss edirsən, amma nəyin düz olmadığını dəqiq bilmirsən.',
+    english:'Something feels off.',
+    example:'Burada nəsə nito var.', translation:'Something feels off here.'
   }
 ];
 
