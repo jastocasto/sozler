@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {createModel} = require('../dist/model.js');
-const {MODEL_GLOBALS, loadLayers} = require('./layers.cjs');
+const {MODEL_GLOBALS, loadLayers, fetchJSON} = require('./layers.cjs');
 const root = path.join(__dirname, '..');
 const attributions = require('../dist/verification-attribution.json');
 const fields = ['entries', 'revisions', 'connections'];
@@ -23,11 +23,28 @@ const sandbox = vm.createContext({window:{}});
 loadLayers(sandbox);
 const args = MODEL_GLOBALS.map(name => sandbox.window[name]);
 const index = MODEL_GLOBALS.indexOf('WORD_WEB_VERIFICATION');
-const current = createModel(...args);
+// Reconstruct the actual edition boundary. Dropping just Scripture and
+// reader phrases while retaining later editions shifted verb IDs by 148.
 const historical = args.slice();
-historical[index] = {...args[index], scripture: undefined, readerPhrases: undefined, spokenUsage: undefined};
+const verification = args[index];
+historical[index] = Object.fromEntries(['excluded','overrides','status','blocked','edges','evidence','texts','meta','dictionaryEdition']
+  .map(key=>[key,verification[key]]));
+// Automatic phrase families postdate this edition. Exclude them on both sides
+// so the difference measures only the documented links being tested.
+const lexical = MODEL_GLOBALS.indexOf('WORD_WEB_ORTHOGRAPHY_LEXICAL');
+historical[lexical] = {...args[lexical], componentHomonyms: undefined};
 const active = createModel(...historical);
-for (const node of active.nodes) assert.equal(current.byWord.get(node.w).id,node.id,node.w+' keeps its ID after later additions');
+const {w,id} = fetchJSON('soz-core.json').nodes.cols;
+const published = new Map(w.values.map((word,i)=>[word,id.values[i]]));
+for (const node of active.nodes) assert.equal(published.get(node.w),node.id,node.w+' keeps its ID after later additions');
+// Check every subsequent layer against its allocated ID in the shipped app.
+const firstNewId=active.nodes.reduce((max,n)=>Math.max(max,n.id),-1)+1;
+let nextId=firstNewId;
+for(const name of ['scripture','readerPhrases','verbFamilies','spokenUsage','poetry','everydayTerms','trafficLaw',
+                   'compoundVerbs','spokenLoanwords','idioms','usageSupplement']){
+  for(const {word} of verification[name].entries)assert.equal(published.get(word),nextId++,name+' '+word);
+}
+assert.equal(nextId-firstNewId,published.size-active.nodes.length);
 const priorArgs = historical.slice();
 priorArgs[index] = {...historical[index], dictionaryEdition: undefined};
 const prior = createModel(...priorArgs);
@@ -42,10 +59,12 @@ for (const {word} of edition.revisions) assert(prior.byWord.has(word));
 for (const entry of [...edition.entries, ...edition.revisions]) {
   const node = active.byWord.get(entry.word);
   assert.equal(node.az, entry.az);
-  assert.equal(node.en, entry.en);
+  // The display layer shortens the six action nouns in this edition.
+  const en = entry.en.replace(/^the act of (?=[a-z]+ing\b)/u, '');
+  assert.equal(node.en, en, entry.word);
   assert.equal(node.pos, entry.pos);
   assert.equal(node.definitionAuditStatus, 'source-compared');
-  assert.equal(JSON.stringify(node.bilingualSenses), JSON.stringify([{az: entry.az, en: entry.en}, ...entry.senses]));
+  assert.equal(JSON.stringify(node.bilingualSenses), JSON.stringify([{az: entry.az, en}, ...entry.senses]));
   assert.equal(JSON.stringify(node.definitionSources), JSON.stringify(entry.sources));
   assert.equal(node.definitionRegister, entry.register);
   assert.equal(JSON.stringify(node.definitionExample), JSON.stringify(entry.example));
