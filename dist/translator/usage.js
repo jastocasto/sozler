@@ -1,9 +1,10 @@
 // Only complete readings can replace the translator's normal clause analysis.
 // Keep the exercise parameters beside the reading so the learner can edit it.
+import '../time-language.js?v=4f9bc9f4ec6f0257';
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
-import '../reading-matches.js?v=60330d3de8746d59';
+import '../reading-matches.js?v=20c46b9e145cb5d9';
 import * as caseModule from '../case-sentences.js?v=86b41e569bbab2c7';
-import {examples} from './usage-data.js?v=d5f40aa60efc681b';
+import {examples} from './usage-data.js?v=91f57e567ca3e9ef';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');
@@ -12,9 +13,9 @@ const cleanAz=s=>s.replace(/^o, /u,'o ').replace(/^burda /u,'burada ').replace(/
 let index;
 function prepare(azKey){
  const azIndex=new Map(),enIndex=new Map();
- function add(az,en,word,sense,exercise){
+ function add(az,en,word,sense,exercise,phrase){
   const q=az.endsWith('?')?'?':'';
-  const item={az:strip(az),en:strip(en),word,sense,exercise};
+  const item={az:strip(az),en:strip(en),word,sense,exercise,phrase};
   const a=cleanAz(azKey(item.az))+q,e=enKey(item.en)+q;
   // In English, you can be singular or plural. Resolve in a stable order.
   if(!azIndex.has(a))azIndex.set(a,item);
@@ -33,7 +34,7 @@ function prepare(azKey){
    if(item.command)add(...item.command,verb,undefined,params);
   }
  }
- for(const [word,sense,az,en] of examples)add(az,en,word,sense);
+ for(const [word,sense,az,en,,phrase] of examples)add(az,en,word,sense,undefined,phrase);
  // A few productive contrasts: an inflected word may have a completely
  // different dictionary reading when the words around it change.
  for(const [noun,object] of [
@@ -68,6 +69,12 @@ export function usage(body,lang,end,azKey){
  index??=prepare(azKey);
  const key=lang==='az'?cleanAz(azKey(body)):enKey(body);
  const item=index[lang]?.get(key+(end.includes('?')?'?':''));
+ // A marked Azerbaijani variant can be studied in both languages without
+ // becoming the default greeting or register when translating from English.
+ if(lang==='en'&&item?.word==='əsənlik'){
+  const common=globalThis.SozReadingMatches.translate(body,lang,end);
+  if(common)return common;
+ }
  if(item)return {...item,az:item.az+end,en:item.en+end};
  return globalThis.SozReadingMatches.translate(body,lang,end);
 }

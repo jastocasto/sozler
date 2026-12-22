@@ -19,6 +19,33 @@ const recipients=[
  ['qonşuya','my neighbor'],['müəllimə','the teacher'],['hamıya','everyone'],['dostlarıma','my friends']
 ];
 const frames=[
+ ['quş qoymaq',null,'tick','ticked',[
+  ['xanaya quş','the box'],['bu xanaya quş','this box'],['adımın qarşısına quş','the box next to my name']]],
+ ['yox saymaq',null,'ignore','ignored',[
+  ['məni yox','me',0],['səni yox','you',1],['bizi yox','us',3],['onları yox','them',5],
+  ['xəbərdarlığı yox','the warning'],['bildirişi yox','the notification'],['bildirişləri yox','the notifications']]],
+ ['yadda saxlamaq','save','save','saved',[
+  ['faylı yadda','the file'],['sənədi yadda','the document'],['dəyişiklikləri yadda','the changes']]],
+ ['yadda saxlamaq',null,'remember','remembered',[
+  ['bu sözü yadda','this word'],['adını yadda','your name'],['bunu yadda','this']]],
+ ['əlaqə saxlamaq',null,'contact','contacted',[
+  ['mənimlə əlaqə','me',0],['səninlə əlaqə','you',1],['bizimlə əlaqə','us',3],
+  ['tərtibatçı ilə əlaqə','the developer'],['müəllimlə əlaqə','the teacher']]],
+ ['ləğv etmək',null,'cancel','canceled',[
+  ['görüşü ləğv','the meeting'],['sifarişi ləğv','the order'],['məşqi ləğv','practice']]],
+ ['quraşdırmaq',null,'install','installed',[
+  ['proqramı','the program'],['tətbiqi','the app'],['yeniləməni','the update']]],
+ ['quraşdırmaq','assemble','assemble','assembled',[['masanı','the desk'],['stulu','the chair']]],
+ ['yenidən başlatmaq',null,'restart','restarted',[
+  ['telefonu yenidən','the phone'],['kompüteri yenidən','the computer'],['proqramı yenidən','the program']]],
+ ['yeniləmək','update','update','updated',[['proqramı','the program'],['tətbiqi','the app']]],
+ ['yeniləmək',null,'refresh','refreshed',[['səhifəni','the page']]],
+ ['yapışdırmaq','paste','paste','pasted',[['mətni','the text'],['mətni bura','the text here']]],
+ ['endirmək','download','download','downloaded',[['faylı','the file'],['sənədi','the document'],['şəkli','the photo']]],
+ ['endirmək',null,'lower','lowered',[['qiyməti','the price'],['qiymətləri','the prices']]],
+ ['yükləmək','download','download','downloaded',[['faylı internetdən','the file from the internet'],['şəkli internetdən','the photo from the internet']]],
+ ['yükləmək','upload','upload','uploaded',[['faylı sayta','the file to the website'],['şəkli sayta','the photo to the website'],['sənədi serverə','the document to the server']]],
+
  ['salam vermək',null,'say','said',[
   ['salam','hello'],...recipients.map(([az,en,i])=>[az+' salam','hello to '+en,i])]],
  ['salamını almaq',null,'return','returned',[
@@ -45,6 +72,11 @@ const frames=[
 ];
 const phrases=new Map(),objects=new Map(),forms=new Map();
 function put(map,key,value){if(!map.has(key))map.set(key,value);}
+// Vowel-initial endings use ed- in etmək compounds, including polite
+// commands. The compact translator doesn't load the full conjugation table.
+function profile(stem){
+ return stem==='et'?{stem,vowelStem:'ed'}:{stem};
+}
 function prepare(){
  if(forms.size)return;
  const indexed=new Set();
@@ -53,21 +85,25 @@ function prepare(){
   const negativeCommand=stem+(verbBase.endsWith('mək')?'mə':'ma');
   for(const [az,en,target] of pairs){
    const item={word,sense,az,en,inf,target,verbBase,negativeCommand};
-   objects.set(word+'|'+azKey(az),{...item,past});
+   objects.set(verbBase+'|'+azKey(az),{...item,past});
 
    if(word!=='darıxmaq'){
-    put(phrases,'en:'+inf+' '+en,item);
+    put(phrases,'en:'+inf+' '+en,{...item,imperative:stem});
+    const polite=inflection.make(profile(stem),'imperative',4,false);
+    put(phrases,'az:'+azKey(az+' '+polite),{...item,imperative:polite,polite:true});
+    put(phrases,'en:please '+inf+' '+en,{...item,imperative:polite,polite:true});
     put(phrases,'en:to '+inf+' '+en,item);
     put(phrases,'az:'+azKey(az+' '+verbBase),item);
+    put(phrases,'az:'+azKey(az+' '+stem),{...item,imperative:stem});
     put(phrases,'az:'+azKey(az+' '+negativeCommand),{...item,command:true});
     put(phrases,"en:don't "+inf+' '+en,{...item,command:true});
    }
   }
-  if(indexed.has(word))continue;
-  indexed.add(word);
+  if(indexed.has(verbBase))continue;
+  indexed.add(verbBase);
   for(const [i,subject] of people.entries())for(const tense of ['past','future','present'])for(const negative of [false,true]){
-   const verb=inflection.make({stem},tense,i,negative);
-   forms.set(azKey(verb),{word,subject,i,tense,negative,verb});
+   const verb=inflection.make(profile(stem),tense,i,negative);
+   forms.set(azKey(verb),{verbBase,subject,i,tense,negative,verb});
   }
  }
 }
@@ -76,7 +112,25 @@ function final(item,az,en,end){
 }
 // Keep the marked greeting separate from wishes, and both from the
 // participle of əsmək. Only consume a complete known phrase or address.
-const greetings=[
+const completeReadings=[
+ ['yeniləmə','update','yeniləmə'],
+ ['güncəllənmə','update','güncəllənmə'],
+ ['yeniləmək','to update','yeniləmək','update'],
+ ['güncəlləmək','to update','güncəlləmək'],
+ ['güncəllə','update','güncəlləmək'],
+ ['tətbiq','app','tətbiq'],
+ ['uyğulama','app','uyğulama'],
+ ['quş qoymaq','to tick a box','quş qoymaq'],
+ ['yox saymaq','to ignore','yox saymaq'],
+ ['bir az əvvəl','a little while ago','bir az əvvəl'],
+ ['bir az öncə','a little while ago','bir az əvvəl'],
+ ['az qalıb','there’s not much time left','az qalmaq'],
+ ['əlçatan deyil','unavailable','əlçatan'],
+ ['iş masası','desktop','iş masası','desktop'],
+ ['iş sahəsi','workspace','iş sahəsi'],
+ ['endirmək','to download','endirmək','download'],
+ ['sayta yükləmək','to upload','yükləmək','upload'],
+ ['parollar uyğun gəlmir','the passwords do not match','uyğun gəlmək'],
  ['əsənlik','well-being','əsənlik'],
  ['hamıya salam','hello everyone','salam'],
  ['hər kəsə salam','hello everyone','salam'],
@@ -117,7 +171,7 @@ const greetings=[
  ['sabahınız xeyir, müəllim','good morning, teacher','sabahınız xeyir']
 ];
 const usagePairs={az:new Map(),en:new Map()};
-for(const [az,en,word,sense] of greetings){
+for(const [az,en,word,sense] of completeReadings){
  const row={az,en,word,sense};
  put(usagePairs.az,azKey(az),row);
  put(usagePairs.en,enKey(en),row);
@@ -129,7 +183,7 @@ for(const [who,person] of family)for(const [to,object,i] of recipients){
  put(usagePairs.az,azKey(row.az),row);
  put(usagePairs.en,row.en,row);
 }
-function salutation(body,lang,end){
+function knownReading(body,lang,end){
  const key=lang==='az'?azKey(body):enKey(body);
  if(lang==='az'){
   const match=/^(esenlikler|esenlik|salam)(?:,? +(dostlar|hamiya|her kese|usaqlar|eziz dostlar|necesen|necesiniz|necesiz))?$/u.exec(key);
@@ -158,16 +212,106 @@ function salutation(body,lang,end){
  const row=usagePairs[lang]?.get(key);
  if(row)return final(row,row.az,row.en,end);
 }
+// The person a time suits takes the dative. Keep the request, question
+// and plain statement distinct in each language.
+const plans={az:new Map(),en:new Map()};
+for(const [azTime,enTime] of [['bu vaxt','this time'],['sabah','tomorrow'],['bu gün','today'],['bu axşam','tonight'],['bazar günü','Sunday'],['şənbə günü','Saturday']]){
+ for(const [recipient,person] of recipients.slice(0,6)){
+  for(const question of [false,true])for(const negative of [false,true]){
+   if(question&&negative)continue;
+   const az=azTime+' '+recipient+' uyğun '+(negative?'gəlmir':'gəlir');
+   const en=(question?'does '+enTime+' work':enTime+(negative?' doesn’t work':' works'))+' for '+person;
+   const row={word:'uyğun gəlmək',sense:'suit',az,en};
+   const suffix=question?'?':'';
+   put(plans.az,azKey(az)+suffix,row);
+   put(plans.en,enKey(en)+suffix,row);
+  }
+ }
+}
+function arrangeTime(body,lang,end){
+ const key=lang==='az'?azKey(body):enKey(body).replace(' does not work '," doesn't work ");
+ const q=end.includes('?')||(lang==='en'&&key.startsWith('does '));
+ const row=plans[lang]?.get(key+(q?'?':''));
+ if(row)return final(row,row.az,row.en,q?'?':end);
+}
+// Relative time uses a bare unit after a number in Azerbaijani. In English
+// it changes for one vs many. Match the whole clause and leave clock times
+// ("saat beşə ... qalıb") to the clock interpreter.
+const durations=[['saniyə','second'],['dəqiqə','minute'],['saat','hour'],['gün','day'],['həftə','week'],['ay','month'],['il','year']];
+const elapsedActions=[
+ ['gəldim','I arrived'],['gəldik','we arrived'],['getdim','I left'],['getdik','we left'],
+ ['zəng etdim','I called'],['yazdım','I wrote'],['başladı','it started'],['bitdi','it ended']
+];
+let amounts;
+function numberPair(text,lang){
+ if(/^\d{1,4}$/u.test(text))return {az:text,en:text,n:Number(text)};
+ if(!amounts){
+  const basic='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  amounts={az:new Map(),en:new Map()};
+  for(let n=1;n<100;n++){
+   const az=root.SozTimeLanguage.numberWords(n);
+   const en=basic[n]||tens[Math.floor(n/10)]+(n%10?'-'+basic[n%10]:'');
+   amounts.az.set(azKey(az),{n,az,en});
+   amounts.en.set(en,{n,az,en});
+  }
+ }
+ return amounts[lang].get(text);
+}
+function duration(body,lang,end){
+ if(end.includes('?'))return;
+ const key=lang==='az'?azKey(body):enKey(body);
+ let count,unit,plural,action,ago,marker='əvvəl',aux;
+ if(lang==='az'){
+  const match=/^([a-z0-9-]+(?: [a-z]+)?) (saniye|deqiqe|saat|gun|hefte|ay|il) (once|evvel|qalib)(?: (.+))?$/u.exec(key);
+  if(!match)return;
+  count=numberPair(match[1],lang);
+  unit=durations.find(([a])=>azKey(a)===match[2]);
+  ago=match[3]!=='qalib';
+  if(match[3]==='once')marker='öncə';
+  if(match[4]){
+   action=elapsedActions.find(([a])=>azKey(a)===match[4]);
+   if(!action||!ago)return;
+  }
+ }else{
+  const match=/^(?:(.+) )?([a-z0-9-]+) (second|minute|hour|day|week|month|year)(s?) (ago|left|remaining)$/u.exec(key);
+  if(!match)return;
+  count=numberPair(match[2],lang);
+  unit=durations.find(([,e])=>e===match[3]);
+  plural=!!match[4];
+  ago=match[5]==='ago';
+  if(match[1]){
+   if(ago){
+    action=elapsedActions.find(([,e])=>enKey(e)===match[1]);
+    if(!action)return;
+   }else{
+    aux=plural?'there are':'there is';
+    if(match[1]!==aux)return;
+   }
+  }
+ }
+ if(!count||!unit||(lang==='en'&&plural!==(count.n!==1)))return;
+ const az=count.az+' '+unit[0]+' '+(ago?marker:'qalıb')+(action?' '+action[0]:'');
+ const enCount=count.en+' '+unit[1]+(count.n===1?'':'s');
+ const en=ago?(action?action[1]+' ':'')+enCount+' ago':
+  (count.n===1?'there is ':'there are ')+enCount+' left';
+ return final({word:ago?marker:'qalmaq'},az,en,end);
+}
 function translate(body,lang,end=''){
- const greeting=salutation(body,lang,end);
- if(greeting)return greeting;
+ const match=knownReading(body,lang,end)||arrangeTime(body,lang,end)||duration(body,lang,end);
+ if(match)return match;
  if(!body.includes(' ')||body.length>110)return;
  prepare();
  const key=lang==='az'?azKey(body).replace(/^o, /u,'o '):enKey(body);
  const question=end.includes('?');
  const phrase=phrases.get(lang+':'+key);
  if(phrase&&!question){
-  const {az,en,verbBase,inf,command,negativeCommand}=phrase;
+  const {az,en,verbBase,inf,command,negativeCommand,imperative}=phrase;
+  if(imperative){
+   const please=phrase.polite?'please ':'';
+   const prefix=phrase.polite&&lang==='en'?'zəhmət olmasa, ':'';
+   return final(phrase,prefix+az+' '+imperative,please+inf+' '+en,end);
+  }
   return final(phrase,az+' '+(command?negativeCommand:verbBase),(command?'Don’t ':'To ')+inf+' '+en,end);
  }
  if(lang==='az'){
@@ -180,8 +324,8 @@ function translate(body,lang,end=''){
   if(when)parts.splice(0,when[0].split(' ').length);
   const afterTime=!explicit&&when&&parts[0]===azKey(v.subject);
   if(afterTime)parts.shift();
-  const item=objects.get(v.word+'|'+parts.join(' '));
-  if(!item||item.word!==v.word||item.target===v.i)return;
+  const item=objects.get(v.verbBase+'|'+parts.join(' '));
+  if(!item||item.target===v.i)return;
   const pronoun=pronouns[v.i],aux={past:'did',future:'will',present:'do'}[v.tense];
   let english;
   if(question)english=aux+' '+pronoun+(v.negative?' not ':' ')+item.inf;
@@ -211,7 +355,7 @@ function translate(body,lang,end=''){
   const arg=predicate.slice(base.length+1);
   const pair=pairs.find(([,en,target])=>en===arg&&target!==i);
   if(!pair||pair[2]===i)continue;
-  const verb=inflection.make({stem:word.split(' ').at(-1).slice(0,-3)},tense,i,negative);
+  const verb=inflection.make(profile(word.split(' ').at(-1).slice(0,-3)),tense,i,negative);
   const p=ask&&!question?'?':end;
   const lead=people[i]+(i===2&&(pair[2]===undefined||when)?', ':' ');
   return final({word,sense},lead+(when?when[0]+' ':'')+pair[0]+' '+verb,body,p);
@@ -219,7 +363,12 @@ function translate(body,lang,end=''){
 }
 let searchIndex;
 function buildIndex(){
- const map=new Map();
+ const map=new Map([
+  ['upload',{word:'yükləmək',sense:'upload'}],
+  ['download',{word:'endirmək',sense:'download'}],
+  ['desktop',{word:'iş masası',sense:'desktop'}],
+  ['turkoman',{word:'türkman'}],['turcoman',{word:'türkman'}]
+ ]);
  for(const [word,sense,az,en,gloss] of root.SozReadingExamples){
   const reading={word,sense};
   for(const text of [azKey(az),enKey(en)])put(map,text.replace(/[.!?…]+$/u,''),reading);

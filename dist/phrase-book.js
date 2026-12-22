@@ -63,6 +63,56 @@ const everyday = [
     example:'Biri ilə salam-kalamı olmaq hələ dost olmaq demək deyil.', translation:'Being on speaking terms with someone doesn’t make you friends.'
   },
   {
+    phrase:'quş qoymaq', topic:'conversation', anchor:'quş qoymaq', register:'Gündəlik ifadə',
+    az:'Xanaya və ya siyahıda bir adın yanına işarə qoyursan. «Quş» burada işarənin adıdır.',
+    english:'To tick a box, put a check mark',
+    example:'Buraya quş qoymaq lazımdır?', translation:'Do I need to tick this box?'
+  },
+  {
+    phrase:'yox saymaq', topic:'conversation', anchor:'yox saymaq', register:'Gündəlik ifadə',
+    az:'Birinə və ya bir şeyə elə yanaşırsan ki, sanki heç yoxdur.',
+    english:'To ignore, act as if someone doesn’t exist',
+    example:'Bu xəbərdarlığı yox saymaq olmaz.', translation:'We can’t ignore this warning.'
+  },
+  {
+    phrase:'bir az əvvəl', topic:'plans', anchor:'bir az əvvəl', register:'Neytral', variants:['bir az öncə'],
+    az:'Bir hadisənin lap yaxın keçmişdə baş verdiyini deyirsən.',
+    english:'A little while ago',
+    example:'Bir az əvvəl zəng etdim.', translation:'I called a little while ago.'
+  },
+  {
+    phrase:'az qalıb', topic:'plans', anchor:'az qalmaq', register:'Gündəlik ifadə',
+    az:'Bir işin başlamasına və ya bitməsinə çox az vaxt qaldığını bildirirsən.',
+    english:'It’s almost time, there’s little time left',
+    example:'Oyunun başlamasına az qalıb.', translation:'The game is about to start.'
+  },
+  {
+    phrase:'uyğun gəlmək', topic:'plans', anchor:'uyğun gəlmək', register:'Neytral',
+    az:'İki şeyin bir-birinə uyğun olduğunu bildirirsən. Vaxt barədə danışanda «münasib olmaq» mənasını verir.',
+    english:'To match, to suit someone',
+    example:'Hamıya uyğun gəlmək çətindir.', translation:'It’s hard to suit everyone.',
+    senses:[{az:'Görüş vaxtını dəqiqləşdirəndə',en:'When arranging a time',example:'Bu vaxt sənə uyğun gəlir?',translation:'Does this time work for you?'}]
+  },
+  {
+    phrase:'əlaqə saxlamaq', topic:'conversation', anchor:'əlaqə saxlamaq', register:'Neytral',
+    az:'Kiməsə zəng edir, yazır və ya onunla ünsiyyəti davam etdirirsən. Kiminlə? Səninlə, onunla.',
+    english:'To get in touch, keep in touch',
+    example:'Səninlə necə əlaqə saxlamaq olar?', translation:'How can I get in touch with you?'
+  },
+  {
+    phrase:'yadda saxlamaq', topic:'conversation', anchor:'yadda saxlamaq', register:'Neytral',
+    az:'Bir şeyi unutmamaq və ya faylı sonra açmaq üçün saxlamaq.',
+    english:'To remember, to save a file',
+    example:'Bu sözü yadda saxlamaq çətindir.', translation:'This word is hard to remember.',
+    senses:[{az:'Faylla işləyəndə',en:'When working with a file',example:'Dəyişiklikləri yadda saxla.',translation:'Save the changes.'}]
+  },
+  {
+    phrase:'ləğv etmək', topic:'plans', anchor:'ləğv etmək', register:'Neytral',
+    az:'Planlaşdırılmış tədbirin və ya görüşün baş tutmayacağını bildirirsən.',
+    english:'To cancel',
+    example:'Görüşü ləğv etmək lazımdır?', translation:'Do we need to cancel the meeting?'
+  },
+  {
     phrase:'nə var, nə yox', topic:'greetings', level:'A2', anchor:'nə var, nə yox', register:'Qeyri-rəsmi',
     az:'Salamlaşanda tanış adamdan xəbər və hal-əhval soruşmaq üçün deyilir.',
     english:'What’s new? How’s it going?',
@@ -304,6 +354,14 @@ const notes = {
  'yenə də':['Neytral','Bir işin maneəyə baxmayaraq baş verdiyini və ya təkrarlandığını göstərir.']
 };
 const replies = {
+ 'quş qoymaq':['Bəli, adının qarşısına.','Yes, next to your name.'],
+ 'yox saymaq':['Onda nə edək?','What should we do then?'],
+ 'bir az əvvəl':['Bağışla, eşitmədim.','Sorry, I didn’t hear it.'],
+ 'az qalıb':['Gəlirəm, yolun o biri tərəfindəyəm.','I’m coming, I’m across the street.'],
+ 'uyğun gəlmək':['Gəl, başqa vaxt seçək.','Let’s pick another time.'],
+ 'əlaqə saxlamaq':['Mənə buradan yaza bilərsən.','You can message me here.'],
+ 'yadda saxlamaq':['Onu bir cümlədə işlət.','Use it in a sentence.'],
+ 'ləğv etmək':['Yox, sadəcə vaxtını dəyişək.','No, let’s just change the time.'],
  'əsənliklər':['Xoş gördük!','Good to see you!'],
  'xoş gördük':['Biz də sizi görməyə şadıq!','We’re glad to see you too!'],
  'salam vermək':['Bəs o səni gördü?','Did they see you?'],
@@ -411,7 +469,7 @@ const intentions = [
  ['thanks','Təşəkkür etmək','thank someone show appreciation',['çox sağ ol','çox sağ olun','təşəkkür edirəm','əlinə sağlıq']],
  ['favor','Xahiş etmək','ask a favor request help politely',['zəhmət olmasa','nə olar','heç olmasa']],
  ['accept','Razılıq vermək','accept a request agree say yes',['baş üstə','problem deyil','niyə olmasın','mən də','gələ bilərəm']],
- ['plans','Vaxtı dəqiqləşdirmək','make plans arrange a time check availability',['saat neçədə','nə vaxt','gələn var','gələ bilərəm']],
+ ['plans','Vaxtı dəqiqləşdirmək','make plans arrange a time check availability',['saat neçədə','nə vaxt','gələn var','gələ bilərəm','uyğun gəlmək','az qalıb','bir az əvvəl','ləğv etmək']],
  ['uncertain','Cavabı açıq saxlamaq','buy time hesitate maybe unsure keep plans open',['qismət olsa','dəqiq bilmirəm','nə bilim','ola bilər','bəlkə də']],
  ['check','Anladığını yoxlamaq','check understanding ask for clarification',['başa düşmədim','başa düşdüm','belə çıxır ki']],
  ['opinion','Fikir bildirmək','give an opinion I think suggest',['mənə elə gəlir','məncə','yaxşı olar','nə yalan deyim','deyəsən']],

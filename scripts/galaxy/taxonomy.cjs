@@ -14,10 +14,10 @@ region('descriptions','Təsvirlər','Descriptions','#bcb4cf',[
  group('qualities','Digər təsvirlər','Other descriptions')
 ]),
 region('actions','Hərəkətlər','Actions','#c5b082',[
- group('create','Yaratmaq və işləmək','Create & work','make|create|build|construct|produce|manufacture|repair|work|write|draw|design|sew|cut|prepare','eləmək|etmək|yaratmaq|qurmaq|işləmək|hazırlamaq|düzəltmək|yazmaq|elətdirmək|etdirmək'),
+ group('create','Yaratmaq və işləmək','Create & work','make|create|build|construct|produce|manufacture|repair|work|write|draw|design|sew|cut|prepare','eləmək|etmək|yaratmaq|qurmaq|işləmək|hazırlamaq|düzəltmək|yazmaq|elətdirmək|etdirmək|quş qoymaq'),
  group('movement','Hərəkət və yol','Move & travel','go|come|walk|run|travel|move|climb|fly|jump|swim|leave|arrive|enter|exit|turn','getmək|gəlmək|qaçmaq|gəzmək|üzmək|uçmaq|tullanmaq'),
  group('speaking','Danışmaq və eşitmək','Speak & listen','say|speak|talk|tell|ask|answer|listen|hear|call|sing|shout|whisper','danışmaq|demək|söyləmək|dinləmək|eşitmək|soruşmaq'),
- group('thinking','Düşünmək və öyrənmək','Think & learn','think|know|learn|teach|understand|remember|forget|read|study|believe|imagine|decide|consider','düşünmək|bilmək|öyrənmək|öyrətmək|anlamaq|oxumaq'),
+ group('thinking','Düşünmək və öyrənmək','Think & learn','think|know|learn|teach|understand|remember|forget|read|study|believe|imagine|decide|consider','düşünmək|bilmək|öyrənmək|öyrətmək|anlamaq|oxumaq|yox saymaq'),
  group('living','Yaşamaq və hiss etmək','Live & feel','live|breathe|sleep|wake|eat|drink|feel|love|hate|laugh|cry|grow|die|see|smell','yaşamaq|sevmək|görmək|yatmaq|yemək|içmək|gülmək|ağlamaq'),
  group('interact','Vermək və bölüşmək','Give & share','give|take|help|share|buy|sell|pay|send|receive|meet|protect|fight|win|lose|carry|bring','vermək|almaq|gətirmək|aparmaq|göndərmək|bölüşmək|öpüş göndərmək|öpüş almaq|busə etmək'),
  group('other-actions','Başqa hərəkətlər','Other actions')
@@ -59,7 +59,7 @@ region('society','Cəmiyyət','Society','#a6afbd',[
  group('economy','Pul və iqtisadiyyat','Money & economy','money|economic|economy|finance|financial|bank|credit|investment|market|trade|business|company|price|cost|profit|income|tax|currency|payment|debt','pul|iqtisadiyyat|maliyyə|bank|bazar|qiymət|gəlir|vergi')
 ]),
 region('science','Elm və texnologiya','Science & technology','#8faebc',[
- group('digital','Rəqəmsal dünya','Digital world','computer|computing|software|hardware|programming|data|algorithm|internet|network|digital|database|cyber|encryption|website','kompüter|proqram|alqoritm|internet|verilənlər|informatika'),
+ group('digital','Rəqəmsal dünya','Digital world','computer|computing|software|hardware|programming|data|algorithm|internet|network|digital|database|cyber|encryption|website','kompüter|proqram|alqoritm|internet|verilənlər|informatika|keçid sözü|yenidən başlatmaq|uyğulama|güncəlləmək|güncəllənmə|fayl sistemi|iş sahəsi'),
  group('engineering','Texnika və enerji','Technology & energy','technology|engineering|electronic|electric|electricity|energy|circuit|voltage|battery|robot|sensor|semiconductor|manufacturing','texnologiya|enerji|elektrik|elektronika|mühəndislik'),
  group('physical','Maddə və qüvvə','Matter & forces','physics|physical|chemical|chemistry|molecule|atom|element|compound|acid|metal|mineral|radiation|particle|quantum|force|gravity|magnetic','fizika|kimya|maddə|atom|molekul|qüvvə'),
  group('biology','Hüceyrə və həyat','Cells & life','biology|biological|cell|gene|genetic|dna|rna|protein|enzyme|bacteria|bacterium|microbe|organism|chromosome','biologiya|hüceyrə|gen|genetika|zülal'),
@@ -67,7 +67,7 @@ region('science','Elm və texnologiya','Science & technology','#8faebc',[
 ]),
 region('world','Məkan və zaman','Space & time','#b6b7a0',[
  group('places','Yerlər və adlar','Places & names','city|town|village|country|region|district|province|capital|republic|continent|azerbaijan|turkey|russia|iran|surname|given name|proper name','Bakı|Azərbaycan|şəhər|kənd|ölkə|yer'),
- group('time','Zaman','Time','time|day|night|morning|evening|year|month|week|hour|minute|second|century|today|tomorrow|yesterday|always|never|often|sometimes|eternal','vaxt|zaman|gün|gecə|il|saat|həmişə|daim|daima|hər vaxt|hər zaman|hər an'),
+ group('time','Zaman','Time','time|day|night|morning|evening|year|month|week|hour|minute|second|century|today|tomorrow|yesterday|always|never|often|sometimes|eternal','vaxt|zaman|gün|gecə|il|saat|həmişə|daim|daima|hər vaxt|hər zaman|hər an|bir az əvvəl|az qalmaq'),
  group('space','Məkan və istiqamət','Space & direction','space|place|position|location|direction|distance|north|south|east|west|here|there|above|below|inside|outside|near|far','məkan|istiqamət|məsafə|burada|orada'),
  group('numbers','Say və miqdar','Number & quantity','number|quantity|amount|hundred|thousand|million|billion|percent|fraction|count','say|miqdar|bir|iki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|yüz|min')
 ]),

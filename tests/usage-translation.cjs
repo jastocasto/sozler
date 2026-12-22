@@ -22,7 +22,9 @@ const cases=require('../dist/case-sentences.js');
  const batch=new Set(require('node:fs').readFileSync('scripts/content/verification/usage-review.tsv','utf8')
   .trim().split('\n').slice(1).map(row=>row.split('\t')[1]));
  const added=examples.filter(row=>batch.has(row[0]));
- assert.equal(added.length,87);
+ // The original 87 readings plus the subsequently documented ad-san sense.
+ assert.equal(added.filter(([w])=>w!=='san').length,87);
+ assert.deepEqual(added.filter(([w])=>w==='san').map(row=>row[2]),['O, sənəti ilə ad-san qazandı.']);
  for(const [,,az,en] of added){
   assert.equal(everyday(az,'az')?.en,en,az);
   assert.equal(everyday(en,'en')?.az,az,en);

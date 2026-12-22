@@ -1,6 +1,6 @@
 {
-  "version": "6654e79db426376e",
+  "version": "291ec0fc3b0b3a36",
   "files": 1242,
-  "bytes": 194344342,
+  "bytes": 194438323,
   "policy": "Offline availability requires a completed download on this device. Browser storage eviction can remove the package."
 }

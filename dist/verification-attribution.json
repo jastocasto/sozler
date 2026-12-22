@@ -299679,10 +299679,10 @@
     "source_sha256": "057dd35b995352ae597570cb7758d194a3b62de7a4849eb5bd8d2a6726042a07"
   },
   "usage_supplement": {
-    "entries": 5,
-    "revisions": 7,
-    "connections": 17,
-    "source_sha256": "17a396e3015d6041a4110796cc9856fe17d45074351d43a692848d40eaed10c6"
+    "entries": 17,
+    "revisions": 27,
+    "connections": 53,
+    "source_sha256": "f02cf5c47683e21526ed2e680d7235c4ca78bcc574526f4e363f6040e7173be2"
   },
   "spoken_loanwords": {
     "entries": 471,

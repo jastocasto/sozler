@@ -141,6 +141,393 @@
         "salam-kalamım var",
         "salam kalamim var"
       ]
+    },
+    {
+      "word": "quş qoymaq",
+      "pos": "verb",
+      "az": "Bir seçimi və ya görülmüş işi göstərmək üçün yanına işarə qoymaq.",
+      "en": "to tick a box, to put a check mark next to something",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8260-L8261"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 9200",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L9200-L9201"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 224",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 224
+        }
+      ],
+      "example": [
+        "Adının qarşısına quş qoy.",
+        "Put a check mark next to your name."
+      ],
+      "usage": "Haraya? Xananın içinə, adın qarşısına. «Xananı işarələ» də demək olar.",
+      "aliases": [
+        "quş qoy",
+        "quş qoyun",
+        "quş qoydum",
+        "quş işarəsi"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "yox saymaq",
+      "pos": "verb",
+      "az": "Kimisə və ya nəyisə nəzərə almamaq, sanki yoxmuş kimi davranmaq.",
+      "en": "to ignore, disregard, act as if someone doesn’t exist",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8255",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8255-L8256"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8260-L8261"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 51",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 51
+        }
+      ],
+      "example": [
+        "Məni niyə yox sayırsan?",
+        "Why are you ignoring me?"
+      ],
+      "usage": "Kimi, nəyi? Məni, xəbərdarlığı, bu faktı.",
+      "aliases": [
+        "yox say",
+        "yox sayma",
+        "yox sayırsan",
+        "yox saydı"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "bir az əvvəl",
+      "pos": "adverb",
+      "az": "Danışılan andan azacıq qabaq.",
+      "en": "a little while ago, a moment ago",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 118",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 118
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 549",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 549
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2248",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2248-L2249"
+        }
+      ],
+      "example": [
+        "Bir az əvvəl zəng etdim.",
+        "I called a little while ago."
+      ],
+      "usage": "«Bir az öncə» də eyni mənanı verir.",
+      "aliases": [
+        "bir az öncə",
+        "bir qədər əvvəl"
+      ]
+    },
+    {
+      "word": "az qalmaq",
+      "pos": "verb",
+      "az": "Bir işin başlanmasına və ya bitməsinə çox az vaxt qalmaq.",
+      "en": "to be almost time, to have very little time left",
+      "senses": [
+        {
+          "id": "almost",
+          "az": "Bir hadisə baş verməyə çox yaxın olmaq.",
+          "en": "to almost do something, to come close to doing something",
+          "example": [
+            "Az qaldı yıxılam.",
+            "I nearly fell."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 25
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 185",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 185
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2382",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2382-L2383"
+        }
+      ],
+      "example": [
+        "Oyunun başlamasına az qalıb.",
+        "The game is about to start."
+      ],
+      "usage": "Nəyə? Başlamasına, bitməsinə, evə çatmağa.",
+      "aliases": [
+        "az qalıb",
+        "az qalmışdı",
+        "az qaldı",
+        "az qalır"
+      ]
+    },
+    {
+      "word": "iş masası",
+      "pos": "noun",
+      "az": "Üzərində işləmək üçün istifadə olunan masa.",
+      "en": "a desk, a work table",
+      "senses": [
+        {
+          "id": "desktop",
+          "az": "Ekranda fayl və proqram nişanlarının göründüyü əsas sahə.",
+          "en": "desktop (on a computer)",
+          "example": [
+            "Faylı iş masasına köçürdüm.",
+            "I moved the file to the desktop."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 309",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L309-L310"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 9669",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L9669-L9670"
+        }
+      ],
+      "example": [
+        "Kitab iş masasının üstündədir.",
+        "The book is on the desk."
+      ],
+      "usage": "Kompüterdə «iş masası» ekranın əsas sahəsidir.",
+      "aliases": [
+        "iş masasına",
+        "iş masasını",
+        "iş masasında"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "iş sahəsi",
+      "pos": "noun",
+      "az": "İş görmək üçün ayrılmış yer və ya ekranda pəncərələri qruplaşdıran sahə.",
+      "en": "workspace, work area",
+      "senses": [
+        {
+          "id": "field",
+          "az": "Birinin çalışdığı fəaliyyət sahəsi.",
+          "en": "field of work",
+          "example": [
+            "Sənin iş sahən nədir?",
+            "What field do you work in?"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1107",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1107-L1108"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2752",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2752-L2753"
+        }
+      ],
+      "example": [
+        "Yeni iş sahəsi yaratdım.",
+        "I created a new workspace."
+      ],
+      "aliases": [
+        "iş sahələri",
+        "iş sahəsinə",
+        "iş sahəsini"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "keçid sözü",
+      "pos": "noun",
+      "az": "Bəzi proqramlarda hesaba giriş üçün tələb olunan parol.",
+      "en": "password, a term used in some interfaces",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 855",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L855-L856"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 38",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L38-L39"
+        }
+      ],
+      "example": [
+        "Keçid sözləri uyğun gəlmir.",
+        "The passwords don’t match."
+      ],
+      "usage": "Bu mənada «parol» və «şifrə» də işlənir.",
+      "aliases": [
+        "keçid sözləri",
+        "keçid sözünü"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "yenidən başlatmaq",
+      "pos": "verb",
+      "az": "Bir işi təzədən başlamaq və ya cihazı söndürüb yenidən işə salmaq.",
+      "en": "to restart, to reboot a device",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1280",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1280-L1281"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3816",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3816-L3817"
+        }
+      ],
+      "example": [
+        "Telefonu yenidən başlat.",
+        "Restart the phone."
+      ],
+      "usage": "Nəyi? Telefonu, proqramı, kompüteri.",
+      "aliases": [
+        "yenidən başlat",
+        "yenidən başladın",
+        "yenidən başlatdım"
+      ]
+    },
+    {
+      "word": "uyğulama",
+      "pos": "noun",
+      "az": "Bəzi interfeyslərdə telefon və ya kompüter proqramı üçün işlənən söz.",
+      "en": "app, application (variant used in some translations)",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2683",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2683-L2684"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 483",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L483-L484"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4844",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4844-L4845"
+        }
+      ],
+      "example": [
+        "Uyğulamanı aç.",
+        "Open the app."
+      ],
+      "usage": "Gündəlik dildə «tətbiq» və ya «proqram» deyə bilərsən.",
+      "aliases": [
+        "uyğulamalar",
+        "uyğulamanı",
+        "uyğulaması"
+      ]
+    },
+    {
+      "word": "güncəlləmək",
+      "pos": "verb",
+      "az": "Məlumatı və ya proqramı yeniləmək.",
+      "en": "to update (a variant of yeniləmək)",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3220",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3220-L3221"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3249",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3249-L3250"
+        }
+      ],
+      "example": [
+        "Proqramı güncəllə.",
+        "Update the program."
+      ],
+      "usage": "Bəzi interfeyslərdə «yenilə» yerinə «güncəllə» yazılır.",
+      "aliases": [
+        "güncəllə",
+        "güncəlləyin"
+      ]
+    },
+    {
+      "word": "güncəllənmə",
+      "pos": "noun",
+      "az": "Proqramın və ya məlumatın yenilənməsi.",
+      "en": "update (in some software translations)",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3254",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3254-L3255"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3260-L3261"
+        }
+      ],
+      "example": [
+        "Güncəllənmə yoxdur.",
+        "No updates are available."
+      ],
+      "usage": "Proqram üçün «yeniləmə» də işlənir.",
+      "aliases": [
+        "güncəllənmələr"
+      ]
+    },
+    {
+      "word": "fayl sistemi",
+      "pos": "noun",
+      "az": "Qurğuda faylların saxlanması və qovluqlara ayrılması qaydası.",
+      "en": "file system",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 55",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L55-L56"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 321",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L321-L322"
+        }
+      ],
+      "example": [
+        "Fayl sistemini yoxla.",
+        "Check the file system."
+      ],
+      "aliases": [
+        "fayl sistemini",
+        "fayl sistemində"
+      ],
+      "componentLinks": "reviewed"
     }
   ],
   "revisions": [
@@ -347,6 +734,806 @@
       "example": [
         "O, sənəti ilə ad-san qazandı.",
         "They earned a reputation through their craft."
+      ]
+    },
+    {
+      "word": "türkman",
+      "pos": "noun",
+      "az": "Tarixi mətnlərdə bir sıra oğuz mənşəli türk topluluqlarının üzvü.",
+      "en": "Turkoman, Turcoman, Turkman (historical term for members of various Oghuz Turkic groups)",
+      "senses": [
+        {
+          "id": "turkmen",
+          "az": "Bəzi mətnlərdə «türkmən» mənasında da işlənir.",
+          "en": "Turkmen, in some contexts"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 435",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 435
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 515",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 515
+        },
+        {
+          "title": "Oriental Numismatic Society, 148 · Oghuz and Turkoman",
+          "url": "https://github.com/esnible/esnible.github.io/blob/e48176baa349c47fec828f42829026d58ff88cf7/jons/ONS_148.md#L994-L996"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 388",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 388
+        }
+      ],
+      "example": [
+        "Mətndə türkman tayfalarından danışılır.",
+        "The text discusses Turkoman tribes."
+      ],
+      "usage": "Məna dövrdən və bölgədən asılıdır. «Koroğlu» dastanında «türkmanlardan» formasına rast gəlinir.",
+      "aliases": [
+        "türkmanlar",
+        "türkmanların",
+        "türkmanlardan",
+        "Turkoman",
+        "Turcoman",
+        "Turkman"
+      ]
+    },
+    {
+      "word": "əlçatan",
+      "pos": "adjective",
+      "az": "Əldə etmək, istifadə etmək və ya çatmaq mümkün olan.",
+      "en": "accessible, available, within reach",
+      "senses": [
+        {
+          "id": "reachable",
+          "az": "Əllə çatmaq mümkün olan, yaxın və ya alçaq.",
+          "en": "within arm’s reach, low enough to reach",
+          "example": [
+            "Kitab əlçatan rəfdədir.",
+            "The book is on a shelf I can reach."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 99
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1926",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1926-L1927"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2032",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2032-L2033"
+        }
+      ],
+      "example": [
+        "Bu fayl artıq əlçatan deyil.",
+        "This file is no longer available."
+      ],
+      "usage": "«Əlçatan qiymət» münasib qiymət deməkdir.",
+      "aliases": [
+        "əlçatandır",
+        "əlçatandırsa"
+      ]
+    },
+    {
+      "word": "əlçatmaz",
+      "pos": "adjective",
+      "az": "Çatmaq, əldə etmək və ya istifadə etmək mümkün olmayan.",
+      "en": "out of reach, inaccessible, unattainable",
+      "senses": [
+        {
+          "id": "height",
+          "az": "Çox hündür və ya uzaq yerdə olan.",
+          "en": "very high up, remote"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 99
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 7358",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L7358-L7359"
+        }
+      ],
+      "example": [
+        "Bu məqsəd əlçatmaz deyil.",
+        "This goal is within reach."
+      ],
+      "aliases": [
+        "əlçatmazdır"
+      ]
+    },
+    {
+      "word": "əlçatanlıq",
+      "pos": "noun",
+      "az": "İnsanların bir yerə, məlumata və ya xidmətə çata və ondan istifadə edə bilməsi.",
+      "en": "accessibility, ease of access",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8736",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8736-L8737"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 99
+        }
+      ],
+      "example": [
+        "Saytın əlçatanlığını yoxladıq.",
+        "We checked the website’s accessibility."
+      ],
+      "usage": "Texnologiyada əlilliyi olan şəxslərin də rahat istifadəsi nəzərdə tutulur."
+    },
+    {
+      "word": "öncə",
+      "pos": "adverb",
+      "az": "Əvvəl, qabaq. Vaxt ölçüsündən sonra həmin müddət qədər əvvəli bildirir.",
+      "en": "before, earlier, ago",
+      "senses": [
+        {
+          "id": "first",
+          "az": "Başqa işdən qabaq, ilk növbədə.",
+          "en": "first, beforehand",
+          "example": [
+            "Öncə məni dinlə.",
+            "Listen to me first."
+          ]
+        },
+        {
+          "id": "ahead",
+          "az": "İrəlidə, qabaqda.",
+          "en": "ahead, in front"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 552",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 552
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2248",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2248-L2249"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2241",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2241-L2242"
+        }
+      ],
+      "example": [
+        "Beş dəqiqə öncə gəldim.",
+        "I arrived five minutes ago."
+      ],
+      "usage": "«Beş dəqiqə əvvəl» də eyni mənanı verir."
+    },
+    {
+      "word": "indicə",
+      "pos": "adverb",
+      "az": "Bir neçə an bundan əvvəl, lap indi.",
+      "en": "just now, a moment ago",
+      "senses": [
+        {
+          "id": "soon",
+          "az": "Yaxın gələcəkdən danışanda bir azdan, bu saat.",
+          "en": "in a moment, any second now",
+          "example": [
+            "İndicə gələcək.",
+            "They’ll be here any second."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 549",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 549
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2236",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2236-L2237"
+        }
+      ],
+      "example": [
+        "İndicə gəldim.",
+        "I just arrived."
+      ],
+      "usage": "Keçmiş və gələcək zaman fərqinə fikir ver."
+    },
+    {
+      "word": "uyğun gəlmək",
+      "pos": "verb",
+      "az": "Bir-birinə uyğun olmaq, üst-üstə düşmək.",
+      "en": "to match, correspond, agree",
+      "senses": [
+        {
+          "id": "suit",
+          "az": "Biri üçün münasib olmaq.",
+          "en": "to suit someone, work for someone",
+          "example": [
+            "Bu vaxt sənə uyğun gəlir?",
+            "Does this time work for you?"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 410",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 410
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 38",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L38-L39"
+        }
+      ],
+      "example": [
+        "Şifrələr uyğun gəlmir.",
+        "The passwords don’t match."
+      ],
+      "usage": "Kimə, nəyə? Mənə, sənə, plana.",
+      "aliases": [
+        "uyğun gəlmir",
+        "uyğun gəlir"
+      ]
+    },
+    {
+      "word": "əlaqə saxlamaq",
+      "pos": "verb",
+      "az": "Biri ilə danışmaq, yazışmaq və ya ona xəbər göndərmək.",
+      "en": "to contact, get in touch with someone",
+      "senses": [
+        {
+          "id": "keep",
+          "az": "Ünsiyyəti davam etdirmək.",
+          "en": "to keep in touch",
+          "example": [
+            "Hələ də əlaqə saxlayırıq.",
+            "We still keep in touch."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 93",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 93
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 190",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 190
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1103",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1103-L1104"
+        }
+      ],
+      "example": [
+        "Zəhmət olmasa, mənimlə əlaqə saxlayın.",
+        "Please contact me."
+      ],
+      "usage": "Kiminlə? Mənimlə, səninlə, dostlarımla.",
+      "aliases": [
+        "əlaqə saxla",
+        "əlaqə saxlayın"
+      ]
+    },
+    {
+      "word": "quraşdırmaq",
+      "pos": "verb",
+      "az": "Cihazı və ya proqramı istifadəyə hazırlamaq, işlək vəziyyətə gətirmək.",
+      "en": "to install, set up",
+      "senses": [
+        {
+          "id": "assemble",
+          "az": "Hissələri birləşdirib bütöv bir şey düzəltmək.",
+          "en": "to assemble, put together",
+          "example": [
+            "Masanı özüm quraşdırdım.",
+            "I assembled the desk myself."
+          ]
+        },
+        {
+          "id": "fabricate",
+          "az": "Olmayan bir şeyi uydurmaq.",
+          "en": "to make up, fabricate",
+          "example": [
+            "O, bir bəhanə quraşdırdı.",
+            "They made up an excuse."
+          ]
+        },
+        {
+          "id": "plant",
+          "az": "Gizlicə müəyyən yerə yerləşdirmək.",
+          "en": "to plant (e.g. a device)"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 213",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 213
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3215",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3215-L3216"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4078",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4078-L4079"
+        }
+      ],
+      "example": [
+        "Proqramı telefona quraşdırdım.",
+        "I installed the app on my phone."
+      ],
+      "usage": "Nəyi, hara? Proqramı telefona.",
+      "aliases": [
+        "quraşdır",
+        "quraşdırın",
+        "quraşdırdım"
+      ]
+    },
+    {
+      "word": "quraşdırma",
+      "pos": "noun",
+      "az": "Hissələri birləşdirmə, cihazı və ya proqramı istifadəyə hazırlama işi.",
+      "en": "installation, setup, assembly",
+      "senses": [
+        {
+          "id": "fabrication",
+          "az": "Uydurulmuş, əsli olmayan söz və ya xəbər.",
+          "en": "a fabrication, an invented story",
+          "example": [
+            "Bu xəbər quraşdırmadır.",
+            "This story is made up."
+          ]
+        },
+        {
+          "id": "assembled",
+          "az": "Hissələri birləşdirilərək düzəldilən.",
+          "en": "assembled from parts, prefabricated"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 213",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 213
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3215",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3215-L3216"
+        }
+      ],
+      "example": [
+        "Quraşdırma başa çatdı.",
+        "Installation is complete."
+      ]
+    },
+    {
+      "word": "endirmək",
+      "pos": "verb",
+      "az": "Bir şeyi yuxarıdan aşağı salmaq və ya səviyyəsini azaltmaq.",
+      "en": "to lower, bring down, reduce",
+      "senses": [
+        {
+          "id": "download",
+          "az": "İnternetdəki faylı öz cihazına köçürmək.",
+          "en": "to download",
+          "example": [
+            "Faylı endirdim.",
+            "I downloaded the file."
+          ]
+        },
+        {
+          "id": "strike",
+          "az": "Zərbə vurmaq.",
+          "en": "to deliver a blow"
+        },
+        {
+          "id": "depose",
+          "az": "Hökmdarı taxtdan salmaq.",
+          "en": "to depose a ruler"
+        },
+        {
+          "id": "favor",
+          "az": "Köhnə işlənmədə lütf etmək.",
+          "en": "to deign, to favor (older usage)"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 26",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 26
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4803",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4803-L4804"
+        }
+      ],
+      "example": [
+        "Qiyməti endirdilər.",
+        "They lowered the price."
+      ],
+      "usage": "Faylı internetdən telefona endirirsən.",
+      "aliases": [
+        "endir",
+        "endirdim"
+      ]
+    },
+    {
+      "word": "yükləmək",
+      "pos": "verb",
+      "az": "Nəqliyyat vasitəsinə və ya birinin üstünə yük qoymaq.",
+      "en": "to load, put a load on",
+      "senses": [
+        {
+          "id": "download",
+          "az": "Faylı internetdən öz cihazına köçürmək.",
+          "en": "to download",
+          "example": [
+            "Faylı internetdən yüklədim.",
+            "I downloaded the file from the internet."
+          ]
+        },
+        {
+          "id": "upload",
+          "az": "Faylı öz cihazından sayta və ya serverə ötürmək.",
+          "en": "to upload",
+          "example": [
+            "Şəkli sayta yüklədim.",
+            "I uploaded the photo to the website."
+          ]
+        },
+        {
+          "id": "load",
+          "az": "Məlumatı işlətmək üçün yaddaşa gətirmək.",
+          "en": "to load data"
+        },
+        {
+          "id": "charge",
+          "az": "Batareyaya elektrik enerjisi vermək.",
+          "en": "to charge a battery"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 630",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 630
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1053",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1053-L1054"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4803",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4803-L4804"
+        }
+      ],
+      "example": [
+        "Maşına yük yüklədik.",
+        "We loaded the truck."
+      ],
+      "usage": "Faylın haradan və haraya getdiyinə bax. İnternetdən endiririk, sayta yükləyirik."
+    },
+    {
+      "word": "yadda saxlamaq",
+      "pos": "verb",
+      "az": "Öyrəndiyini, gördüyünü və ya eşitdiyini unutmamaq.",
+      "en": "to remember, keep in mind",
+      "senses": [
+        {
+          "id": "save",
+          "az": "Faylı və ya dəyişikliyi sonradan istifadə etmək üçün yazmaq.",
+          "en": "to save a file or changes",
+          "example": [
+            "Dəyişiklikləri yadda saxla.",
+            "Save the changes."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 498",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 498
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 6914",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L6914-L6915"
+        }
+      ],
+      "example": [
+        "Bu sözü yadda saxla.",
+        "Remember this word."
+      ],
+      "aliases": [
+        "yadda saxla",
+        "yadda saxlayın"
+      ]
+    },
+    {
+      "word": "yapışdırmaq",
+      "pos": "verb",
+      "az": "Bir şeyi yapışqanla və ya başqa vasitə ilə bir səthə bərkitmək.",
+      "en": "to stick, attach, glue",
+      "senses": [
+        {
+          "id": "paste",
+          "az": "Köçürülmüş mətni və ya şəkli seçilmiş yerə daxil etmək.",
+          "en": "to paste (text or an image)",
+          "example": [
+            "Mətni bura yapışdır.",
+            "Paste the text here."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 529",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 529
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 294",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L294-L295"
+        }
+      ],
+      "example": [
+        "Şəkli divara yapışdırdım.",
+        "I stuck the picture on the wall."
+      ],
+      "aliases": [
+        "yapışdır"
+      ]
+    },
+    {
+      "word": "ləğv etmək",
+      "pos": "verb",
+      "az": "Planlaşdırılmış işi dayandırmaq və ya qərarı qüvvədən salmaq.",
+      "en": "to cancel, annul, revoke",
+      "senses": [
+        {
+          "id": "dissolve",
+          "az": "Təşkilatın fəaliyyətinə son qoymaq.",
+          "en": "to dissolve, disband, liquidate"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 251",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 251
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2503",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2503-L2504"
+        }
+      ],
+      "example": [
+        "Görüşü ləğv etdik.",
+        "We canceled the meeting."
+      ],
+      "aliases": [
+        "ləğv et",
+        "ləğv edin"
+      ]
+    },
+    {
+      "word": "davam etmək",
+      "pos": "verb",
+      "az": "Başladığı işi saxlamadan və ya fasilədən sonra yenə görmək.",
+      "en": "to continue, carry on",
+      "senses": [
+        {
+          "id": "last",
+          "az": "Müəyyən müddət sürmək.",
+          "en": "to last",
+          "example": [
+            "Oyun iki saat davam etdi.",
+            "The game lasted two hours."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 550",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 550
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4003",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4003-L4004"
+        }
+      ],
+      "example": [
+        "Oxumağa davam et.",
+        "Keep reading."
+      ],
+      "usage": "Nəyə? İşə, məşqə, oxumağa.",
+      "aliases": [
+        "davam et",
+        "davam edin"
+      ]
+    },
+    {
+      "word": "yeniləmək",
+      "pos": "verb",
+      "az": "Köhnəni təzəsi ilə əvəz etmək və ya məlumatı təzələmək.",
+      "en": "to renew, refresh, update",
+      "senses": [
+        {
+          "id": "update",
+          "az": "Proqramı daha yeni versiyaya keçirmək.",
+          "en": "to update or upgrade software",
+          "example": [
+            "Tətbiqi yenilədim.",
+            "I updated the app."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 580",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 580
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3245",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3245-L3246"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4098",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4098-L4099"
+        }
+      ],
+      "example": [
+        "Səhifəni yenilə.",
+        "Refresh the page."
+      ],
+      "aliases": [
+        "yenilə",
+        "yeniləyin"
+      ]
+    },
+    {
+      "word": "tərtibatçı",
+      "pos": "noun",
+      "az": "Kitabın, tamaşanın və ya başqa bir işin quruluşunu və görünüşünü hazırlayan şəxs.",
+      "en": "designer, arranger",
+      "senses": [
+        {
+          "id": "developer",
+          "az": "Proqramı hazırlayan və inkişaf etdirən şəxs.",
+          "en": "software developer",
+          "example": [
+            "Tərtibatçı ilə əlaqə saxlayın.",
+            "Contact the developer."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 326",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 326
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1103",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1103-L1104"
+        }
+      ],
+      "example": [
+        "Kitabın tərtibatçısı ilə danışdım.",
+        "I spoke with the book designer."
+      ]
+    },
+    {
+      "word": "pəncərə",
+      "pos": "noun",
+      "az": "Otağa işıq və hava keçməsi üçün divarda açılan, adətən şüşəli yer.",
+      "en": "window",
+      "senses": [
+        {
+          "id": "window",
+          "az": "Proqramın ekranda açılan ayrıca sahəsi.",
+          "en": "window on a screen",
+          "example": [
+            "Açıq pəncərə yoxdur.",
+            "No windows are open."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 592",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 592
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3610",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3610-L3611"
+        }
+      ],
+      "example": [
+        "Pəncərəni aç.",
+        "Open the window."
+      ]
+    },
+    {
+      "word": "qovluq",
+      "pos": "noun",
+      "az": "Kağız və sənədləri bir yerdə saxlamaq üçün üzlük.",
+      "en": "folder for papers or documents",
+      "senses": [
+        {
+          "id": "folder",
+          "az": "Kompüterdə faylları qruplaşdırmaq üçün yer.",
+          "en": "folder, directory",
+          "example": [
+            "Yeni qovluq yarat.",
+            "Create a new folder."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 189",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 189
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 321",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L321-L322"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3857",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3857-L3858"
+        }
+      ],
+      "example": [
+        "Sənədləri qovluğa qoydum.",
+        "I put the documents in a folder."
       ]
     }
   ],
@@ -663,6 +1850,574 @@
           "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
           "volume": 4,
           "pdf_page": 48
+        }
+      ]
+    },
+    {
+      "a": "türkman",
+      "type": "topic",
+      "b": "oğuz",
+      "sense_az": "«Türkman» adı tarixi mətnlərdə müxtəlif oğuz topluluqlarına aid edilib.",
+      "sense_en": "Historical texts apply the name Turkoman to several Oghuz groups.",
+      "sources": [
+        {
+          "title": "Oriental Numismatic Society, 148 · Oghuz and Turkoman",
+          "url": "https://github.com/esnible/esnible.github.io/blob/e48176baa349c47fec828f42829026d58ff88cf7/jons/ONS_148.md#L994-L996"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 515",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 515
+        }
+      ]
+    },
+    {
+      "a": "türkman",
+      "type": "topic",
+      "b": "türkmən",
+      "sense_az": "Mənaları bəzi mətnlərdə üst-üstə düşür. Dövrə və bölgəyə diqqət et.",
+      "sense_en": "The terms overlap in some contexts. The period and region matter.",
+      "sources": [
+        {
+          "title": "Oriental Numismatic Society, 148 · Oghuz and Turkoman",
+          "url": "https://github.com/esnible/esnible.github.io/blob/e48176baa349c47fec828f42829026d58ff88cf7/jons/ONS_148.md#L994-L996"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 388",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 388
+        }
+      ]
+    },
+    {
+      "a": "quş qoymaq",
+      "type": "topic",
+      "b": "işarələmək",
+      "sense_az": "Siyahıda adın yanına işarə qoyursan.",
+      "sense_en": "You mark a name on a list.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8260-L8261"
+        }
+      ]
+    },
+    {
+      "a": "quş qoymaq",
+      "type": "topic",
+      "b": "quş",
+      "sense_az": "İşarənin adı ifadədə məcazi mənada işlənir.",
+      "sense_en": "Here quş refers to a check mark.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 9200",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L9200-L9201"
+        }
+      ]
+    },
+    {
+      "a": "yox saymaq",
+      "type": "topic",
+      "b": "yox",
+      "sense_az": "Bir şeyə yoxmuş kimi yanaşırsan.",
+      "sense_en": "You treat something as if it were absent.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8255",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8255-L8256"
+        }
+      ]
+    },
+    {
+      "a": "yox saymaq",
+      "type": "topic",
+      "b": "bildiriş",
+      "sense_az": "Bildirişi görüb ona fikir verməyə bilərsən.",
+      "sense_en": "You can ignore a notification.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8260-L8261"
+        }
+      ]
+    },
+    {
+      "a": "bir az əvvəl",
+      "type": "syn",
+      "b": "indicə",
+      "sense_az": "Yaxın keçmişdən danışanda eyni mənanı verə bilər.",
+      "sense_en": "Both can describe the recent past.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 118",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 118
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 549",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 549
+        }
+      ]
+    },
+    {
+      "a": "bir az əvvəl",
+      "type": "topic",
+      "b": "öncə",
+      "sense_az": "«Bir az öncə» də deyilir.",
+      "sense_en": "Öncə can replace əvvəl in this phrase.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2248",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2248-L2249"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 118",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 118
+        }
+      ]
+    },
+    {
+      "a": "az qalmaq",
+      "type": "root",
+      "b": "qalmaq",
+      "sense_az": "«Beş dəqiqə qalıb» qalan vaxtı bildirir.",
+      "sense_en": "Qalmaq expresses the time remaining.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2382",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2382-L2383"
+        }
+      ]
+    },
+    {
+      "a": "az qalmaq",
+      "type": "topic",
+      "b": "dəqiqə",
+      "sense_az": "«Cəmi bir dəqiqə qalıb» deyə bilərsən.",
+      "sense_en": "A minute is one way of measuring how little time is left.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2382",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2382-L2383"
+        }
+      ]
+    },
+    {
+      "a": "iş masası",
+      "type": "root",
+      "b": "masa",
+      "sense_az": "İş görülən masa.",
+      "sense_en": "A desk is a table for work.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 309",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L309-L310"
+        }
+      ]
+    },
+    {
+      "a": "iş masası",
+      "type": "topic",
+      "b": "iş sahəsi",
+      "sense_az": "Ekranda pəncərələri ayrı iş sahələrinə bölmək olur.",
+      "sense_en": "A desktop can have multiple workspaces.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 9669",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L9669-L9670"
+        }
+      ]
+    },
+    {
+      "a": "iş sahəsi",
+      "type": "root",
+      "b": "sahə",
+      "sense_az": "İş üçün ayrılan yer.",
+      "sense_en": "An area set aside for work.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1107",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1107-L1108"
+        }
+      ]
+    },
+    {
+      "a": "keçid sözü",
+      "type": "syn",
+      "b": "parol",
+      "sense_az": "Hesaba daxil olmaq üçün işlənən gizli söz.",
+      "sense_en": "A password used to sign in.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 855",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L855-L856"
+        }
+      ]
+    },
+    {
+      "a": "keçid sözü",
+      "type": "topic",
+      "b": "şifrə",
+      "sense_az": "Giriş üçün işlənən şifrəyə də belə deyilir.",
+      "sense_en": "Şifrə is another word for a login password.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 38",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L38-L39"
+        }
+      ]
+    },
+    {
+      "a": "keçid sözü",
+      "type": "topic",
+      "b": "uyğun gəlmək",
+      "sense_az": "Təkrar yazılan şifrə əvvəlki ilə eyni olmalıdır.",
+      "sense_en": "The two password entries must match.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 38",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L38-L39"
+        }
+      ]
+    },
+    {
+      "a": "yenidən başlatmaq",
+      "type": "root",
+      "b": "başlatmaq",
+      "sense_az": "Bir daha işə salmaq.",
+      "sense_en": "Start something again.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1280",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1280-L1281"
+        }
+      ]
+    },
+    {
+      "a": "uyğulama",
+      "type": "syn",
+      "b": "tətbiq",
+      "sense_az": "Telefon və ya kompüter proqramı mənasında.",
+      "sense_en": "Both can denote a software application.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2683",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2683-L2684"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 483",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L483-L484"
+        }
+      ]
+    },
+    {
+      "a": "uyğulama",
+      "type": "topic",
+      "b": "proqram",
+      "sense_az": "Tətbiq proqramın bir növüdür.",
+      "sense_en": "An application is a type of program.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 483",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L483-L484"
+        }
+      ]
+    },
+    {
+      "a": "güncəllənmə",
+      "type": "root",
+      "b": "güncəlləmək",
+      "sense_az": "Proqramın yeni versiyaya keçirilməsi.",
+      "sense_en": "Moving software to a new version.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3220",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3220-L3221"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3254",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3254-L3255"
+        }
+      ]
+    },
+    {
+      "a": "güncəllənmə",
+      "type": "syn",
+      "b": "yeniləmə",
+      "sense_az": "Proqramın yeni versiyası nəzərdə tutulur.",
+      "sense_en": "Both can refer to a software update.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3254",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3254-L3255"
+        }
+      ]
+    },
+    {
+      "a": "güncəlləmək",
+      "type": "syn",
+      "b": "yeniləmək",
+      "sense_az": "Proqramı yeniləmək mənasında.",
+      "sense_en": "Both can mean to update software.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3220",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3220-L3221"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3245",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3245-L3246"
+        }
+      ]
+    },
+    {
+      "a": "fayl sistemi",
+      "type": "root",
+      "b": "fayl",
+      "sense_az": "Faylların saxlanmasını təşkil edir.",
+      "sense_en": "It organizes how files are stored.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 55",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L55-L56"
+        }
+      ]
+    },
+    {
+      "a": "fayl sistemi",
+      "type": "topic",
+      "b": "qovluq",
+      "sense_az": "Qovluqlar fayl sisteminin hissəsidir.",
+      "sense_en": "Folders are part of a file system.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 55",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L55-L56"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 321",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L321-L322"
+        }
+      ]
+    },
+    {
+      "a": "əlçatan",
+      "type": "ant",
+      "b": "əlçatmaz",
+      "sense_az": "Birinə çatmaq olur, digərinə olmur.",
+      "sense_en": "Within reach and out of reach are opposites.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 99
+        }
+      ]
+    },
+    {
+      "a": "əlçatanlıq",
+      "type": "root",
+      "b": "əlçatan",
+      "sense_az": "Nəyinsə əlçatan olması.",
+      "sense_en": "The quality of being accessible.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8736",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8736-L8737"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 99
+        }
+      ]
+    },
+    {
+      "a": "endirmək",
+      "type": "topic",
+      "b": "yükləmək",
+      "sense_az": "İnternetdən öz cihazına fayl yükləyəndə onu endirirsən.",
+      "sense_en": "Downloading is one direction of file transfer.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 4803",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L4803-L4804"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1053",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1053-L1054"
+        }
+      ]
+    },
+    {
+      "a": "quraşdırmaq",
+      "type": "root",
+      "b": "quraşdırma",
+      "sense_az": "Proqramı işləməyə hazırlamaq və bu işin adı.",
+      "sense_en": "The action of installing something and its noun.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 213",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 213
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3215",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3215-L3216"
+        }
+      ]
+    },
+    {
+      "a": "əlaqə saxlamaq",
+      "type": "topic",
+      "b": "tərtibatçı",
+      "sense_az": "Proqramda problem varsa, onu hazırlayan şəxsə yazmaq olar.",
+      "sense_en": "You can contact the developer about an issue with the app.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1103",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1103-L1104"
+        }
+      ]
+    },
+    {
+      "a": "quş qoymaq",
+      "b": "qoymaq",
+      "type": "root",
+      "sense_az": "İşarə qoymaq mənasında işlənir.",
+      "sense_en": "Here qoymaq means to place a mark.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8260-L8261"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 9200",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L9200-L9201"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 224",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 224
+        }
+      ]
+    },
+    {
+      "a": "yox saymaq",
+      "b": "saymaq",
+      "type": "root",
+      "sense_az": "Burada «saymaq» hesablamaq deyil, hesab etmək mənasındadır.",
+      "sense_en": "In this expression saymaq means to regard or consider.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8255",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8255-L8256"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8260",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8260-L8261"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 51",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 51
+        }
+      ]
+    },
+    {
+      "a": "iş masası",
+      "b": "iş",
+      "type": "root",
+      "sense_az": "İş üçün ayrılmış masa və ya ekranda iş yeri.",
+      "sense_en": "A physical or on-screen place to work.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 309",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L309-L310"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 9669",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L9669-L9670"
+        }
+      ]
+    },
+    {
+      "a": "iş sahəsi",
+      "b": "iş",
+      "type": "root",
+      "sense_az": "İş üçün ayrılmış sahə.",
+      "sense_en": "An area for work.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1107",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1107-L1108"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2752",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2752-L2753"
+        }
+      ]
+    },
+    {
+      "a": "keçid sözü",
+      "b": "söz",
+      "type": "root",
+      "sense_az": "Giriş üçün işlənən gizli söz.",
+      "sense_en": "A secret word for access.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 855",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L855-L856"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 38",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L38-L39"
+        }
+      ]
+    },
+    {
+      "a": "keçid sözü",
+      "b": "keçid",
+      "type": "root",
+      "sense_az": "Hesaba keçməyə imkan verir.",
+      "sense_en": "It allows entry into an account.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 855",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L855-L856"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 38",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L38-L39"
+        }
+      ]
+    },
+    {
+      "a": "fayl sistemi",
+      "b": "sistem",
+      "type": "root",
+      "sense_az": "Faylları təşkil edən sistem.",
+      "sense_en": "A system for organizing files.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 55",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L55-L56"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 321",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L321-L322"
         }
       ]
     }

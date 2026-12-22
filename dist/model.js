@@ -692,7 +692,7 @@ const types = {
 };
 // Join expressions through an identifiable lexical component. A phrase may belong
 // to several families; it never merges the families of its different components.
-function phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,existing,blockedKeys,edgeKey){
+function phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,existing,blockedKeys,edgeKey,reviewed){
  if(!lexical.componentHomonyms)return [];
  const ambiguous=new Set(lexical.componentHomonyms);
  const skip=new Set('bir hər həm ən lap çox az nə heç da də və ya ilə üçün kimi üzrə qədər qarşı başqa sonra əvvəl daha belə elə özü öz etmək eləmək olmaq edilmək olunmaq elənmək almaq vermək salmaq qalmaq gətirmək getmək gəlmək'.split(' '));
@@ -719,6 +719,9 @@ function phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,existing,blocked
  const blocked=(a,b)=>blockedKeys.has(edgeKey([a,b,'root']));
  for(const {w} of nodes){
   if(!/[- ]/u.test(w)||!/^\p{Ll}+(?:[ -]\p{Ll}+)+$/u.test(w))continue;
+  // For idioms and technical compounds, a reviewer can provide the direct
+  // component links instead of inheriting entire families (e.g. bird names).
+  if(reviewed.has(w))continue;
   for(const token of new Set(w.split(/[ -]/u))){
    const part=byWord.has(token)?token:forms.get(token);
    if(!part||!usable(part)||blocked(w,part))continue;
@@ -860,7 +863,8 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
   }
  }
  const familyBlocks=new Set([...blockedSemantic,...(nominal.blockedEdges||[]).map(edgeKey)]);
- const componentEdges=phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,retainedCandidates,familyBlocks,edgeKey);
+ const reviewedComponents=new Set(revisedEntries.filter(entry=>entry.componentLinks==='reviewed').map(entry=>entry.word));
+ const componentEdges=phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,retainedCandidates,familyBlocks,edgeKey,reviewedComponents);
  // Reclassify an older yellow link only when its recorded evidence exclusively
  // describes word composition and its blue replacement actually exists.
  const replacements=new Map(componentEdges.map(e=>[edgeKey([e[0],e[1],'topic']),e]));

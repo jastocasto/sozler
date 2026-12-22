@@ -7,6 +7,13 @@ function go(hash){window.location.hash=hash;window.dispatchEvent(new window.Even
 function choose(id,value){const select=$(id);select.value=value;select.dispatchEvent(new window.Event('change',{bubbles:true}));}
 function start(){ go('#study');$('studyToday').querySelector('.desk-vocab .desk-tile').click();session.querySelector('.vocab-deck-tile[data-deck="new"]').click(); }
 function prompt(){return session.querySelector('.vocab-prompt h2')?.textContent;}
+// A phrase can inherit its existing Kainat level when the lesson has no override.
+function checkPhraseLevel(word,level){
+ const entry=book.find(word);
+ assert(entry,word);
+ assert.equal(entry.level??model.learnerLevel(model.byWord.get(word)).level,level,word);
+ assert.equal(session.querySelector('.vocab-word-level').textContent,level,word);
+}
 function rate(level){session.querySelector('.vocab-rate[data-rating="'+level+'"]').click();}
 function updated(){store.refresh();window.dispatchEvent(new window.Event('pageshow'));}
 const phrases=['göz kimi','bomba kimi','hər vaxtınız xeyir olsun','qismət olsa','nə olar','nə olur olsun','nə olsun ki','niyə olmur','toydan sonra nağara'];
@@ -50,7 +57,7 @@ start();assert.equal($('deckVocabKind').value,'phrases');
 assert.equal($('deckWordLevel').value,'auto');
 assert(!$('deckWordLevel').querySelector('option[value="rank-2"]'));
 choose('deckWordLevel','A2');
-const second=prompt();assert.equal(book.find(second).level,'A2');assert.notEqual(first,second);rate(2);
+const second=prompt();checkPhraseLevel(second,'A2');assert.notEqual(first,second);rate(2);
 choose('deckVocabKind','verbs');assert.equal($('deckWordLevel').value,'rank-2');
 choose('deckVocabKind','phrases');assert.equal($('deckWordLevel').value,'A2');
 
@@ -92,7 +99,7 @@ assert.equal(store.summary().today.newCards,5);
 go('#study');
 $('studyToday').querySelector('.desk-phrases .desk-tile').click();
 phrasePage.querySelector('.phrase-controls .study-text-link').click();
-assert.equal($('deckVocabKind').value,'phrases');assert.equal(book.find(prompt()).level,'A2');
+assert.equal($('deckVocabKind').value,'phrases');checkPhraseLevel(prompt(),'A2');
 for(let i=0;i<5;i++){
  assert(catalog.matches(prompt(),'phrases'));rate(1);
 }

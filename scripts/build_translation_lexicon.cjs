@@ -9,7 +9,7 @@ const fetchJSON = name => JSON.parse(read(name.split('?')[0]));
 const model = require('../dist/model.js').restoreModel(fetchJSON('soz-core.json'),{fetchJSON});
 model.ensureText();
 const window = {};
-for (const name of ['conjugation-data','conjugation-english-data','study-content','usage-evidence','name-spellings']) {
+for (const name of ['conjugation-data','conjugation-english-data','study-content','usage-evidence','name-spellings','phrase-book']) {
  vm.runInNewContext(read(name+'.js'),{window});
 }
 const shapes = require('./content/nouns/stems.json');
@@ -43,8 +43,28 @@ for(const line of fs.readFileSync(path.join(__dirname,'content/verification/cont
  if(!primaryPos.has(word))primaryPos.set(word,pos);
  examples.push([word,sense,az,en,gloss]);
 }
+// Reuse reviewed bilingual examples instead of maintaining a second set of
+// translations. Do not infer English lookup terms from explanatory sentences.
+const supplement=require('./content/verification/usage-supplement.json');
+const lessonWords=new Set();
+// For two equivalent English examples, prefer the established word to
+// the newly introduced interface variant (şifrələr vs keçid sözləri).
+for(const entry of [...supplement.revisions,...supplement.entries]){
+ lessonWords.add(entry.word);
+ for(const item of [entry,...entry.senses]){
+  if(!item.example)continue;
+  const [az,en]=item.example;
+  examples.push([entry.word,item.id||null,az,en,'']);
+ }
+}
+for(const card of window.SozPhraseBook.entries()){
+ if(!lessonWords.has(card.anchor))continue;
+ const existing=examples.find(row=>row[2]===card.example && row[3]===card.translation);
+ if(existing)existing[5]=card.phrase;
+ else examples.push([card.anchor,card.sense||null,card.example,card.translation,'',card.phrase]);
+}
 fs.writeFileSync(path.join(dist,'reading-examples.js'),
- '// Generated from context-readings.tsv by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+
+ '// Generated from reviewed readings, dictionary examples and phrase cards by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+
  examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');
 const rows=[];
 const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));

@@ -24,7 +24,7 @@ def version_imports(module, paths):
 
 translator=root/'translator'
 version_imports(translator/'usage-data.js',['../reading-examples.js'])
-version_imports(translator/'usage.js',['../conjugation-engine.js','../reading-matches.js','../case-sentences.js','./usage-data.js'])
+version_imports(translator/'usage.js',['../time-language.js','../conjugation-engine.js','../reading-matches.js','../case-sentences.js','./usage-data.js'])
 version_imports(translator/'everyday.js',['./usage.js'])
 version_imports(translator/'conversation.js',['./everyday.js'])
 version_imports(translator/'clause-readings.js',['../name-spellings.js','./question-cues.js'])
