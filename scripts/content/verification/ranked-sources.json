@@ -1,0 +1,90 @@
+{
+  "ma": {
+    "title": "Məktəblilər üçün azərbaycanca–ingiliscə, ingiliscə–azərbaycanca lüğət (2006)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Muasir_Azerbaycanca-IngilisceQ_Ingilisce-Azerbaycanca_lugetOdfylkfYcOIneOoeIG636841096173713615.txt"
+  },
+  "new": {
+    "title": "AMEA · Yeni sözlər və yeni mənalar lüğəti (2016)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Yeni_sozler_ve_yeni_menalar_lugeti.txt"
+  },
+  "arab1": {
+    "title": "Klassik Azərbaycan ədəbiyyatında işlənən ərəb və fars sözləri lüğəti I (2005)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Ereb_ve_fars_sozleri_lugeti-_Iki_cildde-_I_cild.txt"
+  },
+  "arab2": {
+    "title": "Klassik Azərbaycan ədəbiyyatında işlənən ərəb və fars sözləri lüğəti II (2005)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Ereb_ve_fars_sozleri_lugeti-_Iki_cildde-_II_cild.txt"
+  },
+  "an": {
+    "title": "Azərbaycan dilinin antonimlər lüğəti (2007)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_dilinin_antonimler_lugeti.txt"
+  },
+  "om": {
+    "title": "Azərbaycan dilinin omonimlər lüğəti (2007)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_dilinin_omonimler_lugeti.txt"
+  },
+  "ort": {
+    "title": "Azərbaycan dilinin orfoqrafiya lüğəti (2004)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_dilinin_orfoqrafiya_lugeti.txt"
+  },
+  "top": {
+    "title": "AMEA · Azərbaycan toponimlərinin ensiklopedik lüğəti I (2007)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_toponimlerinin_ensiklopedik_lugeti-.txt"
+  },
+  "epic": {
+    "title": "Rüstəm Kamal · Kitabi-Dədə Qorqud (2013), «bunlu»",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Kitabi-Dede_Qorqud-_Nitq_janrlari_ve_davranish_poetikasi.txt"
+  },
+  "eco": {
+    "title": "Prezident Kitabxanası · Ekoloji lüğət",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Ekoloji_luget.txt"
+  },
+  "history": {
+    "title": "Q. Kazımov · Azərbaycan dilinin tarixi",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Azerbaycan_dilinin_tarixi.txt"
+  },
+  "geo": {
+    "title": "M. Əliyev, F. Həsənli · Coğrafi kəşflərin tarixi və səyyahlar (2009)",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Cografi_keshflerin_tarixi_ve_seyyahlar.txt"
+  },
+  "econ": {
+    "title": "Dünyanın iqtisadi və sosial coğrafiyası",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Dunyanin_iqtisadi_ve_sosial_cografiyasi.txt"
+  },
+  "culture": {
+    "title": "Orta əsrlərdə Azərbaycan mədəniyyəti",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Orta_esrlerde_Azerbaycan_medeniyyeti.txt"
+  },
+  "books": {
+    "title": "Açıq mətn korpusu · kitab cümlələri",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/sentences/books_starting_with_a.txt"
+  },
+  "tdk": {
+    "title": "Türk Dil Kurumu · Güncel Türkçe Sözlük (Türkiyə türkcəsi)",
+    "url": "https://github.com/anezih/guncel-turkce-sozluk-kindle-kobo-stardict/blob/c4ef2076769fe9b856c18188a248441e9aa3ec10/src/gts.json.tar.gz"
+  },
+  "fish": {
+    "title": "FishBase · common fish names (C. Gross)",
+    "url": "https://github.com/janelleshane/fish-common-names/blob/f17f85b284a129b8f523c0cc25fe6d0eb34fb45b/fish.txt"
+  },
+  "tr": {
+    "title": "Apertium · tur-aze",
+    "url": "https://github.com/apertium/apertium-tur-aze/blob/348e295fd4c79e563473fe4ddaf0617a35eeb0ff/apertium-tur-aze.tur-aze.dix"
+  },
+  "it": {
+    "title": "İ. Calallı · İnformatika terminlərinin izahlı lüğəti (2017)",
+    "url": "https://github.com/chillmatin/informatika-lugeti/blob/d1045c755e1a2c8403c384b70abe818b52fed68b/data/sections/"
+  },
+  "units": {
+    "title": "Unicode CLDR · Azərbaycan dili · adlar və ölçü vahidləri",
+    "url": "https://github.com/unicode-org/cldr/blob/acd6d88ae493633240e19a87a721076a8a75c310/common/main/az.xml"
+  },
+  "symbols": {
+    "title": "Unicode CLDR · Azərbaycan dili · işarələr",
+    "url": "https://github.com/unicode-org/cldr/blob/acd6d88ae493633240e19a87a721076a8a75c310/common/annotations/az.xml"
+  },
+  "collection": {
+    "title": "Açıq mətn korpusu · others.txt",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/sentences/others.zip"
+  }
+}

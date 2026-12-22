@@ -498,8 +498,118 @@ function subjectPrefix(i,additive,comma){
  if(additive)return people[i]+(i===2||i===5?' da ':' də ');
  return people[i]+(i===2&&comma?', ':' ');
 }
+// Only correct an interior typing slip in one token of a complete taught
+// phrase. An unchanged context is required. Never edit a name, number,
+// speaker, ending, negation or question into a different lesson.
+function slip(input,target){
+ if(target.length<5||input[0]!==target[0]||input.at(-1)!==target.at(-1)||
+    !/^[a-z]+$/u.test(input)||!/^[a-z]+$/u.test(target))return false;
+ let i=1;
+ while(i<target.length&&input[i]===target[i])i++;
+ if(input.length===target.length){
+  return i<target.length-2&&input[i]===target[i+1]&&input[i+1]===target[i]&&input.slice(i+2)===target.slice(i+2);
+ }
+ if(Math.abs(input.length-target.length)!==1)return false;
+ const [long,short]=input.length>target.length?[input,target]:[target,input];
+ return i<long.length-1&&long[i]===long[i-1]&&long.slice(i+1)===short.slice(i);
+}
+const stripEnd=text=>text.replace(/[.?!…]+$/u,'');
+// English noun chunks have no subject agreement. Within a short reviewed
+// pair allow one missing or extra interior letter, or a final transposition.
+// The looser rule does not run on isolated words or complete sentences.
+function englishSlip(input,target){
+ if(!/^[a-z]{4,}$/u.test(input)||!/^[a-z]{5,}$/u.test(target)||input[0]!==target[0])return false;
+ if(input.length===target.length)
+  return input===target.slice(0,-2)+target.at(-1)+target.at(-2);
+ if(Math.abs(input.length-target.length)!==1)return false;
+ const [long,short]=input.length>target.length?[input,target]:[target,input];
+ let i=1;
+ while(i<short.length&&long[i]===short[i])i++;
+ return (i<short.length||long[i]==='e')&&short.slice(i)===long.slice(i+1);
+}
+// In an Azerbaijani phrase the other words can distinguish competing
+// headwords. Limit repairs to a missing consonant inside the dictionary
+// stem or a neighboring key. Preserve the ending and never supply a vowel.
+function stemSlip(input,target,word){
+ if(input.length<4||target.length<5||input[0]!==target[0]||input.slice(-2)!==target.slice(-2)||
+    !/^[a-z]+$/u.test(input)||!/^[a-z]+$/u.test(target))return false;
+ const stem=azKey(word.replace(/m(?:aq|ək)$/u,''));
+ if(!target.startsWith(stem))return false;
+ let i=1;
+ while(i<input.length&&input[i]===target[i])i++;
+ if(i>=stem.length||i>=target.length-2)return false;
+ if(input.length+1===target.length)
+  return !/[aeiou]/.test(target[i])&&input.slice(i)===target.slice(i+1);
+ if(input.length!==target.length||input.slice(i+1)!==target.slice(i+1))return false;
+ return ['qwertyuiop','asdfghjkl','zxcvbnm'].some(keys=>keys.includes(input[i]+target[i])||keys.includes(target[i]+input[i]));
+}
+function phraseIndex(lang){
+ const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[];
+ const context=(parts,i,q)=>parts.slice(0,i).join(' ')+' * '+parts.slice(i+1).join(' ')+q;
+ function add([word,sense,az,en],phrase){
+  const item={word,sense,az:stripEnd(az),en:stripEnd(en)};
+  const text=item[lang],q=(lang==='az'?az:en).endsWith('?')?'?':'';
+  const parts=key(text).split(' ');
+  for(const part of parts)known.add(part);
+  if(parts.length===1){
+   // Do not turn acı into açı, or the fish osman into the name Osman.
+   if(phrase){
+    const literal=lang==='az'?text.toLocaleLowerCase('az'):key(text);
+    put(exact,'='+literal,item);
+    if(text!==literal)put(exact,'='+text,item);
+    if(lang==='en'&&text.length>=5&&text===literal)shortGlosses.push({item,target:literal});
+   }
+   return;
+  }
+  if(phrase)put(exact,parts.join(' ')+q,item);
+  if(parts.length>12||text.length>110)return;
+  const original=text.split(' ');
+  parts.forEach((target,i)=>{
+   if(target.length<5||!/^[a-z]+$/u.test(target)||i&&/^\p{Lu}/u.test(original[i]))return;
+   const slot=context(parts,i,q);
+   if(!contexts.has(slot))contexts.set(slot,[]);
+   contexts.get(slot).push({item,target,phrase,chunk:phrase&&lang==='en'&&parts.length===2});
+  });
+ }
+ for(const row of root.SozReadingPhrases||[])if(row[4]===lang||row[4]==='both')add(row,true);
+ for(const row of root.SozReadingExamples||[])add(row,false);
+ return (body,end,correct)=>{
+  if(!body.includes(' ')){
+   const literal=lang==='az'?body.toLocaleLowerCase('az'):key(body);
+   const item=exact.get('='+body)||exact.get('='+literal);
+   if(item||correct!=='suggest'||lang!=='en'||known.has(literal))return item;
+   const hits=shortGlosses.filter(({target})=>slip(literal,target)||englishSlip(literal,target));
+   if(hits.length===1)return {...hits[0].item,suggestion:hits[0].target+end};
+   return;
+  }
+  const text=key(body),q=end.includes('?')?'?':'';
+  const hit=exact.get(text+q);
+  if(hit||!correct)return hit;
+  const parts=text.split(' ');
+  if(parts.length>12)return;
+  let candidate;
+  for(let i=0;i<parts.length;i++){
+   const input=parts[i];
+   if(input.length<4||known.has(input)||i&&/^\p{Lu}/u.test(body.split(' ')[i]))continue;
+   for(const {item,target,chunk,phrase} of contexts.get(context(parts,i,q))||[]){
+    if(!slip(input,target)&&!(chunk&&englishSlip(input,target))&&
+       !(phrase&&lang==='az'&&stemSlip(input,target,item.word)))continue;
+    if(candidate&&(candidate.az!==item.az||candidate.en!==item.en||candidate.word!==item.word||candidate.sense!==item.sense))return;
+    candidate=item;
+   }
+  }
+  if(candidate)return {...candidate,suggestion:candidate[lang]+end};
+ };
+}
+const phraseIndexes={};
+function phraseMatch(body,lang,end,correct){
+ if(body.length>110||!['az','en'].includes(lang))return;
+ const find=phraseIndexes[lang]??=phraseIndex(lang);
+ const item=find(body,end,correct);
+ if(item)return {...item,az:item.az+end,en:item.en+end};
+}
 function translate(body,lang,end=''){
- const match=onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||duration(body,lang,end);
+ const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||duration(body,lang,end);
  if(match)return match;
  if(!body.includes(' ')||body.length>110)return;
  prepare();
@@ -619,10 +729,13 @@ function buildIndex(){
 }
 function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
- if(raw.length<4||raw.length>110||/[\n\r]/u.test(raw))return;
+ if(raw.length<3||raw.length>110||/[\n\r]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
+ const phrase=phraseMatch(body,'az',end,false)||phraseMatch(body,'en',end,false);
+ if(phrase||body.length<4)return phrase;
  searchIndex??=buildIndex();
- return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end);
+ return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end)||
+  phraseMatch(body,'az',end,true)||phraseMatch(body,'en',end,'suggest');
 }
-root.SozReadingMatches={azKey,translate,search};
+root.SozReadingMatches={azKey,translate,search,phraseMatch};
 })(globalThis);

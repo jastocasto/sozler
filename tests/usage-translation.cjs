@@ -21,7 +21,11 @@ const cases=require('../dist/case-sentences.js');
  }
  const batch=new Set(require('node:fs').readFileSync('scripts/content/verification/usage-review.tsv','utf8')
   .trim().split('\n').slice(1).map(row=>row.split('\t')[1]));
- const added=examples.filter(row=>batch.has(row[0]));
+ // This batch covers the original readings. Later reviews also supply
+ // examples for the previously held words, tested by ranked-readings.
+ const later=new Set(require('node:fs').readFileSync('scripts/content/verification/ranked-usage.tsv','utf8')
+  .split('\n').map(row=>row.split('|')[4]).filter(Boolean));
+ const added=examples.filter(row=>!later.has(row[2])).filter(row=>batch.has(row[0]));
  // The original 87 readings plus the subsequently documented ad-san sense.
  assert.equal(added.filter(([w])=>w!=='san').length,87);
  assert.deepEqual(added.filter(([w])=>w==='san').map(row=>row[2]),['O, sənəti ilə ad-san qazandı.']);

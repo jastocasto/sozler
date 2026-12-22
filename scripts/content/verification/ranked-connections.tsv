@@ -308,3 +308,21 @@ yaralanmaq|root|yara|-|Yaralanmaq yara almaqdır.|Yaralanmaq means to sustain a 
 yeniləmə|root|yeniləmək|-|Proqramı yeniləmək üçün yeniləməni yükləyirik.|We download an update to update the software.
 planlaşdırmaq|root|plan|-|Bir işi planlaşdıranda onun üçün plan qurursan.|Planning an activity involves making a plan.
 üsyançı|root|üsyan|-|Üsyançı üsyanda iştirak edir.|A rebel takes part in an uprising.
+sir|syn|tox|-|Klassik mətnlərdə yeməkdən doymuş adama «sir» deyilir.|In classical texts both words can mean sated.
+sir|topic|sirr|-|Klassik «sir» tox deməkdir. Gizli məlumat isə «sirr» kimi yazılır.|A spelling contrast between being full and a secret.
+sirr|topic|gizli|4.126|Sirr gizli saxlanılan məlumatdır.|A secret is something kept hidden.
+açı|topic|bucaq|1.352|Türkiyə türkcəsindəki «açı» riyaziyyatda Azərbaycan dilində «bucaq»dır.|The geometry term is açı in Turkish and bucaq in Azerbaijani.
+açı|topic|acı|-|Dadı bildirən «acı» sözündə c yazılır.|Use acı with c to describe a bitter taste.
+bürünc|topic|latun|3.243|Mis və sink xəlitəsinin dəqiq adı latundur.|Latun specifies brass, an alloy of copper and zinc.
+bürünc|topic|tunc|4.376|Bürünc medal deyirik. Tunc dövründəki metalın adı tuncdur.|Compare the bronze medal with the Bronze Age.
+fiber|topic|lif|3.263|İşıq siqnalını keçirən telə optik lif də deyilir.|Optik lif means optical fiber.
+fiber|topic|internet|-|Optik liflə evlərə internet çəkilir.|An optical fiber connection can deliver home internet.
+osman|topic|balıq|-|Osman bəzi balıqların adıdır. Osman şəxs adı da ola bilər.|The fish name and the personal name have the same spelling.
+cek|topic|kənd|-|Cek Qubada kəndin adıdır.|Jek is a village in Quba.
+bun|root|bunlu|-|Dastanda «bunlu» dərdli deməkdir.|The literary adjective bunlu means distressed.
+əqrəb|topic|saat|2.82|Saatın əqrəbi vaxtı göstərir.|A clock hand shows the time.
+qələmə|topic|yazmaq|3.106|Qələmə almaq yazmaq deməkdir.|Qələmə almaq means to put something in writing.
+almalı|topic|almaq|1.105|«Çörək almalıyam» cümləsində almaq felinə vaciblik şəkilçisi artırılıb.|The form of almaq in çörək almalıyam expresses necessity.
+almalı|topic|alma|-|Almalı piroqun içində alma var.|An apple pie contains apples.
+havalandırma|topic|hava|-|Havalandırma otağın havasını dəyişir.|Ventilation replaces the air in the room.
+sarımtıl|topic|rəng|-|Sarımtıl rəng sarıya çalır.|A yellowish color has a hint of yellow.

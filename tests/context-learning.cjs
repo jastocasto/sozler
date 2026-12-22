@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const {boot} = require('./galaxy-harness.cjs');
 const words = fs.readFileSync('scripts/content/verification/context-readings.tsv','utf8')
  .split('\n').filter(line=>line&&!line.startsWith('#')).map(line=>line.split('|'));
+const decisions=new Map(fs.readFileSync('scripts/content/verification/ranked-audit.tsv','utf8')
+ .trim().split('\n').slice(1).map(line=>line.split('|').slice(1,3)));
 const {model,window,$}=boot({reduced:true,hash:'#w=orda'});
 const {sensePairs}=require('../dist/study-answer.js');
 const lookup=word=>model.byWord.get(word);
@@ -18,7 +20,9 @@ function readings(){
   assert.equal(sense.az,az);assert.equal(sense.en,en);
   assert.equal(sense.example[0],example);assert.equal(sense.example[1],translation);
   assert(sensePairs(n).some(pair=>pair.en===en),word);
-  assert.equal(n.definitionMethod,'authored');
+  const checked=['form','compare'].includes(decisions.get(word));
+  assert.equal(n.definitionMethod,checked?'paraphrase':'authored',word);
+  if(checked)assert.equal(n.definitionAuditStatus,decisions.get(word)==='form'?'editorial':'source-compared',word);
  }
 }
 readings();model.ensureText();readings();

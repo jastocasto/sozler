@@ -5,7 +5,11 @@ const assert=require('node:assert/strict');
  const {everyday}=await import('../dist/translator/everyday.js');
  const {examples}=await import('../dist/translator/usage-data.js');
  const words=new Set(require('fs').readFileSync('scripts/content/verification/usage-review-3.tsv','utf8').trim().split('\n').slice(1).map(line=>line.split('\t')[1]));
- const batch=examples.filter(([word])=>words.has(word));
+ // This batch covers the original readings. Later reviews also supply
+ // examples for the previously held words, tested by ranked-readings.
+ const later=new Set(require('node:fs').readFileSync('scripts/content/verification/ranked-usage.tsv','utf8')
+  .split('\n').map(row=>row.split('|')[4]).filter(Boolean));
+ const batch=examples.filter(row=>!later.has(row[2])).filter(([word])=>words.has(word));
  assert.equal(batch.length,85);
  for(const [word,id,az,en] of batch){
   const match=everyday(az,'az');

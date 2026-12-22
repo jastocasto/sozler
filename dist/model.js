@@ -141,13 +141,29 @@ function tooMany(bits,max){
  return bits!==0;
 }
 const plainSpelling=key=>key.replace(/[\s,'’‐‑–-]/gu,'');
-const directEnglish=node=>/^(?:(?:to|a|an|the) )?([a-z]{3,32})(?:[,;.!]|$)/.exec(node.english||'')?.[1];
+// Look up short, independent English senses, not words lifted out of a
+// definition. Primary text is always available once the text index arrives.
+// Reading extra meaning shards here would make results depend on tap history.
+function englishTerms(n){
+ if(n.nameOnly||!n.en)return [];
+ const terms=[];
+ for(const part of n.en.toLowerCase().replace(/\s*\([^()]*\)/gu,'').split(/[,;]/u,6)){
+  const key=part.trim().replace(/^(?:to|a|an|the) /u,'').replace(/[.!]$/u,'');
+  if(/^[a-z]{3,32}(?: [a-z]+){0,2}$/u.test(key)&&
+     !/^(?:used|having|someone|something|who|which|one|that|with|from|are|and|for|see|not|such|the|including) /u.test(key)&&
+     !terms.includes(key))terms.push(key);
+ }
+ return terms;
+}
 function spellingIndex(nodes){
  const heads=[],glosses=[];
  let prepared=0,translated=0;
- function add(table,node,key,form=null){
+ function add(table,node,key,form=null,term=null,secondary=false){
   if(!key||!/^[a-z]{3,40}$/.test(key))return;
-  (table[key.length]??=[]).push({node,key,mask:letterMask(key),form});
+  (table[key.length]??=[]).push({node,key,mask:letterMask(key),form,term,secondary});
+ }
+ function addGloss(n){
+  englishTerms(n).forEach((term,i)=>add(glosses,n,plainSpelling(term),null,term,i>0));
  }
  // Follow prepareSearch's idle slices. Meanings can arrive after the headwords.
  function prepare(end=nodes.length,textEnd=nodes.length){
@@ -155,16 +171,17 @@ function spellingIndex(nodes){
    const n=nodes[prepared];add(heads,n,plainSpelling(n.key));
   }
   for(;translated<textEnd;translated++){
-   const n=nodes[translated];if(!n.nameOnly)add(glosses,n,directEnglish(n));
+   addGloss(nodes[translated]);
   }
  }
  function refreshGloss(n,previous){
-  const key=directEnglish(n);
-  if(key===previous)return;
-  const bucket=glosses[previous?.length];
-  const i=bucket?.findIndex(entry=>entry.node===n);
-  if(i>=0)bucket.splice(i,1);
-  if(translated&&nodes.indexOf(n)<translated)add(glosses,n,key);
+  if(!translated||nodes.indexOf(n)>=translated)return;
+  for(const term of previous){
+   const bucket=glosses[plainSpelling(term).length];
+   const i=bucket?.findIndex(entry=>entry.node===n&&entry.term===term);
+   if(i>=0)bucket.splice(i,1);
+  }
+  addGloss(n);
  }
  // The forms archive contains attested inflections, each linked to a headword.
  // Index them only once, and show the corrected form alongside its base word.
@@ -196,7 +213,7 @@ function spellingIndex(nodes){
    const table=english?glosses:heads,costs=english?enCosts:azCosts;
    const different=english?Math.floor(limit/8):Math.max(2,edits);
    for(let size=Math.max(3,length-edits);size<=length+(skeleton?length:edits);size++){
-    for(const {node,key,mask:bits,form} of table[size]||[]){
+    for(const {node,key,mask:bits,form,term,secondary} of table[size]||[]){
      if(tooMany(mask&~bits,different)||tooMany(bits&~mask,skeleton?4:different))continue;
      if(!english&&size>length&&key.startsWith(s)&&(form||node.key.startsWith(s)))continue;
      if(node.nameOnly&&length<4||form&&length<5)continue;
@@ -205,21 +222,22 @@ function spellingIndex(nodes){
      const cost=consonants?5+size-length+(s[0]===key[0]?0:3):editCost(s,key,limit,rows,costs);
      if(cost>limit||form&&cost>10||node.nameOnly&&cost>10||accept&&!accept(node))continue;
      // Don't turn a short sentence like "I am" into a guessed single word.
-     if(words>1&&cost&&((form||node.w).split(/\s+/u).length!==words||length<8&&cost>10))continue;
+     if(english&&(term.split(' ').length!==words||secondary&&cost>10))continue;
+     if(words>1&&cost&&((term||form||node.w).split(/\s+/u).length!==words||length<8&&cost>10))continue;
      const rank=commonness(node);
      if(english&&cost&&rank>10000&&node.quality!=='curated')continue;
      const usage=rank<=500?-2:rank<=2000?-1:rank<=5000?0:rank<=15000?1:3;
-     let score=cost+usage+(node.nameOnly?3:0)+(english&&cost?1:0)+(form?4:0);
+     let score=cost+usage+(node.nameOnly?3:0)+(english&&cost?1:0)+(secondary?3:0)+(form?4:0);
      for(const c of accents)if(!(form||node.lower).includes(c))score+=3;
      // An omitted letter inside a word is more likely than changing both ends.
      if(!skeleton&&size===length+1&&s[0]===key[0]&&s[length-1]===key[size-1]&&cost<=10)score-=2;
      const old=matches.get(node);
-     if(!old||old.score>score)matches.set(node,{node,cost,score,rank,spelling:english?key:form||node.w});
+     if(!old||old.score>score)matches.set(node,{node,cost,score,rank,spelling:term||form||node.w});
     }
    }
   }
   for(const form of [...forms].slice(0,4))compare(form,false);
-  if(/^[A-Za-z]{3,32}$/.test(query))compare(folded,true);
+  if(/^[A-Za-z]{3,32}(?: [A-Za-z]+){0,2}$/u.test(query)&&folded.length<=36)compare(plainSpelling(folded),true);
   // The query can itself be an unfinished word with a typo. Only retry
   // longer completions when both literal prefixes and whole words failed.
   if(!hasPrefix&&!matches.size&&/^[a-z]{6,30}$/.test(folded)){
@@ -258,9 +276,18 @@ function makeSearch({nodes,byWord,formsByWord,aliases,lookupAlias,compactLookup,
    if(score<4&&(!accept||accept(n)))buckets[score].push(n);
   }
   const results=[];
+  // In a folded tie respect the letters the user actually wrote. For
+  // example aci needs one missing mark for acı, but two for açı.
+  function marks(n){
+   if(n.key!==s)return 0;
+   let cost=0;
+   for(let i=0;i<exact.length;i++)if(n.lower[i]!==exact[i])cost+=exact[i]===s[i]?1:3;
+   return cost;
+  }
   function append(bucket){
    if(results.length>=limit)return;
    bucket.sort((a,b)=>actionPriority(b,action,otherAction)-actionPriority(a,action,otherAction)||
+    (bucket===buckets[1]&&a.key===s&&b.key===s?marks(a)-marks(b):0)||
     Number(a.quality!=='curated')-Number(b.quality!=='curated')||Number(a.pos==='form')-Number(b.pos==='form')||
     commonness(a)-commonness(b)||a.w.length-b.w.length||compare(a,b));
    for(const n of bucket){
@@ -269,6 +296,19 @@ function makeSearch({nodes,byWord,formsByWord,aliases,lookupAlias,compactLookup,
    }
   }
   append(buckets[0]);append(buckets[1]);
+  // A dropped double consonant can itself be a real word (sir / sirr).
+  // Offer the other spelling without redirecting the exact word or its ID.
+  if(results.length&&results.length<limit&&/^[a-zəğıöüşç]{3,20}$/u.test(exact)){
+   const nearby=[];
+   for(let i=0;i<exact.length;i++){
+    if(/[aeəıioöuü]/u.test(exact[i]))continue;
+    if(exact[i]===exact[i-1])continue;
+    const delta=exact[i]===exact[i+1]?1:0;
+    const other=byWord.get(exact.slice(0,i)+exact[i]+exact.slice(i+2*delta));
+    if(other&&!other.nameOnly&&!results.includes(other)&&!nearby.includes(other)&&(!accept||accept(other)))nearby.push(other);
+   }
+   append(nearby);
+  }
   const prefixes=buckets[2];
   if(!results.length){
    const near=index.closest(query,s,typed,accept,commonness,prefixes.length>0);
@@ -654,6 +694,30 @@ function applyGapReadings(review,byWord,englishRules){
  }
  return repaired;
 }
+// Compute root families from the established lexicon before changing a
+// teaching part of speech. A preferred verb reading can also be a noun.
+function applyRankedReadings(decisions,byWord){
+ const uniqueRefs=refs=>[...new Map(refs.map(ref=>[ref.url,ref])).values()];
+ // A decision belongs to the exact bilingual text inspected. A later
+ // correction, personal edit or alternative sense must never inherit it.
+ for(const [word,status,az,en,senses,refs] of decisions){
+  const n=byWord.get(word);
+  if(!n||n.personalEdit||az&&(n.az!==az||n.en!==en))continue;
+  if(senses.length){
+   const primary=senses[0];
+   Object.assign(n,{az:primary.az,en:primary.en,pos:primary.pos,bilingualSenses:senses,
+    bilingualMethod:'edited',english:searchText(primary.en,senses,'en'),
+    azerbaijani:searchText(primary.az,senses,'az')});
+   if(primary.example)n.definitionExample=primary.example;
+   else delete n.definitionExample;
+  }
+  const pending=status==='draft';
+  n.definitionSources=uniqueRefs([...refs,...(n.definitionSources||[])]);
+  n.definitionMethod=pending?'authored':'paraphrase';
+  n.definitionAuditStatus=pending?'needs-review':status==='form'?'editorial':'source-compared';
+  if(!pending)delete n.definitionConfidence;
+ }
+}
 function printedPage(volume,page){
  return {title:'Azərbaycan dilinin izahlı lüğəti (2006), cild '+volume+', s. '+page,
   url:'https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_'+volume+'.pdf#page='+page};
@@ -923,6 +987,7 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  const adjacency=new Map(nodes.map(n=>[n.id,[]]));
  for(const e of edges){adjacency.get(e.a.id).push({node:e.b,edge:e});adjacency.get(e.b.id).push({node:e.a,edge:e});}
  expandLinkedDefinitions(nodes,byWord,adjacency,redirects);
+ if(gapReview?.ranked)applyRankedReadings(gapReview.ranked,byWord);
  for(const list of adjacency.values())list.sort((a,b)=>types[a.edge.type].order-types[b.edge.type].order||collator.compare(a.node.w,b.node.w));
  const related=(n,filters=new Set(Object.keys(types)))=>(adjacency.get(n.id)||[]).filter(x=>filters.has(x.edge.type));
  const alphabetical=[...nodes].sort((a,b)=>collator.compare(a.w,b.w));
@@ -1003,7 +1068,7 @@ function restoreModel(core,{fetchJSON}={}){
  }
  function setPersonalDefinition(word,edit){
   const n=byWord.get(word);if(!n)return false;
-  const previous=directEnglish(n);
+  const previous=englishTerms(n);
   if(personal.has(word)){unlay(n);originals.delete(word);personal.delete(word);n.azerbaijani=searchText(n.az||'',n.bilingualSenses,'az');n.english=searchText(n.en||'',n.bilingualSenses,'en');}
   if(edit){personal.set(word,{az:edit.az,en:edit.en,senses:(edit.senses||[]).map(s=>({az:s.az,en:s.en}))});overlay(n);}
   index.refreshGloss(n,previous);

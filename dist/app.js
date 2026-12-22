@@ -659,7 +659,7 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  }
  const analysisItems=analyses.flatMap(a=>a.kind==='verb'?[{analysis:a},{conjugationOf:a}]:[{analysis:a}]);
  const lookup=model.lookupAlias(query);
- const explicit=state.searchItems.filter((node,index)=>index===0&&(exact||node.key===foldedQuery)||node===lookup||window.WordWeb.isPreferredSearchResult(query,node));
+ const explicit=state.searchItems.filter((node,index)=>index===0&&exact||node.key===foldedQuery||node===lookup||window.WordWeb.isPreferredSearchResult(query,node));
  state.searchItems=[...explicit,...analysisItems,...state.searchItems.filter(node=>!explicit.includes(node))];
  const scripture=window.SozScriptureAttested,printed=query.trim().normalize('NFC').toLocaleLowerCase('az');
  if(!exact&&scripture&&Object.hasOwn(scripture,printed))state.searchItems.splice(explicit.length+analysisItems.length,0,{w:printed,bibleRef:scripture[printed]});
@@ -682,7 +682,8 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
     state.searchItems=state.searchItems.filter(n=>n!==node);
     state.searchItems.splice(keep?1:0,0,node);
    }
-   hints.delete(node);
+   if(contextual.suggestion)hints.set(node,contextual.suggestion.replace(/[.!?…]+$/u,''));
+   else hints.delete(node);
    readings.set(node,contextual.sense);
   }
  }

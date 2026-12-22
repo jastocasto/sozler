@@ -43,6 +43,31 @@ for(const line of fs.readFileSync(path.join(__dirname,'content/verification/cont
  if(!primaryPos.has(word))primaryPos.set(word,pos);
  examples.push([word,sense,az,en,gloss]);
 }
+// Attach a short phrase to its reviewed reading, even when the dictionary
+// example is a longer sentence. A one-way pair must never be inverted.
+const verificationFile=name=>fs.readFileSync(path.join(__dirname,'content/verification',name+'.tsv'),'utf8')
+ .split(/\r?\n/u).filter(line=>line.trim()&&!line.startsWith('#')).map(line=>line.split('|'));
+const ids=new Set();
+for(const [word,key,,gloss,az,en] of verificationFile('ranked-usage')){
+ const [sense,pos]=key.split('@');
+ if(!model.byWord.has(word))throw Error('Missing usage headword '+word);
+ if(!ids.has(word)&&model.byWord.get(word).en!==gloss)throw Error('Outdated review '+word);
+ ids.add(word);ids.add(word+'|'+sense);
+ if(!primaryPos.has(word))primaryPos.set(word,pos);
+ if(az&&en)examples.push([word,sense,az,en,'']);
+}
+const phrases=[];
+for(const [word,sense,az,en,from] of verificationFile('ranked-phrases')){
+ if(!model.byWord.has(word)||sense!=='-'&&!ids.has(word+'|'+sense)||!['az','en','both'].includes(from)||!az||!en)
+  throw Error('Invalid ranked phrase '+word+' '+sense);
+ phrases.push([word,sense==='-'?null:sense,az,en,from]);
+}
+// A Turkish loan, an uncertain literary gloss and a personal name must
+// not become the regular reverse translation of angle, distress or Osman.
+for(const [word,terms] of Object.entries({
+ 'açı':[],'bun':[],'osman':[],'cek':[],'sir':['sated'],'fiber':['optical fiber'],
+ 'bürünc':['copper alloy'],'tunc':['bronze'],'acı':['bitter'],'sirr':['secret']
+}))reviewedGlosses.set(word,terms);
 // Reuse reviewed bilingual examples instead of maintaining a second set of
 // translations. Do not infer English lookup terms from explanatory sentences.
 const supplement=require('./content/verification/usage-supplement.json');
@@ -83,7 +108,8 @@ for(const {az,en,verb} of drills.SozFormPractice.items){
 }
 fs.writeFileSync(path.join(dist,'reading-examples.js'),
  '// Generated from reviewed readings, dictionary examples and phrase cards by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+
- examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');
+ examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n'+
+ 'globalThis.SozReadingPhrases='+JSON.stringify(phrases)+';\n');
 const rows=[];
 const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));
 for (const n of ranked) {

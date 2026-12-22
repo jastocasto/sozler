@@ -1,6 +1,7 @@
 """Compile pinpoint references for the dictionary gap review without external services."""
 from collections import defaultdict
 from urllib.parse import quote_plus
+from build_ranked_review import compile_review
 from build_print_definitions import GRAMMAR, print_source
 
 GREETINGS = {'title':'Azerbaijani Language Learning · Greetings', 'url':'https://azerbaijani.edu.az/pages/greeting'}
@@ -139,5 +140,6 @@ def gap_review(directory):
         rows.append({'id':key, 'az':az, 'en':en, 'example':[example,translation], 'refs':[]})
         if pos:
             rows[-1]['pos'] = pos
-    return {'revisions':list(entries.values()),'actions':actions, 'contexts':dict(contexts),
+    return {'ranked':compile_review(directory, records, source),
+            'revisions':list(entries.values()),'actions':actions, 'contexts':dict(contexts),
             'links':[[a,b,kind,proofs] for (a,b,kind),proofs in sorted(evidence.items())]}
