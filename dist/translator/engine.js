@@ -1,12 +1,12 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=19dff90e6aacd78e';
-import {remembered} from './transfer-lexicon.js?v=aaced8d09b67dc97';
-import {everyday,hasConversationalGrammar} from './conversation.js?v=ccee10706644fb7e';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=0cf2af8cd9155711';
+import {remembered} from './transfer-lexicon.js?v=0ed7356a2caeda29';
+import {readMessage,hasConversationalGrammar} from './conversation.js?v=7ec2b7b77535fd8c';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=90a80badacc63a8a');
-const neural=()=>import('./device.js?v=69f308a4a748b243');
+const rules=()=>import('./rule-engine.js?v=8140352dd0bb624e');
+const neural=()=>import('./device.js?v=65e927372a6d39a8');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){
@@ -17,7 +17,7 @@ function reading(text,source,reviewed){
  const exact=reviewed?.(text,source)||lookup.exactTranslation(text,source);
  // Example memory can have a different pronoun, emphasis or sense. Check
  // the complete construction first, just as we do in the clause translator.
- const pattern=exact?null:everyday(text,source);
+ const pattern=exact?null:readMessage(text,source);
  if(pattern)return {answer:pattern[source==='az'?'en':'az'],method:'rules'};
  const result=exact||remembered(text,source);
  const valid=result&&(!text.endsWith('?')||result.endsWith('?'));

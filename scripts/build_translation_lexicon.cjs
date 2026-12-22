@@ -58,7 +58,7 @@ for(const entry of [...supplement.revisions,...supplement.entries]){
  }
 }
 for(const card of window.SozPhraseBook.entries()){
- if(!lessonWords.has(card.anchor))continue;
+ if(!lessonWords.has(card.anchor)&&!card.teachReading)continue;
  const existing=examples.find(row=>row[2]===card.example && row[3]===card.translation);
  if(existing)existing[5]=card.phrase;
  else examples.push([card.anchor,card.sense||null,card.example,card.translation,'',card.phrase]);

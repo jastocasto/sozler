@@ -2,9 +2,9 @@
 // Keep the exercise parameters beside the reading so the learner can edit it.
 import '../time-language.js?v=4f9bc9f4ec6f0257';
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
-import '../reading-matches.js?v=20c46b9e145cb5d9';
+import '../reading-matches.js?v=5b847036ba2bc99d';
 import * as caseModule from '../case-sentences.js?v=86b41e569bbab2c7';
-import {examples} from './usage-data.js?v=91f57e567ca3e9ef';
+import {examples} from './usage-data.js?v=39de657a5796b4e1';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');

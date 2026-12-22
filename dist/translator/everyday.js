@@ -1,6 +1,6 @@
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage} from './usage.js?v=a2b7a2c323b3dc09';
+import {usage} from './usage.js?v=ae6b1f0bb5f36c03';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [
@@ -169,4 +169,23 @@ export function everyday(text,lang){
  if(az.endsWith('gəlir')&&q)return {...result,word:'gəlir',sense:'motion',reply:['Hə, bir az gec gələcək.','Yes, they’ll be a bit late.']};
  if(az.endsWith('gəlir'))return {...result,word:'gəlir',sense:'motion'};
  return result;
+}
+
+// A sequence of supported sentences should use the same readings as when
+// they are entered separately. Keep punctuation with the sentence it closes.
+// On any gap, return control to the normal translator with the whole input.
+export function readMessage(text,lang){
+ const whole=everyday(text,lang);
+ if(whole||!/[.!?…]\s+\S|\S[\r\n]+\S/u.test(text))return whole;
+ const parts=text.trim().split(/([.!?…]+\s+|[\r\n]+)/u);
+ const result={az:'',en:'',sentences:[]};
+ for(let i=0;i<parts.length;i+=2){
+  const separator=parts[i+1]||'',spacing=separator.match(/\s*$/u)[0];
+  const row=everyday(parts[i]+separator.trimEnd(),lang);
+  if(!row)return;
+  result.sentences.push(row);
+  result.az+=row.az+spacing;
+  result.en+=row.en+spacing;
+ }
+ return result.sentences.length>1?result:undefined;
 }

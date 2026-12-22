@@ -113,6 +113,96 @@ const everyday = [
     example:'Görüşü ləğv etmək lazımdır?', translation:'Do we need to cancel the meeting?'
   },
   {
+    phrase:'səsim gəlir', topic:'conversation', anchor:'səsi gəlmək', register:'Gündəlik ifadə',
+    az:'Öz səsinin qarşı tərəfə çatıb-çatmadığını soruşursan. «Səsim» mənim səsimdir.',
+    english:'Can you hear me?', example:'İndi səsim gəlir?',
+    translation:'Can you hear me now?', textings:['sesim gelir']
+  },
+  {
+    phrase:'səsin gəlmir', topic:'conversation', anchor:'səsi gəlmək', register:'Gündəlik ifadə',
+    az:'Xəttin o başındakı adamın səsini eşitmirsən. Bir neçə nəfərə və ya hörmətlə «səsiniz gəlmir» deyirsən.',
+    english:'I can’t hear you', example:'Alo, səsin gəlmir.',
+    translation:'Hello, I can’t hear you.', variants:['səsiniz gəlmir']
+  },
+  {
+    phrase:'səsin kəsilir', topic:'conversation', anchor:'səsi kəsilmək', register:'Gündəlik ifadə',
+    az:'Dediklərinin yalnız bir hissəsi eşidilir. Səs tamam itibsə, «səsin kəsildi» deyirsən.',
+    english:'You’re breaking up', example:'Səsin kəsilir, bir də de.',
+    translation:'You’re breaking up. Say that again.', sense:'call', textings:['sesin kesilir']
+  },
+  {
+    phrase:'səsi yoxla', topic:'conversation', anchor:'yoxlamaq', register:'Gündəlik ifadə', teachReading:true,
+    az:'Zəngdən əvvəl mikrofonun və ya dinamiklərin işlədiyini yoxlayırsan.',
+    english:'Check the sound', example:'Zəngdən əvvəl səsi yoxla.',
+    translation:'Check the sound before the call.'
+  },
+  {
+    phrase:'səsi kəs', topic:'conversation', anchor:'səsi kəsmək', register:'Gündəlik ifadə',
+    az:'Cihazdan səs gəlməsin deyirsən. «Səsini kəs!» bir adama deyiləndə kobud əmr kimi səslənir.',
+    english:'Mute the sound', example:'Bir dəqiqəlik səsi kəs.',
+    translation:'Mute the sound for a minute.'
+  },
+  {
+    phrase:'səsi aç', topic:'conversation', anchor:'səsi açmaq', register:'Gündəlik ifadə',
+    az:'Əvvəl səsi kəsilib, indi eşitmək istəyirsən.',
+    english:'Turn the sound back on', example:'Səsi aç, eşitmirəm.',
+    translation:'Turn the sound back on. I can’t hear it.'
+  },
+  {
+    phrase:'səsi azalt', topic:'conversation', anchor:'səsi azaltmaq', register:'Gündəlik ifadə',
+    az:'Səs tam kəsilməsin, bir az zəifləsin istəyirsən.',
+    english:'Turn down the volume', example:'Bir az səsi azalt, uşaq yatır.',
+    translation:'Turn the volume down a little. The baby is sleeping.'
+  },
+  {
+    phrase:'səsini qaldırma', topic:'conversation', anchor:'səsini qaldırmaq', register:'Gündəlik ifadə',
+    az:'Adamdan daha sakit danışmasını istəyirsən. Bu, irad kimi səslənə bilər.',
+    english:'Don’t raise your voice', example:'Mənə səsini qaldırma.',
+    translation:'Don’t raise your voice at me.'
+  },
+  {
+    phrase:'bağlantı kəsildi', topic:'conversation', anchor:'bağlantı', register:'Gündəlik ifadə',
+    az:'Əvvəl əlaqə var idi, sonra kəsildi. Heç qoşula bilməmisənsə, «qoşulmaq alınmadı» de.',
+    english:'The connection dropped', example:'Birdən bağlantı kəsildi.',
+    translation:'The connection suddenly dropped.'
+  },
+  {
+    phrase:'hesaba daxil ol', topic:'conversation', anchor:'hesaba daxil olmaq', register:'Gündəlik ifadə',
+    az:'Hara? «Hesaba» yönlük haldadır. Öz hesabınla sayta girirsən.',
+    english:'Sign in', example:'Əvvəl hesaba daxil ol.',
+    translation:'Sign in first.'
+  },
+  {
+    phrase:'hesabdan çıx', topic:'conversation', anchor:'hesabdan çıxmaq', register:'Gündəlik ifadə',
+    az:'Haradan? «Hesabdan» çıxışlıq haldadır. Hesabı silmirsən, sadəcə seansı bitirirsən.',
+    english:'Log out', example:'İşin bitəndə hesabdan çıx.',
+    translation:'Log out when you’re done.', textings:['hesabdan cix', 'hesabdan chix']
+  },
+  {
+    phrase:'yenidən cəhd et', topic:'conversation', anchor:'yenidən cəhd etmək', register:'Gündəlik ifadə',
+    az:'Bir iş alınmayanda bir daha yoxlamağı təklif edirsən. Nəzakətli forması «yenidən cəhd edin»dir.',
+    english:'Try again', example:'Bir az sonra yenidən cəhd et.',
+    translation:'Try again in a little while.'
+  },
+  {
+    phrase:'alınmadı', topic:'conversation', anchor:'alınmaq', register:'Gündəlik ifadə',
+    az:'Planın və ya cəhdin baş tutmadığını qısaca deyirsən.',
+    english:'It didn’t work out', example:'Bu dəfə alınmadı.',
+    translation:'It didn’t work out this time.'
+  },
+  {
+    phrase:'bir də yoxla', topic:'conversation', anchor:'yoxlamaq', register:'Gündəlik ifadə', teachReading:true,
+    az:'Nəyisə təkrar sınamağı və ya bir daha yoxlamağı xahiş edirsən.',
+    english:'Check again, give it another try', example:'İndi bir də yoxla.',
+    translation:'Try again now.'
+  },
+  {
+    phrase:'gözdən keçir', topic:'conversation', anchor:'gözdən keçirmək', register:'Gündəlik ifadə',
+    az:'Birindən mətni oxuyub tez yoxlamasını istəyirsən.',
+    english:'Look it over', example:'Mesajı göndərməzdən əvvəl gözdən keçir.',
+    translation:'Look over the message before you send it.'
+  },
+  {
     phrase:'nə var, nə yox', topic:'greetings', level:'A2', anchor:'nə var, nə yox', register:'Qeyri-rəsmi',
     az:'Salamlaşanda tanış adamdan xəbər və hal-əhval soruşmaq üçün deyilir.',
     english:'What’s new? How’s it going?',
@@ -354,6 +444,21 @@ const notes = {
  'yenə də':['Neytral','Bir işin maneəyə baxmayaraq baş verdiyini və ya təkrarlandığını göstərir.']
 };
 const replies = {
+ 'səsim gəlir':['Hə, indi aydın gəlir.','Yes, I can hear you clearly now.'],
+ 'səsin gəlmir':['Bir saniyə, mikrofonu açım.','One second, let me unmute my microphone.'],
+ 'səsin kəsilir':['İndi yaxşıdır?','Is it better now?'],
+ 'səsi yoxla':['Yoxladım, hər şey qaydasındadır.','I checked. Everything’s fine.'],
+ 'səsi kəs':['Oldu, kəsdim.','Okay, I muted it.'],
+ 'səsi aç':['İndi eşidirsən?','Can you hear it now?'],
+ 'səsi azalt':['Bağışla, indi azaldaram.','Sorry, I’ll turn it down now.'],
+ 'səsini qaldırma':['Bağışla, əsəbiləşdim.','Sorry, I got upset.'],
+ 'bağlantı kəsildi':['Yenidən qoşula bilərsən?','Can you reconnect?'],
+ 'hesaba daxil ol':['Şifrəmi unutmuşam.','I’ve forgotten my password.'],
+ 'hesabdan çıx':['Yaxşı ki, yadıma saldın.','Thanks for reminding me.'],
+ 'yenidən cəhd et':['Bu dəfə alındı!','It worked this time!'],
+ 'alınmadı':['Eybi yox, bir də yoxlayarıq.','No worries, we’ll try again.'],
+ 'bir də yoxla':['Hə, indi işləyir.','Yes, it works now.'],
+ 'gözdən keçir':['Düz deyirsən, bir səhv tapdım.','You’re right, I found a mistake.'],
  'quş qoymaq':['Bəli, adının qarşısına.','Yes, next to your name.'],
  'yox saymaq':['Onda nə edək?','What should we do then?'],
  'bir az əvvəl':['Bağışla, eşitmədim.','Sorry, I didn’t hear it.'],
@@ -470,6 +575,8 @@ const intentions = [
  ['favor','Xahiş etmək','ask a favor request help politely',['zəhmət olmasa','nə olar','heç olmasa']],
  ['accept','Razılıq vermək','accept a request agree say yes',['baş üstə','problem deyil','niyə olmasın','mən də','gələ bilərəm']],
  ['plans','Vaxtı dəqiqləşdirmək','make plans arrange a time check availability',['saat neçədə','nə vaxt','gələn var','gələ bilərəm','uyğun gəlmək','az qalıb','bir az əvvəl','ləğv etmək']],
+ ['call','Zəngdə səsi yoxlamaq','call audio sound voice hear volume microphone connection',['səsim gəlir','səsin gəlmir','səsin kəsilir','səsi yoxla','səsi kəs','səsi aç','səsi azalt','bağlantı kəsildi']],
+ ['retry','Problemi həll etmək','troubleshoot try again sign in log out check connection',['hesaba daxil ol','hesabdan çıx','yenidən cəhd et','alınmadı','bir də yoxla','gözdən keçir','bağlantı kəsildi']],
  ['uncertain','Cavabı açıq saxlamaq','buy time hesitate maybe unsure keep plans open',['qismət olsa','dəqiq bilmirəm','nə bilim','ola bilər','bəlkə də']],
  ['check','Anladığını yoxlamaq','check understanding ask for clarification',['başa düşmədim','başa düşdüm','belə çıxır ki']],
  ['opinion','Fikir bildirmək','give an opinion I think suggest',['mənə elə gəlir','məncə','yaxşı olar','nə yalan deyim','deyəsən']],

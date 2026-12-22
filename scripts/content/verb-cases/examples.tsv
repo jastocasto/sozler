@@ -256,3 +256,25 @@ yapışdırmaq|acc+dat|Şəkli divara yapışdırdım.|I stuck the picture on th
 ləğv etmək|acc|Görüşü ləğv etdik.|We canceled the meeting.|ləğv
 davam etmək|dat|Oxumağa davam et.|Keep reading.|davam
 yeniləmək|acc|Səhifəni yenilə.|Refresh the page.|yeniləmək
+hesaba daxil olmaq|dat|Hesabıma daxil ola bilmirəm.|I can’t log in to my account.|daxil
+hesabdan çıxmaq|abl|Hesabımdan çıxdım.|I logged out of my account.|çıxmaq
+oturumdan çıxmaq|abl|Oturumdan çıxın.|Please log out.|çıxmaq
+bağlantı qurmaq|with|Serverlə bağlantı qurmaq mümkün olmadı.|Couldn’t connect to the server.|
+şəbəkəyə qoşulmaq|dat|Simsiz şəbəkəyə qoşuldum.|I connected to the wireless network.|qoşulmaq
+uğursuz olmaq|none|İlk cəhdim uğursuz oldu.|My first attempt failed.|uğursuz
+yenidən cəhd etmək|none|Bir az sonra yenidən cəhd edin.|Please try again in a little while.|cəhd
+səsi kəsmək|owner+acc|Televizorun səsini kəs.|Mute the TV.|səs
+səsi açmaq|owner+acc|Videonun səsini aç.|Unmute the video.|səs
+səsi artırmaq|acc|Səsi bir az artır.|Turn up the volume a little.|səs
+səsi qaldırmaq|owner+acc|Musiqinin səsini qaldır.|Turn up the music.|səs
+səsi azaltmaq|acc|Səsi bir az azalda bilərsən?|Can you turn the volume down a little?|azaltmaq
+səsini kəsmək|acc|Uşaq səsini kəsdi.|The child fell silent.|xamuş
+səsini qaldırmaq|dat+acc|Mənə səsini qaldırma.|Don’t raise your voice at me.|səs
+səsi gəlmək|owner|Mənim səsim gəlir?|Can you hear me?|səs
+səsi kəsilmək|owner|Sənin səsin kəsilir.|You’re breaking up.|kəsilmək
+bağlanmaq|dat|Telefon internetə bağlandı.|The phone connected to the internet.|bağlanmaq
+qoşulmaq|dat|Bu fikrə qoşuluram.|I agree with this view.|qoşulmaq
+cəhd etmək|dat|Onu başa düşməyə cəhd etdim.|I tried to understand them.|cəhd
+gözdən keçirmək|acc|Mesajları gözdən keçirdim.|I looked through the messages.|göz
+alınmaq|abl|Sözümdən alındı.|They took offence at what I said.|alınmaq
+yoxlamaq|acc|Səsi yoxla.|Check the sound.|yoxlamaq

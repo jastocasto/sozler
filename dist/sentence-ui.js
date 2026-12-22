@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=19dff90e6aacd78e',context:'./translator/context.js?v=d59631c838ce55f8',engine:'./translator/engine.js?v=45d648c8fcd2517c',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=0cf2af8cd9155711',context:'./translator/context.js?v=5578e3fba6fe0f2c',engine:'./translator/engine.js?v=abf5a68a905fb250',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -223,7 +223,15 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(result.route)content.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
    const context=await loadRuntime('context').catch(()=>null);
    if(!extras.contains(disclosure))return;
-   const match=context?.everyday?.(original,result.source);
+   const match=context?.readMessage?.(original,result.source);
+   if(match?.sentences){
+    const seen=new Set();
+    for(const {word,sense} of match.sentences){
+     if(!word||seen.has(word)||!model.byWord.has(word))continue;
+     seen.add(word);
+     content.append(button(word,'study-text-link',()=>openWord(word,null,sense)));
+    }
+   }
    if(expression&&expression.node.w!==match?.word)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
    const entry=root.SozPhraseBook?.find(match?.phrase||(result.source==='az'?original:fields.az.value));
    if(entry)content.append(button('İfadə kitabı · '+entry.phrase,'study-text-link',()=>navigate('phrases/'+encodeURIComponent(entry.phrase))));
@@ -394,7 +402,7 @@ function mount({host,model,analyze,navigate,openWord}) {
     if(fixed!==input)spelling.replaceChildren(el('span','interpret-variant-label','Yazılış təklifi '),fixed);
     if(reviewedWhole){unfinished=false;return;}
    }
-   const pattern=context?.everyday?.(job.text,source);
+   const pattern=context?.readMessage?.(job.text,source);
    if(pattern){complete(job,source==='az'?pattern.en:pattern.az);return;}
    if(source==='az' && job.text.includes(' ') && job.text.length<=60){
     try {await model.ensureText();} catch { /* Continue with the sentence translator. */ }

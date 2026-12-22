@@ -528,6 +528,673 @@
         "fayl sistemində"
       ],
       "componentLinks": "reviewed"
+    },
+    {
+      "word": "hesaba daxil olmaq",
+      "pos": "verb",
+      "az": "Şəxsi məlumatlarını təsdiqləyib saytdan və ya tətbiqdən öz adınla istifadə etməyə başlamaq.",
+      "en": "to log in, sign in to an account",
+      "senses": [],
+      "sources": [
+        {
+          "title": "alberthaciverdiyev1 / Metraj.az · hesaba daxil ol",
+          "url": "https://github.com/alberthaciverdiyev1/Metraj.az/blob/ce381a79fec364186cc639ea7aab128c53434db2/lang/az/auth.php"
+        },
+        {
+          "title": "BOINC / boinc · hesabınıza daxil olun",
+          "url": "https://github.com/BOINC/boinc/blob/9307aaa4d481b96b559c5cf963f8fb056e340f20/html/languages/translations/az.po"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 517",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 517
+        }
+      ],
+      "example": [
+        "Hesabıma daxil ola bilmirəm.",
+        "I can’t log in to my account."
+      ],
+      "usage": "Hara? Hesaba, hesabıma, hesabına. Əksi «hesabdan çıxmaq»dır.",
+      "aliases": [
+        "hesaba daxil ol",
+        "hesabıma daxil oldum",
+        "hesabınıza daxil olun",
+        "hesaba giriş",
+        "sign in",
+        "log in",
+        "log in to my account"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "hesabdan çıxmaq",
+      "pos": "verb",
+      "az": "Saytda və ya tətbiqdə öz adınla açdığın iş seansını bitirmək.",
+      "en": "to log out, sign out of an account",
+      "senses": [],
+      "sources": [
+        {
+          "title": "wikimedia / wikipedia-ios · Hesabdan çıx",
+          "url": "https://github.com/wikimedia/wikipedia-ios/blob/561e231e872d3cc9f0e9b01dc8a1821a01f9d80d/Wikipedia/Localizations/az.lproj/Localizable.strings"
+        },
+        {
+          "title": "lichess-org / lila · Hesabdan çıx",
+          "url": "https://github.com/lichess-org/lila/blob/0ec455ba345ad19ed1fe14eeee7e5fe3d8a2b496/translation/dest/site/az-AZ.xml"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 475",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 475
+        }
+      ],
+      "example": [
+        "Hesabdan çıxmağı unutma.",
+        "Don’t forget to log out."
+      ],
+      "usage": "Haradan? Hesabdan, hesabımdan. Hesabdan çıxanda hesab silinmir.",
+      "aliases": [
+        "hesabdan çıx",
+        "hesabdan çıxın",
+        "hesabımdan çıxdım",
+        "sign out",
+        "log out",
+        "logout"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "oturumdan çıxmaq",
+      "pos": "verb",
+      "az": "Kompüterdə və ya proqramda istifadəçi kimi başladığın seansı bitirmək.",
+      "en": "to log out, end a session",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1972",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1972-L1973"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3821",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3821-L3822"
+        },
+        {
+          "title": "xfce-mirror / xfce4-panel · Oturumdan çıx",
+          "url": "https://github.com/xfce-mirror/xfce4-panel/blob/957b912f8846180ebd65338491c2fcea89910c72/po/az.po"
+        }
+      ],
+      "example": [
+        "Oturumdan çıxmazdan əvvəl faylı yadda saxla.",
+        "Save the file before logging out."
+      ],
+      "usage": "Bəzi proqramlarda belə yazılır. Söhbət hesabdan gedirsə, «hesabdan çıxmaq» da deyilir.",
+      "aliases": [
+        "oturumdan çıx",
+        "oturumdan çıxın"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "simsiz şəbəkə",
+      "pos": "noun",
+      "az": "Cihazların kabelsiz, radio siqnalları ilə bir-birinə qoşulduğu şəbəkə.",
+      "en": "wireless network",
+      "senses": [],
+      "sources": [
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ],
+      "example": [
+        "Simsiz şəbəkəyə qoşuldum.",
+        "I connected to the wireless network."
+      ],
+      "usage": "Məsələn, evdəki Wi-Fi şəbəkəsi.",
+      "aliases": [
+        "simsiz şəbəkəyə",
+        "simsiz şəbəkələr",
+        "wireless network"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "ötürücüsüz",
+      "pos": "adjective",
+      "az": "Bəzi proqram tərcümələrində cihazın və ya bağlantının naqilsiz olduğunu bildirir.",
+      "en": "wireless (wording in some software translations)",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2110",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2110-L2111"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 6878",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L6878-L6879"
+        },
+        {
+          "title": "hrydgard / ppsspp · Ötürücüsüz",
+          "url": "https://github.com/hrydgard/ppsspp/blob/161d8cfd7f0f7b5327a786b1db1f9cd28ab36866/assets/lang/az_AZ.ini"
+        },
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        }
+      ],
+      "example": [
+        "Ötürücüsüz siçan",
+        "Wireless mouse"
+      ],
+      "usage": "Bu mənada «simsiz» daha aydın seçimdir. Söz ayrıca işlənəndə ötürücünün olmadığını da bildirə bilər.",
+      "aliases": [
+        "ötürücüsüz bağlantı",
+        "ötürücüsüz siçan"
+      ]
+    },
+    {
+      "word": "bağlantı qurmaq",
+      "pos": "verb",
+      "az": "Cihaz, proqram və ya şəbəkə ilə əlaqə yaratmaq.",
+      "en": "to connect, establish a connection",
+      "senses": [],
+      "sources": [
+        {
+          "title": "signalapp / Signal-Android · bağlantı qurmaq",
+          "url": "https://github.com/signalapp/Signal-Android/blob/c05596c69b6af86bd7383ff32c30090f6d80d0d2/feature/registration/src/main/res/values-az/strings.xml"
+        },
+        {
+          "title": "Hiddify · təhlükəsiz bağlantı qurmaq",
+          "url": "https://github.com/hiddify/hiddify-app/blob/6b698e4f87f51ed6b304c8bddc28dc438bbacdd0/assets/translations/az.i18n.json"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2206",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2206-L2207"
+        }
+      ],
+      "example": [
+        "Serverlə bağlantı qurmaq mümkün olmadı.",
+        "Couldn’t connect to the server."
+      ],
+      "usage": "Nə ilə? Serverlə, başqa cihazla. «Serverə qoşulmaq» da deyə bilərsən.",
+      "aliases": [
+        "bağlantı qur",
+        "bağlantı qurdu",
+        "bağlantı qura bilmədim"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "şəbəkəyə qoşulmaq",
+      "pos": "verb",
+      "az": "Cihazla şəbəkə arasında əlaqə yaratmaq.",
+      "en": "to connect to a network",
+      "senses": [],
+      "sources": [
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 187",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 187
+        }
+      ],
+      "example": [
+        "Şəbəkəyə qoşula bilmirəm.",
+        "I can’t connect to the network."
+      ],
+      "usage": "Nəyə? Şəbəkəyə, internetə. «Qoşula bilmirəm» bacarmadığını və ya imkan olmadığını bildirir.",
+      "aliases": [
+        "şəbəkəyə qoşul",
+        "şəbəkəyə qoşuldum",
+        "şəbəkəyə qoşulun",
+        "şəbəkəyə qoşula bilmirəm"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "uğursuz olmaq",
+      "pos": "verb",
+      "az": "Cəhdin və ya görülən işin istənilən nəticəni verməməsi.",
+      "en": "to fail, prove unsuccessful",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2036",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2036-L2037"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        },
+        {
+          "title": "avahi / avahi · uğursuz oldu",
+          "url": "https://github.com/avahi/avahi/blob/3be9deb0fd71337bec71290b33acbb6012993379/po/az.po"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 400",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 400
+        }
+      ],
+      "example": [
+        "İlk cəhdim uğursuz oldu.",
+        "My first attempt failed."
+      ],
+      "usage": "Danışıqda «alınmadı» da deyə bilərsən.",
+      "aliases": [
+        "uğursuz oldu",
+        "uğursuz olub",
+        "bağlantı uğursuz oldu",
+        "uğursuz olacaq"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "yenidən cəhd etmək",
+      "pos": "verb",
+      "az": "Bir işi görmək üçün bir daha çalışmaq.",
+      "en": "to try again, retry",
+      "senses": [],
+      "sources": [
+        {
+          "title": "auth0 / lock · yenidən cəhd edin",
+          "url": "https://github.com/auth0/lock/blob/76362e7b5cff5ab811681138d5d48f987839ad19/src/i18n/az.js"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 399",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 399
+        }
+      ],
+      "example": [
+        "Bir az sonra yenidən cəhd edin.",
+        "Please try again in a little while."
+      ],
+      "usage": "«Bir də yoxla» daha səmimi səslənir.",
+      "aliases": [
+        "yenidən cəhd et",
+        "yenidən cəhd edin",
+        "bir daha cəhd et",
+        "try again",
+        "retry"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "sistem məlumatı",
+      "pos": "noun",
+      "az": "Cihaz, əməliyyat sistemi və onların xüsusiyyətləri haqqında məlumat.",
+      "en": "system information",
+      "senses": [],
+      "sources": [
+        {
+          "title": "FreshRSS / FreshRSS · sistem məlumatı",
+          "url": "https://github.com/FreshRSS/FreshRSS/blob/ea4b38c625c1d6c8216ea7658d5eef80755f79f4/app/i18n/az/index.php"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1116",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1116-L1117"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 6028",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L6028-L6029"
+        }
+      ],
+      "example": [
+        "Sistem məlumatına bax.",
+        "Check the system information."
+      ],
+      "usage": "Bəzi Cinnamon menyularında bu bölmənin adı «Qurmaca bilgisi» kimi verilir.",
+      "aliases": [
+        "sistem məlumatları",
+        "qurmaca bilgisi",
+        "sistem haqqında məlumat",
+        "system info"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi kəsmək",
+      "pos": "verb",
+      "az": "Cihazdan və ya proqramdan gələn səsi müvəqqəti dayandırmaq.",
+      "en": "to mute, turn off the sound",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3882",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3882-L3883"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        },
+        {
+          "title": "mozilla-l10n / firefox-l10n · Səsini kəs",
+          "url": "https://github.com/mozilla-l10n/firefox-l10n/blob/d2ff5cb34899968772c02829526c3319b332ba0a/az/browser/browser/miniWindow.ftl"
+        }
+      ],
+      "example": [
+        "Televizorun səsini kəs.",
+        "Mute the TV."
+      ],
+      "usage": "«Səsi kəs» cihaz haqqındadır. Bir adama «Səsini kəs!» demək kobud səslənir.",
+      "aliases": [
+        "səsi kəs",
+        "səsi kəsin",
+        "səsi kəsdim",
+        "mute"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi açmaq",
+      "pos": "verb",
+      "az": "Cihazda eşidilməyən səsi yenidən eşidilən etmək.",
+      "en": "to unmute, turn the sound back on",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 7235",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L7235-L7236"
+        },
+        {
+          "title": "videojs / video.js · səsi aç",
+          "url": "https://github.com/videojs/video.js/blob/c3f6899dbdd58b059057ecec18fd27d9a3772f86/packages/core/src/core/i18n/locales/az.ts"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ],
+      "example": [
+        "Videonun səsini aç.",
+        "Unmute the video."
+      ],
+      "usage": "Səs artıq gəlirsə, onu yüksəltmək üçün «səsi artır» deyə bilərsən.",
+      "aliases": [
+        "səsi aç",
+        "səsi açın",
+        "səsi açdım",
+        "unmute"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi artırmaq",
+      "pos": "verb",
+      "az": "Cihazdan gələn səsi daha gur etmək.",
+      "en": "to turn up the volume",
+      "senses": [],
+      "sources": [
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        }
+      ],
+      "example": [
+        "Səsi bir az artır.",
+        "Turn up the volume a little."
+      ],
+      "usage": "«Səsi qaldır» da deyilir.",
+      "aliases": [
+        "səsi artır",
+        "səsi artırın",
+        "səsi artırdım",
+        "volume up"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi qaldırmaq",
+      "pos": "verb",
+      "az": "Cihazda səsin səviyyəsini yüksəltmək.",
+      "en": "to turn up the sound",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        },
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ],
+      "example": [
+        "Musiqinin səsini qaldır.",
+        "Turn up the music."
+      ],
+      "usage": "«Səsini qaldırma» bir adama deyiləndə adətən «uca səslə danışma» deməkdir.",
+      "aliases": [
+        "səsi qaldır",
+        "səsi qaldırın",
+        "səsi qaldırdım"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi azaltmaq",
+      "pos": "verb",
+      "az": "Cihazdan gələn səsi daha zəif etmək.",
+      "en": "to turn down the volume",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3887",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3887-L3888"
+        },
+        {
+          "title": "rustdesk / rustdesk · səsi azalt",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 188",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 188
+        }
+      ],
+      "example": [
+        "Səsi bir az azalda bilərsən?",
+        "Can you turn the volume down a little?"
+      ],
+      "usage": "Tam susdurmaq üçün «səsi kəs» deyilir.",
+      "aliases": [
+        "səsi azalt",
+        "səsi azaldın",
+        "səsi azaltdım",
+        "volume down"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsini kəsmək",
+      "pos": "verb",
+      "az": "Danışmağı və ya səs çıxarmağı dayandırmaq, susmaq.",
+      "en": "to stop talking, fall silent",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 128",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 128
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 421",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 421
+        },
+        {
+          "title": "mozilla-l10n / firefox-l10n · Səsini kəs",
+          "url": "https://github.com/mozilla-l10n/firefox-l10n/blob/d2ff5cb34899968772c02829526c3319b332ba0a/az/browser/browser/miniWindow.ftl"
+        }
+      ],
+      "example": [
+        "Səsini kəs!",
+        "Shut up!"
+      ],
+      "usage": "Əmr şəklində adama deyiləndə kobuddur. Nəzakətlə «Bir az sakit ola bilərsən?» de. «Videonun səsini kəs» isə adi bir xahişdir.",
+      "aliases": [
+        "səsini kəs",
+        "səsini kəsdi",
+        "səsinizi kəsin",
+        "shut up"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsini qaldırmaq",
+      "pos": "verb",
+      "az": "Əvvəlkindən daha bərk, çox vaxt əsəbi danışmaq.",
+      "en": "to raise one’s voice",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 564",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 564
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 547",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 547
+        }
+      ],
+      "example": [
+        "Mənə səsini qaldırma.",
+        "Don’t raise your voice at me."
+      ],
+      "usage": "Kimə? Mənə, uşağa. «Səsini ucaltmaq» da deyilir.",
+      "aliases": [
+        "səsini qaldırma",
+        "səsini qaldırdı",
+        "səsini ucaltmaq",
+        "səsimi qaldırdım",
+        "raise your voice"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi gəlmək",
+      "pos": "verb",
+      "az": "Birinin danışığı və ya bir şeyin çıxardığı səs eşidilmək.",
+      "en": "to be audible, to be heard",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 58",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 58
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 35",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 35
+        }
+      ],
+      "example": [
+        "Səsim gəlir?",
+        "Can you hear me?"
+      ],
+      "usage": "Səsim = mənim səsim. «Səsin gəlmir» deyəndə qarşı tərəfi eşitmədiyini bildirirsən.",
+      "aliases": [
+        "səsim gəlir",
+        "səsin gəlir",
+        "səsin gəlmir",
+        "səsiniz gəlmir",
+        "səsim gəlmir",
+        "səsi gəlmir",
+        "can you hear me"
+      ],
+      "componentLinks": "reviewed"
+    },
+    {
+      "word": "səsi kəsilmək",
+      "pos": "verb",
+      "az": "Danışan adamın və ya başqa səs mənbəyinin daha eşidilməməsi.",
+      "en": "to go quiet, fall silent",
+      "senses": [
+        {
+          "id": "call",
+          "az": "Telefonla və ya internetlə danışarkən səsin qırıq-qırıq gəlməsi və ya tam itməsi.",
+          "en": "to cut out, break up on a call",
+          "example": [
+            "Səsin kəsilir.",
+            "You’re breaking up."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 692",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 692
+        },
+        {
+          "title": "obsproject / obs-studio · bağlantı kəsildi",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ],
+      "example": [
+        "Birdən səsi kəsildi.",
+        "Suddenly they went quiet."
+      ],
+      "usage": "Bu ifadə səsin öz-özünə və ya rabitə üzündən dayanmasını da bildirə bilər.",
+      "aliases": [
+        "səsi kəsildi",
+        "səsin kəsildi",
+        "səsin kəsilir",
+        "səsiniz kəsilir"
+      ],
+      "componentLinks": "reviewed"
     }
   ],
   "revisions": [
@@ -1535,6 +2202,488 @@
         "Sənədləri qovluğa qoydum.",
         "I put the documents in a folder."
       ]
+    },
+    {
+      "word": "səs",
+      "pos": "noun",
+      "az": "Qulaqla eşidilən titrəyişin yaratdığı duyğu.",
+      "en": "sound",
+      "senses": [
+        {
+          "id": "voice",
+          "az": "İnsanın danışanda və ya oxuyanda çıxardığı səda.",
+          "en": "voice",
+          "example": [
+            "Səni səsindən tanıdım.",
+            "I recognized you by your voice."
+          ]
+        },
+        {
+          "id": "volume",
+          "az": "Cihazın səslənmə səviyyəsi.",
+          "en": "volume, sound level",
+          "example": [
+            "Səs çox zəifdir.",
+            "The volume is very low."
+          ]
+        },
+        {
+          "id": "vote",
+          "az": "Seçkidə və ya səsvermədə bildirilən seçim.",
+          "en": "vote",
+          "example": [
+            "Hər kəsin bir səsi var.",
+            "Everyone has one vote."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "jitsi / jitsi-meet · səs vermək",
+          "url": "https://github.com/jitsi/jitsi-meet/blob/b9e274ced66febe0c7d5c40e2297b375f30767b2/lang/main-az.json"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3887",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3887-L3888"
+        }
+      ],
+      "example": [
+        "Çöldən bir səs gəldi.",
+        "I heard a sound outside."
+      ],
+      "usage": "«Səsim» mənim, «səsin» sənin səsindir."
+    },
+    {
+      "word": "oturum",
+      "pos": "noun",
+      "az": "Bir dəfəyə, yerindən qalxmadan görülən iş və ya keçirilən vaxt.",
+      "en": "a sitting, one go",
+      "senses": [
+        {
+          "id": "session",
+          "az": "İstifadəçinin sistemə daxil olması ilə oradan çıxması arasındakı müddət.",
+          "en": "session (on a computer)",
+          "example": [
+            "Oturum başa çatdı.",
+            "The session ended."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 534",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 534
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 5457",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L5457-L5458"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3821",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3821-L3822"
+        },
+        {
+          "title": "xfce-mirror / xfce4-panel · Oturumdan çıx",
+          "url": "https://github.com/xfce-mirror/xfce4-panel/blob/957b912f8846180ebd65338491c2fcea89910c72/po/az.po"
+        }
+      ],
+      "example": [
+        "Kitabı bir oturuma oxudum.",
+        "I read the book in one sitting."
+      ],
+      "aliases": [
+        "oturumu",
+        "oturumun"
+      ]
+    },
+    {
+      "word": "hesab",
+      "pos": "noun",
+      "az": "Sayma və ya hesablama işi, onun nəticəsi.",
+      "en": "calculation, count",
+      "senses": [
+        {
+          "id": "factor",
+          "az": "Nəzərə alınan səbəb, əsas və ya amil.",
+          "en": "a reason, consideration"
+        },
+        {
+          "id": "bank",
+          "az": "Bankda pulun və əməliyyatların qeydə alındığı şəxsi və ya təşkilati qeyd.",
+          "en": "bank account",
+          "example": [
+            "Bankda hesab açdım.",
+            "I opened a bank account."
+          ]
+        },
+        {
+          "id": "bill",
+          "az": "Mal və ya xidmət üçün ödəniləcək məbləği göstərən sənəd.",
+          "en": "bill, check at a restaurant",
+          "example": [
+            "Hesabı gətirə bilərsiniz?",
+            "Could you bring the bill?"
+          ]
+        },
+        {
+          "id": "score",
+          "az": "Oyunda tərəflərin topladığı xalları və ya vurduğu qolları göstərən nəticə.",
+          "en": "score in a game",
+          "example": [
+            "Hesab neçədir?",
+            "What’s the score?"
+          ]
+        },
+        {
+          "id": "account",
+          "az": "Saytda və ya tətbiqdə istifadəçiyə aid qeyd və şəxsi məlumatlar.",
+          "en": "user account",
+          "example": [
+            "Yeni hesab yaratdım.",
+            "I created a new account."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 343",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 343
+        },
+        {
+          "title": "wikimedia / wikipedia-ios · Hesabdan çıx",
+          "url": "https://github.com/wikimedia/wikipedia-ios/blob/561e231e872d3cc9f0e9b01dc8a1821a01f9d80d/Wikipedia/Localizations/az.lproj/Localizable.strings"
+        },
+        {
+          "title": "lichess-org / lila · Hesabdan çıx",
+          "url": "https://github.com/lichess-org/lila/blob/0ec455ba345ad19ed1fe14eeee7e5fe3d8a2b496/translation/dest/site/az-AZ.xml"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 8062",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L8062-L8063"
+        }
+      ],
+      "example": [
+        "Hesab düz çıxmadı.",
+        "The numbers didn’t add up."
+      ],
+      "usage": "Oyunda nəticəni, restoranda borcu, saytda şəxsi istifadəçi qeydini bildirə bilər."
+    },
+    {
+      "word": "bağlantı",
+      "pos": "noun",
+      "az": "İki yer, tərəf və ya cihaz arasında yaradılmış rabitə və ya nəqliyyat əlaqəsi.",
+      "en": "connection, link",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2180",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2180-L2181"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2206",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2206-L2207"
+        },
+        {
+          "title": "signalapp / Signal-Android · bağlantı qurmaq",
+          "url": "https://github.com/signalapp/Signal-Android/blob/c05596c69b6af86bd7383ff32c30090f6d80d0d2/feature/registration/src/main/res/values-az/strings.xml"
+        },
+        {
+          "title": "obsproject / obs-studio · bağlantı kəsildi",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ],
+      "example": [
+        "Bağlantı kəsildi.",
+        "The connection dropped."
+      ],
+      "usage": "Əlaqə yaranmayanda «bağlantı uğursuz oldu», sonra qırıldıqda «bağlantı kəsildi» deyilir.",
+      "aliases": [
+        "bağlantı yoxdur",
+        "bağlantı kəsildi",
+        "bağlantı kəsilir"
+      ]
+    },
+    {
+      "word": "bağlanmaq",
+      "pos": "verb",
+      "az": "Qapanmaq, açıq vəziyyətdən qapalı vəziyyətə keçmək.",
+      "en": "to close, shut",
+      "senses": [
+        {
+          "id": "tie",
+          "az": "İp və ya oxşar vasitə ilə bərkidilmək.",
+          "en": "to be tied or fastened"
+        },
+        {
+          "id": "attach",
+          "az": "Birinə və ya bir yerə ürəkdən alışmaq, ondan ayrılmaq istəməmək.",
+          "en": "to become emotionally attached",
+          "example": [
+            "Bu şəhərə bağlandım.",
+            "I grew attached to this city."
+          ]
+        },
+        {
+          "id": "connect",
+          "az": "Şəbəkə və ya cihazla rabitə yaratmaq.",
+          "en": "to connect to a network or device",
+          "example": [
+            "Telefon internetə bağlandı.",
+            "The phone connected to the internet."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 204",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 204
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2172",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2172-L2173"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 5489",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L5489-L5490"
+        }
+      ],
+      "example": [
+        "Qapı bağlandı.",
+        "The door closed."
+      ]
+    },
+    {
+      "word": "qoşulmaq",
+      "pos": "verb",
+      "az": "Birinə, bir qrupa və ya fəaliyyətə qatılmaq.",
+      "en": "to join, take part",
+      "senses": [
+        {
+          "id": "attach",
+          "az": "Bir şeyə bərkidilmək və ya birləşdirilmək.",
+          "en": "to be attached, coupled or hitched"
+        },
+        {
+          "id": "agree",
+          "az": "Başqasının fikri ilə razılaşmaq.",
+          "en": "to agree with, support a view",
+          "example": [
+            "Bu fikrə qoşuluram.",
+            "I agree with this view."
+          ]
+        },
+        {
+          "id": "connect",
+          "az": "Rabitə üçün şəbəkə və ya başqa cihazla əlaqə yaratmaq.",
+          "en": "to connect to a network or device",
+          "example": [
+            "İnternetə qoşuldum.",
+            "I connected to the internet."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 187",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 187
+        },
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        }
+      ],
+      "example": [
+        "Bizə qoşulmaq istəyirsən?",
+        "Do you want to join us?"
+      ],
+      "usage": "Kimə, nəyə? Bizə, söhbətə, şəbəkəyə."
+    },
+    {
+      "word": "simsiz",
+      "pos": "adjective",
+      "az": "Siqnalı kabel və ya naqil olmadan ötürən və ya qəbul edən.",
+      "en": "wireless, cordless",
+      "senses": [
+        {
+          "id": "strings",
+          "az": "Üzərində sim olmayan, simi çatışmayan.",
+          "en": "stringless, without strings",
+          "example": [
+            "Simsiz gitara çalmaq olmur.",
+            "You can’t play a guitar without strings."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 118",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 118
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 6878",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L6878-L6879"
+        }
+      ],
+      "example": [
+        "Simsiz qulaqcıq aldım.",
+        "I bought wireless earphones."
+      ]
+    },
+    {
+      "word": "cəhd etmək",
+      "pos": "verb",
+      "az": "Bir işi görməyə çalışmaq, buna səy göstərmək.",
+      "en": "to try, attempt, make an effort",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 399",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 399
+        },
+        {
+          "title": "auth0 / lock · yenidən cəhd edin",
+          "url": "https://github.com/auth0/lock/blob/76362e7b5cff5ab811681138d5d48f987839ad19/src/i18n/az.js"
+        }
+      ],
+      "example": [
+        "Onu başa düşməyə cəhd etdim.",
+        "I tried to understand them."
+      ],
+      "usage": "Nəyə? Etməyə, öyrənməyə, başa düşməyə. «Çalışmaq» da bu mənada işlənir.",
+      "aliases": [
+        "cəhd et",
+        "cəhd etdim",
+        "cəhd edirəm"
+      ]
+    },
+    {
+      "word": "gözdən keçirmək",
+      "pos": "verb",
+      "az": "Bir şeyə qısaca baxıb məzmunu və ya ümumi vəziyyəti ilə tanış olmaq.",
+      "en": "to look over, skim, browse",
+      "senses": [
+        {
+          "id": "inspect",
+          "az": "Səhvi və ya çatışmazlığı tapmaq üçün yoxlamaq.",
+          "en": "to review, inspect, check",
+          "example": [
+            "Sənədi bir də gözdən keçir.",
+            "Go over the document again."
+          ]
+        },
+        {
+          "id": "survey",
+          "az": "Baxışla bir yeri nəzərdən keçirmək.",
+          "en": "to look around, survey",
+          "example": [
+            "Ətrafı gözdən keçirdim.",
+            "I looked around."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 275",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 275
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 485",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 485
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 346",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L346-L347"
+        }
+      ],
+      "example": [
+        "Mesajları gözdən keçirdim.",
+        "I looked through the messages."
+      ],
+      "usage": "Nəyi? Siyahını, sənədi, mesajı.",
+      "aliases": [
+        "gözdən keçir",
+        "gözdən keçirdim",
+        "gözdən keçirin"
+      ]
+    },
+    {
+      "word": "alınmaq",
+      "pos": "verb",
+      "az": "Bir işin istənilən kimi baş tutması və ya nəticə verməsi.",
+      "en": "to work out, turn out, succeed",
+      "senses": [
+        {
+          "id": "passive",
+          "az": "Birinin nəyisə alması, götürməsi və ya əldə etməsi.",
+          "en": "to be bought, received or taken",
+          "example": [
+            "Bilet dünən alınıb.",
+            "The ticket was bought yesterday."
+          ]
+        },
+        {
+          "id": "offence",
+          "az": "Deyilən sözü özünə aid edib incimək.",
+          "en": "to take offence, feel hurt",
+          "example": [
+            "Sözümdən alındı.",
+            "They took offence at what I said."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 99
+        },
+        {
+          "title": "Budgie Network Applet · qoşulmaq alınmadı",
+          "url": "https://github.com/danielpinto8zz6/budgie-network-applet/blob/23fd40d1acf5219a4fc37f21d40f053c5f4349d3/po/az.po"
+        }
+      ],
+      "example": [
+        "Bu dəfə alınmadı.",
+        "It didn’t work out this time."
+      ],
+      "usage": "Bir cəhddən danışanda «alınmadı» deyə bilərsən. «Sözümdən alındı» isə incimək mənasındadır.",
+      "aliases": [
+        "alınmadı",
+        "alınmır",
+        "alındı",
+        "alınacaq"
+      ]
     }
   ],
   "connections": [
@@ -2418,6 +3567,1143 @@
         {
           "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 321",
           "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L321-L322"
+        }
+      ]
+    },
+    {
+      "a": "hesaba daxil olmaq",
+      "type": "root",
+      "b": "hesab",
+      "sense_az": "Şəxsi məlumatlarını təsdiqləyib saytdan və ya tətbiqdən öz adınla istifadə etməyə başlamaq.",
+      "sense_en": "to log in, sign in to an account",
+      "sources": [
+        {
+          "title": "alberthaciverdiyev1 / Metraj.az · hesaba daxil ol",
+          "url": "https://github.com/alberthaciverdiyev1/Metraj.az/blob/ce381a79fec364186cc639ea7aab128c53434db2/lang/az/auth.php"
+        },
+        {
+          "title": "BOINC / boinc · hesabınıza daxil olun",
+          "url": "https://github.com/BOINC/boinc/blob/9307aaa4d481b96b559c5cf963f8fb056e340f20/html/languages/translations/az.po"
+        }
+      ]
+    },
+    {
+      "a": "hesabdan çıxmaq",
+      "type": "root",
+      "b": "hesab",
+      "sense_az": "Saytda və ya tətbiqdə öz adınla açdığın iş seansını bitirmək.",
+      "sense_en": "to log out, sign out of an account",
+      "sources": [
+        {
+          "title": "wikimedia / wikipedia-ios · Hesabdan çıx",
+          "url": "https://github.com/wikimedia/wikipedia-ios/blob/561e231e872d3cc9f0e9b01dc8a1821a01f9d80d/Wikipedia/Localizations/az.lproj/Localizable.strings"
+        },
+        {
+          "title": "lichess-org / lila · Hesabdan çıx",
+          "url": "https://github.com/lichess-org/lila/blob/0ec455ba345ad19ed1fe14eeee7e5fe3d8a2b496/translation/dest/site/az-AZ.xml"
+        }
+      ]
+    },
+    {
+      "a": "oturumdan çıxmaq",
+      "type": "root",
+      "b": "oturum",
+      "sense_az": "Kompüterdə və ya proqramda istifadəçi kimi başladığın seansı bitirmək.",
+      "sense_en": "to log out, end a session",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1972",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1972-L1973"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3821",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3821-L3822"
+        }
+      ]
+    },
+    {
+      "a": "simsiz şəbəkə",
+      "type": "root",
+      "b": "simsiz",
+      "sense_az": "Cihazların kabelsiz, radio siqnalları ilə bir-birinə qoşulduğu şəbəkə.",
+      "sense_en": "wireless network",
+      "sources": [
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        }
+      ]
+    },
+    {
+      "a": "bağlantı qurmaq",
+      "type": "root",
+      "b": "bağlantı",
+      "sense_az": "Cihaz, proqram və ya şəbəkə ilə əlaqə yaratmaq.",
+      "sense_en": "to connect, establish a connection",
+      "sources": [
+        {
+          "title": "signalapp / Signal-Android · bağlantı qurmaq",
+          "url": "https://github.com/signalapp/Signal-Android/blob/c05596c69b6af86bd7383ff32c30090f6d80d0d2/feature/registration/src/main/res/values-az/strings.xml"
+        },
+        {
+          "title": "Hiddify · təhlükəsiz bağlantı qurmaq",
+          "url": "https://github.com/hiddify/hiddify-app/blob/6b698e4f87f51ed6b304c8bddc28dc438bbacdd0/assets/translations/az.i18n.json"
+        }
+      ]
+    },
+    {
+      "a": "şəbəkəyə qoşulmaq",
+      "type": "root",
+      "b": "şəbəkə",
+      "sense_az": "Cihazla şəbəkə arasında əlaqə yaratmaq.",
+      "sense_en": "to connect to a network",
+      "sources": [
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ]
+    },
+    {
+      "a": "uğursuz olmaq",
+      "type": "root",
+      "b": "uğursuz",
+      "sense_az": "Cəhdin və ya görülən işin istənilən nəticəni verməməsi.",
+      "sense_en": "to fail, prove unsuccessful",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2036",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2036-L2037"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ]
+    },
+    {
+      "a": "yenidən cəhd etmək",
+      "type": "root",
+      "b": "cəhd etmək",
+      "sense_az": "Bir işi görmək üçün bir daha çalışmaq.",
+      "sense_en": "to try again, retry",
+      "sources": [
+        {
+          "title": "auth0 / lock · yenidən cəhd edin",
+          "url": "https://github.com/auth0/lock/blob/76362e7b5cff5ab811681138d5d48f987839ad19/src/i18n/az.js"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 399",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 399
+        }
+      ]
+    },
+    {
+      "a": "sistem məlumatı",
+      "type": "root",
+      "b": "sistem",
+      "sense_az": "Cihaz, əməliyyat sistemi və onların xüsusiyyətləri haqqında məlumat.",
+      "sense_en": "system information",
+      "sources": [
+        {
+          "title": "FreshRSS / FreshRSS · sistem məlumatı",
+          "url": "https://github.com/FreshRSS/FreshRSS/blob/ea4b38c625c1d6c8216ea7658d5eef80755f79f4/app/i18n/az/index.php"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1116",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1116-L1117"
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsmək",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Cihazdan və ya proqramdan gələn səsi müvəqqəti dayandırmaq.",
+      "sense_en": "to mute, turn off the sound",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3882",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3882-L3883"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ]
+    },
+    {
+      "a": "səsi açmaq",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Cihazda eşidilməyən səsi yenidən eşidilən etmək.",
+      "sense_en": "to unmute, turn the sound back on",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 7235",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L7235-L7236"
+        },
+        {
+          "title": "videojs / video.js · səsi aç",
+          "url": "https://github.com/videojs/video.js/blob/c3f6899dbdd58b059057ecec18fd27d9a3772f86/packages/core/src/core/i18n/locales/az.ts"
+        }
+      ]
+    },
+    {
+      "a": "səsi artırmaq",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Cihazdan gələn səsi daha gur etmək.",
+      "sense_en": "to turn up the volume",
+      "sources": [
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        }
+      ]
+    },
+    {
+      "a": "səsi qaldırmaq",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Cihazda səsin səviyyəsini yüksəltmək.",
+      "sense_en": "to turn up the sound",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        },
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ]
+    },
+    {
+      "a": "səsi azaltmaq",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Cihazdan gələn səsi daha zəif etmək.",
+      "sense_en": "to turn down the volume",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3887",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3887-L3888"
+        },
+        {
+          "title": "rustdesk / rustdesk · səsi azalt",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ]
+    },
+    {
+      "a": "səsini kəsmək",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Danışmağı və ya səs çıxarmağı dayandırmaq, susmaq.",
+      "sense_en": "to stop talking, fall silent",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 128",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 128
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 421",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 421
+        }
+      ]
+    },
+    {
+      "a": "səsini qaldırmaq",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Əvvəlkindən daha bərk, çox vaxt əsəbi danışmaq.",
+      "sense_en": "to raise one’s voice",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 564",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 564
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        }
+      ]
+    },
+    {
+      "a": "səsi gəlmək",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Birinin danışığı və ya bir şeyin çıxardığı səs eşidilmək.",
+      "sense_en": "to be audible, to be heard",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 58",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 58
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsilmək",
+      "type": "root",
+      "b": "səs",
+      "sense_az": "Danışan adamın və ya başqa səs mənbəyinin daha eşidilməməsi.",
+      "sense_en": "to go quiet, fall silent",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 692",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 692
+        }
+      ]
+    },
+    {
+      "a": "hesaba daxil olmaq",
+      "type": "ant",
+      "b": "hesabdan çıxmaq",
+      "sense_az": "Hesaba daxil olanda işə başlayırsan, çıxanda seansı bitirirsən.",
+      "sense_en": "Sign in to start a session and sign out to end it.",
+      "sources": [
+        {
+          "title": "alberthaciverdiyev1 / Metraj.az · hesaba daxil ol",
+          "url": "https://github.com/alberthaciverdiyev1/Metraj.az/blob/ce381a79fec364186cc639ea7aab128c53434db2/lang/az/auth.php"
+        },
+        {
+          "title": "BOINC / boinc · hesabınıza daxil olun",
+          "url": "https://github.com/BOINC/boinc/blob/9307aaa4d481b96b559c5cf963f8fb056e340f20/html/languages/translations/az.po"
+        }
+      ]
+    },
+    {
+      "a": "hesaba daxil olmaq",
+      "type": "root",
+      "b": "daxil olmaq",
+      "sense_az": "Söhbət sayta və ya tətbiqə öz adınla girməkdən gedir.",
+      "sense_en": "Here entering means signing in.",
+      "sources": [
+        {
+          "title": "alberthaciverdiyev1 / Metraj.az · hesaba daxil ol",
+          "url": "https://github.com/alberthaciverdiyev1/Metraj.az/blob/ce381a79fec364186cc639ea7aab128c53434db2/lang/az/auth.php"
+        },
+        {
+          "title": "BOINC / boinc · hesabınıza daxil olun",
+          "url": "https://github.com/BOINC/boinc/blob/9307aaa4d481b96b559c5cf963f8fb056e340f20/html/languages/translations/az.po"
+        }
+      ]
+    },
+    {
+      "a": "hesaba daxil olmaq",
+      "type": "topic",
+      "b": "parol",
+      "sense_az": "Hesaba daxil olmaq üçün parol tələb oluna bilər.",
+      "sense_en": "A password may be needed to sign in.",
+      "sources": [
+        {
+          "title": "alberthaciverdiyev1 / Metraj.az · hesaba daxil ol",
+          "url": "https://github.com/alberthaciverdiyev1/Metraj.az/blob/ce381a79fec364186cc639ea7aab128c53434db2/lang/az/auth.php"
+        },
+        {
+          "title": "BOINC / boinc · hesabınıza daxil olun",
+          "url": "https://github.com/BOINC/boinc/blob/9307aaa4d481b96b559c5cf963f8fb056e340f20/html/languages/translations/az.po"
+        }
+      ]
+    },
+    {
+      "a": "hesabdan çıxmaq",
+      "type": "syn",
+      "b": "oturumdan çıxmaq",
+      "sense_az": "Hər ikisi istifadəçi seansını bitirmək mənasında işlənə bilər.",
+      "sense_en": "Both can mean signing out.",
+      "sources": [
+        {
+          "title": "wikimedia / wikipedia-ios · Hesabdan çıx",
+          "url": "https://github.com/wikimedia/wikipedia-ios/blob/561e231e872d3cc9f0e9b01dc8a1821a01f9d80d/Wikipedia/Localizations/az.lproj/Localizable.strings"
+        },
+        {
+          "title": "lichess-org / lila · Hesabdan çıx",
+          "url": "https://github.com/lichess-org/lila/blob/0ec455ba345ad19ed1fe14eeee7e5fe3d8a2b496/translation/dest/site/az-AZ.xml"
+        }
+      ]
+    },
+    {
+      "a": "hesabdan çıxmaq",
+      "type": "root",
+      "b": "çıxmaq",
+      "sense_az": "Hansı hesabdan çıxdığını bildirirsən.",
+      "sense_en": "The ablative marks the account you sign out of.",
+      "sources": [
+        {
+          "title": "wikimedia / wikipedia-ios · Hesabdan çıx",
+          "url": "https://github.com/wikimedia/wikipedia-ios/blob/561e231e872d3cc9f0e9b01dc8a1821a01f9d80d/Wikipedia/Localizations/az.lproj/Localizable.strings"
+        },
+        {
+          "title": "lichess-org / lila · Hesabdan çıx",
+          "url": "https://github.com/lichess-org/lila/blob/0ec455ba345ad19ed1fe14eeee7e5fe3d8a2b496/translation/dest/site/az-AZ.xml"
+        }
+      ]
+    },
+    {
+      "a": "oturumdan çıxmaq",
+      "type": "root",
+      "b": "çıxmaq",
+      "sense_az": "Seansı bitirmək mənasında işlənir.",
+      "sense_en": "Here leaving ends a session.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1972",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1972-L1973"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3821",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3821-L3822"
+        }
+      ]
+    },
+    {
+      "a": "simsiz şəbəkə",
+      "type": "root",
+      "b": "şəbəkə",
+      "sense_az": "Cihazlar naqilsiz qoşulur.",
+      "sense_en": "The devices connect without cables.",
+      "sources": [
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        }
+      ]
+    },
+    {
+      "a": "simsiz şəbəkə",
+      "type": "topic",
+      "b": "şəbəkəyə qoşulmaq",
+      "sense_az": "Telefonu simsiz şəbəkəyə qoşmaq olur.",
+      "sense_en": "A phone can connect to a wireless network.",
+      "sources": [
+        {
+          "title": "elementary / panel-network · Simsiz şəbəkə",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        }
+      ]
+    },
+    {
+      "a": "ötürücüsüz",
+      "type": "syn",
+      "b": "simsiz",
+      "sense_az": "Bəzi proqramlarda «simsiz» mənasını verir.",
+      "sense_en": "Both can mean wireless in a software interface.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2110",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2110-L2111"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 6878",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L6878-L6879"
+        }
+      ]
+    },
+    {
+      "a": "ötürücüsüz",
+      "type": "root",
+      "b": "ötürücü",
+      "sense_az": "«-süz» şəkilçisi bir şeyin olmadığını bildirir.",
+      "sense_en": "The suffix -süz means without.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2110",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2110-L2111"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 6878",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L6878-L6879"
+        }
+      ]
+    },
+    {
+      "a": "bağlantı qurmaq",
+      "type": "root",
+      "b": "qurmaq",
+      "sense_az": "İki cihaz arasında əlaqə yaratmaq.",
+      "sense_en": "Establish a connection between two devices.",
+      "sources": [
+        {
+          "title": "signalapp / Signal-Android · bağlantı qurmaq",
+          "url": "https://github.com/signalapp/Signal-Android/blob/c05596c69b6af86bd7383ff32c30090f6d80d0d2/feature/registration/src/main/res/values-az/strings.xml"
+        },
+        {
+          "title": "Hiddify · təhlükəsiz bağlantı qurmaq",
+          "url": "https://github.com/hiddify/hiddify-app/blob/6b698e4f87f51ed6b304c8bddc28dc438bbacdd0/assets/translations/az.i18n.json"
+        }
+      ]
+    },
+    {
+      "a": "bağlantı qurmaq",
+      "type": "topic",
+      "b": "şəbəkəyə qoşulmaq",
+      "sense_az": "Şəbəkəyə qoşulan cihaz bağlantı qurur.",
+      "sense_en": "A device establishes a connection when it joins a network.",
+      "sources": [
+        {
+          "title": "signalapp / Signal-Android · bağlantı qurmaq",
+          "url": "https://github.com/signalapp/Signal-Android/blob/c05596c69b6af86bd7383ff32c30090f6d80d0d2/feature/registration/src/main/res/values-az/strings.xml"
+        },
+        {
+          "title": "Hiddify · təhlükəsiz bağlantı qurmaq",
+          "url": "https://github.com/hiddify/hiddify-app/blob/6b698e4f87f51ed6b304c8bddc28dc438bbacdd0/assets/translations/az.i18n.json"
+        }
+      ]
+    },
+    {
+      "a": "şəbəkəyə qoşulmaq",
+      "type": "root",
+      "b": "qoşulmaq",
+      "sense_az": "«Nəyə?» sualına «şəbəkəyə» cavab verir.",
+      "sense_en": "The network takes the dative case.",
+      "sources": [
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ]
+    },
+    {
+      "a": "şəbəkəyə qoşulmaq",
+      "type": "topic",
+      "b": "internet",
+      "sense_az": "İnternetə çıxmaq üçün şəbəkəyə qoşula bilərsən.",
+      "sense_en": "You can use a network to access the internet.",
+      "sources": [
+        {
+          "title": "elementary / panel-network · şəbəkəyə qoşul",
+          "url": "https://github.com/elementary/panel-network/blob/ec0aea42b751288980cee3ac423cfe26df834e74/po/az.po"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ]
+    },
+    {
+      "a": "bağlantı",
+      "type": "topic",
+      "b": "kəsilmək",
+      "sense_az": "Bağlantı kəsiləndə daha məlumat ötürülmür.",
+      "sense_en": "Data stops flowing when a connection drops.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2180",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2180-L2181"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2206",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2206-L2207"
+        }
+      ]
+    },
+    {
+      "a": "bağlanmaq",
+      "type": "topic",
+      "b": "bağlantı qurmaq",
+      "sense_az": "İnternetə bağlanmaq rabitə yaratmaqdır.",
+      "sense_en": "Connecting to the internet establishes a link.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 204",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 204
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2172",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2172-L2173"
+        }
+      ]
+    },
+    {
+      "a": "uğursuz olmaq",
+      "type": "topic",
+      "b": "alınmaq",
+      "sense_az": "«Cəhd uğursuz oldu» əvəzinə «alınmadı» deyə bilərsən.",
+      "sense_en": "Alınmadı is a conversational way to say it did not work out.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2036",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2036-L2037"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ]
+    },
+    {
+      "a": "uğursuz olmaq",
+      "type": "ant",
+      "b": "müvəffəq olmaq",
+      "sense_az": "Məqsədə çata bilməmək və çatmaq.",
+      "sense_en": "Failing and succeeding are opposites.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2036",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2036-L2037"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 2135",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2135-L2136"
+        }
+      ]
+    },
+    {
+      "a": "yenidən cəhd etmək",
+      "type": "topic",
+      "b": "uğursuz olmaq",
+      "sense_az": "İlk cəhd alınmasa, bir də yoxlamaq olar.",
+      "sense_en": "If the first attempt fails, you can try again.",
+      "sources": [
+        {
+          "title": "auth0 / lock · yenidən cəhd edin",
+          "url": "https://github.com/auth0/lock/blob/76362e7b5cff5ab811681138d5d48f987839ad19/src/i18n/az.js"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 399",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 399
+        }
+      ]
+    },
+    {
+      "a": "yenidən cəhd etmək",
+      "type": "root",
+      "b": "yenidən",
+      "sense_az": "Eyni işi bir daha görməyə çalışırsan.",
+      "sense_en": "You make another attempt.",
+      "sources": [
+        {
+          "title": "auth0 / lock · yenidən cəhd edin",
+          "url": "https://github.com/auth0/lock/blob/76362e7b5cff5ab811681138d5d48f987839ad19/src/i18n/az.js"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 399",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 399
+        }
+      ]
+    },
+    {
+      "a": "cəhd etmək",
+      "type": "syn",
+      "b": "çalışmaq",
+      "sense_az": "Bir işi görməyə səy göstərmək mənasında.",
+      "sense_en": "Both can mean trying to do something.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 399",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 399
+        },
+        {
+          "title": "auth0 / lock · yenidən cəhd edin",
+          "url": "https://github.com/auth0/lock/blob/76362e7b5cff5ab811681138d5d48f987839ad19/src/i18n/az.js"
+        }
+      ]
+    },
+    {
+      "a": "alınmaq",
+      "type": "syn",
+      "b": "incimək",
+      "sense_az": "Sözü özünə aid edib pərt olmaq mənasında.",
+      "sense_en": "Both can mean feeling hurt by a remark.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 99",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 99
+        },
+        {
+          "title": "Budgie Network Applet · qoşulmaq alınmadı",
+          "url": "https://github.com/danielpinto8zz6/budgie-network-applet/blob/23fd40d1acf5219a4fc37f21d40f053c5f4349d3/po/az.po"
+        }
+      ]
+    },
+    {
+      "a": "sistem məlumatı",
+      "type": "root",
+      "b": "məlumat",
+      "sense_az": "Cihaz və onun sistemi haqqında məlumat.",
+      "sense_en": "Information about the device and its system.",
+      "sources": [
+        {
+          "title": "FreshRSS / FreshRSS · sistem məlumatı",
+          "url": "https://github.com/FreshRSS/FreshRSS/blob/ea4b38c625c1d6c8216ea7658d5eef80755f79f4/app/i18n/az/index.php"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 1116",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L1116-L1117"
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsmək",
+      "type": "ant",
+      "b": "səsi açmaq",
+      "sense_az": "Cihazı susdurmaq və səsi geri qaytarmaq.",
+      "sense_en": "Mute and unmute are opposites.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3882",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3882-L3883"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsmək",
+      "type": "topic",
+      "b": "səsini kəsmək",
+      "sense_az": "Cihazın səsini kəsmək adi hərəkətdir. «Səsini kəs!» adama deyiləndə kobuddur.",
+      "sense_en": "Muting audio is neutral. Telling someone to shut up is rude.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3882",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3882-L3883"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsmək",
+      "type": "topic",
+      "b": "səssiz",
+      "sense_az": "Səsi kəsilən cihaz səssiz işləyir.",
+      "sense_en": "A muted device is silent.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3882",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3882-L3883"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ]
+    },
+    {
+      "a": "səsi artırmaq",
+      "type": "syn",
+      "b": "səsi qaldırmaq",
+      "sense_az": "Hər ikisi səsi daha gur etməkdir.",
+      "sense_en": "Both mean turning up the volume.",
+      "sources": [
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        }
+      ]
+    },
+    {
+      "a": "səsi artırmaq",
+      "type": "ant",
+      "b": "səsi azaltmaq",
+      "sense_az": "Səsin səviyyəsini əks istiqamətlərdə dəyişirlər.",
+      "sense_en": "The volume goes up or down.",
+      "sources": [
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        }
+      ]
+    },
+    {
+      "a": "səsi qaldırmaq",
+      "type": "ant",
+      "b": "səsi azaltmaq",
+      "sense_az": "Cihazın səsini yüksəltmək və zəiflətmək.",
+      "sense_en": "Turn the sound up or down.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        },
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ]
+    },
+    {
+      "a": "səsi qaldırmaq",
+      "type": "topic",
+      "b": "səsini qaldırmaq",
+      "sense_az": "Birində cihazın səsi, digərində insanın danışığı nəzərdə tutulur.",
+      "sense_en": "Compare turning up the volume with raising your voice.",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        },
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ]
+    },
+    {
+      "a": "səsini kəsmək",
+      "type": "syn",
+      "b": "susmaq",
+      "sense_az": "Danışmağı dayandırmaq.",
+      "sense_en": "Stop speaking.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 128",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 128
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 421",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 421
+        }
+      ]
+    },
+    {
+      "a": "səsi gəlmək",
+      "type": "syn",
+      "b": "eşidilmək",
+      "sense_az": "Birinin səsi gəlirsə, onu eşidirsən.",
+      "sense_en": "If someone’s voice comes through you can hear them.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 58",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 58
+        }
+      ]
+    },
+    {
+      "a": "səsi gəlmək",
+      "type": "topic",
+      "b": "səsi kəsilmək",
+      "sense_az": "Əvvəl eşidirdin, indi səs gəlmir.",
+      "sense_en": "You could hear them and then the sound stopped.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 58",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 58
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsilmək",
+      "type": "root",
+      "b": "kəsilmək",
+      "sense_az": "Burada səsin dayanması nəzərdə tutulur.",
+      "sense_en": "Here the sound stops.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 692",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 692
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsilmək",
+      "type": "topic",
+      "b": "bağlantı",
+      "sense_az": "Zəif bağlantıdan danışanın səsi kəsilə bilər.",
+      "sense_en": "A poor connection can make the speaker cut out.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 692",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 692
+        }
+      ]
+    },
+    {
+      "a": "səs",
+      "type": "topic",
+      "b": "səs vermək",
+      "sense_az": "Seçkidə namizədə səs verirsən.",
+      "sense_en": "You cast a vote for a candidate.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "jitsi / jitsi-meet · səs vermək",
+          "url": "https://github.com/jitsi/jitsi-meet/blob/b9e274ced66febe0c7d5c40e2297b375f30767b2/lang/main-az.json"
+        }
+      ]
+    },
+    {
+      "a": "gözdən keçirmək",
+      "type": "syn",
+      "b": "nəzərdən keçirmək",
+      "sense_az": "Sənədi oxuyub yoxlamaq mənasında.",
+      "sense_en": "Both can mean looking over a document.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 275",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 275
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 485",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 485
+        }
+      ]
+    },
+    {
+      "a": "səsi artırmaq",
+      "type": "root",
+      "b": "artırmaq",
+      "sense_az": "Cihazdan gələn səsi daha gur etmək.",
+      "sense_en": "to turn up the volume",
+      "sources": [
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        },
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        }
+      ]
+    },
+    {
+      "a": "səsi qaldırmaq",
+      "type": "root",
+      "b": "qaldırmaq",
+      "sense_az": "Cihazda səsin səviyyəsini yüksəltmək.",
+      "sense_en": "to turn up the sound",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3892",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3892-L3893"
+        },
+        {
+          "title": "rustdesk / rustdesk · Səsi artır",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ]
+    },
+    {
+      "a": "səsi azaltmaq",
+      "type": "root",
+      "b": "azaltmaq",
+      "sense_az": "Cihazdan gələn səsi daha zəif etmək.",
+      "sense_en": "to turn down the volume",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3887",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3887-L3888"
+        },
+        {
+          "title": "rustdesk / rustdesk · səsi azalt",
+          "url": "https://github.com/rustdesk/rustdesk/blob/36e587bdfff4bb1ece3cacb19e60fd0bca86a69c/src/lang/az.rs"
+        }
+      ]
+    },
+    {
+      "a": "səsi açmaq",
+      "type": "root",
+      "b": "açmaq",
+      "sense_az": "Cihazda eşidilməyən səsi yenidən eşidilən etmək.",
+      "sense_en": "to unmute, turn the sound back on",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 7235",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L7235-L7236"
+        },
+        {
+          "title": "videojs / video.js · səsi aç",
+          "url": "https://github.com/videojs/video.js/blob/c3f6899dbdd58b059057ecec18fd27d9a3772f86/packages/core/src/core/i18n/locales/az.ts"
+        }
+      ]
+    },
+    {
+      "a": "səsi kəsmək",
+      "type": "root",
+      "b": "kəsmək",
+      "sense_az": "Cihazdan və ya proqramdan gələn səsi müvəqqəti dayandırmaq.",
+      "sense_en": "to mute, turn off the sound",
+      "sources": [
+        {
+          "title": "Linux Mint · Cinnamon · Azərbaycan dilində, sətir 3882",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L3882-L3883"
+        },
+        {
+          "title": "obsproject / obs-studio · səsi kəs",
+          "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/frontend/data/locale/az-AZ.ini"
+        }
+      ]
+    },
+    {
+      "a": "səsini kəsmək",
+      "type": "root",
+      "b": "kəsmək",
+      "sense_az": "Danışmağı və ya səs çıxarmağı dayandırmaq, susmaq.",
+      "sense_en": "to stop talking, fall silent",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 128",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 128
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 421",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 421
+        }
+      ]
+    },
+    {
+      "a": "səsini qaldırmaq",
+      "type": "root",
+      "b": "qaldırmaq",
+      "sense_az": "Əvvəlkindən daha bərk, çox vaxt əsəbi danışmaq.",
+      "sense_en": "to raise one’s voice",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 564",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 564
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        }
+      ]
+    },
+    {
+      "a": "səsi gəlmək",
+      "type": "root",
+      "b": "gəlmək",
+      "sense_az": "Birinin danışığı və ya bir şeyin çıxardığı səs eşidilmək.",
+      "sense_en": "to be audible, to be heard",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 95",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 95
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 58",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 58
         }
       ]
     }

@@ -16,8 +16,8 @@ region('descriptions','Təsvirlər','Descriptions','#bcb4cf',[
 region('actions','Hərəkətlər','Actions','#c5b082',[
  group('create','Yaratmaq və işləmək','Create & work','make|create|build|construct|produce|manufacture|repair|work|write|draw|design|sew|cut|prepare','eləmək|etmək|yaratmaq|qurmaq|işləmək|hazırlamaq|düzəltmək|yazmaq|elətdirmək|etdirmək|quş qoymaq'),
  group('movement','Hərəkət və yol','Move & travel','go|come|walk|run|travel|move|climb|fly|jump|swim|leave|arrive|enter|exit|turn','getmək|gəlmək|qaçmaq|gəzmək|üzmək|uçmaq|tullanmaq'),
- group('speaking','Danışmaq və eşitmək','Speak & listen','say|speak|talk|tell|ask|answer|listen|hear|call|sing|shout|whisper','danışmaq|demək|söyləmək|dinləmək|eşitmək|soruşmaq'),
- group('thinking','Düşünmək və öyrənmək','Think & learn','think|know|learn|teach|understand|remember|forget|read|study|believe|imagine|decide|consider','düşünmək|bilmək|öyrənmək|öyrətmək|anlamaq|oxumaq|yox saymaq'),
+ group('speaking','Danışmaq və eşitmək','Speak & listen','say|speak|talk|tell|ask|answer|listen|hear|call|sing|shout|whisper','danışmaq|demək|söyləmək|dinləmək|eşitmək|soruşmaq|səsini kəsmək|səsini qaldırmaq|səsi gəlmək|səsi kəsilmək'),
+ group('thinking','Düşünmək və öyrənmək','Think & learn','think|know|learn|teach|understand|remember|forget|read|study|believe|imagine|decide|consider','düşünmək|bilmək|öyrənmək|öyrətmək|anlamaq|oxumaq|yox saymaq|uğursuz olmaq|yenidən cəhd etmək'),
  group('living','Yaşamaq və hiss etmək','Live & feel','live|breathe|sleep|wake|eat|drink|feel|love|hate|laugh|cry|grow|die|see|smell','yaşamaq|sevmək|görmək|yatmaq|yemək|içmək|gülmək|ağlamaq'),
  group('interact','Vermək və bölüşmək','Give & share','give|take|help|share|buy|sell|pay|send|receive|meet|protect|fight|win|lose|carry|bring','vermək|almaq|gətirmək|aparmaq|göndərmək|bölüşmək|öpüş göndərmək|öpüş almaq|busə etmək'),
  group('other-actions','Başqa hərəkətlər','Other actions')
@@ -49,7 +49,7 @@ region('culture','Mədəniyyət','Culture','#b5a0b9',[
  group('language','Dil və söz','Language & words','language|word|speech|grammar|linguistic|linguistics|sentence|letter|alphabet|vowel|consonant|suffix|prefix|translation|dialect','dil|söz|məna|lüğət|cümlə|hərf|dilçilik'),
  group('learning','Bilik və təhsil','Knowledge & education','knowledge|education|school|university|student|lesson|book|library|learning|teaching|research|exam|literacy','bilik|təhsil|məktəb|universitet|kitab|kitabxana|dərs'),
  group('arts','Sənət və ədəbiyyat','Art & literature','art|painting|drawing|sculpture|literature|poem|poetry|novel|story|author|theatre|theater|cinema|film|museum|culture|cultural','sənət|incəsənət|ədəbiyyat|şeir|roman|kino|teatr|rəsm|mədəniyyət'),
- group('music','Musiqi və səs','Music & sound','music|musical|song|melody|rhythm|dance|sound|tone|voice|guitar|piano|drum|orchestra','musiqi|mahnı|melodiya|səs|rəqs'),
+ group('music','Musiqi və səs','Music & sound','music|musical|song|melody|rhythm|dance|sound|tone|voice|guitar|piano|drum|orchestra','musiqi|mahnı|melodiya|səs|rəqs|səsi kəsmək|səsi açmaq|səsi artırmaq|səsi qaldırmaq|səsi azaltmaq'),
  group('belief','İnam və ənənə','Belief & tradition','religion|religious|god|goddess|prayer|mosque|church|faith|belief|myth|legend|ritual|tradition|custom|festival|holy|sacred','din|inam|ənənə|bayram|dua')
 ]),
 region('society','Cəmiyyət','Society','#a6afbd',[
@@ -59,7 +59,7 @@ region('society','Cəmiyyət','Society','#a6afbd',[
  group('economy','Pul və iqtisadiyyat','Money & economy','money|economic|economy|finance|financial|bank|credit|investment|market|trade|business|company|price|cost|profit|income|tax|currency|payment|debt','pul|iqtisadiyyat|maliyyə|bank|bazar|qiymət|gəlir|vergi')
 ]),
 region('science','Elm və texnologiya','Science & technology','#8faebc',[
- group('digital','Rəqəmsal dünya','Digital world','computer|computing|software|hardware|programming|data|algorithm|internet|network|digital|database|cyber|encryption|website','kompüter|proqram|alqoritm|internet|verilənlər|informatika|keçid sözü|yenidən başlatmaq|uyğulama|güncəlləmək|güncəllənmə|fayl sistemi|iş sahəsi'),
+ group('digital','Rəqəmsal dünya','Digital world','computer|computing|software|hardware|programming|data|algorithm|internet|network|digital|database|cyber|encryption|website','kompüter|proqram|alqoritm|internet|verilənlər|informatika|keçid sözü|yenidən başlatmaq|uyğulama|güncəlləmək|güncəllənmə|fayl sistemi|iş sahəsi|hesaba daxil olmaq|hesabdan çıxmaq|oturumdan çıxmaq|simsiz şəbəkə|ötürücüsüz|bağlantı qurmaq|şəbəkəyə qoşulmaq|sistem məlumatı'),
  group('engineering','Texnika və enerji','Technology & energy','technology|engineering|electronic|electric|electricity|energy|circuit|voltage|battery|robot|sensor|semiconductor|manufacturing','texnologiya|enerji|elektrik|elektronika|mühəndislik'),
  group('physical','Maddə və qüvvə','Matter & forces','physics|physical|chemical|chemistry|molecule|atom|element|compound|acid|metal|mineral|radiation|particle|quantum|force|gravity|magnetic','fizika|kimya|maddə|atom|molekul|qüvvə'),
  group('biology','Hüceyrə və həyat','Cells & life','biology|biological|cell|gene|genetic|dna|rna|protein|enzyme|bacteria|bacterium|microbe|organism|chromosome','biologiya|hüceyrə|gen|genetika|zülal'),
