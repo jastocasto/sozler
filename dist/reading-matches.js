@@ -12,7 +12,21 @@ const times=[['dünən','yesterday','past'],['sabah','tomorrow','future'],['bu g
 const pronouns=['I','you','they','we','you','they'];
 // The same string may have a different translation with a different object.
 // Each row is one sense with its own English verb, past tense and arguments.
+// In a compound verb only the final component inflects. The object can
+// carry case (sənə) or possession plus case (salamını). Keep the two apart.
+const recipients=[
+ ['mənə','me',0],['sənə','you',1],['ona','them',2],['bizə','us',3],['sizə','you',4],['onlara','them',5],
+ ['qonşuya','my neighbor'],['müəllimə','the teacher'],['hamıya','everyone'],['dostlarıma','my friends']
+];
 const frames=[
+ ['salam vermək',null,'say','said',[
+  ['salam','hello'],...recipients.map(([az,en,i])=>[az+' salam','hello to '+en,i])]],
+ ['salamını almaq',null,'return','returned',[
+  ['salamımı','my greeting',0],['salamını','your greeting',1],['salamımızı','our greeting',3],
+  ['salamınızı','your greeting',4],['onun salamını','their greeting',2],['onların salamını','their greeting',5]]],
+ ['salamını almaq',null,'say','said',[['salamı','hello back']]],
+ ['salam göndərmək',null,'send','sent',[
+  ['salam','regards'],...recipients.map(([az,en,i])=>[az+' salam','regards to '+en,i])]],
  ['qaçırmaq','transport','miss','missed',[
   ['avtobusu','the bus'],['son avtobusu','the last bus'],['qatarı','the train'],
   ['son qatarı','the last train'],['təyyarəni','the plane'],['reysi','the flight']]],
@@ -35,17 +49,18 @@ function prepare(){
  if(forms.size)return;
  const indexed=new Set();
  for(const [word,sense,inf,past,pairs] of frames){
-  const stem=word.slice(0,-3);
+  const verbBase=word.split(' ').at(-1),stem=verbBase.slice(0,-3);
+  const negativeCommand=stem+(verbBase.endsWith('mək')?'mə':'ma');
   for(const [az,en,target] of pairs){
-   const item={word,sense,az,en,inf,past,target};
-   objects.set(azKey(az),item);
+   const item={word,sense,az,en,inf,target,verbBase,negativeCommand};
+   objects.set(word+'|'+azKey(az),{...item,past});
 
    if(word!=='darıxmaq'){
-    put(phrases,inf+' '+en,item);
-    put(phrases,'to '+inf+' '+en,item);
-    put(phrases,azKey(az+' '+word),item);
-    put(phrases,azKey(az+' '+stem+'ma'),{...item,command:true});
-    put(phrases,"don't "+inf+' '+en,{...item,command:true});
+    put(phrases,'en:'+inf+' '+en,item);
+    put(phrases,'en:to '+inf+' '+en,item);
+    put(phrases,'az:'+azKey(az+' '+verbBase),item);
+    put(phrases,'az:'+azKey(az+' '+negativeCommand),{...item,command:true});
+    put(phrases,"en:don't "+inf+' '+en,{...item,command:true});
    }
   }
   if(indexed.has(word))continue;
@@ -59,15 +74,101 @@ function prepare(){
 function final(item,az,en,end){
  return {az:cap(az,'az')+end,en:cap(en,'en')+end,word:item.word,sense:item.sense};
 }
+// Keep the marked greeting separate from wishes, and both from the
+// participle of əsmək. Only consume a complete known phrase or address.
+const greetings=[
+ ['əsənlik','well-being','əsənlik'],
+ ['hamıya salam','hello everyone','salam'],
+ ['hər kəsə salam','hello everyone','salam'],
+ ['qonşuya salam vermək istədim','I wanted to say hello to my neighbor','salam vermək'],
+ ['onun salamını almaq istədim','I wanted to say hello back to them','salamını almaq'],
+ ['anana salam göndərmək istəyirəm','I’d like to send my regards to your mother','salam göndərmək'],
+ ['biri ilə salam-kalamı olmaq hələ dost olmaq demək deyil','being on speaking terms with someone doesn’t make you friends','salam-kalamı olmaq'],
+ ['o, mənim salamımı aldı','they returned my greeting','salamını almaq'],
+ ['mən onu salamladım','I greeted them','salamlamaq'],
+ ['dostumla salamlaşdım','my friend and I exchanged greetings','salamlaşmaq'],
+ ['qonşularla salam-kalamımız var','we’re on speaking terms with the neighbors','salam-kalam'],
+ ['soyuqdan əsən əllərimi cibimə saldım','I put my hands in my pockets because they were shaking from the cold','əsən','trembling'],
+ ['əsənliyiniz','your well-being','əsənlik'],
+ ['əsənlik diləmək','to wish someone well','əsənlik'],
+ ['sənə əsənlik diləyirəm','I wish you well','əsənlik'],
+ ['sizə əsənlik diləyirəm','I wish you well','əsənlik'],
+ ['hamınıza əsənlik diləyirəm','I wish you all well','əsənlik'],
+ ['xoş gördük','good to see you','xoş gördük'],
+ ['xoş gördük, dostlar','good to see you, friends','xoş gördük'],
+ ['salamını almaq','to return someone’s greeting','salamını almaq'],
+ ['salam almaq','to say hello back','salamını almaq'],
+ ['salam göndərmək','to send regards','salam göndərmək'],
+ ['salam-kalamı olmaq','to be on speaking terms','salam-kalamı olmaq'],
+ ['onunla salam-kalamım var','we’re on speaking terms','salam-kalamı olmaq'],
+ ['onunla salam-kalamım yoxdur','we’re not on speaking terms','salam-kalamı olmaq'],
+ ['evdəkilərə salam-duamı çatdır','give my regards to everyone at home','salam-dua'],
+ ['salam-kalamdan sonra işə başladıq','after exchanging greetings, we got to work','salam-kalam'],
+ ['əsən külək','the blowing wind','əsən','blowing'],
+ ['dənizdən əsən külək','the wind blowing in from the sea','əsən','blowing'],
+ ['dənizdən əsən külək havanı sərinlətdi','the wind blowing in from the sea cooled the air','əsən','blowing'],
+ ['əsən əllər','trembling hands','əsən','trembling'],
+ ['soyuqdan əsən əllər','hands shaking from the cold','əsən','trembling'],
+ ['səhərdən külək əsir','the wind has been blowing since this morning','əsmək'],
+ ['bu gün güclü külək əsir','a strong wind is blowing today','əsmək'],
+ ['əllərim soyuqdan əsir','my hands are shaking from the cold','əsmək','shake'],
+ ['o, sənəti ilə ad-san qazandı','they earned a reputation through their craft','san'],
+ ['mən ona salam verdim, o da salamımı aldı','I said hello to them, and they said hello back','salamını almaq'],
+ ['sabahınız xeyir, müəllim','good morning, teacher','sabahınız xeyir']
+];
+const usagePairs={az:new Map(),en:new Map()};
+for(const [az,en,word,sense] of greetings){
+ const row={az,en,word,sense};
+ put(usagePairs.az,azKey(az),row);
+ put(usagePairs.en,enKey(en),row);
+}
+const family=[['anam','my mother'],['atam','my father'],['bacım','my sister'],['qardaşım','my brother']];
+for(const [who,person] of family)for(const [to,object,i] of recipients){
+ if(i!==1&&i!==4)continue;
+ const row={az:who+' '+to+' salam göndərir',en:person+' sends '+(who==='anam'||who==='bacım'?'her':'his')+' regards',word:'salam göndərmək'};
+ put(usagePairs.az,azKey(row.az),row);
+ put(usagePairs.en,row.en,row);
+}
+function salutation(body,lang,end){
+ const key=lang==='az'?azKey(body):enKey(body);
+ if(lang==='az'){
+  const match=/^(esenlikler|esenlik|salam)(?:,? +(dostlar|hamiya|her kese|usaqlar|eziz dostlar|necesen|necesiniz|necesiz))?$/u.exec(key);
+  if(match&&(match[1]!=='esenlik'||match[2]||end.includes('!'))){
+   const [,opening,tail]=match;
+   const [az,en]={
+    dostlar:['dostlar','friends'],hamiya:['hamıya','everyone'],'her kese':['hər kəsə','everyone'],
+    usaqlar:['uşaqlar','everyone'],'eziz dostlar':['əziz dostlar','dear friends'],
+    necesen:['necəsən','how are you'],necesiniz:['necəsiniz','how are you'],necesiz:['necəsiniz','how are you']
+   }[tail]||[];
+   if(tail&&!az)return;
+   const ordinary=opening==='salam';
+   const punctuation=end||(en==='how are you'?'?':'');
+   if(end.includes('?')&&en!=='how are you')return;
+   const result=final({word:ordinary?'salam':'əsənlik',sense:ordinary?null:'greeting'},
+    (ordinary?'salam':opening==='esenlik'?'əsənlik':'əsənliklər')+(az?', '+az:''),
+    (en==='how are you'?'hi':'hello')+(en?', '+en:''),punctuation);
+   if(!ordinary)result.phrase='əsənliklər';
+   return result;
+  }
+ }else if(!end.includes('?')&&/^(?:hello|hi|hi there|greetings)(?:,? (?:everyone|friends))?$/u.test(key)){
+  const az=key.endsWith(' everyone')?'hamıya salam':key.endsWith(' friends')?'salam, dostlar':'salam';
+  return final({word:'salam'},az,body,end);
+ }
+ if(end.includes('?'))return;
+ const row=usagePairs[lang]?.get(key);
+ if(row)return final(row,row.az,row.en,end);
+}
 function translate(body,lang,end=''){
+ const greeting=salutation(body,lang,end);
+ if(greeting)return greeting;
  if(!body.includes(' ')||body.length>110)return;
  prepare();
  const key=lang==='az'?azKey(body).replace(/^o, /u,'o '):enKey(body);
  const question=end.includes('?');
- const phrase=phrases.get(key);
+ const phrase=phrases.get(lang+':'+key);
  if(phrase&&!question){
-  const {az,en,word,inf,command}=phrase;
-  return final(phrase,az+' '+(command?word.slice(0,-3)+'ma':word),(command?'Don’t ':'To ')+inf+' '+en,end);
+  const {az,en,verbBase,inf,command,negativeCommand}=phrase;
+  return final(phrase,az+' '+(command?negativeCommand:verbBase),(command?'Don’t ':'To ')+inf+' '+en,end);
  }
  if(lang==='az'){
   const parts=key.split(' '),v=forms.get(parts.pop());
@@ -79,7 +180,7 @@ function translate(body,lang,end=''){
   if(when)parts.splice(0,when[0].split(' ').length);
   const afterTime=!explicit&&when&&parts[0]===azKey(v.subject);
   if(afterTime)parts.shift();
-  const item=objects.get(parts.join(' '));
+  const item=objects.get(v.word+'|'+parts.join(' '));
   if(!item||item.word!==v.word||item.target===v.i)return;
   const pronoun=pronouns[v.i],aux={past:'did',future:'will',present:'do'}[v.tense];
   let english;
@@ -108,9 +209,9 @@ function translate(body,lang,end=''){
   const base=aux?inf:tense==='past'?past:i===2?inf+(inf==='miss'?'es':'s'):inf;
   if(!predicate.startsWith(base+' '))continue;
   const arg=predicate.slice(base.length+1);
-  const pair=pairs.find(([,en])=>en===arg);
+  const pair=pairs.find(([,en,target])=>en===arg&&target!==i);
   if(!pair||pair[2]===i)continue;
-  const verb=inflection.make({stem:word.slice(0,-3)},tense,i,negative);
+  const verb=inflection.make({stem:word.split(' ').at(-1).slice(0,-3)},tense,i,negative);
   const p=ask&&!question?'?':end;
   const lead=people[i]+(i===2&&(pair[2]===undefined||when)?', ':' ');
   return final({word,sense},lead+(when?when[0]+' ':'')+pair[0]+' '+verb,body,p);

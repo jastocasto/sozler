@@ -7,7 +7,7 @@
 .interpret-panel label { font:650 .94rem/1.4 var(--app-font); color:var(--app-muted); }
 .interpret-panel:focus-within label { color:var(--app-ink); }
 .study-page .interpret-panel textarea {
- flex:1; display:block; width:100%; min-height:190px; padding:14px 0 6px; border:0; border-radius:0;
+ flex:1; display:block; width:100%; min-height:181px; margin-block-start:9px; padding:5px 0 6px; border:0; border-radius:0;
  background:transparent; font:400 clamp(1.2rem,2.3vw,1.65rem)/1.48 var(--app-font); resize:vertical;
 }
 .study-page .interpret-panel textarea:focus-visible { outline-offset:4px; }
@@ -26,7 +26,7 @@
 .interpret-spelling:empty { display:none; }
 .interpret-variant-label { font-weight:600; margin-inline-end:.55em; }
 .study-page .interpret-panel textarea.interpret-result {
- field-sizing:content; flex:none; min-height:2.65em; resize:none;
+ field-sizing:content; flex:none; min-height:calc(2.65em - 9px); resize:none;
 }
 .interpret-readings p { margin:0; }
 .sentence-literal-words { display:flex; gap:.6rem; flex-wrap:wrap; list-style:none; padding:0; }
@@ -35,7 +35,7 @@
 .sentence-word-list { list-style:none; margin:0; padding:0; }
 @media(max-width:640px){
  .interpret-panels { grid-template-columns:minmax(0,1fr); }
- .study-page .interpret-panel textarea { min-height:110px; }
+ .study-page .interpret-panel textarea { min-height:101px; }
 }
 .interpret-panels {
  grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); gap:0; align-items:stretch;

@@ -80,7 +80,7 @@ function mount({host,model,openWord,openCard,openCards}){
   }
   const word=model.byWord.get(p.anchor),actions=el('div','phrase-actions');
   actions.append(button('Kartla məşq et','study-button phrase-flashcard',()=>openCard(p.phrase)));
-  if(word)actions.append(button(p.anchor===p.phrase?'Kainatda aç':'Kainatda '+p.anchor,'study-text-link',()=>openWord(word.w)));
+  if(word)actions.append(button(p.anchor===p.phrase?'Kainatda aç':'Kainatda '+p.anchor,'study-text-link',()=>openWord(word.w,null,p.sense)));
   body.append(actions);
   const observed=hits(p,genre).sort((a,b)=>b[1]-a[1]);
   if(observed.length){

@@ -34,3 +34,23 @@ if(changed.length||lost.length){
  console.error('Missing connections',lost.length,lost.slice(0,10));
  process.exitCode=1;
 }
+
+// The map loads lazily. A dictionary-only check can pass while opening Kainat
+// from translation fails. Additive releases must retain old map coordinates
+// and assign each new dictionary entry a place before assets are versioned.
+function atlas(text){
+ const data=JSON.parse(text.trim().replace(/^window\.WORD_GALAXY_DATA=/,'').replace(/;$/,''));
+ return {points:new Map(data.points.map(([w,...point])=>[w,point])),spelling:data.spelling};
+}
+const oldMap=atlas(execFileSync('git',['show',ref+':dist/galaxy-data.js'],{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024}));
+const newMap=atlas(fs.readFileSync(resolve(root,'dist/galaxy-data.js'),'utf8'));
+const moved=[...oldMap.points].filter(([w,p])=>JSON.stringify(newMap.points.get(w))!==JSON.stringify(p));
+const missing=[...after.names].filter(([id,w])=>!before.names.has(id)&&!newMap.points.has(w));
+const slots=newMap.points.size+newMap.spelling.count;
+const reallocated=JSON.stringify(oldMap.spelling)!==JSON.stringify(newMap.spelling);
+console.log('Kainat places',slots,'changed positions',moved.length,'missing new words',missing.length);
+if(moved.length||missing.length||slots!==after.names.size||reallocated){
+ console.error('Check Kainat positions and spelling groups. For additions, run node scripts/build_galaxy.cjs --extend-only.');
+ console.error('Moved',moved.slice(0,5),'missing',missing.slice(0,5),'spelling changes',reallocated);
+ process.exitCode=1;
+}

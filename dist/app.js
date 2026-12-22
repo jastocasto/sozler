@@ -709,7 +709,11 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  }
  if(!atlasWordFilter){
   const phrase=window.SozPhraseBook.find(printed);
-  if(phrase)state.searchItems.splice(state.searchItems[0]?.w===phrase.phrase?1:0,0,{studyPhrase:phrase});
+  if(phrase){
+   const top=state.searchItems[0]?.w;
+   const onCard=top===phrase.phrase||(phrase.sense&&top===phrase.anchor);
+   state.searchItems.splice(onCard?1:0,0,{studyPhrase:phrase});
+  }
  }
  }
  if(atlasWordFilter&&!poemForms){

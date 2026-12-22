@@ -217,6 +217,10 @@ runtime['semanticReadings']=semantic_readings(ROOT/'scripts/content/verification
 redirects_path=IN/'dictionary-redirects.tsv'
 if redirects_path.exists():
  runtime['dictionaryRedirects']=[line.split('\t') for line in redirects_path.read_text().splitlines()]
+# Append to the end of the reviewed dictionary, after all historical IDs.
+supplement_path=IN/'usage-supplement.json'
+if supplement_path.exists():
+ runtime['usageSupplement']=compile_dictionary_edition(read(supplement_path))
 # The compact model already includes the previous idioms. The idiom compiler
 # needs ownership of those headwords and links to distinguish them from
 # unrelated dictionary entries when it reconstructs the layer.
@@ -252,6 +256,10 @@ if 'compoundVerbs' in runtime:
  layer=runtime['compoundVerbs']
  attribution['compound_verbs']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),
                                 'connections':len(layer['edges']),'source_sha256':hashlib.sha256(compound_path.read_bytes()).hexdigest()}
+if 'usageSupplement' in runtime:
+ layer=runtime['usageSupplement']
+ attribution['usage_supplement']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),
+                                  'connections':len(layer['edges']),'source_sha256':hashlib.sha256(supplement_path.read_bytes()).hexdigest()}
 if 'spokenLoanwords' in runtime:
  layer=runtime['spokenLoanwords']
  attribution['spoken_loanwords']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),

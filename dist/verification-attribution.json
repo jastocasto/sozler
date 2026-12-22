@@ -299678,6 +299678,12 @@
     "connections": 31,
     "source_sha256": "057dd35b995352ae597570cb7758d194a3b62de7a4849eb5bd8d2a6726042a07"
   },
+  "usage_supplement": {
+    "entries": 5,
+    "revisions": 7,
+    "connections": 17,
+    "source_sha256": "17a396e3015d6041a4110796cc9856fe17d45074351d43a692848d40eaed10c6"
+  },
   "spoken_loanwords": {
     "entries": 471,
     "revisions": 3,
@@ -299692,7 +299698,7 @@
     "revisions": 238,
     "explained_connections": 5,
     "retyped_connections": 1,
-    "source_sha256": "361c89e4a6d099293b45783df7aac8ac419969a5f52535d293719876928b5af9"
+    "source_sha256": "07543708e37587529d47e76ffc90fc77293b5bcc9d72b81b0f1becd423fb065c"
   },
   "dictionary_redirects": {
     "count": 1045,

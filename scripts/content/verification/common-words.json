@@ -2052,11 +2052,13 @@
     {
       "word": "salam",
       "pos": "interjection",
-      "az": "Biri ilə görüşəndə və ya söhbətə başlayanda deyilən söz.",
+      "az": "Görüşəndə və ya söhbətə başlayanda deyilən adi salamlaşma sözü.",
+      "example": ["Salam, necəsən?", "Hi, how are you?"],
+      "usage": "«Salam» ərəb mənşəlidir. «Əsənliklər!» də salamlaşma ifadəsidir.",
       "en": "hello, a greeting when meeting someone or starting a conversation",
       "senses": [
         {
-          "az": "İsim kimi birinə yetirilən xoş söz və ya görüşərkən deyilən təbrik.",
+          "az": "İsim kimi görüşəndə deyilən və ya başqasına çatdırılan xoş söz.",
           "en": "As a noun, a greeting, including one sent to someone through another person."
         }
       ],

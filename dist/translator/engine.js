@@ -1,12 +1,12 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=03078b89e54277ec';
-import {remembered} from './transfer-lexicon.js?v=5ef61f8e3787e44b';
-import {everyday,hasConversationalGrammar} from './conversation.js?v=91b0bf096597200a';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=fe339f17b826c6aa';
+import {remembered} from './transfer-lexicon.js?v=81f97b121e0ec5ac';
+import {everyday,hasConversationalGrammar} from './conversation.js?v=dd152b51a2ea8739';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=72671b1126310b59');
-const neural=()=>import('./device.js?v=e90faa98c8d42feb');
+const rules=()=>import('./rule-engine.js?v=e237b96e8cf88809');
+const neural=()=>import('./device.js?v=30397aad8c778bea');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){

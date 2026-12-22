@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=03078b89e54277ec',context:'./translator/context.js?v=e8aa12ca7fbd29fd',engine:'./translator/engine.js?v=7d0abac6ab328d05',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=fe339f17b826c6aa',context:'./translator/context.js?v=7543d29c8627f309',engine:'./translator/engine.js?v=38b44ba91afc8621',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -146,6 +146,11 @@ function mount({host,model,analyze,navigate,openWord}) {
    const labels={'Conversational':'Danışıq dili','More formal':'Daha rəsmi','Alternative':'Başqa variant','More literal':'Sözbəsöz'};
    const item=el('li'),phrase=el('span','',text);phrase.lang=lang;
    item.append(el('span','interpret-variant-label',labels[label]||label),phrase);list.append(item);
+  }
+  // Show the less usual form beside the everyday greeting only for a
+  // standalone salutation. A sentence about health is a different reading.
+  if(lang==='az' && /^(?:hello|hi|hi there|greetings)[!.]*$/iu.test(job.text)){
+   add('Az işlənən salamlaşma','Əsənliklər'+(job.text.match(/[!.]+$/u)?.[0]||'!'));
   }
   if(job.spellings){
    for(const [word,meaning] of job.spellings.slice(1))add(word,meaning);

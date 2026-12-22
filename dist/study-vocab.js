@@ -25,7 +25,7 @@ function catalog(model) {
   if(kind==='all')return true;
   const node=model.byWord.get(word);
   if(kind==='verbs')return node?.pos==='verb'||Boolean(node&&verbReadings.has(word));
-  return (book.has(word)&&/[\s-]/u.test(word))||node?.pos==='phrase'||(word.includes(' ')&&expressionClasses.has(node?.pos));
+  return (book.has(word)&&(/[\s-]/u.test(word)||!!book.get(word).phraseEntry.sense))||node?.pos==='phrase'||(word.includes(' ')&&expressionClasses.has(node?.pos));
  }
  function get(word,kind) {
   const node=model.byWord.get(word);

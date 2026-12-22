@@ -1,7 +1,7 @@
 // Only complete readings can replace the translator's normal clause analysis.
 // Keep the exercise parameters beside the reading so the learner can edit it.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
-import '../reading-matches.js?v=54439d7b44579aee';
+import '../reading-matches.js?v=60330d3de8746d59';
 import * as caseModule from '../case-sentences.js?v=86b41e569bbab2c7';
 import {examples} from './usage-data.js?v=d5f40aa60efc681b';
 const cases=globalThis.SozCaseSentences||caseModule.default;

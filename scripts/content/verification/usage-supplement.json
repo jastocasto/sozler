@@ -1,0 +1,670 @@
+{
+  "entries": [
+    {
+      "word": "əsənlik",
+      "pos": "noun",
+      "az": "Sağlıq, salamatlıq, yaxşı olma halı.",
+      "en": "well-being, good health",
+      "senses": [
+        {
+          "id": "greeting",
+          "az": "«Əsənliklər!» — «Salam!» əvəzinə işlənən, az rast gəlinən müraciət.",
+          "en": "Hello! Greetings! An uncommon alternative to salam, usually in the plural.",
+          "example": [
+            "Əsənliklər, dostlar!",
+            "Hello, friends!"
+          ],
+          "pos": "interjection"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 135",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 135
+        },
+        {
+          "title": "Linux Mint · Azərbaycan dilində “Hi there!” → “Əsənliklər!”",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2553-L2555"
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 26",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 26
+        }
+      ],
+      "example": [
+        "Sizə əsənlik diləyirəm.",
+        "I wish you well."
+      ],
+      "usage": "Əsən + -lik. «Əsənliklər!» salamlaşma sözüdür. Bəziləri türkcə köklü sözlərə üstünlük verdiyi üçün bu formanı seçir. Gündəlik danışıqda «Salam!» daha adidir.",
+      "aliases": [
+        "əsənliklər",
+        "əsənliyi",
+        "əsənliyə",
+        "əsənliyini",
+        "əsənliyiniz",
+        "əsənliyinizə"
+      ]
+    },
+    {
+      "word": "salam vermək",
+      "pos": "verb",
+      "az": "Görüşəndə birinə «salam» demək.",
+      "en": "to greet someone, to say hello",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ],
+      "example": [
+        "Qonşuya salam verdim.",
+        "I said hello to my neighbor."
+      ],
+      "usage": "Kimə? Mənə, sənə, qonşuya.",
+      "aliases": [
+        "salam eləmək"
+      ]
+    },
+    {
+      "word": "salamını almaq",
+      "pos": "verb",
+      "az": "Birinin verdiyi salama cavab vermək.",
+      "en": "to return someone’s greeting, to say hello back",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ],
+      "example": [
+        "Mən ona salam verdim, o da salamımı aldı.",
+        "I said hello to them, and they said hello back."
+      ],
+      "usage": "Kimin salamını? Mənim salamımı, sənin salamını, onun salamını.",
+      "aliases": [
+        "salam almaq",
+        "salamı almaq",
+        "salamımı almaq"
+      ]
+    },
+    {
+      "word": "salam göndərmək",
+      "pos": "verb",
+      "az": "Birinə başqası vasitəsilə və ya yazılı şəkildə xoş sözlərini çatdırmaq.",
+      "en": "to send someone one’s regards",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ],
+      "example": [
+        "Anam sənə salam göndərir.",
+        "My mother sends her regards."
+      ],
+      "usage": "Kimə? Sənə salam göndərir."
+    },
+    {
+      "word": "salam-kalamı olmaq",
+      "pos": "verb",
+      "az": "Birini tanımaq, onunla görüşəndə hal-əhval tutacaq qədər ünsiyyətdə olmaq.",
+      "en": "to be on speaking terms, to know someone casually",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 27",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 27
+        }
+      ],
+      "example": [
+        "Onunla salam-kalamım var, amma yaxın dost deyilik.",
+        "We’re on speaking terms, but we aren’t close friends."
+      ],
+      "usage": "Kiminlə? Onunla salam-kalamım var.",
+      "aliases": [
+        "salam-kalamı var",
+        "salam-kalamım var",
+        "salam kalamim var"
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "word": "əsən",
+      "pos": "adjective",
+      "az": "Sağ, salamat, xətər görməmiş. Bu mənada köhnə sözdür.",
+      "en": "safe and sound, well (archaic)",
+      "senses": [
+        {
+          "id": "blowing",
+          "az": "Külək haqqında deyiləndə «əsmək» felinin feli sifət formasıdır.",
+          "en": "blowing (of wind)",
+          "example": [
+            "Dənizdən əsən külək havanı sərinlətdi.",
+            "The wind blowing in from the sea cooled the air."
+          ],
+          "pos": "form"
+        },
+        {
+          "id": "trembling",
+          "az": "Soyuqdan, qorxudan və ya həyəcandan titrəyən.",
+          "en": "trembling, shaking",
+          "example": [
+            "Soyuqdan əsən əllərimi cibimə saldım.",
+            "I put my hands in my pockets because they were shaking from the cold."
+          ],
+          "pos": "form"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 135",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 135
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 140",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 140
+        }
+      ],
+      "usage": "«Əsənlik» sözü «əsən» sifətindən yaranıb. «Əsən külək» ifadəsində isə «əsən» sözü «əsmək» felindəndir."
+    },
+    {
+      "word": "əsmək",
+      "pos": "verb",
+      "az": "Külək və ya yel haqqında işlənir. Hava axın şəklində hərəkət edir.",
+      "en": "to blow (of the wind)",
+      "senses": [
+        {
+          "id": "shake",
+          "az": "Soyuqdan, qorxudan və ya həyəcandan titrəmək.",
+          "en": "to tremble, to shake",
+          "example": [
+            "Əllərim soyuqdan əsir.",
+            "My hands are shaking from the cold."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 140",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 140
+        }
+      ],
+      "example": [
+        "Bu gün güclü külək əsir.",
+        "A strong wind is blowing today."
+      ]
+    },
+    {
+      "word": "xoş gördük",
+      "pos": "interjection",
+      "az": "Birini görəndə sevincini bildirən səmimi salam.",
+      "en": "good to see you, nice to see you",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 475",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 475
+        }
+      ],
+      "example": [
+        "Xoş gördük, dostlar!",
+        "Good to see you, friends!"
+      ]
+    },
+    {
+      "word": "sabahınız xeyir",
+      "pos": "interjection",
+      "az": "Səhər bir neçə nəfərə və ya bir nəfərə hörmətlə verilən salam.",
+      "en": "good morning (polite or plural)",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 434",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 434
+        }
+      ],
+      "example": [
+        "Sabahınız xeyir, müəllim!",
+        "Good morning, teacher!"
+      ]
+    },
+    {
+      "word": "salam-kalam",
+      "pos": "noun",
+      "az": "Görüşəndə deyilən ilk xoş sözlər, qısa hal-əhval.",
+      "en": "an exchange of greetings, small talk",
+      "senses": [
+        {
+          "id": "acquaintance",
+          "az": "«Salam-kalamı olmaq» ifadəsində tanışlıq, ünsiyyət.",
+          "en": "acquaintance, being on speaking terms",
+          "example": [
+            "Qonşularla salam-kalamımız var.",
+            "We’re on speaking terms with the neighbors."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 27",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 27
+        }
+      ],
+      "example": [
+        "Salam-kalamdan sonra işə başladıq.",
+        "After exchanging greetings, we got to work."
+      ]
+    },
+    {
+      "word": "salam-dua",
+      "pos": "noun",
+      "az": "Görüşəndə deyilən və ya birinə göndərilən xoş sözlər, yaxşı diləklər.",
+      "en": "greetings, good wishes",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 26",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 26
+        }
+      ],
+      "example": [
+        "Evdəkilərə salam-duamı çatdır.",
+        "Give my regards to everyone at home."
+      ]
+    },
+    {
+      "word": "san",
+      "pos": "noun",
+      "az": "Adətən «ad-san» sözündə işlənir. İnsanın qazandığı hörmət, şöhrət.",
+      "en": "reputation, renown (usually in ad-san)",
+      "senses": [
+        {
+          "id": "number",
+          "az": "Ədəbi dildə say, miqdar.",
+          "en": "number, quantity (literary)"
+        },
+        {
+          "id": "march",
+          "az": "Köhnə hərbi mənada təlim və ya yürüş.",
+          "en": "military drill or march (obsolete)"
+        },
+        {
+          "id": "as-if",
+          "az": "Bədii dildə bənzətmə bildirir, «sanki» mənasındadır.",
+          "en": "as if, as though (literary)"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 32",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 32
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 49",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 49
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 48",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 48
+        }
+      ],
+      "example": [
+        "O, sənəti ilə ad-san qazandı.",
+        "They earned a reputation through their craft."
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "əsənlik",
+      "b": "əsən",
+      "type": "root",
+      "sense_az": "«Əsən» sifətinə -lik şəkilçisi artırılıb.",
+      "sense_en": "The noun adds -lik to the older adjective əsən, meaning well.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 135",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 135
+        },
+        {
+          "title": "Linux Mint · Azərbaycan dilində “Hi there!” → “Əsənliklər!”",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2553-L2555"
+        }
+      ]
+    },
+    {
+      "a": "əsənlik",
+      "b": "salam",
+      "type": "topic",
+      "sense_az": "«Əsənliklər!» və «Salam!» görüşəndə deyilə bilər.",
+      "sense_en": "Both can open a conversation. Salam is the everyday choice.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        },
+        {
+          "title": "Linux Mint · Azərbaycan dilində “Hi there!” → “Əsənliklər!”",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2553-L2555"
+        }
+      ]
+    },
+    {
+      "a": "əsənlik",
+      "b": "salamatlıq",
+      "type": "syn",
+      "sense_az": "Hər ikisi sağ və salamat olma halını bildirir.",
+      "sense_en": "Both can mean well-being.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 135",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 135
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 26",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 26
+        }
+      ]
+    },
+    {
+      "a": "əsənlik",
+      "b": "xoş gördük",
+      "type": "topic",
+      "sense_az": "Görüşəndə «Əsənliklər!» və ya «Xoş gördük!» deyə bilərsən.",
+      "sense_en": "Both are greetings. Xoş gördük expresses pleasure at seeing someone.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 475",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 475
+        },
+        {
+          "title": "Linux Mint · Azərbaycan dilində “Hi there!” → “Əsənliklər!”",
+          "url": "https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2553-L2555"
+        }
+      ]
+    },
+    {
+      "a": "əsən",
+      "b": "əsmək",
+      "type": "root",
+      "sense_az": "«Əsən külək» ifadəsində əs- felinə -ən artırılıb. «Sağ, salamat» mənası ayrıdır.",
+      "sense_en": "In əsən külək, əsən is a participle of əsmək. The older adjective meaning well is a different reading.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 140",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 140
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 135",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 135
+        }
+      ]
+    },
+    {
+      "a": "salam vermək",
+      "b": "salam",
+      "type": "root",
+      "sense_az": "Salam verən söhbəti başlayır.",
+      "sense_en": "The greeter says hello first.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ]
+    },
+    {
+      "a": "salamını almaq",
+      "b": "salam",
+      "type": "root",
+      "sense_az": "Salamı alan adam salama cavab verir.",
+      "sense_en": "The listener returns the greeting.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ]
+    },
+    {
+      "a": "salam göndərmək",
+      "b": "salam",
+      "type": "root",
+      "sense_az": "Uzaqdakı adama salam göndəririk.",
+      "sense_en": "A greeting can be sent to someone who is elsewhere.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ]
+    },
+    {
+      "a": "salam vermək",
+      "b": "salamlamaq",
+      "type": "syn",
+      "sense_az": "Birinə salam vermək onu salamlamaqdır.",
+      "sense_en": "Both mean to greet someone.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 27",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 27
+        }
+      ]
+    },
+    {
+      "a": "salam vermək",
+      "b": "salamını almaq",
+      "type": "topic",
+      "sense_az": "Biri salam verir, digəri onun salamını alır.",
+      "sense_en": "One person greets, the other responds.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        }
+      ]
+    },
+    {
+      "a": "salam göndərmək",
+      "b": "salam-dua",
+      "type": "topic",
+      "sense_az": "Uzaqdakı adama salam və xoş arzular göndərilir.",
+      "sense_en": "Someone can pass on greetings and good wishes.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 26",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 26
+        }
+      ]
+    },
+    {
+      "a": "salam-kalamı olmaq",
+      "b": "salam-kalam",
+      "type": "root",
+      "sense_az": "«Salam-kalamım var» deyəndə həmin adamla tanış olduğumu bildirirəm.",
+      "sense_en": "The exchange of greetings suggests a casual acquaintance.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 27",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 27
+        }
+      ]
+    },
+    {
+      "a": "salam-kalamı olmaq",
+      "b": "salamlaşmaq",
+      "type": "topic",
+      "sense_az": "Görüşəndə salamlaşan adamlar yaxın dost olmaya da bilərlər.",
+      "sense_en": "People on speaking terms may simply greet each other.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 27",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 27
+        }
+      ]
+    },
+    {
+      "a": "salam",
+      "b": "xoş gördük",
+      "type": "topic",
+      "sense_az": "«Xoş gördük!» görüşə sevindiyini də bildirir.",
+      "sense_en": "Xoş gördük adds the pleasure of seeing someone to a greeting.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 475",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 475
+        }
+      ]
+    },
+    {
+      "a": "salam",
+      "b": "sabahınız xeyir",
+      "type": "topic",
+      "sense_az": "Səhər salamlaşanda «Sabahınız xeyir!» deyə bilərsən.",
+      "sense_en": "Sabahınız xeyir is a morning greeting.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 25",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 25
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 434",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 434
+        }
+      ]
+    },
+    {
+      "a": "san",
+      "b": "şöhrət",
+      "type": "syn",
+      "sense_az": "«Ad-san qazanmaq» şöhrət qazanmaq deməkdir.",
+      "sense_en": "In ad-san, san refers to renown.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 32",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 32
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 49",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 49
+        }
+      ]
+    },
+    {
+      "a": "san",
+      "b": "say",
+      "type": "syn",
+      "sense_az": "Ədəbi dildə «san» miqdar mənasında da işlənib.",
+      "sense_en": "In literary use, san can mean number.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 32",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 32
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 48",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 48
+        }
+      ]
+    }
+  ]
+}

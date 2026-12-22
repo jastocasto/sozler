@@ -25,6 +25,44 @@ const everyday = [
     sourcesToRead:[['Frazeologiya lüğəti','https://azleks.az/index.php/dictionary/sen-ol']]
   },
   {
+    phrase:'əsənliklər', topic:'greetings', anchor:'əsənlik', sense:'greeting', register:'Az işlənən salamlaşma',
+    az:'Bəzi danışanlar «Salam!» əvəzinə «Əsənliklər!» deyirlər. «Əsənlik» sözü ayrılıqda sağlıq, salamatlıq deməkdir.',
+    english:'Hello! Greetings! An uncommon alternative to salam.',
+    example:'Əsənliklər, dostlar!', translation:'Hello, friends!',
+    senses:[{az:'Birinə yaxşılıq diləyəndə də işlənir.',en:'As a noun it means well-being.',example:'Sizə əsənlik diləyirəm.',translation:'I wish you well.'}],
+    sourcesToRead:[['Azərbaycan dilində işlənmə nümunəsi','https://github.com/linuxmint/cinnamon-translations/blob/6b5711547549bbb5b874a236620f7cde6d19ddcf/po-export/cinnamon/cinnamon-az.po#L2553-L2555']]
+  },
+  {
+    phrase:'xoş gördük', topic:'greetings', anchor:'xoş gördük', register:'Səmimi',
+    az:'Görüşə sevindiyini bildirirsən. «Xoş gəldin!» deyən adama da belə cavab verə bilərsən.',
+    english:'Good to see you! Also a reply to welcome.',
+    example:'Xoş gördük, dostlar!', translation:'Good to see you, friends!'
+  },
+  {
+    phrase:'salam vermək', topic:'greetings', anchor:'salam vermək', register:'Neytral',
+    az:'Birinə «Salam!» deyirsən. Kimə? Sənə, qonşuya, müəllimə.',
+    english:'To say hello to someone',
+    example:'Qonşuya salam vermək istədim.', translation:'I wanted to say hello to my neighbor.'
+  },
+  {
+    phrase:'salamını almaq', topic:'greetings', anchor:'salamını almaq', variants:['salam almaq'], register:'Neytral',
+    az:'Sənə salam verən adama cavab verirsən. «Salamımı almadı» deyəndə verdiyin salamın cavabsız qaldığını bildirirsən.',
+    english:'To return someone’s greeting',
+    example:'Onun salamını almaq istədim.', translation:'I wanted to say hello back to them.'
+  },
+  {
+    phrase:'salam göndərmək', topic:'greetings', anchor:'salam göndərmək', register:'Neytral',
+    az:'Yanında olmayan birinə salamını başqası ilə çatdırırsan.',
+    english:'To send someone your regards',
+    example:'Anana salam göndərmək istəyirəm.', translation:'I’d like to send my regards to your mother.'
+  },
+  {
+    phrase:'salam-kalamı olmaq', topic:'greetings', anchor:'salam-kalamı olmaq', register:'Danışıq dili',
+    az:'Birini ən azı görüşəndə salamlaşacaq qədər tanıyırsan.',
+    english:'To be on speaking terms',
+    example:'Biri ilə salam-kalamı olmaq hələ dost olmaq demək deyil.', translation:'Being on speaking terms with someone doesn’t make you friends.'
+  },
+  {
     phrase:'nə var, nə yox', topic:'greetings', level:'A2', anchor:'nə var, nə yox', register:'Qeyri-rəsmi',
     az:'Salamlaşanda tanış adamdan xəbər və hal-əhval soruşmaq üçün deyilir.',
     english:'What’s new? How’s it going?',
@@ -266,6 +304,12 @@ const notes = {
  'yenə də':['Neytral','Bir işin maneəyə baxmayaraq baş verdiyini və ya təkrarlandığını göstərir.']
 };
 const replies = {
+ 'əsənliklər':['Xoş gördük!','Good to see you!'],
+ 'xoş gördük':['Biz də sizi görməyə şadıq!','We’re glad to see you too!'],
+ 'salam vermək':['Bəs o səni gördü?','Did they see you?'],
+ 'salamını almaq':['Bəs nə oldu?','So what happened?'],
+ 'salam göndərmək':['Mütləq çatdıraram!','I’ll make sure to pass it on!'],
+ 'salam-kalamı olmaq':['Düz deyirsən, biz sadəcə tanışıq.','You’re right, we’re just acquaintances.'],
  'ab-hava':['Hə, adamın buradan getməyi gəlmir.','Yeah, it makes you want to stay.'],
  'tez-bazar':['Oldu, mən masanı yığışdırım.','Okay, I’ll clear the table.'],
  'sən öl':['Doğrudan? Mən elə bildim, bilirsən.','Really? I thought you knew.'],
@@ -363,7 +407,7 @@ const replies = {
 // An intention may have several natural expressions and vice versa. Search in
 // English as well as Azerbaijani without treating tags as attestations.
 const intentions = [
- ['greet','Salamlaşmaq','greet hello welcome',['nə var, nə yox','sabahınız xeyir','xoş gəldin','hər vaxtınız xeyir olsun']],
+ ['greet','Salamlaşmaq','greet hello welcome',['əsənliklər','xoş gördük','salam vermək','salamını almaq','salam göndərmək','nə var, nə yox','sabahınız xeyir','xoş gəldin','hər vaxtınız xeyir olsun']],
  ['thanks','Təşəkkür etmək','thank someone show appreciation',['çox sağ ol','çox sağ olun','təşəkkür edirəm','əlinə sağlıq']],
  ['favor','Xahiş etmək','ask a favor request help politely',['zəhmət olmasa','nə olar','heç olmasa']],
  ['accept','Razılıq vermək','accept a request agree say yes',['baş üstə','problem deyil','niyə olmasın','mən də','gələ bilərəm']],
