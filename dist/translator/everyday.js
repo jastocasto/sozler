@@ -1,6 +1,6 @@
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage} from './usage.js?v=ae6b1f0bb5f36c03';
+import {usage,correctedCase} from './usage.js?v=5085057d0ac1111e';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [
@@ -176,7 +176,14 @@ export function everyday(text,lang){
 // On any gap, return control to the normal translator with the whole input.
 export function readMessage(text,lang){
  const whole=everyday(text,lang);
- if(whole||!/[.!?…]\s+\S|\S[\r\n]+\S/u.test(text))return whole;
+ if(whole)return whole;
+ if(!/[.!?…]\s+\S|\S[\r\n]+\S/u.test(text)){
+  const corrected=lang==='az'&&correctedCase(text,azKey);
+  if(!corrected)return;
+  const row=everyday(corrected,lang);
+  if(row)return {...row,caseSuggestion:true};
+  return;
+ }
  const parts=text.trim().split(/([.!?…]+\s+|[\r\n]+)/u);
  const result={az:'',en:'',sentences:[]};
  for(let i=0;i<parts.length;i+=2){

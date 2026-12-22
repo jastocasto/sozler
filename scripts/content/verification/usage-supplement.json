@@ -2684,6 +2684,348 @@
         "alındı",
         "alınacaq"
       ]
+    },
+    {
+      "word": "evlənmək",
+      "pos": "verb",
+      "az": "Nikaha girib ailə qurmaq.",
+      "en": "to get married, to marry",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 46",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 46
+        }
+      ],
+      "example": [
+        "Qardaşım keçən il evləndi.",
+        "My brother got married last year."
+      ],
+      "usage": "Kimlə? «Murad Leyla ilə evləndi». İki adamdan birlikdə danışanda «Onlar evləndilər» də deyə bilərsən."
+    },
+    {
+      "word": "qatılmaq",
+      "pos": "verb",
+      "az": "Bir qrupa qoşulmaq və ya bir işdə iştirak etmək.",
+      "en": "to join, take part in",
+      "senses": [
+        {
+          "id": "mix",
+          "az": "Bir şeyin tərkibinə əlavə olunub qarışdırılmaq.",
+          "en": "to be added or mixed in",
+          "example": [
+            "Xəmirə bir az duz qatıldı.",
+            "A little salt was added to the dough."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 75",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 75
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 605",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 605
+        }
+      ],
+      "example": [
+        "Mən də məşqə qatıldım.",
+        "I joined in the practice too."
+      ],
+      "usage": "Nəyə? «Məşqə qatılmaq» və «məşqdə iştirak etmək» eyni fikri ayrı hallarla bildirir."
+    },
+    {
+      "word": "udmaq",
+      "pos": "verb",
+      "az": "Ağızdakı yeməyi, içkini və ya başqa bir şeyi boğazdan keçirmək.",
+      "en": "to swallow",
+      "senses": [
+        {
+          "id": "win",
+          "az": "Oyunda və ya yarışda qalib gəlmək, rəqibə üstün gəlmək.",
+          "en": "to win a game, beat an opponent",
+          "example": [
+            "Oyunu son dəqiqədə udduq.",
+            "We won the game in the last minute."
+          ]
+        },
+        {
+          "id": "prize",
+          "az": "Oyunda və ya püşkatmada mükafat qazanmaq.",
+          "en": "to win a prize",
+          "example": [
+            "Lotereyada maşın uddu.",
+            "They won a car in the lottery."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 397",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 397
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 398",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 398
+        }
+      ],
+      "example": [
+        "Həbi su ilə uddum.",
+        "I swallowed the pill with water."
+      ],
+      "usage": "Nəyi? «Həbi udmaq» və «oyunu udmaq» eyni halı tələb edir. Mənanı tamamlıqdan bilirik."
+    },
+    {
+      "word": "qarşılaşmaq",
+      "pos": "verb",
+      "az": "Yolda və ya başqa bir yerdə kiminləsə üz-üzə gəlmək, rastlaşmaq.",
+      "en": "to run into someone, encounter",
+      "senses": [
+        {
+          "id": "difficulty",
+          "az": "Bir çətinliklə, maneə ilə üzləşmək.",
+          "en": "to face a difficulty",
+          "example": [
+            "Gözləmədiyimiz bir problemlə qarşılaşdıq.",
+            "We ran into an unexpected problem."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 68",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 68
+        }
+      ],
+      "example": [
+        "Dünən səninlə qarşılaşdım.",
+        "I ran into you yesterday."
+      ],
+      "usage": "Kimlə? «Səninlə qarşılaşdım». Müqayisə et: «Sənə rast gəldim»."
+    },
+    {
+      "word": "işlənmək",
+      "pos": "verb",
+      "az": "Söz, ifadə və ya forma haqqında deyildikdə, danışıqda və ya yazıda istifadə olunmaq.",
+      "en": "to be used in speech or writing",
+      "senses": [
+        {
+          "id": "material",
+          "az": "Emaldan keçirilib lazımi şəklə salınmaq.",
+          "en": "to be processed or worked on",
+          "example": [
+            "Dəri bu sexdə işlənir.",
+            "Leather is processed in this workshop."
+          ]
+        },
+        {
+          "id": "consume",
+          "az": "Sərf olunmaq, istifadə edilib qurtarmaq.",
+          "en": "to be used up"
+        },
+        {
+          "id": "design",
+          "az": "Səthə həkk olunmaq, naxış şəklində vurulmaq.",
+          "en": "to be engraved or embroidered"
+        },
+        {
+          "id": "refine",
+          "az": "Üzərində iş aparılaraq təkmilləşdirilmək.",
+          "en": "to be developed or refined"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 602",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 602
+        }
+      ],
+      "example": [
+        "Bu söz danışıqda çox işlənir.",
+        "This word is often used in conversation."
+      ],
+      "usage": "«Mən bu sözü işlədirəm» deyəndə danışan şəxs, «Bu söz işlənir» deyəndə isə söz ön plana keçir."
+    },
+    {
+      "word": "görülmək",
+      "pos": "verb",
+      "az": "Kimsə tərəfindən gözlə seçilmək, müşahidə olunmaq.",
+      "en": "to be seen, observed",
+      "senses": [
+        {
+          "id": "work",
+          "az": "İş, tədbir və ya tapşırıq haqqında deyildikdə, yerinə yetirilmək.",
+          "en": "to be done or carried out",
+          "example": [
+            "Bütün işlər vaxtında görüldü.",
+            "All the work was done on time."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 265",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 265
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 263",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 263
+        }
+      ],
+      "example": [
+        "Quş sonuncu dəfə burada görülüb.",
+        "The bird was last seen here."
+      ],
+      "usage": "«İş görmək» bir işi yerinə yetirməkdir. «İş görüldü» deyəndə işi kimin gördüyünü demirik."
+    },
+    {
+      "word": "istətmək",
+      "pos": "verb",
+      "az": "Kimisə bir şeyi istəməyə sövq etmək, birinə nəyisə sevdirməyə çalışmaq.",
+      "en": "to make someone want or grow fond of something",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 582",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 582
+        }
+      ],
+      "example": [
+        "Özünü zorla istədə bilməzsən.",
+        "You can’t force someone to like you."
+      ],
+      "usage": "«İstəmək» öz arzunu bildirir. «Özünü istətmək» başqasının rəğbətini qazanmağa çalışmaqdır."
+    },
+    {
+      "word": "bitmək",
+      "pos": "verb",
+      "az": "Bir işin, hadisənin və ya müddətin sonuna çatmaq, qurtarmaq.",
+      "en": "to end, finish",
+      "senses": [
+        {
+          "id": "grow",
+          "az": "Bitki haqqında deyildikdə, torpaqdan çıxmaq, cücərmək və ya yetişmək.",
+          "en": "to sprout, grow",
+          "example": [
+            "Burada yabanı nanə bitir.",
+            "Wild mint grows here."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 325",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 325
+        }
+      ],
+      "example": [
+        "Məşq saat altıda bitdi.",
+        "Practice ended at six."
+      ],
+      "usage": "«Məşq bitdi» deyəndə məşq özü başa çatır. «Məşqi bitirdik» deyəndə onu biz başa çatdırırıq."
+    },
+    {
+      "word": "quraşdırılmaq",
+      "pos": "verb",
+      "az": "Hissələri birləşdirilərək hazır vəziyyətə gətirilmək.",
+      "en": "to be assembled",
+      "senses": [
+        {
+          "id": "install",
+          "az": "Avadanlıq və ya proqram haqqında deyildikdə, istifadəyə hazır vəziyyətə gətirilmək.",
+          "en": "to be installed",
+          "example": [
+            "Girişdə yeni kamera quraşdırıldı.",
+            "A new camera was installed at the entrance."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 213",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 213
+        }
+      ],
+      "example": [
+        "Mebel yerində quraşdırıldı.",
+        "The furniture was assembled on site."
+      ],
+      "usage": "Fəal cümlədə «kameranı quraşdırdılar», məchul cümlədə «kamera quraşdırıldı» deyirik."
+    },
+    {
+      "word": "bənzəmək",
+      "pos": "verb",
+      "az": "Görkəmi, xasiyyəti və ya başqa bir cəhəti ilə kiməsə və ya nəyəsə oxşamaq.",
+      "en": "to resemble, look like",
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 279",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 279
+        }
+      ],
+      "example": [
+        "Mən sənə bənzəyirəm.",
+        "I resemble you."
+      ],
+      "usage": "Kimə? «Sənə bənzəyirəm». Həm «bənzəmək», həm də «oxşamaq» bu mənada yönlük halla işlənir."
+    },
+    {
+      "word": "tikilmək",
+      "pos": "verb",
+      "az": "Ev, körpü və başqa tikililər haqqında deyildikdə, inşa edilmək.",
+      "en": "to be built",
+      "senses": [
+        {
+          "id": "sew",
+          "az": "Parça və ya geyim haqqında deyildikdə, sapla birləşdirilmək, hazırlanmaq.",
+          "en": "to be sewn, tailored",
+          "example": [
+            "Bu paltar mənim üçün tikilib.",
+            "This dress was made for me."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 341",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 341
+        }
+      ],
+      "example": [
+        "Çayın üstündə körpü tikildi.",
+        "A bridge was built over the river."
+      ],
+      "usage": "«Ev tikilir» və «paltar tikilir» cümlələrində işi görən adamı demirik."
     }
   ],
   "connections": [
@@ -4704,6 +5046,273 @@
           "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
           "volume": 1,
           "pdf_page": 58
+        }
+      ]
+    },
+    {
+      "a": "evlənmək",
+      "type": "topic",
+      "b": "nikah",
+      "sense_az": "Evlənən şəxslər nikaha girirlər.",
+      "sense_en": "Getting married means entering into a marriage.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 46",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 46
+        }
+      ]
+    },
+    {
+      "a": "evlənmək",
+      "type": "root",
+      "b": "evli",
+      "sense_az": "Evlənmək hərəkəti, evli isə ailə vəziyyətini bildirir.",
+      "sense_en": "To get married describes a change. Married describes a state.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 46",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 46
+        }
+      ]
+    },
+    {
+      "a": "qatılmaq",
+      "type": "syn",
+      "b": "qoşulmaq",
+      "sense_az": "Məşqə qatılmaq və məşqə qoşulmaq iştirak etməyi bildirir.",
+      "sense_en": "Both verbs can mean joining practice.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 75",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 75
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 605",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 605
+        }
+      ]
+    },
+    {
+      "a": "qatılmaq",
+      "type": "topic",
+      "b": "məşq",
+      "sense_az": "Məşqə qatılmaq ifadəsində məşq sözü yönlük haldadır.",
+      "sense_en": "Joining practice takes the dative here.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 75",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 75
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 605",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 605
+        }
+      ]
+    },
+    {
+      "a": "qatılmaq",
+      "type": "root",
+      "b": "qatmaq",
+      "sense_az": "Xəmirə duz qatırlar. Xəmirə duz qatılır.",
+      "sense_en": "They add salt to the dough. Salt is added to the dough.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 75",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 75
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 605",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 605
+        }
+      ]
+    },
+    {
+      "a": "udmaq",
+      "type": "ant",
+      "b": "uduzmaq",
+      "sense_az": "Oyunu udan qalib gəlir, uduzan məğlub olur.",
+      "sense_en": "Win and lose are opposites in a game.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 397",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 397
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 398",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 398
+        }
+      ]
+    },
+    {
+      "a": "udmaq",
+      "type": "syn",
+      "b": "qalib gəlmək",
+      "sense_az": "Oyunu udmaq oyunda qalib gəlməkdir.",
+      "sense_en": "Winning a game is being victorious in it.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 397",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 397
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 398",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 398
+        }
+      ]
+    },
+    {
+      "a": "udmaq",
+      "type": "topic",
+      "b": "udlaq",
+      "sense_az": "Udulan qida udlaqdan keçir.",
+      "sense_en": "Swallowed food passes through the pharynx.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 397",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 397
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 4, s. 398",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 398
+        }
+      ]
+    },
+    {
+      "a": "qarşılaşmaq",
+      "type": "syn",
+      "b": "rastlaşmaq",
+      "sense_az": "Yolda kiminləsə görüşmək təsadüfi ola bilər.",
+      "sense_en": "Both verbs can describe a chance meeting.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 68",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 68
+        }
+      ]
+    },
+    {
+      "a": "işlənmək",
+      "type": "topic",
+      "b": "danışıq",
+      "sense_az": "Söz həm danışıqda, həm də yazıda işlənə bilər.",
+      "sense_en": "Words may be used in speech and writing.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 602",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 602
+        }
+      ]
+    },
+    {
+      "a": "görülmək",
+      "type": "topic",
+      "b": "iş",
+      "sense_az": "İşin görülməsi onun yerinə yetirilməsidir.",
+      "sense_en": "Work gets done.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 265",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 265
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 2, s. 263",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 263
+        }
+      ]
+    },
+    {
+      "a": "bitmək",
+      "type": "syn",
+      "b": "qurtarmaq",
+      "sense_az": "İclas bitdi, yəni qurtardı.",
+      "sense_en": "The meeting came to an end.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 325",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 325
+        }
+      ]
+    },
+    {
+      "a": "bitmək",
+      "type": "syn",
+      "b": "göyərmək",
+      "sense_az": "Torpaqdan bitki çıxır.",
+      "sense_en": "A plant sprouts from the ground.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 325",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 325
+        }
+      ]
+    },
+    {
+      "a": "quraşdırılmaq",
+      "type": "root",
+      "b": "quraşdırmaq",
+      "sense_az": "Kameranı quraşdırdılar. Kamera quraşdırıldı.",
+      "sense_en": "They installed the camera. The camera was installed.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 3, s. 213",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 213
+        }
+      ]
+    },
+    {
+      "a": "bənzəmək",
+      "type": "syn",
+      "b": "oxşamaq",
+      "sense_az": "Atasına bənzəyir, yəni atasına oxşayır.",
+      "sense_en": "Both describe a resemblance to the father.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), cild 1, s. 279",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 279
         }
       ]
     }

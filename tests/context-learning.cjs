@@ -55,11 +55,11 @@ for(const p of phrases){
  assert.ok(p.az&&p.register&&p.reply?.length===2&&p.reply.every(Boolean),p.phrase);
  assert.equal(window.SozPhraseBook.studyCards().get(p.phrase).az,p.az);
 }
-const ranked=model.commonWords().filter(n=>n.pos==='verb'||model.verbEvidence[n.w]).slice(0,100);
-assert.equal(ranked.length,100);
+const ranked=model.commonWords().filter(n=>n.pos==='verb'||model.verbEvidence[n.w]).slice(0,250);
+assert.equal(ranked.length,250);
 const cases=window.SozVerbCases;
 for(const n of ranked){
  const entry=cases.forWord(n);
  assert(entry.examples.some(([frame,az,en])=>entry.frames.includes(frame)&&az&&en),n.w);
 }
-console.log(words.length+' sense examples, '+phrases.length+' reply pairs and the 100 most frequent verbs passed.');
+console.log(words.length+' sense examples, '+phrases.length+' reply pairs and the 250 most frequent verbs passed.');

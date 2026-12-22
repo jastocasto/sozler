@@ -158,14 +158,30 @@ def productive(word, meaning, verbs):
     return None
 
 
+def marked_example(text):
+    """Square brackets in an editorial row delimit the letters taught by this example."""
+    spans = []
+    def unmark(match):
+        start = match.start() - 2 * len(spans)
+        spans.append([start, len(match[1])])
+        return match[1]
+    clean = re.sub(r"\[([a-zəğıöüşç]+)\]", unmark, text)
+    if "[" in clean or "]" in clean:
+        raise ValueError(f"Malformed case marker: {text}")
+    return clean, spans
+
+
 def build(verbs, homonyms):
     examples = collections.defaultdict(list)
     refs = dict(read_rows("example-sources.tsv"))
-    for name in ("examples.tsv", "bivaltyp.tsv", "sourced-examples.tsv"):
+    for name in ("examples.tsv", "frequent-examples.tsv", "bivaltyp.tsv", "sourced-examples.tsv"):
         for word, pattern, az, en, ref in read_rows(name):
             if word not in verbs:
                 continue
+            az, spans = marked_example(az)
             row = [pattern, az, en, refs.get(ref, "") if name == "examples.tsv" else ref]
+            if spans:
+                row.append(spans)
             if row not in examples[word]:
                 examples[word].append(row)
     for word, pattern, az, ref in read_rows("print-examples.tsv"):

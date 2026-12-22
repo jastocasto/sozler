@@ -18,15 +18,27 @@ function reviewPriority(history,day){
  return Object.values(history.evidence).some(e=>e.lastCorrect===false)?0:1;
 }
 
-// Give due mistakes priority, then deal unseen sentences. An entry opened
-// from the verb reference puts that verb first, with the rest for contrast.
+// Adjacent meanings that govern different endings make better feedback
+// than an unrelated example which happens to contain the same noun.
+const contrasts=[
+ ['qatılmaq','iştirak etmək'],['bənzəmək','fərqlənmək'],
+ ['qarşılaşmaq','rast gəlmək'],['dinləmək','qulaq asmaq'],
+ ['xatırlamaq','xatırlatmaq'],['minmək','düşmək'],
+ ['dəstəkləmək','kömək etmək'],['görmək','görüşmək']
+];
+function contrastFor(item,guess){
+ const pair=contrasts.find(words=>words.includes(item.verb));
+ const matches=practice.filter(other=>other.base===item.base&&accepts(other,guess));
+ return matches.find(other=>pair?.includes(other.verb))||matches[0];
+}
+// Prioritize due mistakes, unless a word or a particular example was requested.
 function formSet(study,verb,previous){
  const day=study.day();
  const ranked=shuffle(practice).map(item=>{
   const rank=reviewPriority(study.lesson(item.key),day);
   return {item,rank:rank===3&&previous.has(item.key)?4:rank};
  }).sort((a,b)=>a.rank-b.rank).map(r=>r.item);
- const first=verb?ranked.find(item=>item.verb===verb):!study.lesson(practice[0].key)?practice[0]:null;
+ const first=verb?ranked.find(item=>item.verb===verb||item.key===verb):!study.lesson(practice[0].key)?practice[0]:null;
  const cards=first?[first]:[];
  for(const item of ranked){
   if(cards.some(c=>c.verb===item.verb))continue;
@@ -142,7 +154,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
   let verb='';
   try{verb=decodeURIComponent(key);}catch{}
   if(verb==='change'||verb.startsWith('change/'))return changes.open(verb);
-  if(!practice.some(item=>item.verb===verb))verb='';
+  if(!practice.some(item=>item.verb===verb||item.key===verb))verb='';
   if(!formRound||verb!==formRound.verb)startForms(verb);
   else renderForm();
  }
@@ -197,7 +209,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
     el('p','game-label',root.SozVerbCases.slotName(item.slot)+' · '+root.SozVerbCases.question(item.slot)),
     el('p','game-reason',item.why,'en'));
    // A wrong case here may be exactly right with another verb.
-   const contrast=!ok&&practice.find(other=>other.base===item.base&&accepts(other,r.tried));
+   const contrast=!ok&&contrastFor(item,r.tried);
    if(contrast){
     const example=el('div','game-contrast');
     const [start,end]=contrast.line.split('_');

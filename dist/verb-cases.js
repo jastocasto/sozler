@@ -64,6 +64,16 @@
   a.href=match?'https://www.urmu.eu/Azerbaycan_dilinin_izahli_lugeti_'+match[1]+'.pdf#page='+match[2]:'https://bivaltyp.info/languages/descriptions/Azerbaijani.html';
   a.target='_blank';a.rel='noopener noreferrer';
  }
+ function sentence(parent,text,spans=[]) {
+  const p=append(parent,'p','','az');
+  let at=0;
+  for(const [start,length] of spans){
+   p.append(text.slice(at,start));
+   append(p,'b',text.slice(start,start+length)).className='case-suffix';
+   at=start+length;
+  }
+  p.append(text.slice(at));
+ }
  function render(parent,entry) {
   const section=append(parent,'section','');section.className='verb-patterns';
   append(section,'h3',entry.verbalReading?'Fel kimi hansı halla işlənir?':'Hansı halla işlənir?', 'az');
@@ -96,21 +106,21 @@
     const complement={acc:'…-ı/-i/-u/-ü',cause:'…-ı/-i/-u/-ü',dat:'…-a/-ə',abl:'…-dan/-dən',loc:'…-da/-də',with:'… ilə',about:'… haqqında',for:'… üçün'};
     append(line,'p',slots.map(slot=>complement[slot]).join(' ')+' '+entry.word,'az');
    }
-   for(const slot of slots){
-    const [, ,name,note]=forms[slot];
-    append(line,'small',name+' · '+note);
-   }
    const sample=drills.find(item=>item.slot===frame);
    if(sample&&!matching.some(row=>row[1]===sample.az)){
     const pair=append(line,'div','');pair.className='verb-pattern-example';
     append(pair,'p',sample.az,'az');
     append(pair,'small',sample.en,'en');
    }
-   for(const [,az,en,ref] of matching){
+   for(const [,az,en,ref,spans] of matching){
     const example=append(line,'div','');example.className='verb-pattern-example';
-    append(example,'p',az,'az');
+    sentence(example,az,spans);
     if(en)append(example,'small',en,'en');
     source(example,ref);
+   }
+   for(const slot of slots){
+    const [, ,name,note]=forms[slot];
+    append(line,'small',name+' · '+note).className='verb-case-note';
    }
   }
  }

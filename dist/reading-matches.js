@@ -18,7 +18,34 @@ const recipients=[
  ['mənə','me',0],['sənə','you',1],['ona','them',2],['bizə','us',3],['sizə','you',4],['onlara','them',5],
  ['qonşuya','my neighbor'],['müəllimə','the teacher'],['hamıya','everyone'],['dostlarıma','my friends']
 ];
+// Derive object forms from the lesson itself, so a new subject or tense
+// keeps the same case in Kainat, Tərcümə and Cümləni dəyiş.
+const personReadings=[
+ ['bənzəmək','resemble','resembled',''],
+ ['fərqlənmək','differ','differed','from '],
+ ['qarşılaşmaq','run','ran','into '],
+ ['görüşmək','meet','met',''],
+ ['yaxınlaşmaq','approach','approached',''],
+ ['ayrılmaq','part','parted','ways with '],
+ ['gizlənmək','hide','hid','from '],
+ ['xatırlamaq','remember','remembered',''],
+ ['dəstəkləmək','support','supported','']
+];
+const events=[
+ ['məşqə','məşqdə','practice'],['oyuna','oyunda','the game'],
+ ['görüşə','görüşdə','the meeting'],['yarışa','yarışda','the competition'],
+ ['söhbətə','söhbətdə','the conversation'],['müzakirəyə','müzakirədə','the discussion']
+];
 const frames=[
+ ['iştirak etmək',null,'take','took',events.map(([,loc,en])=>[loc+' iştirak','part in '+en])],
+ ['hazırlaşmaq',null,'prepare','prepared',events.map(([dat,,en])=>[dat,'for '+en])],
+ ['rast gəlmək',null,'bump','bumped',recipients.slice(0,6).map(([dat,en,i])=>[dat+' rast','into '+en,i])],
+ ['udmaq','win','win','won',[['oyunu','the game'],['yarışı','the competition'],['matçı','the match']]],
+ ['udmaq',null,'swallow','swallowed',[['həbi','the pill'],['suyu','the water'],['dərmanı','the medicine']]],
+ ['yandırmaq',null,'turn','turned',[['işığı','on the light'],['işıqları','on the lights']]],
+ ['söndürmək',null,'turn','turned',[['işığı','off the light'],['işıqları','off the lights']]],
+ ['yığmaq',null,'dial','dialed',[['nömrəni','the number'],['səhv nömrəni','the wrong number']]],
+ ['yığmaq',null,'collect','collected',[['kitabları','the books'],['pulu','the money'],['topları','the balls']]],
  ['zəng etmək',null,'call','called',recipients.map(([az,en,i])=>[az+' zəng',en,i])],
  ['hesaba daxil olmaq',null,'log','logged',[
   ['hesaba daxil','in'],['hesabıma daxil','in to my account'],['hesabına daxil','in to your account'],
@@ -34,6 +61,9 @@ const frames=[
  ['qoşulmaq',null,'join','joined',[
   ['bizə','us',3],['mənə','me',0],['sizə','you',4],['sənə','you',1],['onlara','them',5],
   ['söhbətə','the conversation'],['görüşə','the meeting'],['oyuna','the game']]],
+ // Keep the established English defaults above for shared objects such
+ // as meetings. Both Azerbaijani verbs retain their own inflected forms.
+ ['qatılmaq',null,'join','joined',events.map(([dat,,en])=>[dat,en])],
  ['bağlantı qurmaq',null,'establish','established',[
   ['serverlə bağlantı','a connection to the server'],['cihazla bağlantı','a connection to the device']]],
  ['yenidən cəhd etmək',null,'try','tried',[['yenidən cəhd','again'],['bir daha cəhd','once more']]],
@@ -126,6 +156,18 @@ function conjugate(stem,tense,i,negative){
 }
 function prepare(){
  if(forms.size)return;
+ const cases=root.SozCaseSentences;
+ if(cases){
+  for(const [verb,inf,past,prefix] of personReadings){
+   const pairs=cases.objects.map(base=>{
+    const i=people.indexOf(base);
+    const subject=cases.allowed('mən',base)?'mən':'sən';
+    const example=cases.build(verb,subject,base);
+    return [example.answer,prefix+example.objectEn,i<0?undefined:i];
+   });
+   frames.push([verb,null,inf,past,pairs]);
+  }
+ }
  const indexed=new Set();
  for(const [word,sense,inf,past,pairs] of frames){
   const verbBase=word.split(' ').at(-1),stem=verbBase.slice(0,-3);
@@ -134,7 +176,7 @@ function prepare(){
    const item={word,sense,az,en,inf,target,verbBase,negativeCommand};
    objects.set(verbBase+'|'+azKey(az),{...item,past});
 
-   if(word!=='darıxmaq'){
+   if(!['darıxmaq','bənzəmək','fərqlənmək','qarşılaşmaq','rast gəlmək'].includes(word)){
     put(phrases,'en:'+inf+' '+en,{...item,imperative:stem});
     const polite=inflection.make(profile(stem),'imperative',4,false);
     const politeNegative=inflection.make(profile(stem),'imperative',4,true);
@@ -465,6 +507,7 @@ function translate(body,lang,end=''){
  const key=lang==='az'?azKey(body).replace(/^o, /u,'o '):
   enKey(body).replace(/^(can|could) you please /u,'$1 you ').replace(/\bsign(ed|s)? (in|out)\b/u,(_,suffix,dir)=>(suffix==='ed'?'logged':suffix?'logs':'log')+' '+dir)
    .replace(/\blog(ged|s)? into /u,(_,suffix)=>'log'+(suffix||'')+' in to ')
+   .replace(/\bturn(ed|s)? the (lights?) (on|off)\b/u,(_,suffix,light,dir)=>'turn'+(suffix||'')+' '+dir+' the '+light)
    .replace(/\bturn(ed|s)? the (?:volume|sound) (up|down)\b/u,(_,suffix,dir)=>'turn'+(suffix||'')+' '+dir+' the volume');
  const question=end.includes('?');
  const politeRequest=lang==='az'&&key.match(/^(zehmet olmasa|xahis edirem),? /u);

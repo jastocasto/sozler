@@ -1,4 +1,4 @@
-import {everyday,readMessage} from './everyday.js?v=7070c60c6c4a7dbb';
+import {everyday,readMessage} from './everyday.js?v=f3299d2526168f87';
 export {everyday,readMessage};
 // Keep the original message boundaries and emoji outside the neural decoder.
 // “))” is a smile in chat, but can also close two real parentheses.

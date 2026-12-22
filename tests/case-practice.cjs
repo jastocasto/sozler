@@ -27,7 +27,11 @@ for(const verb of cases.verbs){
   }
  }
 }
-assert.equal(sentences.size,1008);
+assert.equal(sentences.size,1428);
+assert.equal(cases.build('bənzəmək','mən','sən').az,'Mən sənə bənzəyirəm');
+assert.equal(cases.build('qarşılaşmaq','siz','mən').az,'Siz mənimlə qarşılaşırsınız');
+assert.equal(cases.build('fərqlənmək','biz','onlar').az,'Biz onlardan fərqlənirik');
+assert.equal(cases.build('dəstəkləmək','mən','sən').az,'Mən səni dəstəkləyirəm');
 assert.equal(cases.build('görmək','o','o'),undefined);
 assert.equal(cases.build('icazə vermək','o','mən','getmək').az,'O mənim getməmə icazə verir');
 assert.equal(cases.build('imkan vermək','mən','o').az,'Mən onun danışmasına imkan verirəm');

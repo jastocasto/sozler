@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=0cf2af8cd9155711',context:'./translator/context.js?v=5578e3fba6fe0f2c',engine:'./translator/engine.js?v=abf5a68a905fb250',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=350ae1b1ac4d7c82',context:'./translator/context.js?v=b110ad9d12f8a2d6',engine:'./translator/engine.js?v=032a7c03a7360fdc',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -235,6 +235,13 @@ function mount({host,model,analyze,navigate,openWord}) {
    if(expression&&expression.node.w!==match?.word)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
    const entry=root.SozPhraseBook?.find(match?.phrase||(result.source==='az'?original:fields.az.value));
    if(entry)content.append(button('İfadə kitabı · '+entry.phrase,'study-text-link',()=>navigate('phrases/'+encodeURIComponent(entry.phrase))));
+   // Open the exact blank, including its base word, rather than a random
+   // question for this verb. Reuse the stable lesson key from Formanı seç.
+   if(match?.word&&match.az&&root.SozFormPractice){
+    const key=s=>s.toLocaleLowerCase('az').replace(/[.!?…]+$/u,'');
+    const drill=root.SozFormPractice.items.find(row=>row.verb===match.word&&key(row.az)===key(match.az));
+    if(drill)content.append(button('Formanı seç · bu cümlə','study-text-link',()=>navigate('forms/'+encodeURIComponent(drill.key))));
+   }
    if(match?.exercise){
     const route='forms/change/'+match.exercise.map(encodeURIComponent).join('/');
     content.append(button('Cümləni dəyiş','study-text-link',()=>navigate(route)));
@@ -379,6 +386,13 @@ function mount({host,model,analyze,navigate,openWord}) {
      const options=job.spellings.map(([word])=>word).join(' / ');
      spelling.replaceChildren(el('span','interpret-variant-label','Mümkün yazılışlar '),options);
      complete(job,job.spellings[0][1]);return;
+    }
+    const suggestion=!reviewedWhole&&context?.readMessage?.(text,'az');
+    if(suggestion?.caseSuggestion){
+     spelling.replaceChildren(el('span','interpret-variant-label','Hal təklifi '),suggestion.az);
+     job.text=suggestion.az;
+     job.result=interpret(job.text,source);
+     complete(job,suggestion.en);return;
     }
     const normalize=await loadRuntime('normalization').catch(()=>null);
     const restored=await normalize?.spelling(input,'az') ?? input;

@@ -40,6 +40,16 @@ const verbs={
  'axtarmaq':['acc','axtarır','~ looking for','The person you are trying to find is a direct object.'],
  'başa düşmək':['acc','başa düşür','understand','The person you understand takes the accusative.'],
  'sevmək':['acc','sevir','love','A particular person you love is a direct object.'],
+ 'bənzəmək':['dat','bənzəyir','resemble','Use the dative for the person you resemble. Compare fərqlənmək, which takes the ablative.'],
+ 'fərqlənmək':['abl','fərqlənir','differ from','Use the ablative for the person you differ from. Compare sənə bənzəyirəm, “I resemble you”.'],
+ 'dəstəkləmək':['acc','dəstəkləyir','support','The person or team you support takes the accusative.'],
+ 'xatırlamaq':['acc','xatırlayır','remember','A specific person you remember takes the accusative. Xatırlatmaq means to remind.'],
+ 'qarşılaşmaq':['with','qarşılaşır','run into','Use ilə for someone you meet by chance. Compare sənə rast gəlmək.'],
+ 'görüşmək':['with','görüşür','~ meeting','Use ilə for the other person in a meeting. Compare səni görürəm, “I see you”.'],
+ 'qoşulmaq':['dat','qoşulur','~ joining','The person or group you join takes the dative.'],
+ 'yaxınlaşmaq':['dat','yaxınlaşır','~ approaching','Move towards a person with the dative. Compare ondan uzaqlaşıram, “I’m moving away from them”.'],
+ 'ayrılmaq':['abl','ayrılır','~ parting ways with','Use the ablative for someone you leave or part ways with.'],
+ 'gizlənmək':['abl','gizlənir','~ hiding from','Use the ablative for the person you hide from.'],
  'imkan vermək':['action','imkan verir','~ giving','The whole action takes the dative. The possessive ending tells you who acts.'],
  'icazə vermək':['action','icazə verir','~ allowing','Permission concerns an action. The dative follows the ending for the person performing it.']
 };
@@ -76,8 +86,9 @@ function build(verb,subject,object,action='danışmaq'){
   parts=target[{acc:1,dat:2,abl:3,with:4}[slot]].split('·');
   choices=target.slice(1,5).map(item=>item.replace('·',''));
  }
+ const alternatives=slot==='action'?null:Object.fromEntries(['acc','dat','abl','with'].map((key,i)=>[key,choices[i]]));
  const answer=parts.join(''),az=name+' '+owner+answer+' '+predicate;
- return {verb,subject,object,action,slot,why,question:labels[slot],name,owner,parts,choices,answer,stem,endingAz,predicate,az,en,command};
+ return {verb,subject,object,objectEn:target[0],action,slot,why,question:labels[slot],name,owner,parts,choices,answer,alternatives,stem,endingAz,predicate,az,en,command};
 }
 const api={subjects,objects:Object.keys(targets),verbs:Object.keys(verbs),actions:Object.keys(actions),allowed,build};
 root.SozCaseSentences=api;

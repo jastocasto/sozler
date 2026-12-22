@@ -63,6 +63,24 @@ for(const card of window.SozPhraseBook.entries()){
  if(existing)existing[5]=card.phrase;
  else examples.push([card.anchor,card.sense||null,card.example,card.translation,'',card.phrase]);
 }
+// Keep the dictionary sense when an example already has a reviewed reading.
+// A whole example can lead back to its verb, but it is not an English synonym.
+const verbSentences=new Set(examples.map(row=>row[2]));
+for(const line of fs.readFileSync(path.join(__dirname,'content/verb-cases/frequent-examples.tsv'),'utf8').split(/\r?\n/)){
+ if(!line.trim()||line.startsWith('#'))continue;
+ const [word,,marked,en]=line.split('|'),az=marked.replace(/[\[\]]/gu,'');
+ if(verbSentences.has(az))continue;
+ if(!model.byWord.has(word)||!az||!en)throw new Error('Invalid verb example: '+line);
+ examples.push([word,null,az,en,'']);
+ verbSentences.add(az);
+}
+// A completed Formanı seç sentence should be searchable and translatable in
+// either language. Keep the hand-written dictionary reading on a collision.
+const drills={};
+vm.runInNewContext(read('form-practice.js'),drills);
+for(const {az,en,verb} of drills.SozFormPractice.items){
+ if(!verbSentences.has(az))examples.push([verb,null,az,en,'']);
+}
 fs.writeFileSync(path.join(dist,'reading-examples.js'),
  '// Generated from reviewed readings, dictionary examples and phrase cards by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+
  examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');

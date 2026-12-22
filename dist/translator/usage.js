@@ -2,14 +2,27 @@
 // Keep the exercise parameters beside the reading so the learner can edit it.
 import '../time-language.js?v=4f9bc9f4ec6f0257';
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
-import '../reading-matches.js?v=5b847036ba2bc99d';
-import * as caseModule from '../case-sentences.js?v=86b41e569bbab2c7';
-import {examples} from './usage-data.js?v=39de657a5796b4e1';
+import '../reading-matches.js?v=d1b7126fc6830ee7';
+import * as caseModule from '../case-sentences.js?v=051122636e30c586';
+import {examples} from './usage-data.js?v=935c57e8ac8130a4';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');
 const strip=s=>s.replace(/[.!?…]+$/u,'');
 const cleanAz=s=>s.replace(/^o, /u,'o ').replace(/^burda /u,'burada ').replace(/^orda /u,'orada ');
+// Offer help only for a full, agreeing present-tense construction and a
+// pronoun in a known competing case. Some other endings mark valid adjuncts.
+const competingCases={
+ 'fəxr etmək':['acc','dat','abl'],
+ 'bənzəmək':['acc','abl'],
+ 'fərqlənmək':['acc','dat'],
+ 'güvənmək':['acc','abl'],
+ 'kömək etmək':['acc'],
+ 'qulaq asmaq':['acc'],
+ 'qarşılaşmaq':['acc','dat'],
+ 'qorxmaq':['acc','dat']
+};
+const repairs=new Map();
 let index;
 function prepare(azKey){
  const azIndex=new Map(),enIndex=new Map();
@@ -32,6 +45,15 @@ function prepare(azKey){
    const implicit=initial(item.az.slice(item.name.length+1),'az');
    add(implicit,item.en,verb,undefined,params);
    if(item.command)add(...item.command,verb,undefined,params);
+   if(Object.hasOwn(competingCases,verb)&&subjects.includes(object)){
+    for(const [slot,guess] of Object.entries(item.alternatives)){
+     if(!competingCases[verb].includes(slot))continue;
+     // Derive both the error and the repair from the same person and verb.
+     for(const [source,correct] of [[item.name+' '+guess+' '+item.predicate,item.az],[guess+' '+item.predicate,implicit]]){
+      repairs.set(cleanAz(azKey(source)),correct);
+     }
+    }
+   }
   }
  }
  for(const [word,sense,az,en,,phrase] of examples)add(az,en,word,sense,undefined,phrase);
@@ -64,6 +86,15 @@ function prepare(azKey){
   add(az+' baxan otaq istəyirik','We’d like a room overlooking the '+en,'baxan','facing');
  }
  return {az:azIndex,en:enIndex};
+}
+export function correctedCase(text,azKey){
+ if(text.length>80||/[\r\n]/u.test(text))return;
+ const raw=text.trim().normalize('NFC');
+ const end=raw.match(/[.!…]+$/u)?.[0]||'';
+ const key=cleanAz(azKey(raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ')));
+ index??=prepare(azKey);
+ const corrected=repairs.get(key);
+ if(corrected&&!index.az.has(key))return corrected+end;
 }
 export function usage(body,lang,end,azKey){
  index??=prepare(azKey);
