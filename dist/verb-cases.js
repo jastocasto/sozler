@@ -81,6 +81,11 @@
    play.className='verb-game-link';
    play.href='#study/forms/'+encodeURIComponent(entry.word);
   }
+  if(root.SozCaseSentences?.verbs.includes(entry.word)){
+   const change=append(section,'a','Cümləni dəyiş','az');
+   change.className='verb-game-link';
+   change.href='#study/forms/change/'+encodeURIComponent(entry.word);
+  }
   for(const frame of entry.frames){
    const line=append(section,'div','');line.className='verb-pattern';
    const slots=frame.split('+');

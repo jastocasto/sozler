@@ -41,6 +41,7 @@ function readRoute(hash) {
  if(path==='words/find')return 'words';
  if(['driving','wheel','crossword','build','chat','forms','pairs','pairs/wheel','phrases','weekly','long','time','compare','words','words/sample','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
   /^(?:patterns|grammar|signals|long)\/[a-z-]+$/.test(path) ||
+  /^forms\/change(?:\/[^/]{1,180}){1,4}$/.test(path) ||
   /^(?:forms|phrases|vocab\/phrase)\/[^/]{1,180}$/.test(path) || /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|repeat|review(?:\/[0-3])?|bank\/[0-4]|list\/[0-4])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
   /^(media\/)?word\/[^/]+$/.test(path) || /^bible(?:\/[a-z]+-\d{1,3})?$/.test(path) || /^map(?:\/[^/]{1,80})?$/.test(path) || sources.some(s=>path==='media/'+s.id))return path;
@@ -306,6 +307,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   practice.start({key:'word/'+w,title:w,tasks});
  }
  function close() {
+  if(current==='forms'||current?.startsWith('forms/'))games.closeForms();
   if(current==='time')time.close();
   if(current==='wheel')wheel?.close();
   if(current==='crossword')crossword?.close();
@@ -407,6 +409,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
     sourceLink.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(dest);};
    }
   }else renderToday();
+  if(route==='forms/change'||route.startsWith('forms/change/'))title='Cümləni dəyiş';
   $('studyHeading').lang=tab==='driving'?boxes.driving.lang:['today','wheel','crossword','build','chat','forms','pairs','weekly','long','sentences','phrases','time','compare','bible','map','vocab','read','settings'].includes(tab)?'az':'en';
   $('studyPage').dataset.desk=tab;
   $('studyDate').lang='az';

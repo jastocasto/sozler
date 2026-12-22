@@ -3,7 +3,7 @@
 'use strict';
 const practice=root.SozFormPractice.items;
 const pairKeys={mine:'pairs:mine',common:'pairs:common',wheel:'pairs:wheel'};
-const lessonKeys=[...practice.map(item=>item.key),...Object.values(pairKeys),...root.SozSentenceGames.lessonKeys];
+const lessonKeys=[...practice.map(item=>item.key),...Object.values(pairKeys),...root.SozCasePractice.lessonKeys,...root.SozSentenceGames.lessonKeys];
 const lower=text=>text.normalize('NFC').trim().toLocaleLowerCase('az').replace(/\s+/gu,' ');
 const initial=text=>text[0].toLocaleUpperCase('az')+text.slice(1);
 const shuffle=root.SozWordWheel.shuffle;
@@ -12,16 +12,19 @@ function accepts(item,text){
  return guess===lower(item.answer)||item.slot==='with'&&guess===lower(item.parts[0]+' ilə');
 }
 
+function reviewPriority(history,day){
+ if(!history)return 2;
+ if(!history.due||history.due>day)return 3;
+ return Object.values(history.evidence).some(e=>e.lastCorrect===false)?0:1;
+}
+
 // Give due mistakes priority, then deal unseen sentences. An entry opened
 // from the verb reference puts that verb first, with the rest for contrast.
 function formSet(study,verb,previous){
  const day=study.day();
  const ranked=shuffle(practice).map(item=>{
-  const history=study.lesson(item.key);
-  const due=history?.due&&history.due<=day;
-  const missed=history&&Object.values(history.evidence).some(e=>e.lastCorrect===false);
-  const rank=due?(missed?0:1):!history?2:previous.has(item.key)?4:3;
-  return {item,rank};
+  const rank=reviewPriority(study.lesson(item.key),day);
+  return {item,rank:rank===3&&previous.has(item.key)?4:rank};
  }).sort((a,b)=>a.rank-b.rank).map(r=>r.item);
  const first=verb?ranked.find(item=>item.verb===verb):!study.lesson(practice[0].key)?practice[0]:null;
  const cards=first?[first]:[];
@@ -81,6 +84,25 @@ function tabs(label,items,selected,choose){
  }
  return group;
 }
+function typedAnswer(host,check,focus){
+ const form=el('form','game-entry'),input=el('input','g2-surface'),send=el('button','game-next g2-surface','Yoxla');
+ input.autocomplete='off';input.spellcheck=false;input.maxLength=35;input.required=true;
+ input.setAttribute('autocapitalize','none');input.setAttribute('autocorrect','off');
+ input.placeholder='Sözün uyğun formasını yaz';input.setAttribute('aria-label',input.placeholder);
+ const keys=el('div','game-keys');
+ for(const letter of 'əıöüşçğ'){
+  const key=button(letter,()=>{
+   input.setRangeText(letter,input.selectionStart,input.selectionEnd,'end');
+   input.focus({preventScroll:true});
+  });
+  key.addEventListener('pointerdown',e=>e.preventDefault());
+  keys.append(key);
+ }
+ send.type='submit';form.append(input,keys,send);
+ form.addEventListener('submit',e=>{e.preventDefault();check(input.value);});
+ host.append(form);
+ if(focus)input.focus({preventScroll:true});
+}
 function mount({boxes,model,study,openWord,navigate,onChange}){
  function record(key,correct,typed=false,retry=false){
   study.record({kind:'lesson',key,channel:typed?'recall':'recognize',correct,
@@ -109,6 +131,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
   return row;
  }
  const formsHost=boxes.forms,pairsHost=boxes.pairs;
+ const changes=root.SozCasePractice.mount({host:formsHost,navigate,openWord,record,el,button,study,tabs,typedAnswer,accepts,reviewPriority});
  let formRound,mode='pick';
  function startForms(verb){
   const cards=formSet(study,verb,new Set(formRound?.cards.map(item=>item.key)));
@@ -118,6 +141,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
  function forms(key){
   let verb='';
   try{verb=decodeURIComponent(key);}catch{}
+  if(verb==='change'||verb.startsWith('change/'))return changes.open(verb);
   if(!practice.some(item=>item.verb===verb))verb='';
   if(!formRound||verb!==formRound.verb)startForms(verb);
   else renderForm();
@@ -139,6 +163,8 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
   }
   const item=deck[index],answered=r.tried!==null;
   const head=bar(retry?'Təkrar':'Cümlə',(index+1)+' / '+deck.length);
+  const swap=root.SozCaseSentences.verbs.includes(item.verb)?'/'+encodeURIComponent(item.verb):'';
+  head.append(button('Cümləni dəyiş →',()=>navigate('forms/change'+swap),'case-link case-open'));
   const steps=el('div','game-steps');
   steps.setAttribute('aria-hidden','true');
   for(let i=0;i<deck.length;i++){
@@ -202,23 +228,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
    formsHost.append(options);
    if(focus)line.focus({preventScroll:true});
   }else{
-   const form=el('form','game-entry'),input=el('input','g2-surface'),send=el('button','game-next g2-surface','Yoxla');
-   input.autocomplete='off';input.spellcheck=false;input.maxLength=35;input.required=true;
-   input.setAttribute('autocapitalize','none');input.setAttribute('autocorrect','off');
-   input.placeholder='Sözün uyğun formasını yaz';input.setAttribute('aria-label',input.placeholder);
-   const keys=el('div','game-keys');
-   for(const letter of 'əıöüşçğ'){
-    const key=button(letter,()=>{
-     input.setRangeText(letter,input.selectionStart,input.selectionEnd,'end');
-     input.focus({preventScroll:true});
-    });
-    key.addEventListener('pointerdown',e=>e.preventDefault());
-    keys.append(key);
-   }
-   send.type='submit';form.append(input,keys,send);
-   form.addEventListener('submit',e=>{e.preventDefault();check(input.value);});
-   formsHost.append(form);
-   if(focus)input.focus({preventScroll:true});
+   typedAnswer(formsHost,check,focus);
   }
  }
 
@@ -363,7 +373,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
   paint();
  }
  const sentenceGames=root.SozSentenceGames.mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs});
- return {...sentenceGames,forms,pairs,fromWheel,saveButton,hasWheel:()=>missed.length>0};
+ return {...sentenceGames,forms,closeForms:changes.close,pairs,fromWheel,saveButton,hasWheel:()=>missed.length>0};
 }
 root.SozStudyGames={mount,lessonKeys,formSet,pairCandidates,accepts};
 })(globalThis);

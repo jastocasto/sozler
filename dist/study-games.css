@@ -153,3 +153,56 @@
 @supports not (corner-shape:squircle) {
  .pair-tile { transition-property:color; }
 }
+
+/* Swapping participants and verbs stays inside the existing forms lesson. */
+.study-game .case-link { color:var(--accent); padding:4px 0; font-size:.9rem; }
+.study-game .case-toggle { background:var(--app-soft); font-size:.87rem; }
+.study-game .case-toggle[aria-pressed=true] { background:var(--app-ink); color:var(--app-paper); }
+.game-row:has(>.case-open) .game-count { margin-right:auto; }
+.case-practice { gap:clamp(8px,1.8dvh,16px); }
+.case-example {
+ --corner-size:24px; padding:clamp(16px,4dvh,32px) 14px; display:grid; place-content:center;
+ border:1px solid var(--app-line); background:var(--app-paper); text-align:center;
+ min-height:clamp(130px,22dvh,210px); text-wrap:balance;
+}
+.study-game .case-example .game-sentence { margin:0 0 9px; font-size:clamp(1.46rem,6.4vw,2.1rem); }
+.case-focus strong,.case-note .game-split strong { color:var(--hit); }
+.case-ending { color:var(--accent); }
+.case-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.case-field {
+ position:relative; background:var(--app-paper); border:1px solid var(--app-line); --corner-size:15px;
+ display:grid; min-width:0;
+}
+.case-field:last-child:nth-child(odd) { grid-column:1/-1; }
+.case-field span {
+ position:absolute; top:7px; left:12px; font:600 .78rem/1 var(--app-font); pointer-events:none; color:var(--app-muted);
+}
+.case-field:first-child span { color:var(--accent); }
+.case-field:nth-child(2) span { color:var(--hit); }
+.study-game .case-field select {
+ background:transparent; border:0; min-width:0; width:100%; padding:24px 24px 8px 12px; color:var(--app-ink);
+ appearance:none; font:550 1.05rem/1.4 var(--app-font); cursor:pointer; text-overflow:ellipsis;
+}
+.case-field::after { position:absolute; right:14px; top:43%; content:""; width:7px; height:7px; pointer-events:none;
+ border:solid var(--app-muted); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); }
+.case-field:focus-within { border-color:var(--accent); }
+.case-field option { background:var(--app-paper); color:var(--app-ink); }
+.case-note { display:grid; gap:8px; }
+.case-note:not(:has(.game-tabs)) { padding:7px 2px 0; }
+.case-kind .game-incorrect { overflow-wrap:anywhere; }
+.case-note .game-split { font-size:1.35rem; }
+.case-kind { display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; }
+.case-action-parts { color:var(--app-muted); font:400 .84rem/1.5 var(--app-font); white-space:pre-wrap; }
+.case-action-parts b { color:var(--app-ink); }
+.case-note .game-option { min-height:48px; font-size:1.1rem; }
+.case-note .game-option:last-child:nth-child(odd) { grid-column:1/-1; }
+.verb-patterns .verb-game-link + .verb-game-link { margin-inline-start:12px; }
+@media (max-width:355px) {
+ .study-game .case-field select { padding-inline:9px 17px; font-size:1rem; letter-spacing:-.02em; }
+ .case-field::after { right:9px; }
+}
+@media (max-height:670px) {
+ .case-practice { gap:7px; }
+ .case-example { padding-block:12px; min-height:110px; }
+ .case-note .game-reason { font-size:.9rem; }
+}

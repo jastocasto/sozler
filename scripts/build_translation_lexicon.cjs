@@ -34,10 +34,22 @@ if(fs.existsSync(loanwordFile)){
   for(const alias of entry.aliases||[])spokenSpellings.push([alias,entry.word]);
  }
 }
+// Include secondary examples and their local sense IDs without loading all the
+// dictionary shards on a phone. A form reading cannot be declined as a noun.
+const examples=[],primaryPos=new Map();
+for(const line of fs.readFileSync(path.join(__dirname,'content/verification/context-readings.tsv'),'utf8').split(/\r?\n/)){
+ if(!line.trim()||line.startsWith('#'))continue;
+ const [word,key,,,az,en]=line.split('|'),[sense,pos]=key.split('@');
+ if(!primaryPos.has(word))primaryPos.set(word,pos);
+ examples.push([word,sense,az,en]);
+}
+fs.writeFileSync(path.join(dist,'translator/usage-data.js'),
+ '// Generated from context-readings.tsv by scripts/build_translation_lexicon.cjs.\nexport const examples=[\n'+
+ examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');
 const rows=[];
 const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));
 for (const n of ranked) {
- const kind=kinds[n.pos];
+ const kind=kinds[primaryPos.get(n.w)||n.pos];
  if (!kind || !n.en || !/^[a-zəğıöüşç]+(?:[- ][a-zəğıöüşç]+){0,2}$/u.test(n.w)) continue;
  const profile=window.WORD_CONJUGATIONS.verbs[n.w];
  if (kind==='v' && (!/m[əa][kq]$/u.test(n.w)||profile?.blocked)) continue;

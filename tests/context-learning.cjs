@@ -22,6 +22,27 @@ function readings(){
  }
 }
 readings();model.ensureText();readings();
+const batch=fs.readFileSync('scripts/content/verification/usage-review.tsv','utf8')
+ .trim().split('\n').slice(1).map(line=>line.split('\t'));
+assert.equal(batch.length,54);
+assert.equal(new Set(batch.map(row=>row[1])).size,54);
+assert.equal(batch.filter(row=>row[2]==='hold').length,4);
+for(const [rank,word,status,prior,check] of batch){
+ const node=lookup(word);
+ assert.equal(model.frequency(node).rank,Number(rank),word);
+ assert(prior&&check&&['draft','hold'].includes(status));
+ assert.equal(words.some(([w])=>w===word),status==='draft',word);
+}
+for(const [word,target] of [['tapdıq','tapmaq'],['eləmə','eləmək'],['sayda','say'],['baxan','baxmaq'],['qalın','qalmaq']]){
+ assert(model.related(lookup(word)).some(r=>r.node.w===target),word+' → '+target);
+}
+for(const [word,reading] of [['tapdıq','foundling'],['sayda','saithe'],['baxan','']]){
+ window.location.hash='#w='+encodeURIComponent(word);
+ window.dispatchEvent(new window.Event('hashchange'));
+ assert.match($('meaningPos').textContent,/söz forması/);
+ assert.equal($('meaningDeclension').hidden,!reading,word);
+ if(reading)assert($('meaningDeclension').textContent.includes(reading),word);
+}
 for(const [word,target] of [['orda','orada'],['gəlir','qazanc'],['bazar','həftə'],['yoxdur','yox'],['görməz-bilməz','bilməz'],['görməz-bilməz','bilməzlik']]){
  assert(model.related(lookup(word)).some(r=>r.node.w===target),word+' → '+target);
 }

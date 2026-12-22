@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=769c7d41d56e4ed4',context:'./translator/context.js?v=85501d40bdfd4706',engine:'./translator/engine.js?v=94f5c5a4b8291d64',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=a8751c72cb78a6f0',context:'./translator/context.js?v=c2604f2af26b0e4d',engine:'./translator/engine.js?v=ad7c01d65c9f66d8',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -222,7 +222,12 @@ function mount({host,model,analyze,navigate,openWord}) {
    const match=context?.everyday?.(original,result.source);
    const entry=root.SozPhraseBook?.find(match?.phrase||(result.source==='az'?original:fields.az.value));
    if(entry)content.append(button('İfadə kitabı · '+entry.phrase,'study-text-link',()=>navigate('phrases/'+encodeURIComponent(entry.phrase))));
+   if(match?.exercise){
+    const route='forms/change/'+match.exercise.map(encodeURIComponent).join('/');
+    content.append(button('Cümləni dəyiş','study-text-link',()=>navigate(route)));
+   }
    if(match?.word && model.byWord.has(match.word)){
+    if(!match.sense&&expression?.node.w!==match.word)content.append(button(match.word,'study-text-link',()=>openWord(match.word)));
     const node=model.byWord.get(match.word);
     try {await model.ensureCardSenses(node);} catch { /* The dictionary link also works during a retry. */ }
     if(!extras.contains(disclosure))return;

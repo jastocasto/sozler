@@ -210,8 +210,14 @@ const OWNER_LABEL=['adi','mənim','sənin','onun','bizim','sizin','onların'];
 const STEM_SOURCE={archive:'formalar arxivinə görə',corpus:'mətnlərdəki işlənməyə görə',compound:'sözün son hissəsinə görə',rule:'qayda ilə',uncertain:'mənbədə yoxlanılmayıb'};
 function renderDeclension(n){
  const box=$('meaningDeclension'),M=window.SozMorphology;box.replaceChildren();
- const show=!!M?.declension&&n.pos==='noun'&&!/[\s-]/.test(n.w);box.hidden=!show;if(!show)return;
- box.append(html('div','section-label','HAL VƏ CƏM'));
+ // A word retained under its original noun ID can now lead with a verb
+ // form. Only offer declension for a noun sense and name it in the heading.
+ const senses=n.bilingualSenses;
+ const mixed=senses?.[0]?.pos&&senses[0].pos!=='noun';
+ const noun=mixed&&senses.find(s=>s.pos==='noun');
+ const show=!!M?.declension&&n.pos==='noun'&&(!mixed||noun)&&!/[\s-]/.test(n.w);
+ box.hidden=!show;if(!show)return;
+ box.append(html('div','section-label',noun?'HAL VƏ CƏM · isim · '+noun.en:'HAL VƏ CƏM'));
  if(!model.detailsLoaded(n.w)){box.append(html('p','declension-note','…'));return;}
  const stem=model.wordDetails(n.w)?.s,tables=M.declension(n.w,stem?.[0]),lower=n.w.toLocaleLowerCase('az');
  const documented=new Set(model.nominalRecords.filter(r=>(r.lemma||r.base)===n.w).map(r=>r.w.toLocaleLowerCase('az')));
@@ -808,7 +814,7 @@ function mapFromStudy(word,readingPage){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const game={driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ const game={driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:screen?.startsWith('forms/change')?'Cümləni dəyiş':'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
  back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!game;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);

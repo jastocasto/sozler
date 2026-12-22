@@ -1,5 +1,6 @@
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
+import {usage} from './usage.js?v=a3f0ccf11f3dd76f';
 const azKey = s => s.toLocaleLowerCase('az').replace(/sh|ch|[wıəöüğşç]/gu,
  c=>({sh:'s',ch:'c',w:'s',ı:'i',ə:'e',ö:'o',ü:'u',ğ:'g',ş:'s',ç:'c'})[c]);
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
@@ -146,10 +147,12 @@ export function everyday(text,lang){
  else s=s.replace(/^(who|what)['’]s /u,'$1 is ');
  const statement=q?null:income(s,lang)||thinking(s,lang)||emphasis(s,lang);
  const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
- if(!pair)return;
+ const taught=usage(body,lang,end,azKey);
+ if(!pair)return taught;
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
  const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};
+ if(taught?.exercise)result.exercise=taught.exercise;
  if(az.startsWith('aylıq ')){
   const reply=az.endsWith('artıb')?['Nə qədər artıb?','By how much?']:
    az.endsWith('azalıb')?['Nə qədər azalıb?','How much has it gone down?']:['Nə vaxtdan?','Since when?'];

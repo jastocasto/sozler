@@ -23,6 +23,8 @@ def version_imports(module, paths):
  module.write_text(text)
 
 translator=root/'translator'
+version_imports(translator/'usage.js',['../case-sentences.js','./usage-data.js'])
+version_imports(translator/'everyday.js',['./usage.js'])
 version_imports(translator/'conversation.js',['./everyday.js'])
 version_imports(translator/'clause-readings.js',['../name-spellings.js','./question-cues.js'])
 version_imports(translator/'register.js',['./clause-readings.js'])
