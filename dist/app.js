@@ -101,7 +101,24 @@ function retryMeanings(){
 retryDefinition.onclick=retryMeanings;
 window.addEventListener('online',retryMeanings);
 const pendingAz='İzah hələ əlavə edilməyib.',pendingEn='Definition pending.';
-function preview(n){
+// Temporary focus belongs to this visit. Never reorder the dictionary
+// record, which is shared with the learner's flashcards and personal edits.
+function focusedReading(n,id){
+ if(!id||n.personalEdit)return;
+ const senses=n.bilingualSenses;
+ if(senses?.[0]?.id===id)return;
+ return senses?.find(s=>s.id===id);
+}
+function cardInfo(n){
+ const info=window.WordInfo.describeWord(n,model.byWord);
+ const focus=n===state.selected&&!state.viewName&&focusedReading(n,state.readingId);
+ if(!focus)return info;
+ return {...info,definition:focus.az,definitionEnglish:focus.en,example:focus.example,focus,
+  extraSenses:n.bilingualSenses.filter(s=>s!==focus)};
+}
+function preview(n,readingId){
+ const reading=focusedReading(n,readingId);
+ if(reading)n={...n,az:reading.az,en:reading.en};
  const waiting=!model.primaryReady(n);
  const az=html('small','preview-az',n.az||(waiting?'…':n.special?'Xüsusi':pendingAz));
  const en=html('small','preview-en',n.en||(waiting?'…':n.special?'Special':pendingEn));
@@ -328,7 +345,7 @@ function renderFrequency(n){
   details.append(list);
  }
 }
-function renderDefinitionPair(n,info=window.WordInfo.describeWord(n,model.byWord)){
+function renderDefinitionPair(n,info=cardInfo(n)){
  const ready=model.primaryReady(n),current=wordRequest?.node===n?wordRequest:null;
  const unavailable=!ready&&textStatus==='failed'&&(!current||current.failed);
  const az=$('meaningDefinition'),en=$('meaningEnglish');
@@ -347,8 +364,8 @@ function renderMeaning(n){
  window.SozVerbCases.showPanel($('wordVerbCases'),n);
  if($('meaningInterviews'))$('meaningInterviews').hidden=true;
  if(sheetOpen)renderInterviewUsage(n);
- const info=window.WordInfo.describeWord(n,model.byWord);$('meaningCard').querySelector('.sheet-scroll').scrollTop=0;
- $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[partOfSpeech(n),info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
+ const info=cardInfo(n);$('meaningCard').querySelector('.sheet-scroll').scrollTop=0;
+ $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[posNames[info.focus?.pos]||partOfSpeech(n),info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
  showStudyRating();
  const grammar=$('meaningGrammar');grammar.replaceChildren();
  const annotation=window.SozPoetryGlosses?.[n.w],poemSense=$('wordPoemSense');
@@ -401,7 +418,7 @@ function renderMeaning(n){
   const a=html('a','relation-source',(ref.title||'lüğət')+' ↗');
   a.href=ref.url;a.target='_blank';a.rel='noopener';return a;
  }
- const primaryRefs=n.bilingualSenses?.[0]?.refs||n.definitionSources;
+ const primaryRefs=info.focus?.refs||n.bilingualSenses?.[0]?.refs||n.definitionSources;
  if(primaryRefs?.length){sources.append(document.createTextNode(sources.childNodes.length?' · izah mənbələri: ':'izah üçün mənbələr: '));for(const ref of primaryRefs)sources.append(sourceLink(ref));}
  else if(info.source?.kind==='editorial'){const link=html('a','','SÖZ · izah qeydləri ↗');link.href=info.source.attribution||'expansion-attribution.json';link.target='_blank';link.rel='noopener';sources.append(link,html('span','translation-notice','Süni intellekt dəstəyi ilə hazırlanmış izah · AI-assisted definition'));}
  else if(info.source){const edition=info.source.edition||'en',link=html('a','','Wiktionary ('+edition+')');link.href=info.source.url||'https://'+edition+'.wiktionary.org/wiki/'+encodeURIComponent(info.source.head)+'#'+(({es:'Azerí',pl:'azerbejdżański',nl:'Azerbeidzjaans',fi:'Azeri',sv:'Azerbajdzjanska',it:'Azero',ja:'アゼルバイジャン語',pt:'Azerbaijano',en:'Azerbaijani',tr:'Azerice',ru:'Азербайджанский',fr:'Azéri',de:'Aserbaidschanisch',ku:'Azerî',az:'Azərbaycan_dili'})[edition]||'');link.target='_blank';link.rel='noopener';sources.append(document.createTextNode('mənbə: '),link,document.createTextNode((info.source.via==='mediawiki'?'':' · Kaikki')+' · CC BY-SA 4.0'));}
@@ -432,7 +449,7 @@ function renderMeaning(n){
 
 }
 
-function select(n,record=true,writeHash=true,viaEdge=null,initial=false,source='ordinary'){
+function select(n,record=true,writeHash=true,viaEdge=null,initial=false,source='ordinary',readingId=null){
  closePrinted();
  if(!n)return;
  if(!initial&&atlasWordFilter&&!atlasWordFilter(n)&&!race?.blocking){
@@ -444,7 +461,13 @@ function select(n,record=true,writeHash=true,viaEdge=null,initial=false,source='
  if(previous&&previous.id!==n.id){const relation=viaEdge?{edge:viaEdge}:model.related(previous).find(x=>x.node.id===n.id);if(relation)state.arrival={from:previous.w,type:relation.edge.type,edge:relation.edge};if(record)state.history.push(previous.id);}
  $('meaningCard').hidden=false;state.selected=n;if(!initial)atlasPage.dataset.hasWord='true';if(writeHash)history.replaceState(null,'',wordHash(n.w));
  if(textStatus==='failed'&&navigator.onLine!==false)loadText();
- loadWordMeaning(n);
+ state.readingId=readingId;
+ if(readingId&&!n.personalEdit){
+  const task=model.ensureCardSenses(n);
+  if(task!==true)task.then(()=>{
+   if(state.selected===n&&state.readingId===readingId)renderMeaning(n);
+  },()=>{if(state.selected===n)loadWordMeaning(n,true);});
+ }else loadWordMeaning(n);
  $('backButton').hidden=!state.history.length;closeSearch();closeMenu();$('search').value='';if(document.activeElement===$('search'))$('search').blur();setSheet(false);detail();galaxy?.select(n,{initial});
 }
 function visibleFilters(){
@@ -602,7 +625,7 @@ window.SozSiteWords?.holdDefinitions($('meaningCard'),(word,lang)=>{
  $('search').value=word;$('search').focus({preventScroll:true});showSearch();
 });
 function showSearch(){const query=$('search').value;const result=$('searchResults');result.replaceChildren();result.scrollTop=0;if(!query.trim()){closeSearch();return;}let forms=[];
- const hints=new Map();
+ const hints=new Map(),readings=new Map();
  if(poemForms){
   const poem=window.SozPoems.find(p=>p.id===$('atlasPoem').value);
   const q=normalize(query.trim()), ranks=new Map();
@@ -646,11 +669,28 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   else if(hints.has(state.searchItems[0]))state.searchItems.splice(1,0,tag);
   else state.searchItems.unshift(tag);
  }
+ // Keep exact Azerbaijani words, spelling aliases, conjugations and active
+ // filters authoritative. A complete bilingual match can outrank a guess.
+ const contextual=window.SozReadingMatches.search(query);
+ if(contextual){
+  const node=model.byWord.get(contextual.word);
+  if(node&&!node.personalEdit&&(!atlasWordFilter||atlasWordFilter(node))){
+   // A folded spelling can be both an Azerbaijani word and an English
+   // meaning (axis / axış). Keep the existing headword in first place.
+   const keep=exact||explicit.length||analysisItems.length||forms.length;
+   if(!keep||state.searchItems[0]!==node){
+    state.searchItems=state.searchItems.filter(n=>n!==node);
+    state.searchItems.splice(keep?1:0,0,node);
+   }
+   hints.delete(node);
+   readings.set(node,contextual.sense);
+  }
+ }
  const englishQuery=heldEnglish?.word===query;
  if(englishQuery)state.searchItems=[...heldEnglish.hits,...state.searchItems.filter(n=>!heldEnglish.hits.includes(n))];
  const printedEntry=!englishQuery&&window.SozSiteWords?.find(query);
  if(printedEntry&&(printedEntry.en||!exact&&!analysisItems.length)){
-  state.searchItems.splice(exact?1:0,0,{printedEntry});
+  state.searchItems.splice(exact||readings.size?1:0,0,{printedEntry});
  }else if(!exact&&!analysisItems.length&&!forms.length&&/^[\p{L}\p{M}’'-]+$/u.test(query.trim())){
   state.searchItems.push({printedEntry:{word:query.trim(),label:'Tərcümə',lang:englishQuery?'en':'az'}});
  }
@@ -718,7 +758,8 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   if(n.personalName)head.append(html('small','search-register','Şəxs adı'));
   const usageLabel=window.WordInfo.registerLabel(n);
   if(usageLabel)head.append(html('small','search-register',usageLabel));
-  b.append(head,...preview(n));b.onpointerdown=e=>e.preventDefault();b.onclick=()=>select(n,true,true,null,false,n.personalName&&query.trim()===n.personalName.name?'name':'ordinary');result.append(b);}
+  const reading=readings.get(n);
+  b.append(head,...preview(n,reading));b.onpointerdown=e=>e.preventDefault();b.onclick=()=>select(n,true,true,null,false,n.personalName&&query.trim()===n.personalName.name?'name':'ordinary',reading);result.append(b);}
  for(const mode of ['forms','grammar']){if(!forms.some(f=>(f.kind==='nominal'?'forms':'grammar')===mode))continue;const i=state.searchItems.length;state.searchItems.push({grammarQuery:query,archiveMode:mode});const b=html('button','grammar-shortcut',mode==='forms'?'hal / cəm forması · formalarda aç ↗':'təsrif forması · qrammatikada aç ↗');b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{closeSearch();library(mode,query);};result.append(b);}
  if(!state.searchItems.length&&!forms.length)result.append(html('div','empty-results',atlasWordFilter?'Bu süzgəclərə uyğun söz tapılmadı.':'Söz tapılmadı. “melumat”, “etmək” və ya “beautiful” ilə axtarın.'));
  if(state.searchItems.length)$('search').setAttribute('aria-activedescendant','search-option-0');else $('search').removeAttribute('aria-activedescendant');}
@@ -808,13 +849,13 @@ window.SozStudyLibrary.levels.forEach((label,rating)=>{
  });
  $('mapStudyRatings').append(button);
 });
-function mapFromStudy(word,readingPage){
+function mapFromStudy(word,readingPage,readingId){
  const node=model.resolveWord(word);if(!node)return;
  const back=$('mapReaderReturn');
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const game={driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:screen?.startsWith('forms/change')?'Cümləni dəyiş':'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ const game={sentences:'Tərcümə',driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:screen?.startsWith('forms/change')?'Cümləni dəyiş':'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
  back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!game;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);
@@ -822,7 +863,7 @@ function mapFromStudy(word,readingPage){
   back.textContent=game?'← '+game:readingPage?'← Back to book':phraseRoute?'← İfadələr':comparison?'← Müqayisə':bibleRoute?'← Müqəddəs Kitab':'← Back to cards';
  }
  setRoute('#w='+encodeURIComponent(node.w));
- showMap(false);select(node,true,false);
+ showMap(false);select(node,true,false,null,false,'ordinary',readingId);
 }
 function openStudy(screen='today',writeRoute=true,replace=false){
  if(race?.blocking){toast('Yarışı bitirdikdən sonra şəxsi məşqi aça bilərsiniz.');return;}
@@ -832,6 +873,7 @@ function openStudy(screen='today',writeRoute=true,replace=false){
   engine:conjugation.engine,
   analyze:spelling=>morphology?.analyze(spelling)||[]});
  if(activePage!=='study'){
+  $('mapReaderReturn').hidden=true;
   closeMenu();closeSearch();for(const d of document.querySelectorAll('dialog[open]'))d.close();
   if(activePage==='pictures'){pictureQuiz?.close();$('pictureQuizPage').hidden=true;}
   if(activePage==='grammar'){conjugation?.close();$('conjugationPage').hidden=true;restoreLibrary();}

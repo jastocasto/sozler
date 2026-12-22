@@ -22,7 +22,8 @@ function readings(){
  }
 }
 readings();model.ensureText();readings();
-const batch=fs.readFileSync('scripts/content/verification/usage-review.tsv','utf8')
+for(const file of ['usage-review.tsv','usage-review-3.tsv']){
+const batch=fs.readFileSync('scripts/content/verification/'+file,'utf8')
  .trim().split('\n').slice(1).map(line=>line.split('\t'));
 assert.equal(batch.length,54);
 assert.equal(new Set(batch.map(row=>row[1])).size,54);
@@ -33,7 +34,8 @@ for(const [rank,word,status,prior,check] of batch){
  assert(prior&&check&&['draft','hold'].includes(status));
  assert.equal(words.some(([w])=>w===word),status==='draft',word);
 }
-for(const [word,target] of [['tapdıq','tapmaq'],['eləmə','eləmək'],['sayda','say'],['baxan','baxmaq'],['qalın','qalmaq']]){
+}
+for(const [word,target] of [['gedəcək','getmək'],['qaçırmaq','avtobus'],['doldurma','doldurmaq'],['başında','baş'],['diqqətlə','diqqət'],['tapdıq','tapmaq'],['eləmə','eləmək'],['sayda','say'],['baxan','baxmaq'],['qalın','qalmaq']]){
  assert(model.related(lookup(word)).some(r=>r.node.w===target),word+' → '+target);
 }
 for(const [word,reading] of [['tapdıq','foundling'],['sayda','saithe'],['baxan','']]){

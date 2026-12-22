@@ -143,3 +143,89 @@ file|food|Ətin və ya balığın sümükdən ayrılmış yumşaq hissəsi.|fill
 lüks|luxury|Adi rahatlıqdan artıq olan, bahalı və dəbdəbəli.|luxurious, luxury|Oteldə lüks otaq sifariş etdik.|We booked a luxury room at the hotel.
 lüks|unit|Səthin işıqlanma dərəcəsini ölçmək üçün istifadə edilən vahid.|lux (unit of illuminance)|Otağın işıqlanması lükslə ölçülür.|The light level in the room is measured in lux.
 steroid|chemical|Bəzi hormonları və onlara oxşar quruluşlu maddələri əhatə edən birləşmələr qrupunun üzvü.|steroid|Kortizol steroid hormondur.|Cortisol is a steroid hormone.
+# Roadmap batch 3. Ranks 2,494–2,992. See docs/dictionary-coherence.md.
+vəssalam|final|Söhbətin və ya işin bitdiyini, əlavə sözə ehtiyac olmadığını bildirir.|that’s it, end of story|Bir imza lazımdır, vəssalam.|All we need is one signature, that’s it.
+qazıntı|dig|Torpaq qatlarını araşdırmaq üçün aparılan qazma işi.|excavation, archaeological dig|Qazıntı zamanı qədim sikkələr tapıldı.|Ancient coins were found during the excavation.
+qazıntı|material|Torpaq qazılarkən çıxarılan material.|excavated material|Qazıntı sahədən daşındı.|The excavated material was removed from the site.
+qazıntı|minerals|«Faydalı qazıntılar» yerin təkindən çıxarılan təbii sərvətlərdir.|mineral resources (in faydalı qazıntılar)|Bölgə faydalı qazıntılarla zəngindir.|The region is rich in mineral resources.
+doldurma|fill|Qabı və ya boş yeri dolu hala gətirmə işi.|filling, refilling|Doldurma prosesi bir neçə saniyə çəkir.|The filling process takes a few seconds.
+doldurma|command@form|Birinə nəyisə doldurmamağı deyəndə işlənir.|don’t fill, don’t fill in|Bu xananı doldurma.|Don’t fill in this box.
+spa|wellness|Masaj, su prosedurları və başqa bədənə qulluq xidmətləri göstərilən yer.|spa, wellness center|Oteldə spa mərkəzi var.|The hotel has a spa.
+xarakterizə|describe|«Xarakterizə etmək» birinin və ya bir şeyin səciyyəvi cəhətlərini təsvir etməkdir.|to describe, to characterize (with etmək)|Onu necə xarakterizə edərdin?|How would you describe them?
+paslanmayan|metal|Pasa davamlı olan, xüsusən polad haqqında işlənir.|stainless, rust-resistant|Bıçaq paslanmayan poladdan hazırlanıb.|The knife is made of stainless steel.
+beşinci|order|Sırada dördüncüdən sonra gələn.|fifth|Beşinci mərtəbədə yaşayıram.|I live on the fifth floor.
+konfiqurasiya|arrangement|Hissələrin bir-birinə nəzərən yerləşmə qaydası.|configuration, arrangement|Otağın konfiqurasiyası dəyişib.|The layout of the room has changed.
+konfiqurasiya|settings|Kompüterin və ya proqramın işini müəyyən edən parametrlər toplusu.|configuration, settings|Şəbəkənin konfiqurasiyasını dəyişdik.|We changed the network settings.
+artan|growth|Miqdarı, sayı və ya gücü getdikcə çoxalan.|increasing, growing|Artan tələbatı ödəmək çətindir.|It’s hard to meet the growing demand.
+artan|leftover|İstifadədən sonra artıq qalan.|remaining, left over|Nahardan artan yeməyi soyuducuya qoydum.|I put the leftovers from lunch in the fridge.
+yaymaq|spread|Məlumatı və ya xəbəri çox adama çatdırmaq.|to spread, to circulate|Bu xəbəri kim yayıb?|Who spread this news?
+yaymaq|broadcast|Verilişi və ya görüntünü radio, televiziya və ya internetlə çatdırmaq.|to broadcast, to stream|Kanal oyunu canlı yayır.|The channel is broadcasting the game live.
+yaymaq|roll|Xəmiri oxlovla və ya əllə naziltmək.|to roll out (dough)|Xəmiri nazik yay.|Roll the dough out thinly.
+yaymaq|lay|Bir şeyi açıb səth üzərinə sərmək.|to spread out, to lay out|Süfrəni yerə yaydıq.|We spread the tablecloth on the ground.
+preparat|medicine|Müalicə və ya profilaktika üçün hazırlanmış vasitə.|medication, medicinal preparation|Həkim yeni preparat yazdı.|The doctor prescribed a new medication.
+preparat|specimen|Mikroskop altında baxılmaq üçün hazırlanmış nümunə.|prepared specimen, microscope slide|Tələbələr preparata mikroskopla baxdılar.|The students examined the specimen under a microscope.
+elmi-tədqiqat|research|Elmi araşdırma aparılması ilə bağlı olan.|scientific research (before a noun)|O, elmi-tədqiqat institutunda işləyir.|They work at a research institute.
+administrasiya|management|Bir müəssisəni idarə edən rəhbərlik və ya idarə aparatı.|administration, management|Otelin administrasiyasına müraciət etdik.|We contacted the hotel management.
+miqrasiya|people|İnsanların yaşayış yerini dəyişərək başqa əraziyə köçməsi.|migration|Əhalinin miqrasiyası şəhərlərin böyüməsinə təsir edir.|Population migration affects the growth of cities.
+miqrasiya|animals|Heyvanların, xüsusən quşların bir ərazidən digərinə mövsümi hərəkəti.|seasonal migration|Payızda quşların miqrasiyası başlayır.|Bird migration begins in autumn.
+bizans|empire|Şərqi Roma imperiyası və onun mədəniyyəti ilə bağlı olan.|Byzantine|Muzeydə Bizans dövrünə aid sikkələr var.|The museum has coins from the Byzantine period.
+başında|start@form|Bir vaxtın və ya yerin başlanğıcında.|at the beginning of, at the start of|İlin başında Bakıya köçdük.|We moved to Baku at the beginning of the year.
+başında|leader@form|Bir qrupa və ya quruma rəhbərlik edən mövqedə.|at the head of, in charge of|Komandanın başında təcrübəli məşqçi var.|An experienced coach is in charge of the team.
+başında|beside@form|Bir şeyin yanında, onunla məşğul olduğu yerdə.|at, by|Səhərdən kompüterin başında oturmuşam.|I’ve been sitting at the computer since this morning.
+başında|head@form|Birinin başının üstündə.|on someone’s head|Uşağın başında papaq var.|The child is wearing a hat.
+fahişə|person|Pul qarşılığında cinsi xidmət göstərən şəxs. Söz təhqir kimi də işlənə bilər.|prostitute (can be derogatory)|Mətndə «fahişə» sözü təhqir kimi işlənib.|The word “prostitute” is used as an insult in the text.
+gedəcək|future@form|Gələcəkdə bir yerə yollanacağını bildirir.|will go, is going to go|O, sabah Bakıya gedəcək.|They will go to Baku tomorrow.
+gedəcək|place@form|«Gedəcək yer» kimi ifadələrdə gedilə biləcək yeri bildirir.|to go to (in a phrase like gedəcək yer)|Gedəcək yerim yoxdur.|I have nowhere to go.
+çatdırılmaq|delivery|Bir əşyanın ünvanına və ya alıcısına aparılması.|to be delivered|Sifariş sabah çatdırılacaq.|The order will be delivered tomorrow.
+çatdırılmaq|message|Xəbərin və ya fikrin kiməsə bildirilməsi.|to be conveyed, to be passed on|Xahişiniz rəhbərliyə çatdırıldı.|Your request was passed on to management.
+özünüz|polite|Hörmətlə müraciət edilən şəxsin işi şəxsən gördüyünü vurğulayır.|yourself (polite)|Bunu özünüz hazırlamısınız?|Did you make this yourself?
+özünüz|plural|Bir neçə nəfərə müraciətdə onların özlərini bildirir.|yourselves|Uşaqlar, özünüzə yaxşı baxın.|Kids, take good care of yourselves.
+ixtisaslaşmış|expert|Müəyyən sahədə xüsusi bilik və təcrübə qazanmış, həmin sahəyə yönəlmiş.|specialized, specializing in|Bizə bu sahədə ixtisaslaşmış hüquqşünas lazımdır.|We need a lawyer who specializes in this field.
+avroviziya|contest|Avropa Yayım İttifaqının təşkil etdiyi beynəlxalq mahnı müsabiqəsinin qısa adı.|Eurovision, the Eurovision Song Contest|Bu il Avroviziyaya baxacaqsan?|Will you watch Eurovision this year?
+monqol|person|Monqol xalqına mənsub şəxs.|a Mongol|Məqalə monqolların tarixindən bəhs edir.|The article is about the history of the Mongols.
+monqol|language@adjective|Monqol xalqına və ya onun dilinə aid olan.|Mongolian|Bacım monqol dilini öyrənir.|My sister is learning Mongolian.
+monqol|insult|Kiminsə ağlını alçaltmaq üçün işlədildikdə ayrı-seçkilik bildirən təhqirdir.|an offensive slur implying stupidity|«Monqol» sözünü təhqir kimi işlətmə.|Don’t use “Mongol” as an insult.
+qacar|dynasty|Qacarlar sülaləsinə və onun hakimiyyəti dövrünə aid olan.|Qajar|Bu portret Qacarlar dövrünə aiddir.|This portrait dates from the Qajar period.
+stil|style|İnsanın geyimində, davranışında və ya yaradıcılığında özünəməxsus tərz.|style, manner|Onun öz geyim stili var.|They have their own style of dress.
+qaçırmaq|transport|Gecikib nəqliyyat vasitəsinə çata bilməmək.|to miss (a bus, train or flight)|Avtobusu qaçırdım.|I missed the bus.
+qaçırmaq|opportunity|Ələ düşən imkandan vaxtında istifadə edə bilməmək.|to miss, to let slip (an opportunity)|Bu fürsəti qaçırma!|Don’t miss this opportunity!
+qaçırmaq|attention|«Gözdən qaçırmaq» diqqət yetirməyib bir şeyi görməməkdir.|to overlook, to miss (in gözdən qaçırmaq)|Bu detalı gözdən qaçırmışam.|I overlooked this detail.
+qaçırmaq|abduct|Birini iradəsinə zidd olaraq zorla və ya aldadaraq aparmaq.|to abduct, to kidnap|Cinayətkarlar uşağı qaçırmağa cəhd etdilər.|The criminals tried to abduct the child.
+qaçırmaq|marriage|«Qız qaçırmaq» evlənmək məqsədilə qızı aparmaq deməkdir. Razılığın olub-olmadığı kontekstdən asılıdır.|to take a girl or woman away for marriage|Məqalədə qız qaçırmaq adətindən bəhs olunur.|The article discusses the practice of taking women away for marriage.
+qaçırmaq|hijack|Nəqliyyat vasitəsini zorla ələ keçirib istiqamətini dəyişmək.|to hijack|Silahlı şəxslər təyyarəni qaçırmağa cəhd etdilər.|Armed people tried to hijack the plane.
+günahkar|fault@adjective|Səhvə və ya pis nəticəyə görə məsuliyyət daşıyan.|at fault, guilty|Bu işdə mən günahkar deyiləm.|I’m not at fault here.
+günahkar|culprit@noun|Səhvi və ya cinayəti törədən şəxs.|culprit, person responsible|Qəzanın günahkarı müəyyən edildi.|The person responsible for the accident was identified.
+günahkar|sin@noun|Dini mənada günah etmiş insan.|sinner|O, özünü günahkar hesab edib bağışlanma dilədi.|They considered themselves a sinner and asked for forgiveness.
+ox|arrow|Yayla atılan, ucu iti çubuq.|arrow|Ox hədəfə dəydi.|The arrow hit the target.
+ox|axis|Cismin ətrafında fırlandığı xətt və ya qrafikdə istiqaməti göstərən xətt.|axis|Yer öz oxu ətrafında fırlanır.|The Earth rotates on its axis.
+ox|axle|Təkərlərin bağlandığı mil.|axle|Maşının arxa oxu zədələnib.|The car’s rear axle is damaged.
+işıqlandırma|light|Bir yerin işıqla təmin edilməsi və ya bunun üçün qurulan sistem.|lighting, illumination|Küçənin işıqlandırması zəifdir.|The street lighting is poor.
+işıqlandırma|coverage|Mövzu və ya hadisə barədə mətbuatda məlumat vermə.|coverage, reporting|Hadisənin işıqlandırılması müzakirə olundu.|The coverage of the event was discussed.
+cənub-şərq|direction|Cənubla şərq arasındakı istiqamət.|southeast|Külək cənub-şərqdən əsir.|The wind is blowing from the southeast.
+qulluqçu|domestic|Evdə və ya başqa yerdə xidmət işləri görən adam.|servant, domestic worker|Romanda varlı bir ailənin evində işləyən qulluqçudan bəhs olunur.|The novel is about a servant working for a wealthy family.
+qulluqçu|employee|Bir idarədə xidmət edən əməkdaş, məsələn, dövlət qulluqçusu.|employee, civil servant (in dövlət qulluqçusu)|Anam dövlət qulluqçusudur.|My mother is a civil servant.
+rubl|money|Rusiyanın və bəzi başqa ölkələrin pul vahidi.|ruble, rouble|Bilet beş yüz rubla başa gəldi.|The ticket cost five hundred rubles.
+maksimal|limit|Mümkün və ya icazə verilən ən yüksək həddə olan.|maximum, highest possible|Burada maksimal sürət saatda altmış kilometrdir.|The maximum speed here is sixty kilometers per hour.
+niderland|country@noun|Avropanın qərbində yerləşən ölkənin adı.|the Netherlands|Niderlandın paytaxtı Amsterdamdır.|Amsterdam is the capital of the Netherlands.
+niderland|language@adjective|Niderlanda və ya orada danışılan əsas dilə aid olan.|Dutch|Bu kitab niderland dilinə tərcümə olunub.|This book has been translated into Dutch.
+transmitter|signal|Siqnalı başqa yerə ötürən qurğu.|transmitter|Transmitter radio siqnalı göndərir.|The transmitter sends a radio signal.
+diqqətlə|care|Fikri cəmləyərək, heç bir məqamı nəzərdən qaçırmamağa çalışaraq.|carefully, attentively|Məni diqqətlə dinlə.|Listen to me carefully.
+dəlilik|reckless|Düşünülməmiş, çox riskli hərəkət haqqında deyilir.|madness, folly|Bu havada dənizə girmək dəlilikdir.|Going into the sea in this weather is madness.
+premium|tier|Daha çox imkan və ya yüksək xidmət səviyyəsi təklif edən.|premium, higher-tier|Premium paketə nə daxildir?|What’s included in the premium package?
+saxlanılma|storage|Bir şeyin müəyyən şəraitdə qorunması.|storage, preservation|Məhsulun saxlanılma şəraitinə diqqət edin.|Pay attention to the product’s storage conditions.
+saxlanılma|detention|Şəxsin səlahiyyətli orqan tərəfindən müvəqqəti olaraq azadlıqdan məhrum edilməsi.|detention|Vəkil saxlanılma səbəbini soruşdu.|The lawyer asked for the reason for the detention.
+interfeys|software|İstifadəçinin proqramla əlaqə saxladığı ekran, düymələr və digər idarə vasitələri.|user interface|Tətbiqin interfeysi sadədir.|The app has a simple interface.
+interfeys|connection|İki qurğunun və ya sistemin bir-biri ilə məlumat mübadiləsi aparmasını təmin edən vasitə.|interface, connection between systems|Bu interfeys iki sistemi birləşdirir.|This interface connects two systems.
+investor|funding|Gəlir əldə etmək ümidi ilə layihəyə və ya müəssisəyə vəsait qoyan şəxs və ya qurum.|investor|Layihə üçün investor axtarırıq.|We’re looking for an investor for the project.
+yaralanmaq|injury|Yara almaq, bədən xəsarəti almaq.|to be wounded, to be injured|Qəzada iki nəfər yaralanıb.|Two people were injured in the accident.
+şiə|person|İslamın şiəlik qoluna mənsub müsəlman.|Shia Muslim|Məqalədə bölgədə yaşayan şiələrdən bəhs olunur.|The article discusses Shia Muslims living in the region.
+yeniləmə|update|Proqramın daha yeni versiyaya keçirilməsi və ya bu məqsədlə yayılan paket.|update, software update|Telefonuma yeniləmə gəlib.|There’s an update for my phone.
+yeniləmə|renewal|Bir şeyin qüvvədə olma müddətinin uzadılması və ya yenidən qüvvəyə mindirilməsi.|renewal|Abunəliyin yenilənməsi üçün bildiriş gəldi.|A reminder came to renew the subscription.
+yeniləmə|command@form|Birinə nəyisə təzələməməyi deyəndə işlənir.|don’t update, don’t refresh|Səhifəni hələ yeniləmə.|Don’t refresh the page yet.
+kazino|gambling|Pulla qumar oyunları oynanılan yer.|casino|Oteldə kazino da var.|The hotel also has a casino.
+assambleya|assembly|Nümayəndələrin ümumi yığıncağı və ya nümayəndəli qurum.|assembly|BMT Baş Assambleyasının iclası başladı.|The meeting of the UN General Assembly began.
+yem|feed|Heyvanlara verilən qida.|animal feed, fodder|Toyuqlara yem verdim.|I fed the chickens.
+yem|bait|Balıq və ya başqa heyvanı cəlb etmək üçün istifadə olunan qida.|bait|Balıqçı qarmağa yem taxdı.|The fisherman put bait on the hook.
+planlaşdırmaq|plan|Bir işi nə vaxt və necə görəcəyini əvvəlcədən müəyyənləşdirmək.|to plan, to schedule|Yayda səyahət etməyi planlaşdırırıq.|We’re planning to travel in the summer.
+lotereya|draw|Uduşların təsadüfi seçimlə müəyyən edildiyi oyun.|lottery|Lotereyada biletimə uduş düşdü.|My ticket won a prize in the lottery.
+üsyançı|rebel|Hakimiyyətə qarşı silahlı və ya açıq mübarizəyə qoşulan şəxs.|rebel, insurgent|Üsyançılar şəhəri tərk etdilər.|The rebels left the city.

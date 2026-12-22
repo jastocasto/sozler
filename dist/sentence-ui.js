@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=a8751c72cb78a6f0',context:'./translator/context.js?v=c2604f2af26b0e4d',engine:'./translator/engine.js?v=ad7c01d65c9f66d8',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=03078b89e54277ec',context:'./translator/context.js?v=e8aa12ca7fbd29fd',engine:'./translator/engine.js?v=7d0abac6ab328d05',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -216,10 +216,10 @@ function mount({host,model,analyze,navigate,openWord}) {
    const content=el('div','interpret-readings');disclosure.append(content);
    for(const note of [...result.notes,...notes])content.append(el('p','study-note',note));
    if(result.route)content.append(button('Explore the grammar','study-text-link',()=>navigate(result.route)));
-   if(expression)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
    const context=await loadRuntime('context').catch(()=>null);
    if(!extras.contains(disclosure))return;
    const match=context?.everyday?.(original,result.source);
+   if(expression&&expression.node.w!==match?.word)content.append(button(expression.node.w,'study-text-link',()=>openWord(expression.node.w)));
    const entry=root.SozPhraseBook?.find(match?.phrase||(result.source==='az'?original:fields.az.value));
    if(entry)content.append(button('İfadə kitabı · '+entry.phrase,'study-text-link',()=>navigate('phrases/'+encodeURIComponent(entry.phrase))));
    if(match?.exercise){
@@ -227,14 +227,14 @@ function mount({host,model,analyze,navigate,openWord}) {
     content.append(button('Cümləni dəyiş','study-text-link',()=>navigate(route)));
    }
    if(match?.word && model.byWord.has(match.word)){
-    if(!match.sense&&expression?.node.w!==match.word)content.append(button(match.word,'study-text-link',()=>openWord(match.word)));
+    if(!match.sense)content.append(button(match.word,'study-text-link',()=>openWord(match.word)));
     const node=model.byWord.get(match.word);
     try {await model.ensureCardSenses(node);} catch { /* The dictionary link also works during a retry. */ }
     if(!extras.contains(disclosure))return;
     for(const id of [match.sense,match.also].filter(Boolean)){
      const sense=node.bilingualSenses?.find(s=>s.id===id);
      const title=match.also?(id==='market'?'bazara':'bazar günü'):match.word;
-     if(expression?.node.w!==match.word)content.append(button(title,'study-text-link',()=>openWord(match.word)));
+     content.append(button(title,'study-text-link',()=>openWord(match.word,null,id)));
      if(!sense)continue;
      const gloss=el('p','study-note',sense.en);gloss.lang='en';
      content.append(el('p','',sense.az),gloss);

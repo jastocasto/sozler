@@ -39,12 +39,12 @@ if(fs.existsSync(loanwordFile)){
 const examples=[],primaryPos=new Map();
 for(const line of fs.readFileSync(path.join(__dirname,'content/verification/context-readings.tsv'),'utf8').split(/\r?\n/)){
  if(!line.trim()||line.startsWith('#'))continue;
- const [word,key,,,az,en]=line.split('|'),[sense,pos]=key.split('@');
+ const [word,key,,gloss,az,en]=line.split('|'),[sense,pos]=key.split('@');
  if(!primaryPos.has(word))primaryPos.set(word,pos);
- examples.push([word,sense,az,en]);
+ examples.push([word,sense,az,en,gloss]);
 }
-fs.writeFileSync(path.join(dist,'translator/usage-data.js'),
- '// Generated from context-readings.tsv by scripts/build_translation_lexicon.cjs.\nexport const examples=[\n'+
+fs.writeFileSync(path.join(dist,'reading-examples.js'),
+ '// Generated from context-readings.tsv by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+
  examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');
 const rows=[];
 const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));

@@ -148,9 +148,17 @@
 .galaxy-studio .meaning-card {
   position:static; grid-area:card; justify-self:center; transform:none; pointer-events:auto;
   display:flex; flex-direction:column; width:min(720px,100%);
-  max-height:min(76dvh,calc(var(--app-content-height) - var(--map-nav-bottom) - var(--word-footer-space,80px) - env(safe-area-inset-top)));
+  max-height:min(var(--card-height-limit,76dvh),calc(var(--app-content-height) - var(--map-nav-bottom) - var(--word-footer-space,80px) - var(--return-space,0px) - env(safe-area-inset-top)));
   background:var(--app-paper); color:var(--app-ink); border-color:var(--app-ink);
   box-shadow:0 8px 35px #21211b17; border-radius:16px; backdrop-filter:blur(15px);
+}
+/* A return link adds a row below the legend. Leave the search controls
+   clear even when the word has several examples or the sheet is expanded. */
+.galaxy-studio .reader-map-return:not([hidden]) ~ .meaning-card {
+  --return-space:calc(1.3rem + 31px);
+}
+@media (max-width:720px) and (orientation:portrait) {
+  .galaxy-studio .meaning-card[data-expanded=false] { --card-height-limit:42dvh; }
 }
 .galaxy-studio .meaning-card :is(.sheet-grip,.meaning-heading) { flex-shrink:0; }
 .galaxy-studio .meaning-card .sheet-scroll { min-height:0; max-height:none; }

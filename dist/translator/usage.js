@@ -1,7 +1,9 @@
 // Only complete readings can replace the translator's normal clause analysis.
 // Keep the exercise parameters beside the reading so the learner can edit it.
+import '../conjugation-engine.js?v=6c8a3da80ae90327';
+import '../reading-matches.js?v=54439d7b44579aee';
 import * as caseModule from '../case-sentences.js?v=86b41e569bbab2c7';
-import {examples} from './usage-data.js?v=ccf8fd229fdf2847';
+import {examples} from './usage-data.js?v=d5f40aa60efc681b';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');
@@ -67,4 +69,5 @@ export function usage(body,lang,end,azKey){
  const key=lang==='az'?cleanAz(azKey(body)):enKey(body);
  const item=index[lang]?.get(key+(end.includes('?')?'?':''));
  if(item)return {...item,az:item.az+end,en:item.en+end};
+ return globalThis.SozReadingMatches.translate(body,lang,end);
 }

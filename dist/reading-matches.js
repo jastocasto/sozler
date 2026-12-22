@@ -1,0 +1,142 @@
+// Contextual readings shared by search and translation. Index short, complete
+// constructions by their object. No approximate match may change a saved word.
+(function(root){
+'use strict';
+const inflection=root.ConjugationEngine||(typeof require==='function'?require('./conjugation-engine.js'):null);
+const azKey=s=>s.toLocaleLowerCase('az').replace(/sh|ch|[wıəöüğşç]/gu,
+ c=>({sh:'s',ch:'c',w:'s',ı:'i',ə:'e',ö:'o',ü:'u',ğ:'g',ş:'s',ç:'c'})[c]);
+const enKey=s=>s.toLowerCase().replaceAll('’',"'");
+const cap=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
+const people=['mən','sən','o','biz','siz','onlar'];
+const times=[['dünən','yesterday','past'],['sabah','tomorrow','future'],['bu gün','today'],['bu səhər','this morning'],['bu axşam','tonight']];
+const pronouns=['I','you','they','we','you','they'];
+// The same string may have a different translation with a different object.
+// Each row is one sense with its own English verb, past tense and arguments.
+const frames=[
+ ['qaçırmaq','transport','miss','missed',[
+  ['avtobusu','the bus'],['son avtobusu','the last bus'],['qatarı','the train'],
+  ['son qatarı','the last train'],['təyyarəni','the plane'],['reysi','the flight']]],
+ ['qaçırmaq','opportunity','miss','missed',[
+  ['fürsəti','the opportunity'],['bu fürsəti','this opportunity'],['şansı','the chance'],['bu şansı','this chance']]],
+ ['qaçırmaq','attention','overlook','overlooked',[
+  ['bu detalı gözdən','this detail'],['bunu gözdən','this'],['səhvi gözdən','the mistake']]],
+ ['yaymaq','spread','spread','spread',[['xəbəri','the news'],['bu xəbəri','this news'],['şayiəni','the rumor']]],
+ ['yaymaq','roll','roll','rolled',[['xəmiri','out the dough']]],
+ ['yaymaq','broadcast','broadcast','broadcast',[['oyunu','the game'],['verilişi','the show']]],
+ ['yaymaq','lay','spread','spread',[['süfrəni','the tablecloth']]],
+ ['darıxmaq',null,'miss','missed',[
+  ['sənin üçün','you',1],['mənim üçün','me',0],['bizim üçün','us',3],
+  ['onlar üçün','them',5],['onun üçün','them',2],['sizin üçün','you',4],
+  ['ailəm üçün','my family'],['dostlarım üçün','my friends']]]
+];
+const phrases=new Map(),objects=new Map(),forms=new Map();
+function put(map,key,value){if(!map.has(key))map.set(key,value);}
+function prepare(){
+ if(forms.size)return;
+ const indexed=new Set();
+ for(const [word,sense,inf,past,pairs] of frames){
+  const stem=word.slice(0,-3);
+  for(const [az,en,target] of pairs){
+   const item={word,sense,az,en,inf,past,target};
+   objects.set(azKey(az),item);
+
+   if(word!=='darıxmaq'){
+    put(phrases,inf+' '+en,item);
+    put(phrases,'to '+inf+' '+en,item);
+    put(phrases,azKey(az+' '+word),item);
+    put(phrases,azKey(az+' '+stem+'ma'),{...item,command:true});
+    put(phrases,"don't "+inf+' '+en,{...item,command:true});
+   }
+  }
+  if(indexed.has(word))continue;
+  indexed.add(word);
+  for(const [i,subject] of people.entries())for(const tense of ['past','future','present'])for(const negative of [false,true]){
+   const verb=inflection.make({stem},tense,i,negative);
+   forms.set(azKey(verb),{word,subject,i,tense,negative,verb});
+  }
+ }
+}
+function final(item,az,en,end){
+ return {az:cap(az,'az')+end,en:cap(en,'en')+end,word:item.word,sense:item.sense};
+}
+function translate(body,lang,end=''){
+ if(!body.includes(' ')||body.length>110)return;
+ prepare();
+ const key=lang==='az'?azKey(body).replace(/^o, /u,'o '):enKey(body);
+ const question=end.includes('?');
+ const phrase=phrases.get(key);
+ if(phrase&&!question){
+  const {az,en,word,inf,command}=phrase;
+  return final(phrase,az+' '+(command?word.slice(0,-3)+'ma':word),(command?'Don’t ':'To ')+inf+' '+en,end);
+ }
+ if(lang==='az'){
+  const parts=key.split(' '),v=forms.get(parts.pop());
+  if(!v)return;
+  const explicit=parts[0]===azKey(v.subject);
+  if(explicit)parts.shift();
+  const when=times.find(([az])=>parts.join(' ').startsWith(azKey(az)+' '));
+  if(when?.[2]&&when[2]!==v.tense)return;
+  if(when)parts.splice(0,when[0].split(' ').length);
+  const afterTime=!explicit&&when&&parts[0]===azKey(v.subject);
+  if(afterTime)parts.shift();
+  const item=objects.get(parts.join(' '));
+  if(!item||item.word!==v.word||item.target===v.i)return;
+  const pronoun=pronouns[v.i],aux={past:'did',future:'will',present:'do'}[v.tense];
+  let english;
+  if(question)english=aux+' '+pronoun+(v.negative?' not ':' ')+item.inf;
+  else if(v.negative||v.tense==='future')english=pronoun+' '+aux+(v.negative?' not ':' ')+item.inf;
+  else english=pronoun+' '+(v.tense==='past'?item.past:item.inf);
+  const lead=(explicit||afterTime)?v.subject+(v.i===2&&(item.target===undefined||explicit&&when)?', ':' '):'';
+  const time=when?when[0]+' ':'';
+  return final(item,(afterTime?time+lead:lead+time)+item.az+' '+v.verb,english+' '+item.en+(when?' '+when[1]:''),end);
+ }
+ let s=key.replace(/ (did|do|does)n't /u,' $1 not ').replace(/ won't /u,' will not ')
+  .replace(/^(i|we|you|they|he|she)'ll /u,'$1 will ');
+ const when=times.find(([,en])=>s.endsWith(' '+en));
+ if(when)s=s.slice(0,-when[1].length-1);
+ const m=/^(?:(did|do|does|will) )?(i|we|you|they|he|she) (?:(did not|do not|does not|will not|will|not) )?(.+)$/u.exec(s);
+ if(!m)return;
+ const [,ask,sub,modal,predicate]=m;
+ if(ask&&modal&&modal!=='not'||!ask&&modal==='not'||!ask&&question)return;
+ const aux=ask||modal?.split(' ')[0],negative=!!modal?.includes('not');
+ const i={i:0,we:3,you:1,they:5,he:2,she:2}[sub];
+ if(aux==='does'&&i!==2||aux==='do'&&i===2)return;
+ for(const [word,sense,inf,past,pairs] of frames){
+  let tense=aux==='will'?'future':aux==='did'?'past':'present';
+  if(!aux&&predicate.startsWith(past+' ')&&(past!==inf||i===2||when?.[2]==='past'))tense='past';
+  if(when?.[2]&&tense!==when[2])continue;
+  const base=aux?inf:tense==='past'?past:i===2?inf+(inf==='miss'?'es':'s'):inf;
+  if(!predicate.startsWith(base+' '))continue;
+  const arg=predicate.slice(base.length+1);
+  const pair=pairs.find(([,en])=>en===arg);
+  if(!pair||pair[2]===i)continue;
+  const verb=inflection.make({stem:word.slice(0,-3)},tense,i,negative);
+  const p=ask&&!question?'?':end;
+  const lead=people[i]+(i===2&&(pair[2]===undefined||when)?', ':' ');
+  return final({word,sense},lead+(when?when[0]+' ':'')+pair[0]+' '+verb,body,p);
+ }
+}
+let searchIndex;
+function buildIndex(){
+ const map=new Map();
+ for(const [word,sense,az,en,gloss] of root.SozReadingExamples){
+  const reading={word,sense};
+  for(const text of [azKey(az),enKey(en)])put(map,text.replace(/[.!?…]+$/u,''),reading);
+  // Only whole, short English glosses qualify. Parentheses qualify the gloss,
+  // so their contents must never become independent translation equivalents.
+  for(const term of gloss.toLowerCase().replace(/\s*\([^()]*\)/gu,'').split(/,\s*/u)){
+   const key=term.replace(/^(?:a|an|the|to) /u,'');
+   if(/^[a-z]{4,}(?: [a-z]+){0,2}$/u.test(key))put(map,key,reading);
+  }
+ }
+ return map;
+}
+function search(query){
+ const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
+ if(raw.length<4||raw.length>110||/[\n\r]/u.test(raw))return;
+ const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
+ searchIndex??=buildIndex();
+ return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end);
+}
+root.SozReadingMatches={azKey,translate,search};
+})(globalThis);
