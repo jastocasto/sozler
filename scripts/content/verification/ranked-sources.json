@@ -166,5 +166,17 @@
   "cooler": {
     "title": "Energy Hackathon · cihaz siyahısı",
     "url": "https://github.com/Kanan-peoiks/energyhackathon/blob/f33bbd6e3d176831700df1a2d5e5fcc07a214ca1/twin/data/building_layout.json"
+  },
+  "avahi": {
+    "title": "Avahi · Azərbaycan dilində şəbəkə terminləri",
+    "url": "https://github.com/avahi/avahi/blob/2fa5b55b75331c87e1c6cc4884857ec394b631c5/po/az.po"
+  },
+  "symfony": {
+    "title": "Symfony · Azərbaycan dilində xəta bildirişləri",
+    "url": "https://github.com/symfony/symfony/blob/314a45302507ba6b20dee0dab70ef772e0443441/src/Symfony/Component/Validator/Resources/translations/validators.az.xlf"
+  },
+  "win": {
+    "title": "WinMerge · Azərbaycan dilində menyular",
+    "url": "https://github.com/WinMerge/winmerge/blob/f96502e7bb6999f95e363dd77e75f71b53c1a351/Translations/WinMerge/Azerbaijani.po"
   }
 }

@@ -4,20 +4,22 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 1,346 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| compare | 1,348 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
 | form | 98 | Editorial interpretation of a form with evidence for its base and grammar. |
 | draft | 33 | New teaching wording with a review flag, including provisional readings. |
-| hold | 19 | Evidence does not settle the intended sense or register. |
+| hold | 18 | Evidence does not settle the intended sense or register. |
 | check-form | 5 | A possible base needs further checking. |
-| research | 167 | Seek a direct source for the meaning. |
+| research | 166 | Seek a direct source for the meaning. |
 
-The last four groups total 224. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 138 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
+The last four groups total 222. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 140 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
 ## Changes since `0c2894fa2`
 
-The review compares another 200 entries with contextual examples and reference works. A source may show one use of a term without defining all its technical properties. For example, CLDR is useful for currency names and a restaurant menu shows how a dish is named. Neither establishes frequency or proficiency level. Some sources are public project files with unknown editorial history. Treat these comparisons as usage evidence. No independent human review is implied.
+The review compares another 202 entries with contextual examples and reference works. A source may show one use of a term without defining all its technical properties. For example, CLDR is useful for currency names and a restaurant menu shows how a dish is named. Neither establishes frequency or proficiency level. Some sources are public project files with unknown editorial history. Treat these comparisons as usage evidence. No independent human review is implied.
 
 - **Qatarı qaçırdım** means “I missed the train” in a passenger's account. The cited transit project independently uses the same construction for a bus. Article 219 uses the verb for hijacking. Each citation belongs to its own reading.
+- **Faylın uzantısı** and **host adı** occur in Azerbaijani software translations. The links support the technical senses. The broader sense of **uzantı** remains separate.
+- **Yaşanmaq** now has an explicit Azerbaijani example for the passive form so a change to the English gloss can no longer remove the cue.
 - **Açıqca** can modify how someone speaks or name a postcard. **Zəhləmi tökür** expresses annoyance, while **zəhləm gedir** expresses strong dislike.
 - In **Nəticələr açıqlanmadı** a singular predicate goes with an inanimate plural noun. English requires “The results were not announced.” Search and translation now share this agreement rule, including time expressions, questions and spelling repairs.
 - Try **toyuqfilesi** or **ucustrenajoru** for an omitted space. A correction requires one unambiguous boundary in a reviewed phrase.

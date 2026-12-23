@@ -147,7 +147,7 @@
 3152|anlaşma|compare|1.120|Tərəflərin bir-birini başa düşməsi və ya razılığa gəlməsi.|mutual understanding or agreement
 3155|dəstəklənmək|compare|1.603|Kömək və ya müdafiə görmək.|to receive support or backing
 3156|etdirilmə|compare|2.39|İşin başqasına gördürülməsi.|having something done by another person
-3160|uzantı|research||Davam, uzanma.|extension
+3160|uzantı|compare|symfony:431 win:7122|Davam, uzanma.|extension
 3161|unudulmaq|compare|4.404|Yaddan çıxmaq, daha xatırlanmamaq.|to be forgotten
 3181|hesablanma|compare|2.345|Miqdarın və ya nəticənin hesablama yolu ilə müəyyən edilməsi.|calculation or computation
 3188|bilərzik|compare|1.304|Biləyə taxılan bəzək əşyası.|bangle
@@ -264,7 +264,7 @@
 3722|birdəfəlik|compare|1.315|Tək bir dəfə üçün nəzərdə tutulan, birdəfəlik istifadə edilən.|single-use or one-off
 3723|porno|compare|tr:4284|Pornoqrafiya.|porn
 3734|davamlılıq|compare|1.551|Uzun müddət davam etmək və ya təsirə tab gətirmək xüsusiyyəti.|continuity, permanence, durability
-3741|host|hold||Şəbəkədə xidmət göstərən kompüter.|host
+3741|host|compare|avahi:35 symfony:371|Şəbəkədə xidmət göstərən kompüter.|host
 3747|faks|compare|2.170|Sənədin surətini telefon xətti ilə ötürmə üsulu və ya göndərilən surət.|Fax.
 3761|konservatoriya|compare|ma:15673|Əsasən musiqi üzrə ali təhsil verən məktəb.|conservatory
 3765|voleybol|compare|4.489|İki komandanın topu torun üstündən keçirməklə oynadığı oyun.|volleyball

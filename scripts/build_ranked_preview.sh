@@ -3,8 +3,8 @@
 # the checked-in package still predates the source changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if grep -Fq 'Digital Azerbaijan · avtobusun vaxtı haqqında kod qeydi' dist/verification.js &&
-   grep -Fq 'The moderator deleted the message.' dist/reading-examples.js; then
+if grep -Fq 'Avahi · Azərbaycan dilində şəbəkə terminləri' dist/verification.js &&
+   grep -Fq 'Check the host name.' dist/reading-examples.js; then
   exit 0
 fi
 
@@ -21,7 +21,7 @@ python3 scripts/audit_definition_coverage.py --require-ranked --update-report
 python3 scripts/version_assets.py
 python3 scripts/build_offline.py
 python3 tests/ranked-coverage.py
-bash scripts/run_tests.sh tests/{ranked-review,ranked-readings,context-repairs,context-search,search-misspelled,translation-readings,usage-translation,translation-offline,offline,offline-update,settings-coverage,progress-keeper,edge-evidence-ids}.cjs || {
+bash scripts/run_tests.sh tests/{verb-cases,ranked-review,ranked-readings,context-repairs,context-search,search-misspelled,translation-readings,usage-translation,translation-offline,offline,offline-update,settings-coverage,progress-keeper,edge-evidence-ids}.cjs || {
   for report in .cache/test-logs/*.txt; do
     echo "$report"
     tail -c 900 "$report"

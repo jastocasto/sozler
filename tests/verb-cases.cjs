@@ -34,6 +34,14 @@ for(const e of all) {
  assert.equal(e.frames.length, new Set(e.frames).size);
  for(const [frame,az] of e.examples) assert(e.frames.includes(frame) && az.trim());
 }
+// Teaching hints should survive a change in the wording of an English gloss.
+for(const w of ['yaşanmaq','açıqlanmaq','aşkarlanmaq','hesablanmaq','maliyyələşdirilmək','sərgilənmək','sığortalanmaq']){
+ has(w,'passive');
+ assert(entry(w).examples.some(([slot,az,en])=>slot==='passive'&&az&&en),w);
+}
+has('ünvanlanmaq','dat');
+has('rahatlamaq','none');
+assert(entry('qaçırmaq').examples.some(([slot,az,en])=>slot==='acc'&&az==='Avtobusu qaçırdım.'&&en==='I missed the bus.'));
 const adult = model.byWord.get('böyük');
 model.ensureText();
 assert.equal(cases.forWord(adult),null);
