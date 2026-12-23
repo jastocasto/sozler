@@ -7,6 +7,7 @@ function mount({host,model,openWord}){
  const find=selector=>host.querySelector(selector);
  const field=find('.cross-grid'),dial=find('.wheel-dial'),space=find('.wheel-space');
  const time=find('#crossTime'),track=find('.wheel-track div'),count=find('#crossCount');
+ const hintButton=find('#crossHint'),hintStatus=find('#crossHintStatus');
  const pauseButton=find('#crossPause'),dialog=find('dialog');
  const live=find('#crossLive'),gloss=find('#crossGloss'),results=find('.cross-end');
  const index=ui.indexFor(model),cells=new Map();
@@ -71,11 +72,24 @@ function mount({host,model,openWord}){
  find('#crossNew').onclick=()=>{dismiss();deal();};
  find('#crossAgain').onclick=deal;
 
+ hintButton.onclick=()=>{
+  if(!begin())return;
+  const hint=puzzles.reveal(board);
+  if(!hint)return;
+  const cell=cells.get(hint.pos);
+  cell.textContent=upper(hint.letter);
+  cell.classList.add('hinted');
+  hintStatus.textContent=cell.textContent+' · Sətir '+cell.style.gridRow+', sütun '+cell.style.gridColumn;
+  renderCount();tone(560);
+ };
+
  function renderCount(){
+  hintButton.disabled=!puzzles.hasHint(board);
   count.textContent=board.found.size+' / '+board.slots.length;
   field.setAttribute('aria-label','Tapılan sözlər: '+count.textContent);
  }
  function renderBoard(){
+  hintStatus.textContent='';
   cells.clear();field.replaceChildren();
   field.style.setProperty('--cols',board.width);
   field.style.setProperty('--rows',board.height);
@@ -92,7 +106,8 @@ function mount({host,model,openWord}){
  function fill(slot,missed=false){
   slot.positions.forEach((pos,i)=>{
    const cell=cells.get(pos);
-   if(cell.textContent)return;
+   if(cell.textContent&&!cell.classList.contains('hinted'))return;
+   cell.classList.remove('hinted');
    cell.textContent=upper(slot.word[i]);
    cell.style.setProperty('--order',i);
    cell.classList.add(missed?'missed':'solved');
@@ -121,7 +136,7 @@ function mount({host,model,openWord}){
   }
   if(!next){
    finished=true;host.classList.add('ended');
-   results.hidden=false;space.hidden=true;pauseButton.disabled=true;
+   results.hidden=false;space.hidden=true;pauseButton.disabled=hintButton.disabled=true;
    find('#crossTitle').textContent='Krossvord alınmadı';
    find('#crossWords').replaceChildren();
    return;
@@ -137,7 +152,7 @@ function mount({host,model,openWord}){
   finished=true;stop();
   const won=board.found.size===board.slots.length;
   host.classList.add('ended');
-  results.hidden=false;space.hidden=true;pauseButton.disabled=true;
+  results.hidden=false;space.hidden=true;pauseButton.disabled=hintButton.disabled=true;
   const title=find('#crossTitle'),words=find('#crossWords');
   title.textContent=won?'Hamısını tapdın!':'Vaxt bitdi';
   words.replaceChildren();

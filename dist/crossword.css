@@ -24,9 +24,12 @@
 .cross-counter svg { color:var(--wheel-good); }
 .cross-clock strong { font:500 1.55rem/1 var(--word-font); }
 .urgent .cross-clock,.urgent .cross-clock svg { color:var(--wheel-error); }
-.cross-top #crossPause {
- justify-self:end; width:44px; height:44px; padding:0; display:grid; place-items:center;
+.cross-actions { display:flex; justify-self:end; }
+.cross-actions button {
+ width:44px; height:44px; padding:0; display:grid; place-items:center;
 }
+#crossHint svg { width:23px; height:23px; color:color-mix(in srgb,var(--gold) 60%,var(--app-ink)); }
+#crossHint:active:not(:disabled) { background:var(--app-soft); }
 #crossPause svg { color:var(--app-ink); stroke-width:2.7; }
 .cross-field {
  grid-area:2/1; min-height:0; min-width:0; container-type:size; display:grid; place-items:center;
@@ -42,6 +45,10 @@
  display:grid; place-items:center; min-width:0; min-height:0;
  font:600 calc(var(--step)*.57)/1 var(--word-font);
  background:var(--app-paper); border:1px solid var(--wheel-edge); box-shadow:0 1.5px 0 var(--app-line);
+}
+.crossword .hinted {
+ background:color-mix(in srgb,var(--blue) 18%,var(--app-paper));
+ border-color:var(--wheel-blue); color:color-mix(in srgb,var(--blue) 52%,var(--app-ink));
 }
 .crossword .solved, #crossWords .solved { background:var(--cross-fill); border-color:var(--cross-line); }
 .crossword .missed, #crossWords .missed { background:var(--cross-miss); color:var(--app-muted); border-color:color-mix(in srgb,var(--gold) 60%,var(--app-line)); }
@@ -59,7 +66,7 @@
  content:""; width:7px; height:7px; transform:rotate(45deg);
  background:var(--wheel-edge); box-shadow:9px -9px 0 -1px var(--app-line),-9px 9px 0 -1px var(--app-line);
 }
-.crossword.ended .cross-turn,.crossword.ended #crossPause { visibility:hidden; }
+.crossword.ended .cross-turn,.crossword.ended .cross-actions { visibility:hidden; }
 .cross-end {
  grid-area:3/1/5; display:flex; flex-direction:column; gap:clamp(6px,1.8cqh,18px);
  align-items:center; justify-content:center; min-height:0;
@@ -69,6 +76,7 @@
 #crossWords .wheel-answer { border-width:1px; border-style:solid; }
 #crossAgain { min-height:46px; padding:8px 22px; width:min(320px,95%); font:600 1rem/1 var(--app-font); }
 @media (prefers-reduced-motion:no-preference) {
+ .cross-cell.hinted { animation:cross-reveal .32s ease-out; }
  .cross-cell.solved { animation:cross-reveal .32s cubic-bezier(.24,.8,.37,1) calc(var(--order)*36ms) backwards; }
  @keyframes cross-reveal {
   0% { transform:scale(.84); color:transparent; background:var(--app-paper); }
@@ -89,6 +97,7 @@
 @media (min-aspect-ratio:1.08) and (max-height:380px) {
  .word-wheel.crossword { min-height:0; grid-template-rows:48px 0 minmax(0,1fr) 0; }
  .cross-top { grid-area:1/1; }
+ .cross-counter svg,.cross-clock svg { display:none; }
  .cross-turn { grid-area:1/2; }
  .cross-end { grid-area:1/2/5/3; }
 }

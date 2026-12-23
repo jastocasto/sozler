@@ -95,7 +95,33 @@ function puzzle(seed,index,model){
   if(board.slots.length===7&&board.size>=23)break;
  }
  if(!board)return;
- return {...board,seed,letters,words,pool,found:new Set()};
+ return {...board,seed,letters,words,pool,found:new Set(),hints:new Map()};
+}
+
+// Keep one uncrossed blank for each unsolved answer, even if every crossing
+// gets filled later. A hint never finishes a word on the player's behalf.
+function hintChoices(board){
+ const uses=new Map(),shown=new Set(board.hints.keys()),choices=new Map();
+ for(const {word,positions} of board.slots){
+  for(const pos of positions){
+   uses.set(pos,(uses.get(pos)||0)+1);
+   if(board.found.has(word))shown.add(pos);
+  }
+ }
+ for(const {word,positions} of board.slots){
+  const free=positions.filter(p=>uses.get(p)===1&&!shown.has(p)).length;
+  positions.forEach((pos,i)=>{
+   if(!shown.has(pos)&&(uses.get(pos)>1||free>1))choices.set(pos,word[i]);
+  });
+ }
+ return [...choices];
+}
+function reveal(board){
+ const choices=hintChoices(board);
+ if(!choices.length)return null;
+ const [pos,letter]=choices[Math.floor(Math.random()*choices.length)];
+ board.hints.set(pos,letter);
+ return {pos,letter};
 }
 
 // A different valid spelling can occupy a slot if we can still fill every
@@ -106,6 +132,8 @@ function fit(board,word){
  const exact=slots.find(slot=>slot.word===word);
  if(exact)return exact;
  const placed=new Map(),used=new Set(),answers=new Map();
+ // Revealed letters are fixed even when an alternate answer changes a crossing.
+ for(const [pos,letter] of board.hints)placed.set(pos,{letter,count:1});
  function place(slot,w){
   for(let i=0;i<w.length;i++){
    const before=placed.get(slot.positions[i]);
@@ -163,5 +191,5 @@ function submit(board,word){
  return {slot,complete:board.found.size===board.slots.length};
 }
 
-root.SozCrossword={puzzle,submit};
+root.SozCrossword={puzzle,submit,reveal,hasHint:board=>hintChoices(board).length>0};
 })(window);

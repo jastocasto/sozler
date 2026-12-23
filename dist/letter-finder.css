@@ -1,0 +1,77 @@
+/* A single shortcut above the two wheel games keeps their row together. */
+.desk-letters {
+ grid-column:1/-1;
+ --tile-color:color-mix(in srgb,var(--blue) 64%,var(--app-ink));
+ --tile-fill:color-mix(in srgb,var(--blue) 4%,var(--app-paper));
+ --tile-edge:color-mix(in srgb,var(--blue) 32%,var(--app-line));
+}
+.study-page .desk-letters .desk-tile {
+ display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:14px;
+ align-items:center; align-content:center; min-height:70px; padding:10px 14px;
+}
+.study-page .desk-letters .desk-tile-top { grid-area:1/1/3/2; margin:0; }
+.desk-letters .desk-detail { grid-column:2; margin-top:3px; }
+.desk-letters .desk-tile::after { content:"→"; grid-area:1/3/3/4; color:var(--tile-color); font:1.4rem/1 var(--app-font); }
+#studyLetters {
+ --finder-accent:color-mix(in srgb,var(--blue) 57%,var(--app-ink));
+ --finder-strong:color-mix(in srgb,var(--green) 33%,var(--app-ink));
+ max-width:680px; margin-inline:auto;
+}
+#studyLetters :is(button,select):focus-visible { outline:2px solid var(--finder-accent); outline-offset:2px; }
+.finder-input {
+ --corner-size:17px; display:flex; align-items:center; gap:10px;
+ border:1px solid var(--app-line); padding:4px 6px 4px 15px; background:var(--app-paper);
+}
+.finder-input:focus-within { border-color:var(--finder-accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 14%,transparent); }
+.finder-input svg { width:21px; height:21px; flex:none; fill:none; stroke:var(--app-muted); stroke-width:1.8; stroke-linecap:round; }
+#studyLetters #letterQuery {
+ flex:1; padding:0; min-width:0; background:transparent; border:0; border-radius:0;
+ outline:none; box-shadow:none; font:500 1.55rem/1.2 var(--word-font); color:var(--app-ink);
+}
+#letterQuery::placeholder { font:400 1.05rem/1.3 var(--app-font); }
+#letterClear { width:44px; height:44px; border:0; padding:0; background:transparent; }
+#letterClear svg { vertical-align:middle; }
+.finder-keys { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(4px,1.6vw,10px); margin-top:10px; }
+.study-page :is(.finder-key,.finder-word,.finder-example) {
+ --corner-size:12px; min-height:44px; background:var(--app-paper); border:1px solid var(--app-line);
+ color:var(--app-ink); font:500 1.28rem/1.2 var(--word-font);
+}
+.finder-key { padding:2px; font-size:1.45rem; }
+#letterStatus { margin:12px 0 20px; color:var(--app-muted); font:500 var(--meta-text-size)/1.5 var(--app-font); }
+#studyLetters .finder-heading {
+ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 11px;
+}
+#studyLetters h2 { font:500 clamp(1.22rem,5.5vw,1.58rem)/1.2 var(--word-font); margin:0; }
+.finder-examples { display:grid; gap:10px; }
+.finder-example {
+ --corner-size:17px; display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center; text-align:start; padding:clamp(10px,3vw,16px); min-height:74px; gap:clamp(8px,3vw,20px);
+}
+.finder-rack { display:flex; gap:3px; }
+.finder-rack span {
+ --corner-size:8px; display:grid; place-items:center; width:clamp(20px,6.5vw,34px); height:clamp(31px,8vw,41px);
+ font:600 clamp(.92rem,3.8vw,1.22rem)/1 var(--word-font);
+ color:var(--finder-accent); background:color-mix(in srgb,var(--blue) 11%,var(--app-paper));
+}
+.finder-arrow { color:var(--app-muted); font-family:var(--app-font); }
+.finder-preview { font-size:clamp(1.02rem,4.45vw,1.26rem); line-height:1.32; overflow-wrap:anywhere; }
+.finder-extra { margin-top:22px; padding-top:16px; border-top:1px solid var(--app-line); }
+.finder-count { font:500 var(--meta-text-size)/1.2 var(--app-font); font-variant-numeric:tabular-nums; color:var(--app-muted); }
+#studyLetters .finder-length {
+ --corner-size:12px; min-height:44px; padding:6px; margin-inline-start:auto;
+ background-color:var(--app-paper); color:var(--app-ink); border:1px solid var(--app-line); font:550 .875rem/1.3 var(--app-font);
+}
+.finder-words { display:flex; gap:7px; flex-wrap:wrap; }
+.finder-word { min-width:44px; max-width:100%; padding:7px 13px; overflow-wrap:anywhere; }
+.finder-exact .finder-word {
+ background:color-mix(in srgb,var(--green) 13%,var(--app-paper));
+ border-color:color-mix(in srgb,var(--green) 44%,var(--app-line));
+ color:var(--finder-strong); font-weight:600;
+}
+.finder-extra .finder-word { color:var(--finder-accent); font-weight:600; }
+.finder-added { color:var(--app-muted); font-weight:400; }
+#studyLetters .finder-more { width:100%; margin-top:16px; }
+#studyLetters button:active { filter:brightness(.91); }
+@media (hover:hover) {
+ #studyLetters button:hover { border-color:var(--finder-accent); color:var(--finder-accent); }
+}

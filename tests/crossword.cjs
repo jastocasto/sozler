@@ -55,6 +55,11 @@ for(const seed of wheel.makeDeck(model).slice(-200)){
  assert.equal(game.submit(b,original).slot,first);
  assert(game.submit(b,original).error);
  assert(game.submit(b,'!').error);
+ if(count%2===0){
+  const hint=game.reveal(b);
+  assert(!first.positions.includes(hint.pos));
+  assert.equal(b.found.size,1);
+ }
  for(const word of b.words){
   if(b.slots.some(s=>s.word===word))continue;
   const before=b.slots.map(s=>s.word);
@@ -62,6 +67,9 @@ for(const seed of wheel.makeDeck(model).slice(-200)){
   if(response.slot){
    assert.equal(response.slot.word,word);alternates++;
    assert.equal(first.word,original,'an alternative never changes an accepted word');
+   for(const {word,positions} of b.slots)positions.forEach((p,i)=>{
+    if(b.hints.has(p))assert.equal(b.hints.get(p),word[i]);
+   });
    check(b);break;
   }
   assert.deepEqual(b.slots.map(s=>s.word),before);
@@ -75,6 +83,19 @@ for(const seed of wheel.makeDeck(model).slice(-200)){
  assert.equal(b.slots.length,b.found.size);
 }
 assert(count>160&&alternates>0);
+
+// One letter can constrain both sides of an intersection. Valid alternatives
+// still work if they keep the hint and a consistent crossing intact.
+const fixed={
+ slots:[{word:'ata',positions:[0,1,2]},{word:'iti',positions:[3,1,4]}],
+ found:new Set(),hints:new Map([[1,'t']]),words:new Set(['ata','iti','ana','ini','ota']),
+ pool:['ata','iti','ana','ini','ota']
+};
+assert(game.submit(fixed,'ana').error);
+assert(game.submit(fixed,'ota').slot);
+assert(game.submit(fixed,'iti').complete);
+assert(!game.hasHint(fixed));
+assert.equal(game.reveal(fixed),null);
 
 let board;
 const generate=game.puzzle;
@@ -152,17 +173,56 @@ for(const type of ['touchstart','touchend']){
 }
 assert.notEqual(previous,board.seed);
 assert(cells().every(c=>!c.textContent));
-stroke(board.slots[0].word);finger('down',1);advance(120000);finger('up',5);
+stroke(board.slots[0].word);
+$('crossHint').click();
+assert.equal(cells().filter(c=>c.textContent).length,board.slots[0].word.length+1);
+finger('down',1);advance(120000);finger('up',5);
 assert.equal(captures.size,0);
 assert.equal($('crossTitle').textContent,'Vaxt bitdi');
 assert.equal($('crossTime').textContent,'0:00');
 assert.equal(board.found.size,1);
 assert(cells().every(c=>c.textContent));
 assert(host.querySelector('.cross-cell.missed'));
+assert.equal(host.querySelector('.cross-cell.hinted'),null);
+assert($('crossHint').disabled);
 $('crossWords').firstElementChild.click();
 assert.equal($('mapReaderReturn').getAttribute('href'),'#study/crossword');
 window.location.hash='#study/crossword';window.dispatchEvent(new window.Event('hashchange'));
 assert.equal($('crossTime').textContent,'0:00');
+$('crossAgain').click();
+const hint=$('crossHint');
+assert(!hint.disabled);
+hint.click();advance(1000);
+assert.equal($('crossTime').textContent,'1:59');
+assert.equal(board.hints.size,1);
+assert.equal(board.found.size,0);
+assert.equal(cells().filter(c=>c.textContent).length,1);
+const [[position,letter]]=board.hints;
+const revealed=host.querySelector('.cross-cell.hinted');
+assert.equal(revealed.textContent,upper(letter));
+assert($('crossHintStatus').textContent.startsWith(upper(letter)));
+middle.click();
+$('crossPause').click();hint.click();
+assert.equal(board.hints.size,1);
+resume();
+stroke(board.slots.find(s=>s.positions.includes(position)).word);
+assert(revealed.classList.contains('solved'));
+assert(!revealed.classList.contains('hinted'));
+for(let i=0;i<board.size&&!hint.disabled;i++){
+ const before=cells().filter(c=>c.textContent).length;
+ hint.click();
+ assert.equal(cells().filter(c=>c.textContent).length,before+1);
+}
+assert(hint.disabled);
+assert.equal(cells().filter(c=>!c.textContent).length,board.slots.length-1);
+for(const slot of board.slots)if(!board.found.has(slot.word))stroke(slot.word);
+assert(cells().every(c=>c.classList.contains('solved')));
+assert.equal($('crossTitle').textContent,'Hamısını tapdın!');
+$('crossAgain').click();hint.click();$('crossPause').click();$('crossNew').click();
+assert(!hint.disabled);
+assert.equal(board.hints.size,0);
+assert.equal($('crossHintStatus').textContent,'');
+assert(cells().every(c=>!c.textContent));
 $('studyHome').click();$('studyToday').querySelector('.desk-wheel button').click();
 assert.equal($('studyHeading').textContent,'Söz halqası');
 assert.equal($('wheelTime').textContent,'2:00');
