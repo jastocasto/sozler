@@ -2,7 +2,7 @@
 from collections import defaultdict
 import json
 
-def compile_review(directory, records, source):
+def compile_review(directory, records, source, contexts):
     sources = json.loads((directory/'ranked-sources.json').read_text())
     def citation(code):
         tag, *loc = code.split(':')
@@ -18,7 +18,10 @@ def compile_review(directory, records, source):
         elif tag == 'tdk':
             ref['title'] += ' · '+str(int(loc[0]))
         elif loc:
-            ref['url'] += '#L'+str(int(loc[0]))
+            line = str(int(loc[0]))
+            ref['url'] += '#L'+line
+            if tag in {'news1','news2','wiki','proc','tariff','science','invest'}:
+                ref['title'] += ', sətir '+line
         return ref
 
     readings = defaultdict(list)
@@ -33,6 +36,15 @@ def compile_review(directory, records, source):
         if pair:
             item['example'] = pair
         senses.append(item)
+
+    # Keep the support for one sense separate from homonyms, including on a
+    # card whose primary definition is still awaiting confirmation.
+    sense_refs = {}
+    for word, key, codes in records(directory/'ranked-sense-sources.tsv'):
+        pair = (word, key)
+        if pair in sense_refs or not codes.strip():
+            raise ValueError('Duplicate or missing references: '+word+' / '+key)
+        sense_refs[pair] = [citation(c) for c in codes.split()]
 
     out, ranks, words = [], set(), set()
     for rank, word, status, codes, az, en in records(directory/'ranked-audit.tsv'):
@@ -49,8 +61,16 @@ def compile_review(directory, records, source):
             raise ValueError('Missing evidence for '+word)
         if bool(changes) != (status=='draft') and status not in ('compare','form'):
             raise ValueError('Unexpected revision status for '+word)
+        for i, sense in enumerate(changes or contexts.get(word, [])):
+            refs = sense_refs.pop((word, sense['id']), None)
+            if refs is not None:
+                sense['refs'] = refs
+            elif i == 0 and status in ('compare', 'form') and not changes:
+                sense['refs'] = evidence
         if changes or status in ('compare','form'):
             out.append([word, status, az, en, changes, evidence])
+    if sense_refs:
+        raise ValueError('Unknown reading references: '+str(list(sense_refs)))
     if readings or len(ranks)!=1668:
         raise ValueError('Incomplete ranked review: '+str(list(readings)))
     return out

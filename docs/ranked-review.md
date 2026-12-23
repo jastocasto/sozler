@@ -4,16 +4,25 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 968 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| compare | 1,146 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
 | form | 98 | Editorial interpretation of a form with evidence for its base and grammar. |
-| draft | 88 | New teaching wording with a review flag, including provisional readings. |
-| hold | 56 | Evidence does not settle the intended sense or register. |
-| check-form | 11 | A possible base needs further checking. |
-| research | 447 | Seek a direct source for the meaning. |
+| draft | 61 | New teaching wording with a review flag, including provisional readings. |
+| hold | 43 | Evidence does not settle the intended sense or register. |
+| check-form | 8 | A possible base needs further checking. |
+| research | 312 | Seek a direct source for the meaning. |
 
-The last four groups total 602. Of those, 20 are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 90 new bilingual examples are teaching material. They have not undergone independent bilingual review.
+The last four groups total 424. Of those, three are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 117 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
-## The seven open questions
+## What changed since `3c5d3f092`
+
+The review now includes 178 more comparisons, 32 more teaching senses, 85 more phrase pairs and 19 new links between words. The new sources include Azerbaijani news, encyclopedic sentences, and legal and trade texts. The source index links to fixed revisions on GitHub. The [sources by meaning](../scripts/content/verification/ranked-sense-sources.tsv) track which readings the evidence supports. When checking the examples below, select the matching sense on the Kainat card.
+
+- **Liqa** usually means a sports league in the news. The classical dictionary also records “face.”
+- **Tablet** occurs in both medical and computing contexts. **Planşet** makes the device meaning clear.
+- Azerbaijani **file** is a fillet. For the English computer term “file,” the Azerbaijani word is **fayl**.
+- Before a quantity, **haradasa** can mean “about.” In a location phrase it can mean “somewhere.”
+
+## The original seven questions
 
 | Word | Decision and evidence |
 | --- | --- |
@@ -38,17 +47,22 @@ Use the [teaching examples](../scripts/content/verification/ranked-usage.tsv) an
 | hoizontal xətt / hoizontal line | **horizontal xətt** in Azerbaijani input, **üfüqi xətt** from English |
 | Saatin eqerbi dayandi. | **Saatın əqrəbi dayandı.** The clock hand stopped. |
 | Komandamiz burunc medal qaznadi. | **Komandamız bürünc medal qazandı.** Our team won a bronze medal. |
+| Dunen son avotbusu qachirmadiq. | **Dünən son avtobusu qaçırmadıq.** We did not miss the last bus yesterday. |
+| toyuq fliesi | **toyuq filesi**, chicken fillet |
+| ucus trenjaoru | **uçuş trenajoru**, flight simulator |
+| Videonu sildim. / Masanı sildim. | I deleted the video. / I wiped the table. |
 
 ## Repeat the checks
 
 ```sh
 python3 -B scripts/build_verification.py
 node --max-old-space-size=8192 scripts/build_runtime.cjs
-node scripts/check_dictionary_release.cjs 1a0daad189
+node scripts/check_dictionary_release.cjs 3c5d3f092
 node scripts/check_dictionary_release.cjs origin/soz-toxumasi
 python3 -B scripts/audit_definition_coverage.py --require-ranked --update-report --csv /tmp/soz-review.csv
 python3 -B scripts/version_assets.py && python3 -B scripts/build_offline.py
-bash scripts/run_tests.sh tests/{ranked-readings,ranked-review,search-quality,search-misspelled,context-search,context-learning,usage-translation,translation-readings,word-edits,progress-keeper,personal-save,library-backup,offline,offline-update}.cjs
+python3 -B tests/ranked-coverage.py
+bash scripts/run_tests.sh tests/{context-repairs,ranked-readings,ranked-review,search-quality,search-misspelled,context-search,context-learning,usage-translation,translation-readings,word-edits,progress-keeper,personal-save,library-backup,offline,offline-update}.cjs
 ```
 
-Start the next pass with the remaining common words. For **liqa**, distinguish the modern sports league from the classical word for a face. For **tablet**, check medicine and device usage separately. For **qaçırmaq**, look for attested missed-transport examples in addition to the dictionary senses for abduction and lost opportunities. Keep the original word IDs, map positions and personal study data stable.
+The three remaining high-priority questions need direct evidence for **şi** as cabbage soup, **bun** as a standalone Azerbaijani noun, and **qaçırmaq** for missing public transport. The references for **şi qozu** (shea nut), **Şi Cinpin** (Xi Jinping) and hijacking or smuggling with **qaçırmaq** establish other meanings. A passing translation test confirms how the app behaves. It cannot establish usage independently.

@@ -61,6 +61,29 @@ visit('skewre','şiş',/skewer/);
 visit('imza tolamaq','toplamaq',/gather|collect/);
 visit('əhvalı kolamaq','korlamaq',/spoil/);
 visit('həyəti kolamaq','kollamaq',/fence/);
+// A source for one reading must not be attributed to a different one.
+for(const [word,key,codes] of rows('sense-sources')){
+ const n=model.byWord.get(word);
+ model.ensureCardSenses(n);
+ const sense=n.bilingualSenses.find(s=>s.id===key);
+ assert.equal(sense?.refs?.length,codes.split(' ').length,word+' / '+key);
+}
+input('search','file');
+const both=Array.from($('searchResults').children).slice(0,2);
+assert.deepEqual(both.map(b=>b.dataset.word),['file','fayl']);
+both[1].click();
+assert.equal($('meaningWord').textContent,'fayl');
+visit('Dunen son avotbusu qachirmadiq.','qaçırmaq',/miss/);
+assert(!($('meaningSource').textContent.includes('xəbər mətnləri')));
+visit('toyuq fliesi','file',/fillet/);
+assert.match($('meaningSource').textContent,/mal nomenklaturası/);
+visit('ucus trenjaoru','trenajor',/simulator/);
+assert.match($('meaningSource').textContent,/mal nomenklaturası/);
+assert.doesNotMatch($('meaningSource').textContent,/xəbər mətnləri/);
+for(const [word,target] of [['file','fayl'],['liqa','çöhrə'],['tablet','həb'],['tablet','planşet'],
+                           ['qaçırmaq','darıxmaq'],['haradasa','təxminən'],['müddətcə','müddət']]){
+ assert(model.related(model.byWord.get(word)).some(r=>r.node.w===target),word+' → '+target);
+}
 const filter=n=>n.w==='kitab';
 model.setPersonalDefinition('kitab',{az:'Kitab',en:'my copy, notebook'});
 assert.equal(hits('notebok',filter)[0],'kitab');

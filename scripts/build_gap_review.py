@@ -140,6 +140,6 @@ def gap_review(directory):
         rows.append({'id':key, 'az':az, 'en':en, 'example':[example,translation], 'refs':[]})
         if pos:
             rows[-1]['pos'] = pos
-    return {'ranked':compile_review(directory, records, source),
+    return {'ranked':compile_review(directory, records, source, contexts),
             'revisions':list(entries.values()),'actions':actions, 'contexts':dict(contexts),
             'links':[[a,b,kind,proofs] for (a,b,kind),proofs in sorted(evidence.items())]}

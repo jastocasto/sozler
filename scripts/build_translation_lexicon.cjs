@@ -36,18 +36,18 @@ if(fs.existsSync(loanwordFile)){
 }
 // Include secondary examples and their local sense IDs without loading all the
 // dictionary shards on a phone. A form reading cannot be declined as a noun.
-const examples=[],primaryPos=new Map();
+const examples=[],primaryPos=new Map(),ids=new Set();
 for(const line of fs.readFileSync(path.join(__dirname,'content/verification/context-readings.tsv'),'utf8').split(/\r?\n/)){
  if(!line.trim()||line.startsWith('#'))continue;
  const [word,key,,gloss,az,en]=line.split('|'),[sense,pos]=key.split('@');
  if(!primaryPos.has(word))primaryPos.set(word,pos);
+ ids.add(word+'|'+sense);
  examples.push([word,sense,az,en,gloss]);
 }
 // Attach a short phrase to its reviewed reading, even when the dictionary
 // example is a longer sentence. A one-way pair must never be inverted.
 const verificationFile=name=>fs.readFileSync(path.join(__dirname,'content/verification',name+'.tsv'),'utf8')
  .split(/\r?\n/u).filter(line=>line.trim()&&!line.startsWith('#')).map(line=>line.split('|'));
-const ids=new Set();
 for(const [word,key,,gloss,az,en] of verificationFile('ranked-usage')){
  const [sense,pos]=key.split('@');
  if(!model.byWord.has(word))throw Error('Missing usage headword '+word);
@@ -66,7 +66,10 @@ for(const [word,sense,az,en,from] of verificationFile('ranked-phrases')){
 // not become the regular reverse translation of angle, distress or Osman.
 for(const [word,terms] of Object.entries({
  'açı':[],'bun':[],'osman':[],'cek':[],'sir':['sated'],'fiber':['optical fiber'],
- 'bürünc':['copper alloy'],'tunc':['bronze'],'acı':['bitter'],'sirr':['secret']
+ 'bürünc':['copper alloy'],'tunc':['bronze'],'acı':['bitter'],'sirr':['secret'],
+ 'konsentrasiya':['concentration','focus'],'gərginlikli':['with a specified voltage'],
+ 'trenajor':['exercise machine','simulator'],'fanat':['fan','enthusiast','fanatic'],
+ 'diskvalifikasiya':['disqualification'],'yayımlanma':['publication','broadcast']
 }))reviewedGlosses.set(word,terms);
 // Reuse reviewed bilingual examples instead of maintaining a second set of
 // translations. Do not infer English lookup terms from explanatory sentences.

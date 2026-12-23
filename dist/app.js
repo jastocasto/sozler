@@ -406,7 +406,7 @@ function renderMeaning(n){
   caption.append(html('strong','',picture.caption),html('small','','SÖZ illüstrasiyası'));
   meaningPicture.append(img,caption);
  }
- const sources=$('meaningSource');sources.replaceChildren();sources.hidden=!n.orthographyPage&&!info.source&&!n.definitionSources?.length&&!n.special?.length&&n.definitionAuditStatus!=='needs-review'&&!n.personalEdit;
+ const sources=$('meaningSource');sources.replaceChildren();sources.hidden=!info.focus?.refs?.length&&!n.orthographyPage&&!info.source&&!n.definitionSources?.length&&!n.special?.length&&n.definitionAuditStatus!=='needs-review'&&!n.personalEdit;
  if(n.personalEdit)sources.append(html('span','translation-notice','Mənim redaktəm · My edit'));
  if(n.orthographyPage){
   const source=model.meta.orthography;
@@ -418,11 +418,14 @@ function renderMeaning(n){
   const a=html('a','relation-source',(ref.title||'lüğət')+' ↗');
   a.href=ref.url;a.target='_blank';a.rel='noopener';return a;
  }
- const primaryRefs=info.focus?.refs||n.bilingualSenses?.[0]?.refs||n.definitionSources;
+ // A citation for a different meaning is misleading on a focused card.
+ const selectedSense=info.focus||n.bilingualSenses?.[0];
+ const primaryRefs=selectedSense?.refs??(info.focus?.id?[]:n.definitionSources);
+ const teachingSense=!!selectedSense?.id&&['authored','paraphrase'].includes(n.definitionMethod);
  if(primaryRefs?.length){sources.append(document.createTextNode(sources.childNodes.length?' · izah mənbələri: ':'izah üçün mənbələr: '));for(const ref of primaryRefs)sources.append(sourceLink(ref));}
- else if(info.source?.kind==='editorial'){const link=html('a','','SÖZ · izah qeydləri ↗');link.href=info.source.attribution||'expansion-attribution.json';link.target='_blank';link.rel='noopener';sources.append(link,html('span','translation-notice','Süni intellekt dəstəyi ilə hazırlanmış izah · AI-assisted definition'));}
- else if(info.source){const edition=info.source.edition||'en',link=html('a','','Wiktionary ('+edition+')');link.href=info.source.url||'https://'+edition+'.wiktionary.org/wiki/'+encodeURIComponent(info.source.head)+'#'+(({es:'Azerí',pl:'azerbejdżański',nl:'Azerbeidzjaans',fi:'Azeri',sv:'Azerbajdzjanska',it:'Azero',ja:'アゼルバイジャン語',pt:'Azerbaijano',en:'Azerbaijani',tr:'Azerice',ru:'Азербайджанский',fr:'Azéri',de:'Aserbaidschanisch',ku:'Azerî',az:'Azərbaycan_dili'})[edition]||'');link.target='_blank';link.rel='noopener';sources.append(document.createTextNode('mənbə: '),link,document.createTextNode((info.source.via==='mediawiki'?'':' · Kaikki')+' · CC BY-SA 4.0'));}
- const methodNotice={'traffic-law':'Yol hərəkəti haqqında qanundakı işlənmə · Road traffic law usage','phrase-usage':'Söz birləşməsinin işlənməsinə əsaslanan izah · Explained from usage','scripture-context':'Müqəddəs Kitabdakı işlənməyə əsaslanan izah · Explained from Biblical usage',paraphrase:'Lüğət əsasında süni intellekt dəstəyi ilə yazılmış izah · AI-assisted paraphrase of the cited dictionary',derivation:'İzahlı lüğətin törəmə qeydi əsasında · from the dictionary’s derivation note',['cross-reference']:'İzahlı lüğətin istinadı əsasında · from the dictionary’s cross-reference',rule:'Qayda ilə qurulub · rule-based definition from the base word',authored:'Süni intellektlə yazılıb · AI-written · yoxlanılmalıdır / needs review',meaning:'Mənası süni intellektlə yazılıb · AI-written meaning · yoxlanılmalıdır / needs review'}[n.definitionMethod];
+ else if(!teachingSense&&info.source?.kind==='editorial'){const link=html('a','','SÖZ · izah qeydləri ↗');link.href=info.source.attribution||'expansion-attribution.json';link.target='_blank';link.rel='noopener';sources.append(link,html('span','translation-notice','Süni intellekt dəstəyi ilə hazırlanmış izah · AI-assisted definition'));}
+ else if(!teachingSense&&info.source){const edition=info.source.edition||'en',link=html('a','','Wiktionary ('+edition+')');link.href=info.source.url||'https://'+edition+'.wiktionary.org/wiki/'+encodeURIComponent(info.source.head)+'#'+(({es:'Azerí',pl:'azerbejdżański',nl:'Azerbeidzjaans',fi:'Azeri',sv:'Azerbajdzjanska',it:'Azero',ja:'アゼルバイジャン語',pt:'Azerbaijano',en:'Azerbaijani',tr:'Azerice',ru:'Азербайджанский',fr:'Azéri',de:'Aserbaidschanisch',ku:'Azerî',az:'Azərbaycan_dili'})[edition]||'');link.target='_blank';link.rel='noopener';sources.append(document.createTextNode('mənbə: '),link,document.createTextNode((info.source.via==='mediawiki'?'':' · Kaikki')+' · CC BY-SA 4.0'));}
+ const methodNotice={'traffic-law':'Yol hərəkəti haqqında qanundakı işlənmə · Road traffic law usage','phrase-usage':'Söz birləşməsinin işlənməsinə əsaslanan izah · Explained from usage','scripture-context':'Müqəddəs Kitabdakı işlənməyə əsaslanan izah · Explained from Biblical usage',paraphrase:'Mənbələr əsasında süni intellekt dəstəyi ilə yazılmış izah · AI-assisted explanation based on the cited sources',derivation:'İzahlı lüğətin törəmə qeydi əsasında · from the dictionary’s derivation note',['cross-reference']:'İzahlı lüğətin istinadı əsasında · from the dictionary’s cross-reference',rule:'Qayda ilə qurulub · rule-based definition from the base word',authored:'Süni intellektlə yazılıb · AI-written · yoxlanılmalıdır / needs review',meaning:'Mənası süni intellektlə yazılıb · AI-written meaning · yoxlanılmalıdır / needs review'}[teachingSense&&info.focus?(primaryRefs?.length?'paraphrase':'authored'):n.definitionMethod];
  if(methodNotice){if(sources.childNodes.length)sources.append(document.createTextNode(' · '));sources.append(html('span','translation-notice',methodNotice+(n.definitionConfidence==='low'?' · yoxlanılmalıdır / needs review':'')));if(n.definitionBase&&model.byWord.has(n.definitionBase)){const b=html('button','meaning-base',n.definitionBase);b.onclick=()=>select(model.byWord.get(n.definitionBase));sources.append(document.createTextNode(n.definitionMethod==='cross-reference'?' bax: ':' əsas söz: '),b);}}
  if(n.special?.length){
   sources.append(document.createTextNode(sources.childNodes.length?' · məna araşdırması: ':'Məna araşdırması: '));
@@ -685,6 +688,14 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
    if(contextual.suggestion)hints.set(node,contextual.suggestion.replace(/[.!?…]+$/u,''));
    else hints.delete(node);
    readings.set(node,contextual.sense);
+  }
+  const alt=contextual.alternateReading;
+  const other=alt&&model.byWord.get(alt.word);
+  if(other&&!other.personalEdit&&(!atlasWordFilter||atlasWordFilter(other))){
+   state.searchItems=state.searchItems.filter(n=>n!==other);
+   state.searchItems.splice(exact||state.searchItems[0]===node?1:0,0,other);
+   hints.delete(other);
+   readings.set(other,alt.sense);
   }
  }
  const englishQuery=heldEnglish?.word===query;

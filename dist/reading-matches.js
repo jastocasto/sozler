@@ -114,6 +114,18 @@ const frames=[
  ['yükləmək','download','download','downloaded',[['faylı','the file'],['faylı internetdən','the file from the internet'],['şəkli internetdən','the photo from the internet']]],
  ['yükləmək','upload','upload','uploaded',[['faylı sayta','the file to the website'],['şəkli sayta','the photo to the website'],['sənədi serverə','the document to the server']]],
 
+ ['açmaq',null,'open','opened',[
+  ['faylı','the file'],['sənədi','the document'],['qovluğu','the folder']]],
+ ['göndərmək',null,'send','sent',[
+  ['faylı','the file'],['faylı mənə','me the file',0],['videonu','the video'],['videonu mənə','me the video',0],
+  ['şəkli','the photo'],['sənədi','the document'],['mesajı','the message']]],
+ ['silmək',null,'delete','deleted',[
+  ['videonu','the video'],['faylı','the file'],['mesajı','the message'],['şəkli','the photo']]],
+ ['silmək',null,'wipe','wiped',[['masanı','the table'],['lövhəni','the board'],['pəncərəni','the window']]],
+ ['çəkmək',null,'record','recorded',[['video','a video'],['videonu','the video']]],
+ ['çəkmək',null,'take','took',[['şəkil','a photo'],['şəkli','the photo']]],
+ ['yararlanmaq',null,'benefit','benefited',[
+  ['bu imkandan','from this opportunity'],['bu xidmətdən','from this service'],['təcrübəndən','from your experience']]],
  ['salam vermək',null,'say','said',[
   ['salam','hello'],...recipients.map(([az,en,i])=>[az+' salam','hello to '+en,i])]],
  ['salamını almaq',null,'return','returned',[
@@ -125,11 +137,17 @@ const frames=[
   ...recipients.map(([az,en,i])=>[az+' salamımı','my regards to '+en,i])]],
  ['qaçırmaq','transport','miss','missed',[
   ['avtobusu','the bus'],['son avtobusu','the last bus'],['qatarı','the train'],
-  ['son qatarı','the last train'],['təyyarəni','the plane'],['reysi','the flight']]],
+  ['son qatarı','the last train'],['təyyarəni','the plane'],['reysi','the flight'],
+  ['səhər qatarını','the morning train'],['son reysi','the last flight'],
+  ['reysimi','my flight'],['reysini','your flight'],['reysimizi','our flight'],['reyslərini','their flight'],
+  ['reysinizi','your flight'],['avtobusunuzu','your bus'],['qatarınızı','your train'],
+  ['avtobusumu','my bus'],['avtobusunu','your bus'],['avtobusumuzu','our bus'],['avtobuslarını','their bus'],
+  ['qatarımı','my train'],['qatarını','your train'],['qatarımızı','our train'],['qatarlarını','their train']]],
  ['qaçırmaq','opportunity','miss','missed',[
-  ['fürsəti','the opportunity'],['bu fürsəti','this opportunity'],['şansı','the chance'],['bu şansı','this chance']]],
+  ['fürsəti','the opportunity'],['bu fürsəti','this opportunity'],['şansı','the chance'],['bu şansı','this chance'],
+  ['imkanı','the opportunity'],['bu imkanı','this opportunity'],['şansımı','my chance'],['şansımızı','our chance']]],
  ['qaçırmaq','attention','overlook','overlooked',[
-  ['bu detalı gözdən','this detail'],['bunu gözdən','this'],['səhvi gözdən','the mistake']]],
+  ['bu detalı gözdən','this detail'],['bunu gözdən','this'],['səhvi gözdən','the mistake'],['bir detalı gözdən','a detail'],['vacib bir detalı gözdən','an important detail']]],
  ['yaymaq','spread','spread','spread',[['xəbəri','the news'],['bu xəbəri','this news'],['şayiəni','the rumor']]],
  ['yaymaq','roll','roll','rolled',[['xəmiri','out the dough']]],
  ['yaymaq','broadcast','broadcast','broadcast',[['oyunu','the game'],['verilişi','the show']]],
@@ -455,6 +473,24 @@ function numberPair(text,lang){
  }
  return amounts[lang].get(text);
 }
+// Haradasa marks an estimate immediately before a quantity. Don't let
+// "about" in "talk about ..." displace its normal topic reading.
+function approximateTime(body,lang,end){
+ if(end.includes('?'))return;
+ const key=lang==='az'?azKey(body):enKey(body);
+ const match=lang==='az'
+  ?/^haradasa ([a-z0-9-]+(?: [a-z]+)?) (saniye|deqiqe|saat|gun|hefte|ay|il)( evvel| qalib)?$/u.exec(key)
+  :/^(?:about|approximately|around) ([a-z0-9-]+) (seconds?|minutes?|hours?|days?|weeks?|months?|years?)( ago| left)?$/u.exec(key);
+ if(!match)return;
+ const count=numberPair(match[1],lang);
+ if(!count||count.n<1)return;
+ const unit=durations.find(([az,en])=>match[2]===(lang==='az'?azKey(az):en+(count.n===1?'':'s')));
+ if(!unit)return;
+ const ago=[' evvel',' ago'].includes(match[3]),left=[' qalib',' left'].includes(match[3]);
+ const az='haradasa '+count.az+' '+unit[0]+(ago?' əvvəl':left?' qalıb':'');
+ const en='about '+count.en+' '+unit[1]+(count.n===1?'':'s')+(ago?' ago':left?' left':'');
+ return final({word:'haradasa',sense:'approx'},az,en,end);
+}
 function duration(body,lang,end){
  if(end.includes('?'))return;
  const key=lang==='az'?azKey(body):enKey(body);
@@ -601,15 +637,68 @@ function phraseIndex(lang){
   if(candidate)return {...candidate,suggestion:candidate[lang]+end};
  };
 }
+// Use the productive grammar to validate a repair, without enumerating every
+// combination of tense, person and object. Alter one interior spelling only.
+// Never edit the agreement or negation on a conjugated verb. The surrounding
+// words must still form an entire sentence in the original order.
+const repairIndex={};
+function frameRepair(body,lang,end){
+ const parts=body.split(' ');
+ if(parts.length<2||parts.length>10)return;
+ prepare();
+ const fold=lang==='az'?azKey:enKey;
+ if(!repairIndex[lang]){
+  const byInitial=new Map(),known=new Set();
+  function register(text,stem=false){
+   for(const word of fold(text).split(' ')){
+    known.add(word);
+    if(!/^[a-z]{5,}$/u.test(word))continue;
+    if(!byInitial.has(word[0]))byInitial.set(word[0],new Map());
+    byInitial.get(word[0]).set(word,{word,stem});
+   }
+  }
+  for(const [verb,,inf,past,pairs] of frames){
+   for(const [az,en] of pairs)register(lang==='az'?az:en);
+   if(lang==='az')register(verb.split(' ').at(-1).slice(0,-3),true);
+   else{register(inf);register(past);}
+  }
+  repairIndex[lang]={byInitial,known};
+ }
+ const {byInitial,known}=repairIndex[lang];
+ let answer;
+ for(const [i,part] of parts.entries()){
+  const token=fold(part);
+  if(!/^[a-z]{5,}$/u.test(token)||known.has(token)||forms.has(token)||i&&/^\p{Lu}/u.test(part))continue;
+  const options=byInitial.get(token[0]);
+  if(!options)continue;
+  for(const {word,stem} of options.values()){
+   // Only the stem of an Azerbaijani predicate is eligible, with its whole
+   // ending carried through verbatim. Object forms keep their last two letters.
+   const base=stem?token.slice(0,word.length):token;
+   const finalSwap=stem&&token.length>base.length&&base===word.slice(0,-2)+word.at(-1)+word.at(-2);
+   if(!finalSwap&&!slip(base,word)||lang==='az'&&!stem&&token.slice(-2)!==word.slice(-2))continue;
+   const fixed=word+token.slice(base.length);
+   if(stem&&!forms.has(fixed))continue;
+   const corrected=parts.slice();
+   corrected[i]=fixed;
+   const item=translate(corrected.join(' '),lang,end);
+   if(!item||!item.word)continue;
+   if(answer&&(item.az!==answer.az||item.en!==answer.en||item.sense!==answer.sense))return;
+   answer={...item,suggestion:item[lang]};
+  }
+ }
+ return answer;
+}
 const phraseIndexes={};
 function phraseMatch(body,lang,end,correct){
  if(body.length>110||!['az','en'].includes(lang))return;
  const find=phraseIndexes[lang]??=phraseIndex(lang);
  const item=find(body,end,correct);
  if(item)return {...item,az:item.az+end,en:item.en+end};
+ if(correct)return frameRepair(body,lang,end);
 }
 function translate(body,lang,end=''){
- const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||duration(body,lang,end);
+ const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||approximateTime(body,lang,end)||duration(body,lang,end);
  if(match)return match;
  if(!body.includes(' ')||body.length>110)return;
  prepare();
@@ -668,7 +757,10 @@ function translate(body,lang,end=''){
   else english=pronoun+' '+(v.tense==='past'?item.past:item.inf);
   const lead=(explicit||afterTime)?subjectPrefix(v.i,additive,item.target===undefined||explicit&&when):'';
   const time=when?when[0]+' ':'';
-  return final(item,(afterTime?time+lead:lead+time)+item.az+' '+v.verb,english+' '+item.en+(additive?' too':'')+(when?' '+when[1]:''),end);
+  // The possessive and accusative in reysini / qatarını / avtobusunu
+  // can refer to the listener or a third person. Prefer the subject's trip.
+  const object=v.i===2&&item.sense==='transport'?item.en.replace(/^your /u,'their '):item.en;
+  return final(item,(afterTime?time+lead:lead+time)+item.az+' '+v.verb,english+' '+object+(additive?' too':'')+(when?' '+when[1]:''),end);
  }
  let s=key.replace(/ (did|do|does|could)n't /u,' $1 not ').replace(/ can(?:not|'t) /u,' can not ').replace(/ won't /u,' will not ')
   .replace(/^(i|we|you|they|he|she)'ll /u,'$1 will ');
@@ -698,7 +790,8 @@ function translate(body,lang,end=''){
   const base=aux?inf:tense==='past'?past:i===2?third:inf;
   if(!predicate.startsWith(base+' '))continue;
   const arg=predicate.slice(base.length+1);
-  const pair=pairs.find(([,en,target])=>en===arg&&target!==i);
+  const object=i===2&&sense==='transport'?arg.replace(/^(?:his|her|their) /u,'your '):arg;
+  const pair=pairs.find(([,en,target])=>en===object&&target!==i);
   if(!pair||pair[2]===i)continue;
   const form=request?'ability_aorist':ability?'ability_'+tense:tense;
   const verb=conjugate(word.split(' ').at(-1).slice(0,-3),form,polite?4:i,negative);
@@ -731,7 +824,12 @@ function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
  if(raw.length<3||raw.length>110||/[\n\r]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
- const phrase=phraseMatch(body,'az',end,false)||phraseMatch(body,'en',end,false);
+ // Retain both directions for homographs such as file (fillet) and
+ // English file (fayl). The menu keeps the literal headword first.
+ const literal=phraseMatch(body,'az',end,false);
+ const english=phraseMatch(body,'en',end,false);
+ if(literal&&english&&literal.word!==english.word)return {...literal,alternateReading:english};
+ const phrase=literal||english;
  if(phrase||body.length<4)return phrase;
  searchIndex??=buildIndex();
  return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end)||

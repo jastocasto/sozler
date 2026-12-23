@@ -205,3 +205,35 @@ planşet|board@noun|Xəritə və ya çertyoj çəkmək üçün lövhə.|drawing 
 vip|guest@noun|Xüsusi diqqət və xidmət göstərilən şəxs.|VIP, very important person
 südü|object@form|İçilən və ya istifadə edilən müəyyən südü bildirir.|the milk (as the object)|Südü soyuducuya qoydum.|I put the milk in the fridge.
 südü|possession@form|Nəyin və ya kimin südü olduğunu bildirir.|milk from a particular source|Keçi südü alırıq.|We buy goat’s milk.
+haradasa|place@adverb|Dəqiq bilinməyən bir yerdə.|somewhere|Açarı haradasa qoymuşam.|I left the key somewhere.
+haradasa|approx@adverb|Miqdarı və ya vaxtı təxmini bildirir.|about, approximately|Yol haradasa iyirmi dəqiqə çəkir.|The trip takes about twenty minutes.
+müddətcə|while@phrase|«Olduğu müddətcə» kimi ifadələrdə bir halın davam etdiyi vaxtı və ya şərti bildirir.|as long as, for as long as|Vaxtım olduğu müddətcə sənə kömək edəcəyəm.|I’ll help you as long as I have time.
+müddətcə|duration@adverb|Davam etdiyi vaxta görə.|in terms of duration|İkinci hissə müddətcə daha qısadır.|The second part is shorter in duration.
+tərkibli|containing@adjective|İçində deyilən maddə və ya hissə olan.|containing, made up of|Bu, bitki tərkibli şampundur.|This is a plant-based shampoo.
+tərkibli|composition@adjective|Hissələrinin sayına və ya növünə görə müəyyən xüsusiyyəti olan.|of a particular composition|Müxtəlif tərkibli qruplar yaratdıq.|We formed groups with different mixes of people.
+gərginlikli|voltage@adjective|Elektrik xəttinin və ya cihazın müəyyən gərginlik altında olduğunu bildirir.|with a specified voltage|Buradan yüksək gərginlikli xətt keçir.|A high-voltage line runs through here.
+kordon|barrier@noun|Keçidi məhdudlaşdırmaq üçün sıra ilə düzülən mühafizəçilər və ya polislər.|cordon, line of guards|Polis binanın ətrafında kordon yaratdı.|The police formed a cordon around the building.
+pleyer|audio@noun|Musiqi və başqa səs yazılarını dinləmək üçün cihaz və ya proqram.|audio player|Pleyerin səsini azaltdım.|I turned down the volume on the audio player.
+komiks|comic@noun|Hadisələrin ardıcıl şəkillər və adətən qısa yazılarla danışıldığı hekayə.|comic, comic strip|Uşaq komiks oxuyur.|The child is reading a comic.
+trenajor|fitness@noun|Müəyyən hərəkətləri təkrar edib əzələləri işlətmək üçün qurğu.|exercise machine|Zalda yeni trenajor var.|There’s a new exercise machine at the gym.
+trenajor|simulator@noun|Real şəraiti təqlid edərək bacarıqları məşq etməyə imkan verən qurğu.|simulator|Pilotlar uçuş trenajorunda məşq edirlər.|Pilots train on a flight simulator.
+institusional|institutions@adjective|Qurumların təşkili, qaydaları və fəaliyyəti ilə bağlı.|institutional|Hesabatda institusional dəyişikliklərdən danışılır.|The report discusses institutional changes.
+separatçı|secession@noun|Bir ərazinin mövcud dövlətdən ayrılmasını müdafiə edən şəxs.|separatist
+konsentrasiya|amount@noun|Müəyyən həcmdə və ya kütlədə olan maddənin miqdarı, qatılıq.|concentration of a substance|Havada tozun konsentrasiyası artıb.|The concentration of dust in the air has increased.
+konsentrasiya|focus@noun|Diqqətin bir işə yönəlməsi, cəmləşməsi.|concentration, focus
+rami|plant@noun|Gövdəsindən möhkəm lif alınan bitki.|ramie, a fiber plant
+paralimpiya|games@adjective|Əlilliyi olan idmançıların iştirak etdiyi Paralimpiya Oyunları ilə bağlı.|Paralympic|O, paralimpiya çempionudur.|They are a Paralympic champion.
+diskvalifikasiya|sport@noun|Qaydanı pozan idmançının yarışdan kənarlaşdırılması və ya müəyyən müddət yarışmaq hüququndan məhrum edilməsi.|disqualification from competition|Futbolçu iki oyunluq diskvalifikasiya aldı.|The footballer received a two-match suspension.
+diskvalifikasiya|professional@noun|Müəyyən işlə məşğul olmaq hüququndan məhrum edilmə.|professional disqualification
+mikroavtobus|bus@noun|Az sayda sərnişin daşıyan kiçik avtobus.|minibus|Kəndə mikroavtobusla getdik.|We went to the village by minibus.
+pasiyent|patient@noun|Müayinə, məsləhət və ya müalicə üçün tibb işçisinə müraciət edən şəxs.|patient|Həkim növbəti pasiyenti çağırdı.|The doctor called the next patient.
+aviareys|flight@noun|Təyyarənin müəyyən marşrut üzrə uçuşu.|flight|Səhərki aviareys ləğv olundu.|The morning flight was canceled.
+dezinformasiya|mislead@noun|İnsanları çaşdırmaq üçün qəsdən yayılan yanlış məlumat.|disinformation|Bu xəbər dezinformasiyadır.|This news report is disinformation.
+yayımlanma|publication@noun|Mətnin, verilişin və ya başqa materialın oxucuya və ya tamaşaçıya çatdırılması.|publication, broadcast|Məqalənin yayımlanma tarixini yoxladım.|I checked the article’s publication date.
+kola|drink@noun|Adətən tünd rəngli, qazlı şirin içki.|cola|Bir stəkan kola istədim.|I asked for a glass of cola.
+kola|bush@form|«Kol» sözünün yönlük halı. Hərəkətin kola doğru olduğunu bildirir.|to a bush, onto a bush|Quş kola qondu.|The bird landed on a bush.
+ağacəkmə|planting@noun|Tingləri torpağa basdırıb ağac yetişdirmə işi.|tree planting|Ağacəkmə aksiyasına qatıldıq.|We joined a tree-planting campaign.
+fanat|supporter@noun|Bir komandanı, sənətçini və ya məşğuliyyəti çox sevən, ona ürəkdən bağlı olan adam.|devoted fan, enthusiast|Qardaşım futbol fanatıdır.|My brother is a big football fan.
+fanat|extreme@noun|Bir fikrə ölçüsüz dərəcədə bağlı olan adam.|fanatic
+görünməmiş|unprecedented@adjective|İndiyədək rast gəlinməyən, misli olmayan.|unprecedented|Görünməmiş bir hadisə baş verdi.|Something unprecedented happened.
+görünməmiş|unseen@form|Hələ gözə dəyməmiş, üzə çıxmamış.|not yet seen|Günəş görünməmiş yola düşdük.|We set off before the sun came into view.

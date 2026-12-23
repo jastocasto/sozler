@@ -12,12 +12,12 @@ const read=name=>fs.readFileSync('scripts/content/verification/ranked-'+name+'.t
  let checked=0;
  async function check(word,sense,source,lang,answer){
   const hit=search(source);
-  // Both languages spell fiber the same way. Kainat opens the literal
+  // Both languages use file and fiber. Kainat opens the literal
   // Azerbaijani word first. Translation uses the selected source language.
-  if(source!=='fiber'||lang!=='en'){
+  if(!['fiber','file'].includes(source)||lang!=='en'){
    assert.equal(hit?.word,word,source);
    assert.equal(hit?.sense,sense,source);
-  }else assert.equal(hit?.word,'fiber');
+  }else assert.equal(hit?.word,source);
   const result=readMessage(source,lang);
   assert.equal(result?.word,word,source);
   assert.equal(result?.sense,sense,source);

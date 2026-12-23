@@ -86,5 +86,33 @@
   "collection": {
     "title": "Açıq mətn korpusu · others.txt",
     "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/sentences/others.zip"
+  },
+  "news1": {
+    "title": "Azərbaycan dilində xəbər mətnləri · I",
+    "url": "https://github.com/NijatZeynalov/Federated-Learning-for-News-Categorization/blob/ece3d7aa368b3f9c112e403e65f9cddd72436f23/data/client_1.csv"
+  },
+  "news2": {
+    "title": "Azərbaycan dilində xəbər mətnləri · II",
+    "url": "https://github.com/NijatZeynalov/Federated-Learning-for-News-Categorization/blob/ece3d7aa368b3f9c112e403e65f9cddd72436f23/data/client_2.csv"
+  },
+  "wiki": {
+    "title": "Azərbaycan dilində ensiklopedik cümlələr",
+    "url": "https://github.com/damirci/azerbaijani-sentences-dataset/blob/47c9071a75f0fa7f71b61898f08c2f6fbc7fa255/wiki.az.txt"
+  },
+  "proc": {
+    "title": "Nazirlər Kabineti · satınalma predmetlərinin təsnifatı",
+    "url": "https://github.com/lexifina/azerbaijan-sublaws/blob/d53d2c0dc13cd52a37dec4c53da20b9ff14f36ab/cabinet-decision/56039/title.md"
+  },
+  "tariff": {
+    "title": "Nazirlər Kabineti · xarici iqtisadi fəaliyyətin mal nomenklaturası",
+    "url": "https://github.com/lexifina/azerbaijan-sublaws/blob/d53d2c0dc13cd52a37dec4c53da20b9ff14f36ab/cabinet-decision/37035/title.md"
+  },
+  "science": {
+    "title": "«Elm haqqında» qanun · maddə 1",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2016/271-VQ/madde-1.md"
+  },
+  "invest": {
+    "title": "«İnvestisiya fəaliyyəti haqqında» qanun · maddə 1",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2022/551-VIQ/madde-1.md"
   }
 }

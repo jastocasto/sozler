@@ -10,7 +10,8 @@ const assert=require('node:assert/strict');
  const later=new Set(require('node:fs').readFileSync('scripts/content/verification/ranked-usage.tsv','utf8')
   .split('\n').map(row=>row.split('|')[4]).filter(Boolean));
  const batch=examples.filter(row=>!later.has(row[2])).filter(([word])=>words.has(word));
- assert.equal(batch.length,85);
+ assert.equal(batch.filter(([w,id])=>w!=='qaçırmaq'||id!=='smuggle').length,85);
+ assert(batch.some(([w,id])=>w==='qaçırmaq'&&id==='smuggle'));
  for(const [word,id,az,en] of batch){
   const match=everyday(az,'az');
   assert.equal(match?.word,word,az);
@@ -48,5 +49,5 @@ const assert=require('node:assert/strict');
  for(const s of ['Mən avtobusu qaçırdıq.','Avtobusu qaçırdım, amma taksi tutdum.','Bu xəbəri yaydım. Bəs sən?', 'Sən dünən qatarı qaçıracaqsan.'])assert(!everyday(s,'az'),s);
  for(const s of ['We missed the bus and went home.','We did missed the bus.','They missed their uncle.','I missed the bus tomorrow.'])assert(!everyday(s,'en'),s);
  assert.equal((await translateDetailed('Dunen qatari qachirdim. Xemiri yaydiq.\n\nSenin ucun darixiram.','az')).text,'I missed the train yesterday. We rolled out the dough.\n\nI miss you.');
- console.log('85 readings, transport vs emotion, clause agreement, tense, time, spelling and multi-sentence boundaries passed.');
+ console.log(batch.length,'readings, transport vs emotion, clause agreement, tense, time, spelling and multi-sentence boundaries passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

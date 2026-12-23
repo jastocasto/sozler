@@ -26,8 +26,11 @@ const cases=require('../dist/case-sentences.js');
  const later=new Set(require('node:fs').readFileSync('scripts/content/verification/ranked-usage.tsv','utf8')
   .split('\n').map(row=>row.split('|')[4]).filter(Boolean));
  const added=examples.filter(row=>!later.has(row[2])).filter(row=>batch.has(row[0]));
- // The original 87 readings plus the subsequently documented ad-san sense.
- assert.equal(added.filter(([w])=>w!=='san').length,87);
+ // Keep the original readings and verify the additional senses separately.
+ const additions=new Set(['liqa|face','şi|shea','şi|surname']);
+ const original=added.filter(([w,id])=>w!=='san'&&!additions.has(w+'|'+id));
+ assert.equal(original.length,87);
+ for(const key of additions)assert(added.some(([w,id])=>w+'|'+id===key),key);
  assert.deepEqual(added.filter(([w])=>w==='san').map(row=>row[2]),['O, sənəti ilə ad-san qazandı.']);
  for(const [,,az,en] of added){
   assert.equal(everyday(az,'az')?.en,en,az);
