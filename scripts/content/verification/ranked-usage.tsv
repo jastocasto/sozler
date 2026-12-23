@@ -16,7 +16,7 @@ tunc|bronze@noun|Misin adətən qalayla qarışığından alınan xəlitə.|bron
 tunc|age@phrase|«Tunc dövrü» insanların tunc alətlərdən geniş istifadə etdiyi tarixi dövrdür.|Bronze Age (Tunc dövrü)|Bu alət Tunc dövrünə aiddir.|This tool dates from the Bronze Age.
 fiber|optics@noun|Rabitədə işıq siqnalını ötürən nazik şüşə və ya plastik tel, optik lif.|optical fiber, optical fibre|Evə fiber internet çəkdirdik.|We had fiber internet installed at home.
 fiber|material@noun|Materialdan danışanda ip kimi nazik hissə. Ümumi qarşılığı «lif»dir.|fiber, fibre (material)|Optik lif işıq siqnalını ötürür.|Optical fiber carries a light signal.
-bun|distress@noun|Dastan dilindəki «bunlu» (dərdli) sözü ilə əlaqələndirilir. Ehtimal olunan mənası dərd, sıxıntıdır.|distress, grief (probable literary sense)|Köhnə mətndə «bun» sözü işlənib.|The old text uses the word “bun”.
+bun|distress@noun|Dastan dilindəki «bunlu» (dərdli) sözü ilə əlaqələndirilir. Ehtimal olunan mənası dərd, sıxıntıdır.|distress, grief (probable literary sense)|«Bun» və «bunlu» eyni kökdəndirmi?|Do “bun” and “bunlu” share a root?
 bunlu|distressed@adjective|Dastan dilində dərdli, qayğı içində olan.|troubled, distressed (literary)|Dastanda ata bunlu idi.|In the epic the father was distressed.
 osman|fish@noun|Bəzi şirin su balıqlarına verilən ad. Şəxs adı kimi böyük hərflə yazılır.|osman (freshwater fish)|Osman balıq adıdır.|Osman is a fish name.
 osman|person@noun|Böyük hərflə yazılanda kişi adı kimi də işlənir.|Osman (given name)|Osman bizə zəng etdi.|Osman called us.
@@ -467,7 +467,7 @@ hidra|monster@noun|Yunan mifologiyasında Heraklın öldürdüyü çoxbaşlı ə
 hidra|stars@noun|Göyün cənub hissəsində yerləşən uzun bir bürcün adı.|Hydra, the constellation
 mövlud|birth@noun|İslam ənənəsində Məhəmməd peyğəmbərin doğumunun anıldığı gün və ya mərasim.|Mawlid, celebration of the Prophet Muhammad’s birth
 mövlud|poem@noun|Məhəmməd peyğəmbərin doğumu haqqında yazılmış dini şeir və ya əsər.|poem commemorating the Prophet’s birth
-başcı|spelling@noun|Rəhbər mənasında ədəbi dildə «başçı» yazılır. «Başcı» yazılışına ehtiyatla yanaşmaq lazımdır.|leader, usually spelled başçı
+başcı|spelling@noun|Rəhbər mənasında «başçı» sözünün qeyri-standart yazılışı. Düzgün forma «ailə başçısı»dır.|leader, usually spelled başçı
 tetra|fish@noun|Cənubi Amerika və Afrikada müxtəlif növləri olan, akvariumlarda da saxlanılan kiçik şirin su balığı.|tetra, an aquarium fish
 tetra|bird@noun|Bəzi zooloji mətnlərdə quş adı kimi də işlənir.|a bird name in zoological writing
 lük|opening@noun|Yeraltı xəttə və ya quyuya enmək üçün qapaqla örtülən giriş. «Lyuk» yazılışına da rast gəlinir.|manhole, access hatch
@@ -482,3 +482,19 @@ karen|people@noun|Əsasən Myanmada yaşayan karen xalqının nümayəndəsi.|a 
 liv|people@noun|Latviyanın yerli xalqlarından biri olan, Baltikyanı fin xalqları qrupuna aid livlərin nümayəndəsi.|a member of the Livonian people
 ant|people@noun|Erkən orta əsrlərdə Şərqi Avropada yaşamış və tarixi mənbələrdə antlar adı ilə tanınan tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal group
 göstərişli|instruction@adjective|Müəyyən hərəkətin necə yerinə yetirilməli olduğunu bildirən göstəriş ehtiva edən. Hüquqi mətndə «imperativ göstərişli» məcburi qayda qoyan deməkdir.|prescriptive, containing a directive
+spin|particle@noun|Elektron kimi zərrəciklərə xas daxili impuls momenti. Cismin öz oxu ətrafında adi fırlanmasından fərqlənir.|spin, the intrinsic angular momentum of a particle
+tramp|ship@noun|Daimi marşrutu və cədvəli olmayan, yük sifarişlərinə əsasən səfər edən gəmi.|tramp ship, a cargo vessel without a fixed route
+tramp|name@noun|İngiliscə Trump soyadının Azərbaycan dilində yazılışı.|Trump, a surname
+report|exchange@noun|Birjada bağlanmış müddətli əqdin icra vaxtının uzadılması ilə bağlı əməliyyat.|a stock exchange carryover transaction
+report|agency@noun|«Report» Azərbaycan xəbər agentliklərindən birinin adıdır.|Report, an Azerbaijani news agency
+atlant|column@noun|Memarlıqda binanın bir hissəsini sütun kimi saxlayan kişi heykəli.|atlas, a supporting male figure in architecture
+atlant|neck@noun|Kəlləni saxlayan birinci boyun fəqərəsi.|atlas, the first cervical vertebra
+atlant|ocean@phrase|«Atlant okeanı» Avropa və Afrika ilə Amerika qitələri arasında yerləşən okeanın adıdır.|the Atlantic Ocean
+gibbs|unit@noun|Səthdə maddə artığını ifadə edən köhnə vahid. Bir kvadratmetrə bir mikromola bərabərdir.|gibbs, a unit of surface excess
+gibbs|energy@phrase|«Gibbs enerjisi» termodinamikada sabit temperatur və təzyiqdə prosesin özbaşına gedib-getməyəcəyini müəyyən etməyə kömək edən kəmiyyətdir.|Gibbs free energy
+petroleum|oil@noun|İngiliscə petroleum sözünün Azərbaycan dilində qarşılığı neftdir.|petroleum, crude oil
+petroleum|company@phrase|«British Petroleum» şirkətin ingiliscə adıdır. Qısaca BP yazılır.|British Petroleum, BP
+qrin|golf@noun|Qolf meydançasında çuxurun ətrafında otun çox qısa biçildiyi sahə.|putting green
+qrin|card@phrase|«Qrin kart» ABŞ-də daimi yaşamaq hüququnu təsdiqləyən sənədin danışıq dilindəki adıdır. «Qrin kard» yazılışı da işlənir.|green card, a US permanent resident card
+porto|drink@noun|Portuqaliyada istehsal olunan tündləşdirilmiş şərab, portveyn.|port wine
+porto|city@noun|Portuqaliyanın şimalında şəhər.|Porto, a city in Portugal

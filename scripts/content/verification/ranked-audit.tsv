@@ -92,7 +92,7 @@
 2679|fahişə|compare|2.169|Pul qarşılığında cinsi xidmət göstərən şəxs. Söz təhqir kimi də işlənə bilər.|prostitute (can be derogatory)
 2691|gedəcək|form|2.224 grammar|Gələcəkdə bir yerə yollanacağını bildirir.|will go, is going to go
 2696|çatdırılmaq|compare|1.451|Bir əşyanın ünvanına və ya alıcısına aparılması.|to be delivered
-2705|bun|draft|ort:10080 epic:649 tdk:12974|İnsanı sıxan daxili narahatlıq, sıxıntı.|distress or a feeling of inward oppression
+2705|bun|draft|epic:649 tdk:12974|İnsanı sıxan daxili narahatlıq, sıxıntı.|distress or a feeling of inward oppression
 2711|özünüz|form|ma:26349 3.560 grammar|Hörmətlə müraciət edilən şəxsin işi şəxsən gördüyünü vurğulayır.|yourself (polite)
 2720|ixtisaslaşmış|form|2.511 grammar|Müəyyən sahədə xüsusi bilik və təcrübə qazanmış, həmin sahəyə yönəlmiş.|specialized, specializing in
 2727|avroviziya|compare|new:1301|Avropa Yayım İttifaqının təşkil etdiyi beynəlxalq mahnı müsabiqəsinin qısa adı.|Eurovision, the Eurovision Song Contest
@@ -364,7 +364,7 @@
 4245|şəffaflıq|compare|4.202|İşığı keçirmə və ya işlərin açıq aparılması xüsusiyyəti.|transparency, transparence
 4250|psixoloq|compare|3.625|İnsan davranışını və psixi prosesləri öyrənən mütəxəssis.|psychologist
 4251|xoşagəlməz|compare|2.476|Narahatlıq və ya narazılıq doğuran.|disagreeable, unpleasant
-4256|psix|draft||Dəli.|madman
+4256|psix|compare|ort:56953 psixExample:60 psixMusic:601|Dəli.|madman
 4260|vakuum|compare|4.460|Maddənin, xüsusən qazın, çox seyrək olduğu mühit.|a vacuum, a space containing very little matter
 4264|icraiyyə|compare|ma:5231|İcra hakimiyyəti.|executive
 4270|aşkarlanmaq|compare|detected:6 wiki:10033|Gizli və ya naməlum ikən üzə çıxmaq.|to be revealed
@@ -409,7 +409,7 @@
 4431|marşal|compare|3.292|Ordunun ən yüksək hərbi rütbəsi.|marshal
 4437|bitmə|compare|1.325|Sona çatma, yaxud toxumdan cücərib çıxma.|ending or sprouting
 4447|yarımfinal|compare|4.540|Finala çıxan iştirakçıları müəyyən edən yarış mərhələsi.|semi-final
-4448|tramp|research||Müəyyən marşrutu olmayan yük gəmisi.|tramp steamer
+4448|tramp|draft||Müəyyən marşrutu olmayan yük gəmisi.|tramp steamer
 4466|məskunlaşma|compare|wiki:38|Bir yerdə yaşamağa başlayıb orada yerləşmə.|settling.
 4469|çevirici|compare|tariff:16202|Çevirən qurğu.|converter
 4475|şablon|compare|4.180|Nümunə kimi istifadə olunan hazır forma və ya qəlib.|Template.
@@ -573,7 +573,7 @@
 5283|səkkizinci|compare|4.77|Sırada yeddincidən sonra gələn.|eighth
 5287|sərgilənmək|compare|wiki:19090|Tamaşaçılara göstərilmək, nümayişə çıxarılmaq.|to be demonstrated
 5290|diplomatiya|compare|1.641|Dövlətlər arasında münasibətləri danışıqlarla idarə etmə sənəti.|diplomacy
-5310|report|research||Birjada möhlətli əqdin uzadılması.|contango (report)
+5310|report|draft||Birjada möhlətli əqdin uzadılması.|contango (report)
 5312|tektonik|compare|4.276|Yer qabığının quruluşuna və hərəkətlərinə aid.|tectonic
 5314|çəkic|compare|1.460|Mismar vurmaq kimi işlər üçün saplı zərbə aləti.|hammer
 5323|faktura|compare|2.170|Mal və xidmətin qiymətini göstərən hesab sənədi, həmçinin səthin teksturası.|an invoice, or the texture of a surface
@@ -664,7 +664,7 @@
 5706|tapılma|compare|4.266|İtmiş və ya axtarılan bir şeyin aşkar edilməsi.|being found
 5710|kordon|compare|news1:6630|Mühafizə zəncirli dəstəsi; sərhəd keçidi.|cordon
 5713|penis|compare|wiki:4964 proc:6024|Kişi və ya erkək heyvanın xarici cinsiyyət orqanı.|the external male reproductive organ
-5727|spin|research||Elementar hissəciyin daxili hərəkət miqdarı momenti.|spin
+5727|spin|compare|spinAz:42 spinTerm:18 spinTerm:22|Elementar hissəciyin daxili hərəkət miqdarı momenti.|spin
 5733|qurtaracaq|compare|3.219 grammar|Fel kimi bir işin bitəcəyini və ya kiminsə işi bitirəcəyini bildirir. İsim kimi bir şeyin sonu deməkdir.|will finish or will end, or, as a noun, the end of something
 5739|sanitar|compare|4.35|Sağlamlıq və gigiyena qaydalarına aid, həmçinin xəstəyə qulluq edən tibb işçisi.|sanitary or hygienic, also a medical orderly
 5741|genişzolaqlı|compare|news1:5265|Böyük həcmdə məlumat ötürə bilən rabitə bağlantısına aid.|broadband
@@ -723,7 +723,7 @@
 5967|doktrina|compare|1.660|Müəyyən sahədə əsas götürülən prinsiplər və baxışlar sistemi.|doctrine
 5974|pafos|compare|3.565|Coşqun ruh yüksəkliyi, ehtiras.|pathos, fervour
 5981|elxani|compare|top:10818|Elxanilər dövlətinə aid.|ilkhanid
-5984|atlant|research||Sütun yerinə işlənən kişi heykəli; birinci boyun fəqərəsi.|atlas, atlant
+5984|atlant|draft||Sütun yerinə işlənən kişi heykəli; birinci boyun fəqərəsi.|atlas, atlant
 5987|boşanmaq|compare|1.337|Nikah münasibətinə hüquqi olaraq son vermək.|to divorce, to get divorced
 5990|predmet|compare|new:6354 proc:47|Əşya, şey; tədris fənni; müzakirə və ya tədqiqat mövzusu.|object; school subject; topic
 5993|yarımmüdafiəçi|compare|4.541|Futbolda müdafiə ilə hücum arasında oynayan oyunçu.|midfielder
@@ -824,7 +824,7 @@
 6423|telefoniya|compare|news2:4062|Telefon rabitəsi.|telephony
 6426|ayar|compare|gtk:5525 kde:62|parametr|setting
 6429|üzgəc|compare|4.450|Balığın suda hərəkətinə kömək edən bədən üzvü.|fin, flipper
-6432|bum|draft||Qəfil yüksəliş, canlanma.|boom
+6432|bum|compare|oilUse:112 oilHistory:518|Qəfil yüksəliş, canlanma.|boom
 6435|yol-nəqliyyat|compare|news1:131|Yollar və onlarda hərəkət edən nəqliyyatla bağlı (yol-nəqliyyat hadisəsi).|road traffic (as in road accident)
 6438|inzibati-ərazi|compare|econ:1271|Ölkənin idarəetmə məqsədi ilə bölündüyü ərazi vahidləri ilə bağlı (inzibati-ərazi bölgüsü).|administrative-territorial
 6440|geopolitika|compare|geoPol:593|Dövlətlərin siyasətini coğrafi mövqe və ərazi ilə əlaqədə öyrənən sahə; belə siyasət.|geopolitics
@@ -1104,7 +1104,7 @@
 7682|fənni|compare|arab1:6747|Müəyyən elm və ya tədris fənninə aid olan.|relating to a subject of study
 7687|sertifikasiya|compare|az100:17|Məhsulun və ya xidmətin tələblərə uyğunluğunun təsdiqlənməsi.|certification
 7688|budi|compare|history:10762|Herodotun midiyalılar arasında göstərdiyi qədim tayfalardan biri.|the Budii, one of the ancient Median tribes listed by Herodotus
-7699|gibbs|research||Səthi adsorbsiya miqdarının kvadratmetrə bir mikromola bərabər vahidi.|a unit of surface excess equal to one micromole per square metre
+7699|gibbs|draft||Səthi adsorbsiya miqdarının kvadratmetrə bir mikromola bərabər vahidi.|a unit of surface excess equal to one micromole per square metre
 7705|dəlixana|compare|1.576|Psixiatriya xəstəxanası üçün köhnəlmiş, alçaldıcı danışıq sözü.|a dated and derogatory term for a psychiatric hospital
 7710|violonçel|compare|4.486|Oturaq vəziyyətdə çalınan iri, yaylı simli musiqi aləti.|cello
 7711|kruiz-kontrol|compare|new:4471|Avtomobilin sürətini sürücü pedala basmadan sabit saxlayan sistem.|cruise control
@@ -1142,7 +1142,7 @@
 7866|zəfəran|compare|4.651|Çiçəyin qurudulmuş dişicik ağızcıqlarından alınan ətirli ədviyyə.|saffron
 7873|kollagen|compare|new:4280|Dəri, sümük və digər birləşdirici toxumalara möhkəmlik verən zülal.|collagen, a structural protein in skin, bone and connective tissue
 7874|problemsiz|form|3.622 grammar|problem olmayan.|without problem
-7879|petroleum|research||Neft.|petroleum
+7879|petroleum|draft||Neft.|petroleum
 7881|müstəmləkəçilik|compare|3.432|Başqa əraziləri ələ keçirib siyasi və iqtisadi asılılıqda saxlama siyasəti.|colonialism
 7888|ünvanlamaq|compare|ntrex:1312|Məktuba, sənədə ünvan yazmaq; birinə yönəltmək.|to address
 7891|həvəslə|compare|an:4898|İstək və maraq göstərərək.|willingly
@@ -1193,7 +1193,7 @@
 8076|metafizika|compare|culture:4296|Varlıq, gerçəklik və onların əsas prinsipləri haqqında fəlsəfi araşdırma.|metaphysics, the branch of philosophy concerned with being and reality
 8079|makler|compare|new:4792|Birjada vasitəçi.|broker
 8081|sormaq|compare|4.138 ma:9835|əmmək|to suck
-8082|qrin|research||Qolfda çuxur ətrafında otu çox qısa biçilmiş sahə.|the putting green around a golf hole
+8082|qrin|draft||Qolfda çuxur ətrafında otu çox qısa biçilmiş sahə.|the putting green around a golf hole
 8086|gözəlçə|form|ma:4459 2.289 grammar|Gözəl qız.|pretty girl
 8091|kobudluq|compare|2.719|Nəzakətsiz davranış və ya səthin nahamarlığı.|rudeness; coarseness
 8094|rumlu|compare|culture:1173|rum olan.|having rum
@@ -1395,7 +1395,7 @@
 8886|tərləmək|compare|4.324|Dəridən tər ifraz etmək.|to sweat
 8889|təkəli|compare|top:3862|təkə olan.|having goat
 8892|Allah-taala|compare|history:18668|Uca Allah.|god Almighty
-8904|porto|research||Portveyn.|port wine
+8904|porto|draft||Portveyn.|port wine
 8907|mikroflora|compare|eco:13682|Müəyyən mühitdə (bağırsaqda, torpaqda və s.) yaşayan mikroorqanizmlərin məcmusu.|microflora
 8908|xına|compare|2.457|Dəriyə və saça rəng verən bitki mənşəli boya.|Henna
 8910|apostol|compare|wiki:45338 culture:530|Həvari.|apostle
@@ -1617,7 +1617,7 @@
 9785|blender|compare|new:1637|Qarışdırıcı mətbəx cihazı.|blender
 9799|homoseksuallıq|compare|use211:601|Öz cinsindən olan insanlara romantik və ya cinsi meyl.|homosexuality
 9802|küləkli|compare|2.775|Küləyin əsdiyi və ya tez-tez əsdiyi.|windy
-9805|başcı|draft|1.228 grammar|Lider|leader
+9805|başcı|compare|ort:6726 spellingVariant:35 spellingVariant:25 ma:1100|Lider|leader
 9810|tetra|draft||Akvariumlarda da saxlanılan, xarasinlərə aid kiçik şirin su balığı.|a tetra, a small freshwater characiform fish
 9816|cəlairi|compare|top:10818|Cəlairilər sülaləsinə aid.|jalayirid
 9819|registr|compare|3.641|Səsin diapazonu; qeydiyyat kitabı.|register

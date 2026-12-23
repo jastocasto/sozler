@@ -642,5 +642,57 @@
   "tetraRef": {
     "title": "Ensiklopedik mətn · neon tetra balığı",
     "url": "https://github.com/chapmanjacobd/wiki-welcome/blob/45baa1750c34e0e6f43b9e2bd419a74daa7140fa/articles/Neon_tetra.txt"
+  },
+  "oilUse": {
+    "title": "OPUS · azərbaycanca ensiklopedik nümunə · neft bumu",
+    "url": "https://github.com/Helsinki-NLP/OPUS-website/blob/04fd05161495bc7dd71407903fc2fc252cd159cf/public_html/wikimedia/v20260327/az-eo_sample.html"
+  },
+  "oilHistory": {
+    "title": "Bakı haqqında ailə tarixçəsi · neft bumu dövrü",
+    "url": "https://github.com/Lachin-eng/Abasovlar/blob/cb461bf1907b6b10fb1e4e1db5443fa4758fb8c7/index.html"
+  },
+  "psixExample": {
+    "title": "Məhkəmə mətnində sitat · təhqiramiz söz",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/baki-apellyasiya-mehkemesi/2024/1-103-1752-2024.md"
+  },
+  "psixMusic": {
+    "title": "Azərbaycan dilində rep mətni · danışıq nümunəsi",
+    "url": "https://github.com/tabibyte/azerbaijani-rapper-lyrics-data-analysis/blob/f45b9110899533c02a74d3dd547adc53be3cb89c/data/all_lyrics_data/McBuS.txt"
+  },
+  "spinAz": {
+    "title": "Azərbaycan dilində fizika sualları · spin kvant ədədi",
+    "url": "https://github.com/IsrafilIsakhli/Bilirsen/blob/7430827ddd15553a89eebe59c488345b75918db8/question-bank/drafts-1000/pack-005.txt"
+  },
+  "spinTerm": {
+    "title": "OpenStax · Universitet fizikası · elektronun spini",
+    "url": "https://github.com/openstax/osbooks-university-physics-bundle/blob/12ebc76dc68a2026b8f6a7b876234d438568836d/modules/m58586/index.cnxml"
+  },
+  "spellingVariant": {
+    "title": "Məhkəmə qərarı · «ailə başçısı» ifadəsinin iki yazılışı",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/ali-mehkeme/2019/2-1-102-284-2019.md"
+  },
+  "soupLabel": {
+    "title": "Yemək kataloqu · rusca щи, azərbaycanca kələm şorbası",
+    "url": "https://github.com/saint-1406/VitaCore/blob/b637699f9696404d46deff09ab0fd8e43f92689c/tools/catalog/dishes.py"
+  },
+  "newsAgency": {
+    "title": "Xəbər mətni · Report agentliyi",
+    "url": "https://github.com/emreyazicicode/code2024/blob/4d25e7072711217dc49402af21d0baeb9fb09559/week1/w1p.py"
+  },
+  "portoCity": {
+    "title": "GUÖAM haqqında sənəd · Porto şəhəri",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2004/665-IIQ/title.md"
+  },
+  "gbEnergy": {
+    "title": "Wikidata və ensiklopedik mətn · Gibbs enerjisi",
+    "url": "https://github.com/SpocWiki/_Standards/blob/fdc9e7da56de09fca72fa14ad8693aad345d6ae3/Dimension/Energy/Gibbs_free_Energy.md"
+  },
+  "bpName": {
+    "title": "Məhkəmə sənədi · BP şirkətinin adı",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/ali-mehkeme/2022/2-1-102-264-2022.md"
+  },
+  "greenCard": {
+    "title": "Azərbaycan dilində mətn · qrin kart",
+    "url": "https://github.com/qedimliismayil7-ctrl/-my-ai-game/blob/b5265348bed01d2e1ec8030e928f7c44d6d57bc7/public/data-real.js"
   }
 }

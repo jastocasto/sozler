@@ -4,19 +4,21 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 1,529 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| compare | 1,533 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
 | form | 110 | Editorial interpretation of a form with evidence for its base and grammar. |
-| draft | 13 | New teaching wording with a review flag, including provisional readings. |
+| draft | 17 | New teaching wording with a review flag, including provisional readings. |
 | hold | 0 | Evidence does not settle the intended sense or register. |
 | check-form | 0 | A possible base needs further checking. |
-| research | 16 | Seek a direct source for the meaning. |
+| research | 8 | Seek a direct source for the meaning. |
 
-The last four groups total 29. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 154 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
+The last four groups total 25. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 154 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
 ## Review of the 222 entries open at `84ae17fd7`
 
-This pass compared another 181 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 29 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
+This pass compared another 185 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 25 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
 
+- **Başcı** occurs alongside standard **başçı** in one court decision. Compare lines 25 and 35. **Aile bascisi** and **ailə başcısı** lead to **ailə başçısı**, “head of the family.” The separate spelling entry remains accessible.
+- **Neft bumu** is an oil boom. **Bum elədi** refers to a sound. Compare **qrin kart** (green card) with **qrin** in golf. **Şi yağı** is shea butter. Both **shiyagi** and **wiyagi** preserve enough spelling evidence to suggest it. **Siyagi** could be **siyağı** and is left alone by this rule.
 - **Lük** and **lyuk** both appear in references to an access opening and to a car roof. Try **lyuk qapagi** (“manhole cover”) and **panoramlyuk** (“panoramic sunroof”). The entry keeps the legal examples for each usage separate.
 - **Morqan** measures genetic map distance along a chromosome. The earlier definition incorrectly described a distance between chromosomes. **Forte** describes volume and **andante** describes tempo. These distinctions carry through to related words.
 - **Kil** refers to a ship’s keel in the shipbuilding convention. **Lot** is a sounding lead in the instructions for measuring depth. The two readings are linked to **gəmi** and **dərinlik** respectively.
@@ -32,9 +34,9 @@ This pass compared another 181 primary readings against dictionaries or usage in
 For some international terms, an Azerbaijani orthography entry establishes the headword, sometimes with a field or plural marker. The second reference checks the concept in another language. Examples include **dipol** (OpenStax), **lambert** (Pint), and **andante** (Da Capo). The encyclopedia excerpts for ethnic groups are secondary sources. A quoted court statement gives an example of usage, not a legal definition. No example or technical reference establishes everyday frequency.
 
 - **şi, bun, sov, başcı, göstərişli, şeyxi** need specific evidence for a disputed reading or independent form. There is separate evidence for the legal construction **imperativ göstərişli**.
-- **premyer, psix, ibnə, bum, supermen, transport** need Azerbaijani context for sense or register.
+- **premyer, ibnə, supermen, transport** need Azerbaijani context for sense or register.
 - **tramp, report, pad, metropol, petroleum, qrin, bolonya, trial, porto, kaya** need unambiguous trade, geography, dialect or sports examples.
-- **spin, atlant, gibbs, triba, nitron, term, tetra** need specialist sources. The reference for neon tetra describes one species. It does not establish the full local use of the name.
+- **atlant, gibbs, triba, nitron, term, tetra** need specialist sources. The catalog for Russian щи gives the Azerbaijani description kələm şorbası. Whether şi itself is used as the name of the soup in Azerbaijani still needs checking. The reference for neon tetra describes one species. It does not establish the full local use of the name.
 
 Run `bash scripts/build_ranked_preview.sh` to rebuild and test the source preview. The additional regression checks live in `tests/context-companions.cjs`.
 
@@ -70,7 +72,7 @@ The review now includes 178 more comparisons, 32 more teaching senses, 85 more p
 | fiber | In telecommunications, **optik lif** or “optical fiber.” For generic fiber, look up **lif**. See the 2017 IT terminology dictionary. |
 | cek | The Jek community and **Cek** village in Quba. See the 2007 encyclopedic dictionary of place names. |
 | osman | A freshwater fish name. Capitalized **Osman** also works as a personal name. Compare the orthography dictionary, fish names list and historical text. |
-| bun | Provisional “distress, grief.” The spelling is listed. A study of *Dədə Qorqud* attests **bunlu** and the Turkish dictionary gives the sense of **bun** in Turkish. Direct evidence for the independent Azerbaijani noun is still needed. Exclude split words such as *bun lar* in OCR text. |
+| bun | Provisional “distress, grief.” The apparent dictionary match at line 10080 is a page header. A study of *Dədə Qorqud* attests **bunlu** and the Turkish dictionary gives the sense of **bun** in Turkish. Direct evidence for the independent Azerbaijani noun is still needed. Exclude split words such as *bun lar* in OCR text. |
 
 ## Check the same meaning in both tools
 

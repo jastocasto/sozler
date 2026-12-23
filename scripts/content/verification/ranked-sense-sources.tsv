@@ -102,7 +102,7 @@ kripto|finance|extra94:39 braveAz:898
 əyyubi|family|nomisma:58 nomisma:24 wiki:41225 wiki:42389
 babəki|person|history:13628 books:3775 grammar
 hidra|stars|wiki:28405
-başcı|spelling|ort:6726 ma:1100
+başcı|spelling|ort:6726 spellingVariant:35 spellingVariant:25 ma:1100
 tetra|bird|eco:20729
 re|note|use2:32
 amazon|warrior|books:79453
@@ -215,3 +215,13 @@ hidra|animal|ort:28343 hydraRef:45 hydraRef:72
 lük|roof|roofRef:28 roofSpelling:77
 göstərişli|instruction|requirement:72
 tetra|fish|tetraRef:36
+psix|slang|ort:56953 psixExample:60 psixMusic:601
+bum|rise|oilUse:112 oilHistory:518
+spin|particle|spinAz:42 spinTerm:18 spinTerm:22
+şi|soup|soupLabel:200
+tramp|name|ntrex:635
+report|agency|newsAgency:11
+porto|city|portoCity:39
+gibbs|energy|gbEnergy:7 gbEnergy:132
+petroleum|company|bpName:25
+qrin|card|ntrex:481 greenCard:409

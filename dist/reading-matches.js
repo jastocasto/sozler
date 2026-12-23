@@ -580,7 +580,7 @@ function stemSlip(input,target,word){
  return ['qwertyuiop','asdfghjkl','zxcvbnm'].some(keys=>keys.includes(input[i]+target[i])||keys.includes(target[i]+input[i]));
 }
 function phraseIndex(lang){
- const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[],joined=new Map(),optionalQuestion=new Map();
+ const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[],joined=new Map(),shortCompounds=new Map(),optionalQuestion=new Map();
  const context=(parts,i,q)=>parts.slice(0,i).join(' ')+' * '+parts.slice(i+1).join(' ')+q;
  function add([word,sense,az,en],phrase){
   const item={word,sense,az:stripEnd(az),en:stripEnd(en)};
@@ -609,6 +609,13 @@ function phraseIndex(lang){
   // One missed space in a reviewed expression. Only repair a unique
   // boundary between long enough tokens, never a name or a number.
   if(phrase&&parts.length<=5&&!q&&parts.every(p=>/^[a-z]+$/u.test(p))&&!/\p{Lu}/u.test(text)){
+   // A two-letter component needs a distinctive spelling cue. The folded
+   // siyagi may be siyağı (manner), whereas şiyağı and shiyagi signal şi yağı.
+   if(lang==='az'&&parts.length===2&&parts[0].length===2&&parts[1].length>=4&&
+      /^[şçəığöü]/u.test(text)){
+    const glued=parts.join('');
+    shortCompounds.set(glued,shortCompounds.has(glued)?null:item);
+   }
    for(let i=1;i<parts.length;i++){
     if(Math.min(parts[i-1].length,parts[i].length)<3||parts[i-1].length+parts[i].length<(lang==='az'?7:9))continue;
     const copy=parts.slice();
@@ -633,6 +640,15 @@ function phraseIndex(lang){
    const token=key(body);
    if(!exact.has(token)&&!exact.has('='+token)&&!known.has(token)){
     let value=joined.get(token);
+    if(lang==='az'&&shortCompounds.has(token)){
+     const short=shortCompounds.get(token);
+     const raw=body.toLocaleLowerCase('az');
+     if(short&&(raw.startsWith(short.az[0])||
+         short.az[0]==='ş'&&/^(?:sh|w)/u.test(raw)||short.az[0]==='ç'&&raw.startsWith('ch'))){
+      if(value!==undefined)return;
+      value=short;
+     }
+    }
     // In tuncheykəl, c ends tunc and h starts heykəl. Treat ch or sh
     // as two letters only at a boundary licensed by a reviewed phrase.
     if(lang==='az'&&value!==null){

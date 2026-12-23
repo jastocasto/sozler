@@ -76,6 +76,11 @@ for(const [word,terms] of Object.entries({
  'gilbert':['gilbert'],'lambert':['lambert'],'morqan':['morgan'],'dipol':['electric dipole'],
  'karen':['Karen'],'liv':['Livonian'],'ant':['member of the Antes'],'lori':['loris'],
  'forte':['forte'],'andante':['andante'],'killer':['hitman','contract killer'],
+ // Avoid choosing a rare technical sense as an English default.
+ // The complete context (e.g. "Report agentliyi") remains searchable.
+ 'report':[],'pad':[],'term':[],'gibbs':[],'petroleum':[],'kaya':[],
+ 'tramp':['tramp ship'],'spin':['spin'],'atlant':['atlas'],'qrin':['putting green'],
+ 'porto':['port wine'],'metropol':['metropole'],'triba':['taxonomic tribe'],
  'açı':[],'bun':[],'osman':[],'cek':[],'sir':['sated'],'fiber':['optical fiber'],
  'bürünc':['copper alloy'],'tunc':['bronze'],'acı':['bitter'],'sirr':['secret'],
  'konsentrasiya':['concentration','focus'],'gərginlikli':['with a specified voltage'],
