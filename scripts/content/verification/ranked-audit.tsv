@@ -172,7 +172,7 @@
 3263|dəyişdirilmə|compare|1.608|Bir şeyin başqa hala salınması və ya başqası ilə əvəz edilməsi.|alteration or replacement
 3265|soyqırımı|compare|eco:8050|Bir xalqı, milləti və ya etnik qrupu qəsdən tamamilə və ya qismən məhv etmə; genosid.|genocide
 3266|qapaq|compare|3.40|Qabın və ya qutunun ağzını örtən hissə.|lid
-3268|re|hold||Musiqi qammasının ikinci notu.|re (note D)
+3268|re|compare|use2:32|Musiqi qammasının ikinci notu.|re (note D)
 3273|sous|compare|4.140|Xörəyə tökülən şirə.|sauce
 3284|gəliş|compare|2.230|Bir yerə gəlib çatma.|arrival
 3291|düzəliş|compare|1.735|Səhvi aradan qaldıran dəyişiklik.|correction, amendment
@@ -187,7 +187,7 @@
 3359|magistratura|compare|new:4785|Ali təhsilin ikinci pilləsi.|master's programme
 3362|tammetrajlı|compare|4.262|Tam uzunluqda olan (film haqqında).|feature-length (of a film)
 3366|öyrənmə|compare|3.559|Bilik və ya bacarıq qazanma.|learning
-3377|amazon|research||Döyüşkən qadın; amazon tutuquşusu.|amazon (warrior woman)
+3377|amazon|compare|books:79453|Döyüşkən qadın; amazon tutuquşusu.|amazon (warrior woman)
 3382|planlaşdırma|compare|3.609|Gələcək işlərin vaxtını və gedişini qabaqcadan müəyyənləşdirmə.|planning
 3385|şirvanşah|compare|wiki:3494|Şirvanın tarixi hökmdarlarının titulu.|the historical title of a ruler of Shirvan
 3386|aviaşirkət|compare|news1:509|Sərnişin və yük daşıyan təyyarələri işlədən şirkət.|airline
@@ -208,8 +208,8 @@
 3453|kalkulyator|compare|it:c:109|Riyazi hesablamalar aparan cihaz və ya proqram.|calculator
 3467|parçalanmaq|compare|3.575|Ayrı-ayrı hissələrə bölünmək.|to be torn apart
 3468|slavyan|compare|ma:9795|Slavyan dillərində danışan xalqlardan birinə mənsub şəxs.|a Slav, a member of a Slavic people
-3476|masturbasiya|research||İnsanın cinsi həzz üçün öz bədənini stimullaşdırması.|masturbation
-3479|kazan|research||Azərbaycan toponimləri haqqında tədqiqatlarda adı Qazançı kimi yer adları ilə əlaqələndirilən qədim bulqar tayfası.|a historical Bulgar tribe whose name scholars connect with Azerbaijani place names such as Qazançı
+3476|masturbasiya|compare|use4:49|İnsanın cinsi həzz üçün öz bədənini stimullaşdırması.|masturbation
+3479|kazan|compare|wiki:16190 wiki:20459|Azərbaycan toponimləri haqqında tədqiqatlarda adı Qazançı kimi yer adları ilə əlaqələndirilən qədim bulqar tayfası.|a historical Bulgar tribe whose name scholars connect with Azerbaijani place names such as Qazançı
 3481|etibarlılıq|compare|2.39|Bir şeyə və ya şəxsə arxalanmağın mümkün olması.|reliability
 3490|açıqlanmaq|compare|release:15 wiki:40819|İzah edilmək.|to be explained
 3493|multimedia|compare|new:5382|Mətn, səs, şəkil və videonu birlikdə təqdim edən texnologiya və vasitələr.|multimedia
@@ -233,9 +233,9 @@
 3585|həzm|compare|2.383|Qidanın bədəndə sorula bilən maddələrə parçalanması.|digestion
 3588|günahsız|compare|2.311|Heç bir təqsiri və ya günahı olmayan.|innocent, sinless, guiltless
 3591|qələmə|compare|3.108 3.106|qovaq, Populus|poplar, Populus
-3593|premyer|research||Baş nazir.|premier
+3593|premyer|draft||Baş nazir.|premier
 3605|ödənilmə|compare|3.544|Borcun və ya tələb olunan məbləğin verilməsi.|payment or settlement of an amount owed
-3611|trend|research||Meyil, dəb istiqaməti.|trend
+3611|trend|compare|symbols:3250 tr:3742|Meyil, dəb istiqaməti.|trend
 3618|gender|compare|new:3463|Sosial cins.|gender
 3619|dad|compare|1.507 1.508|Dilin yemək və içkidən aldığı duyğu.|taste
 3621|aşağıya|compare|ma:16860|Alt tərəfə, yerə doğru.|downwards; down
@@ -333,7 +333,7 @@
 4076|şorba|compare|4.236|Su və ya bulyonla hazırlanan duru yemək.|soup
 4081|yetkinlik|compare|4.593|Tam inkişaf səviyyəsinə çatmış olma.|maturity
 4090|tarixçə|compare|4.270|Bir şeyin qısa tarixi, başına gələnlər.|brief history, story
-4095|qırmızıbaş|research||Başı qırmızı olan.|red-headed
+4095|qırmızıbaş|compare|tariff:1930 eco:770|Başı qırmızı olan.|red-headed
 4102|düzü|compare|1.738|Açığını desək, həqiqəti söyləmək lazım gəlsə.|to tell the truth, frankly
 4118|fenomen|compare|ma:3914|Müşahidə edilən hadisə və ya xüsusən diqqətçəkən hal.|phenomenon
 4121|göbələk|compare|2.257|Sporlarla çoxalan canlı, həmçinin onun torpaqdan çıxan meyvə cismi.|mushroom
@@ -364,7 +364,7 @@
 4245|şəffaflıq|compare|4.202|İşığı keçirmə və ya işlərin açıq aparılması xüsusiyyəti.|transparency, transparence
 4250|psixoloq|compare|3.625|İnsan davranışını və psixi prosesləri öyrənən mütəxəssis.|psychologist
 4251|xoşagəlməz|compare|2.476|Narahatlıq və ya narazılıq doğuran.|disagreeable, unpleasant
-4256|psix|research||Dəli.|madman
+4256|psix|draft||Dəli.|madman
 4260|vakuum|compare|4.460|Maddənin, xüsusən qazın, çox seyrək olduğu mühit.|a vacuum, a space containing very little matter
 4264|icraiyyə|compare|ma:5231|İcra hakimiyyəti.|executive
 4270|aşkarlanmaq|compare|detected:6 wiki:10033|Gizli və ya naməlum ikən üzə çıxmaq.|to be revealed
@@ -386,7 +386,7 @@
 4325|filiz|compare|2.197|Tərkibindən faydalı metal və ya mineral çıxarılan süxur.|ore
 4327|kolumbiyalı|compare|news1:1311|Kolumbiyadan olan şəxs və ya bu ölkəyə aid olan.|Colombian.
 4328|dövri|compare|1.692|Müəyyən vaxt aralığı ilə təkrarlanan.|periodic
-4330|stop|hold||Dayan! Hərəkəti kəsmək əmri.|stop!
+4330|stop|compare|gtk:2838 symbols:1060|Dayan! Hərəkəti kəsmək əmri.|stop!
 4331|öküz|compare|3.545|Erkək iribuynuzlu mal-qara, xüsusən iş heyvanı.|ox
 4337|kurqan|compare|ma:20770|Qədim qəbir üstündə torpaq təpə.|burial mound
 4345|yatmış|compare|4.558|Yuxuda olan və ya uzanmış vəziyyətdə olan.|asleep, sleeping
@@ -402,7 +402,7 @@
 4394|sıxılma|compare|4.103|Təzyiq altında həcmcə kiçilmə və ya sıx vəziyyətə düşmə.|being compressed
 4412|müalicəvi|compare|econ:1907|Müalicəyə aid.|therapeutic
 4413|naftalan|compare|3.446|Müalicəvi xüsusiyyətli neft növü.|naftalan oil
-4419|sen|draft|4.58 4.59 units:1516|sentyabr|September
+4419|sen|compare|4.58 4.59 units:1516|sentyabr|September
 4423|maşınqayırma|compare|3.295|Maşın və mexanizmlərin layihələndirilməsi və istehsalı sahəsi.|mechanical engineering
 4429|yuma|form|4.621 grammar|Yumaq işi, yuyulma.|washing
 4430|motivasiya|compare|new:5360|İnsanı müəyyən məqsədə doğru hərəkətə gətirən həvəs və səbəblər.|motivation
@@ -429,12 +429,12 @@
 4547|əfşar|compare|top:412|Türk tayfası.|afshar
 4549|ətli|compare|2.148|Əti və ya yumşaq, qalın toxuması çox olan.|fleshy, meaty, carnous
 4556|hərrac|compare|2.374|Malın təklif olunan qiymətlər əsasında satışa çıxarıldığı tədbir.|auction
-4561|dual|research||İkili.|dual
+4561|dual|compare|az14:32|İkili.|dual
 4571|düyün|compare|1.732 1.733|İp kimi bir şeyin ilgəklənib bərkidildiyi yer.|knot
 4574|işsizlik|compare|2.604|İşləmək istəyən insanların iş tapa bilməməsi.|unemployment, joblessness
 4585|cəsarətli|compare|1.407|Çətinlik və təhlükə qarşısında ürəkli davranan.|courageous
 4591|içməli|compare|2.500|İçmək üçün yararlı olan.|potable, drinkable
-4594|yurisdiksiya|research||Məhkəmə və ya digər orqanın hüquqi səlahiyyət dairəsi.|jurisdiction
+4594|yurisdiksiya|compare|court:8|Məhkəmə və ya digər orqanın hüquqi səlahiyyət dairəsi.|jurisdiction
 4595|qarşılaşma|compare|3.68|Üz-üzə gəlmə, görüş və ya idman yarışı.|Encounter
 4600|öd|compare|3.544|Qaraciyərdə yaranan həzm mayesi.|gall
 4623|inandırmaq|compare|2.544|Bir fikrin doğruluğunu kiməsə qəbul etdirmək.|to convince, to make believe
@@ -452,7 +452,7 @@
 4673|şampun|compare|4.190|Saç yumaq üçün təmizləyici vasitə.|shampoo
 4678|pleyer|compare|news2:7752|Səs oynadıcı.|player
 4693|səlcuq|compare|culture:777|Səlcuqlar sülaləsinə aid.|seljuk
-4694|trips|research||Bitkilərə zərər verən kiçik həşərat.|thrips
+4694|trips|compare|az16:100|Bitkilərə zərər verən kiçik həşərat.|thrips
 4700|barınmaq|compare|1.221|Sığınacaq və himayə tapmaq, qorunub yaşamaq.|to find shelter; to be sheltered
 4712|həşərat|compare|2.377|Yetkin halda altı ayağı olan buğumayaqlı heyvan.|insect
 4713|vip|compare|new:8203|Çox mühüm şəxs.|vIP
@@ -475,7 +475,7 @@
 4800|inandırıcı|compare|2.544|İnsanda inam yaradan, əsaslı görünən.|convincing, persuasive
 4801|uzadılma|compare|4.412|Müddətin və ya uzunluğun artırılması.|being extended
 4804|kəsilmə|compare|2.692|Hissələrə ayrılma və ya gedişatın dayandırılması.|being cut or cut off
-4805|karib|research||Karib dənizi adalarının yerli xalqı.|carib
+4805|karib|compare|eco:16978 units:88|Karib dənizi adalarının yerli xalqı.|carib
 4809|bloq|compare|new:1652|İnternetdə müəllifin mütəmadi yazdığı gündəlik, sayt.|blog
 4812|uyğur|compare|top:4999|Mərkəzi Asiyada yaşayan türkdilli xalqa mənsub şəxs.|Uyghur
 4817|karikatura|compare|ma:14908|Cizgiləri qəsdən şişirdilmiş gülməli və ya tənqidi rəsm.|caricature
@@ -483,13 +483,13 @@
 4830|yarımkeçirici|compare|4.540|Elektriki keçirmə qabiliyyəti şəraitlə dəyişən material.|a semiconductor, or semiconducting
 4842|xilasetmə|compare|2.467|Xilas etmək məqsədi daşıyan.|rescue (attributive)
 4847|vay|compare|4.468|Kədər, ağrı və ya təəccüb bildirən nida.|alas!
-4858|sürtük|hold||fahişə|a derogatory term for a woman regarded as promiscuous
+4858|sürtük|draft||fahişə|a derogatory term for a woman regarded as promiscuous
 4864|tapşırılmaq|compare|4.267|Bir işin görülməsi üçün kiməsə həvalə edilmək.|to be assigned
 4866|plato|compare|3.610|Yüksəklikdə yerləşən düzənlik, yayla.|plateau
 4869|işəgötürən|compare|news1:122|Muzdla işçi çalışdıran şəxs və ya qurum.|employer
 4870|qaraj|compare|3.49|Avtomobil saxlanılan örtülü yer.|garage
 4877|cəzalandırmaq|compare|1.408|Qayda pozuntusuna görə kiməsə cəza vermək.|to punish
-4881|manual|hold||İstifadə təlimatı, kitabça.|manual
+4881|manual|compare|new:4837 proc:1861|İstifadə təlimatı, kitabça.|manual
 4884|legion|compare|3.247|Qədim Romada əsas qoşun hissəsi; çoxlu sayda.|legion
 4886|gəzən|compare|2.241|Piyada hərəkət edən, dolaşan və ya müxtəlif yerlərə gedən.|walking, wandering, or someone who goes around
 4892|qalay|compare|3.21|İşarəsi Sn olan yumşaq, gümüşü rəngli metal.|tin
@@ -504,7 +504,7 @@
 4930|sad|hold||ərəb hərfi ص|the Arabic letter ص
 4935|üfüq|compare|4.423|Göyün yerlə qovuşduğu kimi görünən xətt.|horizon
 4936|oxunma|compare|3.519|Yazılı mətnin səsləndirilməsi və ya nəzərdən keçirilməsi.|being read
-4938|ereksiya|research||Cinsiyyət orqanının qanla dolaraq sərtləşməsi.|erection
+4938|ereksiya|compare|use21:4|Cinsiyyət orqanının qanla dolaraq sərtləşməsi.|erection
 4940|uyğunlaşdırılmaq|compare|4.410|Müəyyən şəraitə və ya tələbə uyğun hala gətirilmək.|to be adapted
 4941|yığılma|compare|4.598|Bir yerə toplanma və ya miqdarca çoxalma.|being gathered
 4948|yönümlü|compare|econ:69|yönüm olan.|having direction
@@ -542,11 +542,11 @@
 5111|öskürək|compare|3.555|Nəfəs yollarından havanın qəfil və səslə xaric olması.|cough
 5118|koronavirus|compare|wiki:91377|İnsanlarda və heyvanlarda xəstəlik törədə bilən virus ailəsinin üzvü.|coronavirus
 5148|mükafatçı|compare|news2:7714 3.415 grammar|«mükafat» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in award
-5153|zip|research||Bir və ya bir neçə faylı sıxılmış arxivdə saxlamaq üçün format.|the ZIP compressed archive file format
+5153|zip|compare|zipfile:40|Bir və ya bir neçə faylı sıxılmış arxivdə saxlamaq üçün format.|the ZIP compressed archive file format
 5157|aqressiv|compare|new:880|Təcavüzkar.|aggressive
-5167|distribütor|research||Paylayıcı firma.|distributor
+5167|distribütor|compare|az23:171|Paylayıcı firma.|distributor
 5170|vikipediya|compare|wiki:4999|Könüllülərin yazdığı açıq internet ensiklopediyası.|wikipedia
-5180|torpeda|research||Suda öz hərəkəti ilə hədəfə gedən dəniz silahı.|a torpedo, a self-propelled underwater weapon
+5180|torpeda|compare|az24:63|Suda öz hərəkəti ilə hədəfə gedən dəniz silahı.|a torpedo, a self-propelled underwater weapon
 5182|istixana|compare|ma:18813|Bitki yetişdirmək üçün temperaturu idarə olunan örtülü yer.|greenhouse
 5186|banner|compare|new:1413|Reklam lövhəsi.|banner
 5192|yorğunluq|compare|4.615|Güc və enerjinin azalması vəziyyəti.|tiredness
@@ -555,7 +555,7 @@
 5223|büt|compare|1.374|Sitayiş edilən heykəl və ya təsvir.|idol
 5225|səsləndirilmək|form|4.97 grammar|Fikir kimi dilə gətirilmək və ya ekran əsəri üçün səslə təmin olunmaq.|to be voiced, expressed aloud or dubbed
 5232|qarışdırma|compare|3.61|Bir neçə şeyi bir-birinə qatma.|mixing
-5233|ritual|research||Müəyyən qaydada icra olunan ənənəvi mərasim.|ritual
+5233|ritual|compare|books:22869 wiki:7904|Müəyyən qaydada icra olunan ənənəvi mərasim.|ritual
 5234|fəvvarə|compare|2.188|Suyu yuxarı püskürdən qurğu və ya təbii su axını.|fountain
 5239|karbohidrogen|compare|eco:1321 new:8014|Yalnız karbon və hidrogen atomlarından ibarət üzvi maddə.|a hydrocarbon, a substance containing only carbon and hydrogen
 5241|uzadılmaq|compare|4.412|Daha uzun hala gətirilmək, müddəti artırılmaq.|to be extended or lengthened
@@ -563,7 +563,7 @@
 5247|çəyirtkə|compare|1.472|Uzun arxa ayaqları ilə tullanan həşərat.|grasshopper
 5252|tərəddüd|compare|4.320|Qərar verməkdə çətinlik, iki fikir arasında qalma.|hesitation
 5253|mikrofon|compare|3.366|Səsi elektrik siqnalına çevirən cihaz.|microphone
-5256|trans|research||Şüurun dəyişmiş, yarıhuşsuz halı.|trance
+5256|trans|compare|use26:51|Şüurun dəyişmiş, yarıhuşsuz halı.|trance
 5260|lirik|compare|3.266|Duyğu və şəxsi təəssüratları ifadə edən.|lyrical, expressing personal feelings
 5261|millətçi|compare|3.368|Öz millətinin maraq və kimliyinə üstünlük verən şəxs.|nationalist
 5264|təəccüblənmək|compare|4.287|Gözlənilməz bir şey qarşısında heyrətlənmək.|to be surprised
@@ -586,8 +586,8 @@
 5346|kalium|compare|2.631|İşarəsi K olan yumşaq qələvi metal.|potassium, a soft metallic element with the symbol K
 5349|mikrodalğalı|compare|news1:4755 tariff:16590|mikrodalğa olan.|having microwave
 5356|atılmış|form|1.161 new:5504 grammar|Tərk olunmuş, sahibsiz buraxılmış.|abandoned
-5357|kəngərli|draft|top:16573|kəngər olan.|having gundelia
-5370|kaspi|research||Qədim Xəzər sahili tayfası.|caspian (ancient tribe)
+5357|kəngərli|compare|wiki:1983 top:16573 econ:6289|kəngər olan.|having gundelia
+5370|kaspi|compare|history:7071|Qədim Xəzər sahili tayfası.|caspian (ancient tribe)
 5374|geosiyasi|compare|econ:5308|Coğrafiyanın dövlətlərin siyasətinə təsiri ilə bağlı.|geopolitical
 5385|parıltı|compare|3.577|Əks olunan işığın gözə çarpan parlaqlığı.|glare, brilliance
 5394|fitinq|compare|proc:853|Boru birləşdiricisi.|fitting
@@ -595,8 +595,8 @@
 5397|çətinliklə|form|1.471 grammar|Güclə, zəhmətlə.|with difficulty
 5399|yavaş-yavaş|form|4.558 grammar|Asta-asta, tələsmədən və ya tədricən.|slowly
 5407|gözlənti|compare|news1:2519|Baş verəcəyi güman edilən nəticə haqqında təsəvvür.|expectation
-5411|homoseksual|research||Öz cinsindən olan insanlara cinsi və ya romantik maraq duyan.|gay or homosexual
-5415|özümlə|research||Öz yanımda, özümlə birlikdə.|with me or along with me
+5411|homoseksual|compare|wiki:46383 books:14284|Öz cinsindən olan insanlara cinsi və ya romantik maraq duyan.|gay or homosexual
+5415|özümlə|compare|ma:8630 neh:54 talk:335|Öz yanımda, özümlə birlikdə.|with me or along with me
 5416|reseptor|compare|eco:5387|Qıcığı qəbul edən sinir ucu və ya hüceyrə.|receptor
 5417|talant|compare|4.258|Fitri qabiliyyət, istedad.|talent
 5420|order|compare|3.527|Sütun və tirlərin müəyyən memarlıq sistemi; sərəncam sənədi.|order (architecture); warrant
@@ -617,7 +617,7 @@
 5508|yüzillik|compare|4.636|Yüz il davam edən dövr və ya yüz ilə aid olan.|a century or a hundred-year period
 5513|həmmüəllif|compare|wiki:59229|Bir əsəri və ya işi başqası ilə birgə yazan, yaradan şəxs.|co-author
 5516|parlamentlərarası|compare|wiki:14515|parlamentlər arasında olan.|between parliaments
-5518|moğol|research||Monqol.|mongol
+5518|moğol|compare|culture:1207 wiki:12676|Monqol.|mongol
 5525|hüquq-mühafizə|compare|news1:109|Qanunun və ictimai asayişin qorunması ilə məşğul olan (hüquq-mühafizə orqanları).|law enforcement
 5529|tələsik|compare|4.304|Tələsərək, vaxt ayırmadan görülən.|hasty
 5530|tənəzzül|compare|4.312|Geriləmə, əvvəlki inkişaf səviyyəsindən aşağı düşmə.|decline, decay
@@ -627,7 +627,7 @@
 5543|butik|compare|new:1774|Moda mağazası.|boutique
 5547|ombudsman|compare|new:5669|Vətəndaşların hüquq pozuntuları ilə bağlı şikayətlərini araşdıran müvəkkil.|an ombudsman, an official who investigates complaints
 5553|xorvat|compare|2.474|Xorvat xalqına mənsub şəxs və ya bu xalqa aid olan.|Croatian
-5554|ibnə|research||kişi homoseksual, gey|male homosexual, gay
+5554|ibnə|draft||kişi homoseksual, gey|male homosexual, gay
 5557|sövq|compare|4.146|Birini bir işə təhrik etmə, yönəltmə.|urging, inducement
 5563|fizik|compare|2.201|Maddə, enerji və onların hərəkət qanunlarını öyrənən alim.|physicist
 5565|həmsədr|compare|wiki:74573|Sədr vəzifəsini başqa bir şəxslə bölüşən şəxs.|cochairman
@@ -651,26 +651,26 @@
 5654|loqotip|compare|news2:3562|Firma nişanı.|logo
 5661|profilaktika|compare|3.622|Xəstəliklərin qarşısını alma tədbirləri.|prevention, prophylaxis
 5664|çarlıq|compare|1.448|Çarın idarə etdiyi dövlət və ya hakimiyyət dövrü.|tsardom
-5668|viki|draft||İstifadəçilərin birlikdə yaza və redaktə edə bildiyi sayt.|a wiki, a website its users can edit collaboratively
+5668|viki|compare|wios:532 wiki:7464|İstifadəçilərin birlikdə yaza və redaktə edə bildiyi sayt.|a wiki, a website its users can edit collaboratively
 5671|akril|compare|new:747|Akril turşusundan alınan sintetik material.|acrylic
 5677|tənbəl|compare|4.311|İş görməyə həvəsi olmayan.|lazy
 5682|sizsiniz|form|4.130 grammar|Nəzakətlə və ya bir neçə nəfərə müraciətdə söhbətin kimdən getdiyini vurğulayır.|it is you, or you are the ones, in polite or plural address
 5686|diler|compare|new:640|Vasitəçi satıcı.|dealer
 5691|parçalamaq|compare|3.575|Bir bütövü hissələrə ayırmaq.|to tear apart
 5693|döyülmək|compare|1.695|Zərbələrə məruz qalmaq.|to be beaten
-5697|biseksual|research||Hər iki cinsə meyilli.|bisexual
-5702|kovboy|research||Amerikalı çoban-atlı.|cowboy
+5697|biseksual|compare|orientation:25|Hər iki cinsə meyilli.|bisexual
+5702|kovboy|compare|books:11872|Amerikalı çoban-atlı.|cowboy
 5703|maarifləndirmə|compare|3.276|İnsanlara bilik vermə, məlumatlılıqlarını artırma.|enlightening.
 5706|tapılma|compare|4.266|İtmiş və ya axtarılan bir şeyin aşkar edilməsi.|being found
 5710|kordon|compare|news1:6630|Mühafizə zəncirli dəstəsi; sərhəd keçidi.|cordon
-5713|penis|research||Kişi və ya erkək heyvanın xarici cinsiyyət orqanı.|the external male reproductive organ
+5713|penis|compare|wiki:4964 proc:6024|Kişi və ya erkək heyvanın xarici cinsiyyət orqanı.|the external male reproductive organ
 5727|spin|research||Elementar hissəciyin daxili hərəkət miqdarı momenti.|spin
 5733|qurtaracaq|compare|3.219 grammar|Fel kimi bir işin bitəcəyini və ya kiminsə işi bitirəcəyini bildirir. İsim kimi bir şeyin sonu deməkdir.|will finish or will end, or, as a noun, the end of something
 5739|sanitar|compare|4.35|Sağlamlıq və gigiyena qaydalarına aid, həmçinin xəstəyə qulluq edən tibb işçisi.|sanitary or hygienic, also a medical orderly
 5741|genişzolaqlı|compare|news1:5265|Böyük həcmdə məlumat ötürə bilən rabitə bağlantısına aid.|broadband
 5746|havalandırma|compare|books:78885 2.335|həyəcan|excitement
 5751|krater|compare|2.767|Vulkanın ağzında və ya səthə zərbə nəticəsində yaranan kasaya bənzər çökəklik.|a crater, a bowl-shaped depression formed by a volcano or an impact
-5758|çıxartma|research||Bir şeyi olduğu yerdən götürüb kənar etmə.|removal, extraction or taking something out
+5758|çıxartma|form|ma:2272 grammar|Bir şeyi olduğu yerdən götürüb kənar etmə.|removal, extraction or taking something out
 5763|lak|compare|3.238|Səthə parlaqlıq və qoruyucu örtük verən maddə.|varnish
 5765|kil|research||Gəminin gövdəsi boyunca dib hissəsində uzanan başlıca struktur elementi.|the keel running lengthwise along the bottom of a vessel
 5766|tullanma|compare|4.374|Ayaqların təkanı ilə havaya qalxma.|jumping.
@@ -687,7 +687,7 @@
 5813|incəlik|compare|2.546|Zəriflik, naziklik və ya çətin sezilən xüsusiyyət.|thinness, fineness
 5815|uyğunlaşdırılma|compare|4.410|Bir şeyin müəyyən şəraitə münasib hala gətirilməsi.|being adapted
 5818|ticari|compare|wiki:1062|Ticarətə aid.|commercial
-5820|çıxarma|research||Bir şeyi içəridən götürmə və ya bir ədəddən digərini azaltma.|taking out, removal or subtraction
+5820|çıxarma|compare|ma:2289 ma:8107 win:9418|Bir şeyi içəridən götürmə və ya bir ədəddən digərini azaltma.|taking out, removal or subtraction
 5822|maliyyələşdirilmə|compare|news1:55|Bir işin pul vəsaiti ilə təmin olunması.|being funded
 5828|yüksəlmə|compare|4.632|Yuxarı qalxma, səviyyəcə artma.|ascending
 5843|peyğəmbərlik|compare|3.588|Peyğəmbərin vəzifəsi və ya gələcəyə dair dini xəbər.|prophecy
@@ -696,17 +696,17 @@
 5853|sosializm|compare|4.139|İstehsal vasitələri üzərində ictimai mülkiyyəti müdafiə edən siyasi-iqtisadi nəzəriyyə.|socialism
 5858|çavuş|compare|wiki:22781|Əsgərlərə rəhbərlik edən kiçik komandir rütbəsi.|sergeant
 5860|şanlı|compare|4.191|Şöhrət və qürur gətirən.|glorious
-5861|lezbiyan|research||Başqa qadınlara romantik və ya cinsi maraq duyan qadın.|lesbian
+5861|lezbiyan|compare|wiki:46383|Başqa qadınlara romantik və ya cinsi maraq duyan qadın.|lesbian
 5866|dəbli|form|1.566 grammar|Dövrün geyim və zövq meylinə uyğun olan.|fashionable
 5867|buddizm|compare|1.353|Buddanın təlimlərinə əsaslanan din və fəlsəfi ənənə.|Buddhism
 5875|pəhləvi|compare|arab2:7622|Orta fars dili və yazısı.|pahlavi
-5878|faq|hold||Bakteriyanı yoluxduran virus.|phage
+5878|faq|compare|eco:1707 new:4365|Bakteriyanı yoluxduran virus.|phage
 5880|tamamlanma|compare|4.261|Bir işin sona çatdırılması.|being completed.
 5885|görünməz|compare|ma:19359|Gözlə seçilə bilməyən.|invisible
-5888|qaraçı|hold|3.48|Roma xalqının nümayəndəsi üçün işlənən, bəzən təhqiramiz sayılan ənənəvi ad.|a traditional and sometimes offensive term for a Romani person
+5888|qaraçı|compare|om:652 3.48|Roma xalqının nümayəndəsi üçün işlənən, bəzən təhqiramiz sayılan ənənəvi ad.|a traditional and sometimes offensive term for a Romani person
 5893|əhəmiyyətsiz|compare|2.70|Ciddi məna və ya dəyər daşımayan.|unimportant
 5897|badam|compare|1.197|Sərt qabığın içində yeyilən ləpəsi olan meyvə və onu verən ağac.|almond; almond tree
-5900|atabəy|research||Səlcuqlu dövründə şahzadə tərbiyəçisi və hökmdar.|atabeg
+5900|atabəy|compare|culture:3924|Səlcuqlu dövründə şahzadə tərbiyəçisi və hökmdar.|atabeg
 5901|sendviç|compare|new:7122|İki dilim çörəyin arasına ərzaq qoyularaq hazırlanan yemək.|sandwich
 5906|plenar|compare|3.611|Ümumi.|plenary
 5915|qıpçaq|compare|eco:19770|Orta əsr türk xalqlarından birinin nümayəndəsi.|Kipchak
@@ -718,14 +718,14 @@
 5941|marixuana|compare|tr:4687|Çətənə bitkisindən əldə edilən psixoaktiv maddə.|marijuana
 5942|dünənki|compare|1.716|Əvvəlki günə aid olan.|yesterday's
 5944|kapella|compare|2.637|Müğənnilərdən ibarət xor kollektivi.|choir
-5945|reliz|research||Yeni məhsul və ya musiqi albomunun buraxılışı.|release
+5945|reliz|compare|releaseNote:1304 new:6036|Yeni məhsul və ya musiqi albomunun buraxılışı.|release
 5951|ağacəkmə|compare|news1:4480|Ağac əkmə.|tree planting
 5967|doktrina|compare|1.660|Müəyyən sahədə əsas götürülən prinsiplər və baxışlar sistemi.|doctrine
 5974|pafos|compare|3.565|Coşqun ruh yüksəkliyi, ehtiras.|pathos, fervour
 5981|elxani|compare|top:10818|Elxanilər dövlətinə aid.|ilkhanid
 5984|atlant|research||Sütun yerinə işlənən kişi heykəli; birinci boyun fəqərəsi.|atlas, atlant
 5987|boşanmaq|compare|1.337|Nikah münasibətinə hüquqi olaraq son vermək.|to divorce, to get divorced
-5990|predmet|research||Əşya, şey; tədris fənni; müzakirə və ya tədqiqat mövzusu.|object; school subject; topic
+5990|predmet|compare|new:6354 proc:47|Əşya, şey; tədris fənni; müzakirə və ya tədqiqat mövzusu.|object; school subject; topic
 5993|yarımmüdafiəçi|compare|4.541|Futbolda müdafiə ilə hücum arasında oynayan oyunçu.|midfielder
 5996|eldəniz|compare|culture:3980|Orta əsr Azərbaycan tarixində Eldənizlər sülaləsinə mənsub şəxs.|a member of the medieval Eldiguzid dynasty associated with Azerbaijan
 5998|xromosom|compare|eco:14069|Hüceyrədə genləri daşıyan, DNT və zülallardan ibarət quruluş.|a chromosome, a DNA-containing structure that carries genes
@@ -736,15 +736,15 @@
 6008|vətənpərvərlik|compare|4.483|Vətəni sevmə və onun qayğısına qalma hissi.|patriotism
 6013|rəqabətli|form|3.649 grammar|rəqabət olan.|having competition or rivalry for the same goal or advantage
 6016|bənzəyən|form|1.279 grammar|Oxşayan.|resembling
-6027|sovetlik|draft|4.140 grammar|Sovet olma halı və ya keyfiyyəti.|the state or quality of being soviet
-6028|roller|research||Diyircəkli konkilərdə sürüşən adam.|roller skater
+6027|sovetlik|compare|wiki:14946|Sovet olma halı və ya keyfiyyəti.|the state or quality of being soviet
+6028|roller|draft||Diyircəkli konkilərdə sürüşən adam.|roller skater
 6031|ant|research||Erkən orta əsrlərdə Şərqi Avropada yaşamış ant tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal confederation in eastern Europe
 6032|düşmənçilik|compare|1.728|Kinli, qarşıdurmaya əsaslanan münasibət.|hostility
 6035|spot|research||Maliyyə bazarında cari qiymətlə və yaxın hesablaşma tarixi ilə aparılan əməliyyat.|a spot transaction settled promptly at the prevailing market price
 6039|xəz|compare|2.455|Heyvanın sıx tüklü dərisi.|fur
 6042|monarx|compare|econ:1251|Taxt-taca sahib hökmdar.|monarch
 6046|konnektor|compare|it:c:166|Birləşdirici.|connector
-6047|hiperbarik|research||Yüksək təzyiqli.|hyperbaric
+6047|hiperbarik|compare|az53:20|Yüksək təzyiqli.|hyperbaric
 6048|çərkəz|compare|1.470|Şimal-Qərbi Qafqazın çərkəz xalqına mənsub şəxs.|Circassian
 6056|şərqşünaslıq|compare|4.216|Şərq xalqlarının dillərini, tarixini və mədəniyyətini öyrənən sahə.|Oriental studies
 6067|şərq-qərb|compare|econ:5344|Şərqlə qərb arasında uzanan istiqamət və ya əlaqə (Şərq-Qərb dəhlizi).|east-west
@@ -760,7 +760,7 @@
 6130|püskürmə|compare|3.630|Vulkanın lava və qaz çıxarması və ya mayenin təzyiqlə sıçraması.|eruption
 6133|trenajor|compare|news1:237 tariff:18350|Məşq üçün qurğu.|training machine
 6141|dolmaq|compare|1.668|Boş yeri qalmayana qədər içərisinə bir şey yığılmaq.|to become full, to fill
-6145|kult|research||Dini ibadət, ayin; birinə və ya bir şeyə həddən artıq pərəstiş.|cult
+6145|kult|compare|wiki:59213 wiki:60725|Dini ibadət, ayin; birinə və ya bir şeyə həddən artıq pərəstiş.|cult
 6152|vint|compare|4.486|Yivli bərkitmə detalı.|screw
 6154|şikəst|compare|4.223|Bədən üzvü zədələnmiş və ya hərəkəti məhdudlaşmış.|physically impaired or maimed, a term that can sound harsh
 6156|göyərtə|compare|2.273|Gəminin üstündə və ya daxilində döşəmə təşkil edən səth.|deck
@@ -791,20 +791,20 @@
 6294|tara|compare|tariff:26|Malın qablaşdırıldığı qab, yeşik və ya kisə.|packaging, container
 6296|qloballaşma|form|3.167 grammar|Ölkələr və cəmiyyətlər arasında dünya miqyasında bağlılığın artması.|becoming global
 6300|kinematoqrafiya|compare|2.706|Filmlərin yaradılması sənəti və sənayesi.|cinema, filmmaking or cinematography
-6303|skaut|research||Skautlar təşkilatının üzvü.|scout
-6307|məzələnmə|draft||Zarafat etmə.|joking around
+6303|skaut|compare|az56:3|Skautlar təşkilatının üzvü.|scout
+6307|məzələnmə|compare|dialog:2903 books:29809|Zarafat etmə.|joking around
 6314|qeyri-kommersiya|compare|news1:3987|Gəlir əldə etmək məqsədi daşımayan (qeyri-kommersiya təşkilatı).|non-commercial, non-profit
 6318|çürümək|compare|1.503|Mikroorqanizmlərin təsiri ilə parçalanıb xarab olmaq.|to rot
 6320|maddi-texniki|compare|econ:5380|Bir işin aparılması üçün lazım olan avadanlıq, bina və vəsaitlə bağlı (maddi-texniki baza).|material and technical (facilities, resources)
-6323|özünüzlə|research||Öz yanınızda, özünüzlə birlikdə.|with you or along with you
+6323|özünüzlə|compare|ma:8631 ff:359|Öz yanınızda, özünüzlə birlikdə.|with you or along with you
 6324|transmissiya|compare|4.370|Hərəkəti mühərrikdən təkərlərə və ya başqa hissələrə ötürən mexanizm; ötürmə.|transmission
 6331|kiber|compare|news1:307|Mürəkkəb sözlərdə kompüter şəbəkələri və rəqəmsal mühitlə əlaqəni bildirən hissə.|cyber-, a combining form relating to computer networks and digital environments
 6332|yaralanma|compare|4.533|Bədənin xəsarət alması.|being wounded.
-6339|desktop|research||Masaüstü kompüter; ekranın iş masası.|desktop
+6339|desktop|compare|gtk:3068 gtk:3072|Masaüstü kompüter; ekranın iş masası.|desktop
 6343|gəmiqayırma|compare|2.233|Gəmilərin layihələndirilməsi və inşası.|shipbuilding
 6344|madonna|compare|3.278|Məryəm ana təsviri.|madonna
 6352|trilyon|compare|4.372|Min milyard.|trillion
-6353|sinklənmək|check-form|4.123 grammar|Səthi sink qatı ilə örtülmək.|to be galvanized
+6353|sinklənmək|form|zinc:42 4.123 grammar|Səthi sink qatı ilə örtülmək.|to be galvanized
 6357|separatçı|compare|wiki:82291|Separatçılıq edən şəxs.|separatist
 6358|yarımkürə|compare|4.540|Kürənin iki bərabər hissəsindən biri.|hemisphere
 6361|almalı|compare|econ:7884 econ:7076 top:2048 1.105 grammar|alma olan.|having apple
@@ -822,18 +822,18 @@
 6408|maarifçilik|compare|3.276|Təhsili və ağlı önə çəkən ictimai-fəlsəfi cərəyan.|the Enlightenment
 6412|dioksid|compare|proc:4494|Hər molekulunda müəyyən elementə qarşı iki oksigen atomu olan birləşmə.|dioxide
 6423|telefoniya|compare|news2:4062|Telefon rabitəsi.|telephony
-6426|ayar|hold||parametr|setting
+6426|ayar|compare|gtk:5525 kde:62|parametr|setting
 6429|üzgəc|compare|4.450|Balığın suda hərəkətinə kömək edən bədən üzvü.|fin, flipper
-6432|bum|research||Qəfil yüksəliş, canlanma.|boom
+6432|bum|draft||Qəfil yüksəliş, canlanma.|boom
 6435|yol-nəqliyyat|compare|news1:131|Yollar və onlarda hərəkət edən nəqliyyatla bağlı (yol-nəqliyyat hadisəsi).|road traffic (as in road accident)
 6438|inzibati-ərazi|compare|econ:1271|Ölkənin idarəetmə məqsədi ilə bölündüyü ərazi vahidləri ilə bağlı (inzibati-ərazi bölgüsü).|administrative-territorial
-6440|geopolitika|research||Dövlətlərin siyasətini coğrafi mövqe və ərazi ilə əlaqədə öyrənən sahə; belə siyasət.|geopolitics
+6440|geopolitika|compare|geoPol:593|Dövlətlərin siyasətini coğrafi mövqe və ərazi ilə əlaqədə öyrənən sahə; belə siyasət.|geopolitics
 6450|tərifləmək|compare|4.322|Birinin yaxşı cəhətlərini sözlə qeyd etmək.|to praise (to give praise to)
 6455|sov|draft||yalnız söz-sovda istifadə olunur|only used in söz-sov
 6456|əlaqələndirilmə|compare|2.94|Hadisələr və ya tərəflər arasında bağ yaradılması.|being linked
 6464|maliyyələşdirmə|form|collection:24216 3.286 grammar|Bir işin görülməsi üçün pul vəsaiti ayırma.|financing, providing funds for an activity
 6465|prosessual|compare|3.624|Məhkəmə və ya hüquqi prosesin qaydasına aid olan (prosessual hüquq).|procedural (in law)
-6467|çıxım|draft||Çıxış yolu.|way out
+6467|çıxım|compare|ma:2287 books:41663 tariff:5023|Çıxış yolu.|way out
 6468|çarpaz|compare|1.448|Bir-birinin üstündən kəsişərək keçən.|cross-, crossed
 6470|etibarsız|compare|2.40|Etibar etməyə dəyməyən.|unreliable
 6471|pirsinq|compare|new:5898|Bədənə sırğa taxma.|piercing
@@ -845,7 +845,7 @@
 6510|konsorsium|compare|2.732|Ortaq layihə üçün yaradılmış qurumlar birliyi.|consortium
 6520|çaqqal|compare|1.438|İtkimilər fəsiləsindən olan vəhşi heyvan.|jackal
 6524|yekunlaşmaq|compare|news1:1321 4.572 grammar|yekun halına keçmək, yekun xarakteri almaq.|to turn into or become like sum
-6525|kvalifikasiya|research||İxtisas dərəcəsi.|qualification
+6525|kvalifikasiya|compare|az66:1|İxtisas dərəcəsi.|qualification
 6526|qanadlı|compare|3.34|Qanadları olan.|winged
 6528|bakterial|compare|eco:933|Bakteriyalara aid.|bacterial
 6533|fəqih|compare|arab1:6692|Fiqh alimi.|islamic jurist
@@ -853,7 +853,7 @@
 6547|hostel|compare|new:3748|Ucuz yataqxana-mehmanxana.|hostel
 6556|açıqlanma|compare|release:15 new:875|İzah edilmə.|being explained
 6557|podratçı|compare|3.612|Müqavilə üzrə işi yerinə yetirən şəxs və ya şirkət.|Contractor
-6561|şamlı|draft|4.189 4.190 grammar|şam olan.|having candle
+6561|şamlı|compare|culture:7700 books:27178 top:358|şam olan.|having candle
 6562|hersoqluq|compare|2.343|Hersoq tərəfindən idarə edilən ərazi.|duchy
 6566|paylamaq|compare|3.584|Bir şeyi hissələrlə ayrı-ayrı adamlara vermək.|to distribute, to hand out, to give out
 6567|modelləşdirilmə|form|3.381 grammar|Obyektin və ya prosesin modelinin qurulması.|being modeled
@@ -882,7 +882,7 @@
 6690|ecazkar|compare|2.5|Heyranlıq və təəccüb doğuran.|marvelous
 6694|vətənpərvər|compare|4.483|Vətənini sevən və onun qayğısına qalan şəxs.|patriot
 6700|metabolik|compare|eco:11079|Maddələr mübadiləsinə aid.|metabolic
-6706|proqnozlaşdırılmaq|research||Gələcək nəticəsi əvvəlcədən təxmin edilmək.|to be predicted
+6706|proqnozlaşdırılmaq|compare|az68:8|Gələcək nəticəsi əvvəlcədən təxmin edilmək.|to be predicted
 6708|antibakterial|compare|wiki:69523|Bakteriyalara qarşı.|antibacterial
 6711|tərənnüm|compare|4.321|Xoş səslə astadan oxuma.|soft melodious singing
 6714|polo|compare|news1:8031|Atüstü top oyunu.|polo
@@ -894,7 +894,7 @@
 6739|təzyiqli|compare|eco:1786 news1:503 4.336 grammar|təzyiq olan.|having pressure
 6742|kanyon|compare|2.637|Dərin dar dərə.|canyon
 6744|kartric|compare|new:4172|dəyişən doldurma bloku.|cartridge
-6745|eskort|research||Müşayiət dəstəsi.|escort
+6745|eskort|compare|az69:451|Müşayiət dəstəsi.|escort
 6749|şumer|compare|wiki:2932|Qədim Mesopotamiya xalqı.|sumerian
 6755|tükcüklü|compare|wiki:78100 4.384 grammar|tükcük olan.|having fine hair
 6758|yağışlı|compare|4.501|Yağış yağan və ya tez-tez yağış alan.|rainy
@@ -909,7 +909,7 @@
 6812|harmonik|compare|ma:18583|Ahəngdar, harmoniyaya uyğun.|harmonious, harmonic
 6831|akkreditə|compare|wiki:60052 accredited:2|Akkreditasiya (akkreditə etmək).|accreditation
 6835|rep|compare|new:6605|Ritmik danışıq tərzində ifa olunan musiqi.|rap
-6836|anten|research||Radiodalğaları qəbul edən və ya göndərən qurğu.|antenna
+6836|anten|compare|use70:60 ma:550|Radiodalğaları qəbul edən və ya göndərən qurğu.|antenna
 6841|vəftiz|compare|wiki:8362|Xristian dininə qəbul zamanı su ilə keçirilən mərasim.|baptism
 6853|cut|compare|eco:12547|Lifindən kəndir və kobud parça hazırlanan bitki, həmçinin həmin lif.|jute, a fibre plant or the textile fibre obtained from it
 6861|prostat|compare|3.624|Sidik kisəsinin altında yerləşən vəzi.|the prostate gland
@@ -919,7 +919,7 @@
 6880|saman|compare|4.31 4.32|Taxıl dənələri ayrıldıqdan sonra qalan quru gövdə və saplaqlar.|Straw: the dry stalks left after grain has been removed.
 6881|çuğundur|compare|1.500|Yeməli kökümeyvəsi olan tərəvəz.|beetroot
 6889|uzaqlaşdırılmaq|compare|4.414|Bir yerdən, işdən və ya fəaliyyətdən kənar edilmək.|to be removed, dismissed or sent away
-6891|hemofiliya|research||Qanın normal laxtalanmasına mane olan irsi xəstəlik.|hemophilia
+6891|hemofiliya|compare|az71:1|Qanın normal laxtalanmasına mane olan irsi xəstəlik.|hemophilia
 6892|faşizm|compare|2.174|Sərt avtoritar hakimiyyətə və ifrat millətçiliyə əsaslanan siyasi ideologiya.|fascism
 6896|yayımlanma|compare|news2:4958|Verilişin və ya məlumatın auditoriyaya ötürülməsi.|being broadcast
 6897|həmtəsisçi|compare|wiki:16969|Bir şirkəti və ya qurumu başqaları ilə birgə yaradan şəxs.|co-founder
@@ -948,7 +948,7 @@
 7008|lari|compare|news1:3233|Gürcüstanın pul vahidi.|lari
 7010|mədə-bağırsaq|compare|eco:7520 eco:17143 1.202 3.316|Mədə ilə bağırsaq arasında əlaqə yaradan cərrahi əməliyyat.|gastroenterostomy
 7018|qurtarma|compare|3.219|Bir işi bitirmə və ya təhlükədən xilas etmə.|finishing or rescuing
-7024|mənimsənilmə|hold|3.340 grammar|Biliyin öyrənilməsi, yaxud özgə malının qanunsuz olaraq özününküləşdirilməsi.|assimilation of knowledge or misappropriation of property
+7024|mənimsənilmə|form|wiki:11141 3.340 grammar|Biliyin öyrənilməsi, yaxud özgə malının qanunsuz olaraq özününküləşdirilməsi.|assimilation of knowledge or misappropriation of property
 7027|polkovnik-leytenant|compare|news1:436|Mayordan yuxarı, polkovnikdən aşağı hərbi rütbə; bu rütbədə olan zabit.|lieutenant colonel
 7034|dəlmək|compare|1.578|deşmək, deşik açmaq|to pierce, to make a hole
 7038|yaşıllıq|compare|4.553|Yaşıl bitki örtüyü və ya bitkilərlə örtülü sahə.|greenery
@@ -958,11 +958,11 @@
 7049|qalıcı|compare|wiki:13912 3.25 grammar|Daimi, qalan.|lasting, permanent
 7054|bərbər|compare|1.281|Saç kəsən, üz qırxan usta.|hairdresser, barber
 7063|sürətləndirilmə|form|4.172 grammar|Sürəti artırılma.|being accelerated
-7070|print|research||Çap şəkli.|print
+7070|print|compare|gtk:284 ma:2094|Çap şəkli.|print
 7074|devirmək|compare|1.564|Aşırmaq və ya hakimiyyətdən salmaq.|to overthrow
 7075|qoz-fındıq|compare|news1:3916 tariff:1453|Qoz, fındıq və bu kimi bərk qabıqlı meyvələr; çərəz.|nuts
 7078|vidalaşmaq|compare|4.485|Ayrılarkən sağollaşmaq.|to say goodbye
-7085|bask|research||Pireneydə yaşayan xalq.|basque
+7085|bask|compare|units:168 wiki:29317|Pireneydə yaşayan xalq.|basque
 7089|bərabərsizlik|compare|1.280|Miqdar, imkan və ya hüquqların eyni olmaması.|inequality
 7091|dəyişkənlik|compare|1.610|Dəyişməyə meyllilik və ya göstəricilərin bir-birindən fərqlənmə dərəcəsi.|variability
 7094|orgiya|compare|3.527|Bir neçə nəfərin iştirak etdiyi cinsi məclis.|orgy
@@ -970,14 +970,14 @@
 7096|günəbaxan|compare|2.313|İri sarı çiçəyi və yağlı toxumları olan bitki.|sunflower
 7100|rif|compare|wiki:14454 eco:1528|Dənizdə su səthinə yaxın sualtı qaya və ya mərcan tirəsi.|reef
 7104|yumşaqdır|form|4.624 grammar|orta|moderate
-7105|franko|research||Malın daşınma xərclərinin kimin hesabına olduğunu göstərən şərt.|franco (delivery term)
+7105|franko|compare|az77:16|Malın daşınma xərclərinin kimin hesabına olduğunu göstərən şərt.|franco (delivery term)
 7106|bəbir|compare|ma:1188|Xallı dərisi olan iri yırtıcı pişikkimilər nümayəndəsi.|leopard
-7110|çəkim|draft|1.462 grammar|Çəkmə hərəkəti və ya prosesi.|a pull, the act of drawing
+7110|çəkim|compare|ma:2222 ma:2197 media78:10|Çəkmə hərəkəti və ya prosesi.|a pull, the act of drawing
 7114|elastiklik|compare|2.16|Forması dəyişdikdən sonra əvvəlki halına qayıtmaq qabiliyyəti.|elasticity
-7120|bonapart|research||Bonapartçı.|bonapartist
+7120|bonapart|compare|wiki:17839|Bonapartçı.|bonapartist
 7126|optika|compare|3.525|İşığın xassələrini və yayılmasını öyrənən fizika sahəsi.|optics, the study of light and how it behaves
 7134|ensiklopedik|compare|2.29|Ensiklopediyaya aid və ya çox sahəni əhatə edən.|encyclopedic
-7137|qaradağlı|research||Qaradağdan olan, oranın sakini.|a native of Qaradağ
+7137|qaradağlı|compare|books:67174 wiki:2756|Qaradağdan olan, oranın sakini.|a native of Qaradağ
 7140|azsaylı|compare|econ:8862|az say olan.|low-number
 7141|fanat|compare|news1:1935|Fanatik azarkeş.|fan, fanatic
 7146|küftə|compare|2.773|Qiymədən hazırlanan yumru tikə və ya onunla bişirilən yemək.|a meatball or a dish made with meatballs
@@ -990,7 +990,7 @@
 7194|cəngəllik|compare|1.404|Sıx, keçilməsi çətin tropik meşə.|jungle
 7204|işlənilmə|compare|2.602|Xammalın emaldan keçirilməsi və ya material üzərində iş aparılması.|being processed
 7206|kvadratmetr|compare|news1:76|Hər tərəfi bir metr olan kvadratın sahəsinə bərabər sahə vahidi.|square metre
-7212|kartli|research||Gürcüstanın mərkəzi bölgəsi.|kartli
+7212|kartli|compare|history:14883 books:4603|Gürcüstanın mərkəzi bölgəsi.|kartli
 7233|xəstələnmək|compare|2.450|Sağlamlığını itirib xəstə olmaq.|to fall sick
 7235|yaddaqalan|compare|wiki:4502|Unudulmayan, yadda iz buraxan.|memorable
 7238|altar|compare|wiki:47851|Məbəddə qurbangah.|altar
@@ -999,8 +999,8 @@
 7248|mikrob|compare|3.366|Yalnız mikroskopla görünən çox kiçik canlı.|microbe
 7249|məsləhətləşmə|compare|3.351|Qərardan əvvəl fikir mübadiləsi aparma.|consultation or discussion
 7257|detektor|compare|1.563|Aşkarlayıcı.|detector
-7260|tətbiqetmə|research||Bir şeyi işdə, təcrübədə işlətmə.|application, implementation
-7265|benqal|research||Benqal xalqı.|bengali
+7260|tətbiqetmə|compare|az82:7|Bir şeyi işdə, təcrübədə işlətmə.|application, implementation
+7265|benqal|compare|units:77 wiki:11349|Benqal xalqı.|bengali
 7266|çürük|compare|1.503|Çürüyüb xarab olmuş.|rotten
 7267|proyektor|compare|proc:2289|Şəkli və ya videonu ekranda göstərən cihaz.|Projector.
 7273|dəvətnamə|compare|1.606|Tədbirə dəvət bildirən yazılı və ya elektron bildiriş.|invitation, invitation card
@@ -1033,13 +1033,13 @@
 7395|tezlikli|compare|tariff:5070 4.280 grammar|tezlik olan.|having quickness
 7399|ülgüc|compare|4.424|Üz və ya bədən tüklərini qırxmaq üçün iti tiyəli alət.|razor
 7402|toner|compare|it:t:747|Lazer printer üçün boya tozu.|toner
-7403|hit-parad|research||Populyar mahnılar siyahısı.|hit parade
+7403|hit-parad|compare|use85:657|Populyar mahnılar siyahısı.|hit parade
 7405|xeyriyyəçilik|compare|ma:14302|Ehtiyacı olanlara qarşılıq gözləmədən yardım göstərmə.|charity
 7411|xoreoqrafiya|compare|2.472|Rəqs hərəkətlərinin qurulması sənəti.|choreography
 7413|lisenziyalı|form|3.266 grammar|lisenziya olan.|having license
-7414|bulqar|research||Bolqar.|bulgarian
+7414|bulqar|compare|books:8860 wiki:6679|Bolqar.|bulgarian
 7417|teleradio|compare|wiki:4232|Televiziya və radio birlikdə (teleradio yayımı).|television and radio
-7418|ket|research||Yenisey hövzəsində yaşayan Sibir xalqının nümayəndəsi.|a member of the Ket people of the Yenisei region
+7418|ket|compare|history:1105|Yenisey hövzəsində yaşayan Sibir xalqının nümayəndəsi.|a member of the Ket people of the Yenisei region
 7424|proqnozlaşdırılma|compare|eco:1843|Nəticənin qabaqcadan təxmin edilməsi.|being predicted
 7425|konsept|compare|new:4328|Əsas ideya, konsepsiya.|concept
 7440|istəməz|form|2.581 grammar|istəməyən.|that does not want
@@ -1051,7 +1051,7 @@
 7474|yeparxiya|compare|wiki:51284|Yepiskopun idarə etdiyi kilsə dairəsi.|diocese, eparchy
 7475|dövlətlərarası|compare|econ:774|İki və ya daha çox dövlət arasında baş verən.|interstate
 7485|həyasız|compare|2.380|Utanmadan ədəbsiz hərəkət edən.|shameless
-7486|nitrat|research||Nitrat ionu olan duz və ya nitrat turşusunun efiri.|a nitrate, a salt or ester of nitric acid
+7486|nitrat|compare|eco:1591 proc:4407|Nitrat ionu olan duz və ya nitrat turşusunun efiri.|a nitrate, a salt or ester of nitric acid
 7501|stimullaşdırılma|compare|proc:4334 4.155 grammar|Təşviq edilmə.|being stimulated
 7503|avara|compare|1.166|Vaxtını işsiz-gücsüz keçirən və ya yersiz-yurdsuz gəzən adam.|idler; loafer; vagabond
 7504|keramik|compare|tariff:12040|Keramikaya aid.|ceramic
@@ -1059,7 +1059,7 @@
 7509|dünyaca|compare|wiki:3195 1.716 grammar|Hədsiz dərəcədə, son dərəcə.|immensely, infinitely
 7514|hissəli|form|2.393 grammar|hissə olan.|having part
 7519|karen|research||Myanmada yaşayan xalq.|karen
-7522|nef|research||Kilsənin uzununa hissəsi.|nave
+7522|nef|compare|wiki:42248|Kilsənin uzununa hissəsi.|nave
 7527|qarışdırıcı|compare|3.61|Maddələri bir-birinə qatan cihaz.|mixer
 7532|içəridəki|form|2.499 grammar|İçəridə olan.|inner
 7534|yura|compare|4.627|Mezozoy erasının ikinci dövrü.|jurassic
@@ -1075,10 +1075,10 @@
 7577|qabırğa|compare|3.10|Döş qəfəsini təşkil edən qövsşəkilli sümüklərdən biri.|rib
 7579|rekonstruksiya|compare|ma:22633|Yenidənqurma, əvvəlki görkəmin bərpası.|reconstruction
 7580|yorucu|compare|4.615|İnsanın gücünü alan, onu əldən salan.|tiresome
-7584|lahıc|research||Azərbaycanın İsmayıllı rayonunda ənənəvi misgərlik sənəti ilə tanınan qəsəbə.|a settlement in Azerbaijan's Ismayilli district known for its traditional coppersmithing
+7584|lahıc|compare|craft:10 wiki:4104|Azərbaycanın İsmayıllı rayonunda ənənəvi misgərlik sənəti ilə tanınan qəsəbə.|a settlement in Azerbaijan's Ismayilli district known for its traditional coppersmithing
 7586|ünvanlanmaq|compare|address:3|Müəyyən adama və ya quruma yönəldilmək.|to be addressed
 7599|nyuton|compare|units:8739|Qüvvə vahidi.|newton
-7609|qrunt|research||Torpaq, yer; rəngdən əvvəl çəkilən astar.|soil, ground; primer
+7609|qrunt|compare|wiki:22254 eco:4885|Torpaq, yer; rəngdən əvvəl çəkilən astar.|soil, ground; primer
 7612|reytinqli|compare|news1:6154|reytinq olan.|having rating
 7615|çələng|compare|1.463|Çiçək və ya yarpaqlardan hörülən bəzək.|wreath, garland
 7618|diktatura|compare|1.622|Hakimiyyətin bir şəxsdə və ya dar qrupda cəmləşdiyi rejim.|dictatorship
@@ -1087,22 +1087,22 @@
 7627|hökumətlərarası|compare|econ:13203|hökumətlər arasında olan.|between governments
 7631|yenilməz|compare|4.580|Məğlub edilməsi mümkün görünməyən.|invincible
 7632|prins|compare|ma:22157|Şahzadə.|prince
-7633|akademik-katib|research||Elmlər akademiyasında elmi işlərin təşkilinə cavabdeh vəzifə; bu vəzifədə olan alim.|academician-secretary
+7633|akademik-katib|compare|az95:4|Elmlər akademiyasında elmi işlərin təşkilinə cavabdeh vəzifə; bu vəzifədə olan alim.|academician-secretary
 7636|lük|research||Döşəmədə, göyərtədə və ya küçədə qapaqlı dəlik.|hatch, manhole
 7637|qarşılanma|compare|3.67|Gələnin qəbul edilməsi və ya ehtiyacın ödənməsi.|being welcomed or having a need met
 7638|kant|compare|tariff:10813|Paltarın, papağın kənarına tikilən ensiz haşiyə.|piping, edging
 7642|etnotoponim|compare|top:245|Etnik addan yaranmış yer adı.|ethnotoponym
-7644|amplitud|research||Rəqsin ən böyük meyli.|amplitude
-7647|peptid|research||Amin turşularının bir-birinə bağlanması ilə yaranan zəncir.|a peptide, a chain of amino acids
+7644|amplitud|compare|az97:641|Rəqsin ən böyük meyli.|amplitude
+7647|peptid|compare|proc:4433|Amin turşularının bir-birinə bağlanması ilə yaranan zəncir.|a peptide, a chain of amino acids
 7657|geodeziya|compare|2.221|Yerin formasını, ölçüsünü və səthdəki mövqeləri ölçən elm.|geodesy
 7659|fiziki-kimyəvi|compare|eco:836|Həm fiziki, həm də kimyəvi xassə və ya proseslərlə bağlı olan.|physicochemical
-7660|düşər|draft|1.723 grammar|Bölgü zamanı bir nəfərə çatan hissə, pay.|the share allotted to a person in a division
+7660|düşər|compare|ma:3180 om:1543|Bölgü zamanı bir nəfərə çatan hissə, pay.|the share allotted to a person in a division
 7663|solçu|compare|tr:5138|Siyasətdə sol yönümlü baxışları müdafiə edən şəxs.|leftist
 7666|aşkarlamaq|compare|wiki:5482|Aşkar etmək, üzə çıxarmaq.|to reveal, to detect
 7672|yetmiş|compare|4.593|Altmış doqquzdan sonra gələn say.|seventy
 7679|irimiqyaslı|compare|eco:252|Böyük ərazini, miqdarı və ya əhəmiyyətli fəaliyyəti əhatə edən.|large-scale
 7682|fənni|compare|arab1:6747|Müəyyən elm və ya tədris fənninə aid olan.|relating to a subject of study
-7687|sertifikasiya|research||Məhsulun və ya xidmətin tələblərə uyğunluğunun təsdiqlənməsi.|certification
+7687|sertifikasiya|compare|az100:17|Məhsulun və ya xidmətin tələblərə uyğunluğunun təsdiqlənməsi.|certification
 7688|budi|compare|history:10762|Herodotun midiyalılar arasında göstərdiyi qədim tayfalardan biri.|the Budii, one of the ancient Median tribes listed by Herodotus
 7699|gibbs|research||Səthi adsorbsiya miqdarının kvadratmetrə bir mikromola bərabər vahidi.|a unit of surface excess equal to one micromole per square metre
 7705|dəlixana|compare|1.576|Psixiatriya xəstəxanası üçün köhnəlmiş, alçaldıcı danışıq sözü.|a dated and derogatory term for a psychiatric hospital
@@ -1112,7 +1112,7 @@
 7719|makroiqtisadi|compare|wiki:24041|Bütöv iqtisadiyyatın göstəriciləri ilə (inflyasiya, ümumi istehsal və s.) bağlı olan.|macroeconomic
 7724|bombardmançı|compare|1.333|Bomba daşımaq üçün nəzərdə tutulmuş hərbi təyyarə.|bomber
 7731|linqvistik|compare|wiki:20718|Dilçiliyə aid.|linguistic
-7741|ev-muzey|research||Görkəmli şəxsin yaşadığı evdə yaradılmış muzey.|house museum
+7741|ev-muzey|compare|az102:1|Görkəmli şəxsin yaşadığı evdə yaradılmış muzey.|house museum
 7742|qızartma|compare|3.156|Ərzağı yağda bişirmə, yaxud bu üsulla hazırlanan yemək.|frying; roast or fried food
 7749|çiçəkləmə|compare|1.482|Bitkinin çiçək açması.|blossoming.
 7751|texnopark|compare|news1:3222 science:37|Elmi və texnoloji müəssisələrin cəmləşdiyi ərazi.|technology park
@@ -1137,100 +1137,100 @@
 7840|panda|compare|symbols:1836|Çində yaşayan, əsasən bambukla qidalanan ağ-qara ayı.|the giant panda, a black-and-white bear that feeds mainly on bamboo
 7853|qaşqay|compare|top:12359|İranda yaşayan türk tayfası.|qashqai
 7856|sərhədsiz|form|4.89 grammar|sərhəd olmayan.|without border or boundary separating territories
-7860|dəyərləndirilmək|research||Dəyəri və ya nəticəsi barədə qiymət verilmək.|to be evaluated
+7860|dəyərləndirilmək|compare|media103:10|Dəyəri və ya nəticəsi barədə qiymət verilmək.|to be evaluated
 7865|konsolidasiya|compare|new:4343|Birləşdirmə, möhkəmləndirmə.|consolidation
 7866|zəfəran|compare|4.651|Çiçəyin qurudulmuş dişicik ağızcıqlarından alınan ətirli ədviyyə.|saffron
 7873|kollagen|compare|new:4280|Dəri, sümük və digər birləşdirici toxumalara möhkəmlik verən zülal.|collagen, a structural protein in skin, bone and connective tissue
 7874|problemsiz|form|3.622 grammar|problem olmayan.|without problem
 7879|petroleum|research||Neft.|petroleum
 7881|müstəmləkəçilik|compare|3.432|Başqa əraziləri ələ keçirib siyasi və iqtisadi asılılıqda saxlama siyasəti.|colonialism
-7888|ünvanlamaq|research||Məktuba, sənədə ünvan yazmaq; birinə yönəltmək.|to address
+7888|ünvanlamaq|compare|ntrex:1312|Məktuba, sənədə ünvan yazmaq; birinə yönəltmək.|to address
 7891|həvəslə|compare|an:4898|İstək və maraq göstərərək.|willingly
 7892|dalğalı|compare|1.523|Dalğaları və ya dalğaya bənzər əyriləri olan.|wavy
 7897|bəhai|compare|1.267|Bəhai dininə inanan şəxs və ya həmin dinə aid olan.|Baháʼí
-7902|entropiya|research||Sistemin nizamsızlıq ölçüsü.|entropy
+7902|entropiya|compare|entropy:55 wiki:11851|Sistemin nizamsızlıq ölçüsü.|entropy
 7907|antiseptik|compare|1.121|Yarada və bədəndə mikrobları məhv edən maddə; belə təsiri olan.|antiseptic
 7912|əlaqələndirmə|compare|2.94|İki və ya daha çox şey arasında əlaqə yaratma.|linking, relating or coordinating
 7913|manifest|compare|3.288|Məqsəd və prinsipləri açıq bəyan edən sənəd.|a manifesto or public declaration
 7918|favorit|compare|wiki:13786|Ən çox şansı olan; sevimli.|favourite
 7924|şərabçılıq|compare|4.211|Üzümdən şərab istehsalı sahəsi.|winemaking
-7928|etnos|research||Ortaq dil, mədəniyyət və mənşəyi olan insan birliyi.|ethnos, ethnic group
+7928|etnos|compare|econ:14522 books:38158|Ortaq dil, mədəniyyət və mənşəyi olan insan birliyi.|ethnos, ethnic group
 7932|lipid|compare|eco:12594|Yağ və yağabənzər maddə.|lipid
 7933|penalti|compare|wiki:23025|On bir metrlik cərimə zərbəsi.|penalty kick
 7938|kamin|compare|tariff:12040|Buxarı.|fireplace
 7942|əbədiyyət|compare|2.54|Sonu və hüdudu olmayan zaman.|eternity
-7944|layihə-konstruktor|research||Layihələr və konstruksiyalar hazırlayan (layihə-konstruktor bürosu).|design and engineering (as in design bureau)
+7944|layihə-konstruktor|compare|az108:5|Layihələr və konstruksiyalar hazırlayan (layihə-konstruktor bürosu).|design and engineering (as in design bureau)
 7946|əhəngdaşı|compare|2.70|Əsasən kalsium karbonatdan ibarət çökmə süxur.|limestone
 7947|ambulans|compare|new:958|Təcili yardım maşını.|ambulance
 7950|yanğınsöndürmə|compare|wiki:55680|Yanğının qarşısını alma, onu söndürmə işi.|firefighting
 7955|spor|compare|eco:17631|Göbələk və bəzi bitkilərin çoxalma hüceyrəsi.|spore
-7958|stereotip|hold||Bir qrup haqqında formalaşmış sadələşdirilmiş sabit təsəvvür.|stereotype
+7958|stereotip|compare|media109:11|Bir qrup haqqında formalaşmış sadələşdirilmiş sabit təsəvvür.|stereotype
 7960|izotop|compare|eco:10117|Eyni elementin neytron sayı fərqli olan atom növlərindən biri.|an isotope, a variant of an element with a particular number of neutrons
 7965|morqan|research||Genetikada xromosomlar arası məsafə vahidi.|morgan (unit)
-7970|tarix-diyarşünaslıq|research||Bir bölgənin tarixini və yerli xüsusiyyətlərini öyrənən (tarix-diyarşünaslıq muzeyi).|local history and lore
+7970|tarix-diyarşünaslıq|compare|az111:1|Bir bölgənin tarixini və yerli xüsusiyyətlərini öyrənən (tarix-diyarşünaslıq muzeyi).|local history and lore
 7972|patrul|compare|3.583|Keşikçi dəstə.|patrol
 7977|triller|compare|wiki:2977|Gərgin süjetli həyəcanlı film və ya roman.|thriller
-7978|salahlı|research||Qazax tayfa birliyinə daxil olmuş, adı bir sıra yaşayış məntəqələrində qalan tayfa.|a historical tribe of the Qazax confederation whose name survives in several settlement names
+7978|salahlı|compare|top:3400 wiki:22822|Qazax tayfa birliyinə daxil olmuş, adı bir sıra yaşayış məntəqələrində qalan tayfa.|a historical tribe of the Qazax confederation whose name survives in several settlement names
 7983|paslanmaq|compare|3.580|Dəmir səthində rütubət və oksigenin təsiri ilə pas əmələ gəlmək.|to rust
 7984|şərhçi|compare|4.214|Hadisələri izah edib qiymətləndirən və ya oyun haqqında danışan şəxs.|Commentator
-7990|barmen|research||Barda içki satan və hazırlayan işçi.|bartender
+7990|barmen|compare|az113:181|Barda içki satan və hazırlayan işçi.|bartender
 7991|hind-avropa|compare|top:4723|Hind-Avropa dil ailəsinə aid.|indo-European
 7996|biblioqrafik|compare|1.295|Kitab və nəşrlərin təsviri və siyahıya alınması ilə bağlı.|bibliographic
-7999|treyler|research||Filmin reklam üçün qısa nümayiş fraqmenti; qoşqu.|trailer
+7999|treyler|compare|use114:808|Filmin reklam üçün qısa nümayiş fraqmenti; qoşqu.|trailer
 8000|üçölçülü|compare|4.422|Uzunluğu, eni və hündürlüyü olan.|three-dimensional
 8007|bütpərəst|compare|1.375|Bütlərə sitayiş edən şəxs.|idolater, pagan
 8010|təlim-tərbiyə|compare|news1:1722|Uşaqlara və gənclərə bilik vermə və onları tərbiyə etmə işi.|education and upbringing
 8014|təkəbbür|compare|4.296|Özünü başqalarından üstün görmə, lovğalıq.|arrogance, haughtiness
-8027|supermen|research||Fövqəlbəşər, qeyri-adi güclü adam.|superman
+8027|supermen|draft||Fövqəlbəşər, qeyri-adi güclü adam.|superman
 8032|lori|research||Asiyada gecə həyatlı yarımmeymun.|loris
 8035|reanimasiya|compare|3.639|Orqanizmin həyati funksiyalarının bərpası və ya bunu həyata keçirən şöbə.|resuscitation; intensive care
 8037|yalamaq|compare|4.512|Dili ilə toxunub sürtmək.|to lick
 8054|idarəolunma|compare|wiki:17260|Bir şeyin idarə edilə bilməsi, idarə altında olması.|controllability; being governed
-8059|het|research||Anadoluda qədim Het dövlətini yaratmış xalqın nümayəndəsi.|a member of the ancient Hittite people of Anatolia
-8065|analitika|check-form|1.116 grammar|Təhlil, analitik araşdırma.|analytics
+8059|het|compare|wiki:3560 history:3420|Anadoluda qədim Het dövlətini yaratmış xalqın nümayəndəsi.|a member of the ancient Hittite people of Anatolia
+8065|analitika|compare|az118:1|Təhlil, analitik araşdırma.|analytics
 8068|diskret|compare|new:2118|Kəsikli, ayrı-ayrı hissələrdən ibarət.|discrete
 8074|ortodoks|compare|3.531|Ənənəvi dini təlimə sadiq olan, xristianlıqda pravoslav ənənəsinə aid.|orthodox, or Eastern Orthodox in a Christian context
 8076|metafizika|compare|culture:4296|Varlıq, gerçəklik və onların əsas prinsipləri haqqında fəlsəfi araşdırma.|metaphysics, the branch of philosophy concerned with being and reality
 8079|makler|compare|new:4792|Birjada vasitəçi.|broker
 8081|sormaq|compare|4.138 ma:9835|əmmək|to suck
 8082|qrin|research||Qolfda çuxur ətrafında otu çox qısa biçilmiş sahə.|the putting green around a golf hole
-8086|gözəlçə|check-form|2.289 grammar|Gözəl qız.|pretty girl
+8086|gözəlçə|form|ma:4459 2.289 grammar|Gözəl qız.|pretty girl
 8091|kobudluq|compare|2.719|Nəzakətsiz davranış və ya səthin nahamarlığı.|rudeness; coarseness
 8094|rumlu|compare|culture:1173|rum olan.|having rum
 8097|hidrogücləndirici|compare|new:3654|Mayenin təzyiqi ilə işləyən, qüvvəni artıran qurğu (məs. sükanın hidrogücləndiricisi).|hydraulic booster (e.g. power steering)
 8099|şal|compare|4.188|Çiyinlərə və ya başa örtülən geniş parça.|shawl
 8100|ümidsizlik|compare|4.426|Yaxşı nəticəyə inamın itməsi.|hopelessness, despair
 8102|fələstinli|compare|wiki:47330|Fələstindən olan.|palestinian
-8111|bolonya|research||Geyim hazırlanmasında işlədilən suya davamlı sintetik parça.|a water-resistant synthetic fabric used for outerwear
+8111|bolonya|draft||Geyim hazırlanmasında işlədilən suya davamlı sintetik parça.|a water-resistant synthetic fabric used for outerwear
 8118|ödəyici|compare|new:777|Pul və ya vergi ödəyən şəxs və ya qurum.|payer
 8123|tarzən|compare|4.271|Tar ifaçısı.|tar player
-8129|hinduizm|research||Hindistan mənşəli müxtəlif dini ənənələrin ümumi adı.|Hinduism, a family of religious traditions originating in India
+8129|hinduizm|compare|econ:995 wiki:69478|Hindistan mənşəli müxtəlif dini ənənələrin ümumi adı.|Hinduism, a family of religious traditions originating in India
 8131|meliorasiya|compare|3.305|Torpağı əkin üçün yaxşılaşdırma işləri.|reclamation
 8137|kvota|compare|2.790|Ayrılmış pay və ya müəyyən edilmiş hədd.|quota
 8138|özlülük|compare|3.563|Maye və qazın axmağa qarşı daxili müqaviməti.|viscosity
 8146|silə|compare|4.114|Birləşmə, qovuşma, əlaqə.|union, connection
-8159|özümüzlə|research||Öz yanımızda, bizimlə birlikdə.|with us or along with us
+8159|özümüzlə|compare|ma:8631 travel:12|Öz yanımızda, bizimlə birlikdə.|with us or along with us
 8162|qəbirüstü|compare|top:680|qəbir üstündə olan.|on or above the tomb
 8167|elektroenergetika|compare|econ:2413|Elektrik enerjisinin istehsalı, ötürülməsi və paylanması sahəsi.|electric power industry
 8169|əxlaqsız|compare|2.75|Əxlaq qaydalarına zidd davranan.|immoral
 8170|fırçasız|form|2.189 grammar|fırça olmayan.|without paintbrush
 8171|klimat-kontrol|compare|new:4250|Avtomatik iqlim tənzimləmə.|climate control
 8172|dülgər|compare|1.715|Taxtadan məmulat düzəldən usta.|carpenter
-8173|sak|research||Qədim sak tayfalarının nümayəndəsi.|saka
+8173|sak|compare|wiki:415 wiki:58774|Qədim sak tayfalarının nümayəndəsi.|saka
 8175|partladılmaq|compare|3.579|Partlayışla dağıdılmaq.|to be blown up or demolished by an explosion
 8179|fenol|compare|eco:4082|Aromatik halqaya hidroksil qrupu bağlı olan üzvi birləşmə.|phenol
 8180|elmi-pedaqoji|compare|new:539|Həm elmi, həm də müəllimlik fəaliyyəti ilə bağlı olan.|scientific and pedagogical
 8187|pasiyent|compare|news1:454|Xəstə.|patient
 8195|porsuq|compare|3.615|Möhkəm bədənli, torpaqda yuva qazan məməli heyvan.|badger
 8208|keratin|compare|2.661|Buynuz maddəsi.|keratin
-8211|göyün|draft|2.270 2.271 2.272 grammar|Tovuz şivəsində mal-qaranı sancıb narahat edən mozalan.|in the Tovuz dialect, a horsefly that bites livestock
+8211|göyün|compare|ma:4419 om:1538 wiki:3795|Tovuz şivəsində mal-qaranı sancıb narahat edən mozalan.|in the Tovuz dialect, a horsefly that bites livestock
 8214|qazılma|compare|3.88|Yeri qazılma.|being dug
 8219|yuxusuzluq|compare|4.621|Yata bilməmə və ya kifayət qədər yuxu almama halı.|insomnia, sleeplessness
 8221|dondurmaq|compare|1.672|Mayeni soyuğun təsiri ilə bərk hala gətirmək.|to cause to freeze
 8222|hürmək|compare|2.411|İt kimi kəskin, qırıq səslər çıxarmaq.|to bark
 8227|karantin|compare|2.639|Yoluxma ehtimalı olan şəxslərin və ya heyvanların hərəkətinə müvəqqəti məhdudiyyət.|quarantine
 8231|stomatoloji|compare|4.155|«stomatologiya» ilə bağlı.|relating to dentistry or stomatology
-8232|küknar|hold||ladin|spruce
+8232|küknar|compare|tariff:8553 ma:6186|ladin|spruce
 8233|ümumiləşdirilmək|compare|4.427|Ayrı nümunələrdən ümumi nəticə çıxarılmaq.|to be generalized
 8235|peroksid|compare|eco:1002|Oksigen-oksigen rabitəli birləşmə.|peroxide
 8237|ksenon|compare|eco:11572|İşarəsi Xe olan ağır təsirsiz qaz.|xenon, a heavy noble gas with the symbol Xe
@@ -1246,7 +1246,7 @@
 8273|safari|compare|new:7062|Afrikada vəhşi heyvanlara baxmaq və ya ov üçün səyahət.|safari
 8280|göydələn|compare|ma:23794|Çox hündür, çoxmərtəbəli bina.|skyscraper
 8287|islahatçı|compare|2.576|Mövcud sistemi dəyişib yaxşılaşdırmağa çalışan şəxs.|reformer
-8288|balanslaşdırılmaq|research||Müvazinətə gətirilmək və ya hissələr arasında tarazlıq yaradılmaq.|to be balanced or brought into equilibrium
+8288|balanslaşdırılmaq|form|use128:13 proc:5410 grammar|Müvazinətə gətirilmək və ya hissələr arasında tarazlıq yaradılmaq.|to be balanced or brought into equilibrium
 8299|gerçəkləşdirmək|compare|news1:177 2.221 grammar|Bir şeyi gerçək hala gətirmək.|to make something true
 8303|daralma|compare|1.536|Enin azalması və ya imkanların məhdudlaşması.|narrowing
 8307|hip-hop|compare|new:3701|Rep və ritmik musiqiyə əsaslanan küçə mədəniyyəti və musiqi üslubu.|hip-hop
@@ -1260,16 +1260,16 @@
 8337|formatlı|compare|wiki:28213 2.204 grammar|format olan.|having structure
 8340|turne|compare|ma:25217|Artistlərin müxtəlif şəhərlərdə çıxış səfəri.|tour
 8342|xronologiya|compare|2.483|Hadisələrin vaxt ardıcıllığı və ya bunu öyrənən sahə.|chronology
-8348|login|research||Giriş adı.|login
-8354|qola|draft|3.172 3.173 grammar|Zəngilan şivəsində içində su saxlanan bardaq.|a water jug (Zəngilan dialect)
+8348|login|compare|login:738|Giriş adı.|login
+8354|qola|compare|ma:6782 ma:6784 om:2375 disc:377|Zəngilan şivəsində içində su saxlanan bardaq.|a water jug (Zəngilan dialect)
 8355|eneolit|compare|history:174|Mis-daş dövrü.|chalcolithic
-8357|sprint|research||Qısa məsafəyə qaçış.|sprint
+8357|sprint|compare|ma:24131|Qısa məsafəyə qaçış.|sprint
 8358|pərəstiş|compare|3.595|heyranlıq, dərin hörmət, ehtiram|admiration, deep reverence, veneration
 8365|şabalıd|compare|4.180|Tikanlı qabıq içində yetişən yeməli meyvə və onu verən ağac.|chestnut
-8369|muğanlı|research||Muğandan olan adam.|native of Mughan
+8369|muğanlı|compare|top:1958 wiki:8829|Muğandan olan adam.|native of Mughan
 8378|çevirmə|compare|it:c:173|İstiqaməti və ya formanı dəyişmə, bir dildən başqasına tərcümə etmə.|turning
 8383|aylarla|form|tr:7489 1.170 grammar|Aylar boyu.|for months
-8385|səhvlik|draft|4.76 grammar|Səhv olma halı və ya keyfiyyəti.|the state or quality of being wrong
+8385|səhvlik|form|ma:9495 4.76 grammar|Səhv olma halı və ya keyfiyyəti.|the state or quality of being wrong
 8387|varikoz|compare|proc:6235|Venaların genişlənib düyünləşməsi xəstəliyi.|varicose veins
 8389|nəcis|compare|arab2:6444|Bağırsaqdan xaric olan tullantı.|feces
 8391|lateks|compare|tariff:7948|Kauçuk ağacının şirəsi.|latex
@@ -1283,25 +1283,25 @@
 8415|dezinformasiya|compare|news1:307|Yalan məlumat.|disinformation
 8420|korreksiya|compare|proc:1918 new:4379|Düzəliş.|correction
 8422|laqeydlik|compare|3.239|Maraq və qayğı göstərməmə.|indifference
-8425|seolit|research||Məsaməli alüminium silikat mineralı.|zeolite
+8425|seolit|compare|eco:16127 wiki:42557|Məsaməli alüminium silikat mineralı.|zeolite
 8428|stator|compare|4.154|Elektrik maşınlarının və turbinlərin əsas hissələrindən biri.|stator, a part of electric machines and turbines
-8430|profilli|draft|3.622 grammar|profil olan.|having side view of a face or object
+8430|profilli|compare|az138:1|profil olan.|having side view of a face or object
 8431|yorma|compare|4.615|Kiminsə gücünü alıb onu əldən salma.|tiring
-8434|artefakt|research||İnsan əli ilə yaradılmış əşya.|artefact
+8434|artefakt|compare|az139:3|İnsan əli ilə yaradılmış əşya.|artefact
 8443|layihələndirmə|compare|3.245|Bir bina və ya sistemin əvvəlcədən planını hazırlama.|planning; designing
 8447|panteon|compare|3.571|Bütün tanrılar; görkəmli şəxslərin məzarlığı.|pantheon
 8448|ədalətsiz|compare|2.59|Haqqı gözləməyən və ya haqqa uyğun olmayan.|unjust, unfair
 8449|konservasiya|compare|eco:10773|Mühafizə; konservləşdirmə.|conservation
 8461|əks-hücum|compare|2.79|Qarşı tərəfin hücumuna cavab olaraq edilən hücum.|counter-attack
-8464|androgen|research||Kişi cinsiyyət hormonu.|androgen
+8464|androgen|compare|az140:195|Kişi cinsiyyət hormonu.|androgen
 8465|voleybolçu|compare|4.489|Voleybol oynayan idmançı.|volleyball player, volleyballer
-8475|içəcək|draft|2.500 grammar|İçmək üçün maye.|drink
+8475|içəcək|form|ma:5252 books:95713 grammar|İçmək üçün maye.|drink
 8476|hicaz|compare|culture:1101|Ərəbistan yarımadasının qərbində tarixi bölgə, həmçinin ənənəvi musiqidə məqam adı.|the Hejaz region of western Arabia, or the Hijaz musical mode
 8478|təxəyyül|compare|4.293|Təsvir və fikirləri xəyalda yaratmaq qabiliyyəti.|imagination
 8479|etil|compare|2.41|Etan molekulundan bir hidrogen atomu ayrılmaqla alınan kimyəvi radikal.|ethyl
 8492|cil|compare|1.419|Cığ adlı bitkinin başqa adı.|rush (plant), same as cığ
 8499|fənlərarası|compare|wiki:17241|Fənlər arasında.|interdisciplinary
-8506|genom|research||Bir orqanizmin genetik materialının bütöv toplusu.|a genome, the complete genetic material of an organism
+8506|genom|compare|new:3482 eco:14113|Bir orqanizmin genetik materialının bütöv toplusu.|a genome, the complete genetic material of an organism
 8507|mayalanma|compare|3.299|Cinsiyyət hüceyrələrinin birləşməsi və ya qidanın qıcqırması.|fertilization or fermentation
 8509|dəqiqləşdirilmə|compare|1.573|Bir məlumatın daha aydın və dəqiq hala gətirilməsi.|being specified more precisely
 8518|ginekologiya|compare|2.248|Qadın reproduktiv sisteminin sağlamlığını öyrənən tibb sahəsi.|gynecology
@@ -1310,10 +1310,10 @@
 8534|silahlanmaq|compare|4.114|Silah əldə etmək və ya silahla təchiz olunmaq.|to arm oneself or acquire weapons
 8537|litium|compare|proc:4726|İşarəsi Li olan çox yüngül qələvi metal.|lithium, a very light alkali metal with the symbol Li
 8538|qatlama|compare|3.76|Bir şeyi bükərək bir hissəsini digərinin üzərinə gətirmə.|folding
-8547|penitensiar|research||Cəzaçəkmə müəssisələrinə aid.|penitentiary
-8551|qızlıq|hold||bakirəlik (qadın)|virginity (of a female)
+8547|penitensiar|compare|az143:12|Cəzaçəkmə müəssisələrinə aid.|penitentiary
+8551|qızlıq|compare|az144:48|bakirəlik (qadın)|virginity (of a female)
 8559|ipucu|compare|symbols:1708|İşarə, yönəldici məlumat.|clue
-8564|milliyyətçi|draft|3.369 grammar|«milliyyət» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in nationality
+8564|milliyyətçi|compare|books:76857 wiki:4857|«milliyyət» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in nationality
 8565|repçi|compare|wiki:56494|«rep» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in rap
 8567|klaster|compare|new:4239|Bir-birinə yaxın və ya əlaqəli elementlər qrupu.|cluster
 8569|üzgüçü|compare|4.450|Üzmə ilə məşğul olan şəxs.|swimmer
@@ -1329,12 +1329,12 @@
 8627|mobillik|compare|new:5274|Mobil olma halı və ya keyfiyyəti.|the state or quality of being mobile
 8631|kriteriya|compare|eco:7040|Meyar.|criterion
 8632|dartma|compare|1.541|Bir şeyi çəkib gərmə.|pulling.
-8633|toplum|research||Cəmiyyət, icma.|community, society
-8642|transport|research||İnsan və yük daşıyan vasitələr; nəqliyyat.|transport
+8633|toplum|compare|tr:2595 wiki:8420|Cəmiyyət, icma.|community, society
+8642|transport|draft||İnsan və yük daşıyan vasitələr; nəqliyyat.|transport
 8645|püşkatma|compare|wiki:13808|Kimin və ya nəyin seçiləcəyini təsadüfən, püşk ataraq müəyyənləşdirmə.|drawing lots; a draw
 8646|monopoliya|compare|econ:8252|Bazarda bir təchizatçının müstəsna hökmranlığı.|Monopoly
 8648|ishal|compare|2.574|Tez-tez və duru nəcis ifrazı.|diarrhea
-8650|daxilolma|research||Bir yerə, quruma və ya tərkibə girmə.|entry, admission; inclusion
+8650|daxilolma|compare|az148:5 media148:11|Bir yerə, quruma və ya tərkibə girmə.|entry, admission; inclusion
 8652|yaralamaq|compare|4.533|Bədənə yara və ya xəsarət yetirmək.|to wound, to injure
 8656|səksən|compare|4.78|Yetmiş doqquzdan sonra gələn say.|eighty
 8658|əks-səda|compare|2.80|Maneədən əks olunub geri qayıdan səs.|echo
@@ -1344,13 +1344,13 @@
 8675|veb-kamera|compare|new:8120|Kompüterə qoşulan video kamera.|webcam
 8679|inklüziv|compare|new:3889|Hamını əhatə edən.|inclusive
 8682|tundra|compare|4.376|Ağacsız, bataqlıqlı soyuq şimal düzənliyi.|tundra
-8688|kərkük|research||İraqın şimalında yerləşən və İraq türkmənlərinin mühüm mədəniyyət mərkəzlərindən biri olan şəhər.|Kirkuk, a city in northern Iraq and an important centre of Iraqi Turkmen culture
+8688|kərkük|compare|wiki:41814 wiki:17|İraqın şimalında yerləşən və İraq türkmənlərinin mühüm mədəniyyət mərkəzlərindən biri olan şəhər.|Kirkuk, a city in northern Iraq and an important centre of Iraqi Turkmen culture
 8695|farmakologiya|compare|2.173|Dərmanların təsirini öyrənən elm.|pharmacology
 8699|mənimlə|form|3.337 grammar|Mənimlə birlikdə, mənim yanımda.|With me.
-8700|diyet|research||Pəhriz.|diet
+8700|diyet|compare|az151:299|Pəhriz.|diet
 8707|qəznəvi|compare|culture:3948|Qəznəvilər sülaləsinə aid.|ghaznavid
 8715|kitabxanaçı|compare|2.716|Kitabxanada fondla və oxucularla işləyən şəxs.|librarian
-8717|islamçı|draft|2.576 grammar|«islam» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in islam
+8717|islamçı|compare|wiki:71235|«islam» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in islam
 8719|komfortlu|compare|books:106308|komfort olan.|having comfort
 8723|nizamlanma|compare|3.496|Müəyyən qaydaya və ya lazımi vəziyyətə salınma.|being put in order
 8725|səhifəlik|form|4.74 grammar|Müəyyən sayda səhifədən ibarət olan (məs.: yüz səhifəlik kitab).|of a given number of pages
@@ -1378,7 +1378,7 @@
 8804|silahlanma|compare|4.114|Silah və hərbi vasitələr əldə etmə.|arming oneself or a military buildup
 8813|müfti|compare|3.411|İslam hüququna dair fətva vermək səlahiyyəti olan din alimi.|Mufti
 8828|term|research||Atom və molekul spektrlərində müəyyən enerji vəziyyətini bildirən spektral vahid.|a spectroscopic term describing an atomic or molecular energy state
-8832|şərhsiz|draft|4.214 grammar|şərh olmayan.|without explanation
+8832|şərhsiz|form|pkp:920 4.214 grammar|şərh olmayan.|without explanation
 8840|planetar|compare|eco:9366|Planetlərə aid.|planetary
 8852|palitra|compare|3.569|Rəng lövhəsi.|palette
 8853|xürrəmi|compare|top:4187|Xürrəmilər hərəkatının tərəfdarı.|khurramite
@@ -1387,9 +1387,9 @@
 8867|ifrazat|compare|2.507|Orqanizmdən ayrılan maye və ya başqa maddə.|secretion, discharge
 8870|futzal|compare|wiki:683|Zalda futbol.|futsal
 8871|müstəmləkəçi|compare|3.432|Başqa ərazilərdə müstəmləkə hakimiyyətini quran və ya onu müdafiə edən.|colonialist
-8876|marjinal|research||Kənarda qalan və ya əsas cərəyanla zəif bağlı olan, iqtisadiyyatda əlavə bir vahidə aid.|marginal, peripheral or relating to one additional unit in economics
+8876|marjinal|compare|wiki:3528|Kənarda qalan və ya əsas cərəyanla zəif bağlı olan, iqtisadiyyatda əlavə bir vahidə aid.|marginal, peripheral or relating to one additional unit in economics
 8877|akkad|compare|history:1959|Qədim Mesopotamiya xalqı|akkadian
-8881|aşbaz|hold||plov həvəskarı|pilaf lover
+8881|aşbaz|compare|books:3356 symbols:1302 ma:723|plov həvəskarı|pilaf lover
 8882|ispanaq|compare|2.578|Yarpaqları yeməli olan göy tərəvəz.|spinach
 8885|hicab|compare|2.385|Bəzi müsəlman qadınların saç və boyunlarını örtmək üçün istifadə etdiyi örtük.|hijab, a head covering worn by some Muslim women
 8886|tərləmək|compare|4.324|Dəridən tər ifraz etmək.|to sweat
@@ -1398,23 +1398,23 @@
 8904|porto|research||Portveyn.|port wine
 8907|mikroflora|compare|eco:13682|Müəyyən mühitdə (bağırsaqda, torpaqda və s.) yaşayan mikroorqanizmlərin məcmusu.|microflora
 8908|xına|compare|2.457|Dəriyə və saça rəng verən bitki mənşəli boya.|Henna
-8910|apostol|research||Həvari.|apostle
+8910|apostol|compare|wiki:45338 culture:530|Həvari.|apostle
 8911|bluz|compare|proc:5070|Qadın koftası.|blouse
 8926|şeyxi|hold||Şiə islamında Şeyxiyyə təliminə mənsub şəxs.|an adherent of the Shaykhi school of Shiʿi Islam
 8927|göstərişli|draft|2.267 grammar|göstəriş olan.|having direction
 8931|qeyri-rezident|compare|new:4561|Ölkədə daimi yaşamayan və ya qeydiyyatda olmayan şəxs və ya şirkət.|non-resident
-8932|sənədləşdirilmək|research||Yazılı, elektron və ya başqa rəsmi qeydə alınmaq.|to be documented
+8932|sənədləşdirilmək|compare|az161:38|Yazılı, elektron və ya başqa rəsmi qeydə alınmaq.|to be documented
 8937|fotoelektrik|compare|new:3278|İşığın təsiri ilə elektrik yaranması ilə bağlı olan.|photoelectric
 8940|gilbert|research||Maqnit hərəkət qüvvəsini ifadə edən, SQSM sistemində işlədilmiş vahid.|the gilbert, a CGS unit of magnetomotive force
 8948|yarımstansiya|compare|4.542|Elektrik enerjisinin gərginliyini dəyişdirən və ya paylayan obyekt.|substation
 8950|məlumatlılıq|compare|news1:2974 3.335 grammar|Məlumatlı olma halı və ya keyfiyyəti.|the state or quality of being informed
-8951|palet|research||Rəssamın boya qarışdırdığı lövhə; yük altlığı.|palette; pallet
-8952|çaplı|draft|1.444 grammar|çap olan.|having printing
+8951|palet|compare|az163:67|Rəssamın boya qarışdırdığı lövhə; yük altlığı.|palette; pallet
+8952|çaplı|compare|az164:9|çap olan.|having printing
 8964|oxatan|compare|3.516|Yayla ox atan şəxs, həmçinin bürc adı.|an archer, also Sagittarius
 8965|mədəcik|compare|3.316|Ürəyin aşağı boşluqlarından biri və ya beyində maye ilə dolu boşluq.|ventricle
 8968|yayınma|compare|4.561|Məsuliyyətdən və ya istiqamətdən qəsdən kənara çıxma.|evasion
 8974|çarxlı|compare|tariff:14875 1.447 grammar|çarx olan.|having wheel
-8977|qarabağlı|research||Qarabağdan olan, oranın sakini.|a native of Karabakh
+8977|qarabağlı|compare|culture:13149 wiki:47069|Qarabağdan olan, oranın sakini.|a native of Karabakh
 8978|pansionat|compare|3.571|İstirahət evi.|holiday home
 8979|zəncirvari|compare|4.661|Halqalar və ya bir-birini izləyən hadisələr kimi əlaqəli.|chain, chainlike
 8980|bizimlə|form|1.327 grammar|Bizlə birlikdə, bizim yanımızda.|With us.
@@ -1426,8 +1426,8 @@
 9012|koqnitiv|compare|proc:6746|İdraka aid.|cognitive
 9013|pornoqrafik|compare|tr:4390|Cinsi fəaliyyəti açıq təsvir edən pornoqrafiyaya aid.|pornographic
 9018|qatlanan|form|3.76 grammar|Qatlana bilən.|folding
-9019|məhrumetmə|research||Birini hüququndan, malından və ya bir şeyindən məhrum etmə.|deprivation
-9043|əhli-beyt|research||İslam ənənəsində Məhəmməd peyğəmbərin ailəsi və ev əhli.|the household or family of the Prophet Muhammad in Islamic tradition
+9019|məhrumetmə|compare|az166:72|Birini hüququndan, malından və ya bir şeyindən məhrum etmə.|deprivation
+9043|əhli-beyt|compare|family:446|İslam ənənəsində Məhəmməd peyğəmbərin ailəsi və ev əhli.|the household or family of the Prophet Muhammad in Islamic tradition
 9045|mahiyyətcə|form|3.280 new:184 grammar|Əslində, əsas xüsusiyyətlərinə görə.|essentially
 9047|biabırçı|compare|1.295|Utanc və xəcalət doğuran.|disgraceful, shameful
 9058|qeyri-iş|compare|news1:368|İş vaxtından və ya əmək fəaliyyətindən kənar olan.|non-working or outside working time
@@ -1439,24 +1439,24 @@
 9078|kadastr|compare|eco:10144|Torpaq və ya daşınmaz əmlak haqqında rəsmi məlumatlar toplusu.|cadastre
 9085|minmə|compare|3.373|Nəqliyyat vasitəsinə və ya heyvanın belinə qalxma.|getting on
 9091|uğrama|compare|4.399|Bir yerə qısaca baş çəkmə və ya bir hadisəyə məruz qalma.|stopping by or undergoing something
-9099|killer|research||Muzdlu qatil.|hired killer
+9099|killer|draft||Muzdlu qatil.|hired killer
 9105|dipol|research||İki əks yüklü qütb sistemi.|dipole
 9107|suriyalı|compare|top:9936|Suriyadan olan şəxs və ya bu ölkəyə aid olan.|Syrian
 9109|sinus|compare|4.124|Triqonometrik funksiya; anatomiyada boşluq və ya cib.|sine; sinus
 9114|disfunksiya|compare|proc:4307|Funksiya pozğunluğu.|dysfunction
-9117|xolesterol|research||Qanda olan yağabənzər maddə.|cholesterol
+9117|xolesterol|compare|gluc:243 gluc:244|Qanda olan yağabənzər maddə.|cholesterol
 9118|taxılmaq|compare|4.254|Bir yerə bərkidilmək və ya bədənə taxılıb daşınmaq.|to be attached
 9123|haşimi|compare|arab1:7898|Haşimilər sülaləsinə aid.|hashemite
 9126|qızılbalıq|compare|3.158|Əti çəhrayı olan qızılbalıqkimilər fəsiləsinə mənsub balıq.|salmon
 9133|banklararası|compare|new:422|banklar arasında olan.|between banklar
-9136|qrosmeyster|research||Ən yüksək şahmat adı.|grandmaster
+9136|qrosmeyster|compare|media171:11|Ən yüksək şahmat adı.|grandmaster
 9140|laxtalanma|compare|3.238|Qan kimi mayenin qatılaşıb laxta əmələ gətirməsi.|clotting or coagulation
 9141|türinq|compare|wiki:49517|Hesablamanın nəzəri modelini qurmuş britaniyalı riyaziyyatçı Alan Türinqin soyadı. Maşının insan kimi ünsiyyət qura bilməsini araşdıran test də onun adını daşıyır.|Turing, the surname of British mathematician Alan Turing, whose work introduced a model of computation and a test of a machine’s ability to imitate human conversation
 9145|poliqon|compare|3.613|Sınaq meydançası; çoxbucaqlı.|proving ground; polygon
 9157|çuqun|compare|1.501|Karbon miqdarı nisbətən yüksək olan dəmir ərintisi.|cast iron
 9161|ovlanmaq|compare|3.536|Ov kimi tutulmaq və ya vurulmaq.|to be hunted or caught as game
 9163|ponço|compare|3.615|Başdan keçirilən plaş.|poncho
-9167|vagina|research||Uşaqlıq boynunu bədənin xarici hissəsi ilə birləşdirən kanal.|the canal leading from the cervix to the outside of the body
+9167|vagina|compare|proc:6458 new:7898|Uşaqlıq boynunu bədənin xarici hissəsi ilə birləşdirən kanal.|the canal leading from the cervix to the outside of the body
 9172|lisenziyalaşdırma|compare|3.266 grammar|Fəaliyyət üçün rəsmi icazənin verilməsi və tənzimlənməsi.|licensing or issuing official permits
 9175|yarımdairəvi|compare|4.540|Yarım dairə şəklində olan.|semicircular
 9179|təşkilatlanma|compare|books:49673|Müəyyən məqsədlə bir qurum və ya sistem halında birləşmə.|becoming organized
@@ -1472,7 +1472,7 @@
 9238|düzdürmək|compare|1.735|Əşyaları sıraya və ya müəyyən qaydaya qoydurmaq.|To cause someone or something to arrange in a row.
 9242|dumanlı|compare|1.702|Havası dumanla örtülmüş, aydın görünməyən.|foggy
 9247|kahı|compare|2.629|Yarpaqları salatda yeyilən tərəvəz.|lettuce
-9248|kayman|research||Cənubi Amerika timsahı.|caiman
+9248|kayman|compare|wiki:91400|Cənubi Amerika timsahı.|caiman
 9250|şişirtmək|compare|4.231|Hava ilə doldurub böyütmək və ya bir şeyi olduğundan artıq göstərmək.|to inflate or exaggerate
 9253|makao|compare|units:929|Çində xüsusi inzibati rayon.|macau
 9259|subalp|compare|eco:856|Alp qurşağından aşağıda yerləşən dağ qurşağına aid.|subalpine
@@ -1487,7 +1487,7 @@
 9299|əyyubi|research||Əyyubilər sülaləsinə aid.|ayyubid
 9300|ironik|compare|tr:4306|İstehzalı.|ironic
 9301|qaymaqlı|form|3.82 grammar|İçinə qaymaq qatılmış və ya qaymağa bənzər.|creamy
-9302|minimalist|draft||«minimalizm» tərəfdarı.|supporter of minimalism
+9302|minimalist|compare|use175:1738|«minimalizm» tərəfdarı.|supporter of minimalism
 9303|nəzərəçarpacaq|compare|econ:4342|Nəzərə çarpacaq qədər.|noticeable
 9304|optimist|compare|3.525|Yaxşı nəticə gözləməyə meyilli şəxs.|an optimist, someone inclined to expect a good outcome
 9306|yapışma|compare|4.530|Bir səthə ilişib orada qalma.|sticking to
@@ -1495,21 +1495,21 @@
 9309|treydinq|research||Birjada alqı-satqı fəaliyyəti.|trading
 9311|karbamid|compare|eco:1599|Sidik cövhəri.|urea
 9322|kontrast|compare|proc:590|Bir-birindən aydın seçilən xüsusiyyətlər arasındakı kəskin fərq.|contrast
-9331|qeyri-xətti|research||Düz xətt üzrə dəyişməyən, mütənasib olmayan.|non-linear
-9332|oftalmoloq|draft||«oftalmologiya» üzrə mütəxəssis.|specialist in ophthalmology
+9331|qeyri-xətti|compare|az177:65|Düz xətt üzrə dəyişməyən, mütənasib olmayan.|non-linear
+9332|oftalmoloq|compare|az178:42|«oftalmologiya» üzrə mütəxəssis.|specialist in ophthalmology
 9337|interpretasiya|compare|ma:19293|Şərh, yozum.|interpretation
 9338|fəqərə|compare|2.180|Onurğa sütununu təşkil edən sümüklərdən biri.|vertebra
 9342|ovlanma|compare|3.536|Heyvanın ov kimi tutulması və ya vurulması.|being hunted.
 9344|udulma|compare|4.398|Boğazdan keçirilmə, maddənin hopdurulması və ya oyunda qalib gəlinməsi.|being swallowed or absorbed, or a game being won
-9346|miranda|research||Uranın peyki.|miranda
+9346|miranda|compare|planet:223|Uranın peyki.|miranda
 9347|avtonom|compare|eco:2959|Müstəqil idarə olunan, öz-özünə fəaliyyət göstərən.|autonomous
 9349|balanslı|compare|new:1364|balans olan.|having balance or equilibrium
-9356|qalaaltı|draft||qala altında olan.|under the castle
+9356|qalaaltı|compare|eco:11152 econ:15119|qala altında olan.|under the castle
 9362|şopinq|compare|new:7525|Alış-veriş.|shopping
 9363|hərbi-siyasi|compare|culture:628|Həm hərbi, həm də siyasi məsələlərə aid olan.|military-political
-9364|ukrain|research||Ukrayna xalqının nümayəndəsi.|ukrainian
-9366|milli-mənəvi|research||Millətin mənəvi dəyərlərinə, adət və inanclarına aid olan.|national and spiritual (values)
-9368|herpes|research||Dəri və selikli qişada qabarcıqlı virus xəstəliyi.|herpes
+9364|ukrain|compare|books:84962|Ukrayna xalqının nümayəndəsi.|ukrainian
+9366|milli-mənəvi|compare|az182:7|Millətin mənəvi dəyərlərinə, adət və inanclarına aid olan.|national and spiritual (values)
+9368|herpes|compare|proc:5891|Dəri və selikli qişada qabarcıqlı virus xəstəliyi.|herpes
 9371|vitraj|compare|proc:5280|Rəngli şüşə parçalarından düzəldilən təsvir və ya pəncərə.|stained glass
 9373|pompa|compare|proc:2042|Nasos.|pump
 9383|missis|compare|ma:20653|Xanım.|mrs
@@ -1517,7 +1517,7 @@
 9391|pedal|compare|3.585|Ayaqla basılan ling.|pedal
 9396|anma|compare|1.120|Keçmiş hadisəni və ya şəxsi yada salma.|remembering.
 9398|termodinamik|compare|4.279|İstilik və enerji çevrilmələrini öyrənən termodinamikaya aid olan.|thermodynamic
-9401|ard-arda|research||Bir-birinin ardınca, ardıcıl.|one after another
+9401|ard-arda|compare|media184:10|Bir-birinin ardınca, ardıcıl.|one after another
 9403|şişmə|compare|4.232|Həcmin və ya bədən toxumasının böyüməsi.|swelling
 9408|bayandur|compare|wiki:12511|Oğuz tayfalarından biri.|bayandur (Oghuz tribe)
 9411|volfram|compare|4.489|İşarəsi W olan çox yüksək ərimə temperaturlu metal.|tungsten; wolfram
@@ -1529,21 +1529,21 @@
 9432|dəstəkləmə|compare|1.603|Bir fikrə və ya insana dayaq olma, kömək göstərmə.|supporting.
 9433|ismaili|compare|arab1:11404|İsmaililər təriqətinin tərəfdarı.|ismaili
 9434|laminat|compare|new:4617|Qatlı örtük materialı, laminat döşəmə.|laminate
-9436|avia|research||Hava poçtu.|air mail
+9436|avia|compare|wiki:60475|Hava poçtu.|air mail
 9439|kavaler|compare|2.650|Qadını müşayiət edən kişi; orden sahibi.|escort; knight (of an order)
-9440|foton|research||İşıq kvantı.|photon
+9440|foton|compare|tariff:15607 proc:2010|İşıq kvantı.|photon
 9444|kartoqrafiya|compare|2.644|Xəritələrin hazırlanması və öyrənilməsi sahəsi.|cartography
 9455|kaya|research||Qazax şivəsində qoyun və quzuları qışda saxladıqları yer.|winter quarters for sheep and lambs (Qazax dialect)
 9459|veb-səhifə|compare|it:w:803|İnternetdə ayrıca ünvanı olan sənəd.|web page
-9460|depozitar|research||Saxlayıcı.|depositary
+9460|depozitar|compare|az188:33|Saxlayıcı.|depositary
 9461|vaşaq|compare|4.467|Qulaqlarının ucunda tük dəstələri olan vəhşi pişik.|lynx
 9473|dispenser|compare|new:2144|Dozalayıcı qurğu.|dispenser
 9474|şeybani|compare|culture:1104|Şeybani sülaləsinə aid olan; Orta Asiyada hökm sürmüş özbək sülaləsi.|shaybanid
 9479|nanohissəcik|compare|new:5461|Ölçüsü nanometrlərlə ifadə edilən çox xırda hissəcik.|nanoparticle
 9484|portfolio|compare|new:5969|İş nümunələri toplusu.|portfolio
 9485|ağlayan|compare|1.70|Göz yaşı tökən, tez kövrələn.|weeping; tearful
-9489|forte|research||Güclü, ucadan.|forte
-9492|tabasaran|research||Dağıstanda yaşayan xalq.|tabasaran
+9489|forte|draft||Güclü, ucadan.|forte
+9492|tabasaran|compare|wiki:81782|Dağıstanda yaşayan xalq.|tabasaran
 9493|sığortalanmaq|compare|insurance:2|Mümkün zərərin əvəzini ödəyən sığorta təminatı almaq.|to be insured
 9494|burulğan|compare|1.364|Su və ya hava axınının fırlanıb dövrə vurduğu yer.|whirlpool
 9496|yırtıq|compare|4.602|Cırılmış yer və ya orqanın zəif toxumadan bayıra qabarması.|a tear or rip, or a hernia in medicine
@@ -1552,21 +1552,21 @@
 9537|həndbol|compare|2.364|Oyunçuların topu əllə qapıya atdığı komanda idmanı.|handball
 9542|fazalı|compare|tariff:16263 2.175 grammar|faza olan.|having phase
 9545|babəki|research||Babək hərəkatının tərəfdarı.|follower of Babak
-9548|çaylı|draft||çay olan.|having tea
-9552|stilist|research||Üslub ustası; obraz yaradan mütəxəssis.|stylist
+9548|çaylı|compare|wiki:20292 books:7247|çay olan.|having tea
+9552|stilist|compare|ntrex:652|Üslub ustası; obraz yaradan mütəxəssis.|stylist
 9554|çılpaqlıq|compare|1.477|Paltarsız və ya örtüksüz olma vəziyyəti.|nudity, nakedness
 9558|aura|compare|new:1267|İnsanı və ya bir şeyi əhatə etdiyi sanılan mənəvi atmosfer, şüa.|aura
-9560|pedofiliya|research||Yetkinlik yaşına çatmamış, cinsi yetişkənlikdən əvvəlki uşaqlara davamlı cinsi meyl.|pedophilia
+9560|pedofiliya|compare|proc:6129|Yetkinlik yaşına çatmamış, cinsi yetişkənlikdən əvvəlki uşaqlara davamlı cinsi meyl.|pedophilia
 9561|meduza|compare|3.302|Suda yaşayan, jelatinəbənzər bədəni və sallanan qolları olan heyvan.|a jellyfish, a gelatinous aquatic animal with tentacles
 9564|metanol|compare|proc:6904|Zəhərli sadə spirt, metil spirti.|methanol
 9566|yuyunmaq|compare|4.629|Bədənini su ilə təmizləmək.|to wash oneself
-9567|zamanlı|draft|4.640 grammar|zaman olan.|having time
+9567|zamanlı|form|lichess:665 4.640 grammar|zaman olan.|having time
 9577|hidroksid|compare|tariff:5471|Metalın hidroksil qrupu ilə birləşməsi.|hydroxide
-9584|andante|research||Ağır, axıcı templə.|andante
+9584|andante|draft||Ağır, axıcı templə.|andante
 9589|qaraqalpaq|compare|3.50|Mərkəzi Asiyanın türkdilli qaraqalpaq xalqının nümayəndəsi.|Karakalpak
 9593|hidra|research||Şirin sularda yaşayan kiçik bağırsaqboşluqlu heyvan; çoxbaşlı mifik ilan.|hydra
-9597|avtopilot|research||Təyyarəni və ya başqa nəqliyyatı insan iştirakı olmadan idarə edən qurğu.|autopilot
-9600|ikibölməli|draft||iki bölmə olan.|two-division
+9597|avtopilot|compare|use198:34|Təyyarəni və ya başqa nəqliyyatı insan iştirakı olmadan idarə edən qurğu.|autopilot
+9600|ikibölməli|compare|az199:122|iki bölmə olan.|two-division
 9604|klişe|compare|2.718|Çap qəlibi; çeynənmiş ifadə.|printing plate; cliché
 9608|təkmilləşmə|compare|4.299|Daha yaxşı, daha yetkin vəziyyətə gəlmə.|improving.
 9610|cansız|compare|1.391|Həyat əlaməti və ya canlılığı olmayan.|lifeless
@@ -1574,7 +1574,7 @@
 9614|assur|compare|history:1616|Assuriyalı.|assyrian
 9617|heyranlıq|compare|2.347|Gördüyü bir şeyin gözəlliyinə və ya böyüklüyünə valeh olma.|admiration
 9618|ədəbi-bədii|compare|new:5564|Ədəbiyyat və bədii yaradıcılıqla bağlı olan.|literary and artistic
-9619|optimallaşdırılmaq|draft||Optimal hala gətirilmək.|to be made to optimal
+9619|optimallaşdırılmaq|form|az200:3 grammar|Optimal hala gətirilmək.|to be made to optimal
 9622|təndir|compare|4.311|Çörəyin daxili divarına yapışdırılaraq bişirildiyi ənənəvi soba.|tandoor
 9629|doxsan|compare|1.660|Səksən doqquzdan sonra gələn say.|ninety
 9632|şəhərlərarası|compare|ma:10143|Müxtəlif şəhərlər arasında fəaliyyət göstərən.|intercity
@@ -1584,14 +1584,14 @@
 9658|əsaslandırma|compare|2.132|Bir fikri dəlil və səbəblərlə izah etmə.|substantiating.
 9660|mövlud|hold|3.393|Məhəmməd peyğəmbərin doğumunun anılması və ya bu mövzuda dini şeir.|Mawlid, a celebration or poem commemorating the Prophet Muhammad's birth
 9662|heykəlcik|form|2.347 grammar|kiçik heykəl.|little monument
-9665|astra|research||Payızda açan müxtəlif rəngli çiçəkləri olan bitki.|aster
-9666|ari|hold||Hind-Avropa xalqlarına aid köhnə termin.|aryan
+9665|astra|compare|eco:4963|Payızda açan müxtəlif rəngli çiçəkləri olan bitki.|aster
+9666|ari|draft||Hind-Avropa xalqlarına aid köhnə termin.|aryan
 9672|hərbi-dəniz|compare|econ:8048|Dənizdə döyüş aparan qüvvələrə aid olan (hərbi-dəniz qüvvələri).|naval
-9678|məyusedici|research||İnsanı ruhdan salan, kədərləndirən.|disappointing, discouraging
+9678|məyusedici|compare|ntrex:574|İnsanı ruhdan salan, kədərləndirən.|disappointing, discouraging
 9680|feysbuk|compare|new:2995|Sosial şəbəkə.|facebook
-9681|bentonit|research||Su qəbul etdikdə şişə bilən, əsasən smektit minerallarından ibarət gil.|A clay composed mainly of smectite minerals that can swell when wetted.
+9681|bentonit|compare|tariff:4858 econ:5424|Su qəbul etdikdə şişə bilən, əsasən smektit minerallarından ibarət gil.|A clay composed mainly of smectite minerals that can swell when wetted.
 9686|cəbri|compare|1.397|Cəbrə aid olan, yaxud güc və məcburiyyətlə edilən.|algebraic, or compulsory or coercive
-9692|yetəcək|check-form|4.593 grammar|Bir məqsədə çatmağa kifayət edən miqdar.|an amount sufficient for a purpose
+9692|yetəcək|form|ma:12263 4.593 grammar|Bir məqsədə çatmağa kifayət edən miqdar.|an amount sufficient for a purpose
 9694|sığortalanma|compare|insurance:1|Sığorta təminatının əldə edilməsi.|being insured
 9708|aradakı|form|1.124 grammar|Arada olan.|in between
 9716|smeta|compare|4.132|Nəzərdə tutulan xərclərin və gəlirlərin hesablanmış siyahısı.|cost estimate, budget
@@ -1605,17 +1605,17 @@
 9751|bürokratiya|compare|1.372|İdarəetmənin məmurlar və rəsmi prosedurlar vasitəsilə aparılması.|Bureaucracy
 9752|statuslu|compare|econ:6864 4.154 grammar|status olan.|having status
 9755|pup|compare|eco:4648|Həşəratın sürfə ilə yetkin fərd arasındakı inkişaf mərhələsi.|the pupal stage between larva and adult
-9756|veda|hold||Qədim Hindistanın dini mətnləri.|veda
-9759|fakturalı|draft|2.170 grammar|faktura olan.|having invoice
+9756|veda|compare|wiki:31469|Qədim Hindistanın dini mətnləri.|veda
+9759|fakturalı|compare|az208:35|faktura olan.|having invoice
 9761|mamır|compare|3.287|Nəm yerlərdə sıx örtük əmələ gətirən xırda, sporlu bitki.|moss
 9763|hematologiya|compare|2.343|Qanı və qan xəstəliklərini öyrənən tibb sahəsi.|hematology
-9765|çöküş|draft|1.496 grammar|çökməyin özü və ya tərzi.|the act or manner of coming down
-9771|fiksasiya|research||Bərkitmə, qeyd etmə.|fixation
+9765|çöküş|compare|media209:3|çökməyin özü və ya tərzi.|the act or manner of coming down
+9771|fiksasiya|compare|proc:2165 eco:1587|Bərkitmə, qeyd etmə.|fixation
 9777|prinsipcə|form|3.621 grammar|Prinsip etibarilə.|in principle
 9778|benefisiar|compare|new:1485|Ödənişi və ya faydanı alan şəxs.|beneficiary
 9781|saxtakar|compare|4.21|Saxta sənəd və ya əşya hazırlayan, aldatma ilə məşğul olan şəxs.|A forger, counterfeiter, or falsifier.
 9785|blender|compare|new:1637|Qarışdırıcı mətbəx cihazı.|blender
-9799|homoseksuallıq|research||Öz cinsindən olan insanlara romantik və ya cinsi meyl.|homosexuality
+9799|homoseksuallıq|compare|use211:601|Öz cinsindən olan insanlara romantik və ya cinsi meyl.|homosexuality
 9802|küləkli|compare|2.775|Küləyin əsdiyi və ya tez-tez əsdiyi.|windy
 9805|başcı|check-form|1.228 grammar|Lider|leader
 9810|tetra|research||Akvariumlarda da saxlanılan, xarasinlərə aid kiçik şirin su balığı.|a tetra, a small freshwater characiform fish
@@ -1623,7 +1623,7 @@
 9819|registr|compare|3.641|Səsin diapazonu; qeydiyyat kitabı.|register
 9826|ledi|compare|ma:19580|Xanım.|lady
 9828|reputasiya|compare|proc:5697|Nüfuz, ad-san.|reputation
-9831|lavanda|research||Bənövşəyi çiçəkləri və ətri ilə tanınan bitki.|Lavender.
+9831|lavanda|compare|tariff:6908 symbols:2002|Bənövşəyi çiçəkləri və ətri ilə tanınan bitki.|Lavender.
 9836|yayındırma|compare|4.561|Diqqəti və ya istiqaməti başqa tərəfə yönəltmə.|distracting
 9840|podium|compare|3.612|Yüksəklik, mükafat kürsüsü.|podium
 9843|əminliklə|compare|books:68478 2.113 grammar|Özünə və ya dediyinə inanaraq.|confidently
@@ -1631,12 +1631,12 @@
 9848|mərkəzdənqaçma|compare|ma:7494|Fırlanma mərkəzindən kənara yönələn hərəkət və ya təsir.|centrifugal
 9851|qovaq|compare|3.188|Uzun gövdəsi olan, tez böyüyən yarpaqlı ağac.|poplar
 9859|keçəl|compare|2.652|Başında saç olmayan və ya saçı çox tökülmüş.|bald, bald-headed
-9860|kapilyar|research||Çox nazik qan damarı; tükvari boru.|capillary
+9860|kapilyar|compare|az215:57|Çox nazik qan damarı; tükvari boru.|capillary
 9861|hiperbolik|compare|2.391|Hiperbolaya aid və ya qəsdən şişirdilmiş.|hyperbolic
 9862|vizasız|form|4.488 grammar|viza olmayan.|without visa
-9866|blister|research||Həblər üçün plastik qablaşdırma.|blister pack
+9866|blister|compare|az216:48|Həblər üçün plastik qablaşdırma.|blister pack
 9869|paradiqma|compare|it:p:566|Bir sahədə düşüncə və araşdırmaya istiqamət verən ümumi model.|paradigm
-9870|notariat|research||Notariat orqanları.|notary office
+9870|notariat|compare|az217:6|Notariat orqanları.|notary office
 9873|teleskopik|compare|new:7618|Bir-birinin içinə keçən hissələrdən ibarət; teleskopa aid.|telescopic
 9875|rand|compare|units:7027|Cənubi Afrika Respublikasının pul vahidi.|rand
 9888|franşiza|compare|new:3377 new:3372|Sığortanın ödəmədiyi zərər hissəsi; ticarət nişanından istifadə hüququ.|deductible; franchise
@@ -1646,16 +1646,16 @@
 9903|elektrolit|compare|2.19|Məhlulda və ya ərinti halında ionları ilə elektrik cərəyanı keçirən maddə.|electrolyte
 9911|xoreoqraf|compare|wiki:40948|Rəqsin hərəkətlərini quran və səhnələşdirən şəxs.|choreographer
 9912|iynəyarpaqlı|compare|eco:379|Yarpaqları adətən iynə və ya pulcuq formasında olan ağaclara aid.|coniferous
-9924|unikallıq|draft|4.403 grammar|Unikal olma halı və ya keyfiyyəti.|the state or quality of being unique
+9924|unikallıq|form|sql:1545 4.403 grammar|Unikal olma halı və ya keyfiyyəti.|the state or quality of being unique
 9926|etiketli|form|2.40 grammar|etiket olan.|having label
 9927|tolerant|compare|wiki:63062|Dözümlü.|tolerant
 9931|maskalanma|compare|3.293|Üzü və ya əşyanı örtərək tanınmağı çətinləşdirmə.|masking, disguising oneself or camouflage
 9932|parodiya|compare|3.578|Bir əsəri və ya üslubu gülünc şəkildə təqlid edən əsər.|parody
-9936|kosmetologiya|research||Dəri və görünüşə qulluq haqqında tibb sahəsi.|cosmetology
-9939|dayanaq|draft|1.554 grammar|Dayaq.|support
+9936|kosmetologiya|compare|az219:5|Dəri və görünüşə qulluq haqqında tibb sahəsi.|cosmetology
+9939|dayanaq|compare|ma:2605 stopHere:77|Dayaq.|support
 9947|toksik|compare|4.351|Zəhərli.|toxic
 9949|xəzinədar|compare|2.456|Pul və qiymətli əşyaların saxlanmasına və ya hesabına cavabdeh şəxs.|treasurer
-9952|boğaziçi|draft||boğaz içində olan.|inside the throat
+9952|boğaziçi|compare|wiki:16732|boğaz içində olan.|inside the throat
 9953|internet-marketinq|compare|new:3981|Malların və xidmətlərin internet vasitəsilə tanıdılması və satışı.|internet marketing
 9957|peçeneq|compare|eco:19770|Orta əsr türk tayfası.|pecheneg
 9959|kriptoqrafiya|compare|new:4447|Məlumatın məxfiliyini və bütövlüyünü qorumağın riyazi üsullarını öyrənən sahə.|cryptography

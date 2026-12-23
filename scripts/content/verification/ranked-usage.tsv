@@ -67,14 +67,16 @@ yönümlü|orientation@adjective|Müəyyən məqsədə və ya qrupa yönəlmiş.
 problemli|difficult@adjective|Çətinlik yaradan, həll edilməli cəhətləri olan.|problematic, troublesome
 mükafatçı|prize@noun|Yarışda və ya müsabiqədə mükafat qazanmış şəxs.|prizewinner, medalist
 mikrodalğalı|microwave@adjective|Çox qısa elektromaqnit dalğaları ilə işləyən.|microwave|Mikrodalğalı soba işləmir.|The microwave isn’t working.
+kəngərli|name@noun|Kəngərli tayfasının, eləcə də Naxçıvanda bir rayonun adı.|Kangarli, a tribal and place name
 kəngərli|plant@adjective|Kəngər bitkisi bitən və ya kəngərlə hazırlanan.|with wild artichoke
-kəngərli|name@noun|Kəngərli tayfasının, eləcə də Naxçıvanda bir rayonun adı.|Kangarli (tribal and place name)
 parlamentlərarası|parliament@adjective|Müxtəlif ölkələrin parlamentləri arasında olan.|interparliamentary
 çoxfunksiyalı|versatile@adjective|Bir neçə ayrı işi yerinə yetirə bilən.|multifunctional, multipurpose
 rəqabətli|competitive@adjective|Üstünlük qazanmaq üçün mübarizə gedən.|competitive
+sovetlik|council@noun|Keçmişdə yerli sovetin idarə etdiyi ərazi və ya həmin idarə.|local Soviet council or its district, historical
 sovetlik|soviet@noun|Sovet dövrünə və ya quruluşuna xas xüsusiyyət.|Soviet character
 dinlərarası|interfaith@adjective|Müxtəlif dinlər və onların nümayəndələri arasında olan.|interfaith, interreligious
 təminatçı|supplier@noun|Başqalarını lazım olan mal və ya xidmətlə təmin edən şəxs və ya qurum.|supplier, provider
+məzələnmə|command@form|«Məzələnmək» felinin inkar əmridir. Zarafat etmə, ələ salma.|don't tease, don't make fun|Mənimlə məzələnmə.|Don’t make fun of me.
 məzələnmə|joking@noun|Zarafat etmə və ya kimisə ələ salma.|joking, teasing
 maarifləndirici|educational@adjective|İnsanlara bilik verən, məlumatlılığı artıran.|educational, informative
 funksiyalı|function@adjective|Göstərilən işi yerinə yetirə bilən.|equipped with a specified function
@@ -140,16 +142,20 @@ hərəkətlilik|movement@noun|Hərəkət etmək qabiliyyəti və ya fəallıq d�
 minimalist|simple@adjective|Az vasitə və sadə formalarla ifadə olunan.|minimalist
 oftalmoloq|eye@noun|Göz xəstəliklərini müəyyən edən və müalicə edən həkim.|ophthalmologist, eye doctor
 balanslı|balance@adjective|Hissələri bir-birinə uyğun nisbətdə olan, tarazlaşdırılmış.|balanced
+qalaaltı|resort@noun|Azərbaycanın Şabran rayonunda mineral suyu ilə tanınan kurort və yaşayış məntəqəsi.|Galaalti, a spa resort in Azerbaijan
 qalaaltı|fortress@adjective|Qalanın aşağı tərəfində, ətəyində yerləşən.|below a fortress
 fazalı|phase@adjective|Müəyyən sayda fazadan ibarət olan.|with a specified number of phases
+çaylı|village@noun|Azərbaycanda bir neçə kəndin adı.|Chayli, a place name
 çaylı|tea@adjective|İçində çay olan və ya çay qatılmış.|containing tea
 çaylı|river@adjective|Çayı olan, ərazisindən çay axan.|with a river
+zamanlı|realtime@phrase|«Gerçək zamanlı» bir hadisənin baş verdiyi anda izlənə və ya göstərilə bildiyini bildirir.|real-time
 zamanlı|tense@adjective|Qrammatikada müəyyən zamanda olan fel haqqında deyilir.|in a specified tense
 ikibölməli|compartments@adjective|İki ayrı hissəsi və ya gözü olan.|two-compartment, two-section
 optimallaşdırılmaq|optimize@verb|Daha səmərəli hala gətirilmək.|to be optimized
 özünəməxsusluq|identity@noun|Birini və ya bir şeyi başqalarından fərqləndirən cəhət.|distinctiveness, individuality
 heykəlcik|statue@noun|Kiçik ölçülü heykəl.|statuette, figurine
 statuslu|status@adjective|Müəyyən hüquqi və ya ictimai mövqeyi olan.|with a specified status
+fakturalı|billing@adjective|Mobil rabitədə xidmət haqqının istifadə etdikdən sonra hesab üzrə ödənildiyini bildirir.|postpaid, billed after use
 fakturalı|textured@adjective|Səthində gözlə görünən və ya əllə hiss edilən naxışı olan.|textured
 çöküş|collapse@noun|Bir quruluşun, sistemin və ya iqtisadiyyatın dağılması.|collapse, downfall
 soyunma|undress@noun|Əynindəki paltarı çıxarma.|undressing|Soyunma otağı haradadır?|Where is the changing room?
@@ -174,12 +180,13 @@ qola|goal@phrase|Futbolda «qola çevirmək» fürsətdən istifadə edib topu q
 qola|jug@noun|Zəngilan şivəsində su üçün işlədilən bardaq.|water jug (regional)
 tərsi|opposite@noun|Bir şeyin əks tərəfi və ya tam ziddi.|opposite, reverse|Hər şey dediyinin tam tərsi oldu.|Everything turned out exactly the opposite of what you said.
 tərsi|inlay@noun|Qiymətli daşlarla bəzəmə sənəti və ya bu cür bəzək.|jewel inlay (traditional)
-çıxım|leave@form|Danışan çıxmağa icazə istəyir və ya çıxmağı təklif edir.|let me go out, shall I leave|Mən də çıxım?|Should I go out too?
+çıxım|leave@form|«Çıxmaq» felinin birinci şəxs tək əmr forması. Danışan çıxmaq üçün icazə istəyir və ya çıxmağı təklif edir.|let me go out, shall I leave|Mən də çıxım?|Should I go out too?
 çıxım|yield@noun|Xammaldan alınan hazır məhsulun miqdarı.|yield, output
-düşər|fall@form|Bir şeyin düşəcəyini və ya düşə biləcəyini bildirir.|may fall, would fall|Əlindən düşər.|You might drop it.
+düşər|fall@form|«Düşmək» felinin qeyri-qəti gələcək zaman forması. Kiminsə və ya nəyinsə düşə biləcəyini bildirir.|may fall, will fall|Əlindən düşər.|You might drop it.
 düşər|share@noun|Bölgü zamanı adama çatan pay.|allotted share
 dayanaq|stop@form|Danışan başqaları ilə birgə dayanmağı təklif edir.|let’s stop|Bir az dayanaq.|Let’s stop for a bit.
 dayanaq|support@noun|Bir şeyi saxlayan və ya ona dayaq olan hissə.|support, prop
+çəkim|weight@form|«Çəki» sözünə birinci şəxsin mənsubiyyət şəkilçisi artırılıb. Mənim çəkim deməkdir.|my weight|Çəkim neçə kilodur?|How much do I weigh?
 çəkim|photo@form|Bir işi öz üzərinə götürməyi və ya görməyi təklif edərkən işlənir.|let me take, shall I take|Şəklini çəkim?|Shall I take your picture?
 çəkim|pull@noun|Özünə tərəf dartma, cəzb etmə.|pull, attraction
 yumşaqdır|soft@form|Toxunanda asan əzilir və ya sərt hiss olunmur.|is soft|Çörək hələ də yumşaqdır.|The bread is still soft.
@@ -316,3 +323,128 @@ peçeneq|people@noun|Orta əsrlərdə Avrasiya çöllərində yaşamış türkdi
 uzantı|extension@noun|Faylın adında son nöqtədən sonra gələn və adətən faylın növünü göstərən hissə.|file extension|Bu faylın uzantısı nədir?|What is the extension of this file?
 uzantı|continuation@noun|Bir şeyin davamı olan, ondan kənara uzanan hissə.|extension, continuation
 host|network@noun|Şəbəkədə öz ünvanı olan kompüter və ya başqa qurğu.|network host|Host adını yoxlayın.|Check the host name.
+amazon|warrior@noun|Qədim yunan rəvayətlərində döyüşçü qadınlar tayfasının üzvü.|Amazon, a warrior woman
+amazon|parrot@noun|Amerika qitəsində yaşayan, çox vaxt yaşıl rəngdə olan tutuquşu.|Amazon parrot
+trend|direction@noun|Zaman keçdikcə güclənən istiqamət və ya geniş yayılan dəb.|trend, growing tendency
+qırmızıbaş|red@adjective|Başı və ya baş hissəsi qırmızı rəngdə olan.|red-headed
+qırmızıbaş|cabbage@phrase|«Qırmızıbaş kələm» yarpaqları bənövşəyi-qırmızı olan kələmdir.|red cabbage
+psix|slang@noun|Danışıqda davranışı qəribə və ya aqressiv görünən adama deyilən təhqiramiz söz. Tibbi diaqnoz deyil.|psycho, an insulting term
+stop|halt@phrase|Hərəkəti və ya işi saxlamağı bildirən əmr. Azərbaycan dilində «dayan» deyilir.|stop, halt
+dual|double@adjective|İki hissəni və ya iki üsulu birləşdirən.|dual, twofold
+trips|insect@noun|Bitkilərin şirəsi ilə qidalanan xırda həşərat. Bəzi növləri əkinə zərər vurur.|thrips
+karib|people@noun|Karib hövzəsinin və Cənubi Amerikanın yerli xalqlarından birinin nümayəndəsi.|Carib
+karib|region@adjective|Karib dənizi və ətrafındakı ərazilərlə bağlı.|Caribbean
+sürtük|insult@noun|Qadının cinsi davranışını alçaltmaq üçün işlədilən kobud təhqir.|slut, a highly offensive insult
+manual|hand@adjective|İnsanın əllə gördüyü və ya özü idarə etdiyi iş və rejim haqqında deyilir.|manual, operated by hand|Avtomatik rejimdən manual rejimə keçdim.|I switched from automatic to manual mode.
+manual|guide@noun|İngilis dilində təlimat kitabçası deməkdir. Azərbaycan dilində bu mənada «istifadə təlimatı» deyilir.|manual, instruction booklet in English
+distribütor|trade@noun|İstehsalçının mallarını alıb satış şəbəkəsinə paylayan şəxs və ya şirkət.|distributor
+özümlə|along@pronoun|Öz yanımda, mənimlə birlikdə. Hərəkəti edən də mənəm.|with me, along with me|Özümlə su götürdüm.|I took water with me.
+moğol|mughal@adjective|Cənubi Asiyada hökm sürmüş Böyük Moğollar sülaləsinə və dövlətinə aid.|Mughal
+moğol|mongol@noun|Monqol xalqının nümayəndəsi üçün də işlənən tarixi ad.|Mongol, historical usage
+ibnə|insult@noun|Kişini alçaltmaq üçün işlədilən kobud, homofob təhqir. Neytral söz «gey»dir.|a highly offensive anti-gay slur
+biseksual|orientation@adjective|Birdən çox cinsdən olan insanlara romantik və ya cinsi maraq duyan.|bisexual
+kovboy|rider@noun|Şimali Amerikada at belində mal-qara otaran və sürüləri idarə edən adam.|cowboy
+çıxartma|removal@noun|Bir şeyi olduğu yerdən götürüb kənara çıxarma, çıxarma işi.|removal, taking out
+çıxartma|command@form|«Çıxartmaq» felinin inkar əmridir. Bir şeyi yerindən götürməməyi tələb edir.|don't take out|Açarı qıfıldan çıxartma.|Don’t take the key out of the lock.
+çıxarma|removal@noun|Bir şeyi içəridən götürüb kənara aparma, ayırma.|removal, extraction
+çıxarma|subtract@noun|Bir ədədi digərindən çıxarma işi. Riyaziyyatda əməl adətən «çıxma» adlanır.|subtraction
+çıxarma|command@form|«Çıxarmaq» felinin inkar əmridir.|don't take off, don't take out|Ayaqqabını çıxarma.|Don’t take off your shoe.
+faq|virus@noun|Bakteriya hüceyrəsini yoluxduran virus, bakteriofaq.|phage, bacteriophage
+faq|questions@noun|İngiliscə FAQ qısaltması saytda tez-tez verilən suallar bölməsini bildirir.|FAQ, frequently asked questions
+qaraçı|people@noun|Roma xalqının nümayəndəsi üçün işlənmiş ənənəvi ad. Təhqir kimi də işlədildiyinə görə neytral dildə «Roma xalqı» ifadəsinə üstünlük verilir.|a traditional term for a Romani person, sometimes offensive
+reliz|release@noun|Proqramın, musiqi əsərinin və ya başqa məhsulun yeni versiyasının təqdim olunması, yaxud təqdim olunan versiya.|release, new version
+predmet|object@noun|Maddi varlığı olan ayrıca şey, əşya.|object, item
+predmet|topic@noun|Müzakirə, araşdırma və ya müqavilənin aid olduğu məsələ.|subject, subject matter
+predmet|subject@noun|Məktəbdə tədris olunan fənn.|school subject
+kult|worship@noun|Bir varlığa sitayiş və bununla bağlı ayinlər. Məcazi mənada bir şəxsin həddən artıq ucaldılması.|cult, worship
+özünüzlə|along@pronoun|Bir nəfərə hörmətlə və ya bir neçə nəfərə müraciətdə «öz yanınızda» deməkdir.|with you, along with you (polite or plural)|Özünüzlə su gətirin.|Bring water with you.
+desktop|screen@noun|Kompüterdə fayl və proqram nişanlarının göründüyü əsas iş sahəsi, masaüstü.|desktop, main workspace on a computer
+desktop|computer@noun|Masada istifadə üçün nəzərdə tutulan kompüter, masaüstü kompüter.|desktop computer
+ayar|setting@noun|Cihazın və ya proqramın işini tənzimləyən seçim. Menyuda çox vaxt «Ayarlar» yazılır.|setting, preference|Ayarları dəyişdim.|I changed the settings.
+kvalifikasiya|skill@noun|Şəxsin müəyyən işi görmək üçün sahib olduğu bilik və bacarıq səviyyəsi, ixtisas dərəcəsi.|qualification, skill level
+anten|radio@noun|Radio dalğalarını qəbul edən və ya yayan qurğu. Azərbaycan dilində «antena» forması geniş işlənir.|antenna, aerial
+hemofiliya|blood@noun|Qanın laxtalanmasını çətinləşdirən, adətən irsi olan xəstəlik.|hemophilia
+mənimsənilmə|learn@noun|Biliyin başa düşülüb öyrənilməsi.|learning, assimilation of knowledge
+mənimsənilmə|property@noun|Etibar edilmiş pulun və ya əmlakın qanunsuz olaraq özününküləşdirilməsi.|misappropriation, embezzlement
+print|command@form|İngiliscə proqram əmridir. Sənədi kağıza çıxarmaq üçün «Çap et» seçilir.|print, a computer command
+print|pattern@noun|Parça və ya geyim üzərinə çap olunmuş şəkil, naxış.|print, printed design
+bask|people@noun|İspaniya və Fransanın sərhəd bölgəsində yaşayan bask xalqının nümayəndəsi.|Basque person
+bask|language@phrase|«Bask dili» bask xalqının dilidir.|Basque language
+franko|delivery@adjective|Malın qiymətinə hansı məntəqəyədək çatdırılma xərclərinin daxil olduğunu bildirən ticarət şərti.|delivery term specifying which costs the seller covers
+bonapart|dynasty@noun|Napoleonun mənsub olduğu fransız sülaləsinin adı və soyadı.|Bonaparte, a French family name
+bonapart|supporter@noun|Bonapartları və onların siyasi xəttini müdafiə edən şəxs, bonapartçı.|Bonapartist
+qaradağlı|place@noun|Azərbaycanda bir sıra kəndlərin və tarixi bir tayfanın adı.|Garadaghli, a place and tribal name
+qaradağlı|origin@noun|Qaradağdan olan adam.|a person from Qaradağ
+benqal|language@phrase|«Benqal dili» Banqladeşdə və Hindistanın bir hissəsində danışılan dildir.|Bengali language
+benqal|person@noun|Benqal xalqının nümayəndəsi.|Bengali person
+bulqar|people@noun|Tarixi türk tayfa birliyinin üzvü. Müasir Bolqarıstan xalqının adı «bolqar»dır.|Bulgar, a member of the historical people
+nef|church@noun|Kilsənin girişdən mehraba doğru uzanan, sütunlarla ayrıla bilən hissəsi.|nave
+qrunt|soil@noun|Tikinti və geologiyada yerin üst qatını təşkil edən torpaq və süxur.|soil, ground
+qrunt|paint@noun|Boyadan əvvəl səthə çəkilən hazırlıq qatı.|primer, undercoat
+amplitud|peak@noun|Rəqs edən kəmiyyətin tarazlıq qiymətindən ən böyük uzaqlaşması.|amplitude
+ünvanlamaq|direct@verb|Sualı, müraciəti və ya sözü müəyyən bir şəxsə və ya quruma yönəltmək.|to address, direct to someone|Sualı müəllimə ünvanladım.|I addressed the question to the teacher.
+ünvanlamaq|mail@verb|Məktubun və ya bağlamanın üzərində alıcının ünvanını yazmaq.|to address a letter
+entropiya|physics@noun|Fizikada sistemin müəyyən halına uyğun mikroskopik halların çoxluğu ilə bağlı kəmiyyət.|entropy
+stereotip|belief@noun|İnsan və ya qrup haqqında əvvəlcədən formalaşmış, həddindən artıq sadələşdirilmiş fikir.|stereotype
+analitika|analysis@noun|Qərar vermək üçün məlumatların təhlili və nəticələrin şərhi.|analytics, data analysis
+özümüzlə|along@pronoun|Nəyisə öz yanımızda apardığımızı və ya gətirdiyimizi bildirir.|with us, along with us|Özümüzlə yemək apardıq.|We took food with us.
+küknar|spruce@noun|Botanikada Picea cinsinə aid, iynəyarpaqlı, həmişəyaşıl ağac. Abies cinsinə aid ağ şamdan fərqlənir.|spruce (Picea)
+login|account@noun|Hesaba daxil olmaq üçün yazılan istifadəçi adı, giriş adı.|login name, username
+login|action@noun|İngiliscə interfeysdə hesaba daxil olma əməli.|login, signing in
+qola|branch@form|Çayın ayrıldığı qollardan birinə yönəlməni və ya bölünməni bildirir.|into a branch of a river|Çay iki qola ayrılır.|The river splits into two branches.
+sprint|run@noun|Qısa məsafəni ən yüksək sürətlə qaçma yarışı.|sprint
+muğanlı|tribe@noun|Muğanlı tayfasının və bu tayfanın adı ilə bağlı yaşayış məntəqələrinin adı.|Mughanli, a tribal and place name
+muğanlı|origin@noun|Muğandan olan adam.|someone from Mughan
+qızlıq|maiden@noun|«Qızlıq soyadı» qadının evlənməzdən əvvəl daşıdığı soyaddır.|maiden name in the expression qızlıq soyadı
+qızlıq|virginity@noun|Ənənəvi dildə qadın haqqında işlədilən bakirəlik sözü.|virginity (traditional usage)
+daxilolma|entry@noun|Bir yerə, quruma və ya sistemə daxil olma.|entry, admission
+daxilolma|receipts@noun|Büdcəyə və ya hesaba daxil olan pul vəsaiti.|receipts, revenue
+kərkük|city@noun|İraqın şimalında şəhər və eyniadlı vilayətin mərkəzi. İraq türkmanlarının yaşadığı əsas şəhərlərdəndir.|Kirkuk, a city in northern Iraq
+diyet|diet@noun|Qidalanma rejimi, pəhriz. Azərbaycan dilində «pəhriz» də işlənir.|diet
+marjinal|edge@adjective|Əsas mərkəzdən və ya geniş qəbul olunan cərəyandan kənarda qalan.|marginal, peripheral
+marjinal|economics@adjective|İqtisadiyyatda əlavə bir vahidlə bağlı olan.|marginal, relating to one additional unit
+aşbaz|cook@noun|Yemək bişirən adam mənasında işlənən variant. Bu peşənin ədəbi dildə yazılışı «aşpaz»dır.|cook, nonstandard spelling of aşpaz
+aşbaz|pilaf@noun|Plovu çox sevən adam mənası üçün etibarlı nümunə tapılmayıb.|pilaf enthusiast (unconfirmed reading)
+palet|shipping@noun|Malların daşınması və saxlanması üçün taxta və ya başqa materialdan düzəldilən altlıq.|pallet
+palet|paint@noun|Rəssamın rəngləri qarışdırdığı lövhə, palitra.|palette
+əhli-beyt|family@noun|İslam ənənəsində Məhəmməd peyğəmbərin ailəsi və ev əhli.|the Prophet Muhammad’s household
+xolesterol|lipid@noun|Bədən hüceyrələrində olan və qanda daşınan yağabənzər maddə.|cholesterol
+qrosmeyster|chess@noun|Şahmatda yüksək ustalıq dərəcəsi olan idmançı. Bu dərəcənin adı kimi də işlənir.|chess grandmaster
+kayman|reptile@noun|Mərkəzi və Cənubi Amerikada yaşayan, alliqatorlara yaxın sürünən.|caiman
+miranda|moon@noun|Uran planetinin təbii peyklərindən biri.|Miranda, a moon of Uranus
+ukrain|people@noun|Ukrayna xalqının nümayəndəsi, ukraynalı.|Ukrainian
+avia|air@adjective|Mürəkkəb sözlərin əvvəlində hava nəqliyyatı və uçuşla bağlılığı bildirir.|air, aviation (in compounds)
+avia|post@phrase|«Avia poçt» təyyarə ilə daşınan poçtdur.|airmail
+depozitar|securities@noun|Qiymətli kağızların uçotunu və onlara dair hüquqların qeydiyyatını aparan qurum.|securities depository
+depozitar|custodian@noun|Sənədlərin və ya müqavilənin əslinin saxlanması həvalə olunan şəxs və ya qurum.|depositary, custodian
+stilist|fashion@noun|Saç, geyim və görünüşün bir-birinə uyğun seçilməsinə kömək edən mütəxəssis.|stylist
+yetəcək|enough@form|«Yetmək» felinin gələcək zaman forması. Bir ehtiyac üçün kifayət edəcəyini bildirir.|will be enough|Bu pul bizə yetəcək.|This money will be enough for us.
+yetəcək|reach@form|Kiməsə və ya bir yerə çatacağını bildirir.|will reach
+fiksasiya|fix@noun|Bir şeyi yerində bərkitmə və ya sabit saxlama.|fixation, securing in place
+fiksasiya|chemistry@noun|Maddənin kimyəvi yolla bağlanması, məsələn, atmosfer azotunun başqa birləşmələrə çevrilməsi.|fixation of a substance such as nitrogen
+lavanda|plant@noun|Ətirli, adətən bənövşəyi çiçəkləri olan bitki. Çiçəklərindən efir yağı alınır.|lavender
+kapilyar|vessel@noun|Qanın toxumalarla maddə mübadiləsini təmin edən çox nazik qan damarı.|capillary blood vessel
+kapilyar|tube@noun|Mayenin səthi gərilmə nəticəsində qalxa və ya enə bildiyi çox nazik boru.|capillary tube
+blister|pack@noun|Hər həbin ayrıca kiçik gözdə yerləşdiyi, üstü örtülü qablaşdırma.|blister pack
+notariat|system@noun|Sənədləri, imzaları və hüquqi faktları rəsmən təsdiqləyən orqanlar və onların fəaliyyəti.|notarial system, notarial services
+kosmetologiya|skin@noun|Dəriyə qulluq və görünüşün yaxşılaşdırılması üsullarını öyrənən və tətbiq edən sahə.|cosmetology
+re|note@noun|Do, re, mi sırasında ikinci not. Sabit not adlandırmasında D səsinə uyğun gəlir.|re, the note D in fixed solfège
+premyer|minister@noun|Baş nazir üçün işlədilən qısa ad.|premier, prime minister
+premyer|league@phrase|«Premyer Liqa» bir sıra ölkələrdə ən yüksək futbol liqasının adıdır.|Premier League
+trans|state@noun|İnsanın diqqətinin bir nöqtədə cəmləşdiyi və ətrafı adi haldan fərqli qavradığı şüur vəziyyəti.|trance
+roller|skater@noun|Təkərli konki sürən adam.|inline skater
+bum|rise@noun|Qısa müddətdə tələbatın və ya iqtisadi fəaliyyətin kəskin artması.|boom, sudden growth
+bum|sound@phrase|Güclü zərbə və ya partlayış səsini təqlid edir.|boom, a loud impact
+hit-parad|charts@noun|Mahnıların populyarlıq sırası ilə düzüldüyü siyahı.|music charts
+treyler|movie@noun|Filmi və ya serialı tanıtmaq üçün hazırlanmış qısa video.|movie trailer|Filmin treylerini gördün?|Did you see the trailer for the movie?
+supermen|hero@noun|Qeyri-adi gücü və bacarığı olan adam haqqında işlədilən söz.|superman, an exceptionally strong or capable person
+bolonya|fabric@noun|Gödəkçə və yağmurluq tikilən, su keçirməyən sintetik parça.|water-resistant synthetic fabric
+bolonya|city@noun|İtaliyada şəhər. Ali təhsillə bağlı «Bolonya prosesi» adı buradan gəlir.|Bologna
+balanslaşdırılmaq|balance@verb|Tərəflər və ya hissələr arasında uyğun nisbət yaradılmaq.|to be balanced
+transport|vehicles@noun|Yük və sərnişin daşıyan vasitələr üçün işlənən söz. Azərbaycan dilində «nəqliyyat» daha geniş işlənir.|transport, transportation
+killer|hire@noun|Pul müqabilində sifarişlə adam öldürən şəxs, muzdlu qatil.|hitman, contract killer
+forte|loud@adverb|Musiqidə parçanın güclü səslə ifa olunmasını bildirir.|forte, loudly in music
+andante|pace@adverb|Musiqidə sakit yeriş sürətinə yaxın, mülayim tempdə ifa etməyi bildirir.|andante, at a walking pace
+avtopilot|pilot@noun|Təyyarənin və ya başqa nəqliyyat vasitəsinin müəyyən idarəetmə funksiyalarını avtomatik yerinə yetirən sistem.|autopilot
+ari|historical@adjective|Qədim hind-iran xalqlarının özlərinə verdiyi adla bağlı tarixi termin. Sonralar irqçi ideologiyalarda təhrif olunub.|Aryan, a historical term later misused in racist ideology
+homoseksuallıq|orientation@noun|İnsanın özü ilə eyni cinsdən olan insanlara romantik və ya cinsi marağı.|homosexuality

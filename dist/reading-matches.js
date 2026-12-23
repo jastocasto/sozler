@@ -580,7 +580,7 @@ function stemSlip(input,target,word){
  return ['qwertyuiop','asdfghjkl','zxcvbnm'].some(keys=>keys.includes(input[i]+target[i])||keys.includes(target[i]+input[i]));
 }
 function phraseIndex(lang){
- const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[],joined=new Map();
+ const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[],joined=new Map(),optionalQuestion=new Map();
  const context=(parts,i,q)=>parts.slice(0,i).join(' ')+' * '+parts.slice(i+1).join(' ')+q;
  function add([word,sense,az,en],phrase){
   const item={word,sense,az:stripEnd(az),en:stripEnd(en)};
@@ -598,6 +598,14 @@ function phraseIndex(lang){
    return;
   }
   if(phrase)put(exact,parts.join(' ')+q,item);
+  // A bare first-person invitation (şəkil çəkim) is often typed
+  // without the question mark. An existing statement always wins.
+  if(phrase&&q&&lang==='az'&&/(?:im|üm|ım|um|ək|aq)$/u.test(text))
+   optionalQuestion.set(parts.join(' '),item);
+  if(phrase&&lang==='az'&&!q&&/^[a-z ]+-[a-z ]+$/u.test(parts.join(' '))){
+   const spaced=parts.join(' ').replace('-',' ');
+   joined.set(spaced,joined.has(spaced)?null:item);
+  }
   // One missed space in a reviewed expression. Only repair a unique
   // boundary between long enough tokens, never a name or a number.
   if(phrase&&parts.length<=5&&!q&&parts.every(p=>/^[a-z]+$/u.test(p))&&!/\p{Lu}/u.test(text)){
@@ -650,6 +658,7 @@ function phraseIndex(lang){
   const text=key(body),q=end.includes('?')?'?':'';
   const hit=exact.get(text+q);
   if(hit||!correct)return hit;
+  if(!end&&optionalQuestion.has(text))return {...optionalQuestion.get(text),question:true};
   const parts=text.split(' ');
   if(parts.length>12)return;
   let candidate;
@@ -670,6 +679,11 @@ function phraseIndex(lang){
 // The English auxiliary agrees with the noun, including in questions. Index
 // just the subjects and inflections, not every combination of time and polarity.
 const reports=[
+ ['dəyərləndirilmək',null,'evaluated',[['təklif','the proposal'],['təkliflər','the proposals',true],['nəticələr','the results',true]]],
+ ['sənədləşdirilmək',null,'documented',[['hadisə','the incident'],['hadisələr','the incidents',true],['dəyişikliklər','the changes',true]]],
+ ['proqnozlaşdırılmaq',null,'forecast',[['yağış','rain'],['qar','snow'],['xərclər','the costs',true]]],
+ ['optimallaşdırılmaq','optimize','optimized',[['sistem','the system'],['xərclər','the costs',true],['proses','the process'],['proseslər','the processes',true]]],
+ ['balanslaşdırılmaq','balance','balanced',[['büdcə','the budget'],['hesablar','the accounts',true]]],
  ['açıqlanmaq','announce','announced',[
   ['nəticə','the result'],['nəticələr','the results',true],['imtahanın nəticələri','the exam results',true],
   ['qalib','the winner'],['qaliblər','the winners',true],['qərar','the decision'],['tarix','the date']]],
@@ -685,7 +699,7 @@ const reports=[
 const reportForms=new Map();
 function report(body,lang,end,repair=false){
  const az=lang==='az',key=az?azKey:enKey;
- const text=key(body).replace(/ (is|are|was|were)n['’]t /u,' $1 not ').replace(/ won['’]t be /u,' will not be ');
+ const text=key(body).replace(/^(.*\b(?:rain|snow)\b.*\bforecast) for tomorrow$/u,'$1 tomorrow').replace(/ (is|are|was|were)n['’]t /u,' $1 not ').replace(/ won['’]t be /u,' will not be ');
  const q=end.includes('?');
  if(!reportForms.size){
   for(const row of reports)for(const tense of ['past','present','future'])for(const neg of [false,true]){
@@ -701,12 +715,13 @@ function report(body,lang,end,repair=false){
  let match;
  const take=(data,pair,asked,changed)=>{
   const {row,tense,neg,verb}=data,[subject,name,plural]=pair;
-  if(time?.[2]&&time[2]!==tense)return;
+  const forecast=(name==='rain'||name==='snow')&&time?.[2]==='future'&&tense==='present';
+  if(time?.[2]&&time[2]!==tense&&!forecast)return;
   const aux=tense==='future'?'will':tense==='past'?(plural?'were':'was'):(plural?'are':'is');
   const prefix=asked?aux+' '+name:name+' '+aux;
-  const en=prefix+(neg?' not':'')+(tense==='future'?' be ':' ')+row[2]+(time?' '+time[1]:'');
+  const en=prefix+(neg?' not':'')+(tense==='future'?' be ':' ')+row[2]+(time?(forecast?' for ':' ')+time[1]:'');
   const when=time?time[0]+' ':'';
-  const azText=(leading?when+subject+' ':subject+' '+when)+verb;
+  const azText=(leading||forecast&&!az?when+subject+' ':subject+' '+when)+verb;
   const value=final({word:row[0],sense:row[1]},azText,en,asked&&!q?'?':end);
   if(changed)value.suggestion=value[lang];
   return value;
@@ -735,7 +750,7 @@ function report(body,lang,end,repair=false){
   return match;
  }
  if(repair)return;
- const m=/^(?:(is|are|was|were|will) )?(the [a-z ]+?) (?:(is|are|was|were|will) )?(not )?(be )?([a-z]+)$/u.exec(part);
+ const m=/^(?:(is|are|was|were|will) )?(the [a-z ]+?|rain|snow) (?:(is|are|was|were|will) )?(not )?(be )?([a-z]+)$/u.exec(part);
  if(!m)return;
  const [,front,noun,mid,negative,be,participle]=m,aux=front||mid;
  if(!aux||front&&mid||q&&!front||!!be!==(aux==='will'))return;
@@ -747,6 +762,141 @@ function report(body,lang,end,repair=false){
   return take(data,pair,!!front,false);
  }
 }
+// Counted expressions keep the Azerbaijani noun singular. Only parse
+// whole sequences, so a time span alone never gains "in a row".
+const sequenceUnits=[['dəfə','times'],['gün','days'],['həftə','weeks'],['ay','months'],
+ ['il','years'],['oyun','games'],['matç','matches'],['saat','hours'],['gecə','nights']];
+function sequence(body,lang,end){
+ if(end.includes('?'))return;
+ const az=lang==='az',raw=az?azKey(body):enKey(body);
+ if(az?!/^(?:ard[- ]?arda |dalbadal )/u.test(raw):!raw.endsWith(' in a row'))return;
+ const prefix=az&&raw.match(/^(ard[- ]?arda|dalbadal) /u)[1];
+ const text=az?raw.slice(prefix.length+1):raw.slice(0,-9);
+ const twice=!az&&text==='twice';
+ const split=text.lastIndexOf(' ');
+ if(!twice&&split<0)return;
+ const pair=twice?sequenceUnits[0]:sequenceUnits.find(([a,e])=>(az?azKey(a):e)===text.slice(split+1));
+ if(!pair)return;
+ const count=numberPair(twice?'two':text.slice(0,split),lang);
+ if(!count||count.n<2)return;
+ const a=(prefix==='dalbadal'?'dalbadal':'ard-arda')+' '+count.az+' '+pair[0];
+ const e=(count.en==='two'&&pair[1]==='times'?'twice':count.en+' '+pair[1])+' in a row';
+ const result={az:a+end,en:e+end,word:prefix==='dalbadal'?'dalbadal':'ard-arda',sense:null};
+ if(az&&prefix!=='dalbadal'&&prefix!=='ard-arda'){
+  result.suggestion=result.az;
+  result.joined=true;
+ }
+ return result;
+}
+
+// With-me expressions refer back to the subject. Never turn "with you"
+// into "with me", even if the rest is a plausible single-edit match.
+const alongPeople=['özümlə','özünlə','özü ilə','özümüzlə','özünüzlə','özləri ilə'];
+const alongObjects=[
+ ['su','water'],['yemək','food'],['bir az su','some water'],['çörək','bread'],
+ ['çətir','an umbrella'],['kitab','a book'],['kitabı','the book'],['açarı','the key'],
+ ['sənədləri','the documents'],['çantanı','the bag'],['topu','the ball'],['diski','the disc'],
+ ['pasportu','the passport'],['pulu','the money'],['bir dost','a friend'],['bir dostumu','a friend of mine',0],
+ ...['telefon','pasport','çanta','çətir','kitab','açar','bilet','disk'].flatMap(noun=>{
+  const en={telefon:'phone',pasport:'passport',çanta:'bag',çətir:'umbrella',kitab:'book',açar:'key',bilet:'ticket',disk:'disc'}[noun];
+  const suffix=['telefon','pasport'].includes(noun)?['umu','unu','unu','umuzu','unuzu','larını']:
+   noun==='çanta'?['mı','nı','sını','mızı','nızı','larını']:
+   ['çətir','bilet','disk'].includes(noun)?['imi','ini','ini','imizi','inizi','lərini']:
+   ['ımı','ını','ını','ımızı','ınızı','larını'];
+  return suffix.map((s,i)=>[noun+s,['my','your','their','our','your','their'][i]+' '+en,i]);
+ })
+];
+const alongVerbs=[['götürmək','take','took'],['gətirmək','bring','brought'],['aparmaq','take','took']];
+const alongForms=new Map();
+function along(body,lang,end,repair=false){
+ const az=lang==='az';
+ const raw=az?azKey(body):enKey(body);
+ if(az?!/\boz/u.test(raw):!raw.includes(' with '))return;
+ const asked=end.includes('?');
+ const objects=['me','you','them','us','you','them'];
+ const render=(i,verb,tense,negative,item,{time,subject,objectFirst,question,corrected,polite}={})=>{
+  if(time?.[2]&&time[2]!==tense&&!(time[2]==='future'&&tense==='imperative'))return;
+  const [word,inf,past]=verb;
+  const pred=conjugate(word.slice(0,-3),tense,i,negative);
+  const pair=[alongPeople[i],item[0]];
+  if(objectFirst)pair.reverse();
+  const a=[polite?'zəhmət olmasa,':'',subject?people[i]:'',time?.[0],...pair,pred];
+  const aux=tense==='future'?'will':tense==='past'?'did':'do';
+  let prefix,action=inf;
+  if(tense==='imperative'){
+   if(question)return;
+   prefix=(polite?'please ':'')+(negative?'do not ':'');
+  }else{
+   const who=pronouns[i];
+   prefix=question?aux+' '+who+' ':who+' '+(tense==='future'||negative?aux+' ':'');
+   if(negative)prefix+='not ';
+   if(tense==='past'&&!question&&!negative)action=past;
+  }
+  const e=prefix+action+' '+item[1]+' with '+objects[i]+(time?' '+time[1]:'');
+  const pronoun=[0,3,4].includes(i);
+  const result=final({word:pronoun?alongPeople[i]:word,sense:pronoun?'along':null},a.filter(Boolean).join(' '),e,question&&!asked?'?':end);
+  if(corrected)result.suggestion=result[lang];
+  return result;
+ };
+ if(az){
+  if(!alongForms.size)for(const verb of alongVerbs)for(const tense of ['past','present','future','imperative']){
+   for(const i of [0,1,2,3,4,5])for(const neg of [false,true]){
+    if(tense==='imperative'&&i!==1&&i!==4)continue;
+    const pred=conjugate(verb[0].slice(0,-3),tense,i,neg);
+    alongForms.set(azKey(pred),[i,verb,tense,neg]);
+   }
+  }
+  const parts=raw.split(' '),pred=parts.pop(),data=alongForms.get(pred);
+  if(!data)return;
+  const [i,verb,tense,neg]=data;
+  let rest=parts.join(' ').replace(/^o, /u,'o ');
+  const polite=rest.startsWith('zehmet olmasa, ');
+  if(polite){
+   if(tense!=='imperative')return;
+   rest=rest.slice('zehmet olmasa, '.length);
+  }
+  const who=azKey(people[i])+' ',subject=rest.startsWith(who);
+  if(subject)rest=rest.slice(who.length);
+  const time=times.find(([a])=>rest.startsWith(azKey(a)+' '));
+  if(time)rest=rest.slice(time[0].length+1);
+  const reflexive=azKey(alongPeople[i]);
+  const objectFirst=rest.endsWith(' '+reflexive);
+  const split=objectFirst?rest.lastIndexOf(' '+reflexive):rest.indexOf(' ');
+  if(split<0)return;
+  const actual=objectFirst?reflexive:rest.slice(0,split);
+  const direct=rest.startsWith(reflexive+' ');
+  if(!direct&&!objectFirst&&(!repair||alongPeople.some(p=>azKey(p)===actual)||!slip(actual,reflexive)))return;
+  const noun=objectFirst?rest.slice(0,split):rest.slice(direct?reflexive.length+1:split+1);
+  const options=alongObjects.filter(([, ,who])=>who==null||i===who);
+  const item=options.find(([a])=>azKey(a)===noun);
+  const flags={time,subject,objectFirst,question:asked,polite};
+  if(item)return render(...data,item,{...flags,corrected:!direct&&!objectFirst});
+  if(!repair||!direct&&!objectFirst||alongObjects.some(([a])=>azKey(a)===noun))return;
+  const hits=options.filter(([a])=>noun.slice(-2)===azKey(a).slice(-2)&&slip(noun,azKey(a)));
+  if(hits.length===1)return render(...data,hits[0],{...flags,corrected:true});
+  return;
+ }
+ if(repair)return;
+ const text=raw.replace(/\b(did|do)n't\b/u,'$1 not').replace(/\bwon't\b/u,'will not').replace(/\b(i|you|we|they)'ll\b/u,'$1 will');
+ const time=times.find(([,e])=>text.endsWith(' '+e));
+ const clause=time?text.slice(0,-time[1].length-1):text;
+ const m=/^(?:(please) )?(?:(do|did|will) )?(?:(i|you|we|they) )?(?:(do|did|will) )?(not )?(take|took|bring|brought) (.+) with (me|us|you|them)$/u.exec(clause);
+ if(!m)return;
+ const [,polite,first,who,second,neg,action,obj,person]=m;
+ const i=who?{i:0,you:4,we:3,they:5}[who]:4;
+ const question=!!(first&&who);
+ if(objects[i]!==person||asked&&!question||first&&second||who&&polite||neg&&!first&&!second)return;
+ if(!who&&(first||second)&&((first||second)!=='do'||!neg))return;
+ if(second&&second!=='will'&&!neg)return;
+ const verb=alongVerbs.find(([,inf,past])=>inf===action||past===action);
+ const past=action===verb[2];
+ if(past&&(!who||first||second))return;
+ const aux=first||second;
+ const tense=!who?'imperative':past||aux==='did'?'past':aux==='will'?'future':'present';
+ const item=alongObjects.find(([,e,p])=>obj===e&&(p==null||p===i));
+ if(item)return render(i,verb,tense,!!neg,item,{time,question,polite});
+}
+
 // An explicit agent distinguishes hijacking from missing a departure.
 // Do not infer a violent event from a bare passenger sentence.
 function transportAgent(body,lang,end){
@@ -773,6 +923,8 @@ function transportAgent(body,lang,end){
 // words must still form an entire sentence in the original order.
 const repairIndex={};
 function frameRepair(body,lang,end){
+ const withObject=along(body,lang,end,true);
+ if(withObject?.suggestion)return withObject;
  const passive=report(body,lang,end,true);
  if(passive?.suggestion)return passive;
  const parts=body.split(' ');
@@ -826,11 +978,14 @@ function phraseMatch(body,lang,end,correct){
  if(body.length>110||!['az','en'].includes(lang))return;
  const find=phraseIndexes[lang]??=phraseIndex(lang);
  const item=find(body,end,correct);
- if(item)return {...item,az:item.az+end,en:item.en+end};
+ if(item){
+  const mark=item.question?'?':end;
+  return {...item,az:item.az+mark,en:item.en+mark};
+ }
  if(correct)return frameRepair(body,lang,end);
 }
 function translate(body,lang,end=''){
- const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||approximateTime(body,lang,end)||duration(body,lang,end)||report(body,lang,end)||transportAgent(body,lang,end);
+ const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||approximateTime(body,lang,end)||duration(body,lang,end)||sequence(body,lang,end)||along(body,lang,end)||report(body,lang,end)||transportAgent(body,lang,end);
  if(match)return match;
  if(!body.includes(' ')||body.length>110)return;
  prepare();

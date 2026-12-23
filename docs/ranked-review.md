@@ -4,16 +4,28 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 1,348 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
-| form | 98 | Editorial interpretation of a form with evidence for its base and grammar. |
-| draft | 33 | New teaching wording with a review flag, including provisional readings. |
-| hold | 18 | Evidence does not settle the intended sense or register. |
-| check-form | 5 | A possible base needs further checking. |
-| research | 166 | Seek a direct source for the meaning. |
+| compare | 1,501 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| form | 110 | Editorial interpretation of a form with evidence for its base and grammar. |
+| draft | 16 | New teaching wording with a review flag, including provisional readings. |
+| hold | 4 | Evidence does not settle the intended sense or register. |
+| check-form | 1 | A possible base needs further checking. |
+| research | 36 | Seek a direct source for the meaning. |
 
-The last four groups total 222. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 140 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
+The last four groups total 57. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 153 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
-## Changes since `0c2894fa2`
+## Review of the 222 entries open at `84ae17fd7`
+
+This pass compared another 153 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 57 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
+
+- **Çəkim** can mean “my weight” or express a proposal to take a photograph. Compare **Çəkim artıb** and **Şəkil çəkim?** The word card links to both **çəki** and **çəkmək**.
+- **Fakturalı xətt** is a postpaid phone line. The line about mobile subscribers supports the billing sense. The fabric meaning needs separate evidence.
+- **Küknar** is linked to the customs text that explicitly identifies *Picea*. A bilingual school dictionary gives “fir-tree,” so its English label should not be used to distinguish the two genera.
+- **Özümlə su götürdüm**, **Özümüzlə su götürdük** and **Özünüzlə su gətirin** illustrate subject agreement. The underlying examples come from narrative text, travel writing and the Firefox interface. The practice sentences are original.
+- An omitted hyphen in **ard arda beş gün** or **qeyri xetti tenlik** can be restored. Counted time expressions reuse the clock lesson's number words. The matcher checks number, unit and the complete phrase.
+
+Run `bash scripts/build_ranked_preview.sh` to rebuild and test the source preview. The additional regression checks live in `tests/context-companions.cjs`.
+
+## Review at `84ae17fd7`
 
 The review compares another 202 entries with contextual examples and reference works. A source may show one use of a term without defining all its technical properties. For example, CLDR is useful for currency names and a restaurant menu shows how a dish is named. Neither establishes frequency or proficiency level. Some sources are public project files with unknown editorial history. Treat these comparisons as usage evidence. No independent human review is implied.
 

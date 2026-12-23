@@ -154,8 +154,8 @@ ratifikasiya|topic|müqavilə|-|ratifikasiya — Səlahiyyətli dövlət orqanı
 mətbu|topic|nəşr|-|mətbu — Çapdan çıxmış, nəşr olunmuş.|mətbu — printed, published
 reproduktiv|topic|çoxalma|-|reproduktiv — Təkrar yaradan.|reproduktiv — reproductive
 orgiya|topic|cinsi əlaqə|-|orgiya — Bir neçə nəfərin iştirak etdiyi cinsi məclis.|orgiya — orgy
-çəkim|root|çəkmək|-|çəkim — Çəkmə hərəkəti və ya prosesi.|çəkim — a pull, the act of drawing
-bonapart|topic|imperator|-|bonapart — Bonapartçı.|bonapart — bonapartist
+çəkim|root|çəkmək|-|«Şəklini çəkim?» sualında «çəkim» hərəkət bildirir.|In Şəklini çəkim? the speaker offers to take a photo.
+bonapart|topic|imperator|-|Napoleon Bonapart Fransa imperatoru olub.|Napoleon Bonaparte was emperor of France.
 qaradağlı|topic|azərbaycanlı|-|Bu ad bölgəyə və ya şəhərə bağlılığı bildirir.|The terms describe a connection to a region or city and to Azerbaijan.
 mehrab|topic|məscid|3.302|mehrab — mehrab; məsciddə qibləni (Məkkə istiqamətini) göstərən və imamın namaz qıldığı yuva|mehrab — mihrab; a niche in a mosque, that indicates the qibla (direction of Mecca), and into which the imam prays
 eh|topic|nida|-|eh — Təəssüf, kədər və ya ümidsizlik hissini bildirən nida.|eh — an interjection expressing regret, sadness, or disappointment
@@ -197,7 +197,7 @@ orbital|root|orbit|-|orbital — Orbitlə bağlı olan.|orbital — orbital
 kreyser|topic|gəmi|-|kreyser — Sürətli, güclü silahlanmış iri hərbi gəmi.|kreyser — cruiser
 kombinatorika|topic|riyaziyyat|-|kombinatorika — Sonlu çoxluqlarda seçim, düzülüş və sayma məsələlərini öyrənən riyaziyyat sahəsi.|kombinatorika — combinatorics, the mathematics of counting and arrangements
 nitron|topic|lif|-|nitron — Poliakrilonitrildən alınan sintetik lifin ticarət adı.|nitron — a trade name for a synthetic polyacrylonitrile fibre
-login|topic|hesab|-|login — Giriş adı.|login — login
+login|topic|hesab|-|Giriş adı istifadəçinin hesabını müəyyənləşdirir.|A login name identifies an account.
 eneolit|topic|mis|-|eneolit — Mis-daş dövrü.|eneolit — chalcolithic
 muğanlı|topic|azərbaycanlı|-|Bu ad bölgəyə və ya şəhərə bağlılığı bildirir.|The terms describe a connection to a region or city and to Azerbaijan.
 aylarla|root|ay|-|aylarla — Aylar boyu.|aylarla — for months
@@ -375,3 +375,47 @@ akkreditə|topic|akkreditasiya|-|«Akkreditə etmək» fel birləşməsidir, pro
 zəhlə|topic|zəhlə tökmək|-|«Zəhləmi tökür» deyəndə «məni bezdirir» nəzərdə tutulur.|Zəhləmi tökür means “gets on my nerves.”
 zəhlə|topic|zəhləsi getmək|-|«Zəhləm gedir» ifadəsi güclü narazılığı və ya ikrahı bildirir.|Zəhləm gedir expresses strong dislike.
 zəhlə|topic|zəhlə aparmaq|-|«Zəhlə aparmaq» kimisə təngə gətirmək deməkdir.|Zəhlə aparmaq means “to pester someone.”
+qırmızıbaş|topic|kələm|-|Qırmızıbaş kələm bənövşəyi yarpaqlı kələm növüdür.|Qırmızıbaş kələm means red cabbage.
+stop|topic|dayanmaq|-|«Stop» düyməsi prosesi dayandırır. Adamdan dayanmasını istəyəndə «Dayan!» deyirik.|The Stop button halts an action. Say Dayan! to tell someone to stop.
+yurisdiksiya|topic|məhkəmə|-|Məhkəmənin hansı işə baxa biləcəyi onun yurisdiksiyasından asılıdır.|Jurisdiction determines which cases a court may hear.
+manual|topic|əl|-|Manual rejimdə işi insan özü, əllə idarə edir.|Manual mode puts the user in control.
+manual|topic|təlimat|-|İngiliscə «user manual» Azərbaycan dilində «istifadə təlimatı»dır.|A user manual gives instructions for use.
+zip|topic|fayl|-|Bir ZIP faylında bir neçə fayl ola bilər.|A ZIP archive can contain several files.
+özümlə|topic|götürmək|-|«Özümlə götürdüm» deyəndə bir şeyi yanımda apardığımı bildirirəm.|Özümlə götürdüm means I took it with me.
+özümlə|topic|özümüzlə|-|Tək danışan «özümlə», bir qrup adından danışan «özümüzlə» deyir.|The person changes from with me to with us.
+özümlə|topic|özünüzlə|-|«Özümlə» danışana, «özünüzlə» müraciət edilən şəxsə və ya şəxslərə aiddir.|Özümlə refers to the speaker. Özünüzlə addresses one person politely or a group.
+çıxarma|topic|çıxarmaq|-|«Çıxarma» həm işin adı, həm də «çıxarmaq» felinin inkar əmri ola bilər.|Çıxarma can name an action or tell someone not to do it.
+predmet|topic|müzakirə|-|«Müzakirə predmeti» söhbətin mövzusudur.|The subject of discussion is what people are talking about.
+məzələnmə|topic|məzələnmək|-|«Mənimlə məzələnmə» qarşı tərəfdən zarafatı dayandırmağı tələb edir.|Mənimlə məzələnmə means Don’t make fun of me.
+özünüzlə|topic|gətirmək|-|«Özünüzlə gətirin» bir nəfərə hörmətlə və ya bir qrupa deyilə bilər.|Özünüzlə gətirin means bring it with you.
+desktop|topic|kompüter|-|«Masaüstü» həm kompüterin növünü, həm də ekrandakı iş sahəsini bildirə bilər.|A desktop can be a computer or a workspace on its screen.
+ayar|topic|parametr|-|Ayarlar menyusunda parametrləri dəyişmək olur.|The settings menu lets you change individual preferences.
+çıxım|topic|çıxmaq|-|«Çıxım?» danışanın çıxmaq üçün icazə istədiyini bildirə bilər.|Çıxım? can mean May I go out?
+print|topic|çap|-|Print əmri Azərbaycan dilində «Çap et» kimi verilir.|The Print command is labeled Çap et.
+çəkim|topic|çəki|-|«Çəkim artıb» deyəndə «mənim çəkim» nəzərdə tutulur.|Çəkim means my weight in Çəkim artıb.
+çəkim|topic|şəkil|-|Şəkil çəkim? Foto çəkməyi təklif edirəm.|Şəkil çəkim? offers to take a photo.
+qrunt|topic|torpaq|-|Qrunt suyu torpağın altındakı su qatıdır.|Qrunt suyu refers to groundwater.
+düşər|topic|düşmək|-|«Əlindən düşər» bir şeyi yerə sala biləcəyin barədə xəbərdarlıqdır.|Əlindən düşər warns that you might drop something.
+dəyərləndirilmək|topic|qiymətləndirmək|-|«Yüksək dəyərləndirildi» yaxşı qiymət verildiyini bildirir.|Yüksək dəyərləndirildi means was highly regarded.
+ünvanlamaq|topic|məktub|-|Məktubu bir şəxsə və ya quruma ünvanlayırlar.|A letter can be addressed to a person or organization.
+analitika|topic|təhlil|-|Analitika məlumatların təhlilinə əsaslanır.|Analytics uses data analysis.
+özümüzlə|topic|aparmaq|-|«Özümüzlə apardıq» bir şeyi yanımızda apardığımızı bildirir.|Özümüzlə apardıq means we took it along.
+göyün|topic|göy|-|«Göyün rəngi» birləşməsində «göy» səma deməkdir.|Göy means sky in göyün rəngi.
+küknar|topic|ağac|-|Küknar iynəyarpaqlı ağacdır.|A spruce is a conifer.
+login|topic|giriş|-|«Giriş adı» hesaba daxil olmaq üçün yazılan addır.|A login name identifies an account.
+qola|topic|qol|-|Qola sarımaq, qola çevirmək, iki qola ayrılmaq. Burada «qol»un üç ayrı mənası var.|Qol can mean an arm, a goal or a branch.
+səhvlik|topic|səhv|-|«Səhvlik olub» ifadəsi ilə bir səhvin baş verdiyini bildiririk.|Səhvlik olub means there’s been a mistake.
+içəcək|topic|içmək|-|«Su içəcək» ifadəsində «içəcək» hərəkətin gələcəkdə olacağını bildirir.|In su içəcək, the verb means will drink.
+içəcək|topic|içki|-|«İçəcək bir şey» deyəndə içmək üçün nəsə nəzərdə tutulur.|İçəcək bir şey means something to drink.
+qızlıq|topic|soyad|-|«Qızlıq soyadı» evlənməzdən əvvəlki soyaddır.|Qızlıq soyadı means maiden name.
+toplum|topic|cəmiyyət|-|Toplum bir yerdə yaşayan və ya ortaq cəhətləri olan insanları bildirir.|Toplum refers to a community or society.
+daxilolma|topic|daxil olmaq|-|«Binaya daxilolma» binaya girmək deməkdir.|Binaya daxilolma means entry into a building.
+diyet|topic|pəhriz|-|«Diyet saxlamaq» və «pəhriz saxlamaq» eyni hərəkəti bildirir.|Both expressions mean to be on a diet.
+aşbaz|topic|aşpaz|-|Aşbaz yazılışına da rast gəlinir. Peşənin ədəbi dildə adı «aşpaz»dır.|Use aşpaz for a cook in standard written Azerbaijani.
+sənədləşdirilmək|topic|sənəd|-|Nəyisə sənədləşdirmək onu sənəddə qeydə almaqdır.|Documenting something puts it on record.
+qrosmeyster|topic|şahmat|-|Qrosmeyster yüksək şahmat dərəcəsi daşıyır.|A grandmaster holds a high chess title.
+oftalmoloq|topic|göz|-|Oftalmoloq göz xəstəliklərini müayinə və müalicə edən həkimdir.|An ophthalmologist treats eye diseases.
+ard-arda|topic|dəfə|-|«Ard-arda üç dəfə» üç dəfə dalbadal deməkdir.|Ard-arda üç dəfə means three times in a row.
+fakturalı|topic|faktura|-|Fakturalı xətdə xidmətə görə ödəniş sonradan edilir.|Postpaid service is billed after use.
+dayanaq|topic|dayanmaq|-|«Dayanaq» birlikdə dayanmağı təklif edir.|Dayanaq means let’s stop.
+ard-arda|syn|dalbadal|-|«Ard-arda üç dəfə» və «dalbadal üç dəfə» hərəkətin üç dəfə təkrarlandığını bildirir.|Both expressions mean three times in a row.
