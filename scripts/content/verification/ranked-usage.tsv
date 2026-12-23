@@ -362,7 +362,7 @@ desktop|screen@noun|Kompüterdə fayl və proqram nişanlarının göründüyü 
 desktop|computer@noun|Masada istifadə üçün nəzərdə tutulan kompüter, masaüstü kompüter.|desktop computer
 ayar|setting@noun|Cihazın və ya proqramın işini tənzimləyən seçim. Menyuda çox vaxt «Ayarlar» yazılır.|setting, preference|Ayarları dəyişdim.|I changed the settings.
 kvalifikasiya|skill@noun|Şəxsin müəyyən işi görmək üçün sahib olduğu bilik və bacarıq səviyyəsi, ixtisas dərəcəsi.|qualification, skill level
-anten|radio@noun|Radio dalğalarını qəbul edən və ya yayan qurğu. Azərbaycan dilində «antena» forması geniş işlənir.|antenna, aerial
+anten|radio@noun|Radiodalğaları qəbul edən və ya yayan qurğu. Ədəbi dildə «antena» yazılır.|antenna, aerial
 hemofiliya|blood@noun|Qanın laxtalanmasını çətinləşdirən, adətən irsi olan xəstəlik.|hemophilia
 mənimsənilmə|learn@noun|Biliyin başa düşülüb öyrənilməsi.|learning, assimilation of knowledge
 mənimsənilmə|property@noun|Etibar edilmiş pulun və ya əmlakın qanunsuz olaraq özününküləşdirilməsi.|misappropriation, embezzlement
@@ -432,6 +432,7 @@ re|note@noun|Do, re, mi sırasında ikinci not. Sabit not adlandırmasında D s�
 premyer|minister@noun|Baş nazir üçün işlədilən qısa ad.|premier, prime minister
 premyer|league@phrase|«Premyer Liqa» bir sıra ölkələrdə ən yüksək futbol liqasının adıdır.|Premier League
 trans|state@noun|İnsanın diqqətinin bir nöqtədə cəmləşdiyi və ətrafı adi haldan fərqli qavradığı şüur vəziyyəti.|trance
+roller|sport@noun|Təkərli konki ilə sürüşmə idmanı.|roller skating
 roller|skater@noun|Təkərli konki sürən adam.|inline skater
 bum|rise@noun|Qısa müddətdə tələbatın və ya iqtisadi fəaliyyətin kəskin artması.|boom, sudden growth
 bum|sound@phrase|Güclü zərbə və ya partlayış səsini təqlid edir.|boom, a loud impact
@@ -448,3 +449,24 @@ andante|pace@adverb|Musiqidə sakit yeriş sürətinə yaxın, mülayim tempdə 
 avtopilot|pilot@noun|Təyyarənin və ya başqa nəqliyyat vasitəsinin müəyyən idarəetmə funksiyalarını avtomatik yerinə yetirən sistem.|autopilot
 ari|historical@adjective|Qədim hind-iran xalqlarının özlərinə verdiyi adla bağlı tarixi termin. Sonralar irqçi ideologiyalarda təhrif olunub.|Aryan, a historical term later misused in racist ideology
 homoseksuallıq|orientation@noun|İnsanın özü ilə eyni cinsdən olan insanlara romantik və ya cinsi marağı.|homosexuality
+kokpit|cabin@noun|Təyyarədə pilotların oturduğu və uçuşu idarə etdiyi bölmə, pilot kabinəsi.|cockpit
+sad|letter@noun|Ərəb əlifbasında qalın s səsini bildirən ص hərfi.|ṣād, the Arabic letter ص
+kil|keel@noun|Gəminin gövdəsinin alt hissəsində burundan arxaya doğru uzanan əsas dayaq.|keel of a ship
+spot|market@noun|Maliyyədə malın və ya aktivin cari qiymətlə alınıb yaxın müddətdə təhvil verildiyi bazar və ya əqd haqqında işlənir.|spot market, spot transaction
+lot|depth@noun|Gəmidən və ya qayıqdan suyun dərinliyini ölçmək üçün istifadə olunan alət.|sounding lead, depth gauge
+kripto|finance@noun|Danışıqda kriptovalyuta və rəqəmsal aktivlər üçün işlənən qısa ad.|crypto, cryptocurrency
+demon|spirit@noun|Mif və inanclarda fövqəltəbii ruhani varlıq. Bəzi ənənələrdə şər ruh sayılır.|demon, supernatural spirit
+şeyxi|possessive@form|«Sufi şeyxi» kimi birləşmələrdə dini rəhbəri bildirən «şeyx» sözünün mənsubiyyət şəkilçili forması.|sheikh, spiritual leader in a phrase
+şeyxi|school@noun|Şeyxiyyə dini cərəyanına mənsub şəxs haqqında işlənən ad.|a follower of the Shaykhi school
+əyyubi|family@adjective|Səlahəddin Əyyubinin qurduğu sülaləyə mənsub olan.|Ayyubid
+treydinq|markets@noun|Maliyyə bazarında qiymət dəyişmələrindən gəlir əldə etmək üçün alqı-satqı fəaliyyəti.|trading in financial markets
+babəki|follower@noun|Babəkin başçılıq etdiyi hərəkata qoşulan və ya onun ideyalarını müdafiə edən şəxs.|a follower of Babak
+babəki|person@form|«Babək» şəxs adının təsirlik halı. Məsələn, «Babəki gördüm» cümləsində görülən adamın adı Babəkdir.|Babak as the object of a verb
+hidra|animal@noun|Şirin suda yaşayan, qolları ilə qida tutan çox kiçik su heyvanı.|hydra, a freshwater animal
+hidra|monster@noun|Yunan mifologiyasında Heraklın öldürdüyü çoxbaşlı əjdaha.|the Hydra of Greek mythology
+hidra|stars@noun|Göyün cənub hissəsində yerləşən uzun bir bürcün adı.|Hydra, the constellation
+mövlud|birth@noun|İslam ənənəsində Məhəmməd peyğəmbərin doğumunun anıldığı gün və ya mərasim.|Mawlid, celebration of the Prophet Muhammad’s birth
+mövlud|poem@noun|Məhəmməd peyğəmbərin doğumu haqqında yazılmış dini şeir və ya əsər.|poem commemorating the Prophet’s birth
+başcı|spelling@noun|Rəhbər mənasında ədəbi dildə «başçı» yazılır. «Başcı» yazılışına ehtiyatla yanaşmaq lazımdır.|leader, usually spelled başçı
+tetra|fish@noun|Cənubi Amerika və Afrikada müxtəlif növləri olan, akvariumlarda da saxlanılan kiçik şirin su balığı.|tetra, an aquarium fish
+tetra|bird@noun|Bəzi zooloji mətnlərdə quş adı kimi də işlənir.|a bird name in zoological writing

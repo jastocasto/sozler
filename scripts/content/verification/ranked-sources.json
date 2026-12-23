@@ -497,7 +497,7 @@
   },
   "use198": {
     "url": "https://github.com/file-format/Docs/blob/a8a2f8702483b0797bd4848e95578fda12d09c6e/az/game/par.az.md",
-    "title": "FileFormat · uçuş simulyatorunda naviqasiya"
+    "title": "FileFormat · uçuş simulyatorunda aviasiya terminləri"
   },
   "use85": {
     "url": "https://github.com/maxrave-dev/SimpMusic/blob/f94e80a4f607c1513c760d37bf555d70cc59f5df/composeApp/src/commonMain/composeResources/values-az/strings.xml",
@@ -526,5 +526,41 @@
   "eduLaw": {
     "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2006/198-IIIQ/madde-3.md",
     "title": "Təhsil sahəsində əməkdaşlıq · Bolonya prosesi"
+  },
+  "extra20": {
+    "title": "Ərəb əlifbası dərsi · sad hərfi",
+    "url": "https://github.com/mubbi/munib-tracker/blob/6a952a001bd0fffca5298c23f346cba70c78bd2d/packages/shared/src/content/i18n/quran-guide.az.ts"
+  },
+  "extra40": {
+    "title": "Gəmi konstruksiyası haqqında Konvensiya · maddə 16",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2004/695-IIQ/madde-16.md"
+  },
+  "extra52": {
+    "title": "Bazar interfeysi · spot bazarı",
+    "url": "https://github.com/halalbusinessgroup/tradingbot/blob/3cc6a2aa9eb294c05abd4c9183ddeed86b6a97d0/frontend/lib/i18n.tsx"
+  },
+  "extra55": {
+    "title": "Su hövzələrində ölçmə işləri · əl lotu",
+    "url": "https://github.com/lexifina/azerbaijan-sublaws/blob/d53d2c0dc13cd52a37dec4c53da20b9ff14f36ab/executive-act/10192/title.md"
+  },
+  "extra94": {
+    "title": "Azərbaycan dilində maliyyə interfeysi · kripto bazarı",
+    "url": "https://github.com/mycelium-com/wallet-android/blob/8788ce308a0dba740e844c88c0e1651fedf99aa7/mbw/src/main/res/values-az/strings.xml"
+  },
+  "extra149": {
+    "title": "Psixologiya mətni · demonlar",
+    "url": "https://github.com/kentavr34/ragimoff.org/blob/cc6d37289d56147b70dead0cd2292a7d8ddb7307/az/read/freud-gw15/8.html"
+  },
+  "extra176": {
+    "title": "Maliyyə tətbiqi · treydinq",
+    "url": "https://github.com/tengwmcfi/json_server/blob/91263541057818a42025d1ea4ed9eece6040bb1b/translation_files/az/onboarding.json"
+  },
+  "extra201": {
+    "title": "İlahi mətnlərə dair xütbə · mövlud günü",
+    "url": "https://github.com/hheydaroff/xutba/blob/98f31c4c04a9cf3a9c2b1997b1fd32c56d6e6418/content/posts/vehdet_gunumuzun_telebi_01_12_2017.md"
+  },
+  "braveAz": {
+    "title": "Brave · Azərbaycan dilində pulqabı menyusu",
+    "url": "https://github.com/brave/brave-core/blob/fbdcf8a46a04ae26800921c032cf1f4d72eb54e5/components/resources/strings/brave_components_resources_az.xtb"
   }
 }

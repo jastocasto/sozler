@@ -65,6 +65,13 @@ for(const [word,sense,az,en,from] of verificationFile('ranked-phrases')){
 // A Turkish loan, an uncertain literary gloss and a personal name must
 // not become the regular reverse translation of angle, distress or Osman.
 for(const [word,terms] of Object.entries({
+ // Translate register-sensitive words through one-way phrases. Keep
+ // usage notes, insults and ambiguous forms out of reverse lookup.
+ 'psix':[],'ibnə':[],'sürtük':[],'qaraçı':['romani person'],
+ 'sovetlik':['local Soviet council'],'treydinq':['trading'],'kil':['keel'],
+ 'franko':[],'benqal':['Bengali'],'qrosmeyster':['chess grandmaster'],
+ 'göyün':[],'çaylı':['Chayli'],'bonapart':['Bonaparte'],'şeyxi':[],'başcı':[],
+ 'əhli-beyt':["the Prophet's household"],'ayar':['setting','preference'],
  'açı':[],'bun':[],'osman':[],'cek':[],'sir':['sated'],'fiber':['optical fiber'],
  'bürünc':['copper alloy'],'tunc':['bronze'],'acı':['bitter'],'sirr':['secret'],
  'konsentrasiya':['concentration','focus'],'gərginlikli':['with a specified voltage'],

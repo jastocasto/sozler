@@ -5,7 +5,12 @@ const assert=require('node:assert/strict');
 (async()=>{
  const {translateDetailed,spelling}=await import('../dist/translator/engine.js');
  const {search,translate,phraseMatch}=globalThis.SozReadingMatches;
+ const {lexicon}=await import('../dist/translator/lexicon-data.js');
+ const words=new Map(lexicon.map(([word,,terms])=>[word,terms]));
+ assert.equal(words.get('qaraçı'),'romani person');
+ for(const w of ['psix','ibnə','sürtük'])assert(!words.has(w),w);
  const checks=[
+  ['az','Ozumnen su goturecem.','I will take water with me.','özümlə','along','Özümlə su götürəcəyəm.'],
   ['az','Ozumle telefonumu goturdum.','I took my phone with me.','özümlə','along'],
   ['az','Dunen cantani ozumle goturdum.','I took the bag with me yesterday.','özümlə'],
   ['az','Ozmule su goturdum.','I took water with me.','özümlə','along','Özümlə su götürdüm.'],
@@ -59,7 +64,7 @@ const assert=require('node:assert/strict');
  }
  for(const [lang,items] of Object.entries({
   az:['Biz özümlə su götürdük','Siz özünüzlə su gətirdik','Özünüzlə telefonumu gətirdiniz',
-      'Sabah özümlə su götürdüm','Özümlə su gətirdim və getdim','Özümə su götürdüm',
+      'Sabah özümlə su götürdüm','Özümlə su gətirdim və getdim','Özümə su götürdüm','Ozume su goturecem','Ozunnen su goturecem',
       'ard-arda iki günlər','ard arda heç nə','azərbaycan@dilayarlari.az'],
   en:['I took water with you','We brought water with me','Did you brought water with you',
       'I will take my phone with me yesterday','They bring water with them and wait','two days','two week in a row']

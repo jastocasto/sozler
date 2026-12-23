@@ -420,7 +420,7 @@
 4509|ianə|compare|2.491|Könüllü olaraq verilən pul və ya başqa yardım.|donation
 4512|çuxur|compare|1.501|Səthdə aşağıya doğru batıq yer.|pit, hole
 4513|demo|compare|wiki:45292|Nümayiş versiyası.|demo
-4514|kokpit|research||Təyyarədə pilotun oturub idarəetmə apardığı kabinə.|cockpit
+4514|kokpit|compare|use198:64|Təyyarədə pilotun oturub idarəetmə apardığı kabinə.|cockpit
 4524|tikilmə|form|4.341 grammar|Bina və ya qurğunun inşa edilməsi, yaxud parçanın sapla birləşdirilməsi.|being built or sewn
 4528|onillik|compare|3.523|On il davam edən dövr.|decade
 4534|südü|form|4.165 grammar|süd|milk
@@ -501,7 +501,7 @@
 4915|bəylik|compare|1.291|Bəy olma vəziyyəti; ağalıq və zadəganlıq.|the status of a bey; lordship or nobility
 4926|ətirli|compare|2.147|Xoş qoxusu olan.|perfumed
 4928|qaraqoyunlu|compare|culture:1097|Qaraqoyunlu dövlətinə aid.|kara Koyunlu
-4930|sad|hold||ərəb hərfi ص|the Arabic letter ص
+4930|sad|compare|extra20:997|ərəb hərfi ص|the Arabic letter ص
 4935|üfüq|compare|4.423|Göyün yerlə qovuşduğu kimi görünən xətt.|horizon
 4936|oxunma|compare|3.519|Yazılı mətnin səsləndirilməsi və ya nəzərdən keçirilməsi.|being read
 4938|ereksiya|compare|use21:4|Cinsiyyət orqanının qanla dolaraq sərtləşməsi.|erection
@@ -672,7 +672,7 @@
 5751|krater|compare|2.767|Vulkanın ağzında və ya səthə zərbə nəticəsində yaranan kasaya bənzər çökəklik.|a crater, a bowl-shaped depression formed by a volcano or an impact
 5758|çıxartma|form|ma:2272 grammar|Bir şeyi olduğu yerdən götürüb kənar etmə.|removal, extraction or taking something out
 5763|lak|compare|3.238|Səthə parlaqlıq və qoruyucu örtük verən maddə.|varnish
-5765|kil|research||Gəminin gövdəsi boyunca dib hissəsində uzanan başlıca struktur elementi.|the keel running lengthwise along the bottom of a vessel
+5765|kil|compare|extra40:26|Gəminin gövdəsi boyunca dib hissəsində uzanan başlıca struktur elementi.|the keel running lengthwise along the bottom of a vessel
 5766|tullanma|compare|4.374|Ayaqların təkanı ilə havaya qalxma.|jumping.
 5768|planşet|compare|it:t:731 new:5901|Lövhəvari kompüter.|tablet
 5770|vasitəçilik|compare|4.467|İki tərəfin razılığa gəlməsinə və ya əlaqə qurmasına kömək etmə.|mediation
@@ -737,10 +737,10 @@
 6013|rəqabətli|form|3.649 grammar|rəqabət olan.|having competition or rivalry for the same goal or advantage
 6016|bənzəyən|form|1.279 grammar|Oxşayan.|resembling
 6027|sovetlik|compare|wiki:14946|Sovet olma halı və ya keyfiyyəti.|the state or quality of being soviet
-6028|roller|draft||Diyircəkli konkilərdə sürüşən adam.|roller skater
+6028|roller|compare|new:7263|Diyircəkli konkilərdə sürüşən adam.|roller skater
 6031|ant|research||Erkən orta əsrlərdə Şərqi Avropada yaşamış ant tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal confederation in eastern Europe
 6032|düşmənçilik|compare|1.728|Kinli, qarşıdurmaya əsaslanan münasibət.|hostility
-6035|spot|research||Maliyyə bazarında cari qiymətlə və yaxın hesablaşma tarixi ilə aparılan əməliyyat.|a spot transaction settled promptly at the prevailing market price
+6035|spot|compare|extra52:262|Maliyyə bazarında cari qiymətlə və yaxın hesablaşma tarixi ilə aparılan əməliyyat.|a spot transaction settled promptly at the prevailing market price
 6039|xəz|compare|2.455|Heyvanın sıx tüklü dərisi.|fur
 6042|monarx|compare|econ:1251|Taxt-taca sahib hökmdar.|monarch
 6046|konnektor|compare|it:c:166|Birləşdirici.|connector
@@ -769,7 +769,7 @@
 6163|timsah|compare|4.343|Suda və quruda yaşayan iri sürünən.|crocodile
 6165|əyilmə|compare|2.153|Düz vəziyyətdən əyri və ya maili vəziyyətə keçmə.|bending
 6179|zəhlə|compare|ma:11160 books:1894|Səbr, hövsələ (adətən zəhlə tökmək, zəhlə aparmaq ifadələrində).|patience, nerves (in idioms meaning to annoy)
-6185|lot|research||Dənizçilikdə suyun dərinliyini ölçmək üçün işlədilən alət.|a sounding lead or other instrument for measuring water depth
+6185|lot|compare|extra55:853|Dənizçilikdə suyun dərinliyini ölçmək üçün işlədilən alət.|a sounding lead or other instrument for measuring water depth
 6201|təminatçı|compare|it:p:607|«təminat» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in provisions
 6206|əsassız|compare|2.133|Etibarlı dəlilə və ya səbəbə söykənməyən.|baseless, groundless
 6209|gücləndirilmək|form|2.300 grammar|Daha qüvvətli, möhkəm və ya təsirli hala gətirilmək.|to be strengthened
@@ -909,7 +909,7 @@
 6812|harmonik|compare|ma:18583|Ahəngdar, harmoniyaya uyğun.|harmonious, harmonic
 6831|akkreditə|compare|wiki:60052 accredited:2|Akkreditasiya (akkreditə etmək).|accreditation
 6835|rep|compare|new:6605|Ritmik danışıq tərzində ifa olunan musiqi.|rap
-6836|anten|compare|use70:60 ma:550|Radiodalğaları qəbul edən və ya göndərən qurğu.|antenna
+6836|anten|compare|use70:60 ort:3320 ma:550|Radiodalğaları qəbul edən və ya göndərən qurğu.|antenna
 6841|vəftiz|compare|wiki:8362|Xristian dininə qəbul zamanı su ilə keçirilən mərasim.|baptism
 6853|cut|compare|eco:12547|Lifindən kəndir və kobud parça hazırlanan bitki, həmçinin həmin lif.|jute, a fibre plant or the textile fibre obtained from it
 6861|prostat|compare|3.624|Sidik kisəsinin altında yerləşən vəzi.|the prostate gland
@@ -1082,7 +1082,7 @@
 7612|reytinqli|compare|news1:6154|reytinq olan.|having rating
 7615|çələng|compare|1.463|Çiçək və ya yarpaqlardan hörülən bəzək.|wreath, garland
 7618|diktatura|compare|1.622|Hakimiyyətin bir şəxsdə və ya dar qrupda cəmləşdiyi rejim.|dictatorship
-7623|kripto|research||Kriptovalyuta.|crypto
+7623|kripto|compare|extra94:39 ort:37641|Kriptovalyuta.|crypto
 7624|könüllülük|compare|2.757|Öz istəyi ilə, adətən ödənişsiz ictimai iş görmə.|volunteering
 7627|hökumətlərarası|compare|econ:13203|hökumətlər arasında olan.|between governments
 7631|yenilməz|compare|4.580|Məğlub edilməsi mümkün görünməyən.|invincible
@@ -1301,7 +1301,7 @@
 8479|etil|compare|2.41|Etan molekulundan bir hidrogen atomu ayrılmaqla alınan kimyəvi radikal.|ethyl
 8492|cil|compare|1.419|Cığ adlı bitkinin başqa adı.|rush (plant), same as cığ
 8499|fənlərarası|compare|wiki:17241|Fənlər arasında.|interdisciplinary
-8506|genom|compare|new:3482 eco:14113|Bir orqanizmin genetik materialının bütöv toplusu.|a genome, the complete genetic material of an organism
+8506|genom|compare|new:3483 eco:14113|Bir orqanizmin genetik materialının bütöv toplusu.|a genome, the complete genetic material of an organism
 8507|mayalanma|compare|3.299|Cinsiyyət hüceyrələrinin birləşməsi və ya qidanın qıcqırması.|fertilization or fermentation
 8509|dəqiqləşdirilmə|compare|1.573|Bir məlumatın daha aydın və dəqiq hala gətirilməsi.|being specified more precisely
 8518|ginekologiya|compare|2.248|Qadın reproduktiv sisteminin sağlamlığını öyrənən tibb sahəsi.|gynecology
@@ -1338,7 +1338,7 @@
 8652|yaralamaq|compare|4.533|Bədənə yara və ya xəsarət yetirmək.|to wound, to injure
 8656|səksən|compare|4.78|Yetmiş doqquzdan sonra gələn say.|eighty
 8658|əks-səda|compare|2.80|Maneədən əks olunub geri qayıdan səs.|echo
-8662|demon|hold||İblis, şər ruh.|demon
+8662|demon|compare|extra149:58 books:15274|İblis, şər ruh.|demon
 8664|psixiatr|compare|3.625|Psixi sağlamlıq pozuntularını müəyyən edən və müalicə edən həkim.|psychiatrist
 8665|andiçmə|compare|wiki:9960|And içmə.|oath-taking
 8675|veb-kamera|compare|new:8120|Kompüterə qoşulan video kamera.|webcam
@@ -1400,7 +1400,7 @@
 8908|xına|compare|2.457|Dəriyə və saça rəng verən bitki mənşəli boya.|Henna
 8910|apostol|compare|wiki:45338 culture:530|Həvari.|apostle
 8911|bluz|compare|proc:5070|Qadın koftası.|blouse
-8926|şeyxi|hold||Şiə islamında Şeyxiyyə təliminə mənsub şəxs.|an adherent of the Shaykhi school of Shiʿi Islam
+8926|şeyxi|draft||Şiə islamında Şeyxiyyə təliminə mənsub şəxs.|an adherent of the Shaykhi school of Shiʿi Islam
 8927|göstərişli|draft|2.267 grammar|göstəriş olan.|having direction
 8931|qeyri-rezident|compare|new:4561|Ölkədə daimi yaşamayan və ya qeydiyyatda olmayan şəxs və ya şirkət.|non-resident
 8932|sənədləşdirilmək|compare|az161:38|Yazılı, elektron və ya başqa rəsmi qeydə alınmaq.|to be documented
@@ -1484,7 +1484,7 @@
 9282|sonlu|compare|new:3179 4.135 grammar|son olan.|having end
 9287|hərəkətlilik|compare|proc:6741 2.371 grammar|Hərəkətli olma halı və ya keyfiyyəti.|the state or quality of being mobile or lively
 9295|antiterror|compare|news1:207|Terrora qarşı yönəlmiş (antiterror əməliyyatı).|counter-terrorist
-9299|əyyubi|research||Əyyubilər sülaləsinə aid.|ayyubid
+9299|əyyubi|draft||Əyyubilər sülaləsinə aid.|ayyubid
 9300|ironik|compare|tr:4306|İstehzalı.|ironic
 9301|qaymaqlı|form|3.82 grammar|İçinə qaymaq qatılmış və ya qaymağa bənzər.|creamy
 9302|minimalist|compare|use175:1738|«minimalizm» tərəfdarı.|supporter of minimalism
@@ -1492,7 +1492,7 @@
 9304|optimist|compare|3.525|Yaxşı nəticə gözləməyə meyilli şəxs.|an optimist, someone inclined to expect a good outcome
 9306|yapışma|compare|4.530|Bir səthə ilişib orada qalma.|sticking to
 9307|manyak|compare|ma:20236|Bir fikrə xəstəlik dərəcəsində bağlı adam.|maniac
-9309|treydinq|research||Birjada alqı-satqı fəaliyyəti.|trading
+9309|treydinq|compare|extra176:1135|Birjada alqı-satqı fəaliyyəti.|trading
 9311|karbamid|compare|eco:1599|Sidik cövhəri.|urea
 9322|kontrast|compare|proc:590|Bir-birindən aydın seçilən xüsusiyyətlər arasındakı kəskin fərq.|contrast
 9331|qeyri-xətti|compare|az177:65|Düz xətt üzrə dəyişməyən, mütənasib olmayan.|non-linear
@@ -1501,7 +1501,7 @@
 9338|fəqərə|compare|2.180|Onurğa sütununu təşkil edən sümüklərdən biri.|vertebra
 9342|ovlanma|compare|3.536|Heyvanın ov kimi tutulması və ya vurulması.|being hunted.
 9344|udulma|compare|4.398|Boğazdan keçirilmə, maddənin hopdurulması və ya oyunda qalib gəlinməsi.|being swallowed or absorbed, or a game being won
-9346|miranda|compare|planet:223|Uranın peyki.|miranda
+9346|miranda|compare|planet:225|Uranın peyki.|miranda
 9347|avtonom|compare|eco:2959|Müstəqil idarə olunan, öz-özünə fəaliyyət göstərən.|autonomous
 9349|balanslı|compare|new:1364|balans olan.|having balance or equilibrium
 9356|qalaaltı|compare|eco:11152 econ:15119|qala altında olan.|under the castle
@@ -1551,7 +1551,7 @@
 9516|yuvarlanmaq|compare|4.629|Öz oxu ətrafında dönərək irəliləmək.|to roll
 9537|həndbol|compare|2.364|Oyunçuların topu əllə qapıya atdığı komanda idmanı.|handball
 9542|fazalı|compare|tariff:16263 2.175 grammar|faza olan.|having phase
-9545|babəki|research||Babək hərəkatının tərəfdarı.|follower of Babak
+9545|babəki|compare|ort:5770 books:32961 culture:1119|Babək hərəkatının tərəfdarı.|follower of Babak
 9548|çaylı|compare|wiki:20292 books:7247|çay olan.|having tea
 9552|stilist|compare|ntrex:652|Üslub ustası; obraz yaradan mütəxəssis.|stylist
 9554|çılpaqlıq|compare|1.477|Paltarsız və ya örtüksüz olma vəziyyəti.|nudity, nakedness
@@ -1564,7 +1564,7 @@
 9577|hidroksid|compare|tariff:5471|Metalın hidroksil qrupu ilə birləşməsi.|hydroxide
 9584|andante|draft||Ağır, axıcı templə.|andante
 9589|qaraqalpaq|compare|3.50|Mərkəzi Asiyanın türkdilli qaraqalpaq xalqının nümayəndəsi.|Karakalpak
-9593|hidra|research||Şirin sularda yaşayan kiçik bağırsaqboşluqlu heyvan; çoxbaşlı mifik ilan.|hydra
+9593|hidra|draft||Şirin sularda yaşayan kiçik bağırsaqboşluqlu heyvan; çoxbaşlı mifik ilan.|hydra
 9597|avtopilot|compare|use198:34|Təyyarəni və ya başqa nəqliyyatı insan iştirakı olmadan idarə edən qurğu.|autopilot
 9600|ikibölməli|compare|az199:122|iki bölmə olan.|two-division
 9604|klişe|compare|2.718|Çap qəlibi; çeynənmiş ifadə.|printing plate; cliché
@@ -1582,10 +1582,10 @@
 9653|bədəvi|compare|1.264|Ərəb səhralarının köçəri ənənəsinə mənsub şəxs.|Bedouin
 9656|yıxmaq|compare|4.601|Ayaq üstə olanı yerə salmaq və ya tikilini uçurmaq.|to knock down
 9658|əsaslandırma|compare|2.132|Bir fikri dəlil və səbəblərlə izah etmə.|substantiating.
-9660|mövlud|hold|3.393|Məhəmməd peyğəmbərin doğumunun anılması və ya bu mövzuda dini şeir.|Mawlid, a celebration or poem commemorating the Prophet Muhammad's birth
+9660|mövlud|compare|extra201:44 3.393|Məhəmməd peyğəmbərin doğumunun anılması və ya bu mövzuda dini şeir.|Mawlid, a celebration or poem commemorating the Prophet Muhammad's birth
 9662|heykəlcik|form|2.347 grammar|kiçik heykəl.|little monument
 9665|astra|compare|eco:4963|Payızda açan müxtəlif rəngli çiçəkləri olan bitki.|aster
-9666|ari|draft||Hind-Avropa xalqlarına aid köhnə termin.|aryan
+9666|ari|compare|books:65540 books:1372|Hind-Avropa xalqlarına aid köhnə termin.|aryan
 9672|hərbi-dəniz|compare|econ:8048|Dənizdə döyüş aparan qüvvələrə aid olan (hərbi-dəniz qüvvələri).|naval
 9678|məyusedici|compare|ntrex:574|İnsanı ruhdan salan, kədərləndirən.|disappointing, discouraging
 9680|feysbuk|compare|new:2995|Sosial şəbəkə.|facebook
@@ -1617,8 +1617,8 @@
 9785|blender|compare|new:1637|Qarışdırıcı mətbəx cihazı.|blender
 9799|homoseksuallıq|compare|use211:601|Öz cinsindən olan insanlara romantik və ya cinsi meyl.|homosexuality
 9802|küləkli|compare|2.775|Küləyin əsdiyi və ya tez-tez əsdiyi.|windy
-9805|başcı|check-form|1.228 grammar|Lider|leader
-9810|tetra|research||Akvariumlarda da saxlanılan, xarasinlərə aid kiçik şirin su balığı.|a tetra, a small freshwater characiform fish
+9805|başcı|draft|1.228 grammar|Lider|leader
+9810|tetra|draft||Akvariumlarda da saxlanılan, xarasinlərə aid kiçik şirin su balığı.|a tetra, a small freshwater characiform fish
 9816|cəlairi|compare|top:10818|Cəlairilər sülaləsinə aid.|jalayirid
 9819|registr|compare|3.641|Səsin diapazonu; qeydiyyat kitabı.|register
 9826|ledi|compare|ma:19580|Xanım.|lady

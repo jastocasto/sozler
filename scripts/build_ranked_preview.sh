@@ -23,8 +23,9 @@ python3 scripts/build_offline.py
 python3 tests/ranked-coverage.py
 bash scripts/run_tests.sh tests/{context-companions,verb-cases,ranked-review,ranked-readings,context-repairs,context-search,search-misspelled,translation-readings,usage-translation,translation-offline,offline,offline-update,settings-coverage,progress-keeper,edge-evidence-ids}.cjs || {
   for report in .cache/test-logs/*.txt; do
+    grep -Eq 'Error|FAIL|Assertion|Exception' "$report" || continue
     echo "$report"
-    tail -c 900 "$report"
+    tail -c 1750 "$report"
   done
   exit 1
 }

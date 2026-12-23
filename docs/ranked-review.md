@@ -4,23 +4,25 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 1,501 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| compare | 1,513 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
 | form | 110 | Editorial interpretation of a form with evidence for its base and grammar. |
-| draft | 16 | New teaching wording with a review flag, including provisional readings. |
-| hold | 4 | Evidence does not settle the intended sense or register. |
-| check-form | 1 | A possible base needs further checking. |
-| research | 36 | Seek a direct source for the meaning. |
+| draft | 19 | New teaching wording with a review flag, including provisional readings. |
+| hold | 0 | Evidence does not settle the intended sense or register. |
+| check-form | 0 | A possible base needs further checking. |
+| research | 26 | Seek a direct source for the meaning. |
 
-The last four groups total 57. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 153 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
+The last four groups total 45. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 153 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
 ## Review of the 222 entries open at `84ae17fd7`
 
-This pass compared another 153 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 57 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
+This pass compared another 165 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 45 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
 
+- **Kil** refers to a ship’s keel in the shipbuilding convention. **Lot** is a sounding lead in the instructions for measuring depth. The two readings are linked to **gəmi** and **dərinlik** respectively.
 - **Çəkim** can mean “my weight” or express a proposal to take a photograph. Compare **Çəkim artıb** and **Şəkil çəkim?** The word card links to both **çəki** and **çəkmək**.
 - **Fakturalı xətt** is a postpaid phone line. The line about mobile subscribers supports the billing sense. The fabric meaning needs separate evidence.
 - **Küknar** is linked to the customs text that explicitly identifies *Picea*. A bilingual school dictionary gives “fir-tree,” so its English label should not be used to distinguish the two genera.
 - **Özümlə su götürdüm**, **Özümüzlə su götürdük** and **Özünüzlə su gətirin** illustrate subject agreement. The underlying examples come from narrative text, travel writing and the Firefox interface. The practice sentences are original.
+- Try **Ozumnen su goturecem.** for **Özümlə su götürəcəyəm.** The conversational ending and the reduced future tense can occur together. The dative **özümə** means “for myself” and stays distinct.
 - An omitted hyphen in **ard arda beş gün** or **qeyri xetti tenlik** can be restored. Counted time expressions reuse the clock lesson's number words. The matcher checks number, unit and the complete phrase.
 
 Run `bash scripts/build_ranked_preview.sh` to rebuild and test the source preview. The additional regression checks live in `tests/context-companions.cjs`.
@@ -87,7 +89,7 @@ node scripts/check_dictionary_release.cjs origin/soz-toxumasi
 python3 -B scripts/audit_definition_coverage.py --require-ranked --update-report --csv /tmp/soz-review.csv
 python3 -B scripts/version_assets.py && python3 -B scripts/build_offline.py
 python3 -B tests/ranked-coverage.py
-bash scripts/run_tests.sh tests/{context-repairs,ranked-readings,ranked-review,search-quality,search-misspelled,context-search,context-learning,usage-translation,translation-readings,word-edits,progress-keeper,personal-save,library-backup,offline,offline-update}.cjs
+bash scripts/run_tests.sh tests/{context-companions,context-repairs,ranked-readings,ranked-review,search-quality,search-misspelled,context-search,context-learning,usage-translation,translation-readings,word-edits,progress-keeper,personal-save,library-backup,offline,offline-update}.cjs
 ```
 
 The two highest-priority items still need direct evidence for **şi** as cabbage soup and **bun** as an independent Azerbaijani noun meaning distress. Neither an occurrence of **şi qozu** nor a derivative such as **bunlu** establishes those readings.

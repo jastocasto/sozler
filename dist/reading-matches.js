@@ -843,12 +843,18 @@ function along(body,lang,end,repair=false){
    for(const i of [0,1,2,3,4,5])for(const neg of [false,true]){
     if(tense==='imperative'&&i!==1&&i!==4)continue;
     const pred=conjugate(verb[0].slice(0,-3),tense,i,neg);
-    alongForms.set(azKey(pred),[i,verb,tense,neg]);
+    const form=[i,verb,tense,neg];
+    alongForms.set(azKey(pred),form);
+    if(tense==='future'&&i===0){
+     // Spoken götürəcəm, aparacam. Only allow the contraction with
+     // a matching subject, with-phrase and object.
+     alongForms.set(azKey(pred.replace(/acağam$/u,'acam').replace(/əcəyəm$/u,'əcəm')),[...form,true]);
+    }
    }
   }
   const parts=raw.split(' '),pred=parts.pop(),data=alongForms.get(pred);
   if(!data)return;
-  const [i,verb,tense,neg]=data;
+  const [i,verb,tense,neg,shortFuture]=data;
   let rest=parts.join(' ').replace(/^o, /u,'o ');
   const polite=rest.startsWith('zehmet olmasa, ');
   if(polite){
@@ -860,6 +866,11 @@ function along(body,lang,end,repair=false){
   const time=times.find(([a])=>rest.startsWith(azKey(a)+' '));
   if(time)rest=rest.slice(time[0].length+1);
   const reflexive=azKey(alongPeople[i]);
+  const colloquial=['ozumnen','ozunnen','ozuynen'][i];
+  const expanded=colloquial&&rest.replace(/(?:^| )oz(?:umnen|unnen|uynen)(?= |$)/u,
+   s=>s.trim()===colloquial?s.replace(colloquial,reflexive):s);
+  const spoken=!!(expanded&&expanded!==rest);
+  if(spoken)rest=expanded;
   const objectFirst=rest.endsWith(' '+reflexive);
   const split=objectFirst?rest.lastIndexOf(' '+reflexive):rest.indexOf(' ');
   if(split<0)return;
@@ -870,10 +881,10 @@ function along(body,lang,end,repair=false){
   const options=alongObjects.filter(([, ,who])=>who==null||i===who);
   const item=options.find(([a])=>azKey(a)===noun);
   const flags={time,subject,objectFirst,question:asked,polite};
-  if(item)return render(...data,item,{...flags,corrected:!direct&&!objectFirst});
-  if(!repair||!direct&&!objectFirst||alongObjects.some(([a])=>azKey(a)===noun))return;
+  if(item)return render(i,verb,tense,neg,item,{...flags,corrected:spoken||shortFuture||!direct&&!objectFirst});
+  if(!repair||shortFuture||spoken||!direct&&!objectFirst||alongObjects.some(([a])=>azKey(a)===noun))return;
   const hits=options.filter(([a])=>noun.slice(-2)===azKey(a).slice(-2)&&slip(noun,azKey(a)));
-  if(hits.length===1)return render(...data,hits[0],{...flags,corrected:true});
+  if(hits.length===1)return render(i,verb,tense,neg,hits[0],{...flags,corrected:true});
   return;
  }
  if(repair)return;
