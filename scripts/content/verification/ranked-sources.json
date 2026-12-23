@@ -114,5 +114,57 @@
   "invest": {
     "title": "«İnvestisiya fəaliyyəti haqqında» qanun · maddə 1",
     "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2022/551-VIQ/madde-1.md"
+  },
+  "bus": {
+    "title": "Digital Azerbaijan · avtobusun vaxtı haqqında kod qeydi",
+    "url": "https://github.com/Aliyyiakbar/digitalazerbaijan-challange-team27/blob/b0b4cac7186bb7b3ba14dfdba9c00a6c30f45d8e/backend/src/engine/engine.ts"
+  },
+  "train": {
+    "title": "Son Yolçu · qatarla bağlı dialoq",
+    "url": "https://github.com/Imran142009/Son_Yolcu/blob/2eb43e5d88ee5dbea1c030f0f2cf4e2945b3d778/data/guests.json"
+  },
+  "hijack": {
+    "title": "Azərbaycan Respublikasının Cinayət Məcəlləsi, maddə 219",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/mecelle/1999/46947/madde-219.md"
+  },
+  "tax": {
+    "title": "Vergi Məcəlləsi · Maddə 200",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/mecelle/2000/46948/madde-200.md"
+  },
+  "release": {
+    "title": "Mülki Məcəllə · Maddə 99",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/mecelle/1999/46944/madde-99.md"
+  },
+  "audit": {
+    "title": "Auditor xidməti haqqında qanun · Maddə 15",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/1994/882/madde-15.md"
+  },
+  "accredited": {
+    "title": "Diplomatik nümayəndəliklərin akkreditasiyası · Maddə 3",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2019/1572-VQ/madde-3.md"
+  },
+  "detected": {
+    "title": "Qida təhlükəsizliyi haqqında qanun · Maddə 10",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2022/523-VIQ/madde-10.md"
+  },
+  "finance": {
+    "title": "Veteranlar haqqında qanun · Maddə 21",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/1994/841/madde-21.md"
+  },
+  "insurance": {
+    "title": "Əmanətlərin tam sığortalanması haqqında qanun · Maddə 3",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2016/101-VQ/madde-3.md"
+  },
+  "address": {
+    "title": "Gömrük sahəsində yardım haqqında saziş · Maddə 12",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2016/274-VQ/madde-12.md"
+  },
+  "menu": {
+    "title": "Azərbaycan dilində menyu · salatlar",
+    "url": "https://github.com/NadirYusifov/qr-food-menu/blob/4597d7f8c52e3481d13179ae81cfcb243d34b1e5/src/data/foods.ts"
+  },
+  "cooler": {
+    "title": "Energy Hackathon · cihaz siyahısı",
+    "url": "https://github.com/Kanan-peoiks/energyhackathon/blob/f33bbd6e3d176831700df1a2d5e5fcc07a214ca1/twin/data/building_layout.json"
   }
 }

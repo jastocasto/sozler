@@ -52,6 +52,9 @@ export async function spelling(text,lang){
  if(lang==='az'){
   const matched=readMessage(text,lang);
   if(matched){
+   // A space repair changes token count. This marker only comes from a
+   // unique segmentation in the reviewed phrase index.
+   if(matched.joined&&matched.suggestion)return asTyped(matched.suggestion,text.trim(),'az');
    const tokens=matched.az.match(/\p{L}+/gu);
    let i=0;
    if(tokens.length===text.match(/\p{L}+/gu)?.length)

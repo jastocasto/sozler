@@ -12,7 +12,7 @@ lüks|unit|units:7755
 miqrasiya|people|econ:2304
 miqrasiya|animals|eco:13759
 qaçırmaq|smuggle|3.13
-qaçırmaq|hijack|news1:610
+qaçırmaq|hijack|hijack:2 news1:610
 qaçırmaq|abduct|3.13
 qaçırmaq|marriage|3.13
 qaçırmaq|attention|3.13
@@ -27,3 +27,32 @@ kola|drink|news2:4038
 kola|bush|wiki:75649 grammar
 tərsi|opposite|news1:718
 tərsi|inlay|4.325
+qaçırmaq|transport|bus:888 train:704
+hesablanmaq|calculate|tax:2 wiki:11018
+plaza|square|wiki:79267
+kuler|water|cooler:3100
+sezar|salad|new:7168 menu:52
+sezar|name|wiki:33374
+kritik|crucial|wiki:8013 wiki:18271
+subyekt|actor|ma:9944 wiki:7898
+subyekt|federal|wiki:1026
+sen|month|units:1516
+açıqlanmaq|announce|release:15 wiki:40819
+açıqlanma|announcement|release:15 new:875
+açıqca|openly|wiki:22660
+açıqca|postcard|ma:22008 tariff:9263
+zəhlə|annoyance|ma:11160
+zəhlə|dislike|books:1894
+pasta|paste|ma:21640 proc:3009
+akkreditə|accredit|accredited:2
+akkreditə|accredited|wiki:60052
+dünyaca|worldwide|wiki:3195
+moderator|discussion|new:5289
+moderator|online|new:5286
+moderator|piano|new:5284
+franşiza|business|new:3372
+franşiza|insurance|new:3377
+şamlı|tribe|top:358
+çıxım|yield|tariff:5023
+idarəolunma|management|wiki:17260
+hülakü|dynasty|top:14386

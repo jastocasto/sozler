@@ -580,7 +580,7 @@ function stemSlip(input,target,word){
  return ['qwertyuiop','asdfghjkl','zxcvbnm'].some(keys=>keys.includes(input[i]+target[i])||keys.includes(target[i]+input[i]));
 }
 function phraseIndex(lang){
- const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[];
+ const key=lang==='az'?azKey:enKey,exact=new Map(),contexts=new Map(),known=new Set(),shortGlosses=[],joined=new Map();
  const context=(parts,i,q)=>parts.slice(0,i).join(' ')+' * '+parts.slice(i+1).join(' ')+q;
  function add([word,sense,az,en],phrase){
   const item={word,sense,az:stripEnd(az),en:stripEnd(en)};
@@ -598,6 +598,17 @@ function phraseIndex(lang){
    return;
   }
   if(phrase)put(exact,parts.join(' ')+q,item);
+  // One missed space in a reviewed expression. Only repair a unique
+  // boundary between long enough tokens, never a name or a number.
+  if(phrase&&parts.length<=5&&!q&&parts.every(p=>/^[a-z]+$/u.test(p))&&!/\p{Lu}/u.test(text)){
+   for(let i=1;i<parts.length;i++){
+    if(Math.min(parts[i-1].length,parts[i].length)<3||parts[i-1].length+parts[i].length<9)continue;
+    const copy=parts.slice();
+    copy.splice(i-1,2,parts[i-1]+parts[i]);
+    const token=copy.join(' ');
+    joined.set(token,joined.has(token)?null:item);
+   }
+  }
   if(parts.length>12||text.length>110)return;
   const original=text.split(' ');
   parts.forEach((target,i)=>{
@@ -610,6 +621,11 @@ function phraseIndex(lang){
  for(const row of root.SozReadingPhrases||[])if(row[4]===lang||row[4]==='both')add(row,true);
  for(const row of root.SozReadingExamples||[])add(row,false);
  return (body,end,correct)=>{
+  if(correct&&!end.includes('?')&&!/[0-9]/u.test(body)){
+   const value=joined.get(key(body));
+   if(value&&!exact.has(key(body))&&!exact.has('='+key(body))&&!known.has(key(body)))
+    return {...value,joined:true,suggestion:value[lang]+end};
+  }
   if(!body.includes(' ')){
    const literal=lang==='az'?body.toLocaleLowerCase('az'):key(body);
    const item=exact.get('='+body)||exact.get('='+literal);
@@ -637,12 +653,115 @@ function phraseIndex(lang){
   if(candidate)return {...candidate,suggestion:candidate[lang]+end};
  };
 }
+// A singular Azerbaijani predicate can follow a plural inanimate subject.
+// The English auxiliary agrees with the noun, including in questions. Index
+// just the subjects and inflections, not every combination of time and polarity.
+const reports=[
+ ['açıqlanmaq','announce','announced',[
+  ['nəticə','the result'],['nəticələr','the results',true],['imtahanın nəticələri','the exam results',true],
+  ['qalib','the winner'],['qaliblər','the winners',true],['qərar','the decision'],['tarix','the date']]],
+ ['hesablanmaq','calculate','calculated',[
+  ['vergi','the tax'],['maaş','the salary'],['məbləğ','the amount'],['xərclər','the costs',true],['faiz','the interest']]],
+ ['aşkarlanmaq','detect','detected',[
+  ['səhv','the error'],['səhvlər','the errors',true],['problem','the problem'],['xəta','the error'],['virus','the virus']]],
+ ['sərgilənmək','display','exhibited',[
+  ['şəkillər','the pictures',true],['əsərlər','the works',true],['rəsm','the painting'],['rəsmlər','the paintings',true]]],
+ ['maliyyələşdirilmək',null,'funded',[['layihə','the project'],['layihələr','the projects',true],['proqram','the program']]],
+ ['sığortalanmaq',null,'insured',[['avtomobil','the car'],['ev','the house'],['əmanətlər','the deposits',true]]]
+];
+const reportForms=new Map();
+function report(body,lang,end,repair=false){
+ const az=lang==='az',key=az?azKey:enKey;
+ const text=key(body).replace(/ (is|are|was|were)n['’]t /u,' $1 not ').replace(/ won['’]t be /u,' will not be ');
+ const q=end.includes('?');
+ if(!reportForms.size){
+  for(const row of reports)for(const tense of ['past','present','future'])for(const neg of [false,true]){
+   const verb=conjugate(row[0].slice(0,-3),tense,2,neg);
+   reportForms.set(azKey(verb),{row,tense,neg,verb});
+  }
+ }
+ // Time words are optional. Keep contradictory tenses out of the matcher.
+ const time=times.find(t=>az?text.startsWith(azKey(t[0])+' ')||text.endsWith(' '+azKey(t[0])+' '+text.split(' ').at(-1)):text.endsWith(' '+t[1]));
+ const leading=az&&time&&text.startsWith(azKey(time[0])+' ');
+ const timeText=time?key(time[az?0:1]):'';
+ const part=leading?text.slice(timeText.length+1):!az&&time?text.slice(0,-timeText.length-1):text;
+ let match;
+ const take=(data,pair,asked,changed)=>{
+  const {row,tense,neg,verb}=data,[subject,name,plural]=pair;
+  if(time?.[2]&&time[2]!==tense)return;
+  const aux=tense==='future'?'will':tense==='past'?(plural?'were':'was'):(plural?'are':'is');
+  const prefix=asked?aux+' '+name:name+' '+aux;
+  const en=prefix+(neg?' not':'')+(tense==='future'?' be ':' ')+row[2]+(time?' '+time[1]:'');
+  const when=time?time[0]+' ':'';
+  const azText=(leading?when+subject+' ':subject+' '+when)+verb;
+  const value=final({word:row[0],sense:row[1]},azText,en,asked&&!q?'?':end);
+  if(changed)value.suggestion=value[lang];
+  return value;
+ };
+ if(az){
+  const i=part.lastIndexOf(' ');
+  if(i<0)return;
+  const pred=part.slice(i+1),subject=part.slice(0,i);
+  const noun=time&&!leading?subject.slice(0,-timeText.length-1):subject;
+  const exact=reportForms.get(pred);
+  if(!exact&&!repair)return;
+  for(const [v,data] of exact?[[pred,exact]]:reportForms){
+   if(v!==pred){
+    const stem=azKey(data.row[0].slice(0,-3));
+    if(!slip(pred.slice(0,stem.length),stem)||pred.slice(stem.length)!==v.slice(stem.length))continue;
+   }
+   for(const pair of data.row[3]){
+    const target=azKey(pair[0]);
+    if(repair&&target===noun&&v===pred)continue;
+    if(target!==noun&&(!repair||v!==pred||noun.includes(' ')||noun.slice(-2)!==target.slice(-2)||!slip(noun,target)))continue;
+    const result=take(data,pair,q,repair);
+    if(result&&match)return;
+    if(result)match=result;
+   }
+  }
+  return match;
+ }
+ if(repair)return;
+ const m=/^(?:(is|are|was|were|will) )?(the [a-z ]+?) (?:(is|are|was|were|will) )?(not )?(be )?([a-z]+)$/u.exec(part);
+ if(!m)return;
+ const [,front,noun,mid,negative,be,participle]=m,aux=front||mid;
+ if(!aux||front&&mid||q&&!front||!!be!==(aux==='will'))return;
+ const tense=be?'future':/^(was|were)$/u.test(aux)?'past':'present';
+ for(const data of reportForms.values()){
+  if(data.row[2]!==participle||data.tense!==tense||data.neg!==!!negative)continue;
+  const pair=data.row[3].find(([,s])=>s===noun);
+  if(!pair||!be&&!!pair[2]!==/^(were|are)$/u.test(aux))continue;
+  return take(data,pair,!!front,false);
+ }
+}
+// An explicit agent distinguishes hijacking from missing a departure.
+// Do not infer a violent event from a bare passenger sentence.
+function transportAgent(body,lang,end){
+ const az=lang==='az',raw=az?azKey(body):enKey(body);
+ if(end.includes('?'))return;
+ const when=times.find(([a,e,t])=>t!=='future'&&(az?raw.startsWith(azKey(a)+' '):raw.endsWith(' '+e)));
+ const text=!when?raw:az?raw.slice(when[0].length+1):raw.slice(0,-when[1].length-1);
+ for(const [who,actor,person] of [['silahlı şəxs','an armed person',2],['silahlı şəxslər','armed people',5],['silahlı adamlar','armed men',5]]){
+  const lead=az?azKey(who):actor;
+  if(!text.startsWith(lead+' '))continue;
+  for(const [object,article] of [['təyyarəni','the plane'],['qatarı','the train'],['avtobusu','the bus']]){
+   for(const neg of [false,true]){
+    const azText=who+' '+object+' '+conjugate('qaçır','past',person,neg);
+    const enText=actor+(neg?' did not hijack ':' hijacked ')+article;
+    if(text===(az?azKey(azText):enText))return final({word:'qaçırmaq',sense:'hijack'},(when?when[0]+' ':'')+azText,enText+(when?' '+when[1]:''),end);
+   }
+  }
+ }
+}
+
 // Use the productive grammar to validate a repair, without enumerating every
 // combination of tense, person and object. Alter one interior spelling only.
 // Never edit the agreement or negation on a conjugated verb. The surrounding
 // words must still form an entire sentence in the original order.
 const repairIndex={};
 function frameRepair(body,lang,end){
+ const passive=report(body,lang,end,true);
+ if(passive?.suggestion)return passive;
  const parts=body.split(' ');
  if(parts.length<2||parts.length>10)return;
  prepare();
@@ -698,7 +817,7 @@ function phraseMatch(body,lang,end,correct){
  if(correct)return frameRepair(body,lang,end);
 }
 function translate(body,lang,end=''){
- const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||approximateTime(body,lang,end)||duration(body,lang,end);
+ const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||approximateTime(body,lang,end)||duration(body,lang,end)||report(body,lang,end)||transportAgent(body,lang,end);
  if(match)return match;
  if(!body.includes(' ')||body.length>110)return;
  prepare();

@@ -4,16 +4,27 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 1,146 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| compare | 1,346 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
 | form | 98 | Editorial interpretation of a form with evidence for its base and grammar. |
-| draft | 61 | New teaching wording with a review flag, including provisional readings. |
-| hold | 43 | Evidence does not settle the intended sense or register. |
-| check-form | 8 | A possible base needs further checking. |
-| research | 312 | Seek a direct source for the meaning. |
+| draft | 33 | New teaching wording with a review flag, including provisional readings. |
+| hold | 19 | Evidence does not settle the intended sense or register. |
+| check-form | 5 | A possible base needs further checking. |
+| research | 167 | Seek a direct source for the meaning. |
 
-The last four groups total 424. Of those, three are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 117 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
+The last four groups total 224. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 138 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
-## What changed since `3c5d3f092`
+## Changes since `0c2894fa2`
+
+The review compares another 200 entries with contextual examples and reference works. A source may show one use of a term without defining all its technical properties. For example, CLDR is useful for currency names and a restaurant menu shows how a dish is named. Neither establishes frequency or proficiency level. Some sources are public project files with unknown editorial history. Treat these comparisons as usage evidence. No independent human review is implied.
+
+- **Qatarı qaçırdım** means “I missed the train” in a passenger's account. The cited transit project independently uses the same construction for a bus. Article 219 uses the verb for hijacking. Each citation belongs to its own reading.
+- **Açıqca** can modify how someone speaks or name a postcard. **Zəhləmi tökür** expresses annoyance, while **zəhləm gedir** expresses strong dislike.
+- In **Nəticələr açıqlanmadı** a singular predicate goes with an inanimate plural noun. English requires “The results were not announced.” Search and translation now share this agreement rule, including time expressions, questions and spelling repairs.
+- Try **toyuqfilesi** or **ucustrenajoru** for an omitted space. A correction requires one unambiguous boundary in a reviewed phrase.
+
+Run `bash scripts/build_ranked_preview.sh` from a clean source checkout to generate the package while this edition awaits a prebuilt commit. The script skips regeneration once the new dictionary and translation examples are in the packaged files. Keep the regenerated assets and the append-only connection registry together when committing the prebuilt edition.
+
+## Previous review at `0c2894fa2`
 
 The review now includes 178 more comparisons, 32 more teaching senses, 85 more phrase pairs and 19 new links between words. The new sources include Azerbaijani news, encyclopedic sentences, and legal and trade texts. The source index links to fixed revisions on GitHub. The [sources by meaning](../scripts/content/verification/ranked-sense-sources.tsv) track which readings the evidence supports. When checking the examples below, select the matching sense on the Kainat card.
 
@@ -57,7 +68,7 @@ Use the [teaching examples](../scripts/content/verification/ranked-usage.tsv) an
 ```sh
 python3 -B scripts/build_verification.py
 node --max-old-space-size=8192 scripts/build_runtime.cjs
-node scripts/check_dictionary_release.cjs 3c5d3f092
+node scripts/check_dictionary_release.cjs 0c2894fa2
 node scripts/check_dictionary_release.cjs origin/soz-toxumasi
 python3 -B scripts/audit_definition_coverage.py --require-ranked --update-report --csv /tmp/soz-review.csv
 python3 -B scripts/version_assets.py && python3 -B scripts/build_offline.py
@@ -65,4 +76,4 @@ python3 -B tests/ranked-coverage.py
 bash scripts/run_tests.sh tests/{context-repairs,ranked-readings,ranked-review,search-quality,search-misspelled,context-search,context-learning,usage-translation,translation-readings,word-edits,progress-keeper,personal-save,library-backup,offline,offline-update}.cjs
 ```
 
-The three remaining high-priority questions need direct evidence for **şi** as cabbage soup, **bun** as a standalone Azerbaijani noun, and **qaçırmaq** for missing public transport. The references for **şi qozu** (shea nut), **Şi Cinpin** (Xi Jinping) and hijacking or smuggling with **qaçırmaq** establish other meanings. A passing translation test confirms how the app behaves. It cannot establish usage independently.
+The two highest-priority items still need direct evidence for **şi** as cabbage soup and **bun** as an independent Azerbaijani noun meaning distress. Neither an occurrence of **şi qozu** nor a derivative such as **bunlu** establishes those readings.

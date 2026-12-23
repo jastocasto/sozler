@@ -6,8 +6,14 @@ const {execFileSync} = require('node:child_process');
 const {resolve} = require('node:path');
 const root = resolve(__dirname,'..');
 const revision = process.argv[2] || 'origin/soz-toxumasi';
-const ref = execFileSync('git',['rev-parse','--verify','--end-of-options',revision+'^{commit}'],{cwd:root,encoding:'utf8'}).trim();
-const previous = JSON.parse(execFileSync('git',['show',ref+':dist/soz-core.json'],{cwd:root,maxBuffer:100*1024*1024}));
+// Source-only previews may use a shallow checkout without a parent commit.
+const snapshot = revision === '--review-baseline';
+const ref = snapshot ? 'prebuild' : execFileSync('git',['rev-parse','--verify','--end-of-options',revision+'^{commit}'],{cwd:root,encoding:'utf8'}).trim();
+function previousAsset(name){
+ if(snapshot)return fs.readFileSync(resolve(root,'.cache/review-baseline',name),'utf8');
+ return execFileSync('git',['show',ref+':dist/'+name],{cwd:root,encoding:'utf8',maxBuffer:100*1024*1024});
+}
+const previous = JSON.parse(previousAsset('soz-core.json'));
 const current = JSON.parse(fs.readFileSync(resolve(root,'dist/soz-core.json'),'utf8'));
 
 function index(core) {
@@ -42,7 +48,7 @@ function atlas(text){
  const data=JSON.parse(text.trim().replace(/^window\.WORD_GALAXY_DATA=/,'').replace(/;$/,''));
  return {points:new Map(data.points.map(([w,...point])=>[w,point])),spelling:data.spelling};
 }
-const oldMap=atlas(execFileSync('git',['show',ref+':dist/galaxy-data.js'],{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024}));
+const oldMap=atlas(previousAsset('galaxy-data.js'));
 const newMap=atlas(fs.readFileSync(resolve(root,'dist/galaxy-data.js'),'utf8'));
 const moved=[...oldMap.points].filter(([w,p])=>JSON.stringify(newMap.points.get(w))!==JSON.stringify(p));
 const missing=[...after.names].filter(([id,w])=>!before.names.has(id)&&!newMap.points.has(w));
