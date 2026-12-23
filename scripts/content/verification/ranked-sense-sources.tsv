@@ -99,7 +99,7 @@ kapilyar|vessel|az215:57
 kapilyar|tube|proc:981
 kripto|finance|extra94:39 braveAz:898
 şeyxi|possessive|books:37595 culture:1083 grammar
-əyyubi|family|wiki:41225 wiki:42389
+əyyubi|family|nomisma:58 nomisma:24 wiki:41225 wiki:42389
 babəki|person|history:13628 books:3775 grammar
 hidra|stars|wiki:28405
 başcı|spelling|ort:6726 ma:1100
@@ -197,3 +197,21 @@ unikallıq|unique|sql:1545 4.403 grammar
 kosmetologiya|skin|az219:5
 dayanaq|stop|ma:2605 stopHere:77
 boğaziçi|strait|wiki:16732
+sürtük|insult|ort:64013 insultCase:33
+ant|people|ort:3313 beforeSlavs:11
+liv|people|ort:45234 livRef:68 latRef:92
+lambert|light|ort:44372 pint:396
+karen|people|ort:34156 karenRef:1164
+lük|opening|ort:45439 accessRef:38
+morqan|genetics|ort:49280 mapRef:15
+lori|primate|ort:45335 lorisRef:22
+karma|result|karRef:72 karRef:196 karRef:207
+gilbert|field|ort:25521 pint:495
+killer|hire|hireRef:43
+dipol|electric|ort:17517 dipoleRef:86
+forte|loud|ort:24379 dynamicsRef:114
+andante|pace|ort:3137 tempoRef:115
+hidra|animal|ort:28343 hydraRef:45 hydraRef:72
+lük|roof|roofRef:28 roofSpelling:77
+göstərişli|instruction|requirement:72
+tetra|fish|tetraRef:36

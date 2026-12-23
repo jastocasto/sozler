@@ -83,7 +83,8 @@ assert.match($('meaningSource').textContent,/mal nomenklaturası/);
 visit('ucus trenjaoru','trenajor',/simulator/);
 assert.match($('meaningSource').textContent,/mal nomenklaturası/);
 assert.doesNotMatch($('meaningSource').textContent,/xəbər mətnləri/);
-for(const [word,target] of [['çəkim','çəki'],['çəkim','çəkmək'],['özümlə','özümüzlə'],['aşbaz','aşpaz'],
+for(const [word,target] of [['lük','lyuk'],['lük','quyu'],['lük','avtomobil'],['andante','temp'],['forte','səs'],['morqan','xromosom'],
+                           ['çəkim','çəki'],['çəkim','çəkmək'],['özümlə','özümüzlə'],['aşbaz','aşpaz'],
                            ['özünüzlə','gətirmək'],['qola','qol'],['fakturalı','faktura'],['uzantı','fayl'],['host','şəbəkə'],['akkreditə','akkreditasiya'],['sərgilənmək','sərgi'],['zəhlə','bezdirmək'],['hesablanmaq','hesab'],['file','fayl'],['liqa','çöhrə'],['tablet','həb'],['tablet','planşet'],
                            ['qaçırmaq','darıxmaq'],['haradasa','təxminən'],['müddətcə','müddət']]){
  assert(model.related(model.byWord.get(word)).some(r=>r.node.w===target),word+' → '+target);

@@ -443,7 +443,7 @@ bolonya|fabric@noun|Gödəkçə və yağmurluq tikilən, su keçirməyən sintet
 bolonya|city@noun|İtaliyada şəhər. Ali təhsillə bağlı «Bolonya prosesi» adı buradan gəlir.|Bologna
 balanslaşdırılmaq|balance@verb|Tərəflər və ya hissələr arasında uyğun nisbət yaradılmaq.|to be balanced
 transport|vehicles@noun|Yük və sərnişin daşıyan vasitələr üçün işlənən söz. Azərbaycan dilində «nəqliyyat» daha geniş işlənir.|transport, transportation
-killer|hire@noun|Pul müqabilində sifarişlə adam öldürən şəxs, muzdlu qatil.|hitman, contract killer
+killer|hire@noun|Adam öldürən şəxs haqqında işlədilir. Çox vaxt sifarişlə adam öldürən muzdlu qatil nəzərdə tutulur.|killer, especially a hitman
 forte|loud@adverb|Musiqidə parçanın güclü səslə ifa olunmasını bildirir.|forte, loudly in music
 andante|pace@adverb|Musiqidə sakit yeriş sürətinə yaxın, mülayim tempdə ifa etməyi bildirir.|andante, at a walking pace
 avtopilot|pilot@noun|Təyyarənin və ya başqa nəqliyyat vasitəsinin müəyyən idarəetmə funksiyalarını avtomatik yerinə yetirən sistem.|autopilot
@@ -470,3 +470,15 @@ mövlud|poem@noun|Məhəmməd peyğəmbərin doğumu haqqında yazılmış dini 
 başcı|spelling@noun|Rəhbər mənasında ədəbi dildə «başçı» yazılır. «Başcı» yazılışına ehtiyatla yanaşmaq lazımdır.|leader, usually spelled başçı
 tetra|fish@noun|Cənubi Amerika və Afrikada müxtəlif növləri olan, akvariumlarda da saxlanılan kiçik şirin su balığı.|tetra, an aquarium fish
 tetra|bird@noun|Bəzi zooloji mətnlərdə quş adı kimi də işlənir.|a bird name in zoological writing
+lük|opening@noun|Yeraltı xəttə və ya quyuya enmək üçün qapaqla örtülən giriş. «Lyuk» yazılışına da rast gəlinir.|manhole, access hatch
+lük|roof@noun|Avtomobilin damında işıq və hava üçün açılan, adətən şüşəli hissə.|sunroof|Maşında lük var.|The car has a sunroof.
+dipol|electric@noun|Bir-birindən müəyyən məsafədə yerləşən, qiymətcə bərabər, işarəcə əks iki elektrik yükündən ibarət sistem.|electric dipole
+lambert|light@noun|Parlaqlıq vahidi. Bir lambert hər kvadrat santimetrə 1/π kandela deməkdir.|lambert, a unit of luminance
+gilbert|field@noun|Santimetr, qram və saniyəyə əsaslanan vahidlər sistemində maqnit hərəkət qüvvəsinin ölçü vahidi.|gilbert, a unit of magnetomotive force
+morqan|genetics@noun|Genetik xəritədə eyni xromosom üzərindəki iki mövqe arasındakı məsafə vahidi. Bir morqan yüz santimorqana bərabərdir.|morgan, a unit of genetic map distance
+karma|result@noun|Hinduizm və buddizmdə insanın niyyət və əməllərinin gələcək həyatına təsiri ilə bağlı anlayış.|karma, the consequences of one’s actions in Indian religions
+lori|primate@noun|Cənubi və Cənub-Şərqi Asiyada yaşayan, əsasən gecələr fəal olan kiçik primat.|loris, a nocturnal Asian primate
+karen|people@noun|Əsasən Myanmada yaşayan karen xalqının nümayəndəsi.|a member of the Karen people
+liv|people@noun|Latviyanın yerli xalqlarından biri olan, Baltikyanı fin xalqları qrupuna aid livlərin nümayəndəsi.|a member of the Livonian people
+ant|people@noun|Erkən orta əsrlərdə Şərqi Avropada yaşamış və tarixi mənbələrdə antlar adı ilə tanınan tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal group
+göstərişli|instruction@adjective|Müəyyən hərəkətin necə yerinə yetirilməli olduğunu bildirən göstəriş ehtiva edən. Hüquqi mətndə «imperativ göstərişli» məcburi qayda qoyan deməkdir.|prescriptive, containing a directive

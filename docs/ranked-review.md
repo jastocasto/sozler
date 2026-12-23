@@ -4,19 +4,21 @@ The [review ledger](../scripts/content/verification/ranked-audit.tsv) records th
 
 | Decision | Original flags | How to read it |
 | --- | ---: | --- |
-| compare | 1,513 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
+| compare | 1,529 | Compared the primary meaning with a dictionary, specialist reference or usage in context. |
 | form | 110 | Editorial interpretation of a form with evidence for its base and grammar. |
-| draft | 19 | New teaching wording with a review flag, including provisional readings. |
+| draft | 13 | New teaching wording with a review flag, including provisional readings. |
 | hold | 0 | Evidence does not settle the intended sense or register. |
 | check-form | 0 | A possible base needs further checking. |
-| research | 26 | Seek a direct source for the meaning. |
+| research | 16 | Seek a direct source for the meaning. |
 
-The last four groups total 45. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 153 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
+The last four groups total 29. Of those, two are in the first 3,000. The review decision is tied to the earlier Azerbaijani and English text. A change to the original pair invalidates the decision. A spelling entry only supports the existence of a spelling. An example of use can support one reading without establishing the origin or usage frequency of a word. The 154 bilingual examples in the ranked usage table are teaching material. They have not undergone independent bilingual review.
 
 ## Review of the 222 entries open at `84ae17fd7`
 
-This pass compared another 165 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 45 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
+This pass compared another 181 primary readings against dictionaries or usage in context. Another 12 decisions concern grammatical forms. The 29 unresolved entries stay in the ledger. A supporting source for one reading does not approve other readings, a translation, a register label or a frequency estimate. The linked laws, software strings, articles and translations include material with differing levels of editorial review. For instance, the GTK translation shows what a desktop menu calls the Print command, not what a textile print means.
 
+- **Lük** and **lyuk** both appear in references to an access opening and to a car roof. Try **lyuk qapagi** (“manhole cover”) and **panoramlyuk** (“panoramic sunroof”). The entry keeps the legal examples for each usage separate.
+- **Morqan** measures genetic map distance along a chromosome. The earlier definition incorrectly described a distance between chromosomes. **Forte** describes volume and **andante** describes tempo. These distinctions carry through to related words.
 - **Kil** refers to a ship’s keel in the shipbuilding convention. **Lot** is a sounding lead in the instructions for measuring depth. The two readings are linked to **gəmi** and **dərinlik** respectively.
 - **Çəkim** can mean “my weight” or express a proposal to take a photograph. Compare **Çəkim artıb** and **Şəkil çəkim?** The word card links to both **çəki** and **çəkmək**.
 - **Fakturalı xətt** is a postpaid phone line. The line about mobile subscribers supports the billing sense. The fabric meaning needs separate evidence.
@@ -24,6 +26,15 @@ This pass compared another 165 primary readings against dictionaries or usage in
 - **Özümlə su götürdüm**, **Özümüzlə su götürdük** and **Özünüzlə su gətirin** illustrate subject agreement. The underlying examples come from narrative text, travel writing and the Firefox interface. The practice sentences are original.
 - Try **Ozumnen su goturecem.** for **Özümlə su götürəcəyəm.** The conversational ending and the reduced future tense can occur together. The dative **özümə** means “for myself” and stays distinct.
 - An omitted hyphen in **ard arda beş gün** or **qeyri xetti tenlik** can be restored. Counted time expressions reuse the clock lesson's number words. The matcher checks number, unit and the complete phrase.
+
+### Source limits and remaining questions
+
+For some international terms, an Azerbaijani orthography entry establishes the headword, sometimes with a field or plural marker. The second reference checks the concept in another language. Examples include **dipol** (OpenStax), **lambert** (Pint), and **andante** (Da Capo). The encyclopedia excerpts for ethnic groups are secondary sources. A quoted court statement gives an example of usage, not a legal definition. No example or technical reference establishes everyday frequency.
+
+- **şi, bun, sov, başcı, göstərişli, şeyxi** need specific evidence for a disputed reading or independent form. There is separate evidence for the legal construction **imperativ göstərişli**.
+- **premyer, psix, ibnə, bum, supermen, transport** need Azerbaijani context for sense or register.
+- **tramp, report, pad, metropol, petroleum, qrin, bolonya, trial, porto, kaya** need unambiguous trade, geography, dialect or sports examples.
+- **spin, atlant, gibbs, triba, nitron, term, tetra** need specialist sources. The reference for neon tetra describes one species. It does not establish the full local use of the name.
 
 Run `bash scripts/build_ranked_preview.sh` to rebuild and test the source preview. The additional regression checks live in `tests/context-companions.cjs`.
 

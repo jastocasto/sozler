@@ -562,5 +562,85 @@
   "braveAz": {
     "title": "Brave · Azərbaycan dilində pulqabı menyusu",
     "url": "https://github.com/brave/brave-core/blob/fbdcf8a46a04ae26800921c032cf1f4d72eb54e5/components/resources/strings/brave_components_resources_az.xtb"
+  },
+  "pint": {
+    "title": "Pint · işıq parlaqlığı və maqnit hərəkət qüvvəsi vahidləri",
+    "url": "https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/pint/default_en.txt"
+  },
+  "nomisma": {
+    "title": "Nomisma · Əyyubilər sülaləsi",
+    "url": "https://github.com/nomisma/data/blob/227e6204fe837d23347c285b68b6e20849ce247b/id/ayyubids.rdf"
+  },
+  "insultCase": {
+    "title": "Məhkəmə qərarında linqvistik rəy · təhqiramiz ifadə",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/ali-mehkeme/2021/2-102-1739-2021.md"
+  },
+  "karRef": {
+    "title": "Wikidata və ensiklopedik mətn · karma",
+    "url": "https://github.com/SpocWiki/_Standards/blob/fdc9e7da56de09fca72fa14ad8693aad345d6ae3/Philosophy/Metaphysic/Religion/Indian_Religion/Karma.md"
+  },
+  "tempoRef": {
+    "title": "Da Capo · musiqidə temp",
+    "url": "https://github.com/ya-luotao/dacapo/blob/5a9dfacafc95d8bff3827a9f646bfb02b059b2fb/src/ui/learn/terms/tempo.en.tsx"
+  },
+  "dynamicsRef": {
+    "title": "Da Capo · səsin gücü",
+    "url": "https://github.com/ya-luotao/dacapo/blob/5a9dfacafc95d8bff3827a9f646bfb02b059b2fb/src/ui/learn/lessons/dynamics.en.tsx"
+  },
+  "dipoleRef": {
+    "title": "OpenStax · Universitet fizikası · elektrik dipolu",
+    "url": "https://github.com/openstax/osbooks-university-physics-bundle/blob/12ebc76dc68a2026b8f6a7b876234d438568836d/modules/m58431/index.cnxml"
+  },
+  "mapRef": {
+    "title": "PyBrOpS · genetik xəritədə məsafə vahidi",
+    "url": "https://github.com/rzshrote/pybrops/blob/5ea647917de8055adf04da54d546823c6dec4129/pybrops/popgen/gmap/util.py"
+  },
+  "hydraRef": {
+    "title": "OpenStax · biologiya · hidralar",
+    "url": "https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m45524/index.cnxml"
+  },
+  "lorisRef": {
+    "title": "OpenStax · biologiya · primatlar",
+    "url": "https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66594/index.cnxml"
+  },
+  "livRef": {
+    "title": "Saami Ensiklopediyası · Baltikyanı fin xalqları",
+    "url": "https://github.com/rueter/rueter.github.io/blob/3862ad11ec56ab5a4e31e46401a6245347868a8d/saamelaisensyklopedia/Finnic_peoples.html"
+  },
+  "latRef": {
+    "title": "Latviya haqqında ensiklopedik mətn · liv dili",
+    "url": "https://github.com/wikiscript/countries.json/blob/602b38e5c950133c4b745df745ffd5a8cfd8c66a/_source/Latvia.txt"
+  },
+  "beforeSlavs": {
+    "title": "Slavyanlar haqqında ensiklopedik mətn · antlar",
+    "url": "https://github.com/kirito-0512/data/blob/433692870f44bcac3c97d2dc93a2d6b3dc852ab8/dump/Slavs.txt"
+  },
+  "karenRef": {
+    "title": "Myanma haqqında ensiklopedik mətn · etnik qruplar",
+    "url": "https://github.com/cabosanlucas/document_similarity_using_tfidf/blob/566d578638605d937cd1282dbf1975eb825896ef/data/Burma.txt"
+  },
+  "roofRef": {
+    "title": "Məhkəmə qərarı · avtomobilin damındakı lük",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/baki-apellyasiya-mehkemesi/2022/2-1-103-752-2022.md"
+  },
+  "roofSpelling": {
+    "title": "Məhkəmə qərarı · avtomobil sığortasında «lyuk»",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/ali-mehkeme/2020/2-102-4463-2020.md"
+  },
+  "accessRef": {
+    "title": "Məhkəmə qərarı · yeraltı xəttə çıxış quyuları",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/ali-mehkeme/2023/2-2-102-109-2023.md"
+  },
+  "hireRef": {
+    "title": "Məhkəmə qərarında şahid ifadəsi · «killerdir»",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/ali-mehkeme/2021/2-102-5681-2021.md"
+  },
+  "requirement": {
+    "title": "Məhkəmə qərarı · hüquqi dildə «imperativ göstərişli»",
+    "url": "https://github.com/lexifina/azerbaijan-law-caselaw/blob/09eba6ef8f17444b1454c0b2879a19c88da70bc6/baki-apellyasiya-mehkemesi/2025/2-103-5202-2025.md"
+  },
+  "tetraRef": {
+    "title": "Ensiklopedik mətn · neon tetra balığı",
+    "url": "https://github.com/chapmanjacobd/wiki-welcome/blob/45baa1750c34e0e6f43b9e2bd419a74daa7140fa/articles/Neon_tetra.txt"
   }
 }

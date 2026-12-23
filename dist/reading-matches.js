@@ -866,11 +866,21 @@ function along(body,lang,end,repair=false){
   const time=times.find(([a])=>rest.startsWith(azKey(a)+' '));
   if(time)rest=rest.slice(time[0].length+1);
   const reflexive=azKey(alongPeople[i]);
-  const colloquial=['ozumnen','ozunnen','ozuynen'][i];
-  const expanded=colloquial&&rest.replace(/(?:^| )oz(?:umnen|unnen|uynen)(?= |$)/u,
-   s=>s.trim()===colloquial?s.replace(colloquial,reflexive):s);
-  const spoken=!!(expanded&&expanded!==rest);
-  if(spoken)rest=expanded;
+  // In chat the comitative can be written -nən, -nan or -ynən.
+  // Match the full token and its person before attempting any typo repair.
+  // In particular özümə (for myself) does not mean özümlə (with me).
+  const colloquial=['ozumn','ozunn','ozuyn','ozumuzn','ozunuzn','ozleriyn'][i];
+  const tokens=rest.split(' ');
+  let spoken=false;
+  for(const index of [0,tokens.length-1]){
+   const t=tokens[index];
+   if(t===colloquial+'en'||t===colloquial+'an'){
+    tokens[index]=reflexive;
+    spoken=true;
+    break;
+   }
+  }
+  if(spoken)rest=tokens.join(' ');
   const objectFirst=rest.endsWith(' '+reflexive);
   const split=objectFirst?rest.lastIndexOf(' '+reflexive):rest.indexOf(' ');
   if(split<0)return;

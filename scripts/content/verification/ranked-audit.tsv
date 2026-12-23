@@ -483,7 +483,7 @@
 4830|yarımkeçirici|compare|4.540|Elektriki keçirmə qabiliyyəti şəraitlə dəyişən material.|a semiconductor, or semiconducting
 4842|xilasetmə|compare|2.467|Xilas etmək məqsədi daşıyan.|rescue (attributive)
 4847|vay|compare|4.468|Kədər, ağrı və ya təəccüb bildirən nida.|alas!
-4858|sürtük|draft||fahişə|a derogatory term for a woman regarded as promiscuous
+4858|sürtük|compare|ort:64013 insultCase:33|fahişə|a derogatory term for a woman regarded as promiscuous
 4864|tapşırılmaq|compare|4.267|Bir işin görülməsi üçün kiməsə həvalə edilmək.|to be assigned
 4866|plato|compare|3.610|Yüksəklikdə yerləşən düzənlik, yayla.|plateau
 4869|işəgötürən|compare|news1:122|Muzdla işçi çalışdıran şəxs və ya qurum.|employer
@@ -738,7 +738,7 @@
 6016|bənzəyən|form|1.279 grammar|Oxşayan.|resembling
 6027|sovetlik|compare|wiki:14946|Sovet olma halı və ya keyfiyyəti.|the state or quality of being soviet
 6028|roller|compare|new:7263|Diyircəkli konkilərdə sürüşən adam.|roller skater
-6031|ant|research||Erkən orta əsrlərdə Şərqi Avropada yaşamış ant tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal confederation in eastern Europe
+6031|ant|compare|ort:3313 beforeSlavs:11|Erkən orta əsrlərdə Şərqi Avropada yaşamış ant tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal confederation in eastern Europe
 6032|düşmənçilik|compare|1.728|Kinli, qarşıdurmaya əsaslanan münasibət.|hostility
 6035|spot|compare|extra52:262|Maliyyə bazarında cari qiymətlə və yaxın hesablaşma tarixi ilə aparılan əməliyyat.|a spot transaction settled promptly at the prevailing market price
 6039|xəz|compare|2.455|Heyvanın sıx tüklü dərisi.|fur
@@ -930,7 +930,7 @@
 6926|kəsişmək|compare|2.693|İki xəttin və ya yolun bir nöqtədə görüşməsi.|to intersect
 6934|sedan|compare|new:7086|Dörd qapılı minik avtomobili kuzovu.|sedan
 6947|teymuri|compare|top:10819|Teymurilər sülaləsinə və onun dövrünə aid.|timurid
-6949|liv|research||Latviyada yaşayan fin-uqor xalqı.|livonian
+6949|liv|compare|ort:45234 livRef:68 latRef:92|Latviyada yaşayan fin-uqor xalqı.|livonian
 6950|tərsi|compare|news1:718 4.325 grammar|Cəvahiratla bəzəmə sənəti və ya belə bəzək.|adornment or inlay with jewels
 6953|pad|research||Şərqi Sibir və Uzaq Şərq coğrafiyasında dərin, çox vaxt meşəli dağ dərəsi.|a deep, often wooded mountain valley in the geography of eastern Siberia and the Russian Far East
 6958|zəriflik|compare|4.667|İncəlik, nəfislik və ahəngdar gözəllik.|elegance; gracefulness
@@ -1055,10 +1055,10 @@
 7501|stimullaşdırılma|compare|proc:4334 4.155 grammar|Təşviq edilmə.|being stimulated
 7503|avara|compare|1.166|Vaxtını işsiz-gücsüz keçirən və ya yersiz-yurdsuz gəzən adam.|idler; loafer; vagabond
 7504|keramik|compare|tariff:12040|Keramikaya aid.|ceramic
-7507|lambert|research||Parlaqlığın kvadrat santimetrə bir bölünsün pi kandela ilə ifadə olunan vahidi.|a unit of luminance equal to one over pi candelas per square centimetre
+7507|lambert|compare|ort:44372 pint:396|Parlaqlığın kvadrat santimetrə bir bölünsün pi kandela ilə ifadə olunan vahidi.|a unit of luminance equal to one over pi candelas per square centimetre
 7509|dünyaca|compare|wiki:3195 1.716 grammar|Hədsiz dərəcədə, son dərəcə.|immensely, infinitely
 7514|hissəli|form|2.393 grammar|hissə olan.|having part
-7519|karen|research||Myanmada yaşayan xalq.|karen
+7519|karen|compare|ort:34156 karenRef:1164|Myanmada yaşayan xalq.|karen
 7522|nef|compare|wiki:42248|Kilsənin uzununa hissəsi.|nave
 7527|qarışdırıcı|compare|3.61|Maddələri bir-birinə qatan cihaz.|mixer
 7532|içəridəki|form|2.499 grammar|İçəridə olan.|inner
@@ -1088,7 +1088,7 @@
 7631|yenilməz|compare|4.580|Məğlub edilməsi mümkün görünməyən.|invincible
 7632|prins|compare|ma:22157|Şahzadə.|prince
 7633|akademik-katib|compare|az95:4|Elmlər akademiyasında elmi işlərin təşkilinə cavabdeh vəzifə; bu vəzifədə olan alim.|academician-secretary
-7636|lük|research||Döşəmədə, göyərtədə və ya küçədə qapaqlı dəlik.|hatch, manhole
+7636|lük|compare|ort:45439 accessRef:38|Döşəmədə, göyərtədə və ya küçədə qapaqlı dəlik.|hatch, manhole
 7637|qarşılanma|compare|3.67|Gələnin qəbul edilməsi və ya ehtiyacın ödənməsi.|being welcomed or having a need met
 7638|kant|compare|tariff:10813|Paltarın, papağın kənarına tikilən ensiz haşiyə.|piping, edging
 7642|etnotoponim|compare|top:245|Etnik addan yaranmış yer adı.|ethnotoponym
@@ -1166,7 +1166,7 @@
 7955|spor|compare|eco:17631|Göbələk və bəzi bitkilərin çoxalma hüceyrəsi.|spore
 7958|stereotip|compare|media109:11|Bir qrup haqqında formalaşmış sadələşdirilmiş sabit təsəvvür.|stereotype
 7960|izotop|compare|eco:10117|Eyni elementin neytron sayı fərqli olan atom növlərindən biri.|an isotope, a variant of an element with a particular number of neutrons
-7965|morqan|research||Genetikada xromosomlar arası məsafə vahidi.|morgan (unit)
+7965|morqan|compare|ort:49280 mapRef:15|Genetikada xromosomlar arası məsafə vahidi.|morgan (unit)
 7970|tarix-diyarşünaslıq|compare|az111:1|Bir bölgənin tarixini və yerli xüsusiyyətlərini öyrənən (tarix-diyarşünaslıq muzeyi).|local history and lore
 7972|patrul|compare|3.583|Keşikçi dəstə.|patrol
 7977|triller|compare|wiki:2977|Gərgin süjetli həyəcanlı film və ya roman.|thriller
@@ -1182,7 +1182,7 @@
 8010|təlim-tərbiyə|compare|news1:1722|Uşaqlara və gənclərə bilik vermə və onları tərbiyə etmə işi.|education and upbringing
 8014|təkəbbür|compare|4.296|Özünü başqalarından üstün görmə, lovğalıq.|arrogance, haughtiness
 8027|supermen|draft||Fövqəlbəşər, qeyri-adi güclü adam.|superman
-8032|lori|research||Asiyada gecə həyatlı yarımmeymun.|loris
+8032|lori|compare|ort:45335 lorisRef:22|Asiyada gecə həyatlı yarımmeymun.|loris
 8035|reanimasiya|compare|3.639|Orqanizmin həyati funksiyalarının bərpası və ya bunu həyata keçirən şöbə.|resuscitation; intensive care
 8037|yalamaq|compare|4.512|Dili ilə toxunub sürtmək.|to lick
 8054|idarəolunma|compare|wiki:17260|Bir şeyin idarə edilə bilməsi, idarə altında olması.|controllability; being governed
@@ -1277,7 +1277,7 @@
 8398|ekonom|compare|new:2317|Qənaətcil; iqtisad sinfi.|economy (class)
 8400|səpilmək|compare|4.85|Toxumların, mayenin və ya dənələrin ətrafa yayılması.|to be sown, scattered or sprinkled
 8406|emitent|compare|new:2504|Pul və ya qiymətli kağız buraxan qurum.|issuer
-8408|karma|research||Hinduizm və buddizmdə əməllərin sonrakı taleyə təsiri qanunu.|karma
+8408|karma|compare|karRef:72 karRef:196 karRef:207|Hinduizm və buddizmdə əməllərin sonrakı taleyə təsiri qanunu.|karma
 8411|fətva|compare|arab1:6978|İslam alimin şəriət məsələsi üzrə verdiyi rəy.|fatwa
 8414|dirilmə|compare|1.644|Yenidən həyata qayıtma.|coming back to life or resurrection
 8415|dezinformasiya|compare|news1:307|Yalan məlumat.|disinformation
@@ -1405,7 +1405,7 @@
 8931|qeyri-rezident|compare|new:4561|Ölkədə daimi yaşamayan və ya qeydiyyatda olmayan şəxs və ya şirkət.|non-resident
 8932|sənədləşdirilmək|compare|az161:38|Yazılı, elektron və ya başqa rəsmi qeydə alınmaq.|to be documented
 8937|fotoelektrik|compare|new:3278|İşığın təsiri ilə elektrik yaranması ilə bağlı olan.|photoelectric
-8940|gilbert|research||Maqnit hərəkət qüvvəsini ifadə edən, SQSM sistemində işlədilmiş vahid.|the gilbert, a CGS unit of magnetomotive force
+8940|gilbert|compare|ort:25521 pint:495|Maqnit hərəkət qüvvəsini ifadə edən, SQSM sistemində işlədilmiş vahid.|the gilbert, a CGS unit of magnetomotive force
 8948|yarımstansiya|compare|4.542|Elektrik enerjisinin gərginliyini dəyişdirən və ya paylayan obyekt.|substation
 8950|məlumatlılıq|compare|news1:2974 3.335 grammar|Məlumatlı olma halı və ya keyfiyyəti.|the state or quality of being informed
 8951|palet|compare|az163:67|Rəssamın boya qarışdırdığı lövhə; yük altlığı.|palette; pallet
@@ -1439,8 +1439,8 @@
 9078|kadastr|compare|eco:10144|Torpaq və ya daşınmaz əmlak haqqında rəsmi məlumatlar toplusu.|cadastre
 9085|minmə|compare|3.373|Nəqliyyat vasitəsinə və ya heyvanın belinə qalxma.|getting on
 9091|uğrama|compare|4.399|Bir yerə qısaca baş çəkmə və ya bir hadisəyə məruz qalma.|stopping by or undergoing something
-9099|killer|draft||Muzdlu qatil.|hired killer
-9105|dipol|research||İki əks yüklü qütb sistemi.|dipole
+9099|killer|compare|hireRef:43|Muzdlu qatil.|hired killer
+9105|dipol|compare|ort:17517 dipoleRef:86|İki əks yüklü qütb sistemi.|dipole
 9107|suriyalı|compare|top:9936|Suriyadan olan şəxs və ya bu ölkəyə aid olan.|Syrian
 9109|sinus|compare|4.124|Triqonometrik funksiya; anatomiyada boşluq və ya cib.|sine; sinus
 9114|disfunksiya|compare|proc:4307|Funksiya pozğunluğu.|dysfunction
@@ -1484,7 +1484,7 @@
 9282|sonlu|compare|new:3179 4.135 grammar|son olan.|having end
 9287|hərəkətlilik|compare|proc:6741 2.371 grammar|Hərəkətli olma halı və ya keyfiyyəti.|the state or quality of being mobile or lively
 9295|antiterror|compare|news1:207|Terrora qarşı yönəlmiş (antiterror əməliyyatı).|counter-terrorist
-9299|əyyubi|draft||Əyyubilər sülaləsinə aid.|ayyubid
+9299|əyyubi|compare|nomisma:58 nomisma:24 wiki:41225 wiki:42389|Əyyubilər sülaləsinə aid.|ayyubid
 9300|ironik|compare|tr:4306|İstehzalı.|ironic
 9301|qaymaqlı|form|3.82 grammar|İçinə qaymaq qatılmış və ya qaymağa bənzər.|creamy
 9302|minimalist|compare|use175:1738|«minimalizm» tərəfdarı.|supporter of minimalism
@@ -1542,7 +1542,7 @@
 9479|nanohissəcik|compare|new:5461|Ölçüsü nanometrlərlə ifadə edilən çox xırda hissəcik.|nanoparticle
 9484|portfolio|compare|new:5969|İş nümunələri toplusu.|portfolio
 9485|ağlayan|compare|1.70|Göz yaşı tökən, tez kövrələn.|weeping; tearful
-9489|forte|draft||Güclü, ucadan.|forte
+9489|forte|compare|ort:24379 dynamicsRef:114|Güclü, ucadan.|forte
 9492|tabasaran|compare|wiki:81782|Dağıstanda yaşayan xalq.|tabasaran
 9493|sığortalanmaq|compare|insurance:2|Mümkün zərərin əvəzini ödəyən sığorta təminatı almaq.|to be insured
 9494|burulğan|compare|1.364|Su və ya hava axınının fırlanıb dövrə vurduğu yer.|whirlpool
@@ -1562,9 +1562,9 @@
 9566|yuyunmaq|compare|4.629|Bədənini su ilə təmizləmək.|to wash oneself
 9567|zamanlı|form|lichess:665 4.640 grammar|zaman olan.|having time
 9577|hidroksid|compare|tariff:5471|Metalın hidroksil qrupu ilə birləşməsi.|hydroxide
-9584|andante|draft||Ağır, axıcı templə.|andante
+9584|andante|compare|ort:3137 tempoRef:115|Ağır, axıcı templə.|andante
 9589|qaraqalpaq|compare|3.50|Mərkəzi Asiyanın türkdilli qaraqalpaq xalqının nümayəndəsi.|Karakalpak
-9593|hidra|draft||Şirin sularda yaşayan kiçik bağırsaqboşluqlu heyvan; çoxbaşlı mifik ilan.|hydra
+9593|hidra|compare|ort:28343 hydraRef:45 hydraRef:72|Şirin sularda yaşayan kiçik bağırsaqboşluqlu heyvan; çoxbaşlı mifik ilan.|hydra
 9597|avtopilot|compare|use198:34|Təyyarəni və ya başqa nəqliyyatı insan iştirakı olmadan idarə edən qurğu.|autopilot
 9600|ikibölməli|compare|az199:122|iki bölmə olan.|two-division
 9604|klişe|compare|2.718|Çap qəlibi; çeynənmiş ifadə.|printing plate; cliché

@@ -10,6 +10,12 @@ const assert=require('node:assert/strict');
  assert.equal(words.get('qaraçı'),'romani person');
  for(const w of ['psix','ibnə','sürtük'])assert(!words.has(w),w);
  const checks=[
+  ['az','Ozunuznen su getirin.','Bring water with you.','özünüzlə','along','Özünüzlə su gətirin.'],
+  ['az','Biz senedleri ozumuznen getirdik.','We brought the documents with us.','özümüzlə','along','Biz sənədləri özümüzlə gətirdik.'],
+  ['az','Ozumnan su goturmeyecem.','I will not take water with me.','özümlə','along','Özümlə su götürməyəcəyəm.'],
+  ['az','panoramlyuk','panoramic sunroof','lük','roof','panoram lyuk'],
+  ['az','lyuk qapagi','manhole cover','lük','opening'],
+  ['az','sirin su hidrasi','freshwater hydra','hidra','animal'],
   ['az','Ozumnen su goturecem.','I will take water with me.','özümlə','along','Özümlə su götürəcəyəm.'],
   ['az','Ozumle telefonumu goturdum.','I took my phone with me.','özümlə','along'],
   ['az','Dunen cantani ozumle goturdum.','I took the bag with me yesterday.','özümlə'],
@@ -64,7 +70,7 @@ const assert=require('node:assert/strict');
  }
  for(const [lang,items] of Object.entries({
   az:['Biz özümlə su götürdük','Siz özünüzlə su gətirdik','Özünüzlə telefonumu gətirdiniz',
-      'Sabah özümlə su götürdüm','Özümlə su gətirdim və getdim','Özümə su götürdüm','Ozume su goturecem','Ozunnen su goturecem',
+      'Sabah özümlə su götürdüm','Özümlə su gətirdim və getdim','Özümə su götürdüm','Ozume su goturecem','Ozunuznen su getirdik','Özümüzə su gətirdik','Ozunnen su goturecem',
       'ard-arda iki günlər','ard arda heç nə','azərbaycan@dilayarlari.az'],
   en:['I took water with you','We brought water with me','Did you brought water with you',
       'I will take my phone with me yesterday','They bring water with them and wait','two days','two week in a row']
