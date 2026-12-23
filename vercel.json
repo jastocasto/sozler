@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "bash scripts/build_ranked_preview.sh",
   "outputDirectory": "dist",
   "rewrites": [
     {

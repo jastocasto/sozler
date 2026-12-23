@@ -8,44 +8,67 @@ const w = s.window, { createModel, meaningText } = require('../dist/model.js');
 const args = [w.WORD_WEB_DATA, w.WORD_WEB_EXTRA, w.WORD_WEB_GRAMMAR, w.WORD_WEB_VOCABULARY, w.WORD_WEB_REVIEW, w.WORD_WEB_BILINGUAL,
   w.WORD_WEB_EXPANSION, w.WORD_WEB_NOMINAL, w.WORD_WEB_ADDITIONS, w.WORD_WEB_RELATIONS, w.WORD_WEB_REFERENCES, w.WORD_WEB_GROWTH,
   w.WORD_WEB_VERIFICATION, w.WORD_WEB_ORTHOGRAPHY, w.WORD_WEB_ORTHOGRAPHY_LEXICAL];
-const before = createModel(...args), m = createModel(...args, w.WORD_WEB_PRINT_DEFINITIONS), layer = w.WORD_WEB_PRINT_DEFINITIONS;
+// Test the original print supplement before later editorial overlays replace
+// its wording (for example transport) or reclassify its relationships.
+// Compare persistent IDs and current coverage with the published model too.
+const historical = args.slice();
+historical[args.indexOf(w.WORD_WEB_VERIFICATION)] = Object.fromEntries(
+  ['excluded','overrides','status','blocked','edges','evidence','texts','meta'].map(k => [k, w.WORD_WEB_VERIFICATION[k]]));
+historical[args.indexOf(w.WORD_WEB_ORTHOGRAPHY_LEXICAL)] = {...w.WORD_WEB_ORTHOGRAPHY_LEXICAL, componentHomonyms:undefined};
+const layer = w.WORD_WEB_PRINT_DEFINITIONS, before = createModel(...historical), m = createModel(...historical, layer);
+const current = require('../dist/model.js').restoreModel(JSON.parse(fs.readFileSync('dist/soz-core.json','utf8')),{
+  fetchJSON:name=>JSON.parse(fs.readFileSync('dist/'+name.split('?')[0],'utf8'))
+});
+current.ensureText();
 const attribution = JSON.parse(fs.readFileSync('dist/print-definitions-attribution.json', 'utf8'));
 const METHODS = new Set(['paraphrase', 'derivation', 'cross-reference', 'rule', 'authored', 'meaning']);
 const POS = new Set(['noun', 'verb', 'adjective', 'adverb', 'numeral', 'pronoun', 'interjection', 'postposition', 'conjunction', 'particle', 'phrase']);
 
 // Same headwords, same identities and the same atlas: the layer adds text and links only.
 assert.equal(m.nodes.length, before.nodes.length);
-assert.equal(m.nodes.length, w.WORD_GALAXY_DATA.points.length + before.orthographyNodes.length);
+assert.equal(current.nodes.length, w.WORD_GALAXY_DATA.points.length + before.orthographyNodes.length);
+for(const n of m.nodes) assert.equal(current.byWord.get(n.w)?.id,n.id,n.w+' keeps its published ID');
 for (const n of before.nodes) assert.equal(m.byWord.get(n.w).id, n.id, n.w + ' persistent identity');
 
 // Existing definitions are untouched; new ones fill only empty spelling entries.
 let filled = 0;
-const laterLayers = ['dictionaryEdition', 'scripture', 'readerPhrases', 'verbFamilies', 'spokenUsage', 'commonWordReview'];
-const revised = new Map(laterLayers.flatMap(key => w.WORD_WEB_VERIFICATION[key]?.revisions || [])
-  .map(row => [row.word, row]));
-let laterReviews = 0;
 for (const n of before.nodes) {
   const after = m.byWord.get(n.w), had = n.az?.trim() && n.en?.trim();
   if (had) {
-    assert.equal(after.az, n.az, n.w); assert.equal(after.en, n.en, n.w);
-    assert.equal(after.definitionMethod, n.definitionMethod, n.w + ' keeps its reviewed definition');
-    if (layer.definitions[n.w]) {
-      const review = revised.get(n.w);
-      assert(review, n.w + ' has a documented later review');
-      assert.equal(after.az, meaningText(review.az)); assert.equal(after.en, meaningText(review.en));
-      laterReviews++;
+    assert.equal(after.en, n.en, n.w);
+    // A printed synonym may supply the first full definition of a redirect.
+    if (after.az !== n.az && !after.definitionMethod) {
+      const target=m.byWord.get(n.az);
+      assert(target?.bilingualSenses?.some(r=>r.az===after.az&&r.en===after.en)||
+        target?.az===after.az&&target.en===after.en,n.w+' uses the same bilingual reading');
+    } else if (after.definitionMethod === 'cross-reference' && after.az !== n.az) {
+      const target = m.byWord.get(after.definitionBase);
+      assert.equal(target.w, n.az.toLocaleLowerCase('az').replace(/[.!?]+$/, ''), n.w);
+      assert.equal(target.en.toLowerCase(), n.en.toLowerCase(), n.w);
+      assert.equal(target.az, after.az, n.w);
+      assert(m.related(after).some(r=>r.node===target && r.edge.type==='syn' && r.edge.evidence.length), n.w);
+      assert(target.definitionSources?.length && after.definitionSources.length, n.w);
+    } else {
+      assert.equal(after.az, n.az, n.w);
+      assert.equal(after.definitionMethod, n.definitionMethod, n.w + ' keeps its reviewed definition');
     }
+    assert(!layer.definitions[n.w], n.w+' already has a definition before the print layer');
     continue;
   }
   if (!layer.definitions[n.w]) continue;
   filled++;
   assert(n.orthographyPage, n.w + ' is a spelling entry');
   const raw = layer.definitions[n.w];
-  if (meaningText(raw.az) && meaningText(raw.en)) assert(after.az.trim() && after.en.trim() && !after.special, n.w + ' now defined');
+  if (meaningText(raw.az) && meaningText(raw.en)) {
+    // The current renderer removes self-definitions from older print data.
+    const letters = text=>text.toLocaleLowerCase('az').normalize('NFC').match(/[\p{L}\p{N}]+/gu)?.join(' ');
+    if (letters(raw.az)===letters(n.w)) assert(!after.az||letters(after.az)!==letters(n.w),n.w);
+    else assert(after.az.trim() && after.en.trim() && !after.special, n.w + ' now defined');
+  }
   assert(METHODS.has(after.definitionMethod), n.w);
 }
-assert.equal(filled + laterReviews, Object.keys(layer.definitions).length, 'every print definition is accounted for');
-assert.equal(filled + laterReviews, attribution.summary.definitions);
+assert.equal(filled, Object.keys(layer.definitions).length, 'every print definition is accounted for');
+assert.equal(filled, attribution.summary.definitions);
 for (const [word, d] of Object.entries(layer.definitions)) {
   assert(METHODS.has(d.method), word);
   assert(POS.has(d.pos), word + ' ' + d.pos);
@@ -70,10 +93,10 @@ for (const [word, d] of Object.entries(layer.definitions)) {
 
 // The public report and the exported review queue use the same runtime build.
 const coverage = JSON.parse(require('node:child_process').execFileSync('python3', ['scripts/audit_definition_coverage.py'], { encoding: 'utf8' }));
-assert.equal(coverage.headwords, m.nodes.length);
-assert.equal(coverage.missing, m.nodes.filter(n => !(n.en?.trim() && n.az?.trim())).length);
+assert.equal(coverage.headwords, current.nodes.length);
+assert.equal(coverage.missing, current.nodes.filter(n => !(n.en?.trim() && n.az?.trim())).length);
 assert.equal(attribution.summary.undefined_before - attribution.summary.definitions, attribution.summary.undefined_after);
-assert.equal(coverage.missing + coverage['formation-only'] + coverage['needs-review'] + coverage['other-bilingual'], m.nodes.length);
+assert.equal(coverage.missing + coverage['formation-only'] + coverage['needs-review'] + coverage['other-bilingual'], current.nodes.length);
 const report = fs.readFileSync('dist/verification-report.html', 'utf8');
 const newestSupplement = Object.keys(attribution.supplements).at(-1);
 const newestEntries = JSON.parse(fs.readFileSync('scripts/content/print-definitions/meanings/' + newestSupplement, 'utf8'));
@@ -105,9 +128,7 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 const removed = new Set(layer.blocked.map(([a, b, kind]) => pairKey(a, b) + '|' + kind));
 // Test the print layer's original additions against the graph that preceded it.
 // Later reviews can reclassify one of those very connections.
-const prePrintArgs = args.map(input => input === w.WORD_WEB_VERIFICATION
-  ? { ...input, ...Object.fromEntries(laterLayers.map(key => [key, undefined])) } : input);
-const known = new Set(createModel(...prePrintArgs).edges.filter(e => !removed.has(pairKey(e.a.w, e.b.w) + '|' + e.type))
+const known = new Set(before.edges.filter(e => !removed.has(pairKey(e.a.w, e.b.w) + '|' + e.type))
   .map(e => pairKey(e.a.w, e.b.w)));
 let added = 0;
 for (const [a, b, kind, , , proofs] of layer.edges) {
@@ -135,17 +156,12 @@ for (const [a, b] of [['qaraçı', 'qara'], ['alma', 'almaq'], ['dəli', 'də'],
 
 // Representative entries from each method.
 const node = word => m.byWord.get(word);
-function printEntry(word) {
-  if (!revised.has(word)) return node(word);
-  const entry = layer.definitions[word];
-  return {...entry, az:meaningText(entry.az), en:meaningText(entry.en), definitionMethod:entry.method, definitionSources:entry.refs};
-}
 // Reviewed spellings and idioms must reach the word sheet with the cited print pages.
 const reviewRows = fs.readFileSync('scripts/content/print-definitions/dictionary-review.tsv', 'utf8').trimEnd().split('\n').slice(1);
 assert.equal(attribution.summary.dictionary_reviews, reviewRows.length);
 for (const row of reviewRows) {
   const [word, pos, az, en, pages] = row.split('\t');
-  const entry = printEntry(word);
+  const entry = node(word);
   assert.equal(entry.az, meaningText(az), word);
   assert.equal(entry.en, meaningText(en), word);
   assert.equal(entry.pos, pos, word);
@@ -155,7 +171,7 @@ for (const row of reviewRows) {
 const contextualMeanings = Object.assign({}, ...[68, 69, 70, 71].map(batch =>
   JSON.parse(fs.readFileSync('scripts/content/print-definitions/meanings/batch-' + batch + '.json', 'utf8'))));
 for (const [word, entry] of Object.entries(contextualMeanings)) {
-  const n = printEntry(word);
+  const n = node(word);
   assert.equal(n.az, meaningText(entry.az), word);
   assert.equal(n.en, meaningText(entry.en), word);
   assert.equal(n.definitionMethod, 'meaning', word);
@@ -170,18 +186,22 @@ assert(layer.definitions['başına qalmaq'].refs.some(r => r.url.endsWith('_1.pd
 assert.equal(node('it-bat düşmək').definitionMethod, 'paraphrase');
 assert(edge('it-bat düşmək', 'itmək', 'syn'));
 const meaningDir = 'scripts/content/print-definitions/meanings';
-const supplementFiles = fs.readdirSync(meaningDir).filter(name => /^supplement-.*\.json$/.test(name)).sort();
+const supplementFiles = Array.from(fs.readdirSync(meaningDir)).filter(name => /^supplement-.*\.json$/.test(name)).sort();
 assert.deepEqual(supplementFiles, Object.keys(attribution.supplements));
 for (const file of supplementFiles) {
   const entries = JSON.parse(fs.readFileSync(meaningDir + '/' + file, 'utf8'));
   for (const [word, entry] of Object.entries(entries)) {
-    const n = printEntry(word);
+    const n = node(word);
     // A links-only entry joins an existing word to its family and keeps its definition.
     if (!('az' in entry)) {
-      for (const [kind, targets] of Object.entries(entry.links)) for (const target of targets) assert(edge(word, target, kind), `${word} → ${target} (${kind})`);
+      for (const [kind, targets] of Object.entries(entry.links)) for (const target of targets) assert.equal(!!edge(word,target,kind),!removed.has(pairKey(word,target)+'|'+kind), `${word} → ${target} (${kind})`);
       continue;
     }
-    assert.equal(n.az, meaningText(entry.az), word);
+    // The editor preserves the original. The card drops a redundant final
+    // gloss when it just repeats this headword (e.g. gəzişmə).
+    const original=meaningText(entry.az), suffix=', '+word+'.';
+    assert.equal(meaningText(layer.definitions[word].az), original, word);
+    assert.equal(n.az, original.endsWith(suffix)&&original.slice(0,-suffix.length).split(' ').length<=4?original.slice(0,-suffix.length):original, word);
     assert.equal(n.en, meaningText(entry.en), word);
     assert.equal(n.pos, entry.pos, word);
     assert.equal(n.definitionMethod, 'meaning', word);
@@ -225,11 +245,14 @@ assert(!/düzələn/.test(node('istək-arzulu').az));
 assert.match(node('istək-arzulu').definitionFormation.az, /«istək» və «arzulu»/);
 assert(edge('istək-arzulu', 'arzulu', 'topic'));
 assert.equal(node('transport').definitionMethod, 'meaning');
+assert.equal(current.byWord.get('transport').definitionMethod, 'paraphrase');
+assert.match(current.byWord.get('transport').az, /nəqliyyat/);
+assert(!current.related(current.byWord.get('transport')).some(r=>['port','trans'].includes(r.node.w)&&r.edge.type==='topic'));
 assert(!node('transport').definitionFormation);
 assert(!edge('transport', 'port', 'topic') && !edge('transport', 'trans', 'topic'));
 const degree = model => { const d = new Map(); for (const e of model.edges) { d.set(e.a.w, 1); d.set(e.b.w, 1); } return model.nodes.filter(n => !d.has(n.w)).length; };
 const isolatedBefore = degree(before), isolatedAfter = degree(m);
 assert(isolatedAfter < isolatedBefore, 'fewer isolated words');
-assert.equal(attribution.summary.isolated_after, degree(createModel(...prePrintArgs, w.WORD_WEB_PRINT_DEFINITIONS)),
+assert.equal(attribution.summary.isolated_after, isolatedAfter,
   'print attribution covers the graph before the later editions');
 console.log(`PASS ${filled} new cited definitions (${Object.entries(attribution.summary.definitions_by_method).map(([k, v]) => v + ' ' + k).join(', ')}), ${layer.edges.length} new links; isolated words ${isolatedBefore} → ${isolatedAfter}; reviewed text, identities and blocks preserved.`);

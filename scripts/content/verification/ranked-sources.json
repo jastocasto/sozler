@@ -694,5 +694,53 @@
   "greenCard": {
     "title": "Azərbaycan dilində mətn · qrin kart",
     "url": "https://github.com/qedimliismayil7-ctrl/-my-ai-game/blob/b5265348bed01d2e1ec8030e928f7c44d6d57bc7/public/data-real.js"
+  },
+  "oldBun": {
+    "title": "Qədim türk yazılarında «buŋ»",
+    "url": "https://github.com/bitig/turkbitig/blob/0d002eb1f393a03e0e1e98efe252a5ecc35784ef/orhun-yazitlari/sozluk.html"
+  },
+  "maritime": {
+    "title": "Dəniz nəqliyyatı · tramp gəmiçiliyi",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2025/268-VIIQ/title.md"
+  },
+  "abusive": {
+    "title": "Təhqiramiz ifadələrin təsnifatı",
+    "url": "https://github.com/mammadovziya/social_media_moderation/blob/20b32a0bd733e3db02f0172e41533ff5d2ee253a/config/blocked_terms.txt"
+  },
+  "urban": {
+    "title": "Metropol · şəhər anlayışı",
+    "url": "https://github.com/mirfazil0/WebSerbestIs/blob/0ae287d301b5741b25edbf50151d33c5dded9284/details.js"
+  },
+  "colonial": {
+    "title": "Müstəmləkə və metropoliya",
+    "url": "https://github.com/lexifina/azerbaijan-law/blob/84d72591f1ac9f058436c15b44e2abe94acecc00/qanun/2006/146-IIIQ/title.md"
+  },
+  "yarn": {
+    "title": "Nazirlər Kabinetinin qərarı · nitron ştapel sapı",
+    "url": "https://github.com/lexifina/azerbaijan-sublaws/blob/d53d2c0dc13cd52a37dec4c53da20b9ff14f36ab/cabinet-decision/2762/title.md"
+  },
+  "grouse": {
+    "title": "Qafqaz tetrası · quşların siyahısı",
+    "url": "https://github.com/lexifina/azerbaijan-sublaws/blob/d53d2c0dc13cd52a37dec4c53da20b9ff14f36ab/cabinet-decision/16045/title.md"
+  },
+  "islam16": {
+    "title": "İslam · tarix, fəlsəfə və hüquq. Ensiklopedik lüğət",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Islam-_TarixQ_Felsefe_ve_Huquq-_Ensiklopedik_lugettkFxkTfArzIfqSlErb636841096169915777.txt"
+  },
+  "tourism": {
+    "title": "Beynəlxalq turizmdə işlədilən termin və anlayışların izahlı lüğəti",
+    "url": "https://github.com/raminrahimzada/az-corpus-nlp/blob/4b3493a3561eec39eafd5ba816ec246ff2568a47/txt/filter/Beynelxalq_turizmde_ishledilen_termin_ve_anlayishlarin_izahli_lugeti-_Ingilisce-azerbaycanca.txt"
+  },
+  "geoPad": {
+    "title": "Coğrafiya terminləri · Pad",
+    "url": "https://obastan.com/kateqoriya/az/yar%C4%9Fan"
+  },
+  "trialRace": {
+    "title": "Azərbaycan Avtomobil Federasiyası · Trial yarışları",
+    "url": "https://www.faa.az/article-detail/race-type/21"
+  },
+  "dialectKaya": {
+    "title": "AMEA Nəsimi adına Dilçilik İnstitutu · Azərbaycan dilinin dialektoloji lüğəti (2007), s. 244 · kaya",
+    "url": "https://urmiye.info/Azerbaycan_dilinin_dialektoloji_lugeti.pdf#page=244"
   }
 }

@@ -58,7 +58,7 @@ idarəolunma|management|wiki:17260
 hülakü|dynasty|top:14386
 uzantı|extension|symfony:431 win:7122
 host|network|avahi:35 symfony:371
-premyer|league|wiki:1748
+premyer|league|wiki:1748 wiki:13596
 qırmızıbaş|red|eco:770
 qırmızıbaş|cabbage|tariff:1930
 sen|coin|4.58 4.59
@@ -79,7 +79,7 @@ mənimsənilmə|learn|wiki:11141
 qaradağlı|place|books:67174 wiki:2756
 benqal|language|units:77 wiki:11349
 düşər|fall|ma:3180 om:1543
-bolonya|city|eduLaw:9 wiki:1118
+bolonya|city|econ:8607 eduLaw:9 wiki:1118
 göyün|sky|ma:4419 om:1538
 küknar|spruce|tariff:8553
 qola|branch|wiki:11754 ma:6782
@@ -98,12 +98,12 @@ fiksasiya|chemistry|eco:1587
 kapilyar|vessel|az215:57
 kapilyar|tube|proc:981
 kripto|finance|extra94:39 braveAz:898
-şeyxi|possessive|books:37595 culture:1083 grammar
+şeyxi|possessive|books:37595 culture:1083 islam16:1638 grammar
 əyyubi|family|nomisma:58 nomisma:24 wiki:41225 wiki:42389
 babəki|person|history:13628 books:3775 grammar
 hidra|stars|wiki:28405
 başcı|spelling|ort:6726 spellingVariant:35 spellingVariant:25 ma:1100
-tetra|bird|eco:20729
+tetra|bird|eco:20729 grouse:183 grouse:184 ort:66992
 re|note|use2:32
 amazon|warrior|books:79453
 trend|direction|symbols:3250 tr:3742
@@ -213,15 +213,44 @@ forte|loud|ort:24379 dynamicsRef:114
 andante|pace|ort:3137 tempoRef:115
 hidra|animal|ort:28343 hydraRef:45 hydraRef:72
 lük|roof|roofRef:28 roofSpelling:77
-göstərişli|instruction|requirement:72
+göstərişli|instruction|requirement:72 2.267 grammar
 tetra|fish|tetraRef:36
 psix|slang|ort:56953 psixExample:60 psixMusic:601
 bum|rise|oilUse:112 oilHistory:518
 spin|particle|spinAz:42 spinTerm:18 spinTerm:22
-şi|soup|soupLabel:200
+şi|soup|wiki:71398 soupLabel:200
 tramp|name|ntrex:635
 report|agency|newsAgency:11
 porto|city|portoCity:39
-gibbs|energy|gbEnergy:7 gbEnergy:132
+gibbs|energy|books:62770 gbEnergy:7 gbEnergy:132
 petroleum|company|bpName:25
-qrin|card|ntrex:481 greenCard:409
+qrin|card|news1:9221 ntrex:481 greenCard:409
+bun|distress|oldBun:91 tdk:12974 epic:649 history:21466
+ibnə|insult|abusive:129 tdk:32457
+atlant|ocean|eco:7683
+sov|expression|4.151 ort:62785
+pad|valley|geoPad
+metropol|city|wiki:38922 wiki:76186 urban:14 tdk:41906
+petroleum|oil|ma:8103 ma:21783
+supermen|hero|ma:24677 ma:24678 news1:7681
+triba|rome|collection:322805 collection:423993
+trial|sport|trialRace
+nitron|fibre|yarn:305 ort:51902
+transport|vehicles|ma:8170 ma:8171 tourism:3708
+term|technical|tourism:6388 ma:10480 ma:24981
+kaya|shelter|dialectKaya
+bun|pass|history:9541 history:9542
+sov|dispute|4.151
+tramp|ship|maritime:1093
+metropol|colonial|colonial:69
+şeyxi|school|wiki:31684 islam16:1376
+göstərişli|showy|tdk:26207
+porto|drink|3.616
+porto|club|news1:989
+term|period|ma:7762 ma:24981
+term|semester|ma:24981
+term|conditions|ma:24982
+pad|cushion|ma:21523
+trial|test|ma:25345
+trial|court|ma:25346
+supermen|character|wiki:49804

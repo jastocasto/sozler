@@ -16,7 +16,8 @@ tunc|bronze@noun|Misin adətən qalayla qarışığından alınan xəlitə.|bron
 tunc|age@phrase|«Tunc dövrü» insanların tunc alətlərdən geniş istifadə etdiyi tarixi dövrdür.|Bronze Age (Tunc dövrü)|Bu alət Tunc dövrünə aiddir.|This tool dates from the Bronze Age.
 fiber|optics@noun|Rabitədə işıq siqnalını ötürən nazik şüşə və ya plastik tel, optik lif.|optical fiber, optical fibre|Evə fiber internet çəkdirdik.|We had fiber internet installed at home.
 fiber|material@noun|Materialdan danışanda ip kimi nazik hissə. Ümumi qarşılığı «lif»dir.|fiber, fibre (material)|Optik lif işıq siqnalını ötürür.|Optical fiber carries a light signal.
-bun|distress@noun|Dastan dilindəki «bunlu» (dərdli) sözü ilə əlaqələndirilir. Ehtimal olunan mənası dərd, sıxıntıdır.|distress, grief (probable literary sense)|«Bun» və «bunlu» eyni kökdəndirmi?|Do “bun” and “bunlu” share a root?
+bun|distress@noun|Qədim türkcədə «buŋ», Türkiyə türkcəsində «bun» dərd, sıxıntı bildirir. «Dədə Qorqud»da «bunlu» formasına rast gəlinir.|distress, grief (historical Turkic usage)|«Bun» və «bunlu» eyni kökdəndirmi?|Do “bun” and “bunlu” share a root?
+bun|pass@noun|Q. Kazımov «Bunaqiş» yer adını izah edərkən «bun» sözünü dağ keçidinin başladığı çökək yer kimi şərh edir.|a hollow at the start of a mountain pass, in one historical place-name analysis
 bunlu|distressed@adjective|Dastan dilində dərdli, qayğı içində olan.|troubled, distressed (literary)|Dastanda ata bunlu idi.|In the epic the father was distressed.
 osman|fish@noun|Bəzi şirin su balıqlarına verilən ad. Şəxs adı kimi böyük hərflə yazılır.|osman (freshwater fish)|Osman balıq adıdır.|Osman is a fish name.
 osman|person@noun|Böyük hərflə yazılanda kişi adı kimi də işlənir.|Osman (given name)|Osman bizə zəng etdi.|Osman called us.
@@ -129,7 +130,8 @@ modernləşdirilmə|modernization@noun|Müasir tələblərə uyğunlaşdırılma
 biometrik|biometric@adjective|Şəxsi tanımaq üçün ölçülən fiziki və ya davranış xüsusiyyətlərinə aid.|biometric
 şərhsiz|comment@adjective|Əlavə izah və ya münasibət bildirilmədən verilən.|without comment, uncommented
 təkəli|tribe@noun|Səfəvilər dövründə tanınan qızılbaş tayfasının adı.|Tekeli (tribe)
-göstərişli|showy@adjective|Görünüşü ilə diqqəti cəlb edən, təmtəraqlı.|showy, impressive
+göstərişli|instruction@adjective|Müəyyən hərəkətin necə yerinə yetirilməli olduğunu bildirən göstəriş ehtiva edən. Hüquqi mətndə «imperativ göstərişli» məcburi qayda qoyan deməkdir.|prescriptive, containing a directive
+göstərişli|showy@adjective|Türkiyə türkcəsindəki «gösterişli» mənasında işlənəndə görünüşü ilə diqqət çəkən, təmtəraqlı.|showy, striking in appearance (as in Turkish gösterişli)
 məlumatlılıq|awareness@noun|Bir mövzu barədə bilgiyə sahib olma dərəcəsi.|awareness, knowledge
 çaplı|caliber@adjective|Silahın və ya mərminin müəyyən diametrdə olduğunu bildirir.|of a specified caliber
 çarxlı|wheels@adjective|Çarxla hərəkət edən və ya üzərində çarx olan.|wheeled, fitted with a wheel
@@ -195,7 +197,8 @@ sözçü|spokesperson@noun|Bir qurumun və ya adamın adından danışan şəxs.
 sözçü|talkative@noun|Çox danışan adam haqqında da deyilə bilər.|talkative person
 qədəri|amount@noun|Bir şeyin miqdarı, müəyyən bir hissəsi.|amount, as much as|Bu qədəri kifayətdir.|This much is enough.
 qədəri|fate@noun|Birinin taleyi, qisməti.|one’s fate
-sov|expression@noun|«Söz-sov» birləşməsində camaat arasında yayılan söhbət, dedi-qodu.|gossip, talk (in söz-sov)
+sov|expression@phrase|«Söz-sov» birləşməsində adamlar arasında yayılan söhbət, dedi-qodu.|gossip, talk (in söz-sov)
+sov|dispute@phrase|«Söz-sov düşmək» ifadəsində narazılıq, mübahisə.|disagreement, a quarrel (in söz-sov)|Aralarında söz-sov düşdü.|They had a falling-out.
 düzdürmək|arrange@verb|Birinə əşyaları müəyyən sıra ilə düzməyi tapşırmaq.|to have things arranged|Stulları sırayla düzdürdüm.|I had the chairs arranged in a row.
 içəcək|drink@noun|İçmək üçün hazırlanmış maye, içki.|drink, beverage|İçəcək bir şey var?|Is there anything to drink?
 içəcək|future@form|Birinin sonra nəsə içəcəyini bildirir.|will drink|Leyla çay içəcək.|Leyla will drink tea.
@@ -429,8 +432,8 @@ blister|pack@noun|Hər həbin ayrıca kiçik gözdə yerləşdiyi, üstü örtü
 notariat|system@noun|Sənədləri, imzaları və hüquqi faktları rəsmən təsdiqləyən orqanlar və onların fəaliyyəti.|notarial system, notarial services
 kosmetologiya|skin@noun|Dəriyə qulluq və görünüşün yaxşılaşdırılması üsullarını öyrənən və tətbiq edən sahə.|cosmetology
 re|note@noun|Do, re, mi sırasında ikinci not. Sabit not adlandırmasında D səsinə uyğun gəlir.|re, the note D in fixed solfège
-premyer|minister@noun|Baş nazir üçün işlədilən qısa ad.|premier, prime minister
 premyer|league@phrase|«Premyer Liqa» bir sıra ölkələrdə ən yüksək futbol liqasının adıdır.|Premier League
+premyer|minister@noun|Baş nazir üçün işlədilən qısa ad.|premier, prime minister
 trans|state@noun|İnsanın diqqətinin bir nöqtədə cəmləşdiyi və ətrafı adi haldan fərqli qavradığı şüur vəziyyəti.|trance
 roller|sport@noun|Təkərli konki ilə sürüşmə idmanı.|roller skating
 roller|skater@noun|Təkərli konki sürən adam.|inline skater
@@ -439,10 +442,11 @@ bum|sound@phrase|Güclü zərbə və ya partlayış səsini təqlid edir.|boom, 
 hit-parad|charts@noun|Mahnıların populyarlıq sırası ilə düzüldüyü siyahı.|music charts
 treyler|movie@noun|Filmi və ya serialı tanıtmaq üçün hazırlanmış qısa video.|movie trailer|Filmin treylerini gördün?|Did you see the trailer for the movie?
 supermen|hero@noun|Qeyri-adi gücü və bacarığı olan adam haqqında işlədilən söz.|superman, an exceptionally strong or capable person
-bolonya|fabric@noun|Gödəkçə və yağmurluq tikilən, su keçirməyən sintetik parça.|water-resistant synthetic fabric
+supermen|character@noun|Komiks və filmlərdə fövqəladə gücə malik qəhrəmanın adı.|Superman, the comic-book character
 bolonya|city@noun|İtaliyada şəhər. Ali təhsillə bağlı «Bolonya prosesi» adı buradan gəlir.|Bologna
+bolonya|fabric@noun|Gödəkçə və yağmurluq tikilən, su keçirməyən sintetik parça.|water-resistant synthetic fabric
 balanslaşdırılmaq|balance@verb|Tərəflər və ya hissələr arasında uyğun nisbət yaradılmaq.|to be balanced
-transport|vehicles@noun|Yük və sərnişin daşıyan vasitələr üçün işlənən söz. Azərbaycan dilində «nəqliyyat» daha geniş işlənir.|transport, transportation
+transport|vehicles@noun|İngiliscə «transport» sözünün Azərbaycan dilində qarşılığı «nəqliyyat»dır. Sərnişin və yük daşıyan vasitələrə də deyilir.|transport, transportation
 killer|hire@noun|Adam öldürən şəxs haqqında işlədilir. Çox vaxt sifarişlə adam öldürən muzdlu qatil nəzərdə tutulur.|killer, especially a hitman
 forte|loud@adverb|Musiqidə parçanın güclü səslə ifa olunmasını bildirir.|forte, loudly in music
 andante|pace@adverb|Musiqidə sakit yeriş sürətinə yaxın, mülayim tempdə ifa etməyi bildirir.|andante, at a walking pace
@@ -468,8 +472,8 @@ hidra|stars@noun|Göyün cənub hissəsində yerləşən uzun bir bürcün adı.
 mövlud|birth@noun|İslam ənənəsində Məhəmməd peyğəmbərin doğumunun anıldığı gün və ya mərasim.|Mawlid, celebration of the Prophet Muhammad’s birth
 mövlud|poem@noun|Məhəmməd peyğəmbərin doğumu haqqında yazılmış dini şeir və ya əsər.|poem commemorating the Prophet’s birth
 başcı|spelling@noun|Rəhbər mənasında «başçı» sözünün qeyri-standart yazılışı. Düzgün forma «ailə başçısı»dır.|leader, usually spelled başçı
-tetra|fish@noun|Cənubi Amerika və Afrikada müxtəlif növləri olan, akvariumlarda da saxlanılan kiçik şirin su balığı.|tetra, an aquarium fish
-tetra|bird@noun|Bəzi zooloji mətnlərdə quş adı kimi də işlənir.|a bird name in zoological writing
+tetra|bird@noun|Toyuqkimilər dəstəsinə aid quş. Qafqaz tetrası yüksək dağlıq yerlərdə yaşayır.|grouse, as in the Caucasian grouse
+tetra|fish@noun|«Neon tetra» kimi adlarda akvariumda da saxlanılan kiçik şirin su balığı.|tetra, a small freshwater aquarium fish
 lük|opening@noun|Yeraltı xəttə və ya quyuya enmək üçün qapaqla örtülən giriş. «Lyuk» yazılışına da rast gəlinir.|manhole, access hatch
 lük|roof@noun|Avtomobilin damında işıq və hava üçün açılan, adətən şüşəli hissə.|sunroof|Maşında lük var.|The car has a sunroof.
 dipol|electric@noun|Bir-birindən müəyyən məsafədə yerləşən, qiymətcə bərabər, işarəcə əks iki elektrik yükündən ibarət sistem.|electric dipole
@@ -481,20 +485,36 @@ lori|primate@noun|Cənubi və Cənub-Şərqi Asiyada yaşayan, əsasən gecələ
 karen|people@noun|Əsasən Myanmada yaşayan karen xalqının nümayəndəsi.|a member of the Karen people
 liv|people@noun|Latviyanın yerli xalqlarından biri olan, Baltikyanı fin xalqları qrupuna aid livlərin nümayəndəsi.|a member of the Livonian people
 ant|people@noun|Erkən orta əsrlərdə Şərqi Avropada yaşamış və tarixi mənbələrdə antlar adı ilə tanınan tayfa birliyinin üzvü.|a member of the Antes, an early medieval tribal group
-göstərişli|instruction@adjective|Müəyyən hərəkətin necə yerinə yetirilməli olduğunu bildirən göstəriş ehtiva edən. Hüquqi mətndə «imperativ göstərişli» məcburi qayda qoyan deməkdir.|prescriptive, containing a directive
 spin|particle@noun|Elektron kimi zərrəciklərə xas daxili impuls momenti. Cismin öz oxu ətrafında adi fırlanmasından fərqlənir.|spin, the intrinsic angular momentum of a particle
-tramp|ship@noun|Daimi marşrutu və cədvəli olmayan, yük sifarişlərinə əsasən səfər edən gəmi.|tramp ship, a cargo vessel without a fixed route
 tramp|name@noun|İngiliscə Trump soyadının Azərbaycan dilində yazılışı.|Trump, a surname
-report|exchange@noun|Birjada bağlanmış müddətli əqdin icra vaxtının uzadılması ilə bağlı əməliyyat.|a stock exchange carryover transaction
+tramp|ship@noun|Dənizçilikdə sabit xətt üzrə deyil, yük sifarişinə görə işləyən gəmi.|tramp ship, a cargo vessel without a fixed route
 report|agency@noun|«Report» Azərbaycan xəbər agentliklərindən birinin adıdır.|Report, an Azerbaijani news agency
+report|exchange@noun|Birjada bağlanmış müddətli əqdin icra vaxtının uzadılması ilə bağlı əməliyyat.|a stock exchange carryover transaction
+atlant|ocean@phrase|«Atlant okeanı» Avropa və Afrika ilə Amerika qitələri arasında yerləşən okeanın adıdır.|the Atlantic Ocean
 atlant|column@noun|Memarlıqda binanın bir hissəsini sütun kimi saxlayan kişi heykəli.|atlas, a supporting male figure in architecture
 atlant|neck@noun|Kəlləni saxlayan birinci boyun fəqərəsi.|atlas, the first cervical vertebra
-atlant|ocean@phrase|«Atlant okeanı» Avropa və Afrika ilə Amerika qitələri arasında yerləşən okeanın adıdır.|the Atlantic Ocean
-gibbs|unit@noun|Səthdə maddə artığını ifadə edən köhnə vahid. Bir kvadratmetrə bir mikromola bərabərdir.|gibbs, a unit of surface excess
 gibbs|energy@phrase|«Gibbs enerjisi» termodinamikada sabit temperatur və təzyiqdə prosesin özbaşına gedib-getməyəcəyini müəyyən etməyə kömək edən kəmiyyətdir.|Gibbs free energy
+gibbs|unit@noun|Səthdə maddə artığını ifadə edən köhnə vahid. Bir kvadratmetrə bir mikromola bərabərdir.|gibbs, a unit of surface excess
 petroleum|oil@noun|İngiliscə petroleum sözünün Azərbaycan dilində qarşılığı neftdir.|petroleum, crude oil
 petroleum|company@phrase|«British Petroleum» şirkətin ingiliscə adıdır. Qısaca BP yazılır.|British Petroleum, BP
-qrin|golf@noun|Qolf meydançasında çuxurun ətrafında otun çox qısa biçildiyi sahə.|putting green
 qrin|card@phrase|«Qrin kart» ABŞ-də daimi yaşamaq hüququnu təsdiqləyən sənədin danışıq dilindəki adıdır. «Qrin kard» yazılışı da işlənir.|green card, a US permanent resident card
-porto|drink@noun|Portuqaliyada istehsal olunan tündləşdirilmiş şərab, portveyn.|port wine
+qrin|golf@noun|Qolf meydançasında çuxurun ətrafında otun çox qısa biçildiyi sahə.|putting green
 porto|city@noun|Portuqaliyanın şimalında şəhər.|Porto, a city in Portugal
+porto|drink@noun|Portuqaliyada istehsal olunan tündləşdirilmiş şərab, portveyn.|port wine
+porto|club@noun|Portuqaliyanın Porto şəhərini təmsil edən futbol klubu.|FC Porto, a Portuguese football club
+pad|valley@noun|Şərqi Sibir və Uzaq Şərqdə dərin, çox vaxt meşə ilə örtülü dağ dərəsi.|a deep, often wooded mountain valley in eastern Siberia and the Russian Far East
+pad|cushion@noun|İngiliscə «pad» yumşaq altlıq və ya döşəkçə mənasında da işlənir.|a cushion or soft pad (English)
+metropol|city@noun|Ətraf bölgənin iqtisadi və mədəni həyatında mühüm yer tutan böyük şəhər. Paytaxt olması vacib deyil.|metropolis, a major urban centre
+metropol|colonial@noun|Tarixdə müstəmləkələri idarə edən dövlət. Bu mənada «metropoliya» da işlənir.|metropole, a colonial power
+triba|rome@noun|Qədim Romada əhalinin bölündüyü birliklərdən biri. İlk dövrlərdə tayfa birliyi idi.|tribe, a division of the population of ancient Rome
+triba|taxonomy@noun|Bioloji təsnifatda fəsilə ilə cins arasında yerləşən qrup.|tribe, a taxonomic rank between family and genus
+trial|sport@noun|Avtomobil idmanında sürücünün xüsusi marşrutdakı maneələri mümkün qədər az səhvlə keçməli olduğu yarış.|a motor trial, a driving competition over obstacles
+trial|test@noun|İngiliscə «trial» bir şeyi yoxlamaq üçün aparılan sınaqdır.|a test or trial (English)
+trial|court@noun|İngiliscə «trial» məhkəmədə işə baxılması mənasında da işlənir.|a court trial (English)
+nitron|fibre@noun|Toxuculuqda ştapel iplik hazırlamaq üçün işlədilən sintetik lif.|Nitron, a synthetic textile fibre
+term|technical@noun|İngiliscə «term» elm, sənət və ya peşə sahəsinə aid xüsusi söz, yəni termin deməkdir.|term, a specialised word (English)
+term|period@noun|İngiliscə «term» bir işin, vəzifənin və ya müqavilənin qüvvədə olduğu müddəti də bildirir.|term, a period of time (English)
+term|semester@noun|Təhsildə ingiliscə «term» dərs ilinin bir hissəsi, semestr deməkdir.|an academic term (English)
+term|conditions@noun|Müqavilədə ingiliscə «terms» tərəflərin razılaşdığı şərtlərdir.|terms, agreed conditions (English)
+term|spectral@noun|Spektroskopiyada atom və ya molekulun enerji halını səciyyələndirən işarə.|spectroscopic term
+kaya|shelter@noun|Qazax şivəsində qoyun və quzuların qışda saxlandığı yer.|winter shelter for sheep and lambs (Qazax dialect)

@@ -62,7 +62,7 @@ for(const [word,sense,az,en,from] of verificationFile('ranked-phrases')){
   throw Error('Invalid ranked phrase '+word+' '+sense);
  phrases.push([word,sense==='-'?null:sense,az,en,from]);
 }
-// A Turkish loan, an uncertain literary gloss and a personal name must
+// A Turkish loan, a historical Turkic gloss and a personal name must
 // not become the regular reverse translation of angle, distress or Osman.
 for(const [word,terms] of Object.entries({
  // Translate register-sensitive words through one-way phrases. Keep
@@ -79,8 +79,9 @@ for(const [word,terms] of Object.entries({
  // Avoid choosing a rare technical sense as an English default.
  // The complete context (e.g. "Report agentliyi") remains searchable.
  'report':[],'pad':[],'term':[],'gibbs':[],'petroleum':[],'kaya':[],
- 'tramp':['tramp ship'],'spin':['spin'],'atlant':['atlas'],'qrin':['putting green'],
- 'porto':['port wine'],'metropol':['metropole'],'triba':['taxonomic tribe'],
+ 'tramp':[],'spin':['spin'],'atlant':[],'qrin':[],
+ 'porto':[],'metropol':['metropolis'],'triba':[],'tetra':[],'trial':[],
+ 'transport':[],'premyer':[],'bolonya':[],'göstərişli':[],
  'açı':[],'bun':[],'osman':[],'cek':[],'sir':['sated'],'fiber':['optical fiber'],
  'bürünc':['copper alloy'],'tunc':['bronze'],'acı':['bitter'],'sirr':['secret'],
  'konsentrasiya':['concentration','focus'],'gərginlikli':['with a specified voltage'],

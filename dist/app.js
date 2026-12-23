@@ -447,6 +447,8 @@ function renderMeaning(n){
    sentence.lang='az';reading.lang='en';li.append(sentence,reading);
   }
   for(const ref of sense.refs||[])li.append(sourceLink(ref));
+  if(sense.id&&!sense.refs?.length&&!n.personalEdit&&['authored','paraphrase'].includes(n.definitionMethod))
+   li.append(html('span','translation-notice','Bu məna dəqiqləşdirilir · Sense under review'));
   senseList.append(li);
  }
 

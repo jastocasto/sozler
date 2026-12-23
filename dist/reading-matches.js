@@ -1146,7 +1146,7 @@ function buildIndex(){
 }
 function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
- if(raw.length<3||raw.length>110||/[\n\r]/u.test(raw))return;
+ if(raw.length<2||raw.length>110||/[\n\r]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
  // Retain both directions for homographs such as file (fillet) and
  // English file (fayl). The menu keeps the literal headword first.

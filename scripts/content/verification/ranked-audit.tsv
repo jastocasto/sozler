@@ -54,7 +54,7 @@
 2004|qalın|compare|3.23|İki üzü arasındakı məsafə böyük olan, nazik olmayan.|thick
 2023|səviyyəli|form|4.99 grammar|Müəyyən dərəcəyə, hazırlığa və ya keyfiyyətə malik olan.|of a given level, of a certain standard
 2130|bürünc|compare|1.373 ma:14576 geo:8060 3.243 4.376|Mis əsaslı metal ərintisi; mənbələr onun latun və ya tunc kimi qarşılığında fərqlənir.|A copper alloy; sources differ between brass and bronze translations.
-2135|şi|research||Rus mətbəxində təzə və ya turş kələmlə bişirilən şorba.|shchi, Russian cabbage soup
+2135|şi|compare|wiki:71398 soupLabel:200|Rus mətbəxində təzə və ya turş kələmlə bişirilən şorba.|shchi, Russian cabbage soup
 2141|modul|compare|it:m:504|Daha böyük sistemin ayrıca işlənə bilən hissəsi.|module, unit
 2160|başqası|form|1.242 grammar|Haqqında danışılan şəxsdən və ya şeydən fərqli biri.|someone else, another one
 2173|baxan|form|1.208 ma:984 grammar|Diqqətini gözləri ilə bir yerə və ya birinə yönəldən.|looking, who is looking
@@ -92,7 +92,7 @@
 2679|fahişə|compare|2.169|Pul qarşılığında cinsi xidmət göstərən şəxs. Söz təhqir kimi də işlənə bilər.|prostitute (can be derogatory)
 2691|gedəcək|form|2.224 grammar|Gələcəkdə bir yerə yollanacağını bildirir.|will go, is going to go
 2696|çatdırılmaq|compare|1.451|Bir əşyanın ünvanına və ya alıcısına aparılması.|to be delivered
-2705|bun|draft|epic:649 tdk:12974|İnsanı sıxan daxili narahatlıq, sıxıntı.|distress or a feeling of inward oppression
+2705|bun|compare|oldBun:91 tdk:12974 epic:649 history:21466|İnsanı sıxan daxili narahatlıq, sıxıntı.|distress or a feeling of inward oppression
 2711|özünüz|form|ma:26349 3.560 grammar|Hörmətlə müraciət edilən şəxsin işi şəxsən gördüyünü vurğulayır.|yourself (polite)
 2720|ixtisaslaşmış|form|2.511 grammar|Müəyyən sahədə xüsusi bilik və təcrübə qazanmış, həmin sahəyə yönəlmiş.|specialized, specializing in
 2727|avroviziya|compare|new:1301|Avropa Yayım İttifaqının təşkil etdiyi beynəlxalq mahnı müsabiqəsinin qısa adı.|Eurovision, the Eurovision Song Contest
@@ -233,7 +233,7 @@
 3585|həzm|compare|2.383|Qidanın bədəndə sorula bilən maddələrə parçalanması.|digestion
 3588|günahsız|compare|2.311|Heç bir təqsiri və ya günahı olmayan.|innocent, sinless, guiltless
 3591|qələmə|compare|3.108 3.106|qovaq, Populus|poplar, Populus
-3593|premyer|draft||Baş nazir.|premier
+3593|premyer|compare|wiki:1748 wiki:13596|Baş nazir.|premier
 3605|ödənilmə|compare|3.544|Borcun və ya tələb olunan məbləğin verilməsi.|payment or settlement of an amount owed
 3611|trend|compare|symbols:3250 tr:3742|Meyil, dəb istiqaməti.|trend
 3618|gender|compare|new:3463|Sosial cins.|gender
@@ -409,7 +409,7 @@
 4431|marşal|compare|3.292|Ordunun ən yüksək hərbi rütbəsi.|marshal
 4437|bitmə|compare|1.325|Sona çatma, yaxud toxumdan cücərib çıxma.|ending or sprouting
 4447|yarımfinal|compare|4.540|Finala çıxan iştirakçıları müəyyən edən yarış mərhələsi.|semi-final
-4448|tramp|draft||Müəyyən marşrutu olmayan yük gəmisi.|tramp steamer
+4448|tramp|compare|ntrex:635|Müəyyən marşrutu olmayan yük gəmisi.|tramp steamer
 4466|məskunlaşma|compare|wiki:38|Bir yerdə yaşamağa başlayıb orada yerləşmə.|settling.
 4469|çevirici|compare|tariff:16202|Çevirən qurğu.|converter
 4475|şablon|compare|4.180|Nümunə kimi istifadə olunan hazır forma və ya qəlib.|Template.
@@ -573,7 +573,7 @@
 5283|səkkizinci|compare|4.77|Sırada yeddincidən sonra gələn.|eighth
 5287|sərgilənmək|compare|wiki:19090|Tamaşaçılara göstərilmək, nümayişə çıxarılmaq.|to be demonstrated
 5290|diplomatiya|compare|1.641|Dövlətlər arasında münasibətləri danışıqlarla idarə etmə sənəti.|diplomacy
-5310|report|draft||Birjada möhlətli əqdin uzadılması.|contango (report)
+5310|report|compare|newsAgency:11|Birjada möhlətli əqdin uzadılması.|contango (report)
 5312|tektonik|compare|4.276|Yer qabığının quruluşuna və hərəkətlərinə aid.|tectonic
 5314|çəkic|compare|1.460|Mismar vurmaq kimi işlər üçün saplı zərbə aləti.|hammer
 5323|faktura|compare|2.170|Mal və xidmətin qiymətini göstərən hesab sənədi, həmçinin səthin teksturası.|an invoice, or the texture of a surface
@@ -627,7 +627,7 @@
 5543|butik|compare|new:1774|Moda mağazası.|boutique
 5547|ombudsman|compare|new:5669|Vətəndaşların hüquq pozuntuları ilə bağlı şikayətlərini araşdıran müvəkkil.|an ombudsman, an official who investigates complaints
 5553|xorvat|compare|2.474|Xorvat xalqına mənsub şəxs və ya bu xalqa aid olan.|Croatian
-5554|ibnə|draft||kişi homoseksual, gey|male homosexual, gay
+5554|ibnə|compare|abusive:129 tdk:32457|kişi homoseksual, gey|male homosexual, gay
 5557|sövq|compare|4.146|Birini bir işə təhrik etmə, yönəltmə.|urging, inducement
 5563|fizik|compare|2.201|Maddə, enerji və onların hərəkət qanunlarını öyrənən alim.|physicist
 5565|həmsədr|compare|wiki:74573|Sədr vəzifəsini başqa bir şəxslə bölüşən şəxs.|cochairman
@@ -723,7 +723,7 @@
 5967|doktrina|compare|1.660|Müəyyən sahədə əsas götürülən prinsiplər və baxışlar sistemi.|doctrine
 5974|pafos|compare|3.565|Coşqun ruh yüksəkliyi, ehtiras.|pathos, fervour
 5981|elxani|compare|top:10818|Elxanilər dövlətinə aid.|ilkhanid
-5984|atlant|draft||Sütun yerinə işlənən kişi heykəli; birinci boyun fəqərəsi.|atlas, atlant
+5984|atlant|compare|eco:7683|Sütun yerinə işlənən kişi heykəli; birinci boyun fəqərəsi.|atlas, atlant
 5987|boşanmaq|compare|1.337|Nikah münasibətinə hüquqi olaraq son vermək.|to divorce, to get divorced
 5990|predmet|compare|new:6354 proc:47|Əşya, şey; tədris fənni; müzakirə və ya tədqiqat mövzusu.|object; school subject; topic
 5993|yarımmüdafiəçi|compare|4.541|Futbolda müdafiə ilə hücum arasında oynayan oyunçu.|midfielder
@@ -829,7 +829,7 @@
 6438|inzibati-ərazi|compare|econ:1271|Ölkənin idarəetmə məqsədi ilə bölündüyü ərazi vahidləri ilə bağlı (inzibati-ərazi bölgüsü).|administrative-territorial
 6440|geopolitika|compare|geoPol:593|Dövlətlərin siyasətini coğrafi mövqe və ərazi ilə əlaqədə öyrənən sahə; belə siyasət.|geopolitics
 6450|tərifləmək|compare|4.322|Birinin yaxşı cəhətlərini sözlə qeyd etmək.|to praise (to give praise to)
-6455|sov|draft||yalnız söz-sovda istifadə olunur|only used in söz-sov
+6455|sov|compare|4.151 ort:62785|yalnız söz-sovda istifadə olunur|only used in söz-sov
 6456|əlaqələndirilmə|compare|2.94|Hadisələr və ya tərəflər arasında bağ yaradılması.|being linked
 6464|maliyyələşdirmə|form|collection:24216 3.286 grammar|Bir işin görülməsi üçün pul vəsaiti ayırma.|financing, providing funds for an activity
 6465|prosessual|compare|3.624|Məhkəmə və ya hüquqi prosesin qaydasına aid olan (prosessual hüquq).|procedural (in law)
@@ -932,7 +932,7 @@
 6947|teymuri|compare|top:10819|Teymurilər sülaləsinə və onun dövrünə aid.|timurid
 6949|liv|compare|ort:45234 livRef:68 latRef:92|Latviyada yaşayan fin-uqor xalqı.|livonian
 6950|tərsi|compare|news1:718 4.325 grammar|Cəvahiratla bəzəmə sənəti və ya belə bəzək.|adornment or inlay with jewels
-6953|pad|research||Şərqi Sibir və Uzaq Şərq coğrafiyasında dərin, çox vaxt meşəli dağ dərəsi.|a deep, often wooded mountain valley in the geography of eastern Siberia and the Russian Far East
+6953|pad|compare|geoPad|Şərqi Sibir və Uzaq Şərq coğrafiyasında dərin, çox vaxt meşəli dağ dərəsi.|a deep, often wooded mountain valley in the geography of eastern Siberia and the Russian Far East
 6958|zəriflik|compare|4.667|İncəlik, nəfislik və ahəngdar gözəllik.|elegance; gracefulness
 6961|mutasiya|compare|eco:7068|Hüceyrənin və ya canlının genetik materialında dəyişiklik.|a mutation, a change in genetic material
 6965|irqçilik|compare|2.571|İrqə görə ayrı-seçkilik və ya üstünlük iddiası.|racism
@@ -1023,7 +1023,7 @@
 7360|mükafatlandırmaq|compare|3.416|Uğur və ya xidmət müqabilində mükafat vermək.|to reward
 7361|evsiz|compare|2.46|Yaşamağa daimi evi olmayan.|homeless
 7364|döl|compare|1.679|Doğulmazdan əvvəl ana bətnində inkişaf edən orqanizm.|fetus
-7365|metropol|research||Müstəmləkə sahibi olan ana dövlət.|metropole
+7365|metropol|compare|wiki:38922 wiki:76186 urban:14 tdk:41906|Müstəmləkə sahibi olan ana dövlət.|metropole
 7369|mərhələli|form|3.345 grammar|mərhələ olan.|having stage or phase of a process
 7384|ustaclı|compare|top:13917|Ustaclı tayfasına mənsub.|of the Ustajlu tribe
 7385|paylaşma|compare|3.584|Bir şeyi başqaları ilə bölüşmə.|sharing.
@@ -1104,7 +1104,7 @@
 7682|fənni|compare|arab1:6747|Müəyyən elm və ya tədris fənninə aid olan.|relating to a subject of study
 7687|sertifikasiya|compare|az100:17|Məhsulun və ya xidmətin tələblərə uyğunluğunun təsdiqlənməsi.|certification
 7688|budi|compare|history:10762|Herodotun midiyalılar arasında göstərdiyi qədim tayfalardan biri.|the Budii, one of the ancient Median tribes listed by Herodotus
-7699|gibbs|draft||Səthi adsorbsiya miqdarının kvadratmetrə bir mikromola bərabər vahidi.|a unit of surface excess equal to one micromole per square metre
+7699|gibbs|compare|books:62770 gbEnergy:7 gbEnergy:132|Səthi adsorbsiya miqdarının kvadratmetrə bir mikromola bərabər vahidi.|a unit of surface excess equal to one micromole per square metre
 7705|dəlixana|compare|1.576|Psixiatriya xəstəxanası üçün köhnəlmiş, alçaldıcı danışıq sözü.|a dated and derogatory term for a psychiatric hospital
 7710|violonçel|compare|4.486|Oturaq vəziyyətdə çalınan iri, yaylı simli musiqi aləti.|cello
 7711|kruiz-kontrol|compare|new:4471|Avtomobilin sürətini sürücü pedala basmadan sabit saxlayan sistem.|cruise control
@@ -1142,7 +1142,7 @@
 7866|zəfəran|compare|4.651|Çiçəyin qurudulmuş dişicik ağızcıqlarından alınan ətirli ədviyyə.|saffron
 7873|kollagen|compare|new:4280|Dəri, sümük və digər birləşdirici toxumalara möhkəmlik verən zülal.|collagen, a structural protein in skin, bone and connective tissue
 7874|problemsiz|form|3.622 grammar|problem olmayan.|without problem
-7879|petroleum|draft||Neft.|petroleum
+7879|petroleum|compare|ma:8103 ma:21783|Neft.|petroleum
 7881|müstəmləkəçilik|compare|3.432|Başqa əraziləri ələ keçirib siyasi və iqtisadi asılılıqda saxlama siyasəti.|colonialism
 7888|ünvanlamaq|compare|ntrex:1312|Məktuba, sənədə ünvan yazmaq; birinə yönəltmək.|to address
 7891|həvəslə|compare|an:4898|İstək və maraq göstərərək.|willingly
@@ -1181,7 +1181,7 @@
 8007|bütpərəst|compare|1.375|Bütlərə sitayiş edən şəxs.|idolater, pagan
 8010|təlim-tərbiyə|compare|news1:1722|Uşaqlara və gənclərə bilik vermə və onları tərbiyə etmə işi.|education and upbringing
 8014|təkəbbür|compare|4.296|Özünü başqalarından üstün görmə, lovğalıq.|arrogance, haughtiness
-8027|supermen|draft||Fövqəlbəşər, qeyri-adi güclü adam.|superman
+8027|supermen|compare|ma:24677 ma:24678 news1:7681|Fövqəlbəşər, qeyri-adi güclü adam.|superman
 8032|lori|compare|ort:45335 lorisRef:22|Asiyada gecə həyatlı yarımmeymun.|loris
 8035|reanimasiya|compare|3.639|Orqanizmin həyati funksiyalarının bərpası və ya bunu həyata keçirən şöbə.|resuscitation; intensive care
 8037|yalamaq|compare|4.512|Dili ilə toxunub sürtmək.|to lick
@@ -1193,7 +1193,7 @@
 8076|metafizika|compare|culture:4296|Varlıq, gerçəklik və onların əsas prinsipləri haqqında fəlsəfi araşdırma.|metaphysics, the branch of philosophy concerned with being and reality
 8079|makler|compare|new:4792|Birjada vasitəçi.|broker
 8081|sormaq|compare|4.138 ma:9835|əmmək|to suck
-8082|qrin|draft||Qolfda çuxur ətrafında otu çox qısa biçilmiş sahə.|the putting green around a golf hole
+8082|qrin|compare|news1:9221 ntrex:481 greenCard:409|Qolfda çuxur ətrafında otu çox qısa biçilmiş sahə.|the putting green around a golf hole
 8086|gözəlçə|form|ma:4459 2.289 grammar|Gözəl qız.|pretty girl
 8091|kobudluq|compare|2.719|Nəzakətsiz davranış və ya səthin nahamarlığı.|rudeness; coarseness
 8094|rumlu|compare|culture:1173|rum olan.|having rum
@@ -1201,7 +1201,7 @@
 8099|şal|compare|4.188|Çiyinlərə və ya başa örtülən geniş parça.|shawl
 8100|ümidsizlik|compare|4.426|Yaxşı nəticəyə inamın itməsi.|hopelessness, despair
 8102|fələstinli|compare|wiki:47330|Fələstindən olan.|palestinian
-8111|bolonya|draft||Geyim hazırlanmasında işlədilən suya davamlı sintetik parça.|a water-resistant synthetic fabric used for outerwear
+8111|bolonya|compare|econ:8607 eduLaw:9 wiki:1118|Geyim hazırlanmasında işlədilən suya davamlı sintetik parça.|a water-resistant synthetic fabric used for outerwear
 8118|ödəyici|compare|new:777|Pul və ya vergi ödəyən şəxs və ya qurum.|payer
 8123|tarzən|compare|4.271|Tar ifaçısı.|tar player
 8129|hinduizm|compare|econ:995 wiki:69478|Hindistan mənşəli müxtəlif dini ənənələrin ümumi adı.|Hinduism, a family of religious traditions originating in India
@@ -1242,7 +1242,7 @@
 8258|şüuraltı|compare|culture:4887|İnsanın şüurlu diqqətindən kənarda təsir göstərən zehni proseslər.|the subconscious
 8268|kodlaşdırma|compare|it:c:140|Məlumatı müəyyən işarələr sistemi ilə ifadə etmə.|coding
 8269|buynuzlu|compare|1.366|Başında buynuzu olan.|horned
-8272|triba|research||Bioloji təsnifatda fəsilə ilə cins arasında yerləşən takson.|a taxonomic tribe ranked between family and genus
+8272|triba|compare|collection:322805 collection:423993|Bioloji təsnifatda fəsilə ilə cins arasında yerləşən takson.|a taxonomic tribe ranked between family and genus
 8273|safari|compare|new:7062|Afrikada vəhşi heyvanlara baxmaq və ya ov üçün səyahət.|safari
 8280|göydələn|compare|ma:23794|Çox hündür, çoxmərtəbəli bina.|skyscraper
 8287|islahatçı|compare|2.576|Mövcud sistemi dəyişib yaxşılaşdırmağa çalışan şəxs.|reformer
@@ -1254,8 +1254,8 @@
 8320|vedrə|compare|4.469|Maye daşımaq üçün qulplu qab.|bucket, pail
 8322|cüdoçu|compare|wiki:8755|«cüdo» ilə bağlı işlə məşğul olan şəxs.|a person who works with or deals in judo
 8325|kombinatorika|compare|it:c:145|Sonlu çoxluqlarda seçim, düzülüş və sayma məsələlərini öyrənən riyaziyyat sahəsi.|combinatorics, the mathematics of counting and arrangements
-8330|trial|research||Avtomobil idmanında sürücülərin müəyyən edilmiş marşrutdakı maneələri mümkün qədər səhvsiz keçməyə çalışdıqları yarış.|in motor sport, a trials event in which drivers try to negotiate obstacles on a marked course without faults
-8334|nitron|research||Poliakrilonitrildən alınan sintetik lifin ticarət adı.|a trade name for a synthetic polyacrylonitrile fibre
+8330|trial|compare|trialRace|Avtomobil idmanında sürücülərin müəyyən edilmiş marşrutdakı maneələri mümkün qədər səhvsiz keçməyə çalışdıqları yarış.|in motor sport, a trials event in which drivers try to negotiate obstacles on a marked course without faults
+8334|nitron|compare|yarn:305 ort:51902|Poliakrilonitrildən alınan sintetik lifin ticarət adı.|a trade name for a synthetic polyacrylonitrile fibre
 8336|döşək|compare|1.687|Yatmaq üçün çarpayının üzərinə qoyulan yumşaq altlıq.|mattress
 8337|formatlı|compare|wiki:28213 2.204 grammar|format olan.|having structure
 8340|turne|compare|ma:25217|Artistlərin müxtəlif şəhərlərdə çıxış səfəri.|tour
@@ -1330,7 +1330,7 @@
 8631|kriteriya|compare|eco:7040|Meyar.|criterion
 8632|dartma|compare|1.541|Bir şeyi çəkib gərmə.|pulling.
 8633|toplum|compare|tr:2595 wiki:8420|Cəmiyyət, icma.|community, society
-8642|transport|draft||İnsan və yük daşıyan vasitələr; nəqliyyat.|transport
+8642|transport|compare|ma:8170 ma:8171 tourism:3708|İnsan və yük daşıyan vasitələr; nəqliyyat.|transport
 8645|püşkatma|compare|wiki:13808|Kimin və ya nəyin seçiləcəyini təsadüfən, püşk ataraq müəyyənləşdirmə.|drawing lots; a draw
 8646|monopoliya|compare|econ:8252|Bazarda bir təchizatçının müstəsna hökmranlığı.|Monopoly
 8648|ishal|compare|2.574|Tez-tez və duru nəcis ifrazı.|diarrhea
@@ -1377,7 +1377,7 @@
 8798|liberalizm|compare|3.262|Fərdi azadlıq və hüquqları əsas götürən siyasi-fəlsəfi cərəyan.|liberalism
 8804|silahlanma|compare|4.114|Silah və hərbi vasitələr əldə etmə.|arming oneself or a military buildup
 8813|müfti|compare|3.411|İslam hüququna dair fətva vermək səlahiyyəti olan din alimi.|Mufti
-8828|term|research||Atom və molekul spektrlərində müəyyən enerji vəziyyətini bildirən spektral vahid.|a spectroscopic term describing an atomic or molecular energy state
+8828|term|compare|tourism:6388 ma:10480 ma:24981|Atom və molekul spektrlərində müəyyən enerji vəziyyətini bildirən spektral vahid.|a spectroscopic term describing an atomic or molecular energy state
 8832|şərhsiz|form|pkp:920 4.214 grammar|şərh olmayan.|without explanation
 8840|planetar|compare|eco:9366|Planetlərə aid.|planetary
 8852|palitra|compare|3.569|Rəng lövhəsi.|palette
@@ -1395,13 +1395,13 @@
 8886|tərləmək|compare|4.324|Dəridən tər ifraz etmək.|to sweat
 8889|təkəli|compare|top:3862|təkə olan.|having goat
 8892|Allah-taala|compare|history:18668|Uca Allah.|god Almighty
-8904|porto|draft||Portveyn.|port wine
+8904|porto|compare|portoCity:39|Portveyn.|port wine
 8907|mikroflora|compare|eco:13682|Müəyyən mühitdə (bağırsaqda, torpaqda və s.) yaşayan mikroorqanizmlərin məcmusu.|microflora
 8908|xına|compare|2.457|Dəriyə və saça rəng verən bitki mənşəli boya.|Henna
 8910|apostol|compare|wiki:45338 culture:530|Həvari.|apostle
 8911|bluz|compare|proc:5070|Qadın koftası.|blouse
-8926|şeyxi|draft||Şiə islamında Şeyxiyyə təliminə mənsub şəxs.|an adherent of the Shaykhi school of Shiʿi Islam
-8927|göstərişli|draft|2.267 grammar|göstəriş olan.|having direction
+8926|şeyxi|form|books:37595 culture:1083 islam16:1638 grammar|Şiə islamında Şeyxiyyə təliminə mənsub şəxs.|an adherent of the Shaykhi school of Shiʿi Islam
+8927|göstərişli|compare|requirement:72 2.267 grammar|göstəriş olan.|having direction
 8931|qeyri-rezident|compare|new:4561|Ölkədə daimi yaşamayan və ya qeydiyyatda olmayan şəxs və ya şirkət.|non-resident
 8932|sənədləşdirilmək|compare|az161:38|Yazılı, elektron və ya başqa rəsmi qeydə alınmaq.|to be documented
 8937|fotoelektrik|compare|new:3278|İşığın təsiri ilə elektrik yaranması ilə bağlı olan.|photoelectric
@@ -1533,7 +1533,7 @@
 9439|kavaler|compare|2.650|Qadını müşayiət edən kişi; orden sahibi.|escort; knight (of an order)
 9440|foton|compare|tariff:15607 proc:2010|İşıq kvantı.|photon
 9444|kartoqrafiya|compare|2.644|Xəritələrin hazırlanması və öyrənilməsi sahəsi.|cartography
-9455|kaya|research||Qazax şivəsində qoyun və quzuları qışda saxladıqları yer.|winter quarters for sheep and lambs (Qazax dialect)
+9455|kaya|compare|dialectKaya|Qazax şivəsində qoyun və quzuları qışda saxladıqları yer.|winter quarters for sheep and lambs (Qazax dialect)
 9459|veb-səhifə|compare|it:w:803|İnternetdə ayrıca ünvanı olan sənəd.|web page
 9460|depozitar|compare|az188:33|Saxlayıcı.|depositary
 9461|vaşaq|compare|4.467|Qulaqlarının ucunda tük dəstələri olan vəhşi pişik.|lynx
@@ -1618,7 +1618,7 @@
 9799|homoseksuallıq|compare|use211:601|Öz cinsindən olan insanlara romantik və ya cinsi meyl.|homosexuality
 9802|küləkli|compare|2.775|Küləyin əsdiyi və ya tez-tez əsdiyi.|windy
 9805|başcı|compare|ort:6726 spellingVariant:35 spellingVariant:25 ma:1100|Lider|leader
-9810|tetra|draft||Akvariumlarda da saxlanılan, xarasinlərə aid kiçik şirin su balığı.|a tetra, a small freshwater characiform fish
+9810|tetra|compare|eco:20729 grouse:183 grouse:184 ort:66992|Akvariumlarda da saxlanılan, xarasinlərə aid kiçik şirin su balığı.|a tetra, a small freshwater characiform fish
 9816|cəlairi|compare|top:10818|Cəlairilər sülaləsinə aid.|jalayirid
 9819|registr|compare|3.641|Səsin diapazonu; qeydiyyat kitabı.|register
 9826|ledi|compare|ma:19580|Xanım.|lady

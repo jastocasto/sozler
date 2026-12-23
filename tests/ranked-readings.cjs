@@ -12,12 +12,15 @@ const read=name=>fs.readFileSync('scripts/content/verification/ranked-'+name+'.t
  let checked=0;
  async function check(word,sense,source,lang,answer){
   const hit=search(source);
-  // Both languages use file and fiber. Kainat opens the literal
+  // English spellings like bun also occur as Azerbaijani headwords. Kainat opens the literal
   // Azerbaijani word first. Translation uses the selected source language.
-  if(!['fiber','file'].includes(source)||lang!=='en'){
+  if(!['fiber','file','bun'].includes(source)||lang!=='en'){
    assert.equal(hit?.word,word,source);
    assert.equal(hit?.sense,sense,source);
-  }else assert.equal(hit?.word,source);
+  }else{
+   assert.equal(hit?.word,source);
+   assert.equal(hit.alternateReading?.word,word,source);
+  }
   const result=readMessage(source,lang);
   assert.equal(result?.word,word,source);
   assert.equal(result?.sense,sense,source);
@@ -70,6 +73,11 @@ const read=name=>fs.readFileSync('scripts/content/verification/ranked-'+name+'.t
  assert.equal(phraseMatch('Komandamız bürünc medal qaznadi','az','?',true),undefined);
  assert.equal(phraseMatch('I do not need to buy braed','en','',true),undefined);
  assert.equal(phraseMatch('I need to buy braid','en','',true),undefined);
+ await check('tetra','bird','Qafqaz tetrasi','az','Caucasian grouse');
+ await check('şi','soup','shishorbasi','az','Russian cabbage soup');
+ await check('sov','dispute','soz-sov dusdu','az','an argument broke out');
+ assert.equal(search('si')?.word,undefined);
+ assert.equal((await translateDetailed('Qafqaz tetrasını gördük. Aralarında söz-sov düşdü.','az')).text,'We saw a Caucasian grouse. They had a falling-out.');
  const lines='Saatin eqerbi dayandi.\nKomandamiz burunc medal qaznadi.';
  assert.equal((await translateDetailed(lines,'az')).text,'The clock hand stopped.\nOur team won a bronze medal.');
  console.log(checked+' directional reading checks passed, including the local translation engine.');
