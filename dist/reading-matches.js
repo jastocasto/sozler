@@ -602,7 +602,7 @@ function phraseIndex(lang){
   // boundary between long enough tokens, never a name or a number.
   if(phrase&&parts.length<=5&&!q&&parts.every(p=>/^[a-z]+$/u.test(p))&&!/\p{Lu}/u.test(text)){
    for(let i=1;i<parts.length;i++){
-    if(Math.min(parts[i-1].length,parts[i].length)<3||parts[i-1].length+parts[i].length<9)continue;
+    if(Math.min(parts[i-1].length,parts[i].length)<3||parts[i-1].length+parts[i].length<(lang==='az'?7:9))continue;
     const copy=parts.slice();
     copy.splice(i-1,2,parts[i-1]+parts[i]);
     const token=copy.join(' ');
@@ -622,9 +622,22 @@ function phraseIndex(lang){
  for(const row of root.SozReadingExamples||[])add(row,false);
  return (body,end,correct)=>{
   if(correct&&!end.includes('?')&&!/[0-9]/u.test(body)){
-   const value=joined.get(key(body));
-   if(value&&!exact.has(key(body))&&!exact.has('='+key(body))&&!known.has(key(body)))
-    return {...value,joined:true,suggestion:value[lang]+end};
+   const token=key(body);
+   if(!exact.has(token)&&!exact.has('='+token)&&!known.has(token)){
+    let value=joined.get(token);
+    // In tuncheykəl, c ends tunc and h starts heykəl. Treat ch or sh
+    // as two letters only at a boundary licensed by a reviewed phrase.
+    if(lang==='az'&&value!==null){
+     for(const match of body.matchAll(/[cs]h/giu)){
+      const i=match.index+1;
+      const alternative=joined.get(key(body.slice(0,i))+key(body.slice(i)));
+      if(alternative===undefined)continue;
+      if(!alternative||value&&value!==alternative){value=null;break;}
+      value=alternative;
+     }
+    }
+    if(value)return {...value,joined:true,suggestion:value[lang]+end};
+   }
   }
   if(!body.includes(' ')){
    const literal=lang==='az'?body.toLocaleLowerCase('az'):key(body);

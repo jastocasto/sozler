@@ -15,6 +15,12 @@ const assert=require('node:assert/strict');
   ["az","Emanetler sigortalanir.","The deposits are insured.","sığortalanmaq"],
   ["az","Dunen silahli adamlar qatari qachirdilar.","Armed men hijacked the train yesterday.","qaçırmaq","hijack"],
   ["az","Dunen son qatari qachirdilar.","They missed the last train yesterday.","qaçırmaq","transport"],
+  ["az","tuncheykel","bronze statue","tunc","bronze","tunc heykəl"],
+  ["az","hostadi","host name","host","network","host adı"],
+  ["az","acibiber","hot pepper","acı","spicy","acı bibər"],
+  ["az","ineksudu","cow’s milk","südü","possession","inək südü"],
+  ["az","faylinuzantisi","file extension","uzantı","extension","faylın uzantısı"],
+  ["en","file extnesion","faylın uzantısı","uzantı","extension","file extension"],
   ["az","toyuqfilesi","chicken fillet","file","food","toyuq filesi"],
   ["az","ucustrenajoru","flight simulator","trenajor","simulator","uçuş trenajoru"],
   ["az","Avtobusu qachirdim.","I missed the bus.","qaçırmaq","transport"],
@@ -53,7 +59,7 @@ const assert=require('node:assert/strict');
  }
  assert.equal(search('file').alternateReading.word,'fayl');
  for(const [lang,list] of Object.entries({
-  az:["Nəticələr dünən açıqlanacaq","Nəticələr sabah açıqlandı","Nəticələr açıqlandısa","Avtobusu qaçırmasaydım","toyuqfilesi başqa","açıqca1göndərmək","Silahlı adamlar qatarı qaçırdım",
+  az:['tunceykel','tuncheykelde','hostadi1','hostadi.az','acibiber@ev.az',"Nəticələr dünən açıqlanacaq","Nəticələr sabah açıqlandı","Nəticələr açıqlandısa","Avtobusu qaçırmasaydım","toyuqfilesi başqa","açıqca1göndərmək","Silahlı adamlar qatarı qaçırdım",
    'Mən dünən son avotbusu qaçırmadıq','Dünən son avotbusu qaçıracağıq',
    'Dünən son avotbusu qaçırmadıq və qayıtdıq','Avotbusu qaicrdım','Son avotbusu qaçırmadımsa',
    'Faylı mənə göndərdim','Sabah reysimi qaçırdım','Haradasa beş saatlar'],

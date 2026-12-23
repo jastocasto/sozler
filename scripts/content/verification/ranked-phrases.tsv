@@ -250,3 +250,5 @@ host|network|host adı|host name|both
 host|network|etibarsız host adı|invalid host name|both
 akkreditə|accredited|akkreditə olunmuş jurnalist|accredited journalist|both
 akkreditə|accredited|akkreditə olunmuş laboratoriya|accredited laboratory|both
+host|network|host adı|hostname|en
+fayl|-|faylın adı|filename|en

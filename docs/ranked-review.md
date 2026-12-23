@@ -22,7 +22,7 @@ The review compares another 202 entries with contextual examples and reference w
 - **Yaşanmaq** now has an explicit Azerbaijani example for the passive form so a change to the English gloss can no longer remove the cue.
 - **Açıqca** can modify how someone speaks or name a postcard. **Zəhləmi tökür** expresses annoyance, while **zəhləm gedir** expresses strong dislike.
 - In **Nəticələr açıqlanmadı** a singular predicate goes with an inanimate plural noun. English requires “The results were not announced.” Search and translation now share this agreement rule, including time expressions, questions and spelling repairs.
-- Try **toyuqfilesi** or **ucustrenajoru** for an omitted space. A correction requires one unambiguous boundary in a reviewed phrase.
+- Try **toyuqfilesi** or **ucustrenajoru** for an omitted space. A correction requires one unambiguous boundary in a reviewed phrase. Try **tuncheykel** for **tunc heykəl**. The c and h sit on opposite sides of the space. **Hostname** and **filename** are valid English spellings and can be translated directly.
 
 Run `bash scripts/build_ranked_preview.sh` from a clean source checkout to generate the package while this edition awaits a prebuilt commit. The script skips regeneration once the new dictionary and translation examples are in the packaged files. Keep the regenerated assets and the append-only connection registry together when committing the prebuilt edition.
 
