@@ -1,3 +1,4 @@
+import {groupReading,groupForms} from './group-readings.js?v=2cd0d7215f5baa4b';
 import {worthReading,worthForms} from './worth-readings.js?v=907ba778eae449d8';
 import {concession,concessionForms} from './concessions.js?v=48f5b9136f84a084';
 // Match complete constructions only. Folding is for recognition of a whole
@@ -154,20 +155,26 @@ function spellingTable(forms){
 function pairedClause(text,lang){
  if(text.length>190||/[\n\r]/u.test(text))return;
  if(lang==='en'){
-  const az=concession(text,lang)||worthReading(text,lang);
+  const az=groupReading(text,lang)||concession(text,lang)||worthReading(text,lang);
   if(az)return {az,en:text,completeClause:true};
   return;
  }
  const key=azKey(text);
  const worth=/ (?:deyer|deymez)(?:mi)?[.!?]?$/u.test(key);
- if(!worth&&!/ (?:da|de|bele),? /u.test(key))return;
- const read=worth?worthReading:concession;
- const direct=read(text,lang);
- if(direct)return {az:text,en:direct,completeClause:true};
- const words=spellingTable(worth?worthForms:concessionForms);
- const corrected=text.replace(/\p{L}+/gu,w=>words.get(azKey(w))||w);
- const en=read(corrected,lang);
- if(en)return {az:cap(corrected,'az'),en,completeClause:true};
+ const readers=[];
+ if(worth)readers.push([worthReading,worthForms]);
+ if(/ (?:da|de|bele),? /u.test(key))readers.push([concession,concessionForms]);
+ if(/^(?:yalniz )?(?:bizden|sizden|onlardan) /u.test(key)||
+    /^(?:(?:biz(?:im)?|siz(?:in)?|onlar(?:in)?) )?(?:hec bir|hami|her |(?:iki|uc|dord|bes|alti|yeddi|sekkiz|doqquz|on)\p{L}+ )/u.test(key))
+  readers.push([groupReading,groupForms]);
+ for(const [read,forms] of readers){
+  const direct=read(text,lang);
+  if(direct)return {az:text,en:direct,completeClause:true};
+  const words=spellingTable(forms);
+  const corrected=text.replace(/\p{L}+/gu,w=>words.get(azKey(w))||w);
+  const en=read(corrected,lang);
+  if(en)return {az:cap(corrected,'az'),en,completeClause:true};
+ }
 }
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');

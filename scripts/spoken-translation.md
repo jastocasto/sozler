@@ -1678,3 +1678,94 @@ sentence points. Selecting by reference would yield corpus scores of
 scores. On the same material the actual selections score 50.695 and
 43.629. Even ideal sentence-level selection would leave limited room
 for improvement from these five paths alone.
+
+## How many people acted and who did it
+
+*İkimiz də məşqə getdik* means “Both of us went to practice.”
+*Heç birimiz getmədik* means “None of us went.” The negative on the
+Azerbaijani verb is required here. A second negative in English would
+change the meaning. Compare *hər birimiz gecikdik* with *bizdən biri
+gecikdi*. The latter refers to one person from the group and takes a
+singular verb.
+
+The translator now checks the whole subject, the case of the complement,
+person, polarity and time together. It uses the study conjugator for
+agreement and the existing destination inventory for travel. It recognizes
+counts from two through ten, groups of us, you and them, and forms such
+as “only one of us.” It leaves unsupported readings to the general translator.
+In particular, “not all” need not mean “none.” The spelling pass only
+proposes keyboard replacements when the whole corrected clause fits.
+
+The browser exercise in scripts/evaluate_translation_groups.cjs combines
+three sets of participants, four group readings and four actions in both
+directions. Rechecking the prior outputs with the same paraphrase rules
+as the new build gave these results.
+
+| Source | 3b83c0059 | Preview |
+| --- | ---: | ---: |
+| Azerbaijani | 36/48 | 48/48 |
+| English | 44/48 | 48/48 |
+
+These authored examples test the constructions above. They cannot estimate
+general translation accuracy. Unit tests also cover paragraphs, isolated
+selections, conflicting tenses, extra words, informal typing and the
+difference between *dünən* and *dünən axşam*.
+
+### Confidence in the decoder's choices
+
+We combined the independent speech, interview, news and localization
+groups from the earlier ranking experiment with new groups from the
+published Git, fiction and React pairs above and the separate TED training
+material. We excluded reserved speech examples. Each direction used
+an independently fitted selector. We set aside groups with row index
+modulo eight equal to five within each input file and omitted singletons.
+
+| Direction | Additional inputs | Fit groups | Fit candidates | Reserved groups |
+| --- | ---: | ---: | ---: | ---: |
+| AZ→EN | 3,070 | 4,003 | 17,074 | 571 |
+| EN→AZ | 2,997 | 3,804 | 13,859 | 542 |
+
+The 75 existing signals were joined by 20 summaries of the decoder's
+prediction at each position, including the stop token. We measured log
+probability, probability, distance from the highest logit, margin between
+the top two logits, and the chosen logit. For each we used the sum, mean,
+minimum and sum of squares. We used centered candidate features and
+sentence chrF++ differences within each group. The ridge penalty after
+standardization was 0.85 times the number of groups, divided by 0.8²
+on the additional columns. A second fit reproduced both sets of
+coefficients to within 4e-14. Extra attention and hidden state predictors
+were also tried during development. No evaluation texts, Google
+translations or learner records were training data.
+
+Here the selector chooses among up to eight cached paths per input.
+The English-output baseline is the raw browser translation. For Azerbaijani
+output we applied the previous selector to the same cached paths. The
+intervals use 1,500 paired resamples with seed 3488. These development
+comparisons exclude the application's other processing.
+
+| Direction | Development material | Baseline | Trial | Gain with 95% interval |
+| --- | --- | ---: | ---: | ---: |
+| AZ→EN | First 420 general | 50.455 | 50.757 | +0.302 [−0.001, +0.598] |
+| AZ→EN | Other 577 general | 49.067 | 49.103 | +0.037 [−0.235, +0.300] |
+| AZ→EN | Speech, 374 | 58.694 | 59.768 | +1.074 [+0.576, +1.588] |
+| EN→AZ | First 420 general | 43.728 | 43.727 | −0.001 [−0.221, +0.210] |
+| EN→AZ | Other 577 general | 42.948 | 43.085 | +0.137 [−0.051, +0.318] |
+| EN→AZ | Speech, 374 | 54.729 | 54.780 | +0.051 [−0.229, +0.347] |
+
+### Fixed browser comparison against 3b83c0059
+
+The experimental browser selector had to bypass Azerbaijani sentences
+with idiom or name substitutions to preserve the existing meaning checks.
+Even with that protection the fixed comparison declined in both
+directions. We excluded both new selectors from the preview. It retains
+the group grammar changes and the original local language packs.
+
+| Direction | Previous | Experimental selector | Preview | Preview gain | One-point target | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AZ→EN | 52.02 | 51.95 | 52.02 | 0.000 | 53.02 | 57.20 |
+| EN→AZ | 43.97 | 43.56 | 43.97 | 0.000 | 44.97 | 45.00 |
+
+All 96 fixed outputs matched the previous preview. The browser passed
+38 core meaning checks, both focused checks (24 and 20) and 56 mobile
+viewport checks. The chat, offline, worker and recovery tests passed.
+The separate full comparison remains reserved.
