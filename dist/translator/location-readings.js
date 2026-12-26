@@ -1,5 +1,6 @@
 // Travel questions and statements. Identify each place by its grammatical
 // role before rendering anything. No partial matches or guesses from names.
+import {journeyReader} from './journeys.js?v=f947b6f364aa54f8';
 import * as conjugation from '../conjugation-engine.js?v=6c8a3da80ae90327';
 import '../reading-matches.js?v=4b0e87b4bccc48e3';
 import {worldPlaces} from './world-places.js?v=237a30b784bd60fd';
@@ -295,6 +296,7 @@ function enReading(key,ask){
  if(row)return {...row,ask:v.ask};
 }
 
+const journey=journeyReader({fold,enKey,verbs,transport,times,english,declined,subjects,actors,copulas});
 function readClause(text,lang,question){
  const key=lang==='en'?enKey(text):fold(text);
  if(!question){
@@ -307,7 +309,10 @@ function readClause(text,lang,question){
     return {...reply(join(key.includes(' ')&&subjects[p],az),en,'azərbaycanlı'),p};
   }
  }
- return lang==='en'?enReading(key,question):azReading(key,question);
+ const classic=lang==='en'?enReading(key,question):azReading(key,question);
+ if(classic)return classic;
+ const trip=journey(text,lang,question);
+ if(trip)return {...trip,location:true};
 }
 export function locationReading(input,lang){
  if(!input||!['az','en'].includes(lang)||input.length>160||/[\n\r;“”"@/\x60]/u.test(input))return;

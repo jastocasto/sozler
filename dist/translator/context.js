@@ -1,12 +1,13 @@
+import {restoreJourneyMode} from './journeys.js?v=f947b6f364aa54f8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=e78a62ebde28dc28';
 export {intervalFrame} from './interval-readings.js?v=e78a62ebde28dc28';
 export {reportFrame} from './report-readings.js?v=43242d6f39cfd3dc';
-import {declinedPlace} from './location-checks.js?v=4f0919c883e85a9d';
-export {hasLocation,locationRetry} from './location-checks.js?v=4f0919c883e85a9d';
+import {declinedPlace} from './location-checks.js?v=e7e4b3c5675e443b';
+export {hasLocation,locationRetry} from './location-checks.js?v=e7e4b3c5675e443b';
 import {protectRecall,protectObligation} from './predicates.js?v=1789c04993844b9c';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=2afa60caeb52b1d2';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=ce7a08f60ca7271a';
 import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=230b68ca9afc6281';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=0e646290ce26c60d';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
@@ -677,6 +678,7 @@ function restoreActor(text,answer){
 export function restoreTerms(sourceText,target,source) {
  target=restoreMeasurements(sourceText,target,source);
  target=restoreInterval(sourceText,target,source);
+ target=restoreJourneyMode(sourceText,target,source);
  if(source==='az')target=protectRecall(sourceText,target);
  if(source==='en'){
   target=restoreNationality(sourceText,target);

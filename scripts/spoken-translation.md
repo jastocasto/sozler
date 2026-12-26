@@ -507,3 +507,79 @@ separate comparison remains reserved until both sample targets are met.
 | --- | ---: | ---: | ---: |
 | Azerbaijani → English | 52.02 | 57.20 | −8.43 to −2.20 |
 | English → Azerbaijani | 43.18 | 45.00 | −3.30 to −0.30 |
+
+## Travel, passengers and connected actions
+
+The travel reader shares city names and inflection with the location reader.
+It checks the whole route, including departure and arrival, before using
+a composed translation. In *Avtobusu qaçırdığım üçün məni evə maşınla apardılar*,
+the **-ım** in *qaçırdığım* identifies the person who missed the bus,
+while *apardılar* supplies the people who drove. The sentence means
+“They drove me home because I missed the bus.” Dropping either ending
+can switch the actors. In *evdən çıxıb dayanacağa piyada getdim*, both
+actions share the subject of *getdim*.
+
+In longer prose, a separate pass can restore a missing mode of travel
+when it recognizes the same destination next to a movement verb. It
+leaves quotations, links, competing modes and ambiguous destinations alone.
+The browser, selected text, typed spelling suggestions and rule API use the
+same journey reader. The original neural packs are unchanged.
+
+~~~sh
+node tests/translation-journeys.cjs
+node scripts/evaluate_translation_journeys.cjs "$URL" "$CHROMIUM" > journeys.jsonl
+~~~
+
+| Authored travel checks | Before (d68472764) | After |
+| --- | ---: | ---: |
+| Azerbaijani → English | 9/24 | 24/24 |
+| English → Azerbaijani | 2/24 | 24/24 |
+
+The browser checks selected details such as travel mode, negation,
+destination and passenger. They allow some paraphrases and may reject
+others. They are development examples, not a general score. The unit
+suite also tests 432 combinations of directions, places and travel modes.
+
+A manual review of 24 further sentences written after the change found
+errors outside the main checks. For example, an icy road became an
+“ice-cold” road, one question lost “also” and a bicycle trip shifted
+from past to present. These examples stayed out of the implementation.
+
+### Broader comparison
+
+On the development pilot and confirmation indices defined above, the
+original local decoder outscored each of four available archived alternatives
+in Mozilla's evaluation directory. Values are corpus chrF++ against the
+same human reference. The archived outputs were used for scoring only.
+
+| Source and set | Original local | Bergamot tiny | NLLB | OPUS-MT | Argos |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Azerbaijani, pilot | 50.353 | 48.576 | 47.622 | 27.581 | 34.727 |
+| Azerbaijani, confirmation | 50.600 | 48.855 | 47.068 | 29.118 | 35.443 |
+| English, pilot | 43.148 | 42.279 | 39.647 | 23.432 | 25.523 |
+| English, confirmation | 43.366 | 42.804 | 39.597 | 25.335 | 26.435 |
+
+A second experiment ranked the original decoder's answer against the
+mixed speech candidate above. When outputs differed, the original model
+in the other direction scored the source given each candidate. The
+lower total negative log likelihood won, with ties going to the original.
+Only the source and the two local candidates entered selection. The human
+reference was used for scoring afterwards. Google played no role in
+selection. This was an offline experiment with the reconstructed model.
+
+| Source and set | Original | Reverse selection | Paired 95% change |
+| --- | ---: | ---: | ---: |
+| Azerbaijani, pilot | 50.353 | 50.594 | +0.020 to +0.478 |
+| Azerbaijani, confirmation | 50.600 | 50.636 | −0.326 to +0.385 |
+| English, pilot | 43.148 | 43.616 | +0.225 to +0.753 |
+| English, confirmation | 43.366 | 43.248 | −0.378 to +0.123 |
+
+The initial gains did not hold up on both disjoint confirmation sets.
+The site does not download the candidate or run an extra decoder.
+As a separate diagnostic, lowercasing and stripping punctuation from all
+three texts left the gap intact on these 420 development passages per
+direction. Both shorter and longer passages showed a deficit.
+
+After the journey changes, the unchanged fixed 48-per-direction sample
+again measured 52.02 against 57.20 into English and 43.18 against 45.00
+into Azerbaijani. The separate test confirmation remains reserved.
