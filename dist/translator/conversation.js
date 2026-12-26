@@ -1,4 +1,4 @@
-import {everyday,readMessage} from './everyday.js?v=940e7c3ae3f67d1b';
+import {everyday,readMessage} from './everyday.js?v=2cb655cd5cf64808';
 export {everyday,readMessage};
 // Keep the original message boundaries and emoji outside the neural decoder.
 // “))” is a smile in chat, but can also close two real parentheses.
@@ -167,13 +167,13 @@ function resultWithReason(text,source){
  const fromAz=source==='az';
  const m=(fromAz?/^(.{1,130}?),? çünki (.+)$/iu:/^(.{1,130}?),? because (?!of\b)(.+)$/iu).exec(text);
  if(!m||m[2].length>190||m[2].split(/\s+/u).length<2)return;
- const result=globalThis.SozFeelingReadings.read(m[1],source)||globalThis.SozOutcomeReadings.read(m[1],source);
+ const result=globalThis.SozPermissionReadings.read(m[1],source)||globalThis.SozFeelingReadings.read(m[1],source)||globalThis.SozOutcomeReadings.read(m[1],source);
  if(!result||/[?]$/u.test(result.az+result.en))return;
  const start=fromAz?result.en+' because ':result.az+', çünki ';
  const end=m[2].match(/[.!]+$/u)?.[0]||'';
  const render=answer=>{
   const lower=fromAz?/^(We|You|They|He|She|It|The|My|There|Our|Your|His|Her|Their|This|That|No|Nobody|An?|Today|Yesterday|Tomorrow)(?=\b|['’])/u:
-   /^(Mən|Sən|O|Biz|Siz|Onlar|Bu|Həmin|Heç|Dünən|Sabah|Mənim|Onun|Bizim|Hava|Yol)(?=[\s,])/u;
+   /^(Mən|Sən|O|Biz|Siz|Onlar|Bu|Həmin|Heç|Dünən|Sabah|Mənim|Onun|Bizim|Hava|Yol|Bağlantı|İnternet)(?=[\s,])/u;
   const clause=answer.trim().replace(lower,w=>w.toLocaleLowerCase(fromAz?'en':'az'));
   return start+clause.replace(/[.!]+$/u,'')+end;
  };

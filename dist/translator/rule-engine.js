@@ -1,11 +1,11 @@
-import {predicateReading} from './predicates.js?v=7eb0183816819629';
-import {locationReading} from './location-readings.js?v=32e912c7391bc950';
+import {predicateReading} from './predicates.js?v=d446169795a24b61';
+import {locationReading} from './location-readings.js?v=1fdcf81a8b09ac69';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=b7cddffa832f9747';
+import * as context from './context.js?v=a4fc9ab01aa209da';
 import {exampleReading} from './example-transfer.js?v=d6eb04e29c5bead1';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=0a956be4e4180a42';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9970fe9eac478038';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=69f10e9b58afa708';
 import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=6bef4188cac82de4';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;

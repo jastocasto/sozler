@@ -808,3 +808,114 @@ node scripts/evaluate_translation_roles.cjs http://127.0.0.1:4173 /usr/bin/chrom
 The improvements in these particular sentences did not move the fixed
 comparison. The general translator still trails the archived comparator
 in both directions. The separate test remains reserved.
+
+## Permission, failed actions and saved work
+
+A person can be permitted to do something and still be unable to do it.
+The new shared reading uses the person in the dative, the action in
+the dative infinitive and the finite form of *icazə vermək* to tell
+who let whom act. *İcazə verilmədi* describes a refusal. *Mümkün olmadı*
+describes failure without assigning blame. For example, *sənədi açmaq
+mümkün olmadı* keeps the document in the English answer, even before
+a separate request to retry. *İcazə versən, …* can introduce a polite
+request.
+
+In software, *dəyişikliklər yadda saxlanıldı* means that changes were
+saved. A human memory or a rescue needs different wording. The translator
+uses the existing digital sense of *yadda saxlamaq* in Kainat and the
+noun and verb inflections from the site's grammar tables. It recognizes
+specific digital objects, including their possessive forms. An unrecognized
+object or a longer unparsed clause still goes to the existing translator.
+
+For independent examples of this usage, see the MediaWiki localizations
+in [Azerbaijani](https://github.com/wikimedia/mediawiki/blob/master/languages/i18n/az.json)
+and [English](https://github.com/wikimedia/mediawiki/blob/master/languages/i18n/en.json).
+The Git blobs used here were 0ca06a5c1983725f1ce0b340050078b5a99a65a6
+and 80dc203a01d4172ad69ad0ce348de4138963aa51. These localizations
+include paraphrases and different grammatical styles. Use them as
+evidence of terminology and usage, with the appropriate context.
+
+The browser passed 32/32 targeted examples each way, up from 26/32
+into English and 24/32 into Azerbaijani on d20e3fd06. These are authored
+development prompts with checks for particular meaning and wording.
+They can miss valid paraphrases and cannot establish overall quality.
+Unit tests check another 269 round trips and negative controls, including
+unrelated uses of “saved” and “let me know”.
+
+~~~sh
+node tests/translation-permissions.cjs
+node tests/context-search.cjs
+node scripts/evaluate_translation_permissions.cjs http://127.0.0.1:4173 /usr/bin/chromium
+~~~
+
+### Source attention experiment
+
+Could preserving the source more strongly help beyond individual examples?
+In a local experiment, each of the four decoder layers learned two bounded
+scales per cross-attention head, one for queries and one for values.
+All 64 scales started at one. The training pass included int8 rounding of
+the weights and the corresponding floating point bias change. Gains were
+limited to 18% in either direction. Adam used a learning rate of 0.006,
+seed 143 and a squared penalty of 0.008 on the sum of squared changes.
+The loss gave greater weight to less frequent target pieces and downweighted
+very high-loss observations. Training used a shortlist including the
+batch targets, 1,792 frequent pieces and 1,152 random draws.
+
+The training set combined the independent interview and speech sources
+above with news containing synthetic sources and human targets, and
+696 longer MediaWiki localization pairs. Removing duplicate pairs and
+limiting either side to 96 pieces left 4,209 training cases into English
+and 4,236 into Azerbaijani. We kept the same 374 speech pairs apart.
+No benchmark sources, human evaluation references, Google output or
+personal data were used in this fit.
+
+| Source | Raw phone model, 420 dev passages | Attention trial | Paired 95% change |
+| --- | ---: | ---: | ---: |
+| Azerbaijani | 50.455 | 50.319 | −0.431 to +0.144 |
+| English | 43.237 | 43.370 | −0.163 to +0.453 |
+
+Both intervals include zero. Despite improved likelihood with the correct
+prefix supplied, neither adjustment earned a place in the app.
+
+### Can the decoder choose a better sentence?
+
+A second experiment kept as many as eight alternatives from a floating
+point reconstruction of the local model with the full vocabulary. We
+included the browser's original output and discarded duplicate strings.
+Each candidate received forward and reverse probabilities from the
+unchanged models. The reverse probability measures how well the candidate
+predicts the original sentence. For agreement we averaged the overlap
+of character sequences of lengths one through four with the other
+candidates. No selection method had access to the reference or a
+competitor's output.
+
+| Method | AZ→EN pilot | AZ→EN confirmation | EN→AZ pilot | EN→AZ confirmation |
+| --- | ---: | ---: | ---: | ---: |
+| Original raw browser | 50.353 | 50.600 | 43.148 | 43.366 |
+| Forward probability per token | 50.600 | 50.895 | 43.447 | 43.465 |
+| Reverse probability per token | 50.565 | 50.476 | 43.419 | 43.568 |
+| Agreement | 50.660 | 50.705 | 43.574 | 43.626 |
+| Sum of forward and reverse log probabilities per token | 50.596 | 50.497 | 43.432 | 43.550 |
+| Mean log probability plus agreement | 50.655 | 50.508 | 43.461 | 43.443 |
+| Previous method with a length bonus | 50.674 | 50.558 | 43.515 | 43.430 |
+
+The pilot contains 240 passages each way and the confirmation set
+contains 180 different ones. They use the same indices as the earlier
+experiments. These are development scores. The modest changes do not
+justify a second pack, parallel decodes or a server. The app continues
+to use a single local model in the selected direction.
+
+### Browser comparison after adding the readings
+
+All 29 regression suites and 49 phone-size interface checks passed.
+The meaning checks stayed at 24/24 for plans, 18/20 for the additional
+plans and 38/38 for core meaning. The fixed sample did not change.
+
+| Fixed sample, 48 per direction | Sözlər chrF++ | Archived Google | Paired 95% difference |
+| --- | ---: | ---: | ---: |
+| Azerbaijani to English | 52.02 | 57.20 | −8.43 to −2.20 |
+| English to Azerbaijani | 43.18 | 45.00 | −3.30 to −0.30 |
+
+The one-point milestones are 53.02 and 44.18, respectively. The
+separate test is reserved for a future candidate that clears both
+archived comparison thresholds on the fixed sample.
