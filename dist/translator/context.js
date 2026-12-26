@@ -1,5 +1,5 @@
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=ae8f11a653a244ac';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=8d6e96d6bbac79d8';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=0e543d043e955fa3';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b29de4eac75cdf2';

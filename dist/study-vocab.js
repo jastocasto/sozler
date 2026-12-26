@@ -531,6 +531,8 @@ function mount({host, study, model, catalog, navigate, discover, openWord, onCha
    detailBody.replaceChildren();
    for(const pair of [primary,...extra])if(pair)detailBody.append(definitionsFor(pair));
    if(node.phraseEntry)detailBody.append(definitionsFor({az:node.phraseEntry.example,en:node.phraseEntry.translation}));
+   root.SozLessonLinks.render(detailBody,node.w,
+    word=>{details.close();openWord(word);},route=>{details.close();navigate(route);});
    if(patterns)root.SozVerbCases.render(detailBody,patterns);
    answerTitle.lang=!reverse&&primary?.en?'en':'az';
    definition.textContent=reverse||primary?.en?primary?.az||node.phraseEntry?.example||'':'';

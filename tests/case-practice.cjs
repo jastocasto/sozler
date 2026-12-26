@@ -27,7 +27,10 @@ for(const verb of cases.verbs){
   }
  }
 }
-assert.equal(sentences.size,1428);
+assert.equal(sentences.size,1848);
+assert.equal(cases.build('sual vermək','mən','sən').en,'I am asking you a question');
+assert.equal(cases.build('dərs almaq','biz','sən').az,'Biz səndən dərs alırıq');
+assert.equal(cases.build('dərs vermək','biz','sən').az,'Biz sənə dərs veririk');
 assert.equal(cases.build('bənzəmək','mən','sən').az,'Mən sənə bənzəyirəm');
 assert.equal(cases.build('qarşılaşmaq','siz','mən').az,'Siz mənimlə qarşılaşırsınız');
 assert.equal(cases.build('fərqlənmək','biz','onlar').az,'Biz onlardan fərqlənirik');

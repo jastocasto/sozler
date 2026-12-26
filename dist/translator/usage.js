@@ -2,9 +2,9 @@
 // Keep the exercise parameters beside the reading so the learner can edit it.
 import '../time-language.js?v=4f9bc9f4ec6f0257';
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
-import '../reading-matches.js?v=9144ad06d610b45a';
-import * as caseModule from '../case-sentences.js?v=051122636e30c586';
-import {examples} from './usage-data.js?v=f24350b35ed0617b';
+import '../reading-matches.js?v=8ae62a5a597944c5';
+import * as caseModule from '../case-sentences.js?v=043052cd04db7034';
+import {examples} from './usage-data.js?v=5be76298aea0b603';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');
@@ -14,6 +14,9 @@ const cleanAz=s=>s.replace(/^o, /u,'o ').replace(/^burda /u,'burada ').replace(/
 // pronoun in a known competing case. Some other endings mark valid adjuncts.
 const competingCases={
  'fəxr etmək':['acc','dat','abl'],
+ 'sual vermək':['acc','abl'],'xəbər vermək':['acc'],'xəbərdar etmək':['dat'],
+ 'işə götürmək':['dat'],'məsləhət vermək':['acc'],'şəkil çəkdirmək':['acc'],
+ 'dərs vermək':['acc'],'dərs almaq':['acc'],'vaxt ayırmaq':['acc'],'çay süzmək':['acc'],
  'bənzəmək':['acc','abl'],
  'fərqlənmək':['acc','dat'],
  'güvənmək':['acc','abl'],
@@ -31,8 +34,13 @@ function prepare(azKey){
   const item={az:strip(az),en:strip(en),word,sense,exercise,phrase};
   const a=cleanAz(azKey(item.az))+q,e=enKey(item.en)+q;
   // In English, you can be singular or plural. Resolve in a stable order.
-  if(!azIndex.has(a))azIndex.set(a,item);
-  if(!enIndex.has(e))enIndex.set(e,item);
+  // A reviewed example can supply the exact sense for an existing drill.
+  // Keep its grammar controls and participant choices intact.
+  for(const [map,key] of [[azIndex,a],[enIndex,e]]){
+   const previous=map.get(key);
+   if(!previous)map.set(key,item);
+   else if(previous.exercise&&sense&&previous.word===word&&previous.az===item.az)previous.sense??=sense;
+  }
  }
  const subjects=['mən','sən','biz','onlar','siz','o'];
  for(const verb of cases.verbs)for(const subject of subjects)for(const object of cases.objects){

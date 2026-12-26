@@ -4,6 +4,7 @@ import collections
 import json
 import re
 import sqlite3
+import verb_uses
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,6 +185,11 @@ def build(verbs, homonyms):
                 row.append(spans)
             if row not in examples[word]:
                 examples[word].append(row)
+    for word, _, ref, pattern, _, _, marked, en in verb_uses.rows():
+        if word not in verbs:
+            raise ValueError('Rebuild the dictionary before building case frames: '+word)
+        az, spans = marked_example(marked)
+        examples[word].append([pattern, az, en, ref, spans])
     for word, pattern, az, ref in read_rows("print-examples.tsv"):
         # Prefer a full bilingual example when the exact pattern is already illustrated.
         if word in verbs and not any(row[0] == pattern for row in examples.get(word, ())):
@@ -222,6 +228,7 @@ def build(verbs, homonyms):
         assert all(set(p.split("+")) <= FRAMES for p in [*shown, *patterns]), word
     examples = dict(sorted((w,rows) for w,rows in examples.items() if rows))
     citations = {key: [title, url] for key, title, url in read_rows("citations.tsv")}
+    citations.update({key:[ref['title'],ref['url']] for key,ref in verb_uses.references().items()})
     packed = {"homonyms": sorted(homonyms), "citations": citations, "examples": examples, "groups": {p: "|".join(sorted(ws)) for p,ws in sorted(groups.items())}}
     (DIST / "verb-case-data.js").write_text("globalThis.SozVerbCaseData=" + json.dumps(packed, ensure_ascii=False, separators=(",", ":")) + ";\n")
     known = set(examples).union(w for words in groups.values() for w in words)

@@ -2,7 +2,20 @@
 (function(root){
 'use strict';
 const priority={syn:0,ant:1,root:2,ending:3,topic:4};
-function relationships(items){const unique=new Map();for(const r of items){const old=unique.get(r.node.w);if(!old||priority[r.edge.type]<priority[old.edge.type])unique.set(r.node.w,r);}return [...unique.values()].sort((a,b)=>priority[a.edge.type]-priority[b.edge.type]||a.node.w.localeCompare(b.node.w,'az'));}
+// Keep a genuine meaning or a component of the phrase closer than its
+// wider family. E.g. vaxt tapmaq and vaxt ayırmaq have both a topic edge
+// and an automatic shared-root edge. Root-only filtering still shows both.
+function rank(edge){
+ return edge.type==='root'&&edge.note?.startsWith('Ortaq söz hissəsi · ')?5:priority[edge.type];
+}
+function relationships(items){
+ const unique=new Map();
+ for(const r of items){
+  const old=unique.get(r.node.w);
+  if(!old||rank(r.edge)<rank(old.edge))unique.set(r.node.w,r);
+ }
+ return [...unique.values()].sort((a,b)=>rank(a.edge)-rank(b.edge)||a.node.w.localeCompare(b.node.w,'az'));
+}
 function layout(width,height,count,page=0,scale=1){
  const narrow=width<640,compact=height<500,tiny=height<300,r=(tiny?15:compact?22:narrow?24:30)*scale,centerR=(tiny?21:compact?32:narrow?37:43)*scale,gap=(tiny?52:compact?70:narrow?75:94)*scale;
  let bounds={left:12,right:width-58,top:tiny?55:compact?104:narrow?108:148,bottom:height-(tiny?60:compact?100:132)};
@@ -78,5 +91,5 @@ function arrival(origin,target,center,bounds,r=24,viewport=null,offset=0){
  const reachX=dx>0?(frame.width+pad-center.x)/dx:dx<0?(-pad-center.x)/dx:Infinity,reachY=dy>0?(frame.height+pad-center.y)/dy:dy<0?(-pad-center.y)/dy:Infinity,t=Math.min(1,reachX,reachY);
  return {x:center.x+dx*t,y:center.y+dy*t};
 }
-const api={priority,relationships,layout,collective,fitScale,arrival};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ConnectionLayout=api;
+const api={priority,rank,relationships,layout,collective,fitScale,arrival};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ConnectionLayout=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -40,7 +40,7 @@ function readRoute(hash) {
  if(path==='progress')return 'vocab';
  if(path==='words/find')return 'words';
  if(['driving','letters','wheel','crossword','build','chat','forms','pairs','pairs/wheel','phrases','weekly','long','time','compare','words','words/sample','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
-  /^(?:patterns|grammar|signals|long)\/[a-z-]+$/.test(path) ||
+  /^(?:patterns|grammar|signals|long|build|chat)\/[a-z-]+$/.test(path) ||
   /^forms\/change(?:\/[^/]{1,180}){1,4}$/.test(path) ||
   /^(?:forms|phrases|vocab\/phrase)\/[^/]{1,180}$/.test(path) || /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|repeat|review(?:\/[0-3])?|bank\/[0-4]|list\/[0-4])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
@@ -366,8 +366,8 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   else if(tab==='phrases'){let term='';try{term=decodeURIComponent(key);}catch{}phrases.open(term);}
   else if(tab==='weekly')weekly.open();
   else if(tab==='long')long.open(key);
-  else if(tab==='build')games.build();
-  else if(tab==='chat')games.chat();
+  else if(tab==='build')games.build(key);
+  else if(tab==='chat')games.chat(key);
   else if(tab==='forms')games.forms(key);
   else if(tab==='pairs')games.pairs(key);
   else if(tab==='letters'){

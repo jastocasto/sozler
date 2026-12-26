@@ -1,11 +1,11 @@
 {
-  "entries": 92609,
+  "entries": 92645,
   "policy": "Editorial navigation groups based on primary definitions, explicit anchors, parts of speech and documented neighbours. Proximity is not a synonym, root or etymology claim. Positions within each cluster are preserved; clusters and regions are packed apart. Spelling-dictionary words join the topic of their meaning or base word, else a word-formation group.",
   "methods": {
     "preserved map location": 22207,
     "editorial anchor": 41,
-    "primary meaning": 376,
-    "part of speech": 992,
+    "primary meaning": 399,
+    "part of speech": 1005,
     "unclassified": 226,
     "documented neighbour": 71,
     "road traffic law": 54
@@ -18,6 +18,6 @@
   },
   "regions": 10,
   "clusters": 74,
-  "source_sha256": "d69b97096a65d7d84de13b7c3388b2d561169a03dad06ad639b6572c02a36b88",
+  "source_sha256": "7a6243e08de8206847c8ec31e304e7914e567f081a862920a9af5693ba0af20e",
   "notes": "Each word has one primary map location. Earlier dictionary words keep their depth and offset from the centre of their group as the groups move. Word cards give the documented relationship and its evidence. The map uses depth to help readers see the layers."
 }

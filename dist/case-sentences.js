@@ -50,6 +50,16 @@ const verbs={
  'yaxınlaşmaq':['dat','yaxınlaşır','~ approaching','Move towards a person with the dative. Compare ondan uzaqlaşıram, “I’m moving away from them”.'],
  'ayrılmaq':['abl','ayrılır','~ parting ways with','Use the ablative for someone you leave or part ways with.'],
  'gizlənmək':['abl','gizlənir','~ hiding from','Use the ablative for the person you hide from.'],
+ 'sual vermək':['dat','sual verir','~ asking {person} a question','Direct your question to someone with -a or -ə. Compare sənə sual verirəm and səndən soruşuram.'],
+ 'xəbər vermək':['dat','xəbər verir','~ letting {person} know','Mark who gets the news with the dative. Compare sənə xəbər verirəm and səni xəbərdar edirəm.'],
+ 'xəbərdar etmək':['acc','xəbərdar edir','~ informing','The person being informed takes the accusative.'],
+ 'məsləhət vermək':['dat','məsləhət verir','~ giving {person} advice','Use the dative for the person getting your advice.'],
+ 'dərs vermək':['dat','dərs verir','~ teaching','Use the dative for the student.'],
+ 'dərs almaq':['abl','dərs alır','~ taking lessons from','Use the ablative for the teacher you learn from.'],
+ 'işə götürmək':['acc','işə götürür','~ hiring','The person getting the job takes the accusative. İşə stays the same.'],
+ 'vaxt ayırmaq':['dat','vaxt ayırır','~ making time for','Use the dative for the person you make time for.'],
+ 'çay süzmək':['dat','çay süzür','~ pouring {person} some tea','Use the dative for the person receiving the tea.'],
+ 'şəkil çəkdirmək':['with','şəkil çəkdirir','~ having a photo taken with','Use ilə for the person in the photo with you.'],
  'imkan vermək':['action','imkan verir','~ giving','The whole action takes the dative. The possessive ending tells you who acts.'],
  'icazə vermək':['action','icazə verir','~ allowing','Permission concerns an action. The dative follows the ending for the person performing it.']
 };
@@ -70,7 +80,8 @@ function build(verb,subject,object,action='danışmaq'){
  const endingAz=endings[stem.at(-2)][person],predicate=stem+endingAz;
  const subjectEn=english[person],be=person===0?'am':'are';
  const enVerb=meaning.replace('~',be);
- let en=cap(subjectEn+' '+enVerb+' '+target[0],'en');
+ const phrase=enVerb.includes('{person}')?enVerb.replace('{person}',target[0]):enVerb+' '+target[0];
+ let en=cap(subjectEn+' '+phrase,'en');
  let owner='',parts,choices,command;
  if(slot==='action'){
   if(!Object.hasOwn(actions,action))return;

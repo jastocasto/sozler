@@ -11,8 +11,8 @@ const click=(host,query)=>select(host,query).click();
 const lower=text=>text.toLocaleLowerCase('az');
 const store=window.SozStudyUI.createStore(model);
 function progress(){store.refresh();return store.summary(model.nodes.length);}
-assert.equal(new Set(items.map(item=>item.key)).size,88);
-assert.equal(new Set(items.map(item=>item.verb)).size,43);
+assert.equal(new Set(items.map(item=>item.key)).size,112);
+assert.equal(new Set(items.map(item=>item.verb)).size,55);
 for(const item of items){
  const entry=window.SozVerbCases.forWord(model.byWord.get(item.verb));
  assert(entry.frames.some(frame=>frame.split('+').includes(item.slot)),item.verb);
@@ -130,4 +130,4 @@ assert(!select(host,'.wheel-results').hidden);
 assert.equal(storage.get('soz-toxumasi:wheel-scores'),record);
 assert.equal(progress().today.newCards,0);
 assert.deepEqual(errors,[]);
-console.log('PASS 88 form prompts and retries, reference links, vocabulary and missed-word pairs, journal and rating isolation.');
+console.log('PASS 112 form prompts and retries, reference links, vocabulary and missed-word pairs, journal and rating isolation.');

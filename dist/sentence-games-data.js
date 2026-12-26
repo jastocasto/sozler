@@ -2,6 +2,7 @@
    readings use 1-based tile positions. Each has the same meaning in context. */
 (function(root){
 'use strict';
+if(root.SozSentenceGamesData)return;
 const sentences=[];
 function deck(level,rows){
  for(const [id,word,en,line,why,also=''] of rows){
@@ -144,12 +145,12 @@ deck('advanced',[
  ['meet-place','görüşmək','I remember what time we agreed to meet tomorrow, but I can’t remember where.','sabah|saat neçədə|görüşəcəyimiz|yadımdadır,|amma|harada|görüşəcəyimiz|yadıma|düşmür.','The two copies of görüşəcəyimiz have the same job. Saat neçədə asks about time and harada asks about place.'],
  ['moved-house','köçmək','Since we moved into this neighborhood, we’ve been going for a walk by the sea almost every evening.','bu məhəlləyə|köçəndən|bəri|demək olar ki,|hər axşam|dəniz|kənarında|gəzintiyə|çıxırıq.','Köçəndən bəri gives the starting point. Demək olar ki softens hər axşam to “almost every evening”.'],
  ['soup','duz','Before you add any more salt to the soup, taste it so it doesn’t get too salty.','şorbaya|bir az da|duz|tökməzdən əvvəl|dadına|bax ki,|çox|duzlu|olmasın.','Dadına bax means “taste it”. Ki introduces the purpose. Olmasın gives the result you want to avoid.'],
- ['quiet-baby','səs','Could you close the door quietly on your way out so the baby doesn’t wake up?','çölə|çıxanda|körpə|oyanmasın deyə|qapını|yavaşca|bağlaya|bilərsən?','Oyanmasın deyə gives the outcome you want to avoid. Bağlaya bilərsən? makes this a request.','34125678'],
+ ['quiet-baby','bağlamaq','Could you close the door quietly on your way out so the baby doesn’t wake up?','çölə|çıxanda|körpə|oyanmasın deyə|qapını|yavaşca|bağlaya|bilərsən?','Oyanmasın deyə gives the outcome you want to avoid. Bağlaya bilərsən? makes this a request.','34125678'],
  ['instructions','təkrar','Please repeat the last thing you said so I can write it down too.','zəhmət olmasa,|axırda|dediyinizi|bir də|təkrar edin ki,|mən|də|qeyd|edim?','Dediyinizi turns “what you said” into the object. Edim shows what I hope to do once you repeat it.'],
  ['shop-return','dəyişmək','If this jacket doesn’t fit my brother, can I bring it back tomorrow and exchange it for a larger one?','bu gödəkçə|qardaşımın|əyninə olmasa,|sabah|onu|geri gətirib|bir ölçü|böyüyü ilə|dəyişə bilərəm?','Qardaşımın əyninə olmasa means “if it doesn’t fit my brother”. Gətirib links bringing it back to exchanging it.','123546789'],
  ['listening','eşitmək','I could hear the people at the next table talking, but I couldn’t make out what they were saying.','qonşu masada|oturanların|danışığını|eşidirdim,|amma|nə|dediklərini|başa|düşmürdüm.','Oturanların means “of the people sitting”. Eşidirdim describes hearing their voices. Dediklərini is the content I couldn’t understand.'],
  ['waiting-rain','yağış','We were going to wait for the rain to stop, but it started raining even harder.','yağış|kəsənə qədər|gözləmək|istəyirdik,|amma|yağış|daha da|güclü|yağmağa başladı.','Kəsənə qədər gives the hoped-for end of the wait. Daha da means “even more”. Yağmağa başladı describes the change.'],
- ['pass-space','ötürmək','As soon as you see me run into open space, throw the disc ahead of me so I can catch it on the run.','boş yerə|qaçdığımı|görən kimi|diski|qabağıma|at ki,|qaça-qaça|tuta|bilim.','Qaçdığımı is what you see me do. Qabağıma means “in front of me”. Qaça-qaça says I’m still running when I catch it.','123546789'],
+ ['pass-space','atmaq','As soon as you see me run into open space, throw the disc ahead of me so I can catch it on the run.','boş yerə|qaçdığımı|görən kimi|diski|qabağıma|at ki,|qaça-qaça|tuta|bilim.','Qaçdığımı is what you see me do. Qabağıma means “in front of me”. Qaça-qaça says I’m still running when I catch it.','123546789'],
  ['wind-direction','külək','By the time we figured out which way the wind was blowing, the other team had already scored twice.','küləyin|hansı tərəfə|əsdiyini|anlayana qədər|rəqib komanda|artıq|iki|xal|qazanmışdı.','Anlayana qədər marks how long it took us to work it out. Qazanmışdı places both points before that moment.','123465789'],
  ['training-group','məşq','Write in the group chat how many people are coming to practice so we know how many teams to make.','məşqə|neçə nəfərin|gələcəyini|qrupa|yaz ki,|neçə|komanda|quracağımızı|bilək.','Gələcəyini completes the first embedded question. Quracağımızı tells us what we will do. Bilək means “so we know”.','412356789 213456789'],
  ['missed-throw','səhv','Instead of getting upset every time you miss a throw, try to figure out where you went wrong.','hər dəfə|diski|səhv atanda|əsəbiləşmək|əvəzinə|harada|səhv etdiyini|anlamağa|çalış.','Əvəzinə separates the reaction from the better choice. Çalış takes a verb in the dative, here anlamağa.','231456789'],
@@ -415,5 +416,7 @@ scene('mistake','Səhv mesaj','Fərid','səhv',
   ['Yox, qalsın.','No, leave it.','Qalsın asks them to keep it.'],
   ['Mən artıq silmişəm.','I’ve already deleted it.','This tells them what you did yourself.']],
  ['Sildim, narahat olma.','I deleted it. Don’t worry.']);
-root.SozSentenceGamesData={sentences,dialogues};
+const capitalize=s=>s[0].toLocaleUpperCase('az')+s.slice(1);
+const printed=(card,order)=>capitalize(order.map(i=>card.parts[i]).join(' ').replaceAll(' ,',','))+card.end;
+root.SozSentenceGamesData={sentences,dialogues,printed};
 })(globalThis);

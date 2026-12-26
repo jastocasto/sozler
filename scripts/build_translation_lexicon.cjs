@@ -102,6 +102,18 @@ for(const entry of [...supplement.revisions,...supplement.entries]){
   examples.push([entry.word,item.id||null,az,en,'']);
  }
 }
+// The same reviewed sense and spelling as the case panel. A shared English
+// gloss (e.g. 'to hire') is not enough to choose a unique reverse lookup.
+const combinations=[];
+for(const [word,key,,,,gloss,marked,en] of verificationFile('verb-uses')){
+ const sense=key.startsWith('@')?key.slice(1):null;
+ if(!model.byWord.has(word))throw new Error('Unknown expression '+word);
+ examples.push([word,sense,marked.replace(/[\[\]]/gu,''),en,'']);
+ if(sense)continue;
+ phrases.push([word,null,word,gloss.split(', ')[0],'az']);
+ const base=key==='-'?word.split(' ')[0]:key;
+ combinations.push([base,word,gloss.split(', ')[0]]);
+}
 for(const card of window.SozPhraseBook.entries()){
  if(!lessonWords.has(card.anchor)&&!card.teachReading)continue;
  const existing=examples.find(row=>row[2]===card.example && row[3]===card.translation);
@@ -129,6 +141,7 @@ for(const {az,en,verb} of drills.SozFormPractice.items){
 fs.writeFileSync(path.join(dist,'reading-examples.js'),
  '// Generated from reviewed readings, dictionary examples and phrase cards by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+
  examples.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n'+
+ 'globalThis.SozVerbExpressions='+JSON.stringify(combinations)+';\n'+
  'globalThis.SozReadingPhrases='+JSON.stringify(phrases)+';\n');
 const rows=[];
 const ranked=model.nodes.slice().sort((a,b)=>(model.frequency(a)?.rank||1e8)-(model.frequency(b)?.rank||1e8));

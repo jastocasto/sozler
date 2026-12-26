@@ -36,7 +36,50 @@ const events=[
  ['görüşə','görüşdə','the meeting'],['yarışa','yarışda','the competition'],
  ['söhbətə','söhbətdə','the conversation'],['müzakirəyə','müzakirədə','the discussion']
 ];
+// Same English participants, different Azerbaijani cases. The final verb
+// inflects. Keep the whole argument together when translating in reverse.
+// Aligned dative, source and direct-object forms for the same participant.
+// Possessive forms need an extra buffer before the case ending.
+const participants=[
+ ['mənə','məndən','məni','me',0],['sənə','səndən','səni','you',1],
+ ['ona','ondan','onu','them',2],['bizə','bizdən','bizi','us',3],
+ ['sizə','sizdən','sizi','you',4],['onlara','onlardan','onları','them',5],
+ ['qonşuya','qonşudan','qonşunu','my neighbor'],['müəllimə','müəllimdən','müəllimi','the teacher'],
+ ['uşağa','uşaqdan','uşağı','the child'],['uşaqlara','uşaqlardan','uşaqları','the children'],
+ ['anama','anamdan','anamı','my mother'],['atama','atamdan','atamı','my father'],
+ ['bacıma','bacımdan','bacımı','my sister'],['qardaşıma','qardaşımdan','qardaşımı','my brother'],
+ ['dostuma','dostumdan','dostumu','my friend'],['dostlarıma','dostlarımdan','dostlarımı','my friends'],
+ ['hamıya','hamıdan','hamını','everyone']
+];
+const toPerson=(object,enObject)=>participants.map(([dat,,,en,i])=>[dat+' '+object,enObject(en),i]);
+const fromPerson=(object,enObject)=>participants.map(([,abl,,en,i])=>[abl+' '+object,enObject(en),i]);
+const personObject=object=>participants.map(([,,acc,en,i])=>[acc+' '+object,en,i]);
 const frames=[
+ ['sual vermək',null,'ask','asked',[['sual','a question'],['bir sual','a question'],
+  ...toPerson('sual',p=>p+' a question'),...toPerson('bir sual',p=>p+' a question')]],
+ ['xəbər vermək',null,'let','let',toPerson('xəbər',p=>p+' know')],
+ ['xəbər eləmək',null,'let','let',toPerson('xəbər',p=>p+' know')],
+ ['xəbərdar etmək',null,'warn','warned',personObject('xəbərdar')],
+ ['məsləhət vermək',null,'give','gave',toPerson('məsləhət',p=>p+' advice')],
+ ['vaxt ayırmaq',null,'make','made',[['ailəmə vaxt','time for my family'],['məşqə vaxt','time for practice'],...toPerson('vaxt',p=>'time for '+p)]],
+ ['vaxt tapmaq',null,'find','found',[['məşqə vaxt','time for practice'],...toPerson('vaxt',p=>'time for '+p)]],
+ ['vaxt vermək',null,'give','gave',toPerson('vaxt',p=>p+' time')],
+ ['vaxt itirmək',null,'waste','wasted',[['vaxt','time']]],
+ ['işə götürmək',null,'hire','hired',personObject('işə')],
+ ['işə qəbul etmək',null,'hire','hired',personObject('işə qəbul')],
+ ['borc almaq',null,'borrow','borrowed',[['pul borc','money'],...fromPerson('pul borc',p=>'money from '+p)]],
+ ['borc vermək',null,'lend','lent',toPerson('pul borc',p=>p+' money')],
+ ['dərs almaq',null,'take','took',fromPerson('dərs',p=>'lessons from '+p)],
+ ['dərs vermək',null,'teach','taught',toPerson('dərs',p=>p)],
+ ['çay süzmək',null,'pour','poured',[['çay','tea'],...toPerson('çay',p=>p+' some tea'),...toPerson('bir stəkan çay',p=>p+' a glass of tea')]],
+ ['çay dəmləmək',null,'brew','brewed',[['çay','tea'],...toPerson('çay',p=>'tea for '+p)]],
+ ['şəkil çəkmək','draw','draw','drew',[['qələmlə şəkil','a picture with a pencil']]],
+ ['şəkil çəkmək',null,'take','took',[['telefonla şəkil','a photo with a phone']]],
+ ['söz vermək','floor','give','gave',participants.flatMap(([az,,,en,i])=>['iclasda '+az+' söz',az+' iclasda söz'].map(object=>[object,en+' the floor at the meeting',i]))],
+ ['söz vermək',null,'promise','promised',toPerson('söz',p=>p)],
+ ['ərizə vermək',null,'submit','submitted',[['ərizə','an application']]],
+ ['misal gətirmək',null,'give','gave',[['misal','an example'],['bir misal','an example']]],
+ ['əl çalmaq',null,'applaud','applauded',toPerson('əl',p=>p)],
  ['iştirak etmək',null,'take','took',events.map(([,loc,en])=>[loc+' iştirak','part in '+en])],
  ['hazırlaşmaq',null,'prepare','prepared',events.map(([dat,,en])=>[dat,'for '+en])],
  ['rast gəlmək',null,'bump','bumped',recipients.slice(0,6).map(([dat,en,i])=>[dat+' rast','into '+en,i])],
@@ -1142,10 +1185,25 @@ function buildIndex(){
    if(/^[a-z]{4,}(?: [a-z]+){0,2}$/u.test(key))put(map,key,reading);
   }
  }
+ // Index the complete exercise once. Rank an already reviewed reading
+ // above a generated example, including when English loses a distinction.
+ const cases=root.SozCaseSentences;
+ if(cases)for(const verb of cases.verbs)for(const subject of cases.subjects)for(const object of cases.objects){
+  const item=cases.build(verb,subject,object);
+  if(!item)continue;
+  const readings=item.slot==='action'?cases.actions.map(action=>cases.build(verb,subject,object,action)):[item];
+  for(const reading of readings){
+   const hit={word:verb};
+   put(map,azKey(reading.az),hit);
+   put(map,enKey(reading.en),hit);
+  }
+ }
  return map;
 }
 function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
+ const lesson=root.SozLessonLinks?.match(raw,'az')||root.SozLessonLinks?.match(raw,'en');
+ if(lesson)return lesson;
  if(raw.length<2||raw.length>110||/[\n\r]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
  // Retain both directions for homographs such as file (fillet) and

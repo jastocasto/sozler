@@ -220,7 +220,11 @@ if redirects_path.exists():
 # Append to the end of the reviewed dictionary, after all historical IDs.
 supplement_path=IN/'usage-supplement.json'
 if supplement_path.exists():
- runtime['usageSupplement']=compile_dictionary_edition(read(supplement_path))
+ layer=read(supplement_path)
+ if (IN/'verb-uses.tsv').exists():
+  import verb_uses
+  verb_uses.extend(layer,IN)
+ runtime['usageSupplement']=compile_dictionary_edition(layer)
 # The compact model already includes the previous idioms. The idiom compiler
 # needs ownership of those headwords and links to distinguish them from
 # unrelated dictionary entries when it reconstructs the layer.
@@ -260,6 +264,8 @@ if 'usageSupplement' in runtime:
  layer=runtime['usageSupplement']
  attribution['usage_supplement']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),
                                   'connections':len(layer['edges']),'source_sha256':hashlib.sha256(supplement_path.read_bytes()).hexdigest()}
+if (IN/'verb-uses.tsv').exists():
+ attribution['verb_uses']={p.stem:hashlib.sha256(p.read_bytes()).hexdigest() for p in (IN/'verb-uses.tsv',IN/'verb-links.tsv')}
 if 'spokenLoanwords' in runtime:
  layer=runtime['spokenLoanwords']
  attribution['spoken_loanwords']={'entries':len(layer['entries']),'revisions':len(layer['revisions']),

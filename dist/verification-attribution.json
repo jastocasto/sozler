@@ -299679,10 +299679,14 @@
     "source_sha256": "057dd35b995352ae597570cb7758d194a3b62de7a4849eb5bd8d2a6726042a07"
   },
   "usage_supplement": {
-    "entries": 36,
-    "revisions": 48,
-    "connections": 131,
+    "entries": 72,
+    "revisions": 52,
+    "connections": 236,
     "source_sha256": "341eec0c5c6bf8a7ac8456bdc4ba4eb2e9b56ae724fb3a661a91b6447a9b585c"
+  },
+  "verb_uses": {
+    "verb-uses": "d76ac3bfa99f28d8bb73680833f77f5b5a491323e1289cdcc0114f4883f86e27",
+    "verb-links": "f6c85ec1883b725f1f411e2348a7ed911ac538b5c89900e7431eb347c9db366a"
   },
   "spoken_loanwords": {
     "entries": 471,

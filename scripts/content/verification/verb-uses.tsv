@@ -1,0 +1,48 @@
+# Headword | component for new entry, '-' for revision or '@id' for another sense | reference | case | Azerbaijani | English | original example with case markers | English
+xəbər vermək|xəbər|ma:5061-5067|dat|Birinə nəyisə bildirmək, onu məlumatlandırmaq.|to let someone know, to inform|Çatanda mən[ə] xəbər ver.|Let me know when you arrive.
+sual vermək|sual|ma:9938-9940|dat|Cavab almaq üçün birindən nəsə soruşmaq.|to ask a question|Müəllim[ə] bir sual verdim.|I asked the teacher a question.
+cavab qaytarmaq|cavab|ma:1729-1731|dat|Birinin sözünə cavab vermək, bəzən də etirazla qarşılıq vermək.|to reply, to talk back|Uşaq atasın[a] cavab qaytardı.|The child talked back to his father.
+məsləhət vermək|məsləhət|ma:7523-7525|dat|Birinə necə hərəkət etməyin yaxşı olacağını söyləmək.|to give advice, to advise|Dostum mən[ə] yaxşı məsləhət verdi.|My friend gave me good advice.
+diqqət vermək|diqqət|ma:2868-2870|dat|Fikrini bir şeyə yönəltmək, ona fikir vermək.|to pay attention|Son söz[ə] diqqət ver.|Pay attention to the last word.
+dərs vermək|dərs|ma:2791-2794|dat|Birinə fənn və ya bacarıq öyrətmək.|to teach, to give lessons|Bacım uşaqlar[a] musiqi dərsi verir.|My sister gives music lessons to children.
+dərs almaq|dərs|ma:2791-2794|abl|Müəllimin köməyi ilə bir fənni və ya bacarığı öyrənmək.|to take lessons|Bu müəllim[dən] dərs alıram.|I take lessons from this teacher.
+dərs hazırlamaq|dərs|ma:2791-2794|none|Dərs üçün verilən tapşırıqlar üzərində işləmək.|to do one's homework|Uşaqlar dərs hazırlayırlar.|The children are doing their homework.
+nəticə çıxarmaq|nəticə|ma:19149|abl|Faktlara, gördüklərinə və ya yaşadıqlarına əsasən bir qənaətə gəlmək.|to draw a conclusion, to infer|Bun[dan] nə nəticə çıxardın?|What conclusion did you draw from this?
+işə götürmək|iş|ma:17176|acc|Birini müəyyən bir işdə çalışmaq üçün qəbul etmək.|to hire, to employ|Şirkət bacım[ı] işə götürdü.|The company hired my sister.
+işə qəbul etmək|iş|news1:3705|acc|Birini işçi kimi qəbul edib ona iş vermək.|to hire, to take on as an employee|Leyla[nı] işə qəbul etdilər.|They hired Leyla.
+vaxt ayırmaq|vaxt|news1:1597|dat|Bir işə və ya birinə vaxt sərf etmək üçün əvvəlcədən vaxt müəyyənləşdirmək.|to make time, to set aside time|Hər gün oxumağ[a] vaxt ayırıram.|I set aside time to read every day.
+vaxt tapmaq|vaxt|news1:1633|dat|İşlərinin arasında bir şey etməyə imkan tapmaq.|to find time|Bu gün görüşməy[ə] vaxt tapdın?|Did you find time to meet today?
+vaxt itirmək|vaxt|ma:5711-5713|none|Vaxtı boş yerə sərf etmək.|to waste time|Vaxt itirməyək.|Let’s not waste time.
+vaxt sərf etmək|vaxt|news1:2119|dat|Bir işə müəyyən qədər vaxt vermək.|to spend time on something|Hazırlığ[a] iki saat vaxt sərf etdim.|I spent two hours preparing.
+vaxt aparmaq|vaxt|ma:569-571|none|Bir işin görülməsi üçün müəyyən müddət lazım olmaq.|to take time|Bu iş çox vaxt aparır.|This work takes a long time.
+hesabat vermək|hesabat|ma:4681|dat|Görülmüş iş və ya onun nəticəsi barədə məlumat təqdim etmək.|to report, to give an account|Hər həftə rəhbər[ə] hesabat verirəm.|I report to the manager every week.
+borc almaq|borc|ma:1464|abl|Sonra qaytarmaq şərtilə pul və ya başqa bir şey götürmək.|to borrow|Dostum[dan] pul borc aldım.|I borrowed money from my friend.
+ərizə vermək|ərizə|ma:11733-11734|dat|Xahiş və ya müraciətini yazılı şəkildə təqdim etmək.|to submit an application|Universitet[ə] ərizə verdim.|I submitted an application to the university.
+əmr vermək|əmr|ma:3648-3649|dat|Birinə icrası tələb olunan göstəriş vermək.|to give an order, to command|Komandir əsgərlər[ə] əmr verdi.|The commander gave the soldiers an order.
+misal gətirmək|misal|ma:7631-7632|none|Fikri aydınlaşdırmaq üçün nümunə göstərmək.|to give an example, to illustrate|Bir misal gətirə bilərsən?|Can you give an example?
+misal vermək|misal|ma:4318|none|Dediyini bir nümunə ilə izah etmək.|to give an example|Başqa bir misal ver.|Give another example.
+yer vermək|yer|ma:11733|dat|Birinin oturması və ya yerləşməsi üçün ona yer açmaq.|to make room, to give up one's seat|Avtobusda yaşlı qadın[a] yer verdim.|I gave up my seat to an elderly woman on the bus.
+sözünü kəsmək|söz|ma:9898-9903|owner|Birinin danışığını yarıda saxlamaq, danışdığı vaxt araya girmək.|to interrupt someone, to cut someone off|Bağışla, sən[in] sözünü kəsdim.|Sorry I interrupted you.
+sözünü tutmaq|söz|news1:1896|none|Verdiyi vədə əməl etmək.|to keep one's word|Leyla sözünü tutdu.|Leyla kept her word.
+əl çalmaq|əl|ma:3540-3542|dat|Bəyəndiyini göstərmək üçün ovuclarını bir-birinə vurmaq.|to clap, to applaud|Tamaşaçılar aktyorlar[a] əl çaldılar.|The audience applauded the actors.
+əl tutmaq|əl|ma:3545|dat|Çətinlik çəkən birinə kömək etmək.|to lend a hand, to help|Qonşularımız biz[ə] əl tutdular.|Our neighbors lent us a hand.
+əl vermək|əl|ma:3540-3542|dat|Görüşərkən birinə əl uzadıb salamlaşmaq.|to shake hands, to offer one's hand|Qonağ[a] əl verdim.|I shook hands with the guest.
+nümunə götürmək|nümunə|ma:4412-4414|abl|Birinin davranışını özünə örnək seçmək.|to follow someone's example|Böyük bacım[dan] nümunə götürürəm.|I follow my older sister’s example.
+rica etmək|rica|ma:9083|abl|Birindən nəzakətlə bir şey xahiş etmək.|to ask politely, to request|Siz[dən] bir şey rica edə bilərəm?|May I ask a favor of you?
+çay dəmləmək|çay|ma:2153-2158|dat|Çay yarpaqlarının üstünə qaynar su töküb dəm almasını gözləmək.|to brew tea, to make tea|Qonaqlar[a] çay dəmlədim.|I brewed tea for the guests.
+çay süzmək|çay|az1:453|dat|Hazır çayı stəkana və ya fincana tökmək.|to pour tea|Sən[ə] də çay süzüm?|Shall I pour you some tea too?
+şəkil çəkdirmək|şəkil|news1:1110|with|Kamera qarşısında dayanıb fotoya düşmək.|to have one's picture taken|Komandam[la] şəkil çəkdirdim.|I had my picture taken with my team.
+şəkil çəkmək|-|ma:10162-10168|none|Kamera ilə bir anı, insanı və ya mənzərəni fotoya almaq.|to take a photo|Telefonla bir neçə şəkil çəkdim.|I took a few photos with my phone.
+şəkil çəkmək|@draw|ma:10162-10168|none|Qələm, boya və ya başqa vasitə ilə rəsm yaratmaq.|to draw or paint a picture|Uşaq rəngli qələmlərlə şəkil çəkir.|The child is drawing a picture with colored pencils.
+söz vermək|-|ma:11729-11732|dat|Bir işi görəcəyinə dair vəd etmək.|to promise, to give one's word|Sən[ə] söz verdim ki, gələcəyəm.|I promised you I would come.
+söz vermək|@floor|ma:11729-11732|dat|İclasda və ya müzakirədə birinə danışmaq imkanı vermək.|to give someone the floor|Sədr növbəti natiq[ə] söz verdi.|The chair gave the next speaker the floor.
+qulaq asmaq|-|ma:6853-6854|dat|Səsi, musiqini və ya danışanı diqqətlə dinləmək.|to listen to|Yolda musiqi[yə] qulaq asıram.|I listen to music on the way.
+qulaq asmaq|@heed|ma:6853-6854|dat|Birinin dediyini nəzərə alıb ona əməl etmək.|to heed, to obey|Ananın sözün[ə] qulaq as.|Listen to what your mother tells you.
+hesab etmək|-|ma:4678-4680|acc|Birini və ya bir şeyi müəyyən cür qiymətləndirmək, saymaq.|to consider, to regard as|Bu qərar[ı] düzgün hesab edirəm.|I think this decision is right.
+hesab etmək|@calculate|az2:343-345|acc|Rəqəmlərlə əməliyyat aparıb məbləği və ya miqdarı tapmaq.|to calculate, to work out a total|Aylıq gəlir[i] hesab etdik.|We calculated the monthly income.
+xəbər eləmək|xəbər|az2:437-438|dat|Birinə bir hadisə və ya yenilik barədə məlumat çatdırmaq.|to let someone know, to tell|Geciksən, biz[ə] xəbər elə.|Let us know if you’re running late.
+xəbərdar olmaq|xəbərdar|az2:438|abl|Bir işdən və ya hadisədən məlumatı olmaq.|to be aware of, to know about|Dəyişiklik[dən] xəbərdar idin?|Did you know about the change?
+vaxt vermək|vaxt|az4:458-459|dat|Birinə nəyisə etməsi üçün möhlət vermək.|to give someone time|Mən[ə] bir az vaxt ver.|Give me a little time.
+dərs almaq|@learn|az1:599|abl|Baş verən hadisədən ibrət götürmək.|to learn a lesson|Səhvlərim[dən] dərs aldım.|I learned from my mistakes.
+əl tutmaq|@greet|az2:83-92|with|Görüşəndə və ya razılığa gələndə bir-birinin əlini sıxmaq.|to shake hands in greeting or agreement|İki dost bir-biri [ilə] əl tutdu.|The two friends shook hands.
+əl vermək|@suit|az2:83-92|dat|Birinə sərf etmək, onun üçün əlverişli olmaq.|to suit someone, to be worthwhile|Bu iş mən[ə] əl vermir.|This job doesn’t suit me.

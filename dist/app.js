@@ -208,6 +208,7 @@ function detail(){
  const linked=model.related(n,state.filters).filter(link=>race?.blocking||!atlasWordFilter||atlasWordFilter(link.node));$('connectionCount').textContent=linked.length;$('connections').replaceChildren();
  for(const type of ['syn','ant','root','topic','ending']){
   const t=types[type],group=linked.filter(x=>x.edge.type===type);if(!group.length&&(!state.filters.has(type)||!['syn','ant'].includes(type)))continue;
+  if(type==='root')group.sort((a,b)=>window.ConnectionLayout.rank(a.edge)-window.ConnectionLayout.rank(b.edge));
   const section=html('section','connection-group');section.dataset.type=type;section.style.setProperty('--color',t.color);
   const heading=html('h4');heading.textContent=t.name;heading.append(html('small','relation-count',group.length));const chips=html('div','word-chips');
   for(const x of group){const chip=html('button','word-chip',x.node.w);chip.style.cssText=`--chip-border:${t.border};--chip-bg:${t.fill};--chip-text:${t.text}`;chip.linkInfo={edge:x.edge,description:t.description};chipTitle(chip,n);chip.onclick=()=>select(x.node,true,true,x.edge);chips.append(chip);}
@@ -367,6 +368,8 @@ function renderMeaning(n){
  const info=cardInfo(n);$('meaningCard').querySelector('.sheet-scroll').scrollTop=0;
  $('meaningWord').textContent=n.w;fitMeaningTitle();renderFrequency(n);$('meaningPos').textContent=[posNames[info.focus?.pos]||partOfSpeech(n),info.register,model.isHomonym(n.w)?'omonim':''].filter(Boolean).join(' · ');renderDefinitionPair(n,info);
  showStudyRating();
+ window.SozLessonLinks.render($('wordPracticeLinks'),state.viewName||n.nameOnly?null:n.w,
+  word=>select(model.byWord.get(word)),route=>openStudy(route));
  const grammar=$('meaningGrammar');grammar.replaceChildren();
  const annotation=window.SozPoetryGlosses?.[n.w],poemSense=$('wordPoemSense');
  poemSense.hidden=!annotation;

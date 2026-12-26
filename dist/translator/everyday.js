@@ -1,6 +1,6 @@
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage,correctedCase} from './usage.js?v=7c6d1bd4cab117c9';
+import {usage,correctedCase} from './usage.js?v=dadf13e82de05894';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [
@@ -134,6 +134,8 @@ function emphasis(s,lang){
 }
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
+ const lesson=globalThis.SozLessonLinks.match(raw,lang);
+ if(lesson&&raw.length>110)return lesson;
  if(!raw||raw.length>110||/[\r\n]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'';
  const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
@@ -147,6 +149,7 @@ export function everyday(text,lang){
  const statement=q?null:income(s,lang)||thinking(s,lang)||emphasis(s,lang);
  const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
  const taught=usage(body,lang,end,azKey);
+ if(lesson)return taught?.exercise?{...lesson,...taught}:lesson;
  if(!pair)return taught;
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');

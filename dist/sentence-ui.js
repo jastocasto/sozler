@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=a9e7dfcf22b420a0',context:'./translator/context.js?v=77bce74c4fd99b1b',engine:'./translator/engine.js?v=1ec89f2a098dd88f',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=26a4bc9ca6f845c2',context:'./translator/context.js?v=5825161c6cffd38e',engine:'./translator/engine.js?v=3e4f308638d16bf8',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -224,6 +224,15 @@ function mount({host,model,analyze,navigate,openWord}) {
    const context=await loadRuntime('context').catch(()=>null);
    if(!extras.contains(disclosure))return;
    const match=context?.readMessage?.(original,result.source);
+   const lesson=root.SozLessonLinks.match(original,result.source);
+   if(lesson){
+    const label=lesson.route.startsWith('build/')?'Cümləni qur · bu cümlə':'Söhbəti davam etdir';
+    content.append(button(label,'study-text-link',()=>navigate(lesson.route)));
+    for(const word of [lesson.word,...lesson.others]){
+     if(word!==match?.word&&word!==expression?.node.w&&model.byWord.has(word))
+      content.append(button(word,'study-text-link',()=>openWord(word)));
+    }
+   }
    if(match?.sentences){
     const seen=new Set();
     for(const {word,sense} of match.sentences){

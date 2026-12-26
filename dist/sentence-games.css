@@ -167,3 +167,23 @@
  #studyBuild .builder-tile:not(.builder-comma) { padding-inline:6px; }
  .builder-feedback { font-size:.8rem; }
 }
+
+/* Shared disclosure on the expanded Kainat sheet and the card's ⋯ dialog.
+   Flat rows let long example sentences wrap without a nest of little cards. */
+.usage-links {
+ text-align:start; color:var(--app-ink); border-block-start:1px solid var(--app-line);
+ font:400 .95rem/1.45 var(--app-font); margin-top:10px; overflow-wrap:anywhere;
+}
+.usage-links summary {
+ padding:13px 0; font-weight:600; cursor:pointer; color:var(--accent);
+}
+.usage-links button {
+ appearance:none; display:grid; width:100%; min-height:48px; gap:3px; padding:12px 0;
+ background:transparent; border:none; border-block-start:1px solid var(--app-line);
+ font:inherit; text-align:start; cursor:pointer; color:inherit;
+}
+.usage-links button strong { font-size:.86rem; font-weight:600; color:var(--app-muted); }
+.usage-links button span { font:500 1.1rem/1.4 var(--word-font); }
+.usage-links button:active span,.usage-links button:hover span { color:var(--accent); }
+.usage-links button:focus-visible { outline-offset:-2px; }
+.lesson-links .lesson-related { min-height:44px; color:var(--accent); }

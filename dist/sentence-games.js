@@ -2,12 +2,10 @@
    Store the result of each attempt, never the learner's draft or a word rating. */
 (function(root){
 'use strict';
-const {sentences,dialogues}=root.SozSentenceGamesData;
+const {sentences,dialogues,printed}=root.SozSentenceGamesData;
 const shuffle=root.SozWordWheel.shuffle;
 const lessonKeys=[...sentences,...dialogues.flatMap(s=>s.turns)].map(t=>t.key);
 const levels=[['short','Qısa'],['daily','Gündəlik'],['long','Uzun'],['advanced','Çətin']];
-const capitalize=s=>s[0].toLocaleUpperCase('az')+s.slice(1);
-const printed=(card,order)=>capitalize(order.map(i=>card.parts[i]).join(' ').replaceAll(' ,',','))+card.end;
 function prefix(card,answer){
  // Use the best matching reading, including when the learner starts a
  // different valid order before requesting a hint.
@@ -65,10 +63,12 @@ function dropAt(rects,from,x,y){
  const slot=index+Number(after);
  return {index,after,to:slot-Number(from>=0&&slot>from)};
 }
-function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
+function mount({boxes,study,openWord,navigate,record,saveButton,el,button,bar,tabs}){
  const build=boxes.build,chat=boxes.chat;
  const rounds=new Map();
- let level='short',conversation;
+ let level='short',conversation,focus='',chatKey='';
+ const conversations=new Map();
+ const roundKey=()=>focus||level;
  const englishKey='soz-toxumasi:builder-english';
  let showEnglish=true;
  try{showEnglish=root.localStorage.getItem(englishKey)!=='off';}catch{}
@@ -107,7 +107,8 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
   const title=host.querySelector('.game-row,.game-title');
   if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
  }
- function vocabulary(word){
+ function vocabulary(item){
+  const word=item.word;
   const actions=el('div','lesson-links');
   const link=button(word,()=>openWord(word),'game-link');
   const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
@@ -116,6 +117,10 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
   icon.append(path);link.append(icon);
   link.setAttribute('aria-label',word+' · Kainatda aç');
   actions.append(link,saveButton(word));
+  for(const related of root.SozLessonLinks.companions(item)){
+   const other=button(related,()=>openWord(related),'game-link lesson-related');
+   other.setAttribute('aria-label',related+' · Kainatda aç');actions.append(other);
+  }
   return actions;
  }
  function recap(host,round,again,retry){
@@ -139,30 +144,35 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
     }
     details.append(el('p','',item.ending[0]),el('p','game-english',item.ending[1],'en'));
    }else details.append(el('p','game-english',item.en,'en'),el('p','game-reason',item.why,'en'));
-   details.append(vocabulary(item.word));summary.append(details);
+   details.append(vocabulary(item));summary.append(details);
   });
   if(missed.length)summary.append(button('Təkrarla · '+missed.length,()=>retry(missed),'lesson-retry'));
-  summary.append(button(host===build?'Daha 5 cümlə':'Daha 3 söhbət',again,'game-next'));
+  const targeted=host===build?focus:chatKey;
+  if(targeted&&!missed.length)summary.append(button('Yenidən məşq et',()=>retry(round.cards),'lesson-retry'));
+  const label=host===build?(targeted?'Bütün cümlələr':'Daha 5 cümlə'):(targeted?'Bütün söhbətlər':'Daha 3 söhbət');
+  summary.append(button(label,again,'game-next'));
   host.append(summary);
  }
 
  // The answer is independent of the shuffled tray. Each tile stays in its
  // original slot, so a quick second tap can never hit a tile that just moved.
  function startBuild(cards){
-  const previous=rounds.get(level)?.cards||[];
+  const previous=rounds.get(roundKey())?.cards||[];
   cards??=deal(sentences.filter(item=>item.level===level),study,previous,5);
-  rounds.set(level,{cards,marks:cards.map(()=>null),hints:0,index:0,task:null});
+  rounds.set(roundKey(),{cards,marks:cards.map(()=>null),hints:0,index:0,task:null});
   renderBuild();
  }
- function openBuild(){
-  if(rounds.has(level))renderBuild();else startBuild();
+ function openBuild(id){
+  const card=id&&sentences.find(row=>row.key==='build:'+id);
+  focus=card?card.key:'';
+  if(rounds.has(roundKey()))renderBuild();else startBuild(card?[card]:undefined);
  }
  function renderBuild(){
-  const round=rounds.get(level);
+  const round=rounds.get(roundKey());
   const {cards,index,marks}=round,card=cards[index];
-  const chooser=tabs('Çətinlik',levels,level,key=>{level=key;openBuild();});
+  const chooser=focus?button('← Bütün cümlələr',()=>navigate('build'),'game-link'):tabs('Çətinlik',levels,level,key=>{level=key;openBuild();});
   build.replaceChildren(chooser);
-  if(!card){recap(build,round,()=>startBuild(),startBuild);resetView(build);return;}
+  if(!card){recap(build,round,()=>focus?navigate('build'):startBuild(),startBuild);resetView(build);return;}
   const task=round.task??={tray:scramble(card),answer:[],solved:false,hint:false,failed:false};
   const {answer}=task;
   const head=bar('Cümlə',(index+1)+' / '+cards.length);
@@ -170,7 +180,7 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
   prompt.id='builderEnglishPrompt';
   prompt.append(el('p','',card.en,'en'));
   head.insertBefore(steps(marks,index),head.lastChild);
-  build.dataset.level=level;
+  build.dataset.level=card.level;
   head.append(englishButton(prompt));
   build.append(head,prompt);
   if(task.solved){
@@ -183,7 +193,7 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
    const next=button(index+1===cards.length?'Nəticə':'Növbəti',()=>{
     round.index++;round.task=null;renderBuild();
    },'game-next');
-   build.append(solution,next,vocabulary(card.word));
+   build.append(solution,next,vocabulary(card));
    resetView(build);
    return;
   }
@@ -403,10 +413,14 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
  function startChat(cards){
   cards??=deal(dialogues,study,conversation?.cards||[],3);
   conversation={cards,marks:cards.flatMap(scene=>scene.turns.map(()=>null)),hints:0,index:0,task:null};
+  conversations.set(chatKey,conversation);
   renderChat();
  }
- function openChat(){
-  if(conversation)renderChat();else startChat();
+ function openChat(id){
+  const scene=id&&dialogues.find(row=>row.id===id);
+  chatKey=scene?scene.id:'';
+  conversation=conversations.get(chatKey);
+  if(conversation)renderChat();else startChat(scene?[scene]:undefined);
  }
  function bubble(az,en,mine=false){
   const box=el('div','chat-bubble g2-surface'+(mine?' outgoing':''));
@@ -418,7 +432,8 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
   const {cards,marks,index}=conversation;
   const number=Math.floor(index/2),part=index%2,scene=cards[number];
   chat.replaceChildren();
-  if(!scene){recap(chat,conversation,()=>startChat(),startChat);resetView(chat);return;}
+  if(chatKey)chat.append(button('← Bütün söhbətlər',()=>navigate('chat'),'game-link'));
+  if(!scene){recap(chat,conversation,()=>chatKey?navigate('chat'):startChat(),startChat);resetView(chat);return;}
   const turn=scene.turns[part];
   const task=conversation.task??={options:shuffle(turn.choices),tried:new Set(),show:false,solved:false,last:null};
   const header=bar(scene.title,'Cavab '+(index+1)+' / '+marks.length);
@@ -439,7 +454,7 @@ function mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs}){
    chat.append(feedback,button(label,()=>{
     conversation.index++;conversation.task=null;renderChat();
    },'game-next'));
-   if(part)chat.append(vocabulary(scene.word));
+   if(part)chat.append(vocabulary(scene));
    resetView(chat);return;
   }
   const help=button(task.show?'Gizlət':'Tərcümə',()=>{

@@ -21,6 +21,8 @@ function reviewPriority(history,day){
 // Adjacent meanings that govern different endings make better feedback
 // than an unrelated example which happens to contain the same noun.
 const contrasts=[
+ ['sual vermək','soruşmaq'],['borc almaq','borc vermək'],
+ ['xəbər vermək','xəbərdar etmək'],['dərs almaq','dərs vermək'],
  ['qatılmaq','iştirak etmək'],['bənzəmək','fərqlənmək'],
  ['qarşılaşmaq','rast gəlmək'],['dinləmək','qulaq asmaq'],
  ['xatırlamaq','xatırlatmaq'],['minmək','düşmək'],
@@ -384,7 +386,7 @@ function mount({boxes,model,study,openWord,navigate,onChange}){
   pairsHost.append(grid,line);
   paint();
  }
- const sentenceGames=root.SozSentenceGames.mount({boxes,study,openWord,record,saveButton,el,button,bar,tabs});
+ const sentenceGames=root.SozSentenceGames.mount({boxes,study,openWord,navigate,record,saveButton,el,button,bar,tabs});
  return {...sentenceGames,forms,closeForms:changes.close,pairs,fromWheel,saveButton,hasWheel:()=>missed.length>0};
 }
 root.SozStudyGames={mount,lessonKeys,formSet,pairCandidates,accepts};
