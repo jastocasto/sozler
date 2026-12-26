@@ -1,8 +1,8 @@
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage,correctedCase} from './usage.js?v=7cc2341736835464';
-import {predicateReading} from './predicates.js?v=b2adeca1f2c29f67';
-import {locationReading} from './location-readings.js?v=899d094926f79ba0';
+import {usage,correctedCase} from './usage.js?v=fa58696268611b8f';
+import {predicateReading} from './predicates.js?v=7eb0183816819629';
+import {locationReading} from './location-readings.js?v=32e912c7391bc950';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [

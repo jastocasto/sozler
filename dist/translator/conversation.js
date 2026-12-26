@@ -1,4 +1,4 @@
-import {everyday,readMessage} from './everyday.js?v=5d179e8344d7795d';
+import {everyday,readMessage} from './everyday.js?v=940e7c3ae3f67d1b';
 export {everyday,readMessage};
 // Keep the original message boundaries and emoji outside the neural decoder.
 // “))” is a smile in chat, but can also close two real parentheses.
@@ -144,6 +144,22 @@ function nitoReading(line){
  return null;
 }
 
+// A request for reassurance often introduces a second, independent
+// statement. Keep only complete requests with an explicit clause break.
+function reassurance(text,source){
+ if(text.length>300||/[?\n;“”«»@"#]|[.!]\s+\S/u.test(text))return;
+ const az=source==='az';
+ const pair=(az?/^(.+ narahat olma(?:yın)?|narahat olma(?:yın)?), (.+)$/iu:
+  /^((?:please,? )?do(?: not|n['’]t) worry(?: about [^,]+)?), (.+)$/iu).exec(text);
+ if(!pair||pair[2].split(/\s+/u).length<2)return;
+ const command=globalThis.SozFeelingReadings.read(pair[1],source);
+ if(!command||command.word!=='narahat olmaq')return;
+ const render=output=>(az?command.en:command.az)+', '+(az?lowerLead(output):
+  output.replace(/^(Mən|Sən|O|Biz|Siz|Onlar|Bu|Artıq|İndi)(?=[ ,])/u,w=>w.toLocaleLowerCase('az')));
+ const rest=everyday(pair[2],source);
+ return rest?{answer:render(az?rest.en:rest.az)}:{input:pair[2],render};
+}
+
 // Keep a fully understood result when the reason is a free-form clause.
 // Do not split at a bare "because of", an embedded quotation or a question.
 function resultWithReason(text,source){
@@ -151,7 +167,7 @@ function resultWithReason(text,source){
  const fromAz=source==='az';
  const m=(fromAz?/^(.{1,130}?),? çünki (.+)$/iu:/^(.{1,130}?),? because (?!of\b)(.+)$/iu).exec(text);
  if(!m||m[2].length>190||m[2].split(/\s+/u).length<2)return;
- const result=globalThis.SozOutcomeReadings.read(m[1],source);
+ const result=globalThis.SozFeelingReadings.read(m[1],source)||globalThis.SozOutcomeReadings.read(m[1],source);
  if(!result||/[?]$/u.test(result.az+result.en))return;
  const start=fromAz?result.en+' because ':result.az+', çünki ';
  const end=m[2].match(/[.!]+$/u)?.[0]||'';
@@ -168,7 +184,12 @@ function resultWithReason(text,source){
 export function chatClause(text,source){
  const pattern=everyday(text,source);
  if(pattern)return {answer:source==='az'?pattern.en:pattern.az};
- const causal=resultWithReason(text,source);
+ const event=globalThis.SozFeelingReadings.timeClause(text,source);
+ if(event){
+  const action=everyday(event.input,source);
+  return action?{answer:event.render(source==='az'?action.en:action.az)}:event;
+ }
+ const causal=reassurance(text,source)||resultWithReason(text,source);
  if(causal)return causal;
  if(source==='en')return communityTitle(text);
  const line=text.trim();

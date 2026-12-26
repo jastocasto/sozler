@@ -677,3 +677,134 @@ The fixed sample of 48 per direction was unchanged at 52.02 vs 57.20
 for Azerbaijani → English and 43.18 vs 45.00 for English → Azerbaijani.
 The comparator is the archived Google output. The full, separate test
 remains reserved until both sample thresholds are met.
+
+## Who worries about whom
+
+In *Sən mənə görə narahatsan?* the speaker wants to know whether the
+listener is worried about them. In *Sən məni narahat edirsən* the
+speaker is the one being bothered. The reader checks the postposition,
+object case and verb before choosing the English subject. The same
+distinction separates *itdən qorxmaq* from *iti qorxutmaq*.
+
+The contrast is documented under *narahat*, *nigaran* and *concern* in
+the school Azerbaijani–English and English–Azerbaijani dictionary.
+The explanatory dictionary of Azerbaijani, volume III, covers *qorxmaq*
+on page 181, *qorxutmaq* on page 183, *narahat* on page 457, *nigaran*
+on page 489 and *növbə* on page 503. The generated examples are our own.
+
+A work shift, a queue and a turn have separate readings. *Növbəm bitən
+kimi* can introduce a longer statement. Its time clause can translate
+separately from an unfamiliar main clause. In complete readings the
+noun declension and verb generators supply the case and personal endings.
+Kainat uses the same readings to choose the entry and sense. Unrecognized
+arguments, additional clauses and ambiguous uses still need the general
+translator. Azerbaijani *o* leaves gender open.
+
+The browser check in `scripts/evaluate_translation_roles.cjs` uses 32
+authored sentences per direction. The previous revision passed 19/32
+into English and 22/32 into Azerbaijani. The first grammar pass missed
+the queue in a sentence with a duration and a day. These are development
+checks of selected facts. They do not score overall fluency. The second
+round used an additional 32 qualitative examples. One failure involved
+a night shift and an inability to come to practice. Another reversed the
+participants after adding “really” before “worried”.
+
+`node tests/translation-roles.cjs` checks 49 examples through the
+translation engine and endpoint, 224 combinations of subjects and objects
+in both directions, typing variants, selections in the reader, paragraphs
+and sentences that must bypass the rules. `node tests/context-search.cjs`
+checks the Kainat links and a synthetic saved vocabulary snapshot.
+
+### Adjusting the strength of the decoder history
+
+This offline trial used the previous speech and news material with
+3,513 training pairs into English and 3,540 into Azerbaijani. The
+374 held-out speech pairs were kept separate. Each of 24 scalar values
+adjusted all 384 gains and biases together in a normalization layer.
+The model occasionally saw an unknown token in place of one earlier
+target token. The source and target labels stayed intact. This tests
+whether reducing reliance on the preceding output improves faithfulness.
+
+The fit used one pass, seed 143, Adam at 0.0032, a squared distance
+penalty of 0.21, a maximum change of 9.5% per layer and a 9% chance of
+masking each non-final token in the decoder history. We scaled logits by
+0.8 and downweighted very high token losses. The fit loaded no FLORES
+text, references, comparator output or personal data. The raw local
+decoder used its usual beam width of three for scoring. The intervals
+below use the same 2,000 paired resamples as the previous trial.
+
+| From | Development set | Raw local chrF++ | Candidate | Paired 95% change |
+| --- | --- | ---: | ---: | ---: |
+| Azerbaijani | Pilot 240 | 50.353 | 50.368 | −0.350 to +0.388 |
+| Azerbaijani | Confirmation 180 | 50.600 | 50.309 | −0.789 to +0.199 |
+| Azerbaijani | Combined 420 | 50.455 | 50.343 | −0.416 to +0.206 |
+| English | Pilot 240 | 43.148 | 43.389 | −0.050 to +0.561 |
+| English | Confirmation 180 | 43.366 | 43.522 | −0.233 to +0.571 |
+| English | Combined 420 | 43.237 | 43.444 | −0.034 to +0.445 |
+| English | Remaining 577 | 42.725 | 42.914 | −0.046 to +0.410 |
+| English | All 997 | 42.942 | 43.139 | +0.038 to +0.359 |
+
+The remaining 577 English inputs are the complement of the pilot
+and confirmation indices in FLORES dev. All three point estimates for
+English input are positive. Each individual interval still includes zero.
+The combined interval only reflects passage sampling. Trying multiple
+models on the development data can inflate the apparent benefit.
+
+A separate experiment favored the second translation only when it
+matched more of the source nouns and adjectives in the local dictionary,
+including case and possession variants. The selector used neither the
+reference nor any competitor text. On the first 420 passages into
+English it chose the alternative 22 times and changed 50.455 to 50.526.
+Into Azerbaijani it chose the alternative 13 times and lowered 43.237
+to 43.181. The app skips this additional decoding pass.
+
+### Longer passages and short replies
+
+Applying the English to Azerbaijani calibration to every input took
+the supplementary planning check from 18/20 to 19/20 but lost a
+previously correct core meaning, from 38/38 to 37/38. We rejected
+that configuration. The next trial used the same long-passage
+boundary as the app's completeness check, at least 14 sequences of
+letters or digits. The raw decoder on the 885 longer development
+inputs went from 43.062 to 43.262. For 112 shorter ones it went from
+41.181 to 41.331, with a wide paired interval of −0.466 to +0.759.
+
+| English source | Original | Adjust every passage | Adjust only longer passages | 95% change for longer-only policy |
+| --- | ---: | ---: | ---: | ---: |
+| FLORES development, 997 | 42.942 | 43.139 | 43.129 | +0.032 to +0.346 |
+| Independent speech, 374 | 54.387 | 54.191 | 54.297 | −0.400 to +0.207 |
+
+The speech check was less favorable than the prose check. One of 375
+reserved pairs exceeded the fit's 96-token limit and was excluded by
+the same filter as in the training script. Neither these held-out pairs
+nor the general development passages were used to fit the adjustments.
+The longer-only trial preserved 24/24 planning, 18/20 supplementary
+planning and 38/38 core checks. These checks measure selected facts
+and cannot guarantee that other speech always retains its meaning.
+
+### Decision and browser results
+
+The longer-passage trial also fell from 43.18 to 43.06 on the fixed
+English-to-Azerbaijani sample. Together with the speech results this
+argues against switching profiles on a phone. Neither experimental
+adjustment is enabled. The browser keeps the original free packs.
+
+With the new grammar readings, the browser passed 32/32 role and
+schedule checks each way, up from a combined 41/64. It retained
+24/24 planning checks, 18/20 supplementary planning checks and 38/38
+core meaning checks. To repeat the new development check, serve
+`dist/` locally and run the following commands.
+
+~~~sh
+node tests/translation-roles.cjs
+node scripts/evaluate_translation_roles.cjs http://127.0.0.1:4173 /usr/bin/chromium
+~~~
+
+| Fixed sample, 48 each way | Sözlər chrF++ | Archived Google | Paired 95% difference |
+| --- | ---: | ---: | ---: |
+| Azerbaijani to English | 52.02 | 57.20 | −8.43 to −2.20 |
+| English to Azerbaijani | 43.18 | 45.00 | −3.30 to −0.30 |
+
+The improvements in these particular sentences did not move the fixed
+comparison. The general translator still trails the archived comparator
+in both directions. The separate test remains reserved.

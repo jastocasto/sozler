@@ -1,12 +1,12 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=57f66ae94c1371a3';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=0a956be4e4180a42';
 import {remembered} from './transfer-lexicon.js?v=69f10e9b58afa708';
-import {readMessage,hasConversationalGrammar} from './conversation.js?v=c20800847e30dc02';
+import {readMessage,hasConversationalGrammar} from './conversation.js?v=cb22244691223fbb';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=5c43b3858495ef08');
-const neural=()=>import('./device.js?v=7ec5b73a9ad49a5f');
+const rules=()=>import('./rule-engine.js?v=a3c0133d05fea098');
+const neural=()=>import('./device.js?v=c6dac00ba32646df');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){
@@ -96,7 +96,7 @@ export async function translateSelection(text,span,progress){
  // Complete two-clause sentences have their own participants. A selection
  // of part of a sentence still needs projection from its surrounding text.
  const matched=readMessage(text,'az');
- if(matched?.event||matched?.location||matched?.recall||matched?.obligation)return matched.en;
+ if(matched?.event||matched?.location||matched?.recall||matched?.obligation||matched?.completeClause)return matched.en;
  if(span&&text.trim()&&supportsModel()){
   const before=span.before||'',after=span.after||'';
   if(lookup.characterCount(before+text+after)<=lookup.maxLength){

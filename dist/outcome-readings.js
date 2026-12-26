@@ -229,6 +229,10 @@ function coordinated(key,lang){
 // Telling someone to join a queue, waiting in one and taking a turn
 // are separate constructions. A queue can never be inferred from növbəti.
 const durations=[['yarım saat','half an hour'],['bir saat','an hour'],['bir az','a while']];
+const queueTimes=[['dünən','yesterday'],['bu gün','today'],['dünən axşam','last night'],
+ ['bu səhər','this morning'],['keçən həftə','last week'],['bu həftə','this week']];
+// Test the longest prefix first so dünən axşam is not shortened to dünən.
+queueTimes.sort((a,b)=>b[0].length-a[0].length);
 const queuePlaces=[['bankda','at the bank'],['mağazada','at the shop'],['kassada','at the checkout'],
  ['poçtda','at the post office'],['xəstəxanada','at the hospital'],['girişdə','at the entrance']];
 const queuePredicates=['gözlə','dayan','dur'].flatMap(stem=>subjects.flatMap((subject,p)=>
@@ -274,33 +278,40 @@ function lineReading(key,lang,q){
   }
   if(!q&&/^novbeye (durmaq|dayanmaq) lazimdir$/u.test(key))return result('növbəyə '+key.split(' ')[1]+' lazımdır','you need to get in line');
   if(key==='kimin novbesidir'||key==='novbe kimindir')return {...result(key[0]==='k'?'kimin növbəsidir':'növbə kimindir','whose turn is it','turn'),question:true};
-  const m=/^(?:(.+) )?novbede (\p{L}+)$/u.exec(key);
+  const m=/^(?:(.+) )?novbe(de)? (\p{L}+)$/u.exec(key);
   if(!m)return;
-  const v=queuePredicates.find(x=>azKey(x.verb)===m[2]);
-  if(!v)return;
+  const v=queuePredicates.find(x=>azKey(x.verb)===m[3]);
+  if(!v||!m[2]&&!v.verb.startsWith('gözlə'))return;
   let left=m[1]||'';
   const peel=az=>{
    if(left===azKey(az)||left.startsWith(azKey(az)+' ')){
     left=left.slice(az.length+1);return true;
    }
   };
-  const subject=peel(v.subject),place=queuePlaces.find(([w])=>peel(w));
+  const before=queueTimes.find(([w])=>peel(w));
+  const subject=peel(v.subject);
+  const after=!before&&subject&&queueTimes.find(([w])=>peel(w));
+  const place=queuePlaces.find(([w])=>peel(w));
   const span=left&&duration(left,'az');
   if(left&&!span)return;
-  const az=join(subject&&v.subject,place?.[0],span?.az,'növbədə',v.verb);
+  const az=join(before?.[0],subject&&v.subject,after?.[0],place?.[0],span?.az,m[2]?'növbədə':'növbə',v.verb);
   if(azKey(az)!==key)return;
   const who=actors[v.p];
   const action=q?join('did',who,v.neg&&'not','wait'):join(who,v.neg?'did not wait':'waited');
-  return result(az,join(action,'in line',span&&'for '+span.en,place?.[1]));
+  return result(az,join(action,'in line',span&&'for '+span.en,place?.[1],(before||after)?.[1]));
  }
  if(!q&&/^(please )?(?:get in line|join the queue|queue up)(?:,? please)?$/u.test(key))
   return result((key.includes('please')?'zəhmət olmasa, ':'')+'növbəyə durun',key);
  if(key==='whose turn is it')return {...result('kimin növbəsidir',key,'turn'),question:true};
- const m=/^(i|you|he|she|they|we) (waited|did not wait|didn't wait) in (?:line|the queue|a queue)(?: for (.+))?$/u.exec(key);
+ const when=queueTimes.find(([,en])=>key.endsWith(' '+en));
+ const body=when?key.slice(0,-when[1].length-1):key;
+ const site=queuePlaces.find(([,en])=>body.endsWith(' '+en));
+ const line=site?body.slice(0,-site[1].length-1):body;
+ const m=/^(i|you|he|she|they|we) (waited|did not wait|didn't wait) in (?:line|the queue|a queue)(?: for (.+))?$/u.exec(line);
  if(!m||q)return;
  const p=({i:0,you:1,he:2,she:2,we:3,they:5})[m[1]],span=m[3]&&duration(m[3],'en');
  if(m[3]&&!span)return;
- return result(join(p===2&&'o,',span?.az,'növbədə',make({stem:'gözlə'},'past',p,m[2]!=='waited')),key);
+ return result(join(when?.[0],p===2&&'o,',site?.[0],span?.az,'növbədə',make({stem:'gözlə'},'past',p,m[2]!=='waited')),key);
 }
 function read(text,lang){
  if(!text||text.length>210||/[\n\r;@/"“”«»]/u.test(text))return;
@@ -317,7 +328,7 @@ function read(text,lang){
  if(!row)return;
  const punctuation=row.question&&!end?'?':end;
  const az=lang==='az'&&/^[Oo], /u.test(line)?row.az.replace(/^o /u,'o, '):row.az;
- return {word:row.word,sense:row.sense,az:cap(az,'az')+punctuation,en:cap(lang==='en'?line:row.en,'en')+punctuation};
+ return {completeClause:true,word:row.word,sense:row.sense,az:cap(az,'az')+punctuation,en:cap(lang==='en'?line:row.en,'en')+punctuation};
 }
 // The model may preserve an unfamiliar team's name and the score yet
 // reverse the result. Require a single explicit scoring action on both

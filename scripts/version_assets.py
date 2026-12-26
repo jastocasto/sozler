@@ -26,7 +26,7 @@ translator=root/'translator'
 version_imports(translator/'usage-data.js',['../reading-examples.js','../sentence-games-data.js','../lesson-links.js','../event-readings.js'])
 version_imports(translator/'usage.js',['../time-language.js','../conjugation-engine.js','../reading-matches.js','../case-sentences.js','./usage-data.js'])
 version_imports(translator/'calendar-readings.js',['../time-language.js'])
-version_imports(translator/'predicates.js',['./calendar-readings.js','../outcome-readings.js','../conjugation-engine.js','../reading-matches.js','../recall-readings.js','../obligation-readings.js'])
+version_imports(translator/'predicates.js',['./calendar-readings.js','../outcome-readings.js','../morphology.js','../feeling-readings.js','../conjugation-engine.js','../reading-matches.js','../recall-readings.js','../obligation-readings.js'])
 version_imports(translator/'location-readings.js',['./journeys.js','../conjugation-engine.js','../reading-matches.js','./world-places.js','./azerbaijan-places.js'])
 version_imports(translator/'location-checks.js',['./location-readings.js','../conjugation-engine.js'])
 version_imports(translator/'everyday.js',['./predicates.js','./location-readings.js','./usage.js'])
