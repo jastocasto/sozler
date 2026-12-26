@@ -1,12 +1,12 @@
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=dc0fb5d35b320edb';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=36266f492bbc7707';
 import {remembered} from './transfer-lexicon.js?v=c9519a4a802bf258';
-import {readMessage,hasConversationalGrammar} from './conversation.js?v=10feb6029168e86d';
+import {readMessage,hasConversationalGrammar} from './conversation.js?v=b23467b682dd954c';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=a2690e90653bcd6e');
-const neural=()=>import('./device.js?v=fbc0edfb3b380787');
+const rules=()=>import('./rule-engine.js?v=e264d1ed68d8dd15');
+const neural=()=>import('./device.js?v=5839cfad0103ef06');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader

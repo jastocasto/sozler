@@ -18,6 +18,13 @@ function put(text,match,phrase,lang){
 }
 function weekday(en,az,source){
  const e=single(en,enDay),a=single(az,azDay);
+ // A calendar weekday may have been interpreted as a religious term.
+ // Only change an explicit calendar reference, never religious observance.
+ if(source==='az'&&!e&&a&&a[1].toLocaleLowerCase('az')==='şənbə'&&a[2]&&
+    !/şabbat|şənbə ayini|ibadət|sinaqoq|yəhudi|müqəddəs|saxla|riayət/iu.test(az)){
+  const literal=single(en,/\b(?:the )?Sabbath(?: day)?\b/giu);
+  if(literal)return put(en,literal,a[2]===' günləri'?'Saturdays':'Saturday','en');
+ }
  if(!e||!a||/\bFriday the 13th\b/iu.test(en))return source==='en'?az:en;
  if(/(?:\b(?:Black|Good|Easter|Cyber)\s+|[/'’\-])$/iu.test(en.slice(0,e.index))||/^[-/'’]/u.test(en.slice(e.index+e[0].length)))return source==='en'?az:en;
  const day=days.findIndex(d=>d.toLowerCase()===e[1].toLowerCase());
@@ -58,10 +65,15 @@ function meal(en,az,source){
    // Hazırlamaq / bişirmək ask who prepared the meal, not who ate it.
    // Restrict this repair to an otherwise complete, simple past question.
    if(/^(?:bu gün |dünən )?(?:(?:səhər|günorta|nahar|axşam|şam) yeməyini|naharı) kim (?:hazırla(?:yıb|dı)|bişir(?:ib|di))\??$/iu.test(az)&&
-      /^who(?:['’]s having| is having| ate| had| made| cooked| prepared) (?:the )?(?:breakfast|lunch|dinner|supper)(?: tonight| today| yesterday)?\?$/iu.test(en)){
+      /^who(?:(?:['’]s| is) (?:having|going to (?:make|prepare|cook))| will (?:make|prepare|cook)| ate| had| made| cooked| prepared) (?:the )?(?:breakfast|lunch|dinner|supper)(?: tonight| today| yesterday)?\?$/iu.test(en)){
     const when=/^dünən /iu.test(az)?' yesterday':/^bu gün /iu.test(az)?' today':'';
     return 'Who '+(/bişir/iu.test(az)?'cooked ':'made ')+kind+when+'?';
    }
+   // Bir yerdə / birlikdə in an invitation describes company, even
+   // if the decoder already got the meal right.
+   if(/^(?:(?:sən|siz) )?(?:bir yerdə|birlikdə) (?:\p{L}+ ){1,2}yemək istəyir(?:sən|siniz)\?$/iu.test(az)&&
+      /^(?:do you want|would you like) to (?:eat|have) (?:some )?(?:breakfast|lunch|dinner|supper)(?: somewhere)?\?$/iu.test(en))
+    return en.replace(/\b(?:eat|have) .+\?$/iu,'have '+kind+' together?');
    if(e[1].toLowerCase()===kind||kind==='dinner'&&/^supper$/iu.test(e[1]))return en;
    return put(en,e,kind,'en');
   }
@@ -114,6 +126,11 @@ export function hasScheduleDetails(text,lang){
 export function restoreScheduleDetails(input,answer,source){
  if(unsafe.test(input)||unsafe.test(answer))return answer;
  const intoAz=source==='en';
+ // Avoid two successive -dan sonra clauses for "when" and "after".
+ // A separate time phrase following the return keeps its own postposition.
+ if(intoAz&&/^when (?:I|you|we|they|he|she) (?:gets? back|returns?), .+\bafter\b/iu.test(input))
+  answer=answer.replace(/^(?:(mən|biz|siz|sən|o|onlar) )?(?:geri )?qayıtdıqdan sonra(?= .+d[əa]n sonra\b)/iu,
+   (_,subject)=>subject?subject+' qayıdanda':'Qayıdanda');
  const byDay=intoAz?weekday(input,answer,source):weekday(answer,input,source);
  const byMeal=intoAz?meal(input,byDay,source):meal(byDay,input,source);
  return intoAz?duration(input,byMeal,source):duration(byMeal,input,source);

@@ -2,6 +2,10 @@
 const assert=require('node:assert/strict');
 (async()=>{
  const {intervalFrame:frame,intervalReading:read}=await import('../dist/translator/interval-readings.js');
+ assert.equal(read('She calls me every other day.','en'),'O, iki gündən bir mənə zəng edir.');
+ assert.equal(read('We text him every other week.','en'),'Biz iki həftədən bir ona mesaj göndəririk.');
+ assert.equal(read('They write to us every two months.','en'),'Onlar iki aydan bir bizə yazırlar.');
+ assert.equal(read('She called me every other day.','en'),undefined);
  const {clarify,restoreTerms,scheduleReading}=await import('../dist/translator/context.js');
  for(const [en,az] of [
   ['Every other day','İki gündən bir'],['Every other week','İki həftədən bir'],

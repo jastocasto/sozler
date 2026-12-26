@@ -1446,3 +1446,139 @@ IDs and comparator outputs are unchanged. Gains use unrounded chrF++.
 The one-point check still fails in each direction. No result on this
 sample justifies a general claim against Google. The separate comparison
 remains reserved.
+
+## Candidate selection and factual details
+
+We tested up to eight complete translations in each direction in a
+disposable local build. The preview retains the previous neural packs,
+the standard AZ→EN decoder and the previous 75-feature EN→AZ scorer. Both verified packs have the same 252 tensor names, shapes
+and offsets. Each direction uses its own vocabulary, lexical table, neural
+weights and ranking coefficients. The phone loads one direction at a time.
+The standard decoder handles unsupported packs, marked-up selections,
+long chunks and worker errors.
+
+We reused the independent speech, news and localization training groups
+described under “Can training improve the choice between alternatives?”
+The experimental scorer added 58 signals to the previous 75. These measure decoder
+probability, source coverage at different vocabulary frequencies, name
+and number agreement, word and punctuation counts, and consensus among
+the alternatives. For consensus each candidate votes once in one pass.
+In a second pass its weight is proportional to exp(0.45 × log probability).
+The scorer estimates precision and recall for character sequences of
+length 2, 4 and 6 and one- and two-token sequences.
+
+Training used ridge regression on within-sentence differences in sentence
+chrF++. We weighted each group by min(2, reference length / 90)^0.75.
+The Azerbaijani-source fit used 1,337 groups with penalty 1,100. The English
+source fit used 1,291 groups with penalty 4,500. We kept the original split
+by group index. The browser scorer reproduced all 375 reserved decisions
+on 1,475 alternatives. This checks implementation agreement. The experimental coefficients stayed local. No user messages or comparison texts enter
+training.
+
+In the preview, a separate check on existing English-source candidates
+prefers an available translation retaining the
+explicit numbers, times and roles it recognizes. If no candidate satisfies
+those checks, it keeps the original choice. For instance, *mayor*
+can be *mer* or *bələdiyyə sədri*, while *baş nazir* means *prime minister*.
+
+### Independent development comparisons
+
+These are decoder comparisons on saved candidates, before app grammar
+and spelling rules. The previous method was the raw browser decoder for
+Azerbaijani input and the 75-feature selector for English input. Intervals
+use 2,000 paired bootstrap resamples with seed 307. The fixed Google
+comparison is scored separately.
+
+| Direction | Material | Previous | Experimental | Change with 95% interval |
+| --- | --- | ---: | ---: | --- |
+| AZ→EN | 997 general | 49.658 | 49.820 | +0.162 [−0.044, +0.367] |
+| AZ→EN | 374 speech | 58.694 | 59.483 | +0.789 [+0.303, +1.274] |
+| EN→AZ | 997 general | 43.279 | 43.364 | +0.085 [−0.012, +0.179] |
+| EN→AZ | 374 speech | 54.729 | 54.737 | +0.008 [−0.275, +0.310] |
+
+We also tested translation probabilities learned from word prefixes on
+16,800 freshly aligned news sentences. We estimated both directions with
+five iterations of IBM Model 1, including a null alignment. Adding 24
+features from 6,501 retained links lost 0.083 and 0.016 on the general
+set against the corresponding new selectors before the detail checks.
+The site excludes that table.
+
+### Two events with separate times
+
+In *Dünən aldığım kitabı bu gün qaytardım*, *dünən* tells us when I
+bought the book. *Bu gün* tells us when I returned it. The app now uses
+the study conjugator's possessed participles and past tense and the
+noun declension engine to keep each time and actor attached to the right
+event. A single ambiguous date still goes to the normal translator.
+Reported journeys also distinguish the activity in *dərsdən sonra*
+from the destination in *məşqə*. Grouped counts such as *7 min 500*
+can appear as *7,500* in English.
+
+The authored suite in scripts/evaluate_translation_relative.cjs
+combines six object and verb pairs, four subjects and two owner choices
+in each direction. On the previous browser build (465d98445), 35/48
+English outputs and 48/48 Azerbaijani outputs included both time markers,
+allowing equivalent numeric spellings. Both directions now retain 48/48.
+The updated build also passed all 96 stricter phrasing checks. These
+controlled checks do not measure general fluency or count toward FLORES.
+
+### Larger news experiment
+
+The same BBC and Azerbaijani news collections used in the earlier
+back-translation experiment supplied new human target sentences. The
+reverse pack drafted the sources locally. Filtering covered the scripts,
+length ratio, digit sequence, final punctuation, repetition and duplicate
+material. We collected 11,161 English and 15,665 Azerbaijani targets,
+then used the first 10,240 per language as candidates for ten training
+groups. Each group also drew up to 300 speech pairs and 145 earlier news
+pairs before deduplication and token limits. The ten groups contained
+14,422 training pairs for English output and 14,427 for Azerbaijani
+output after filtering. Data came from sources independent of FLORES,
+Google predictions and learner storage.
+
+The fit used 278,016 trainable parameters per direction, seed 2027.
+Rank-12 updates covered 23 matrices in encoder layer six and the decoder.
+We adjusted 28 normalization tensors and rounded the matrix updates to
+the original int8 grid during training. AdamW rates were 0.00165 for
+the matrix factors and 0.0013 for the normalization parameters. We
+downweighted low-confidence synthetic alignments, added a KL penalty
+against the frozen model and used an exponential moving average of
+updates with 0.06 weight on the current step.
+
+The five-path development proxy used the experimental selector on the
+same 420 passages for each checkpoint. Values are separate from the
+browser and the fixed Google comparison.
+
+| Direction | Unmodified | After two groups | After five groups | Five-group gain, 95% interval |
+| --- | ---: | ---: | ---: | --- |
+| AZ→EN | 50.708 | 50.589 | 50.634 | −0.074 [−0.416, +0.283] |
+| EN→AZ | 43.640 | 43.796 | 43.865 | +0.225 [−0.122, +0.565] |
+
+Independent trials changing decoder confidence (logit multipliers
+1.22 and 0.82) or diversifying paths (sibling penalty 0.42) found no
+consistent improvement. The preview excludes experimental neural
+weights and search settings.
+
+### Fixed comparison and rollback
+
+The one-point target for this run starts at 465d98445. The 133-feature
+experiment scored lower in both directions on the unchanged sample. We
+removed the experimental ranking coefficients and two-way decoder changes.
+The preview keeps the independent factual checks on existing EN→AZ
+alternatives, as well as the grammar, quantity and schedule changes.
+No evaluation text was used to construct a rule or fit any weights.
+
+| Direction | Start | Experiment | Preview | Change from start | Target | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AZ→EN | 52.02 | 51.73 | 52.02 | 0.000 | 53.02 | 57.20 |
+| EN→AZ | 43.97 | 43.57 | 43.97 | 0.000 | 44.97 | 45.00 |
+
+All 96 preview outputs matched the starting build. The older comparison
+with 156d148c remains +0.000 and +0.785 respectively. Neither direction
+met the one-point gate. The full separate test comparison stays reserved.
+
+The final build passed 38 core meaning checks and both focused groups
+(24 and 20). The browser also passed 96 event-order, 128 method,
+208 participant, 132 quantity and 200 schedule checks. All 56 checks
+at a phone viewport passed. The checks exercise specific constructions
+and cannot substitute for the independent comparison.

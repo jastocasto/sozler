@@ -302,7 +302,51 @@ export function journeyReader({fold,enKey,verbs,transport,times,english,declined
   const simple=a.route===b.route&&a.time===b.time&&a.word!=='getmək';
   return {...b,az:a.az+', '+b.az,en:simple?b.en+', not '+a.mode.en:a.en+', but '+b.en};
  }
+ // The ablative names an event in "dərsdən sonra", while the dative
+ // names a destination. Keep both when the trip is reported indirectly.
+ const activities=[['class','dərsdən'],['work','işdən'],['school','məktəbdən'],
+  ['practice','məşqdən'],['the game','oyundan'],['the meeting','görüşdən'],
+  ['lunch','nahardan'],['dinner','şam yeməyindən'],['breakfast','səhər yeməyindən']];
+ const sequence=[];
+ for(const [activity,ablative] of activities){
+  for(const [en,az] of [['before','əvvəl'],['after','sonra']]){
+   const time=ablative+' '+az;
+   sequence.push({en:en+' '+activity,az:time,key:fold(time)});
+  }
+ }
+ const statements=subjects.map((subject,p)=>{
+  const participle=verbs.make(stems['getmək'],'possessive_past',p,false);
+  const object=participle+(/[ıiuü]$/u.test(participle)?'n':'')+verbs.harmony(participle).I;
+  const say=verbs.make({stem:'de'},'past',p,false);
+  return {p,subject,object,say,ending:fold(object+' '+say)};
+ });
+ function reported(key,lang){
+  if(lang==='az'){
+   for(const {subject,p,ending} of statements){
+    if(!key.endsWith(' '+ending))continue;
+    const base=key.slice(0,-ending.length-1);
+    const phrase=base.startsWith(fold(subject)+' ')?base.slice(subject.length+1):base;
+    const time=sequence.find(t=>phrase.startsWith(t.key+' '));
+    if(!time)continue;
+    const place=azPlace(phrase.slice(time.key.length+1));
+    if(place?.role!=='to')continue;
+    return {p,az:key,en:join(actors[p],'said',actors[p],'went',direction(place),time.en)};
+   }
+  }else{
+   const m=/^(i|we|you|he|she|they) said (?:that )?\1 (?:went|had gone) (.+) ((?:after|before) .+)$/u.exec(key);
+   if(!m)return;
+   const place=enPlace(m[2].replace(/^to /u,''));
+   const time=sequence.find(t=>t.en===m[3]);
+   if(!place||!time)return;
+   const {p,subject,object,say}=statements[people.get(m[1])];
+   return {p,en:key,az:join(subject+(p===2?',':''),time.az,place.to,object,say)};
+  }
+ }
  return (text,lang,ask)=>{
+  if(!ask&&/(?:sonra|əvvəl|\bsaid\b)/iu.test(text)){
+   const trip=reported(lang==='az'?fold(text):enKey(text),lang);
+   if(trip)return {...trip,[lang]:text};
+  }
   if(lang==='az'){
    const key=fold(text);
    if(!modes.some(m=>key.includes(m.key)))return;

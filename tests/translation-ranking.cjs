@@ -12,7 +12,12 @@ const dir=__dirname+'/../dist/';
   'I left... It rained.','I arrived. he left.','I paid.\nHe left.','The rain stopped. '.repeat(5),
   'He came. '.repeat(60),'I sent <em>one</em> report.'])assert.equal(rankingSegments(text),null,text);
  const {create}=await import('../dist/translator/candidate-decoder.js');
- const {makeRanker}=await import('../dist/translator/candidate-ranking.js');
+ const {makeRanker,preferDetails}=await import('../dist/translator/candidate-ranking.js');
+ const prefer=(text,options)=>preferDetails(text,options,{best:0,scores:options.map((_,i)=>10-i)});
+ assert.equal(prefer('The mayor spoke yesterday.',['Baş nazir dünən danışdı.','Mer danışdı.','Mer dünən danışdı.']),2);
+ assert.equal(prefer('We sold 15 tickets.',['50 bilet satdıq.','15 bilet satdıq.']),1);
+ assert.equal(prefer('Yesterday 200 people came.',['Bu gün 200 nəfər gəldi.','Dünən 100 nəfər gəldi.']),0);
+ assert.equal(prefer('The drivers arrived.',['Sürücülər gəldilər.','Sürücülər gəliblər.']),0);
  const {weights}=await import('../dist/translator/rank-weights.js');
  const pack=JSON.parse(fs.readFileSync(dir+'translator/models.json')).find(p=>p.from==='en');
  const read=key=>{
@@ -39,8 +44,9 @@ const dir=__dirname+'/../dist/';
   const {scores,best}=rank(text,options);
   assert.ok(scores.every(Number.isFinite));
   assert.equal(scores[best],Math.max(...scores));
-  return options[best];
+  return options[preferDetails(text,options,{best,scores})];
  };
+ assert.match(choices('The mayor said the road would open next week.'),/mer |bələdiyyə sədri|şəhər başçısı/iu);
  const first=choices('I love you very much.');
  assert.match(first,/sevirəm/iu);
  assert.match(choices('I will go to Baku tomorrow.'),/Bakı/iu);

@@ -66,3 +66,45 @@ export function makeRanker(proc,lex,weights){
   return {scores,best:scores.indexOf(Math.max(...scores))};
  };
 }
+
+// Do not invent a correction. If one of the model's complete sentences
+// preserves all the explicit details, prefer those paths. If every path
+// misses something, leave the ordinary choice to the context pass.
+const details=[
+ [/\byesterday\b/iu,/(?<!\p{L})dünən(?:ki)?(?!\p{L})/iu],
+ [/\btomorrow\b/iu,/(?<!\p{L})sabah(?:kı)?(?!\p{L})/iu],
+ [/\btoday\b/iu,/(?<!\p{L})bu ?gün(?:kü)?(?!\p{L})/iu],
+ [/\b(?:last|previous) week\b/iu,/(?<!\p{L})(?:ötən|keçən|əvvəlki) həftə/iu],
+ [/\b(?:next|following) week\b/iu,/(?<!\p{L})(?:gələn|növbəti) həftə/iu],
+ [/\b(?:last|previous) year\b/iu,/(?<!\p{L})(?:ötən|keçən|əvvəlki) il(?:də|in|i)?(?!\p{L})/iu],
+ [/\b(?:next|following) year\b/iu,/(?<!\p{L})(?:gələn|növbəti) il(?:də|in|i)?(?!\p{L})/iu],
+ [/\bmayors?\b/iu,/(?<!\p{L})(?:mer(?:i|lər|in)?|bələdiyyə sədr\p{L}*|şəhər başçıs\p{L}*)(?!\p{L})/iu],
+ [/\bprime ministers?\b/iu,/(?<!\p{L})baş nazir/iu],
+ [/\b(?:physician|doctor)s?\b/iu,/(?<!\p{L})həkim/iu,/\bdoctor (?:of|the)\b/iu],
+ [/\b(?:nurse|nurses)\b/iu,/(?<!\p{L})tibb bacı/iu],
+ [/\b(?:teacher|instructor)s?\b/iu,/(?<!\p{L})müəllim/iu],
+ [/\b(?:driver|motorist)s?\b/iu,/(?<!\p{L})sürücü/iu],
+ [/\bpassengers?\b/iu,/(?<!\p{L})sərnişin/iu],
+ [/\b(?:reporter|journalist)s?\b/iu,/(?<!\p{L})(?:jurnalist|müxbir)/iu],
+ [/\b(?:training|practice|workout)\b/iu,/(?<!\p{L})məşq(?:ə|də|dən|lərə|ləri|ini|i|in)?(?!\p{L})/iu,/\b(?:in practice|practice (?:law|medicine)|training (?:data|model))\b/iu]
+];
+const figures=text=>(text.match(/\d{1,3}(?:[ \u00a0\u202f]\d{3}\b)+|\d+(?:[.,:]\d+)*/gu)||[])
+ .map(n=>n.replace(/\D/gu,'')).filter(n=>n.length>=2).sort().join('|');
+export function preferDetails(text,options,{best,scores}){
+ const tests=[];
+ for(const pair of details){
+  if(!pair[0].test(text))continue;
+  // Skip phrases where a title or a type of training has another meaning.
+  if(pair[2]?.test(text))continue;
+  tests.push(pair[1]);
+ }
+ const numbers=figures(text);
+ if(!tests.length&&!numbers)return best;
+ const matches=option=>(!numbers||figures(option)===numbers)&&tests.every(check=>check.test(option));
+ if(matches(options[best]))return best;
+ let next=-1;
+ for(const [i,option] of options.entries()){
+  if((next===-1||scores[i]>scores[next])&&matches(option))next=i;
+ }
+ return next<0?best:next;
+}

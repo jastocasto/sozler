@@ -1,3 +1,4 @@
+import {verbs} from './transfer-lexicon.js?v=c9519a4a802bf258';
 // Recurrence is different from counting two days, or doing something twice
 // in one day. Keep a single interval tied to its verb across word orders.
 const periods=[
@@ -91,6 +92,19 @@ export function intervalReading(text,lang){
  if(!left&&!rest)return upper(lang==='az'?en:az,lang==='az'?'en':'az')+end;
  if(contrast||end==='?')return;
  if(lang==='en'&&!rest){
+  // Keep recurring communication in the present. The person who
+  // receives the call or message takes the dative in Azerbaijani.
+  const contact=/^(i|you|we|they|she|he) (call|phone|text|write)(s?) (?:to )?(me|you|him|her|us|them) $/iu.exec(left);
+  if(contact){
+   const [,who,action,ending,whom]=contact.map(w=>w.toLowerCase());
+   const p={i:0,you:1,he:2,she:2,we:3,they:5}[who];
+   if((p===2)!==!!ending||(/ to /iu.test(left)&&action!=='write'))return;
+   const subject=['Mən','Sən','O,','Biz','Siz','Onlar'][p];
+   const recipient={me:'mənə',you:'sənə',him:'ona',her:'ona',us:'bizə',them:'onlara'}[whom];
+   const [noun,profile]=action==='text'?['mesaj',{stem:'göndər'}]:
+    action==='write'?['',{stem:'yaz'}]:['zəng',{stem:'et',vowelStem:'ed'}];
+   return [subject,az,recipient,noun,verbs.make(profile,'present',p,false)].filter(Boolean).join(' ')+end;
+  }
   const practice=/^(my|your|our|their) (?:practice|training|training session) is $/iu.exec(left);
   if(practice){
    const noun={my:'məşqim',your:'məşqiniz',our:'məşqimiz',their:'məşqləri'}[practice[1].toLowerCase()];

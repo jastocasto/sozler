@@ -1,17 +1,18 @@
-export {hasScheduleDetails} from './schedule-details.js?v=d2491b0b21639b04';
-import {restoreScheduleDetails} from './schedule-details.js?v=d2491b0b21639b04';
+import {relativeEvents} from './relative-readings.js?v=a6920d8adb85a88d';
+export {hasScheduleDetails} from './schedule-details.js?v=6804f0506d61112a';
+import {restoreScheduleDetails} from './schedule-details.js?v=6804f0506d61112a';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
-import {restoreJourneyMode} from './journeys.js?v=f947b6f364aa54f8';
-import {intervalReading,restoreInterval} from './interval-readings.js?v=e78a62ebde28dc28';
-export {intervalFrame} from './interval-readings.js?v=e78a62ebde28dc28';
+import {restoreJourneyMode} from './journeys.js?v=9ac7a7622dcb045f';
+import {intervalReading,restoreInterval} from './interval-readings.js?v=82bcde25b113aec4';
+export {intervalFrame} from './interval-readings.js?v=82bcde25b113aec4';
 export {reportFrame} from './report-readings.js?v=6c66a420d1962bec';
-import {declinedPlace} from './location-checks.js?v=450ddc51c8cce775';
-export {hasLocation,locationRetry} from './location-checks.js?v=450ddc51c8cce775';
+import {declinedPlace} from './location-checks.js?v=352b02d21107b5d4';
+export {hasLocation,locationRetry} from './location-checks.js?v=352b02d21107b5d4';
 import {protectRecall,protectObligation} from './predicates.js?v=184cf6ed4f30c0c4';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=10feb6029168e86d';
-import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=1df86b1915a4bdd7';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=b23467b682dd954c';
+import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=35c14abedbefe483';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=3415cbc40a449fae';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800cc1d74f0670cb';
@@ -1124,8 +1125,8 @@ export function protectLiterals(input,answer) {
 export function translationChecks(text,answer,source) {
  const notes=[];
  const figures=/\d{1,3}(?:[ \u00a0\u202f]\d{3}\b)+(?:[.,]\d+)?|\d+(?:[.,:]\d+)*/gu;
- const targetDigits=new Set((answer.match(figures)||[]).map(value=>value.replace(/\D/gu,'')));
- const sourceDigits=(source==='en'?inProse(text,explicitTimes):text).match(figures)||[];
+ const targetDigits=new Set((expandCounts(answer,source==='az'?'en':'az').match(figures)||[]).map(value=>value.replace(/\D/gu,'')));
+ const sourceDigits=expandCounts(source==='en'?inProse(text,explicitTimes):text,source).match(figures)||[];
  const missing=[...new Set(sourceDigits.filter(value=>{
   const digits=value.replace(/\D/gu,'');
   return digits.length>=2 && !targetDigits.has(digits);
@@ -1193,7 +1194,7 @@ for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
  proposalReadings.en.set('what time shall we '+enVerb+suffix,azAnswer);
 }
 export function scheduleReading(text,source) {
- const clock=rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
+ const clock=relativeEvents(text,source)||rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
  if(clock)return clock;
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));

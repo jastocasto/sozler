@@ -42,9 +42,34 @@ function manatAmounts(input,answer){
   }));
 }
 
+// "7 min 500 nəfər" is a single count. Match both the multiplier and
+// the remainder before changing how it is printed. A decimal, range,
+// address or a short "min" duration is not a grouped number.
+const thousands=/(?<![\p{L}\d_.,+-])([1-9]\d{0,2}) (min|thousand)(?: ([1-9]\d{0,2}))?(?![\p{L}\d_]|[.,]\d|\s+\d)/giu;
+const grouped=/\b[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?\b/gu;
+export function expandCounts(text,lang){
+ const unit=lang==='en'?'thousand':'min';
+ return inProse(text,s=>s.replace(thousands,(all,a,label,b)=>
+  label.toLowerCase()===unit?a+(b||'').padStart(3,'0'):all));
+}
+function printCounts(input,answer,source){
+ if(source==='en'){
+  const forms=new Set(input.match(grouped));
+  if(!forms.size)return answer;
+  return inProse(answer,s=>s.replace(grouped,n=>forms.has(n)?n.replaceAll(',',' ').replace('.',','):n));
+ }
+ const values=new Set(expandCounts(input,'az').match(/\b[1-9]\d{3,5}\b/gu));
+ if(!values.size)return answer;
+ return inProse(answer,s=>s.replace(thousands,(all,a,label,b)=>{
+  const rest=(b||'').padStart(3,'0');
+  return label.toLowerCase()==='thousand'&&values.has(a+rest)?a+','+rest:all;
+ }));
+}
+
 export function restoreMeasurements(input,answer,source){
  answer=restoreBounds(input,answer,source);
  if(!/\d/u.test(input))return answer;
+ answer=printCounts(input,answer,source);
  if(source==='az'){
   answer=manatAmounts(input,answer);
   // An explicit payment towards rent can lose its purpose even when

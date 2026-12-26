@@ -2,7 +2,7 @@
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=f34e7acb642a3a50';
 import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
-import {locationReading} from './location-readings.js?v=bf1d737a56ae5a9b';
+import {locationReading} from './location-readings.js?v=613485e49f7a6a2d';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [

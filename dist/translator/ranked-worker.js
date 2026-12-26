@@ -1,7 +1,7 @@
 // The caller checks all three downloaded files against the versioned
 // manifest and transfers ownership. Never persist source text or results.
 import {create} from './candidate-decoder.js?v=95afbe9490cfebcf';
-import {makeRanker} from './candidate-ranking.js?v=979d844fbc8cbb24';
+import {makeRanker,preferDetails} from './candidate-ranking.js?v=2b76c5a9b1a65146';
 import {weights} from './rank-weights.js?v=a9c45699688906ab';
 
 let decoder,rank;
@@ -18,7 +18,7 @@ function translate({text,html}){
  const {results}=decoder.translate(text,8);
  const options=Array.from(new Set(results.map(r=>r.text).filter(s=>s.trim()&&!s.includes('\uFFFD'))));
  if(!options.length)throw Error('No complete candidate');
- const {best}=rank(text,options);
+ const best=preferDetails(text,options,rank(text,options));
  return {target:{text:options[best]}};
 }
 
