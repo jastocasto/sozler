@@ -1,11 +1,11 @@
 import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
-import {locationReading} from './location-readings.js?v=613485e49f7a6a2d';
+import {locationReading} from './location-readings.js?v=333a6b053ddf98c4';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=79c5175cc40a3ad2';
+import * as context from './context.js?v=c32bb8b24e4dd54e';
 import {exampleReading} from './example-transfer.js?v=5ac9ccc25a9eae90';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=36266f492bbc7707';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=42797261cdc91f8c';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=c9519a4a802bf258';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=c2d50b7b79083332';

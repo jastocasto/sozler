@@ -376,6 +376,7 @@ export function journeyReader({fold,enKey,verbs,transport,times,english,declined
 const unsafe=/[\n\r@#\x60“”"«»<>]|https?:\/\/|\bwww\./iu;
 const azMovement='(?:get(?:di|mə|mi|mı|mək)|ged(?:i|ə|ər)|qayıt(?:dı|ma|mı)|qayıd(?:ı|a))\\p{L}*';
 const destinations=new Map(ordinary.map(([en,to])=>[to,/^(home|here|there)$/u.test(en)?en:'to '+en]));
+export function journeyDestinations(){return destinations.entries()}
 const englishDestinations=new Map([...destinations].map(([az,en])=>[en,az]));
 englishDestinations.set('to the store','mağazaya');
 englishDestinations.set('to the city centre','şəhərin mərkəzinə');

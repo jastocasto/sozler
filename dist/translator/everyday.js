@@ -1,8 +1,10 @@
+import {worthReading,worthForms} from './worth-readings.js?v=907ba778eae449d8';
+import {concession,concessionForms} from './concessions.js?v=48f5b9136f84a084';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=f34e7acb642a3a50';
 import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
-import {locationReading} from './location-readings.js?v=613485e49f7a6a2d';
+import {locationReading} from './location-readings.js?v=333a6b053ddf98c4';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [
@@ -134,9 +136,44 @@ function emphasis(s,lang){
   }
  }
 }
+// Accept keyboard substitutions only inside a recognized whole construction.
+// Leave ambiguous spellings to the ordinary spelling model. Never export
+// this vocabulary to the dictionary as unconditional word substitutions.
+const clauseSpellings=new Map();
+function spellingTable(forms){
+ if(clauseSpellings.has(forms))return clauseSpellings.get(forms);
+ const words=new Map();
+ for(const phrase of forms())for(const word of phrase.split(' ')){
+  const key=azKey(word);
+  if(!words.has(key))words.set(key,word);
+  else if(words.get(key)!==word)words.set(key,null);
+ }
+ clauseSpellings.set(forms,words);
+ return words;
+}
+function pairedClause(text,lang){
+ if(text.length>190||/[\n\r]/u.test(text))return;
+ if(lang==='en'){
+  const az=concession(text,lang)||worthReading(text,lang);
+  if(az)return {az,en:text,completeClause:true};
+  return;
+ }
+ const key=azKey(text);
+ const worth=/ (?:deyer|deymez)(?:mi)?[.!?]?$/u.test(key);
+ if(!worth&&!/ (?:da|de|bele),? /u.test(key))return;
+ const read=worth?worthReading:concession;
+ const direct=read(text,lang);
+ if(direct)return {az:text,en:direct,completeClause:true};
+ const words=spellingTable(worth?worthForms:concessionForms);
+ const corrected=text.replace(/\p{L}+/gu,w=>words.get(azKey(w))||w);
+ const en=read(corrected,lang);
+ if(en)return {az:cap(corrected,'az'),en,completeClause:true};
+}
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
  const lesson=globalThis.SozLessonLinks.match(raw,lang);
+ const pairReading=!lesson&&pairedClause(raw,lang);
+ if(pairReading)return pairReading;
  if(raw.length>110)return lesson||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
  if(!raw||/[\r\n]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'';

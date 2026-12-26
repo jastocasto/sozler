@@ -1,17 +1,19 @@
+import {worthReading} from './worth-readings.js?v=907ba778eae449d8';
+import {concession} from './concessions.js?v=48f5b9136f84a084';
 import {relativeEvents} from './relative-readings.js?v=a6920d8adb85a88d';
 export {hasScheduleDetails} from './schedule-details.js?v=6804f0506d61112a';
 import {restoreScheduleDetails} from './schedule-details.js?v=6804f0506d61112a';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
-import {restoreJourneyMode} from './journeys.js?v=9ac7a7622dcb045f';
+import {restoreJourneyMode} from './journeys.js?v=3874e0ac1579b7b6';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=82bcde25b113aec4';
 export {intervalFrame} from './interval-readings.js?v=82bcde25b113aec4';
 export {reportFrame} from './report-readings.js?v=6c66a420d1962bec';
-import {declinedPlace} from './location-checks.js?v=352b02d21107b5d4';
-export {hasLocation,locationRetry} from './location-checks.js?v=352b02d21107b5d4';
+import {declinedPlace} from './location-checks.js?v=bf1376db447bd8a5';
+export {hasLocation,locationRetry} from './location-checks.js?v=bf1376db447bd8a5';
 import {protectRecall,protectObligation} from './predicates.js?v=184cf6ed4f30c0c4';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=b23467b682dd954c';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=fd8b281af93605d2';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=35c14abedbefe483';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=3415cbc40a449fae';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
@@ -1194,7 +1196,9 @@ for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
  proposalReadings.en.set('what time shall we '+enVerb+suffix,azAnswer);
 }
 export function scheduleReading(text,source) {
- const clock=relativeEvents(text,source)||rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
+ const relation=concession(text,source)||worthReading(text,source)||relativeEvents(text,source);
+ if(relation)return relation;
+ const clock=rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
  if(clock)return clock;
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));

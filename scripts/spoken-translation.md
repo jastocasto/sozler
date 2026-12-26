@@ -1582,3 +1582,99 @@ The final build passed 38 core meaning checks and both focused groups
 208 participant, 132 quantity and 200 schedule checks. All 56 checks
 at a phone viewport passed. The checks exercise specific constructions
 and cannot substitute for the independent comparison.
+
+## Real events, possible events and whether something is worth doing
+
+In *Yorulsam da, məşqə getdim*, the speaker went to practice. In
+*Yorulsam belə, məşqə gedəcəyəm*, getting tired is a possibility.
+The translator now inflects each clause independently, including
+negation, different speakers and the obligation in *getməli oldum*.
+The destination uses the same vocabulary as the journey rules. In
+English the condition can come first or last. A partial match or a
+conflicting pronoun leaves the sentence to the existing translator.
+
+For *oxumağa dəyər*, the infinitive takes the dative. The thing read
+still takes its own case, as in *bu kitabı oxumağa dəyər*. Compare
+*bu filmə baxmağa dəyməz*, with two datives. The translator checks the
+whole construction before interpreting *dəyməz* as “not worth” or
+suggesting a spelling correction. This protects the standalone polite
+reply *Dəyməz!* and prices. The same checks apply to selections and
+separate sentences in a paragraph.
+
+The authored browser exercise in scripts/evaluate_translation_concessions.cjs
+combines four actors, two choices of second actor, four destinations
+and two readings. With the same checks applied to both sets of outputs,
+29d7466db passed 23/64 in each direction. The preview passes 64/64
+in each. These examples check specific clauses. They do not measure
+general translation quality. The unit tests also exercise unrelated
+replies, ambiguous inputs, spelling and negative questions.
+
+### Independent material and model experiments
+
+The parallel sources for this experiment were published editions of
+[Pro Git in Azerbaijani](https://github.com/progit2-aze/progit2/tree/9f5e87d19b622e05fd9f7cc215bcd39c79d5995b)
+and [English](https://github.com/progit/progit2/tree/a013e3230a1207cfa5ae94d28ba7d2021063c337),
+[Kitabxana stories and translations](https://github.com/azadbilik/kitabxana/tree/7d1f720d0e3d127be6e2d72d898cdeb760051ca1),
+and [Azerbaijani React documentation](https://github.com/reactjs/az.react.dev/tree/0050fc4243660f7e1b07e1bbe9c580dca2a71855)
+with [English documentation](https://github.com/reactjs/react.dev/tree/3d9862bce9612a3aefb110d6e1f623e907e8bce2).
+The two editions of a document can differ. The alignment is automatic
+and individual pairs have not all been verified by a translator.
+
+After cleaning, the aligner considered 5,076 Azerbaijani and 5,744
+English sentences. Draft translations in both directions helped to
+identify corresponding passages. They never served as target text.
+We compared character sequences of length 2–4 by TF-IDF cosine
+similarity. Dynamic programming allowed a skipped sentence or a match
+of one sentence to one or two in the other language. After consistency
+checks there were 1,875 matches in 79 documents. A minimum score of
+0.46 retained 1,499 Git, 213 fiction and 35 React pairs.
+
+For each direction we trained a temporary copy of the local pack.
+Each step combined separate gradients from the new material, earlier
+speech and interviews, and a separate TED training group. We excluded
+the speech holdout. The 31 updates used 3,283 pairs for English output
+and 3,284 for Azerbaijani output, with seed 3055 and the same 278,016
+trainable parameters as the news experiment. Each parameter's average
+gradient was weighted by 0.04 + 0.96 × mean(sign(gradient))² across the
+three groups. A second trial kept only shifts that agreed in sign with
+the older news fit, taking the smaller absolute shift.
+
+The results below use the five-path development decoder, first path
+for English output and ranked output for Azerbaijani. Neither the fixed
+sample nor the separate test set was used for training or alignment.
+
+| Direction | Development set | Original | Mixed | Same-sign shifts | Same-sign change, paired 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| AZ→EN | General, 420 | 50.695 | 50.286 | 50.623 | −0.073 [−0.310, +0.178] |
+| AZ→EN | Speech, 374 | 58.821 | 58.306 | 58.900 | +0.079 [−0.258, +0.409] |
+| EN→AZ | General, 420 | 43.629 | 43.567 | 43.774 | +0.145 [−0.070, +0.353] |
+| EN→AZ | Speech, 374 | 54.472 | 54.024 | 54.315 | −0.156 [−0.501, +0.209] |
+
+Changes were computed before rounding, with 2,000 paired resamples
+and seed 307. All four same-sign intervals include zero. Neither fit
+improved both development sets in a direction, so the browser keeps
+the original packs. The preview passed 22 translation suites, all
+38 core and 44 focused meaning checks and 56 phone viewport checks.
+All 1,272 entries in the service worker's hash table matched the build.
+
+### Fixed browser comparison against 29d7466db
+
+| Direction | Passages | Previous | Preview | Changed outputs | Gain | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AZ→EN | 48 | 52.02 | 52.02 | 0 | 0.000 | 57.20 |
+| EN→AZ | 48 | 43.97 | 43.97 | 0 | 0.000 | 45.00 |
+
+Neither direction met the one-point target. The separate full test
+comparison remains reserved.
+
+For diagnosis only, we asked how often a five-path decoder had generated
+an alternative with higher sentence chrF++ on independent development
+material. This comparison looked at the reference *after* generation.
+No reference-based choices are available to the app or used in training.
+Of 420 general passages, 293 into English and 241 into Azerbaijani
+had a better-scoring alternative. Just 59 and 42 gained at least five
+sentence points. Selecting by reference would yield corpus scores of
+52.533 and 44.968 on that development set. These are hypothetical
+scores. On the same material the actual selections score 50.695 and
+43.629. Even ideal sentence-level selection would leave limited room
+for improvement from these five paths alone.

@@ -1,7 +1,7 @@
 // A fluent complete sentence may still have lost a city, or even substituted
 // a different country. Check only explicit place readings, and use the same
 // vowel harmony and direction forms as the travel lesson.
-import {locationForms} from './location-readings.js?v=613485e49f7a6a2d';
+import {locationForms} from './location-readings.js?v=333a6b053ddf98c4';
 import * as conjugation from '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 const {harmony}=globalThis.ConjugationEngine||conjugation.default;
 const aliases=new Map([
