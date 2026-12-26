@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9970fe9eac478038';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4186479391e29a58';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -86,7 +86,13 @@ const rankedPack={
  vocab:'ebe0ebd2e652a03e2f23c2209b8c297930df2c5da9391c4afe7762ec04af899a',
  lex:'6b2f36c13a98c677af7a5f4e0087636fe2af44e004dd142add1ac2207cfa8ad1'
 };
-let ranking=false,unavailable=false;
+// A single unusual sentence must not disable ranking for the rest of
+// the session. Back off after worker failures, then try on the next
+// eligible request. No timer or persistent state is needed.
+let ranking=false,retryRankingAt=0,rankingDelay=30000;
+function rankingRecovered(){
+ retryRankingAt=0;rankingDelay=30000;
+}
 // Rank a short paragraph sentence by sentence. Never let an uncertain
 // boundary split a name, quotation or abbreviation into independent inputs.
 export function rankingSegments(text){
@@ -103,7 +109,7 @@ export function rankingSegments(text){
  return units;
 }
 function rankedGroups(pack,texts,beam,html){
- if(unavailable||html||beam!==defaultBeam||pack.from!=='en'||pack.to!=='az'||
+ if(Date.now()<retryRankingAt||html||beam!==defaultBeam||pack.from!=='en'||pack.to!=='az'||
   !Object.keys(rankedPack).every(k=>pack.files[k]?.expectedSha256Hash===rankedPack[k])||
   texts.reduce((size,t)=>size+t.length,0)>640)return null;
  const groups=texts.map(rankingSegments);
@@ -172,9 +178,14 @@ async function infer(texts,source,progress,beam,html=false) {
   try{
    if(!ranking||current!==source)await start(pack,progress,beam,false,true);
    progress('Bu cihazda tərcümə edilir…');
-   if(groups.every(group=>group.length===1))return await run();
+   if(groups.every(group=>group.length===1)){
+    const result=await run();
+    rankingRecovered();
+    return result;
+   }
    const inputs=groups.flat();
    const answers=await run({...request,texts:inputs.map(t=>({text:t.trim(),html:false,qualityScores:false}))});
+   rankingRecovered();
    let index=0;
    return groups.map(group=>group.map(unit=>{
     const answer=answers[index++];
@@ -186,7 +197,10 @@ async function infer(texts,source,progress,beam,html=false) {
    reset();
    // Surface connection failures from the normal verified pack loader.
    if(error.userMessage&&error.stage!=='model')throw error;
-   if(error.message!=='Chunk required')unavailable=true;
+   if(!['Chunk required','No complete candidate','Use standard segmentation','Empty translation result'].includes(error.message)){
+    retryRankingAt=Date.now()+rankingDelay;
+    rankingDelay=Math.min(300000,rankingDelay*2);
+   }
   }
  }
  let started=false;
@@ -457,7 +471,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=6979367830239075').catch(()=>null);
+const loadContext=()=>import('./context.js?v=5f0a48f20333ec26').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -502,7 +516,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=3c973ab333cc2e84');
+   const rules=await import('./rule-engine.js?v=c5e6b6250dbec8f1');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

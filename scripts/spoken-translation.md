@@ -1203,3 +1203,136 @@ with Google.
 The revised app also passed the 31 selected regression suites, 200 schedule
 checks and 49 phone-sized UI checks. The results on plans, additional plans
 and core meanings remained 24/24, 19/20 and 38/38 respectively.
+
+## Who knows what and when someone gets lost
+
+In *Səni gözlədiyimizi bilirdin?*, the ending of *gözlədiyimizi* identifies
+the people waiting. The ending of *bilirdin* identifies the person who
+knew. The English question is “Did you know we were waiting for you?”
+The app checks those endings separately. An explicit genitive can resolve
+an ambiguous ending such as *olduğunu*. Without enough information, the
+specialized rule leaves the clause to the general translator.
+
+The same local engine distinguishes getting lost from losing a match or
+an object. It checks the form of *azmaq*, the person, and the way or
+location. For example, *Şəhərdə az qala yolumuzu azırdıq* means
+“We almost got lost in the city.” The marker *az qala* is important
+because the speakers avoided getting lost. Search links the two
+constructions to *bilmək* and *azmaq* in Kainat.
+
+### Authored development checks
+
+These are strict checks of word choice, subject endings and grammatical
+forms on variations of the patterns under development. Other valid
+paraphrases can fail. They are separate from the fixed comparison.
+Both versions used the same prompts and final scoring rules, including
+contractions in English.
+
+| Direction | Pattern | 06443e235 | Revised |
+| --- | --- | ---: | ---: |
+| AZ→EN | Knowing, asking and negating | 54/80 | 80/80 |
+| EN→AZ | Knowing, asking and negating | 35/80 | 80/80 |
+| AZ→EN | Losing one's way | 0/24 | 24/24 |
+| EN→AZ | Losing one's way | 0/24 | 24/24 |
+
+~~~sh
+node scripts/evaluate_translation_people.cjs "$URL" "$CHROMIUM"
+node tests/translation-people.cjs
+~~~
+
+### Experiments on the decoder for English output
+
+We tested whether a weak or incomplete translation might rely too much
+on the preceding English words. The five-path control and intervals
+follow the procedure described under “Azerbaijani source experiments.”
+These changes used no fitted parameters. The input for each trial was
+limited to the source and tokens the model itself generated.
+
+* A second decoder saw the same prefix with only the end marker in
+  place of the source. We added 0.12 times the difference of the two
+  hidden states to the original decoder output and restored its norm.
+* The other two trials used the state after the third recurrent block,
+  before that layer attended to the source. We matched its norm to
+  the final state, applied the coefficient below, and restored the
+  final norm before projecting to the vocabulary.
+
+| Method | First 420 dev | All 997 dev | 374 speech |
+| --- | ---: | ---: | ---: |
+| Raw browser | 50.455 | 49.658 | 58.694 |
+| Five paths | 50.695 | 49.720 | 58.821 |
+| Prefix only contrast | 50.154 | — | 58.343 |
+| Earlier state × −0.12 | 50.306 | — | 58.592 |
+| Earlier state × +0.08 | 50.802 | 49.837 | 58.728 |
+
+On all 997 development passages, the last trial gained 0.179 over the
+raw browser with a paired 95% interval of −0.026 to +0.383. Its gain
+over the matched control was 0.117 with an interval of −0.043 to +0.267.
+On speech it lost 0.093 against the control. The preview keeps the
+existing model and decoder.
+
+### Recovering from an interruption
+
+The English-source ranker used to stay disabled until the page reloaded
+after one worker failure. A comparison while other tests were active
+scored 43.58 into Azerbaijani. Six translations differed from the
+previous preview. An isolated rerun restored all 48 outputs and 43.97.
+The timing difference alone cannot identify which exception occurred.
+
+A test with controlled worker replies reproduced the persistent fallback.
+The revised engine falls back for the current request when no candidate
+is available. After a worker failure, it uses the standard decoder and
+retries ranking on the first eligible request after 30 seconds. Repeated
+failures double that delay up to five minutes. Success resets it. The
+retry state lives in memory, with no background jobs or saved text.
+
+~~~sh
+node tests/translation-ranking-recovery.cjs
+node tests/translation-ranking.cjs
+node tests/translation-pack-recovery.cjs
+~~~
+
+### More candidate translations for English output
+
+For each of the same 420 development inputs, we sampled 12 new paths
+with temperature 0.82 over the leading 12 tokens at each step. The control
+used the eight previously generated paths and the original browser answer.
+It picked the candidate with the highest expected overlap against this
+list, with duplicates removed. We compared this with scoring against the
+12 samples, allowing repeated samples to retain their weight. In one
+trial we also let the selector return one of the samples. Only local
+predictions supplied the votes. Human translations went to scoring after
+selection.
+
+We counted matching character sequences of lengths one to six and word
+sequences of lengths one to two. Each match count was clipped to the
+multiplicity in the other translation before averaging. Recall used the
+mean number of sequences across the voting group. We used F2 of mean
+precision and recall, seed 247 for the samples and 2,000 paired bootstrap
+draws for the intervals.
+
+| Selection | chrF++ | Paired 95% change from raw browser |
+| --- | ---: | --- |
+| Raw browser | 50.455 | — |
+| Agreement within the original candidates | 50.645 | −0.091 to +0.462 |
+| Sampled votes on the original candidates | 50.601 | −0.179 to +0.465 |
+| Sampled votes on the expanded candidates | 50.638 | −0.160 to +0.521 |
+
+The expensive sampling step provided no clear benefit. None of the
+sampled paths, voting methods or extra processing ships in the app.
+
+### Fixed comparison after recovery changes
+
+The final isolated run reproduced all 96 translations from 06443e235.
+The original benchmark, scoring script and thresholds were unchanged.
+The 95% intervals are paired gains versus 156d148c before rounding.
+
+| Direction | 156d148c | Revised | Gain | Paired 95% | Archived Google |
+| --- | ---: | ---: | ---: | --- | ---: |
+| AZ→EN | 52.02 | 52.02 | 0.000 | 0.00 to 0.00 | 57.20 |
+| EN→AZ | 43.18 | 43.97 | +0.785 | +0.10 to +1.57 | 45.00 |
+
+Both one-point checks still fail. The reserved comparison remains unused.
+Across the regression run and reruns, all 33 selected suites passed. The
+plan checks remained at 24/24 and 19/20, and core meanings at 38/38.
+The conversational checks use authored examples and cannot predict a
+gain on unrelated prose.

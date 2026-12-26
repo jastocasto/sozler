@@ -163,8 +163,115 @@ function render(row,embedded,q,subject,end){
   en:cap(join(q?row.question:row.statement,embedded.en),'en')+punctuation,
   word:row.word,recall:true};
 }
+// In "sənin harada olduğunu bilirdik", bilirdik gives the person and
+// time of knowing. The genitive and possessive identify the other person.
+// Keep a bare ambiguous olduğunu for the general translator.
+let knowledge;
+function prepareKnowledge(){
+ const finite=new Map(),openers=new Map();
+ const events=[0,1].map(()=>({az:new Map(),en:new Map()}));
+ for(const p of [0,1,3,4,5,2]){
+  const actor=people[p];
+  for(const past of [false,true]){
+   const group=events[Number(past)];
+   for(const negative of [false,true]){
+    const v=make({stem:'bil'},past?'past_continuous':'present',p,negative);
+    const aux=(past?'did':'do')+(negative?"n't":'');
+    const row={p,past,negative,v,word:'bilmək',question:join(aux,actor,'know'),
+     statement:join(actor,negative&&aux,past&&!negative?'knew':'know')};
+    finite.set(azKey(v),row);
+    for(const ask of [true,false]){
+     const key=enKey(ask?row.question:row.statement);
+     if(!openers.has(key))openers.set(key,{...row,ask});
+    }
+   }
+   const be=past?(p===0?'was':'were'):(p===0?'am':'are');
+   const live=past?'lived':'live',work=past?'worked':'work';
+   function event(cue,stem,english,negative=false,future=false){
+    const vowelStem=stem==='get'?'ged':stem==='qayıt'?'qayıd':stem;
+    const owned=make({stem,vowelStem},future?'possessive_future':'possessive_past',p,negative);
+    const acc=owned+([2,5].includes(p)?'n':'')+harmony(owned).I;
+    const clause=join(cue,acc),explicit=join(owners[p],clause);
+    for(const key of [clause,explicit])indexAz(group.az,key,english);
+    // Azerbaijani does not mark gender. Retain "you" explicitly when
+    // its surface form also admits a third-person reading.
+    const az=[1,2,5].includes(p)?explicit:clause;
+    // he and she are both expressed by onun. Singular "they" in
+    // the reverse direction keeps the translation gender-neutral.
+    if(p===2)for(const who of ['he','she']){
+     const key=english.replace('they ',who+' ').replace(/\bwere\b/u,'was').replace(/\bare\b/u,'is')
+      .replace(/\b(live|work|mean)$/u,'$1s');
+     group.en.set(enKey(key),{az,en:key});
+    }
+    const key=enKey(english);
+    if(!group.en.has(key))group.en.set(key,{az,en:english});
+    if(p===4)group.en.get(key).formal=explicit;
+   }
+   event('harada','ol','where '+actor+' '+be);
+   event('kim','ol','who '+actor+' '+be);
+   event('hara','get','where '+actor+' '+be+' going');
+   event('harada','yaşa','where '+actor+' '+live);
+   event('harada','işlə','where '+actor+' '+work);
+   event('kimi','gözlə','who '+actor+' '+be+' waiting for');
+   event('nəyi','gözlə','what '+actor+' '+be+' waiting for');
+   event('niyə','gözlə','why '+actor+' '+be+' waiting');
+   event('nə demək','istə','what '+actor+(past?' meant':' mean'));
+   event('nə vaxt','gəl','when '+actor+(past?' would':' will')+' come',false,true);
+   event('nə vaxt','qayıt','when '+actor+(past?' would':' will')+' return',false,true);
+   event('hara','get','where '+actor+(past?' would':' will')+' go',false,true);
+   for(const [loc,phrase] of [['burada','here'],['orada','there'],['evdə','at home'],['işdə','at work'],['məktəbdə','at school'],['hazır','ready'],['xəstə','sick']]){
+    for(const neg of [false,true])event(loc,'ol',join(actor,be,neg&&'not',phrase),neg);
+   }
+   for(const r of [0,1,3,4,5,2]){
+    // The last two pronoun pairs share an English form. Reflexives need
+    // a different object and cannot be resolved by this construction.
+    if(actor===people[r])continue;
+    const object=['məni','səni','onu','bizi','sizi','onları'][r];
+    for(const neg of [false,true])event(object,'gözlə',join(actor,be,neg&&'not','waiting for',objects[r]),neg);
+   }
+  }
+ }
+ return {finite,openers,events};
+}
+function know(text,lang){
+ const match=/^([\p{L} ’']+)([.!?…]*)$/u.exec(text.trim().normalize('NFC'));
+ if(!match)return;
+ const [,body,end]=match;
+ const {finite,openers,events}=knowledge??=prepareKnowledge();
+ if(lang==='en'){
+  const key=enKey(body.replace(/ +/gu,' ')).replace(/\bi['’]m\b/gu,'i am')
+   .replace(/\b(we|you|they)'re\b/gu,'$1 are').replace(/\b(are|were|was|is)n't\b/gu,'$1 not');
+  const lead=/^(.+? (?:know|knew)) (?:that )?(.+)$/u.exec(key);
+  if(!lead)return;
+  const row=openers.get(lead[1]);
+  if(!row||end.includes('?')&&!row.ask)return;
+  const embedded=events[Number(row.past)].en.get(lead[2]);
+  if(!embedded||key.startsWith(lead[1]+' that ')&&/^(?:where|who|what|why|when) /u.test(lead[2]))return;
+  // Preserve the written reporting frame for neutral affirmative
+  // statements with an embedded question ("Mən sizin ... bilirəm").
+  const formal=embedded.formal&&!row.ask&&!row.negative&&/^(?:where|who|what|why|when) you /u.test(lead[2]);
+  const reading=render(row,formal?{...embedded,az:embedded.formal}:embedded,row.ask,formal&&pronouns[row.p],end);
+  return {...reading,en:cap(body,'en')+(end||(row.ask?'?':''))};
+ }
+ const words=azKey(body.trim()).split(/ +/u);
+ const verb=words.pop(),row=finite.get(verb)||finite.get(verb.replace(/mi$/u,''));
+ if(!row)return;
+ const ask=end.includes('?')||verb!==azKey(row.v);
+ const subject=pronouns.find(word=>azKey(word)===words[0]);
+ if(subject&&subject!==pronouns[row.p])return;
+ if(subject)words.shift();
+ const event=events[Number(row.past)].az.get(words.join(' '));
+ if(!event)return;
+ const particle=verb!==azKey(row.v)?'m'+harmony(row.v).I:'';
+ return render({...row,v:row.v+particle},event,ask,subject,end);
+}
+
 function recallReading(text,lang){
  if(!text||text.length>170||/[\n\r]/u.test(text))return;
+ if(lang==='az'?/(?:^| )b[iİ]l(?:[iİ]r|m[iİ]r)/iu.test(text):lang==='en'&&/\b(?:know|knew)\b/iu.test(text)){
+  const known=know(text,lang);
+  if(known)return known;
+ }
  if(lang==='az'?!/unut|xat[iı]rla|yad[iı]/iu.test(text):!/\b(?:remember|forg[eo]t)/iu.test(text))return;
  if(!byEnding.size)preparePredicates();
  if(!azEvents.size)prepareEvents();

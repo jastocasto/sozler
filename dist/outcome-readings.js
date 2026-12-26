@@ -313,6 +313,82 @@ function lineReading(key,lang,q){
  if(m[3]&&!span)return;
  return result(join(when?.[0],p===2&&'o,',site?.[0],span?.az,'növbədə',make({stem:'gözlə'},'past',p,m[2]!=='waited')),key);
 }
+// Losing one's way, a match and a possession take different predicates.
+// Match the whole clause, with either a way object or a location in AZ.
+const places=[
+ ['meşədə','in the forest'],['meşədə','in the woods'],['şəhərdə','in the city'],
+ ['kənddə','in the village'],['dağlarda','in the mountains'],['yolda','on the way'],
+ ['evə gedərkən','on the way home'],['evə qayıdarkən','on the way back home'],
+ ['işə gedərkən','on the way to work'],['məktəbə gedərkən','on the way to school'],
+ ['şəhərin mərkəzində','in the city center'],['Bakıda','in Baku']
+];
+const ways=['yolumu','yolunu','yolunu','yolumuzu','yolunuzu','yollarını'];
+const routeForms=new Map();
+function routeVerb(key){
+ if(!routeForms.size){
+  for(const [form,aux,part] of [
+   ['past','did','get'],['perfect','have','gotten'],['past_perfect','had','gotten'],
+   ['future','will','get'],['present','do','get'],['past_continuous','did','get']
+  ]){
+   for(let p=0;p<6;p++)for(const neg of [false,true]){
+    const verb=make({stem:'az'},form,p,neg);
+    const row={p,verb,neg,form,aux,part};
+    routeForms.set(azKey(verb),row);
+    if(form==='perfect'&&p===2)routeForms.set(azKey(verb.replace(/dır$/u,'')),{...row,verb:verb.replace(/dır$/u,'')});
+   }
+  }
+ }
+ return routeForms.get(key);
+}
+function lostReading(key,lang,question){
+ if(lang==='az'){
+  const parts=key.split(' ');
+  const row=routeVerb(parts.pop());
+  if(!row)return;
+  const {p,verb,neg,form,aux,part}=row;
+  const who=actors[p],subject=subjects[p];
+  const stated=parts[0]===azKey(subject);
+  if(stated)parts.shift();
+  const way=[ways[p],'yolu'].find(x=>azKey(x)===parts.at(-1));
+  if(way)parts.pop();
+  const near=parts.slice(-2).join(' ')==='az qala'||parts.slice(0,2).join(' ')==='az qala';
+  if(near){
+   if(neg||!['past','past_continuous'].includes(form))return;
+   parts.splice(parts[0]==='az'?0:parts.length-2,2);
+  }else if(form==='past_continuous')return;
+  const place=parts.length&&places.find(([az])=>azKey(az)===parts.join(' '));
+  if(parts.length&&!place||!place&&!way)return;
+  const auxiliary=neg?(aux==='will'?"won't":aux+"n't"):aux;
+  const bare=!neg&&!question&&(aux==='did'||aux==='do');
+  const en=join(question&&auxiliary,who,!bare&&!question&&auxiliary,near&&'almost',
+   bare&&aux==='did'?'got':part,'lost',place?.[1]);
+  return {word:'azmaq',sense:'navigation',az:join(stated&&subject,place?.[0],near&&'az qala',way,verb),en,question};
+ }
+ const trimmed=key.replace(/\b(i|we|they|you)'ve\b/gu,'$1 have').replace(/\b(i|we|they|you)'ll\b/gu,'$1 will')
+  .replace(/\b(did|do|does|have|has|had)n't\b/gu,'$1 not').replace(/\bwon't\b/gu,'will not');
+ const m=/^(?:(did|do|does|have|has|had|will) )?(i|you|he|she|we|they) (?:(did|do|does|have|has|had|will) )?(not )?(almost |nearly )?(?:(get|gets|got|gotten) lost|(lose|loses|lost) (my|your|his|her|our|their) way)(?: (.+))?$/u.exec(trimmed);
+ if(!m)return;
+ const [,lead,actor,tail,neg,near,get,lose,owner,location]=m;
+ const p={i:0,you:1,he:2,she:2,we:3,they:5}[actor];
+ if(lead&&tail||!lead&&question||owner&&owner!==({i:'my',you:'your',he:'his',she:'her',we:'our',they:'their'})[actor])return;
+ const place=location&&places.find(([,en])=>en.toLowerCase()===location);
+ if(location&&!place)return;
+ const aux=lead||tail;
+ let form;
+ if(aux){
+  if(['does','has'].includes(aux)&&p!==2||['do','have'].includes(aux)&&p===2)return;
+  form={did:'past',does:'present',do:'present',will:'future',have:'perfect',has:'perfect',had:'past_perfect'}[aux];
+  if(['perfect','past_perfect'].includes(form)?!['got','gotten','lost'].includes(get||lose):!['get','lose'].includes(get||lose))return;
+ }else{
+  if(neg)return;
+  form=['got','lost'].includes(get||lose)?'past':'present';
+  if(form==='present'&&(get==='gotten'||['gets','loses'].includes(get||lose)!==(p===2)))return;
+ }
+ if(near&&(neg||form!=='past'))return;
+ const verb=make({stem:'az'},form,p,!!neg);
+ return {word:'azmaq',sense:'navigation',az:join(place?.[0],near&&'az qala',ways[p],verb),question:!!lead};
+}
+
 function read(text,lang){
  if(!text||text.length>210||/[\n\r;@/"“”«»]/u.test(text))return;
  const raw=text.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
@@ -322,9 +398,10 @@ function read(text,lang){
  const queue=(lang==='az'?key.includes('novbe'):/\b(?:queue|in line|whose turn|shift)\b/u.test(key))&&lineReading(key,lang,end.includes('?'));
  const relevant=lang==='az'?/(?:^| )(?:qol|ferqi|hec-hece|burax\p{L}+)(?: |$)/u.test(key):
   /\b(?:goals?|miss(?:ed)?|conced(?:e|ed)|by|draw|drew|drawn)\b/u.test(key);
- if(!queue&&!relevant)return;
+ const route=(lang==='az'?/(?:^| )az(?:d|m|ir|a|i)/u.test(key):/\b(?:lost|lose|loses)\b/u.test(key))&&lostReading(key,lang,end.includes('?'));
+ if(!queue&&!route&&!relevant)return;
  const question=end.includes('?');
- const row=queue||(lang==='az'?readAz(key,question):readEn(key,question))||(!question&&coordinated(key,lang));
+ const row=route||queue||(lang==='az'?readAz(key,question):readEn(key,question))||(!question&&coordinated(key,lang));
  if(!row)return;
  const punctuation=row.question&&!end?'?':end;
  const az=lang==='az'&&/^[Oo], /u.test(line)?row.az.replace(/^o /u,'o, '):row.az;

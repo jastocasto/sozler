@@ -1,13 +1,13 @@
 // The standalone translator and Kainat share the same verb readings.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import '../reading-matches.js?v=6dccf44f71de0015';
-import '../recall-readings.js?v=998e6ef1d09c6c99';
+import '../recall-readings.js?v=d28ae90290842b73';
 import '../obligation-readings.js?v=b165c21dcbcba785';
 import {calendarReading} from './calendar-readings.js?v=93ff14a21b41e780';
 import '../morphology.js?v=59e3bc318aac5641';
 import '../permission-readings.js?v=21286ecabede9a6a';
 import '../feeling-readings.js?v=86332ed44ace1668';
-import '../outcome-readings.js?v=a47fea9a89df2512';
+import '../outcome-readings.js?v=4a9dacb7eb47f966';
 const {recallReading,protectRecall}=globalThis.SozRecallReadings;
 const {obligationReading,protectObligation}=globalThis.SozObligationReadings;
 export {protectRecall,protectObligation};
