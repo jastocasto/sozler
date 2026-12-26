@@ -36,3 +36,49 @@ export function clockReading(text,lang){
  const minute=m[1]==='a quarter to'?15:minuteNames.findIndex(({en},n)=>en===amount||String(n)===amount);
  return minute>0?'Saat '+until[index]+' '+minuteNames[minute].az+' dəqiqə qalıb'+ending:null;
 }
+
+// Keep AM/PM in the meaning even when the pack drops the marker. A clock
+// reading must have either minutes, a time preposition or an attached suffix.
+// This avoids "I am", part numbers and bare AM radio frequencies.
+const {parseTime}=globalThis.SozTimeLanguage;
+export function explicitTimes(text){
+ return text.replace(/(?<![\p{L}\d_:.])(\d{1,2})(:[0-5]\d)?([ \t]*)([ap]\.?m)(?![\p{L}\d_])(\.)?/giu,
+  (all,h,m,gap,period,stop,offset)=>{
+   if(!m&&gap&&!/\b(?:at|by|until|before|after|from|to|around|between|and|past|about|since|for)\s*$/iu.test(text.slice(0,offset)))return all;
+   const n=parseTime(all);
+   if(n===null)return all;
+   const end=stop&&(!period.includes('.')||/^(?:\s*$|\s+\p{Lu})/u.test(text.slice(offset+all.length)))?'.':'';
+   return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')+end;
+  });
+}
+const events=[
+ ['uçuş','flight'],['iclas','meeting'],['görüş','appointment'],['dərs','class'],['məşq','practice'],
+ ['imtahan','exam'],['tədbir','event'],['oyun','game'],['konsert','concert'],['müsahibə','interview']
+];
+const moves=[['keçirildi','was moved'],['keçirilib','has been moved'],['keçiriləcək','will be moved'],['keçirilmədi','was not moved']];
+const cap=(s,locale)=>s[0].toLocaleUpperCase(locale)+s.slice(1);
+function timeCase(t,to){
+ const n=parseTime(t);
+ if(n===null)return;
+ const last=n%60||Math.floor(n/60);
+ const dative=hourForm(last,'dative',true).split('-')[1];
+ return t+'-'+(to?dative:'d'+dative.slice(-1)+'n');
+}
+export function rescheduled(text,source){
+ if(!text.includes(':')&&!/\d\s*[ap]\.?m/iu.test(text))return;
+ const clean=source==='en'?explicitTimes(text.trim()):text.trim();
+ const end=clean.match(/[.!]$/u)?.[0]||'';
+ const key=clean.slice(0,clean.length-end.length).toLocaleLowerCase(source);
+ if(source==='az'){
+  const m=/^(\p{L}+) (?:saat )?(\d{1,2}:\d{2})-(?:dan|dən) (?:saat )?(\d{1,2}:\d{2})-y?[aə] (\p{L}+)$/u.exec(key);
+  if(!m||parseTime(m[2])===null||parseTime(m[3])===null)return;
+  const event=events.find(([az])=>az===m[1]),verb=moves.find(([az])=>az===m[4]);
+  if(event&&verb)return 'The '+event[1]+' '+verb[1]+' from '+m[2]+' to '+m[3]+end;
+ }else{
+  const m=/^the ([a-z]+) (was(?: not)?|has been|will be) (?:moved|rescheduled) from (\d{1,2}:\d{2}) to (\d{1,2}:\d{2})$/u.exec(key);
+  if(!m)return;
+  const event=events.find(([,en])=>en===m[1]),verb=moves.find(([,en])=>en===m[2]+' moved');
+  const before=timeCase(m[3],false),after=timeCase(m[4],true);
+  if(event&&verb&&before&&after)return cap(event[0],'az')+' saat '+before+' '+after+' '+verb[0]+end;
+ }
+}

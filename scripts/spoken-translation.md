@@ -254,3 +254,39 @@ The on-device spelling model uses frequencies and neighboring words from the usa
 Run `python scripts/build_keyboard_readings.py DIRECTORY [DIRECTORY ...]` with the usage-source files to reproduce both keyboard assets from the stored aggregates. To recompute those aggregates, pass each original ZIP with its own `--whatsapp` and the full set of HTML files for one conversation after a single `--telegram`. Version the assets and rebuild the offline package as for other translator changes.
 
 Run `node scripts/evaluate_keyboard_readings.cjs FILE [FILE ...]` on held-out Azerbaijani texts. The evaluator applies reproducible mixed keyboard spellings to words in context, compares exact-spelling and contextual recovery, and measures edits to the original input separately. It uses source tokens as references, so expanding colloquial *orda* to *orada* also counts as an edit. The check measures source spelling. The browser translation checks exercise the English output independently.
+
+## Routes, times and amounts
+
+Tərcümə now checks the role of a location before translating a complete travel sentence. In *Gəncədən Bakıya*, the first place is the origin and the second is the destination. The spelling suggestion uses the same analysis for *Genceden Bakiya*. The conjugation engine supplies person, tense and negation. Unrecognized clauses go through the ordinary translator. The location checks cover the browser engine, the fallback API, book selections, mixed keyboard input and 364 directional checks across 14 cities.
+
+An explicit AM or PM is read with the clock lesson's time parser. A move from one time to another is distinguished from the duration of an event. Numeric currency repairs require both the same amount and an explicit manat marker in the Azerbaijani input. Mixed currencies, protected addresses and quoted code are excluded.
+
+To rebuild the place list, use Unicode [CLDR JSON 47.0.0](https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json). For each language code in `az` and `en`, save `cldr-localenames-full/main/LANG/territories.json` as `territories-LANG.json` and `cldr-dates-full/main/LANG/timeZoneNames.json` as `cities-LANG.json` in the same local directory. Then run `python3 scripts/build_translation_places.py DIRECTORY`. The CLDR data is distributed under the Unicode license in `dist/translator/UNICODE-LICENSE.txt`. The generated file contains 373 pairs before filtering ambiguous labels and combining them with the app's local names.
+
+### What changed in the comparison
+
+The app continues to use Firefox translation models 2.1 locally. We compared the raw decoder on the first 120 FLORES development passages and another 120 with zero-based indices at least 120 and congruent to 2 modulo 7. Widening the search from three to six candidates increased chrF++ from 50.35 to 50.53 into English and from 43.15 to 43.24 into Azerbaijani. Combined elapsed decoding time went from roughly 147 seconds to 215 seconds on this host. These timings vary with load. Given the cost and small gains we kept the original width of three.
+
+The fixed sample is 48 FLORES test passages per direction. Scores compare both translations with the same human reference. The archived Google output is distributed in Mozilla's evaluation directory. The intervals below resample whole aligned passages in pairs 2,000 times and report Sözlər minus archived Google. Repeated use of the sample limits what it can establish.
+
+| Direction | Before (11fb86b52) | Wider search experiment | Current | Archived Google | 95% interval for difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Azerbaijani → English | 51.93 | 51.85 | 51.93 | 57.20 | −8.48 to −2.27 |
+| English → Azerbaijani | 43.17 | 43.15 | 43.18 | 45.00 | −3.30 to −0.30 |
+
+The fixed sample still favors archived Google. The focused checks remain at 24/24 for plans, 18/20 for the additional plans and 38/38 for the general meaning checks. There was no training on test sentences, human test references or Google outputs.
+
+Run the fixed sample with the existing local browser setup. The scorer can require all expected IDs in both directions before it will produce scores.
+
+```sh
+node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" "$EVAL" --google-sample > sample.jsonl
+python3 scripts/score_translation.py --require-set sample --interval sample.jsonl
+```
+
+Reserve the other 964 test passages per direction for confirmation. After a candidate leads in both directions, freeze the version, keep the exact sample from that version and run the remaining items once. Score them separately, then combine the two disjoint files to report all 1,012 passages per direction. Keep passages and outputs outside the application.
+
+```sh
+node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" "$EVAL" --google-holdout > confirmation.jsonl
+python3 scripts/score_translation.py --require-set holdout --interval confirmation.jsonl
+python3 scripts/score_translation.py --require-set all --interval sample.jsonl confirmation.jsonl
+```

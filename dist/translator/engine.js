@@ -1,12 +1,12 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=ffd25a2d2e3a85e9';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=0c024eaecfaa3bbc';
 import {remembered} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
-import {readMessage,hasConversationalGrammar} from './conversation.js?v=e8f71cb961853316';
+import {readMessage,hasConversationalGrammar} from './conversation.js?v=d70b869d58cf9378';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=1c20402e5fb8607e');
-const neural=()=>import('./device.js?v=e81c3ecf763d8e7f');
+const rules=()=>import('./rule-engine.js?v=32736e9ee517783b');
+const neural=()=>import('./device.js?v=ff0c8db8777b7454');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){
@@ -24,7 +24,7 @@ function reading(text,source,reviewed){
  const answer=valid?(/[.!?]$/u.test(text)&&!/[.!?]$/u.test(result)?result+text.at(-1):result):'';
  return {answer,method:'reviewed'};
 }
-export async function translateDetailed(text,source,progress=()=>{},reviewed,beam=3){
+export async function translateDetailed(text,source,progress=()=>{},reviewed,beam){
  validate(text,source);
  let unavailable=supportsModel()?null:'unsupported-device',fallbackReason;
  const parts=[],methods=new Set(),unresolved=[];
@@ -95,8 +95,8 @@ export async function translateSelection(text,span,progress){
  validate(text,'az');
  // Complete two-clause sentences have their own participants. A selection
  // of part of a sentence still needs projection from its surrounding text.
- const event=globalThis.SozEventReadings.read(text,'az');
- if(event)return event.en;
+ const matched=readMessage(text,'az');
+ if(matched?.event||matched?.location)return matched.en;
  if(span&&text.trim()&&supportsModel()){
   const before=span.before||'',after=span.after||'';
   if(lookup.characterCount(before+text+after)<=lookup.maxLength){

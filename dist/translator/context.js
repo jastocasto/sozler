@@ -1,6 +1,8 @@
+import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=e8f71cb961853316';
-import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=d70b869d58cf9378';
+import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=2935848a2ac0ba29';
+import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=0e646290ce26c60d';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b29de4eac75cdf2';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
@@ -379,17 +381,12 @@ export function idiomsIn(text,source){
 // (Gəncə: "young", Naxçıvan: "Nashville", Quba: "hospital"). Before the model,
 // each stands in as a well-known city with the same vowel harmony and final
 // letter, so every case ending stays correct; the English name goes back after.
-const azPlaces=new Map(Object.entries({
- Gəncə:'Ganja',Sumqayıt:'Sumgait',Mingəçevir:'Mingachevir',Şirvan:'Shirvan',Naxçıvan:'Nakhchivan',Lənkəran:'Lankaran',
- Şəki:'Shaki',Yevlax:'Yevlakh',Şuşa:'Shusha',Xankəndi:'Khankendi',Quba:'Guba',Qusar:'Gusar',Qəbələ:'Gabala',
- Şamaxı:'Shamakhi',Zaqatala:'Zagatala',Balakən:'Balakan',Lerik:'Lerik',Astara:'Astara',Masallı:'Masalli',
- Ağdam:'Aghdam',Füzuli:'Fuzuli',Laçın:'Lachin',Kəlbəcər:'Kalbajar',Tovuz:'Tovuz',Göyçay:'Goychay',İsmayıllı:'Ismayilli',
- Xaçmaz:'Khachmaz',Salyan:'Salyan',Sabirabad:'Sabirabad',Cəlilabad:'Jalilabad',Bərdə:'Barda',Ağdaş:'Agdash',
- Naftalan:'Naftalan',Xızı:'Khizi',Qobustan:'Gobustan',Siyəzən:'Siyazan',Şabran:'Shabran',Daşkəsən:'Dashkasan',
- Gədəbəy:'Gadabay',Zəngilan:'Zangilan',Qubadlı:'Gubadli',Cəbrayıl:'Jabrayil',Ordubad:'Ordubad',Culfa:'Julfa',Şərur:'Sharur'
-}));
+
 const placeStandIns={front_v:['Cenevrə','Geneva'],back_v:['Ankara','Ankara'],back_c:['Tehran','Tehran'],front_c:['Berlin','Berlin'],round_c:['London','London']};
-const placePattern=new RegExp('(^|[^\\p{L}\\p{M}])('+[...azPlaces.keys()].sort((a,b)=>b.length-a.length).join('|')+')(?=[\\p{L}\\p{M}]*)','gu');
+const placePattern=new RegExp('(^|[^\\p{L}\\p{M}])('+[...azPlaces.keys()].sort((a,b)=>b.length-a.length).join('|')+')([\\p{L}\\p{M}]*)','gu');
+// A prefix alone is ambiguous. In particular, Şəkildə means "in the
+// picture". Check a complete case or predicate ending before substitution.
+const placeSuffix=/^(?:(?:y?[aəıiuü]|n?[ıiuü]n|d[aə]n?|d[aə]k[ıi]|l[ıiuü]|y?l[aə])(?:y?[aə]m|s[aə]n|y?[ıiuü][qk]|s[ıiuü]n[ıiuü]z|d[ıiuü]r(?:l[aə]r)?)?|d[ıiuü]r)?$/u;
 function placeClass(name){
  const low=name.toLocaleLowerCase('az'),vowel=low.match(/[aəıioöuüe]/gu)?.at(-1),open=/[aəıioöuüe]$/u.test(low);
  if(!vowel||/[öü]/u.test(vowel))return null;
@@ -401,7 +398,7 @@ function placesIn(text){
  const used=new Set(),found=[];
  for(const match of text.matchAll(placePattern)){
   const name=match[2],kind=placeClass(name);
-  if(!kind||used.has(kind))continue;
+  if(!kind||used.has(kind)||!placeSuffix.test(match[3]))continue;
   const [standAz,standEn]=placeStandIns[kind];
   if(text.includes(standAz)||new RegExp('\\b'+standEn+'\\b','u').test(text))continue;
   used.add(kind);found.push({name,english:azPlaces.get(name),standAz,standEn,index:match.index+match[1].length});
@@ -585,7 +582,8 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   // Idioms and slang read as plain wording in the same tense and person (başımı itirdim: çaşıb qaldım).
   text=readAzerbaijaniIdioms(text).text;
   text=standInPlaces(standInNames(standInLaws(kinHomes(standInCaspian(reportedWishes(text))))));
- }else text=readEnglishIdioms(text);
+ }else text=readEnglishIdioms(inProse(text,explicitTimes));
+ text=prepareMeasurements(text,source);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{
@@ -624,6 +622,7 @@ function restoreActor(text,answer){
  return first.toLocaleLowerCase('az')===person+ending?first.slice(0,-ending.length)+answer.slice(first.length):answer;
 }
 export function restoreTerms(sourceText,target,source) {
+ target=restoreMeasurements(sourceText,target,source);
  if(source==='az'&&/(?:^|\s)vaxtında\s+(?:xəbər ver|çat|gəl|qayıt|göndər|bildir|de[mdy])/iu.test(sourceText)&&
     !/(?:^|\s)(?:indi|o vaxt|həmin vaxt)(?=\s|[.!?]|$)/iu.test(sourceText)){
   target=target.replace(/\b(?:right now|at the time)\b/iu,'in time');
@@ -926,8 +925,15 @@ export function restoreTerms(sourceText,target,source) {
   {const first=/^\s*(\p{L}+)(?=[\s,!.]|$)/u.exec(sourceText)?.[1]?.toLocaleLowerCase('az');
    if(first&&/[^\s](?:ma|mə)$/u.test(first)&&first.length>=5){const stem=first.slice(0,-2);
     if((knownAzForm(stem+'maq')||knownAzForm(stem+'mək'))&&!/^(?:alma|dolma|qazma|bəzmə|sürmə|əymə)$/u.test(first))target=target.replace(/^(?!Don['’]t|Do not|Never|No\b|Stop\b|Leave\b|Let\b|Quit\b|Stay\b|Keep\b|Avoid\b|Hands\b|Forget\b)(\p{Lu})(\p{Ll}+)\b/u,(m,a,b)=>"Don't "+a.toLowerCase()+b);}}
-  // Bakı is Baku, never Bangkok.
-  if(/(?:^|[^\p{L}])bakı/iu.test(sourceText)&&!/bangkok/iu.test(sourceText))target=target.replace(/\bBangkok\b/gu,'Baku');
+  // Do not replace a real second city when both appear in the source.
+  if(/(?:^|[^\p{L}])bakı(?:ya|da|dan|nın|nı|dakı|dadır)?(?!\p{L})/iu.test(sourceText)&&
+     !/bangkok|banqkok|buffalo|baffalo|bufalo/iu.test(sourceText)&&!/\bBaku\b/u.test(target)){
+   target=target.replace(/\b(?:Bangkok|Buffalo)\b/u,'Baku');
+  }
+  if(/^Şəkildə [^,.!?]+ var[.!]?$/iu.test(sourceText)&&/^There (?:is|are) /u.test(target)&&
+     !/\b(?:pictures?|photos?|images?|photographs?|illustrations?|paintings?|drawings?|shown|pictured)\b/iu.test(target)){
+   target=target.replace(/([.!]?)$/u,' in the picture$1');
+  }
   // A meeting moved to a new date has been rescheduled, even if we do
   // not know whether the date was moved forward or back.
   if (/(?:iclası|görüşü|tədbiri|dərsi|imtahanı|konserti|oyunu) (?:gələn|növbəti) (?:həftəyə|aya|ilə) keçiriblər/iu.test(sourceText)) {
@@ -939,6 +945,17 @@ export function restoreTerms(sourceText,target,source) {
   }
  } else {
   target=restoreActor(sourceText,target);
+  // The decoder sometimes separates an Azerbaijani suffix with a Turkish
+  // apostrophe. Check the original name before joining it, and keep a
+  // hyphen for initialisms. Preserve quotations, English possessives and URLs.
+  if(/[’']/u.test(target)){
+   const names=new Set(sourceText.match(/\p{Lu}\p{L}+/gu));
+   target=inProse(target,part=>part.replace(/(?<![\p{L}’'])(\p{Lu}\p{L}+)[’'](n?[ıiuü]n|y?[ıiuüəa]|d[əa](?:n|k[ıi])?|s[ıiuü])(?!\p{L})/gu,
+    (original,name,ending)=>{
+     if(!names.has(name)||sourceText.includes(original))return original;
+     return name+(/^\p{Lu}+$/u.test(name)?'-':'')+ending;
+    }));
+  }
   // A dialogue dash the source does not have goes.
   if(!/^\s*[-–—]/u.test(sourceText))target=target.replace(/^\s*[-–—]\s+/u,'');
   // Turkish yarın is sabah in Azerbaijani.
@@ -1016,7 +1033,7 @@ export function translationChecks(text,answer,source) {
  const notes=[];
  const figures=/\d{1,3}(?:[ \u00a0\u202f]\d{3}\b)+(?:[.,]\d+)?|\d+(?:[.,:]\d+)*/gu;
  const targetDigits=new Set((answer.match(figures)||[]).map(value=>value.replace(/\D/gu,'')));
- const sourceDigits=text.match(figures)||[];
+ const sourceDigits=(source==='en'?inProse(text,explicitTimes):text).match(figures)||[];
  const missing=[...new Set(sourceDigits.filter(value=>{
   const digits=value.replace(/\D/gu,'');
   return digits.length>=2 && !targetDigits.has(digits);
@@ -1084,7 +1101,7 @@ for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
  proposalReadings.en.set('what time shall we '+enVerb+suffix,azAnswer);
 }
 export function scheduleReading(text,source) {
- const clock=clockReading(text,source);
+ const clock=rescheduled(text,source)||clockReading(text,source);
  if(clock)return clock;
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));

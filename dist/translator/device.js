@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=ffd25a2d2e3a85e9';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=0c024eaecfaa3bbc';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -118,6 +118,9 @@ async function start(pack,progress,beam,compact=false) {
  }
  current = pack.from;currentBeam = beam;
 }
+// Keep one width for the active language, including reader selections.
+// Changing it reloads the pack. A failed start still uses the compact path.
+const defaultBeam=3;
 async function infer(texts,source,progress,beam,html=false) {
  const pack=await packFor(source);
 
@@ -149,7 +152,7 @@ export function translateSelection(text,{before,after},progress=()=>{}){
  const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  async function project(left,selected,right){
   const marked=escape(left)+'<em>'+escape(selected)+'</em>'+escape(right);
-  const [result]=await infer([marked],'az',progress,3,true);
+  const [result]=await infer([marked],'az',progress,defaultBeam,true);
   const pieces=Array.from(result.matchAll(/<em>([^<>]*)<\/em>/giu),m=>m[1].trim().replace(/^[,;:]\s*/u,'')).filter(Boolean);
   if(!pieces.length)return '';
   // A tag that swallowed the entire translation supplies no local alignment.
@@ -252,7 +255,7 @@ async function recoverPassage(input,answer,source,progress,beam) {
  const result=recovered.join(' ');
  return (brokenOutput(input,answer)||result.length>answer.length)&&!unusuallyShort(input,result,source)?result:null;
 }
-export function translateParts(texts,source,progress=()=>{},beam=3) {
+export function translateParts(texts,source,progress=()=>{},beam=defaultBeam) {
  const job = queue.then(async()=>{
   const translated=[];
   for (let i=0; i<texts.length; i+=12) {
@@ -396,8 +399,8 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=aefcaeea294fb5f2').catch(()=>null);
-export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
+const loadContext=()=>import('./context.js?v=7f3c06edca948f56').catch(()=>null);
+export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
  if(!context)return (await translateParts([text],source,progress,beam))[0];
@@ -441,7 +444,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=1c20402e5fb8607e');
+   const rules=await import('./rule-engine.js?v=32736e9ee517783b');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

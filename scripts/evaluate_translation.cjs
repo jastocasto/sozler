@@ -79,9 +79,9 @@ async function flores(page,directory,source,comparison) {
  const google=comparison?await read('google.'+target):null;
  if(google&&google.length!==inputs.length)throw Error('The comparator does not align with the references.');
  let ids=inputs.map((_,i)=>i);
- if(comparison==='--google-sample'){
+ if(comparison==='--google-sample'||comparison==='--google-holdout'){
   const hash=i=>createHash('sha256').update('sozler-dec02/'+i).digest('hex');
-  ids.sort((a,b)=>hash(a).localeCompare(hash(b)));ids=ids.slice(0,48).sort((a,b)=>a-b);
+  ids.sort((a,b)=>hash(a).localeCompare(hash(b)));ids=(comparison==='--google-sample'?ids.slice(0,48):ids.slice(48)).sort((a,b)=>a-b);
  }
  for (const i of ids) {
   const output=await translate(page,inputs[i],source);
@@ -158,7 +158,7 @@ async function run(){
     for(const source of ['en','az'])await coverageSample(page,floresDirectory,source);
     return;
    }
-   if(comparison&&!['--google-all','--google-sample'].includes(comparison))throw Error('Unknown comparison '+comparison);
+   if(comparison&&!['--google-all','--google-sample','--google-holdout'].includes(comparison))throw Error('Unknown comparison '+comparison);
    if(direction&&!['en','az'].includes(direction))throw Error('Use en or az as the source language.');
    for (const source of direction?[direction]:['en','az']) await flores(page,floresDirectory,source,comparison);
    return;

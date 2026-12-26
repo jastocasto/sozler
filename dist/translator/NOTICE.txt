@@ -45,3 +45,8 @@ https://creativecommons.org/licenses/by/2.0/fr/
 These sentences are translation memory and are excluded from independent evaluation.
 Other lexical and sentence material is sourced from the site's attributed
 dictionary, bilingual study lessons, and reviewed usage examples.
+
+World place names in world-places.js are derived from Unicode CLDR 47.0.0,
+cldr-localenames-full and cldr-dates-full (az and en). Unicode License v3.
+https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json
+See UNICODE-LICENSE.txt. Local city names use the site's Azerbaijani place list.
