@@ -399,7 +399,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=154d103a650c4803').catch(()=>null);
+const loadContext=()=>import('./context.js?v=12de2a7ea937d3ae').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -411,7 +411,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
  text=await spelling(text,source);
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const habit=await context.habitGrammarFor?.(text,source);
- const construction=async body=>context.reportFrame?.(body,source)||(await habit?.(body,source))||(await context.timeFrame?.(body,source))||
+ const construction=async body=>context.intervalFrame?.(body,source)||context.reportFrame?.(body,source)||(await habit?.(body,source))||(await context.timeFrame?.(body,source))||
   globalThis.SozEventReadings?.conditionFrame(body,source);
  let forms=null;
  if(source==='az'&&context.needsModalForms?.(text)){
@@ -444,7 +444,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=e0edf194e17b9284');
+   const rules=await import('./rule-engine.js?v=78951b341f312d48');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

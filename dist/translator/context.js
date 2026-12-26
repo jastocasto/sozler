@@ -1,3 +1,5 @@
+import {intervalReading,restoreInterval} from './interval-readings.js?v=e78a62ebde28dc28';
+export {intervalFrame} from './interval-readings.js?v=e78a62ebde28dc28';
 export {reportFrame} from './report-readings.js?v=43242d6f39cfd3dc';
 import {declinedPlace} from './location-checks.js?v=4f0919c883e85a9d';
 export {hasLocation,locationRetry} from './location-checks.js?v=4f0919c883e85a9d';
@@ -5,7 +7,7 @@ import {protectRecall,protectObligation} from './predicates.js?v=1789c04993844b9
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
 export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=2afa60caeb52b1d2';
-import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=2935848a2ac0ba29';
+import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=230b68ca9afc6281';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=0e646290ce26c60d';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b29de4eac75cdf2';
@@ -582,6 +584,36 @@ function standInCaspian(text){
  return text.replace(/(^|[^\p{L}])Xəzər dənizi(nin|nə|ndə|ndən|ni|n)?(?![\p{L}\p{M}])/gu,(_,start,ending='')=>start+'Qara dəniz'+caspianCases[ending]);
 }
 
+// Captions frequently omit the comma or the possessive ending on the
+// last member of a list. Only supply it in parallel "biri X, biri Y" lists.
+function clarifyLists(text){
+ return text.replace(/(?<!\p{L})(biri \p{L}+,? biri )(\p{L}+),? bir(?:i)? isə (?=\p{L}+(?:dır|dir|dur|dür)(?!\p{L}))/giu,
+  (_,lead,second)=>lead+(second==='amerikan'?'amerikalı':second)+', biri isə ');
+}
+
+// A country and a person from that country are distinct predicates.
+// Only repair a final predicative demonym, never "Canada", "Canadian law",
+// "the Canadian team" or a reference to a language.
+const nationalities=new Map([
+ ['canadian',['Kanadadır','kanadalıdır']],['american',['Amerikadır','amerikalıdır']],
+ ['australian',['Avstraliyadır','avstraliyalıdır']],['british',['Britaniyadır','britaniyalıdır']],
+ ['brazilian',['Braziliyadır','braziliyalıdır']],['indian',['Hindistandır','hindistanlıdır']],
+ ['italian',['İtaliyadır','italyandır']],['french',['Fransadır','fransızdır']],
+ ['german',['Almaniyadır','almandır']],['spanish',['İspaniyadır','ispandır']],
+ ['japanese',['Yaponiyadır','yapondur']],['chinese',['Çindir','çinlidir']],
+ ['georgian',['Gürcüstandır','gürcüdür']],['mexican',['Meksikadır','meksikalıdır']],
+ ['azerbaijani',['Azərbaycandır','azərbaycanlıdır']]
+]);
+function restoreNationality(text,answer){
+ const person=/(?:^|,? )(?:he|she|one|the other|another|the (?:first|second|third|fourth)) is ([a-z]+)[.!]?$/iu.exec(text);
+ if(!person||/[\x60@#:“”"]|\b(?:language|country|nation|team|company|government|city|car|book)s?\b/iu.test(text))return answer;
+ const rule=nationalities.get(person[1].toLowerCase());
+ if(!rule)return answer;
+ const [country,demonym]=rule;
+ return answer.replace(/((?:^| )(?:[Oo],?|[Bb]iri|digəri|birincisi|ikincisi|üçüncüsü|dördüncüsü)(?: isə)? )(\p{L}+)(?=[.!]?$)/u,
+  (all,lead,word)=>word===country?lead+demonym:all);
+}
+
 export function clarify(text,source,{inferQuestion=true}={}) {
  const locale=source==='az'?'az':'en';
  const rows=source==='az'?az:english;
@@ -590,6 +622,12 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   text=text.replace(/(^|[^\p{L}\p{M}])(müzakir|fəhr)(?=[ \t]+(?:elə[mydsr]|ed[əi]|et(?:mə|mi|di|sə|sin))[\p{L}\p{M}]*(?![\p{L}\p{M}]))/giu,
    (_,prefix,head)=>{const fixed=head.toLocaleLowerCase('az')==='fəhr'?'fəxr':'müzakirə';
     return prefix+(head[0]===head[0].toLocaleUpperCase('az')?fixed[0].toLocaleUpperCase('az')+fixed.slice(1):fixed);});
+  if(/biri /iu.test(text))text=inProse(text,clarifyLists);
+  // With an amount of money as the object this is paying rent. With a
+  // house as the object, kirayəyə vermək means letting it to a tenant.
+  if(/kirayəyə/iu.test(text))text=inProse(text,part=>part
+   .replace(/((?:gəliri(?:min|nin|mizin|nizin)|maaşı(?:mın|nın|mızın|nızın)|təqaüdü(?:mün|nün|müzün|nüzün)) (?:təxminən )?(?:yarısını|(?:üçdə|dörddə|beşdə) birini) kirayəyə )verir(əm|ik|sən|siniz|lər)?(?!\p{L})/giu,'$1xərcləyir$2')
+   .replace(/^(Mən |Biz |O,? |Onlar )?([Kk]irayəyə) ((?:ayda |ildə |həftədə )?\d+ manat) verir(əm|ik|lər)?([.!]?)$/u,'$1$2 $3 ödəyir$4$5'));
   text=clarifyClockTime(text);
   text=clarifyOffTargetThrow(text);
   if(inferQuestion)text=restoreQuestion(text);
@@ -638,8 +676,21 @@ function restoreActor(text,answer){
 }
 export function restoreTerms(sourceText,target,source) {
  target=restoreMeasurements(sourceText,target,source);
+ target=restoreInterval(sourceText,target,source);
  if(source==='az')target=protectRecall(sourceText,target);
  if(source==='en'){
+  target=restoreNationality(sourceText,target);
+  // In a quantified group "two out of five cannot ..." reports the
+  // subjects' ability. Keep the model's verb and use the same conjugation
+  // as the study cards. Impersonal "it is impossible to ..." stays intact.
+  if(/\b(?:one|two|three|four|five|six|seven|eight|nine|\d+) (?:out of |in )(?:every )?(?:\w+) (?:people|children|students|adults|workers|pupils|residents) (?:cannot|can['’]t) [a-z]+[.!]?$/iu.test(sourceText)&&
+     !/[,;:“”"\x60@#]/u.test(sourceText)){
+   target=target.replace(/ ((?:biri|ikisi|üçü|dördü|beşi|altısı|yeddisi|səkkizi|doqquzu) )(\p{L}+m[əa][kq]) mümkün deyil(?=[.!]?$)/u,
+    (all,group,verb)=>{
+     const row=fromAz(verb,'v');
+     return row?' '+group+verbs.make(profile(row),'ability_present',2,true):all;
+    });
+  }
   target=protectObligation(sourceText,target,fromAz);
   // A dropped negative on the final ability verb reverses the assertion.
   // Only restore a single unambiguous perfect, never a reported contrast.
@@ -1135,7 +1186,7 @@ for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
  proposalReadings.en.set('what time shall we '+enVerb+suffix,azAnswer);
 }
 export function scheduleReading(text,source) {
- const clock=rescheduled(text,source)||clockReading(text,source);
+ const clock=rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
  if(clock)return clock;
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));

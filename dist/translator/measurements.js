@@ -42,7 +42,17 @@ function manatAmounts(input,answer){
 
 export function restoreMeasurements(input,answer,source){
  if(!/\d/u.test(input))return answer;
- if(source==='az')answer=manatAmounts(input,answer);
+ if(source==='az'){
+  answer=manatAmounts(input,answer);
+  // An explicit payment towards rent can lose its purpose even when
+  // the amount survives. Never infer renting from the currency or a home.
+  const rent=/^(?:mən |biz |o,? |onlar )?kirayəyə (?:(ayda|ildə|həftədə) )?(\d+) manat (?:verir|ödəyir)(?:əm|ik|lər)?[.!]?$/iu.exec(input);
+  if(rent){
+   const rate=({ayda:'month',ildə:'year',həftədə:'week'})[rent[1]];
+   answer=answer.replace(/^((?:I|We|They) pay|(?:He|She) pays) (\d+) manats?(?: (?:a|per) (month|year|week))?(?=[.!]?$)/u,
+    (all,actor,amount,frequency)=>amount===rent[2]&&frequency===rate?all+' in rent':all);
+  }
+ }
  return inProse(answer,part=>{
   if(/\d\s*AZN/u.test(input))part=part.replace(/(\d)AZN\b/gu,'$1 AZN');
   if(/\d\s*°\s*[CF]/iu.test(input))part=part.replace(/(\d)\s*°\s*([CF])(?=[-\s.,!?;:]|$)/gu,'$1 °$2');

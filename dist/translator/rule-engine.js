@@ -3,7 +3,7 @@ import {locationReading} from './location-readings.js?v=b32eec09948321ac';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=154d103a650c4803';
+import * as context from './context.js?v=12de2a7ea937d3ae';
 import {exampleReading} from './example-transfer.js?v=ff81bd7c8babac68';
 import {spelling,nativeCodeSwitch} from './text-normalization.js?v=6f6346a584fa3790';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
@@ -34,6 +34,8 @@ function splitSentences(text,lang){
 }
 async function frameFor(s,lang,conversation){
  if(conversation?.input)return conversation;
+ const recurring=context.intervalFrame(s,lang);
+ if(recurring)return recurring;
  const habit=await context.habitGrammarFor(s,lang);
  const timed=await context.timeFrame(s,lang);
  if(timed?.input)return timed;

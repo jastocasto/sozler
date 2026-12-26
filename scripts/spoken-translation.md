@@ -421,3 +421,89 @@ higher sentence-level chrF++ of the two using the development reference and
 breaking ties in favor of width three gave corpus scores of 50.66 and 43.31.
 Those are retrospective scores, unavailable in the app. The two settings
 offer little diversity. There is no reference-based selection at runtime.
+
+## Frequency, actions and people
+
+*Həftəaşırı* and *iki həftədən bir* describe alternate weeks. *Həftədə
+iki dəfə* describes two events in one week. In a past weather description
+such as *Hər iki gün yağış yağdı*, *hər iki gün* refers to both days.
+An explicit range such as *bir gündən bir həftəyə qədər* does not indicate
+a schedule.
+
+The translator reads direct instructions and reported instructions separately.
+For an open sentence, it first tries the original. If that loses a recognized
+interval, it can retry with a simple frequency, then replace a single matching
+time expression. If the retry loses the marker, repeats it, changes digits or
+has a conflicting time expression, the first translation stays in place.
+The app also handles contrasts between two schedules in different word orders.
+These rules cannot guarantee a correct translation of an unfamiliar instruction.
+
+The 32 checks below are development examples. Each one checks for the
+intended expression of time together with a key part of the event. They do
+not assess all other words in the sentence. The test accepts both capital
+and lowercase Azerbaijani dotted I. The same checks run against both builds.
+
+| Schedule checks | Before (564a39efe) | After |
+| --- | ---: | ---: |
+| Azerbaijani → English | 6/16 | 16/16 |
+| English → Azerbaijani | 4/16 | 16/16 |
+
+~~~sh
+node tests/translation-intervals.cjs
+node scripts/evaluate_translation_intervals.cjs "$URL" "$CHROMIUM" > timing.jsonl
+~~~
+
+Other changes distinguish a nationality from a country in a predicate
+and money paid for rent from a property offered for rent. The form for
+inability in expressions like *hər beş uşaqdan ikisi üzə bilmir* comes
+from the verb conjugator used by the study screens.
+
+### Mixed speech experiment
+
+The [Azerbaijani TED captions](https://github.com/ajinkyakulkarni14/TED-Multilingual-Parallel-Corpus/blob/53a9087f62daa95840fc81f42d47dec18702e1f3/Monolingual_data/Azerbaijani.txt)
+and [original English talks](https://github.com/cristiandlahoz/data-extraction-TED-Talks-transcripts-for-NLP/blob/3665805debdfc271d1f10b00a268363f87f06697/ted_talks_en.csv)
+are separate archives. The local model produced retrieval keys for
+9,571 caption sentences. The aligner looked for ordered matches within
+the original talks and checked length, figures, negation, punctuation
+and Azerbaijani vocabulary. It kept 1,472 pairs across 62 talks.
+These are automatic alignments. The training pairs used the published
+text on each side. Model-generated retrieval keys were excluded.
+
+The experiment mixed these pairs with the January interview, held
+out entire talks and groups of interview turns, removed cross-split
+repetitions and capped each side at 96 subword pieces. This left 2,011
+pairs to fit and 374 to check. One pass adjusted 18,432 normalization
+parameters per direction in a local copy. A lower next-token loss on
+the held-out speech does not guarantee better generated translations.
+The following scores measure complete passages in a disposable copy of
+the raw browser decoder on separate FLORES **development** inputs.
+
+| From | Set | Original | Adapted | Paired 95% interval for change |
+| --- | --- | ---: | ---: | ---: |
+| Azerbaijani | Pilot, 240 | 50.353 | 50.644 | −0.205 to +0.793 |
+| English | Pilot, 240 | 43.148 | 43.580 | −0.016 to +0.929 |
+| Azerbaijani | Confirmation, 180 | 50.600 | 50.462 | −0.656 to +0.409 |
+| English | Confirmation, 180 | 43.366 | 43.214 | −0.671 to +0.359 |
+
+Both initial gains disappeared on the disjoint development sample.
+The app retains the original neural parameters. No captions, generated
+drafts or experimental weights ship with it. No FLORES inputs,
+references or comparator translations entered training.
+
+### Browser validation
+
+In an additional 20 independently written sentences, a manual check
+found the intended schedule in all 20. Several results still missed a
+different detail. For example, the English verbs for walking and driving
+sometimes became plain movement, and a museum display became a screen.
+This was a check of timing only. The additional examples stayed separate
+from training.
+
+The fixed comparison uses the original language packs and the app's
+processing. The score did not change in either direction. The full
+separate comparison remains reserved until both sample targets are met.
+
+| Fixed sample of 48 per direction | Sözlər chrF++ | Archived Google | Paired 95% difference |
+| --- | ---: | ---: | ---: |
+| Azerbaijani → English | 52.02 | 57.20 | −8.43 to −2.20 |
+| English → Azerbaijani | 43.18 | 45.00 | −3.30 to −0.30 |
