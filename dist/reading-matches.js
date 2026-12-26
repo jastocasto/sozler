@@ -1239,7 +1239,8 @@ function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
  const lesson=root.SozLessonLinks?.match(raw,'az')||root.SozLessonLinks?.match(raw,'en');
  if(lesson)return lesson;
- const event=()=>root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en')||
+ const event=()=>root.SozOutcomeReadings?.read(raw,'az')||root.SozOutcomeReadings?.read(raw,'en')||
+  root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en')||
   root.SozRecallReadings?.recallReading(raw,'az')||root.SozRecallReadings?.recallReading(raw,'en')||
   root.SozObligationReadings?.obligationReading(raw,'az')||root.SozObligationReadings?.obligationReading(raw,'en');
  if(raw.length>110)return event();

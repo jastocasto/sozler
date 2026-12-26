@@ -1,22 +1,23 @@
+import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
 import {restoreJourneyMode} from './journeys.js?v=f947b6f364aa54f8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=e78a62ebde28dc28';
 export {intervalFrame} from './interval-readings.js?v=e78a62ebde28dc28';
-export {reportFrame} from './report-readings.js?v=43242d6f39cfd3dc';
-import {declinedPlace} from './location-checks.js?v=e7e4b3c5675e443b';
-export {hasLocation,locationRetry} from './location-checks.js?v=e7e4b3c5675e443b';
-import {protectRecall,protectObligation} from './predicates.js?v=1789c04993844b9c';
+export {reportFrame} from './report-readings.js?v=e3daad8bac9c00eb';
+import {declinedPlace} from './location-checks.js?v=8a40ee9c547ae2da';
+export {hasLocation,locationRetry} from './location-checks.js?v=8a40ee9c547ae2da';
+import {protectRecall,protectObligation} from './predicates.js?v=b2adeca1f2c29f67';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=ce7a08f60ca7271a';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=c20800847e30dc02';
 import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=230b68ca9afc6281';
-import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=0e646290ce26c60d';
+import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=6512474e93d2f475';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b29de4eac75cdf2';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=ca6baf9d69a4aab3';
-import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
+import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=69f10e9b58afa708';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -637,7 +638,7 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   text=readAzerbaijaniIdioms(text).text;
   text=standInPlaces(standInNames(standInLaws(kinHomes(standInCaspian(reportedWishes(text))))));
  }else text=readEnglishIdioms(inProse(text,explicitTimes));
- text=prepareMeasurements(text,source);
+ text=prepareMeasurements(clarifyDates(text,source),source);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{
@@ -679,6 +680,7 @@ export function restoreTerms(sourceText,target,source) {
  target=restoreMeasurements(sourceText,target,source);
  target=restoreInterval(sourceText,target,source);
  target=restoreJourneyMode(sourceText,target,source);
+ target=globalThis.SozOutcomeReadings.protectGoal(sourceText,target,source);
  if(source==='az')target=protectRecall(sourceText,target);
  if(source==='en'){
   target=restoreNationality(sourceText,target);

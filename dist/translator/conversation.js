@@ -1,4 +1,4 @@
-import {everyday,readMessage} from './everyday.js?v=dd8486c9d241ae27';
+import {everyday,readMessage} from './everyday.js?v=5d179e8344d7795d';
 export {everyday,readMessage};
 // Keep the original message boundaries and emoji outside the neural decoder.
 // “))” is a smile in chat, but can also close two real parentheses.
@@ -144,9 +144,32 @@ function nitoReading(line){
  return null;
 }
 
+// Keep a fully understood result when the reason is a free-form clause.
+// Do not split at a bare "because of", an embedded quotation or a question.
+function resultWithReason(text,source){
+ if(!/ (?:because|çünki) /iu.test(text)||/[?\n;“”«»"\x60@#]|https?:\/\/|[.!]\s+\S/u.test(text))return;
+ const fromAz=source==='az';
+ const m=(fromAz?/^(.{1,130}?),? çünki (.+)$/iu:/^(.{1,130}?),? because (?!of\b)(.+)$/iu).exec(text);
+ if(!m||m[2].length>190||m[2].split(/\s+/u).length<2)return;
+ const result=globalThis.SozOutcomeReadings.read(m[1],source);
+ if(!result||/[?]$/u.test(result.az+result.en))return;
+ const start=fromAz?result.en+' because ':result.az+', çünki ';
+ const end=m[2].match(/[.!]+$/u)?.[0]||'';
+ const render=answer=>{
+  const lower=fromAz?/^(We|You|They|He|She|It|The|My|There|Our|Your|His|Her|Their|This|That|No|Nobody|An?|Today|Yesterday|Tomorrow)(?=\b|['’])/u:
+   /^(Mən|Sən|O|Biz|Siz|Onlar|Bu|Həmin|Heç|Dünən|Sabah|Mənim|Onun|Bizim|Hava|Yol)(?=[\s,])/u;
+  const clause=answer.trim().replace(lower,w=>w.toLocaleLowerCase(fromAz?'en':'az'));
+  return start+clause.replace(/[.!]+$/u,'')+end;
+ };
+ const other=everyday(m[2],source);
+ return other?{answer:render(fromAz?other.en:other.az)}:{input:m[2],render};
+}
+
 export function chatClause(text,source){
  const pattern=everyday(text,source);
  if(pattern)return {answer:source==='az'?pattern.en:pattern.az};
+ const causal=resultWithReason(text,source);
+ if(causal)return causal;
  if(source==='en')return communityTitle(text);
  const line=text.trim();
  if(/n[iİ]to/iu.test(line)){

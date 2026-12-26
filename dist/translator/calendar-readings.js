@@ -1,0 +1,93 @@
+// A day in a month is a possessed number. Keep its suffix attached
+// (iyunun birində = on June 1) before the decoder can drop a place value.
+import '../time-language.js?v=5a9d77413a113ee0';
+const {months,hourForm,monthForm}=globalThis.SozTimeLanguage;
+const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const limits=[31,29,31,30,31,30,31,31,30,31,30,31];
+const ordinals=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh',
+ 'twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth'];
+for(let i=1;i<=9;i++)ordinals.push('twenty-'+ordinals[i]);
+ordinals.push('thirtieth','thirty-first');
+const endings=n=>n>10&&n<14?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th';
+const genitives=months.map((_,i)=>monthForm(i));
+const forms=new Map(),numbers=new Map();
+for(let n=1;n<=31;n++){
+ const day=hourForm(n,'possessive'),a=/[ıu]$/u.test(day)?'a':'ə';
+ for(const [suffix,short] of [['nd'+a,'d'+a],['nd'+a+'n','d'+a+'n'],['n'+a,'n'+a],['n'+a+'dək','n'+a+'dək']]){
+  forms.set(day+suffix,{n,digits:n+'-'+short});
+ }
+ numbers.set(day,n);
+ numbers.set(day+'d'+day.at(-1)+'r',n);
+}
+const alphabetic=items=>[...items].sort((a,b)=>b.length-a.length).join('|');
+const boundary='(?![\\p{L}\\p{M}\\d_-])';
+const azDate=new RegExp('(?<![\\p{L}\\d_-])('+alphabetic(genitives).replaceAll('i','[iİ]')+') ('+alphabetic(forms.keys()).replaceAll('i','[iİ]')+')'+boundary,'giu');
+const wordDay='('+alphabetic(ordinals.slice(1)).replaceAll('-','[- ]')+')';
+const enDate=new RegExp('\\bthe '+wordDay+' of ('+names.join('|')+')'+boundary,'giu');
+const enSuffix=new RegExp('\\b('+names.join('|')+') ([1-9]|[12]\\d|3[01])(st|nd|rd|th)'+boundary,'gu');
+const dayOf=s=>ordinals.indexOf(s.toLowerCase().replaceAll(' ','-'));
+const safe=text=>!/[“”«»"\x60@#<>]|https?:\/\/|\bwww\./iu.test(text);
+function valid(n,i,year){
+ if(n<1||n>limits[i]||i<0)return false;
+ if(n!==29||i!==1||!year)return true;
+ return year%4===0&&(year%100!==0||year%400===0);
+}
+export function clarifyDates(text,lang){
+ if(!safe(text))return text;
+ if(lang==='az')return text.replace(azDate,(all,month,form,at)=>{
+  const i=genitives.indexOf(month.toLocaleLowerCase('az'));
+  const day=forms.get(form.toLocaleLowerCase('az'));
+  const year=text.slice(0,at).match(/(\d{4})-c[ıiuü] il $/u)?.[1];
+  return day&&valid(day.n,i,year)?month+' '+day.digits:all;
+ });
+ const index=s=>names.findIndex(w=>w.toLowerCase()===s.toLowerCase());
+ const yearAt=(input,end)=>input.slice(end).match(/^,? (\d{4})\b/u)?.[1];
+ // The Fifth of May can be a date. “The first of May's books” is not.
+ const normalized=text.replace(enDate,(all,word,month,at)=>{
+  if(/^['’]/u.test(text.slice(at+all.length)))return all;
+  const n=dayOf(word),i=index(month);
+  return valid(n,i,yearAt(text,at+all.length))?names[i]+' '+n:all;
+ });
+ return normalized.replace(enSuffix,(all,month,day,suffix,at)=>{
+  const n=+day;
+  return valid(n,index(month),yearAt(normalized,at+all.length))&&endings(n)===suffix?month+' '+day:all;
+ });
+}
+const when=[['bu gün','today','is'],['dünən','yesterday','was'],['sabah','tomorrow','is']];
+const cap=(word,l)=>word[0].toLocaleUpperCase(l)+word.slice(1);
+const azDay=n=>hourForm(n,'possessive');
+const azLabel=(n,past)=>azDay(n)+(past?' idi':'d'+azDay(n).at(-1)+'r');
+const enLabel=n=>n+endings(n);
+function readDay(body,lang){
+ const key=body.toLocaleLowerCase(lang).replaceAll('’',"'");
+ if(lang==='az'?/^(?:bu gün )?ayın neçəsidir$/u.test(key):
+  /^(?:what(?: is|'s) (?:today's date|the date today)|what date is it(?: today)?)$/u.test(key))
+  return {az:'bu gün ayın neçəsidir',en:"what is today's date",ask:true};
+ for(const [az,en,verb] of when){
+  if(lang==='az'&&key.startsWith(az+' ')){
+   const part=key.slice(az.length+1),gap=part.indexOf(' ');
+   const month=part.slice(0,gap),i=genitives.indexOf(month),label=part.slice(gap+1);
+   if(gap<1||i<0&&month!=='ayın')continue;
+   const n=numbers.get(label.replace(/ idi$/u,''));
+   if(!n||month!=='ayın'&&!valid(n,i)||![azLabel(n,verb==='was'),azDay(n)].includes(label))continue;
+   return {az:key,en:en+' '+verb+' '+(i<0?'the '+enLabel(n):names[i]+' '+n)};
+  }
+  if(lang==='en'&&key.startsWith(en+' '+verb+' ')){
+   const part=clarifyDates(body,'en').slice(en.length+verb.length+2);
+   const m=/^([a-z]+) (\d{1,2})$/iu.exec(part);
+   if(!m)continue;
+   const n=+m[2],i=names.findIndex(name=>name.toLowerCase()===m[1].toLowerCase());
+   if(!valid(n,i))continue;
+   return {az:az+' '+genitives[i]+' '+azLabel(n,verb==='was'),en:body};
+  }
+ }
+}
+export function calendarReading(text,lang){
+ if(!text||text.length>90||!safe(text))return;
+ const raw=text.trim().normalize('NFC'),end=raw.match(/[.!?…]+$/u)?.[0]||'';
+ const body=raw.slice(0,raw.length-end.length);
+ const pair=readDay(body,lang);
+ if(!pair||!pair.ask&&end.includes('?'))return;
+ const punctuation=pair.ask?'?':end;
+ return {az:cap(pair.az,'az')+punctuation,en:cap(pair.en,'en')+punctuation,word:'tarix'};
+}

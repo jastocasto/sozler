@@ -28,6 +28,10 @@ function ending(word,form) {
   case 'ordinal':return (vowelFinal?'':high)+'nc'+high;
  }
 }
+function monthForm(index) {
+ const month=months[index];
+ return month+ending(month,'genitive');
+}
 function hourForm(hour,form,digits=false) {
  const word=numberWords(hour);
  return (digits?hour+'-':word)+ending(word,form);
@@ -57,9 +61,9 @@ function dateReading(iso) {
  const date=new Date(iso+'T00:00:00Z');
  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==iso)return null;
  const month=months[date.getUTCMonth()],day=numberWords(date.getUTCDate()),year=numberWords(date.getUTCFullYear());
- const full=year+ending(year,'ordinal')+' il '+month+ending(month,'genitive')+' '+day+ending(day,'possessive');
+ const full=year+ending(year,'ordinal')+' il '+monthForm(date.getUTCMonth())+' '+day+ending(day,'possessive');
  return {words:full[0].toLocaleUpperCase('az')+full.slice(1),digits:iso.split('-').reverse().join('.'),
   weekday:weekdays[date.getUTCDay()],month,day:date.getUTCDate()};
 }
-root.SozTimeLanguage={numberWords,hourForm,parseTime,timeReading,dateReading,months,weekdays};
+root.SozTimeLanguage={numberWords,hourForm,monthForm,parseTime,timeReading,dateReading,months,weekdays};
 })(typeof window!=='undefined'?window:globalThis);

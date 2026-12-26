@@ -583,3 +583,97 @@ direction. Both shorter and longer passages showed a deficit.
 After the journey changes, the unchanged fixed 48-per-direction sample
 again measured 52.02 against 57.20 into English and 43.18 against 45.00
 into Azerbaijani. The separate test confirmation remains reserved.
+
+## Score lines, missed activities, shifts and calendar dates
+
+The dictionary and translator now check the object and the verb together.
+For example, *iki qol buraxdıq* says that we conceded two goals, whereas
+*iki qol vurduq* says that we scored them. *Məşqi buraxdıq* says we missed
+practice. A score and a margin are different quantities, so the rule for
+“lost by three points” does not apply to “lost three points”. Both clauses
+must be understood before the coordinated reading can take over. The same
+search can bring up a relevant sense for *qol*, *buraxmaq*, *xal* or
+*növbə* in the dictionary. Existing personal definitions keep priority.
+
+The primary and secondary meanings are linked to the 2006 explanatory
+and school bilingual dictionaries in the ranked audit and sense files.
+For the sports use of *buraxmaq*, the two reports on lines
+[641](https://github.com/NijatZeynalov/Federated-Learning-for-News-Categorization/blob/ece3d7aa368b3f9c112e403e65f9cddd72436f23/data/client_1.csv#L641)
+and [3328](https://github.com/NijatZeynalov/Federated-Learning-for-News-Categorization/blob/ece3d7aa368b3f9c112e403e65f9cddd72436f23/data/client_1.csv#L3328)
+illustrate how a team concedes a goal. The entries use original teaching
+examples. The four primary comparisons are tied to their exact wording.
+
+Calendar expressions use the date lesson's month and number endings.
+The translator checks the month length, and leap years when supplied,
+before giving the decoder a numeric version of a day written in words.
+This helps it keep the day and the month in sentences with other verbs.
+
+On 40 authored development checks the previous browser build passed
+2/20 from Azerbaijani and 12/20 from English. The revised build passed
+20/20 each way. These checks cover selected meanings, names and dates in
+the examples used to develop the rules. They do not measure performance
+on unfamiliar prose. Reproduce the checks with a local server serving dist.
+
+~~~sh
+node scripts/evaluate_translation_outcomes.cjs "$URL" "$CHROMIUM"
+node tests/translation-outcomes.cjs
+node tests/context-search.cjs
+~~~
+
+### Back-translation experiment
+
+As an independent experiment, the reverse language pack drafted a source
+for 1,664 published sentences per language. Originals were sampled at most
+once per article, using the same Azerbaijani news archive and a
+[collection of English BBC articles](https://github.com/suraj-deshmukh/BBC-Dataset-News-Classification/tree/e337a35e552c65d996343f80e6403afad9367b3c).
+Filtering checked numbers, length, script, punctuation and repetition.
+The 1,502 English targets and 1,529 Azerbaijani targets that remained
+were each mixed with the same 360 training pairs from the spoken
+material above. The 374 held-out speech pairs were kept separate.
+All generated text was on the input side. No benchmark inputs, references
+or competing translations were used to fit either candidate.
+
+The experiment updated 18,432 normalization parameters per direction
+for one pass, using AdamW at 0.00036 with a squared distance penalty
+of 0.01 from the initial parameters. As above, a disposable browser
+ran each raw decoder on the two development sets. Intervals use 2,000
+paired resamples of the same passages, seed 89237354.
+
+| From | Development set | Original chrF++ | Candidate | Paired 95% change |
+| --- | --- | ---: | ---: | ---: |
+| Azerbaijani | 240 | 50.353 | 50.262 | −0.482 to +0.316 |
+| Azerbaijani | 180 | 50.600 | 50.135 | −1.062 to +0.109 |
+| Azerbaijani | Combined 420 | 50.455 | 50.209 | −0.600 to +0.103 |
+| English | 240 | 43.148 | 43.488 | −0.052 to +0.743 |
+| English | 180 | 43.366 | 43.424 | −0.438 to +0.586 |
+| English | Combined 420 | 43.237 | 43.462 | −0.070 to +0.522 |
+
+The Azerbaijani → English candidate fell behind on both sets.
+The gain in the opposite direction was small enough to be consistent
+with chance. Neither candidate, source collection nor generated text is
+included in the site. It still uses the original language packs.
+
+A separate trial chose among the unchanged pack, the earlier speech
+candidate and the news candidate by agreement alone. It selected the
+translation with the highest sum of pairwise sentence chrF++ in both
+directions, breaking ties in favor of the original. References entered
+only after selection. The pilot improved from 50.353 to 50.553 into
+English and from 43.148 to 43.658 into Azerbaijani. Both confirmation
+scores slipped, from 50.600 to 50.566 and from 43.366 to 43.292.
+The app therefore runs a single unmodified pack in each direction.
+
+An additional set of 32 development sentences exposed missing details
+in longer contexts. In a single unambiguous goal statement, the translator
+can now correct a reversed scoring verb while retaining the surrounding
+wording and inflection. With a recognized result followed by *çünki*
+or “because”, the reason can still be translated freely. These changes
+do not cover all longer sentences. For example, a night shift can still
+lose the night-time detail, and a message about teammates being concerned
+can reverse who is worried about whom. These were qualitative checks.
+
+The app passed 24/24 planning checks, 18/20 additional planning checks
+and 38/38 core meaning checks. The two additional planning misses remain.
+The fixed sample of 48 per direction was unchanged at 52.02 vs 57.20
+for Azerbaijani → English and 43.18 vs 45.00 for English → Azerbaijani.
+The comparator is the archived Google output. The full, separate test
+remains reserved until both sample thresholds are met.
