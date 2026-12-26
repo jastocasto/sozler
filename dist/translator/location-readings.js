@@ -19,7 +19,11 @@ const extras=[
  ['Vyana','Vienna'],['Münhen','Munich'],['Tokio','Tokyo'],['Pekin','Beijing'],['Tehran','Tehran'],
  ['İrəvan','Yerevan'],['Cenevrə','Geneva'],['Toronto','Toronto'],['Helsinki','Helsinki'],
  ['Ankara','Ankara'],['Nyu-York','New York'],['Vaşinqton','Washington'],['Barselona','Barcelona'],
- ['ABŞ','the United States'],['İzmir','Izmir'],['Türkiyə','Turkey'],['Qəzza','Gaza']
+ ['ABŞ','the United States'],['İzmir','Izmir'],['Türkiyə','Turkey'],['Qəzza','Gaza'],
+ ['Fələstin','Palestine'],['Varşava','Warsaw'],['İngiltərə','England'],
+ ['Cənubi Koreya','South Korea'],['Şimali Koreya','North Korea'],
+ ['Cənubi Afrika','South Africa'],['Yeni Zelandiya','New Zealand'],
+ ['San-Fransisko','San Francisco'],['Sankt-Peterburq','Saint Petersburg']
 ];
 const times=[
  ['bu gün','today'],['sabah','tomorrow'],['dünən','yesterday'],['indi','now'],['bu axşam','tonight'],
@@ -41,6 +45,8 @@ const places=new Map([...worldPlaces,...azPlaces,...extras]);
 // The CLDR time-zone label Qəza is also the common noun "accident".
 // Keep only the unambiguous double-z spelling for the city.
 places.delete('Qəza');
+// Also used to verify inflected place names in full translations.
+export const locationForms=[];
 const english=new Map(),declined=new Map(),bare=new Map();
 function unique(map,key,value){
  if(!map.has(key))map.set(key,value);
@@ -51,6 +57,7 @@ for(const [az,en] of places){
  const stem=az==='ABŞ'?az+'-':az;
  const to=stem+(/[aıouəeiöü]$/u.test(az)?'y':'')+A;
  const place={az,en,to,at:stem+'d'+A,from:stem+'d'+A+'n'};
+ locationForms.push(place);
  for(const role of ['to','from','at'])unique(declined,fold(place[role]),{...place,role});
  unique(english,enKey(en),place);
  unique(bare,fold(az),place);

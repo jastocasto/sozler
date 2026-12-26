@@ -1,7 +1,10 @@
+export {reportFrame} from './report-readings.js?v=43242d6f39cfd3dc';
+import {declinedPlace} from './location-checks.js?v=4f0919c883e85a9d';
+export {hasLocation,locationRetry} from './location-checks.js?v=4f0919c883e85a9d';
 import {protectRecall,protectObligation} from './predicates.js?v=1789c04993844b9c';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=29fd11edbbb67c14';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=2afa60caeb52b1d2';
 import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=2935848a2ac0ba29';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=0e646290ce26c60d';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
@@ -459,6 +462,12 @@ function splitName(word){
  }
  return best;
 }
+// Günəş can be someone's name, a source of power, or the Sun. Prefer
+// the ordinary reading only with an astronomical or energy cue.
+function solarContext(after,before){
+ return /^\s+(?:sistem|tutul|şüa|enerji|batareya|panel|işığ|işıq|istili|ətrafında|doğ(?:ur|du|ma|acaq)|bat(?:ır|dı|ma|acaq)|çıx(?:ır|dı|ma|acaq)|saat neçədə (?:bat|doğ|çıx))/u.test(after)||
+  /(?:^|\s)(?:Yer|planetlər|Ay) (?:və )?$/u.test(before);
+}
 // The first name of each kind, in source order, with its stand-in.
 function namesIn(text){
  const used=new Set(),found=[];
@@ -477,6 +486,11 @@ function namesIn(text){
   const pure=!fromAz(stemLow)&&!wordyNames.has(stemLow)&&!/(?:stan|iya|ya)$/u.test(stemLow)&&(commonNames.has(stemLow)||!knownAzForm(wordLow));
   // A name called out before a comma, with "you" in the rest (Hikmət, dəli olmusan?).
   const vocative=opening&&wordLow===stemLow&&personalNames.has(stemLow)&&!calledWords.has(stemLow)&&/^,\s/u.test(after)&&/(?:san|sən|sınız|siniz|sunuz|sünüz|\?)/u.test(after.split(/[.!]/u)[0]);
+  if(!titled&&!vocative&&declinedPlace(word))continue;
+  if(!titled&&!vocative&&stemLow==='israil'&&
+     (/^\s+(?:nümayəndə|sərhəd|ordusu|dövlət|hökumət|prezident|parlament|ərazisi|paytaxt|baş naziri|xarici işlər)/u.test(after)||
+      /(?:^|\s)Fələstin (?:və|ilə) $/u.test(before)||/^\s+(?:və|ilə) Fələstin/u.test(after)))continue;
+  if(!titled&&!vocative&&stemLow==='günəş'&&solarContext(after,before))continue;
   if(!titled&&!vocative&&!pure&&((opening&&!openingNames.has(stemLow))||!wordNames.has(stemLow)||nextTitle))continue;
   const kind=nameClass(parts.stem);
   if(!kind)continue;
@@ -625,12 +639,29 @@ function restoreActor(text,answer){
 export function restoreTerms(sourceText,target,source) {
  target=restoreMeasurements(sourceText,target,source);
  if(source==='az')target=protectRecall(sourceText,target);
- if(source==='en')target=protectObligation(sourceText,target,fromAz);
+ if(source==='en'){
+  target=protectObligation(sourceText,target,fromAz);
+  // A dropped negative on the final ability verb reverses the assertion.
+  // Only restore a single unambiguous perfect, never a reported contrast.
+  if(/\b(?:have|has)(?:(?: not|n['’]t)(?: yet)? been able| been unable) to\b/iu.test(sourceText)&&
+     !/[.]\s|[,;:“”"!?]|\b(?:and|but|or|if|although|unless|said|think|that|who|which|whether|because|never|no)\b/iu.test(sourceText)&&
+     !/(?:^|\s)(?:heç|deyil|yox|bilmə|bilmir)/iu.test(target)){
+   target=target.replace(/(\p{L}+[aə] bil)(ib(?:lər|sən|siniz)?|miş(?:əm|ik|sən|siniz|dir|lər)?)([.…]*)$/u,
+    (_,stem,end,stop)=>stem+(end.startsWith('ib')?'məy':'mə')+end+stop);
+  }
+ }
  if(source==='az'&&/(?:^|\s)vaxtında\s+(?:xəbər ver|çat|gəl|qayıt|göndər|bildir|de[mdy])/iu.test(sourceText)&&
     !/(?:^|\s)(?:indi|o vaxt|həmin vaxt)(?=\s|[.!?]|$)/iu.test(sourceText)){
   target=target.replace(/\b(?:right now|at the time)\b/iu,'in time');
  }
  if (source==='az') {
+  if(/(?:^|\s)məlumat(?:[ıiauə]\p{L}*|lar\p{L}*)?(?!\p{L})/iu.test(sourceText)){
+   target=target.replace(/(^|[^\p{L}])([Aa])n? ((?:new |additional |useful |important |interesting )?)information(?=[.,!?…;:]|$| (?:on|about|regarding|from|concerning|related to|to|for|with|as|in|and|that|by|which)\b)/gu,
+    (_,prefix,a,adj)=>prefix+(a==='A'?'S':'s')+'ome '+adj+'information');
+  }
+  if(/(?:^|\s)hava (?:əsasən |tamamilə )?açıq/iu.test(sourceText)){
+   target=target.replace(/\b(weather (?:is|was|will be|would be|has been|had been|stays?|remains?) (?:mostly |mainly |completely )?)open\b/giu,'$1clear');
+  }
   // Növbədə gözləmək locates the waiting person in a queue. A direct
   // object such as növbəti avtobusu names what they are waiting for.
   if(/(?:^|\s)növbədə gözlə/iu.test(sourceText)&&!/(?:növbəti|sonrakı|[,;:])/iu.test(sourceText)){

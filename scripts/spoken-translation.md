@@ -368,3 +368,56 @@ Compute corpus chrF++ with SacreBLEU, word order 2, using the output and
 reference fields for each run. The raw runner verifies each model digest before
 adjusting a private memory buffer in a disposable browser. It never writes
 the model back or loads the site's saved study data.
+
+## Place names and reported events
+
+The translator checks the grammatical role of a place in longer sentences.
+A missing location can trigger one repeat translation using a familiar location
+in the same case. The reader never sees the temporary place. The translator
+keeps the first answer if the second one loses a recognized place, changes
+figures or negation, or fails the direction checks. Names within quotations,
+ambiguous names and titles are deliberately restricted. A named place alone
+does not establish that the rest of a sentence is accurate.
+
+In *Sərnişinlərə uçuşun təxirə salındığı bildirildi*, the passengers heard the
+news and the flight was delayed. If the engine drops the flight, a second
+reading makes this distinction explicit with *Sərnişinlərə bildirildi ki,
+uçuş təxirə salınıb*. This path requires a recognized subject, a supported
+event, and a verified third-person form. Other types of reported speech still
+rely on the underlying model.
+
+The place check uses 16 places and four new contexts per language, with
+independently specified inflections. Each English result must retain every
+expected place. Each Azerbaijani result must contain the expected case forms.
+This check allows listed spelling variants but may miss valid paraphrases.
+
+| Check | Before (64872f4c6) | After |
+| --- | ---: | ---: |
+| Place retention into English | 61/64 | 63/64 |
+| Place and case retention into Azerbaijani | 56/64 | 63/64 |
+
+Run against the locally served app with the original language packs.
+
+~~~sh
+node tests/translation-locations.cjs
+node tests/translation-reports.cjs
+node scripts/evaluate_translation_places.cjs "$URL" "$CHROMIUM" > places.jsonl
+~~~
+
+| Fixed FLORES sample | Before | After | Archived Google | Paired 95% difference |
+| --- | ---: | ---: | ---: | ---: |
+| Azerbaijani → English | 51.93 | 52.02 | 57.20 | −8.43 to −2.20 |
+| English → Azerbaijani | 43.18 | 43.18 | 45.00 | −3.30 to −0.30 |
+
+Scores are corpus chrF++ over 48 passages each way. Both directions remain
+below the archived comparison. No test texts, human test references or
+competitor outputs were used for training. The separate confirmation set
+remains reserved.
+
+On the **development** pilot described above, changing the decoder width
+from three to six yielded a different string in just 42 of 240 inputs into
+English and 28 of 240 into Azerbaijani. As a diagnostic only, selecting the
+higher sentence-level chrF++ of the two using the development reference and
+breaking ties in favor of width three gave corpus scores of 50.66 and 43.31.
+Those are retrospective scores, unavailable in the app. The two settings
+offer little diversity. There is no reference-based selection at runtime.

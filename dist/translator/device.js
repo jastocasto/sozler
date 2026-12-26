@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=d195af5c5ad8a970';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=6f6346a584fa3790';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -359,7 +359,7 @@ function segments(text,source,sentenceBoundaries) {
 
 function prepare(text,source,clarify,clauseReading,forms,construction) {
  const frame=construction||clauseReading?.(text,source,forms);
- if(frame?.review)return {input:clarify(text,source),time:frame};
+ if(frame?.review)return {input:clarify(text,source),reviewPlan:frame};
  if(frame)return {input:clarify(frame.input,source),frame};
  const question=source==='en' && embeddedQuestion(text);
  const lead=source==='az' && /^([^,]+),\s*([\s\S]+)$/u.exec(text.trim());
@@ -399,7 +399,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=f26bf98ef13999ef').catch(()=>null);
+const loadContext=()=>import('./context.js?v=154d103a650c4803').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -411,7 +411,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
  text=await spelling(text,source);
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const habit=await context.habitGrammarFor?.(text,source);
- const construction=async body=>(await habit?.(body,source))||(await context.timeFrame?.(body,source))||
+ const construction=async body=>context.reportFrame?.(body,source)||(await habit?.(body,source))||(await context.timeFrame?.(body,source))||
   globalThis.SozEventReadings?.conditionFrame(body,source);
  let forms=null;
  if(source==='az'&&context.needsModalForms?.(text)){
@@ -444,7 +444,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=3f6673900a9b6e88');
+   const rules=await import('./rule-engine.js?v=e0edf194e17b9284');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);
@@ -454,7 +454,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
   const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|təriflə|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
-  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.time && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body);
+  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.reviewPlan && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body) && !context.hasLocation?.(body,source);
   const previous=parts.at(-1);
   if (plain && previous?.plain && !/[\r\n]\s*$/u.test(previous.segment)) {
    previous.segment+=segment;
@@ -469,18 +469,18 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
  const answers=inputs.length ? await translateParts(inputs,source,progress,beam) : [];
  // Prefer the whole-sentence translation. A second pass on the main clause
  // is useful only when the first loses the timing, the actor or the action.
- const timeRetries=[];
+ const clauseRetries=[];
  const translatedParts=parts.filter(part=>part.prepared);
  translatedParts.forEach(({prepared},i)=>{
-  if(!prepared.time)return;
-  const checked=prepared.time.review(answers[i]);
+  if(!prepared.reviewPlan)return;
+  const checked=prepared.reviewPlan.review(answers[i]);
   if(checked)answers[i]=checked;
-  else if(prepared.time.input)timeRetries.push({i,time:prepared.time});
+  else if(prepared.reviewPlan.input)clauseRetries.push({i,plan:prepared.reviewPlan});
  });
- if(timeRetries.length){
+ if(clauseRetries.length){
   try{
-   const matrix=await translateParts(timeRetries.map(({time})=>time.input),source,progress,beam);
-   timeRetries.forEach(({i,time},j)=>{answers[i]=time.render(matrix[j])||answers[i];});
+   const matrix=await translateParts(clauseRetries.map(({plan})=>plan.input),source,progress,beam);
+   clauseRetries.forEach(({i,plan},j)=>{answers[i]=plan.render(matrix[j])||answers[i];});
   }catch{ /* Keep the complete first translation if the optional retry fails. */ }
  }
  // Retry the original speech only if a normalization lost a recognizable
@@ -541,6 +541,20 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
    });
    alternatives=remaining;
   }catch{break;} // The ordinary translations are still available.
+ }
+ // A city can disappear even from a fluent, complete model translation.
+ // Retry only the affected sentence and leave other specialized readings alone.
+ const locations=[];
+ translatedParts.forEach(({prepared,sensePlans},i)=>{
+  if(prepared.reviewPlan||prepared.frame||prepared.intro||prepared.question||sensePlans?.length)return;
+  const plan=context.locationRetry?.(inputs[i],answers[i],source);
+  if(plan)locations.push({i,plan});
+ });
+ if(locations.length){
+  try{
+   const variants=await translateParts(locations.map(({plan})=>plan.input),source,progress,beam);
+   locations.forEach(({i,plan},j)=>{answers[i]=plan.restore(variants[j])||answers[i];});
+  }catch{ /* Preserve the first translation when the optional retry fails. */ }
  }
  const repairs=[];
  for (let i=0;i<inputs.length;i++) {
