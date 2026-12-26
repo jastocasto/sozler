@@ -1,3 +1,5 @@
+export {hasScheduleDetails} from './schedule-details.js?v=d2491b0b21639b04';
+import {restoreScheduleDetails} from './schedule-details.js?v=d2491b0b21639b04';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
 import {restoreJourneyMode} from './journeys.js?v=f947b6f364aa54f8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=e78a62ebde28dc28';
@@ -677,6 +679,7 @@ function restoreActor(text,answer){
  return first.toLocaleLowerCase('az')===person+ending?first.slice(0,-ending.length)+answer.slice(first.length):answer;
 }
 export function restoreTerms(sourceText,target,source) {
+ target=restoreScheduleDetails(sourceText,target,source);
  target=restoreMeasurements(sourceText,target,source);
  target=restoreInterval(sourceText,target,source);
  target=restoreJourneyMode(sourceText,target,source);
@@ -1198,4 +1201,4 @@ export function scheduleReading(text,source) {
  const match=schedule[source]?.get(key);
  return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
 }
-export {timeFrame,timeAlternative} from './time-readings.js?v=3b5a6386d83675e3';
+export {timeFrame,timeAlternative,earlierEvent} from './time-readings.js?v=671e45c3c0471372';

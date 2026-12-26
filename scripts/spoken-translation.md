@@ -919,3 +919,188 @@ plans and 38/38 for core meaning. The fixed sample did not change.
 The one-point milestones are 53.02 and 44.18, respectively. The
 separate test is reserved for a future candidate that clears both
 archived comparison thresholds on the fixed sample.
+
+## Keeping the day, time and meal in a translation
+
+The date lesson distinguishes seven weekdays. The decoder can confuse
+them, especially *cümə axşamı* (Thursday), *cümə günü axşam* (Friday
+evening) and *çərşənbə axşamı* (Tuesday). The translator uses the same
+weekday names as Saat və tarix and checks the day and any explicitly
+stated part of the day together. A bare *bazar* can also be a market.
+If an expression is ambiguous or there is more than one candidate day,
+the check leaves it to the original model.
+
+We also check whether a meal is breakfast, lunch (*nahar*) or dinner
+(*şam yeməyi* or *axşam yeməyi*). A change of noun can require a new
+case ending. For example *nahardan sonra* and *axşam yeməyindən sonra*
+both mean “after” a meal. The latter refers to dinner. This distinction
+is useful when making plans, with exceptions for regional uses of dinner
+and expressions such as “school dinner”.
+
+The 104 authored prompts use seven days in four contexts and three meals
+in eight contexts, in each direction. They check selected details of a
+response. These development checks do not measure general fluency. We
+strengthened them to check the action when asking who prepared a meal,
+plural weekday expressions and the difference between evening and a
+weekday containing *axşamı*. Reapplying the same checks to the saved
+baseline responses from 156d148c gave 40/52 into English and 36/52 into
+Azerbaijani. The new browser results were 52/52 in each direction.
+
+~~~sh
+node tests/translation-schedule.cjs
+node scripts/evaluate_translation_schedule.cjs http://127.0.0.1:4173 /usr/bin/chromium
+~~~
+
+### Can training improve the choice between alternatives?
+
+We tested two approaches. Both used 1,536 independent training pairs in
+each direction. These included 864 speech and interview pairs, 576 news
+pairs with synthetic sources and human targets, and 96 localization pairs.
+The original model produced up to five alternatives per pair. A sibling
+penalty of 0.42 encouraged different word choices. The 11,738 distinct
+candidate strings across these lists received sentence chrF++ scores
+against the training translations. Only the training examples supplied
+learning targets. Tests, Google outputs and personal data stayed outside
+the fit.
+
+1. We updated the decoder's normalization parameters using the difference
+   in preferences between stronger and weaker candidates. This improved
+   four additional choices out of 264 reserved comparisons. In the browser
+   the direction from Azerbaijani lost 0.104 on the first 420 development
+   passages. English as the source gained 0.133. Both paired intervals
+   included zero.
+2. We trained a separate scorer to choose between alternatives. It uses
+   character and word overlap, consistency of numbers and capitalization,
+   links in the local lexical tables, language frequencies and agreement
+   among the candidates. The 108 features were centered within each group.
+   We set aside every eighth group with index 5 modulo 8. The predictors
+   were standardized ridge regression with penalty 1,150 and 140 small
+   regression trees with at most 9 leaves each. We averaged the two scores
+   and froze the selection rule before the 577-passage and speech checks.
+
+For the second experiment we used the unmodified model with eight
+full-vocabulary alternatives plus the browser output, discarding duplicates.
+An evaluation script read the chosen indices after selection. We compared
+them with the original **raw** browser model, before any contextual rules.
+Intervals use 2,000 paired bootstrap draws with seed 20261226.
+
+| Direction | Source | Raw baseline | Scorer | Change with 95% interval |
+| --- | --- | ---: | ---: | --- |
+| AZ→EN | First 420 development passages | 50.455 | 50.767 | +0.312 [+0.009, +0.598] |
+| AZ→EN | Other 577 passages | 49.067 | 49.102 | +0.035 [−0.213, +0.294] |
+| AZ→EN | All 997 development passages | 49.658 | 49.811 | +0.153 [−0.034, +0.340] |
+| AZ→EN | Separate 374 speech examples | 58.694 | 59.479 | +0.785 [+0.332, +1.247] |
+| EN→AZ | First 420 development passages | 43.237 | 43.770 | +0.532 [+0.235, +0.827] |
+| EN→AZ | Other 577 passages | 42.725 | 42.932 | +0.208 [−0.053, +0.476] |
+| EN→AZ | All 997 development passages | 42.942 | 43.287 | +0.346 [+0.147, +0.546] |
+| EN→AZ | Separate 374 speech examples | 54.387 | 54.842 | +0.455 [+0.013, +0.888] |
+
+A smaller scorer uses just 75 features, no monolingual counts, a single
+language pack and a single ridge model. It chooses among the eight
+alternatives without the original browser answer. In a reconstruction
+it gained 0.095 and 0.337 on all 997 passages and 0.729 and 0.342 on speech,
+respectively, into English and Azerbaijani. In JavaScript the lightweight
+selector made the same choices as its Python implementation on 375
+reserved training groups. In the experimental WebAssembly decoder the
+tokenization matched SentencePiece on 510 checks. These checks establish
+portability only. They are separate from any score of the app against
+Google.
+
+### Earlier actions in a time clause
+
+In *Sən gələndə mən artıq evə getmişdim*, the speaker had already gone
+home when the listener arrived. The first verb marks the reference time.
+The second verb supplies a different subject and an earlier action. The
+same construction works with *hələ ... -məmişdi* for an action that had
+not happened yet. The translation uses the shared verb tables for *-anda*
+and the past perfect, and the English principal parts for past tense and
+participles. It generates the reference clause separately from the action
+clause. An unrecognized argument, a question or an extra modifier falls
+through to the existing translator.
+
+The schedule runner also checks 48 combinations per direction, six time
+clauses with four earlier actions in affirmative and negative form.
+These check for explicit grammatical details such as *artıq* and *hələ*.
+They can reject reasonable paraphrases that leave the timing implicit.
+
+| Focused checks | Baseline AZ→EN | Updated AZ→EN | Baseline EN→AZ | Updated EN→AZ |
+| --- | ---: | ---: | ---: | ---: |
+| Days and meals | 40/52 | 52/52 | 36/52 | 52/52 |
+| Event order | 15/48 | 48/48 | 7/48 | 48/48 |
+| Total | 55/100 | 100/100 | 43/100 | 100/100 |
+
+The event-order baseline was recorded with the day and meal changes
+already in place. The same checks were applied to saved responses from
+each stage. These scores describe individual facts in constructed examples.
+They cannot be substituted for the fixed comparison.
+
+### Measuring gains against a previous Sözlər version
+
+Use the exact same ID, source text, human reference and archived comparison
+in each run. The optional gain check requires a complete named split in
+both directions. It compares unrounded corpus scores and returns a failure
+status if either direction misses the requested increase. It preserves
+the original paired interval against Google and can report a separate
+paired interval relative to the earlier version.
+
+~~~sh
+python3 tests/translation-score.py
+python3 scripts/score_translation.py --require-set sample --interval \
+  --baseline previous.jsonl --require-gain 1 candidate.jsonl
+~~~
+
+### Browser integration and safeguards
+
+An isolated browser trial tried both directions with the same approach.
+The lightweight selector used one active pack and a small WebAssembly
+decoder to generate up to eight candidates. It selected a different path
+on 47 out of 99 inference calls on the fixed comparison. On the 48 passages
+each way it went from 52.02 to 51.53 into English and from 43.18 to 43.89
+into Azerbaijani. The paired 95% intervals on those gains were
+[−1.39, +0.44] and [+0.05, +1.46] respectively. This is a small reused
+sample. The separate test remains reserved.
+
+The 997-passage comparison gave a positive paired interval only for
+English input, from +0.142 to +0.526 for the lightweight scorer. This
+is the direction enabled in the preview. The Azerbaijani source path
+continues to use the original decoder. Both share the time corrections.
+
+For a separate experiment we also scored the training alternatives with
+both models, including how well each candidate predicted each piece of
+the original. The combined model had 180 features. On the 420-passage
+development set this gave +0.312 into English and +0.354 into Azerbaijani.
+These do not justify having to run two packs on the phone.
+
+The preview adds about 23 KB to the offline site for the one-pack decoder,
+ranking weights and worker integration. Its WebAssembly memory is about
+36.25 MiB. Browser resources, download buffers and vocabulary storage add
+to this. Only the exact verified English-source Mozilla pack is eligible.
+HTML selections, longer inputs and unsupported cases still use Bergamot.
+The optional worker is terminated before changing engines. A simulated
+missing WebAssembly file fell back to the original worker and reused
+the cached language pack. Tests used headless Chromium and phone-size
+emulation. Speed and memory on a physical iPhone have not been established.
+
+~~~sh
+node tests/translation-ranking.cjs
+node scripts/check_ranked_worker.cjs http://127.0.0.1:4173 /usr/bin/chromium
+~~~
+
+### Fixed comparison on the integrated browser build
+
+The preview build uses the standard path for multi-sentence paragraphs
+and markup, so its results differ from the broader experimental trial.
+We compared with the original saved 156d148c run, matching the input,
+human reference and Google output for every ID before computing changes.
+
+| Direction, 48 each | Previous | Preview | Gain | Paired 95% gain | Changed outputs | Archived Google |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| AZ→EN | 52.02 | 52.02 | 0.00 | 0.00 to 0.00 | 0 | 57.20 |
+| EN→AZ | 43.18 | 43.81 | +0.63 | +0.01 to +1.38 | 26 | 45.00 |
+
+The one-point check failed in both directions. The remaining gains to
+the original 53.02 and 44.18 milestones are 1.00 and 0.37 points. The
+same build passed 31 regression suites, 49 phone-size UI checks, the
+200 schedule checks, 24/24 plans, 19/20 additional plans and 38/38
+core meaning checks. The previous additional-plan result was 18/20.
+No general advantage over Google has been established.

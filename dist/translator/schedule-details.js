@@ -1,0 +1,120 @@
+// Check single, explicit details against the date lesson. Avoid aligning
+// several days by position since a translation may reorder the clauses.
+import '../time-language.js?v=5a9d77413a113ee0';
+const {weekdays}=globalThis.SozTimeLanguage;
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const enDay=new RegExp('(?<![\\p{L}\\d_])('+days.join('|')+')(s?)(?: (morning|evening|night|afternoon)s?)?(?![\\p{L}\\d_])','giu');
+const azDay=new RegExp('(?<![\\p{L}\\d_])('+[...weekdays].sort((a,b)=>b.length-a.length).join('|')+')( günləri| günü)?(?: (səhər|axşam|gecə|günorta))?(?![\\p{L}\\d_])','giu');
+const parts={morning:'səhər',evening:'axşam',night:'gecə',afternoon:'günorta'};
+const unsafe=/[\n;“”«»"\x60@#]|https?:\/\/|\bwww\.|[.?!]\s+\p{L}/iu;
+function single(text,re){
+ const matches=[...text.matchAll(re)];
+ return matches.length===1?matches[0]:null;
+}
+function put(text,match,phrase,lang){
+ if(match[0]===phrase)return text;
+ if(/^\p{Lu}/u.test(match[0]))phrase=phrase[0].toLocaleUpperCase(lang)+phrase.slice(1);
+ return text.slice(0,match.index)+phrase+text.slice(match.index+match[0].length);
+}
+function weekday(en,az,source){
+ const e=single(en,enDay),a=single(az,azDay);
+ if(!e||!a||/\bFriday the 13th\b/iu.test(en))return source==='en'?az:en;
+ if(/(?:\b(?:Black|Good|Easter|Cyber)\s+|[/'’\-])$/iu.test(en.slice(0,e.index))||/^[-/'’]/u.test(en.slice(e.index+e[0].length)))return source==='en'?az:en;
+ const day=days.findIndex(d=>d.toLowerCase()===e[1].toLowerCase());
+ const index=weekdays.indexOf(a[1].toLocaleLowerCase('az'));
+ // Bazar alone may refer to a market. Do not reinterpret the first
+ // word of a declined compound such as bazar ertəsinə or cümə axşamına.
+ const rest=az.slice(a.index+a[0].length);
+ if(index<0||(index===0&&!a[2])||/^ (?:ertəsi|axşamı|gün[ül]|günortadan|səhərdən|gecəsi)/iu.test(rest))return source==='en'?az:en;
+ if(source==='az'){
+  const part=Object.keys(parts).find(p=>parts[p]===a[3]?.toLocaleLowerCase('az'));
+  // The second word of a compound can be mistaken for a time.
+  const literalEvening=(index===2||index===4)&&!a[2]&&day===index+1&&e[3]?.toLowerCase()==='evening';
+  const time=part||(literalEvening?'':e[3]);
+  const plural=(a[2]===' günləri'||/s$/iu.test(e[0]))&&!/\b(?:each|every)\s+$/iu.test(en.slice(0,e.index));
+  if(day===index&&!part&&!plural)return en;
+  return put(en,e,days[index]+(time?' '+time:'')+(plural?'s':''),'en');
+ }
+ const explicit=parts[e[3]?.toLowerCase()];
+ const recurring=/s$/iu.test(e[0])&&!/(?<!\p{L})hər\s*$/iu.test(az.slice(0,a.index));
+ if(day===index&&(!explicit||explicit===a[3])&&(!recurring||a[2]===' günləri'))return az;
+ // Çərşənbə axşamı is Tuesday, cümə axşamı is Thursday. Spell out
+ // “günü axşam” for an actual Wednesday or Friday evening.
+ const suffix=recurring?' günləri':explicit||day===0?' günü':a[2]||'';
+ return put(az,a,weekdays[day]+suffix+(explicit||a[3]?' '+(explicit||a[3]):''),'az');
+}
+
+const enMeal=/\b(breakfast|lunch|dinner|supper)(?:time)?\b/giu;
+const azMeal=/(?<![\p{L}\d_])(?:(səhər|günorta|nahar|axşam|şam) yeməyi(ndən|ndə|nə|ni|nin|lə)?|(nahar)(dan|da|a|ı|ın|la)?)(?![\p{L}\d_])/giu;
+const mealName={səhər:'breakfast',günorta:'lunch',nahar:'lunch',axşam:'dinner',şam:'dinner'};
+const inflections={'':'',dan:'ndən',da:'ndə',a:'nə',ı:'ni',ın:'nin',la:'lə'};
+function meal(en,az,source){
+ const e=single(en,enMeal),a=single(az,azMeal);
+ const kind=mealName[(a?.[1]||a?.[3]||'').toLocaleLowerCase('az')];
+ if(/\b(?:brunch|midday dinner|school dinner|dinner (?:party|jacket|plate|table|ware)|lunch break|lunch box|lunch money|bed and breakfast)\b/iu.test(en))return source==='en'?az:en;
+ if(source==='az'){
+  if(!kind)return en;
+  if(e){
+   // Hazırlamaq / bişirmək ask who prepared the meal, not who ate it.
+   // Restrict this repair to an otherwise complete, simple past question.
+   if(/^(?:bu gün |dünən )?(?:(?:səhər|günorta|nahar|axşam|şam) yeməyini|naharı) kim (?:hazırla(?:yıb|dı)|bişir(?:ib|di))\??$/iu.test(az)&&
+      /^who(?:['’]s having| is having| ate| had| made| cooked| prepared) (?:the )?(?:breakfast|lunch|dinner|supper)(?: tonight| today| yesterday)?\?$/iu.test(en)){
+    const when=/^dünən /iu.test(az)?' yesterday':/^bu gün /iu.test(az)?' today':'';
+    return 'Who '+(/bişir/iu.test(az)?'cooked ':'made ')+kind+when+'?';
+   }
+   if(e[1].toLowerCase()===kind||kind==='dinner'&&/^supper$/iu.test(e[1]))return en;
+   return put(en,e,kind,'en');
+  }
+  if(en.match(enMeal))return en;
+  if((a[2]==='nə'||a[4]==='a')&&/bizə gəl|evə gəl/iu.test(az))
+   return en.replace(/\bcome (?:to us|to our (?:house|place)|home|over)(?=[.!?]*$)/iu,w=>w+' for '+kind);
+  if(/(?<!\p{L})bir yerdə(?!\p{L})/iu.test(az)&&/yemək istəyir/iu.test(az))
+   return en.replace(/\beat (?:somewhere|together)(?=[.?]*$)/iu,'have '+kind+' together');
+  return en;
+ }
+ if(!e)return az;
+ const wanted=e[1].toLowerCase().replace('supper','dinner');
+ if(kind===wanted)return az;
+ const prefix={breakfast:'səhər',lunch:'günorta',dinner:'axşam'}[wanted];
+ if(!a){
+  // Restore a lost modifier only on an unambiguous meal-time adjunct.
+  if(!/\b(?:before|after|during) (?:breakfast|lunch|dinner|supper)\b/iu.test(en)||/yemək\s+\p{L}+maq|nahar|yeməyi|şam et/iu.test(az))return az;
+  const adjunct=single(az,/(?<!\p{L})yemək(dən (?=əvvəl|sonra)|(?= zamanı))/giu);
+  return adjunct?put(az,adjunct,prefix+' yeməyi'+(adjunct[1]?'ndən ':''),'az'):az;
+ }
+ if(a[3]&&!a[4]&&/^ (?:et|ed|elə)/iu.test(az.slice(a.index+a[0].length))){
+  return wanted==='dinner'?put(az,a,'şam','az'):az;
+ }
+ return put(az,a,prefix+' yeməyi'+(a[2]||inflections[a[4]||'']),'az');
+}
+
+// All evening, all night and all day differ even in otherwise fluent
+// translations. Limit the comparison to one explicit duration phrase.
+const durations={morning:'səhər',evening:'axşam',night:'gecə',day:'gün'};
+const spanEn=/\b(?:all|the whole|the entire) (morning|evening|night|day)(?: long)?\b/giu;
+const spanAz=/(?<!\p{L})(?:(?:bütün|bütöv) (səhər|axşam|gecə|gün)(?: boyu)?|(səhər|axşam|gecə|gün) boyu)(?!\p{L})/giu;
+function duration(en,az,source){
+ const e=single(en,spanEn),a=single(az,spanAz);
+ if(!e||!a||/\b(?:all day and|day and night|night and day|night long ago|night shifts?|all night trains?)\b/iu.test(en))return source==='en'?az:en;
+ const time=(a[1]||a[2]).toLocaleLowerCase('az');
+ const name=e[1].toLowerCase();
+ if(durations[name]===time)return source==='en'?az:en;
+ if(source==='en')return put(az,a,a[0].replace(/səhər|axşam|gecə|gün/iu,durations[name]),'az');
+ const expected=Object.keys(durations).find(k=>durations[k]===time);
+ return expected?put(en,e,e[0].replace(/morning|evening|night|day/iu,expected),'en'):en;
+}
+
+// Keep adjacent sentences separate when a specific meal, duration or
+// weekday would otherwise get mixed with its neighbour.
+export function hasScheduleDetails(text,lang){
+ const patterns=lang==='en'?[enDay,spanEn,enMeal]:[azDay,spanAz,azMeal];
+ return patterns.some(pattern=>single(text,pattern));
+}
+
+export function restoreScheduleDetails(input,answer,source){
+ if(unsafe.test(input)||unsafe.test(answer))return answer;
+ const intoAz=source==='en';
+ const byDay=intoAz?weekday(input,answer,source):weekday(answer,input,source);
+ const byMeal=intoAz?meal(input,byDay,source):meal(byDay,input,source);
+ return intoAz?duration(input,byMeal,source):duration(byMeal,input,source);
+}

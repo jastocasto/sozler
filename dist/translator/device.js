@@ -79,25 +79,42 @@ async function loadFiles(pack,progress) {
  }
  return parts;
 }
+// This decoder uses fixed tensor offsets and lexical features from a single
+// Mozilla en→az release. A different pack always follows the standard path.
+const rankedPack={
+ model:'fcf1f5f36dd586db7078e938252f17ecb90ae6f2d1b28952fc3878738f81336a',
+ vocab:'ebe0ebd2e652a03e2f23c2209b8c297930df2c5da9391c4afe7762ec04af899a',
+ lex:'6b2f36c13a98c677af7a5f4e0087636fe2af44e004dd142add1ac2207cfa8ad1'
+};
+let ranking=false,unavailable=false;
+function canRank(pack,texts,beam,html){
+ return !unavailable&&!html&&beam===defaultBeam&&pack.from==='en'&&pack.to==='az'&&
+  Object.keys(rankedPack).every(k=>pack.files[k]?.expectedSha256Hash===rankedPack[k])&&
+  texts.every(t=>t.length<=480&&!/[\r\n]|[.!?…]\s+\p{Lu}|[<>]|https?:\/\//iu.test(t))&&
+  texts.reduce((size,t)=>size+t.length,0)<=640;
+}
 function reset(reason=Error('Translation worker stopped.')) {
- worker?.terminate();worker=null;current=null;
+ worker?.terminate();worker=null;current=null;ranking=false;
  for (const job of pending.values()) job.reject(reason);
  pending.clear();
 }
 function call(name,args,transfer=[]) {
  return new Promise((resolve,reject)=>{
   const id = ++nextId;
-  const timer = setTimeout(()=>reset(Error('Translation worker timed out.')),120000);
+  const timeout=ranking?(name==='initialize'?10000:30000):120000;
+  const timer = setTimeout(()=>reset(Error('Translation worker timed out.')),timeout);
   pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
   try {worker.postMessage({id,name,args},transfer);}
   catch(error){pending.get(id).reject(error);pending.delete(id);}
  });
 }
-async function start(pack,progress,beam,compact=false) {
+async function start(pack,progress,beam,compact=false,ranked=false) {
  reset();
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
-  worker=new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
+  ranking=ranked;
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=50ec3379c29abb80',import.meta.url),{type:'module'}):
+   new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
   worker.onmessage=({data})=>{
@@ -108,6 +125,7 @@ async function start(pack,progress,beam,compact=false) {
   };
   await call('initialize',[{cacheSize:compact?0:512}]);
  } catch (cause) {
+  if(ranked)throw cause;
   throw failure('The browser could not start the WebAssembly translator. Try reopening the page in an up-to-date browser.',cause);
  }
  try {
@@ -131,9 +149,23 @@ async function infer(texts,source,progress,beam,html=false) {
    throw Error('Empty translation result');
   return results.map(row=>row.target.text.trim());
  };
+ // A failed optional worker must not take the translator down. Keep only
+ // one worker alive and fall back to the standard pack before compact mode.
+ if(canRank(pack,texts,beam,html)){
+  try{
+   if(!ranking||current!==source)await start(pack,progress,beam,false,true);
+   progress('Bu cihazda tərcümə edilir…');
+   return await run();
+  }catch(error){
+   reset();
+   // Surface connection failures from the normal verified pack loader.
+   if(error.userMessage&&error.stage!=='model')throw error;
+   if(error.message!=='Chunk required')unavailable=true;
+  }
+ }
  let started=false;
  try {
-  if(current!==source || currentBeam!==beam)await start(pack,progress,beam);
+  if(ranking || current!==source || currentBeam!==beam)await start(pack,progress,beam);
   started=true;progress('Bu cihazda tərcümə edilir…');
   return await run();
  } catch(error){
@@ -399,7 +431,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=a4fc9ab01aa209da').catch(()=>null);
+const loadContext=()=>import('./context.js?v=8759b9d97cd11916').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -435,7 +467,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
    continue;
   }
   const conversation=body&&context.chatClause?.(body,source);
-  let known=body && (reviewed?.(body,source) || conversation?.answer || (source==='az' && context.chatReply?.(body)) || scheduleReading(body,source));
+  let known=body && (reviewed?.(body,source) || conversation?.answer || (source==='az' && context.chatReply?.(body)) || scheduleReading(body,source) || await context.earlierEvent?.(body,source));
   let standard=body;
   if(source==='az'&&!known){
    standard=nativeCodeSwitch(body);
@@ -444,7 +476,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=a3956cd52c6191b9');
+   const rules=await import('./rule-engine.js?v=aa83b9660a09b348');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);
@@ -454,7 +486,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
   const localTerms=source==='az'?/skleroz|qəpi[kqy]|keçiriblər|xahiş edirik|mən çatana qədər|təriflə|^sabah\s/iu:/\bcents?\b|\bsclerosis\b/iu;
-  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.reviewPlan && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body) && !context.hasLocation?.(body,source);
+  const plain=prepared && !sensePlans.length && prepared.input===body && !prepared.reviewPlan && !prepared.frame && !prepared.intro && !prepared.question && !localTerms.test(body) && !context.hasLocation?.(body,source) && !context.hasScheduleDetails?.(body,source);
   const previous=parts.at(-1);
   if (plain && previous?.plain && !/[\r\n]\s*$/u.test(previous.segment)) {
    previous.segment+=segment;

@@ -1,0 +1,42 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const crypto=require('node:crypto');
+const dir=__dirname+'/../dist/';
+(async()=>{
+ const {create}=await import('../dist/translator/candidate-decoder.js');
+ const {makeRanker}=await import('../dist/translator/candidate-ranking.js');
+ const {weights}=await import('../dist/translator/rank-weights.js');
+ const pack=JSON.parse(fs.readFileSync(dir+'translator/models.json')).find(p=>p.from==='en');
+ const read=key=>{
+  const file=pack.files[key],bytes=fs.readFileSync(dir+file.name);
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),file.expectedSha256Hash);
+  return new Uint8Array(bytes);
+ };
+ const wasm=fs.readFileSync(dir+'translator/ranked.wasm');
+ const imports=WebAssembly.Module.imports(new WebAssembly.Module(wasm));
+ assert.deepEqual(imports.map(i=>i.name),['exp']);
+ const model=await create(wasm,read('model'),read('vocab'));
+ const rank=makeRanker(model.sp,read('lex'),weights);
+ assert.equal(weights.length,75);
+ assert.ok(model.bytes<40*1024*1024);
+ for(const text of ['Şəhər və kənd','Bakı, İmişli, Ağdaş, Ucar, Zəngilan.', 'The train leaves at 07:35.', 'İ ı I i', 'Café, çay, tea.']){
+  assert.equal(model.sp.decode(model.sp.encode(text)),text);
+ }
+ assert.throws(()=>model.translate('Test',9),/width/);
+ assert.throws(()=>model.translate('long sentence '.repeat(140)),/Chunk/);
+ const choices=text=>{
+  const results=model.translate(text).results;
+  assert.ok(results.length>1&&results.length<=8);
+  const options=[...new Set(results.map(r=>r.text).filter(Boolean))];
+  const {scores,best}=rank(text,options);
+  assert.ok(scores.every(Number.isFinite));
+  assert.equal(scores[best],Math.max(...scores));
+  return options[best];
+ };
+ const first=choices('I love you very much.');
+ assert.match(first,/sevirəm/iu);
+ assert.match(choices('I will go to Baku tomorrow.'),/Bakı/iu);
+ assert.equal(choices('I love you very much.'),first,'State must not leak into a later sentence.');
+ console.log('Local decoder, vocabulary, memory bound, candidate scoring and reuse passed.');
+})().catch(error=>{console.error(error);process.exitCode=1});

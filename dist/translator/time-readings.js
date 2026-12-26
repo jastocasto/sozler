@@ -92,7 +92,7 @@ async function build(){
   add(phrases,limitKimi,{relation:until,alternate:limit});
   if(!['istəmək','olmaq'].includes(lemma))add(phrases,twin,{relation:immediate,alternate:now});
  }
- return {english,azerbaijani,phrases};
+ return {english,azerbaijani,phrases,orderBuilder:()=>eventOrder(az,en,profiles)};
 }
 
 function englishParts(text){
@@ -201,6 +201,82 @@ function azFrame(parts,punctuation){
   if(v.head==='be')verb=(past?(third||who==='I'?'was':'were'):who==='I'?'am':third?'is':'are')+v.tail;
   return matrix+' '+event.relation+' '+who+' '+verb+punctuation;
  }};
+}
+
+// Keep the actors separate. In "sən gələndə mən artıq getmişdim", the
+// first event is the reference time and the second happened earlier.
+// Generate each clause independently so different verb pairs can combine.
+function eventOrder(az,en,profiles){
+ const reference={az:new Map(),en:new Map()},earlier={az:new Map(),en:new Map()};
+ const add=(map,k,v)=>{if(!map.has(k))map.set(k,v);};
+ const person={mən:0,sən:1,o:2,biz:3,siz:4,onlar:5};
+ const join=(...parts)=>parts.filter(Boolean).join(' ');
+ const extra=[
+  ['go home','getmək','evə','person guests'],
+  ['wake up','oyanmaq','','person guests'],
+  ['sit down','oturmaq','','person guests'],
+  ['leave the house','çıxmaq','evdən','person guests'],
+  ['get to work','çatmaq','işə','person',['arrive at work']],
+  ['finish work','bitirmək','işi','person'],
+  ['read the book','oxumaq','kitabı','person'],
+  ['write the letter','yazmaq','məktubu','person'],
+  ['send the message','göndərmək','mesajı','person'],
+  ['buy the tickets','almaq','biletləri','person'],
+  ['make dinner','hazırlamaq','axşam yeməyini','person',['prepare dinner','cook dinner']],
+ ];
+ for(const [base,lemma,object,allowed,aliases=[]] of [...events,...extra]){
+  const profile=profiles[lemma]||{stem:lemma.slice(0,-3)};
+  const when=az.make(profile,'when',2,false);
+  for(const [subject,actor,kind,many] of actors){
+   if(!allowed.split(' ').includes(kind))continue;
+   const p=person[actor]??(many?5:2);
+   const english=actor==='o'?'they':subject;
+   const ref=join(actor,object,when);
+   for(const verb of [base,...aliases]){
+    const v=en.principal(verb);
+    const copula=v.head==='be'&&(many||['you','we','they'].includes(subject));
+    const past=copula?'were'+v.tail:v.past;
+    add(reference.en,key(subject+' '+past,'en'),ref);
+    add(reference.az,ref,english+' '+(actor==='o'&&v.head==='be'?'were'+v.tail:past));
+    for(const negative of [false,true]){
+     const perfect=az.make(profile,'past_perfect',p,negative);
+     const marker=negative?'hələ':'artıq';
+     const azClause=join(actor,marker,object,perfect);
+     const predicate=negative?'had not yet ':'had already ';
+     const enClause=english+' '+predicate+v.participle;
+     add(earlier.az,azClause,enClause);
+     if(object)add(earlier.az,join(actor,object,marker,perfect),enClause);
+     add(earlier.en,key(subject+' '+predicate+v.participle,'en'),azClause);
+     if(negative)add(earlier.en,key(subject+' had not '+v.participle+' yet','en'),azClause);
+    }
+   }
+  }
+ }
+ return {reference,earlier};
+}
+
+export async function earlierEvent(text,lang){
+ if(excluded.test(text)||text.length>200||/[?]/u.test(text))return null;
+ if(lang==='az'?!/(?:anda|əndə),? .+ (?:artıq|hələ) /iu.test(text):
+    !/\b(?:by the time|when)\b/iu.test(text)||!/\b(?:already|yet)\b/iu.test(text))return null;
+ const g=await grammar();
+ if(!g)return null;
+ const {reference,earlier}=g.order??=g.orderBuilder();
+ const end=text.match(/[.!…]+$/u)?.[0]||'';
+ let body=key(text.slice(0,text.length-end.length),lang);
+ if(lang==='en'){
+  body=body.replace(/\bhadn['’]t\b/gu,'had not').replace(/\b(i|you|we|they|he|she)['’]d already\b/gu,'$1 had already');
+  const first=/^(?:when|by the time) ([^,]+), (.+)$/u.exec(body);
+  const last=!first&&/^([^,]+) (?:when|by the time) ([^,]+)$/u.exec(body);
+  if(!first&&!last)return null;
+  const left=reference.en.get(first?first[1]:last[2]);
+  const right=earlier.en.get(first?first[2]:last[1]);
+  return left&&right?cap(left,'az')+' '+right+end:null;
+ }
+ const m=/^(.+?(?:anda|əndə)),? (.+)$/u.exec(body);
+ if(!m)return null;
+ const left=reference.az.get(m[1]),right=earlier.az.get(m[2]);
+ return left&&right?'By the time '+left+', '+right+end:null;
 }
 
 export async function timeFrame(text,lang){

@@ -3,7 +3,7 @@ import {locationReading} from './location-readings.js?v=1fdcf81a8b09ac69';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=a4fc9ab01aa209da';
+import * as context from './context.js?v=8759b9d97cd11916';
 import {exampleReading} from './example-transfer.js?v=d6eb04e29c5bead1';
 import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9970fe9eac478038';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=69f10e9b58afa708';
@@ -71,6 +71,7 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
   const inner=await clause(emphatic[1]+end,lang,reviewed,depth+1);
   if(inner)return lower(emphatic[2],'az')==='axı'?keepEnd(noPeriod(inner)+', after all',end||'.'):inner;
  }
+ const order=await context.earlierEvent(text,lang);if(order)return order;
  const schedule=context.scheduleReading(text,lang);if(schedule)return schedule;
  const saved=remembered(text,lang)||exampleReading(text,lang);if(saved)return saved;
  const phrase=Object.hasOwn(standalone[lang],lower(body,lang))&&standalone[lang][lower(body,lang)];
