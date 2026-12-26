@@ -1,12 +1,13 @@
-import {locationReading} from './location-readings.js?v=f462398c5117b836';
+import {predicateReading} from './predicates.js?v=1789c04993844b9c';
+import {locationReading} from './location-readings.js?v=eecd99e87b0d7fe4';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=7f3c06edca948f56';
+import * as context from './context.js?v=f26bf98ef13999ef';
 import {exampleReading} from './example-transfer.js?v=ff81bd7c8babac68';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=0c024eaecfaa3bbc';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=d195af5c5ad8a970';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=b9eb5589f54c0088';
+import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=0adce70bafe89854';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});
@@ -49,8 +50,8 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
  const known=exact(text,lang,reviewed);if(known)return keepEnd(known,end);
  const event=globalThis.SozEventReadings.read(text,lang);
  if(event)return event[target(lang)];
- const location=locationReading(text,lang);
- if(location)return location[target(lang)];
+ const reading=locationReading(text,lang)||predicateReading(text,lang);
+ if(reading)return reading[target(lang)];
  const conversation=context.chatClause(text,lang);
  if(conversation?.answer)return conversation.answer;
  const canonical=lang==='az'?nativeCodeSwitch(text):text;

@@ -290,3 +290,81 @@ node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" "$EVAL" --google-holdou
 python3 scripts/score_translation.py --require-set holdout --interval confirmation.jsonl
 python3 scripts/score_translation.py --require-set all --interval sample.jsonl confirmation.jsonl
 ```
+
+## What a person remembers and whether an action is optional
+
+Tərcümə, Kainat and the reader share constructions for a remembered event. In
+*Sənə nə dediyimi xatırlayırsan?*, the ending of *dediyimi* identifies the speaker.
+The ending of *xatırlayırsan* identifies the listener. The same event takes a different
+case in *Sənə nə dediyim yadındadır?* The reader can also recognize
+*yadımdan çıxıb* and *yadımdan çıxmayıb*. Ambiguous short forms such as
+*nə dediyini* may require an explicit owner to identify the speaker.
+
+| English | One natural Azerbaijani reading |
+| --- | --- |
+| You don't have to come today. | Bu gün gəlməyə məcbur deyilsən. |
+| You shouldn't come today. | Bu gün gəlməməlisən. |
+| You must not come today. | Bu gün qətiyyən gəlməməlisən. |
+
+The bare negative form in *-mamalı / -məməli* can express either a recommendation
+or a requirement. For a clear prohibition, the English-to-Azerbaijani direction can
+supply emphasis with *qətiyyən*. In open sentences the repair checks for an
+attested infinitive and excludes inferences such as “You must not have seen me.”
+Run `node tests/recall-readings.cjs` and `node tests/obligation-readings.cjs`
+to check the browser fallback, translation endpoint and cross-feature behavior.
+
+## Testing frequency adjustments on the local model
+
+The January interview experiment uses the two official editions listed above.
+For each of the 44 matched turns we counted target-language SentencePiece tokens
+in the published translation and the raw local translation. For Azerbaijani input
+we decoded 1,164 sentences. For English input we decoded 1,192. The translation
+into English used the piece for “the” 1,159 times against 1,002 in the official
+edition. Into Azerbaijani, *bir* occurred 306 times against 209. These differences
+can reflect style, including how editors divide or condense a speaker's words.
+
+The first trial adjusted the output biases of frequent function words and the
+comma, with less weight for differences concentrated in a few turns. The second
+trial kept only “the”, “of”, *bir*, *və* and *üçün*, with a stronger adjustment.
+We evaluated each change using the untouched human reference on FLORES dev.
+The pilot used the same 240 indices as the beam comparison above. The next
+180 indices per direction satisfy i ≥ 120, i mod 7 ≠ 2 and i mod 3 = 1. Both
+sets are separate from the FLORES test comparison.
+
+| Direction | Pilot baseline | First trial | Narrow trial | Separate baseline | Separate narrow |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Azerbaijani → English | 50.353 | 50.284 | 50.411 | 50.600 | 50.445 |
+| English → Azerbaijani | 43.148 | 43.167 | 43.161 | 43.366 | 43.301 |
+
+The narrow change lost ground in both directions on the separate passages.
+The app keeps its original model weights. The raw decoder scores in this table
+exclude keyboard, grammar and other processing in the app.
+
+### Reproduction
+
+Install SentencePiece for Python and Playwright for Node. Serve the built dist
+directory on localhost. Keep scratch files outside dist. Use the existing
+Mozilla evaluation directory for the two dev runs only.
+
+~~~sh
+work=.cache/translation-audit
+editions=../sozler-evaluations/interviews
+python3 scripts/audit_translation_bias.py "$editions" "$work"
+for lang in az en; do
+  node scripts/probe_translation_pack.cjs "$URL" "$CHROMIUM" "$work" "$lang" interview base > "$work/train-$lang"
+done
+python3 scripts/audit_translation_bias.py "$editions" "$work" --fit
+for lang in az en; do
+  for split in pilot confirm; do
+    for variant in base weights narrow; do
+      if [ "$split" = confirm ] && [ "$variant" = weights ]; then continue; fi
+      node scripts/probe_translation_pack.cjs "$URL" "$CHROMIUM" "$work" "$lang" "$split" "$variant" "$EVAL" > "$work/$lang-$split-$variant.jsonl"
+    done
+  done
+done
+~~~
+
+Compute corpus chrF++ with SacreBLEU, word order 2, using the output and
+reference fields for each run. The raw runner verifies each model digest before
+adjusting a private memory buffer in a disposable browser. It never writes
+the model back or loads the site's saved study data.

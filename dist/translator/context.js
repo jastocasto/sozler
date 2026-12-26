@@ -1,6 +1,7 @@
+import {protectRecall,protectObligation} from './predicates.js?v=1789c04993844b9c';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=d70b869d58cf9378';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=29fd11edbbb67c14';
 import {prepareMeasurements,restoreMeasurements,inProse} from './measurements.js?v=2935848a2ac0ba29';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=0e646290ce26c60d';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
@@ -623,6 +624,8 @@ function restoreActor(text,answer){
 }
 export function restoreTerms(sourceText,target,source) {
  target=restoreMeasurements(sourceText,target,source);
+ if(source==='az')target=protectRecall(sourceText,target);
+ if(source==='en')target=protectObligation(sourceText,target,fromAz);
  if(source==='az'&&/(?:^|\s)vaxtında\s+(?:xəbər ver|çat|gəl|qayıt|göndər|bildir|de[mdy])/iu.test(sourceText)&&
     !/(?:^|\s)(?:indi|o vaxt|həmin vaxt)(?=\s|[.!?]|$)/iu.test(sourceText)){
   target=target.replace(/\b(?:right now|at the time)\b/iu,'in time');

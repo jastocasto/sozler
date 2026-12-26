@@ -153,7 +153,9 @@ const places={to:'dat',from:'abl',in:'loc',at:'loc',on:'loc',with:'ins',into:'da
 const governed={ 'kömək etmək':'dat','zəng etmək':'dat','baxmaq':'dat','inanmaq':'dat','qoşulmaq':'dat','toxunmaq':'dat','qulaq asmaq':'dat','görüşmək':'ins'};
 function enComplements(tokens,row){
  const pieces=[],direct=[];let start=0,prep='';
- if(tokens.length>1&&ditransitive.has(row?.[0])){
+ // A complete object (this book, her address) wins over a possible
+ // recipient followed by a bare noun. Keep 'read her a book' ditransitive.
+ if(tokens.length>1&&ditransitive.has(row?.[0])&&!enNP(tokens,'nom',true)){
   for(let n=1;n<tokens.length;n++){
    const recipient=enNP(tokens.slice(0,n),'dat');
    if(!recipient||!enNP(tokens.slice(n),'nom',true))continue;
@@ -245,12 +247,22 @@ function englishClause(body,question){
  // Infinitival complements keep the inner verb's own object and case government.
  const modal=lower(words[0]||'',EN);
  const modalType=/^(?:want|wants|wanted)$/u.test(modal)?'want':/^(?:need|needs|needed)$/u.test(modal)?'need':null;
- if(sub&&modalType){
+ const haveTo=modal==='have'&&negative&&['do','does','did'].includes(aux)&&lower(words[1]||'',EN)==='to';
+ if(sub&&(modalType||haveTo)){
   const rest=words.slice(1);
   if(lower(rest[0]||'',EN)==='to'){
    const act=enVerbAt(rest,1,['base']);if(!act)return null;
    const complements=enComplements(rest.slice(1+act.length),act.row);if(!complements)return null;
-   if(modalType==='need')return compose(complements,verbs.make(profile(act.row),modal==='needed'||aux==='did'?'past_necessity':'necessity',p,negative));
+   // Negation scopes over necessity in "don't need to". A negative
+   // -malı form instead advises the listener against the action.
+   if(haveTo||modalType==='need'&&negative){
+    const ending=aux==='did'||modal==='needed'
+     ?['deyildim','deyildin','deyildi','deyildik','deyildiniz','deyildilər']
+     :['deyiləm','deyilsən','deyil','deyilik','deyilsiniz','deyillər'];
+    const action=verbs.make(profile(act.row),'inf_dative',p,false);
+    return compose(complements,action+' məcbur '+ending[p]);
+   }
+   if(modalType==='need')return compose(complements,verbs.make(profile(act.row),modal==='needed'||aux==='did'?'past_necessity':'necessity',p,false));
    const wanted=verbs.make({stem:'istə'},modal==='wanted'||aux==='did'?'past':aux==='will'?'future':'present',p,negative);
    return compose([...complements,act.row[0]],wanted);
   }

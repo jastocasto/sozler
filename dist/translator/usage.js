@@ -2,7 +2,7 @@
 // Keep the exercise parameters beside the reading so the learner can edit it.
 import '../time-language.js?v=4f9bc9f4ec6f0257';
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
-import '../reading-matches.js?v=1ead0f638e824904';
+import '../reading-matches.js?v=4b0e87b4bccc48e3';
 import * as caseModule from '../case-sentences.js?v=043052cd04db7034';
 import {examples} from './usage-data.js?v=b145b57aaa79dce1';
 const cases=globalThis.SozCaseSentences||caseModule.default;

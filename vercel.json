@@ -56,7 +56,7 @@
   ],
   "functions": {
     "api/translate.mjs": {
-      "includeFiles": "dist/{translator/*.js,sentence-lookup.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js,time-language.js}"
+      "includeFiles": "dist/{translator/*.js,sentence-lookup.js,case-sentences.js,event-readings.js,lesson-links.js,obligation-readings.js,reading-examples.js,reading-matches.js,recall-readings.js,sentence-games-data.js,typed-azerbaijani.js,conjugation-engine.js,conjugation-english.js,conjugation-data.js,usage-evidence.js,morphology.js,name-spellings.js,time-language.js}"
     }
   },
   "redirects": [

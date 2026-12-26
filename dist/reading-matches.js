@@ -441,9 +441,44 @@ function onCall(body,lang,end){
  if(row.phrase)result.phrase=row.phrase;
  return result;
 }
+// Hər vaxtınız xeyir is a greeting at any hour. Preserve the addressee
+// and keep this reading separate from expressions of duration.
+const listeners=new Map([
+ ['dostlar','friends'],['uşaqlar','everyone'],['hamı','everyone'],['hər kəs','everyone'],
+ ['həmkarlar','colleagues'],['müəllimlər','teachers'],['izləyicilər','viewers'],
+ ['tamaşaçılar','viewers'],['dinləyicilər','listeners'],['qonaqlar','guests'],
+ ['xanımlar və cənablar','ladies and gentlemen'],['cənab Prezident','Mr. President']
+].map(([az,en])=>[azKey(az),[az,en]]));
+function daytimeGreeting(key,body,end){
+ const parts=/^her (vaxtin|vaxtiniz) xeyir( olsun)?(?:,? (.+))?$/u.exec(key);
+ if(!parts||end.includes('?'))return;
+ const [,who,opt,rest]=parts,word='hər vaxtınız xeyir olsun';
+ const az=(who==='vaxtin'?'hər vaxtın':'hər vaxtınız')+' xeyir'+(opt||'');
+ let azTail='',enTail='';
+ if(rest){
+  const mod=/^(eziz|hormetli|deyerli) /u.exec(rest);
+  const chosen=listeners.get(mod?rest.slice(mod[0].length):rest);
+  if(chosen){
+   const prefix=mod?({eziz:'əziz ',hormetli:'hörmətli ',deyerli:'dəyərli '})[mod[1]]:'';
+   azTail=', '+prefix+chosen[0];
+   enTail=', '+(mod&&chosen[1]!=='Mr. President'?'dear ':'')+chosen[1];
+  }else if(rest==='xos gelmisiniz'||rest==='xos gelmisen'){
+   azTail=', '+(rest==='xos gelmisiniz'?'xoş gəlmisiniz':'xoş gəlmisən');
+   enTail=' and welcome';
+  }else{
+   const name=/, (\p{Lu}\p{Ll}{1,30})$/u.exec(body)?.[1];
+   if(!name||azKey(name)!==rest)return;
+   azTail=enTail=', '+name;
+  }
+ }
+ const result=final({word},az+azTail,(rest?'hello':who==='vaxtiniz'?'good day, everyone':'hello')+enTail,end);
+ result.phrase=word;
+ return result;
+}
 function knownReading(body,lang,end){
  const key=lang==='az'?azKey(body):enKey(body);
  if(lang==='az'){
+  if(key.startsWith('her vaxt'))return daytimeGreeting(key,body,end);
   const match=/^(esenlikler|esenlik|salam)(?:,? +(dostlar|hamiya|her kese|usaqlar|eziz dostlar|necesen|necesiniz|necesiz))?$/u.exec(key);
   if(match&&(match[1]!=='esenlik'||match[2]||end.includes('!'))){
    const [,opening,tail]=match;
@@ -1204,7 +1239,9 @@ function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
  const lesson=root.SozLessonLinks?.match(raw,'az')||root.SozLessonLinks?.match(raw,'en');
  if(lesson)return lesson;
- const event=()=>root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en');
+ const event=()=>root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en')||
+  root.SozRecallReadings?.recallReading(raw,'az')||root.SozRecallReadings?.recallReading(raw,'en')||
+  root.SozObligationReadings?.obligationReading(raw,'az')||root.SozObligationReadings?.obligationReading(raw,'en');
  if(raw.length>110)return event();
  if(raw.length<2||/[\n\r]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
