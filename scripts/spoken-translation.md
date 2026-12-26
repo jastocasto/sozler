@@ -1336,3 +1336,113 @@ Across the regression run and reruns, all 33 selected suites passed. The
 plan checks remained at 24/24 and 19/20, and core meanings at 38/38.
 The conversational checks use authored examples and cannot predict a
 gain on unrelated prose.
+
+## How someone did something and what they learned to do
+
+The previous preview rendered *Düyməni basmaqla qapını aça bilirəm* as
+“I can open the door with the button.” The new reading keeps the action
+of pressing the button. The same grammar works in reverse and with a
+negative method or a negative result. The conjugator appends *-maqla /
+-məklə* after the existing rows to preserve saved row numbers. Kainat
+can look up the method verb from a recognized phrase. For additional
+combinations, the clause parser checks the arguments of each verb and
+the person of the main verb. It also handles the accusative infinitive
+in *üzməyi öyrəndim* and *bunu etməməyi öyrəndim*. The expression
+*-maqla yanaşı* has a different meaning and stays out of this rule.
+
+The spelling checker protects exact dictionary forms in a run with at
+least two words written with Azerbaijani characters. A fully typed
+*gerb* (emblem) should not become *qərb* (west) solely from frequency.
+The checker also recognizes titles and explicit names such as *Emi xanım*.
+Casual shortenings such as *burda* still expand to *burada*.
+
+~~~sh
+node tests/translation-means.cjs
+node scripts/evaluate_translation_means.cjs http://127.0.0.1:4173 /usr/bin/chromium
+~~~
+
+| Author-written grammar checks | 6251c9412 | Updated |
+| --- | ---: | ---: |
+| AZ→EN | 23/64 | 64/64 |
+| EN→AZ | 0/64 | 64/64 |
+
+The 64 checks per direction combine eight situations with four subjects
+in both statements and questions. These are strict construction checks.
+For instance, they require *aça bilirəm* and do not accept *aça bilərəm*,
+which can also be natural. They measure control of a particular form.
+They are not a blind estimate of overall translation quality.
+
+### Training the attention layers
+
+We used only the [TED training files](https://github.com/CXIAAAAA/Low-Resource-Ted-Talk/tree/0afb0a528bc04d7c6b2849b761337c6dd373fbdb/concat_data)
+for the English and Azerbaijani pair. Of 6,414 sentence pairs, 1,474
+from 47 talks passed talk identification, duplicate, script, punctuation,
+length and alignment filters. A match required unique five-word sequences
+covering at least 48% of the English five-word windows, with no competing
+talk ID. We reserved every talk with ID modulo seven equal to one and
+excluded repetitions of older material on either side. We filtered new
+pairs by a mean target negative log likelihood below 4.3 in the original
+model. The fit used no FLORES inputs, references or Google outputs.
+
+| Source | Added talk pairs | Earlier speech | Earlier news | Total |
+| --- | ---: | ---: | ---: | ---: |
+| AZ | 1,225 | 2,011 | 1,502 | 4,738 |
+| EN | 752 | 2,011 | 1,528 | 4,291 |
+
+The experiment adjusted the query and value projections in encoder
+self-attention layers 4–6 and decoder cross-attention layers 1–4. We
+used rank 16, 172,032 trainable parameters per direction, int8 rounding
+in the forward pass, seed 413 and one shuffled pass with AdamW at 0.00155.
+We constrained the updates with a KL penalty of 0.4 against the frozen
+model and a squared norm penalty of 0.016. The final candidate used an
+exponential moving average with 5% weight on the current update.
+
+On 374 reserved speech pairs, the token loss dropped from 2.090 to 1.876
+for English output and from 2.722 to 2.405 for Azerbaijani output. That
+improvement did not carry over reliably to complete sentences. We tested
+the modified weights in disposable browser sessions against the original
+unranked decoder. These numbers exclude the app's context rules and the
+English-source ranking pass. Intervals use 2,000 paired bootstrap draws.
+
+| Direction | 240 pilot, base → fit | 180 confirmation, base → fit | 420 combined, base → fit | 95% change |
+| --- | ---: | ---: | ---: | ---: |
+| AZ→EN | 50.353 → 50.231 | 50.600 → 50.684 | 50.455 → 50.419 | −0.338 to +0.240 |
+| EN→AZ | 43.148 → 43.198 | 43.366 → 43.474 | 43.237 → 43.311 | −0.256 to +0.409 |
+
+Neither interval excludes zero. Both experimental weight sets stay out
+of the preview. The app uses the existing language packs and runs locally.
+
+### Browser routing and regression checks
+
+The browser could bypass a new grammatical reading when a language pack
+was present. An initial mobile run timed out on the fifth sentence. The
+engine now tries a fully parsed method or learned action before the
+general model. The same check runs for batches and complete selections.
+Other inputs continue to the usual model and fallback paths. Tests also
+simulate an available worker and verify that a supported clause needs no
+language-pack request.
+
+The mobile rerun passed the 18 two-way inputs, including *Siz yazmağı
+öyrəndiniz?* → “Did you learn to write?” A second set passed all 49.
+These were headless Chromium checks at 390 × 844. Physical iPhone
+tests remain unverified. We checked the same question in batch and selection mode. All 44
+selected regression suites passed across the run and reruns. The browser
+checks retained 208/208 for people, 132/132 for bounds and 200/200 for
+schedules. The other checks stayed at 24/24 for plans, 19/20 for
+additional plans and 38/38 for core meanings. The save and vocabulary
+sources matched 156d148c byte for byte.
+
+### Fixed sample after the method and learning changes
+
+All 96 outputs matched preview 6251c9412. The table compares this build
+with the earlier one-point baseline 156d148c. The scoring script, sample
+IDs and comparator outputs are unchanged. Gains use unrounded chrF++.
+
+| Direction | 156d148c | Current | Gain | One-point target | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ→EN | 52.02 | 52.02 | 0.000 | 53.02 | 57.20 |
+| EN→AZ | 43.18 | 43.97 | +0.785 | 44.18 | 45.00 |
+
+The one-point check still fails in each direction. No result on this
+sample justifies a general claim against Google. The separate comparison
+remains reserved.

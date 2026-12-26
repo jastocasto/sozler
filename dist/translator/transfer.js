@@ -1,6 +1,6 @@
 // Bidirectional grammatical transfer. Only a fully consumed clause is a complete reading.
 import '../time-language.js?v=5a9d77413a113ee0';
-import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readShortConverb,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=69f10e9b58afa708';
+import {verbs,english,nominal,personalNames,fromEnglish,fromAz,firstMeaning,readNouns,readVerbs,readDependent,readShortConverb,readEmbedded,nounForm,profile,lower,initial} from './transfer-lexicon.js?v=c9519a4a802bf258';
 const enPeople=['I','you','they','we','you','they'],azPeople=['mən','sən','o','biz','siz','onlar'];
 const enSubject={i:0,you:4,he:2,she:2,it:2,we:3,they:5};
 const enOwners={my:1,your:5,his:3,her:3,its:3,our:4,their:6};
@@ -150,8 +150,18 @@ function enNP(words,kase='nom',object=false,agreement=0){
 }
 const ditransitive=new Set(['vermək','almaq','göndərmək','gətirmək','yazmaq','göstərmək','söyləmək','satmaq','oxumaq']);
 const places={to:'dat',from:'abl',in:'loc',at:'loc',on:'loc',with:'ins',into:'dat',for:'for',without:'without',about:'about',near:'near'};
-const governed={ 'kömək etmək':'dat','zəng etmək':'dat','baxmaq':'dat','inanmaq':'dat','qoşulmaq':'dat','toxunmaq':'dat','qulaq asmaq':'dat','görüşmək':'ins'};
+const governed={ 'qənaət etmək':'dat','kömək etmək':'dat','zəng etmək':'dat','baxmaq':'dat','inanmaq':'dat','qoşulmaq':'dat','toxunmaq':'dat','qulaq asmaq':'dat','görüşmək':'ins'};
+// Language names are possessed compounds (ingilis dili -> ingilis dilini).
+// Require a language-learning context. An adjective in "English books"
+// or a reference to a person must stay available to the noun parser.
+const languageNames={english:'ingilis',azerbaijani:'Azərbaycan',turkish:'türk',russian:'rus',
+ french:'fransız',german:'alman',arabic:'ərəb',persian:'fars',spanish:'ispan',italian:'italyan'};
+const languageVerbs=new Set(['öyrənmək','öyrətmək','bilmək','anlamaq','başa düşmək','tədris etmək']);
 function enComplements(tokens,row){
+ if(tokens.length===1&&languageVerbs.has(row?.[0])){
+  const k=lower(tokens[0],EN);
+  if(own(languageNames,k))return [languageNames[k]+' dilini'];
+ }
  const pieces=[],direct=[];let start=0,prep='';
  // A complete object (this book, her address) wins over a possible
  // recipient followed by a bare noun. Keep 'read her a book' ditransitive.
@@ -205,6 +215,10 @@ function expandEn(s){
   .replace(/\b(he|she|it|that)'s(?=\s)/giu,'$1 is');
 }
 function enVerbAt(words,i,allowed){
+ if(i+2===words.length&&/^(?:watch|watches|watched|watching)$/iu.test(words[i])&&/^(?:television|tv)$/iu.test(words[i+1])){
+  const v=fromEnglish(words[i],'v',allowed);
+  if(v)return {...v,row:['televizora baxmaq','v','watch TV'],length:2};
+ }
  for(let n=Math.min(3,words.length-i);n>0;n--){
   const x=fromEnglish(words.slice(i,i+n).join(' '),'v',allowed);if(x)return {...x,length:n};
  }
@@ -345,6 +359,21 @@ function englishClause(body,question){
   if(adj&&np)return compose([np.text,adj.row[0]],verbs.make({stem:'qoy'},tense,p,negative));
  }
  if(verb.row[0]==='yağmaq'&&sub?.text==='o')prefix[prefix.indexOf('o')]='yağış';
+ // A learned action is the accusative infinitive in Azerbaijani. Keep
+ // negation of the action separate from negation of learning.
+ if(verb.row[0]==='öyrənmək'&&/^(?:how )?(?:not )?to /iu.test(words.join(' '))){
+  const action=words.slice();
+  if(lower(action[0],EN)==='how')action.shift();
+  const neg=lower(action[0],EN)==='not';
+  if(neg)action.shift();
+  action.shift(); // to
+  const inner=enVerbAt(action,0,['base']);
+  if(!inner)return null;
+  const objects=enComplements(action.slice(inner.length),inner.row);
+  if(!objects)return null;
+  words.length=0;
+  prefix.push(...objects,verbs.make(profile(inner.row),'inf_accusative',p,neg));
+ }
  const comp=enComplements(words,verb.row);if(!comp)return null;
  if(verb.row[0]==='atmaq'){
   const direction=prefix.indexOf(offTargetDirection[1]);
@@ -556,7 +585,20 @@ function azClause(body,question,gerund=false){
   if(finite){taken=n;break;}
  }
  if(!finite)return gerund?null:azCopula(words,adjuncts,question,wh);
- let input=words.slice(0,-taken),infinitive=null;
+ let input=words.slice(0,-taken),infinitive=null,innerNegative=false;
+ if(finite.row[0]==='öyrənmək'&&input.length){
+  for(let width=Math.min(4,input.length);width>0&&!infinitive;width--){
+   const form=lower(input.slice(-width).join(' '),AZ);
+   if(!/(?:mağı|məyi)$/u.test(form))continue;
+   const lemma=form.replace(/mağı$/u,'maq').replace(/məyi$/u,'mək');
+   for(const neg of [false,true]){
+    const row=fromAz(neg?lemma.replace(/m[əa](m(?:aq|ək))$/u,'$1'):lemma,'v');
+    if(!row||verbs.make(profile(row),'inf_accusative',0,neg)!==form)continue;
+    infinitive=row;innerNegative=neg;
+    input=input.slice(0,-width);break;
+   }
+  }
+ }
  if(finite.row[0]==='istəmək'&&input.length){
   for(let n=Math.min(3,input.length);n>0;n--){
    infinitive=fromAz(input.slice(-n).join(' '),'v');
@@ -590,6 +632,8 @@ function azClause(body,question,gerund=false){
   finite={...finite,row:[finite.row[0],'v','make']};
  }
 
+ const tv=finite.row[0]==='baxmaq'&&groups.some(n=>n.lemma==='television set'&&n.kase==='dat');
+ if(tv)finite={...finite,row:['baxmaq','v','watch']};
  let subject=enPeople[finite.person];
  let idx=groups.findIndex(g=>g.kase==='nom'&&g.pronominal&&(g.person===finite.person||(g.person===5&&finite.person===2)));
  if(idx<0&&!whoSubject&&(finite.person===2||finite.person===5)){
@@ -598,7 +642,11 @@ function azClause(body,question,gerund=false){
  if(idx>=0){const g=groups.splice(idx,1)[0];subject=nounText(g,'subject');if(g.plural)finite={...finite,person:5};}
  if(whoSubject)subject='who';
  for(const np of groups){
-  const s=nounText(np,'object'),k=np.kase;
+  let s=nounText(np,'object');
+  const k=np.kase;
+  if(languageVerbs.has(finite.row[0])&&np.lemma==='tongue')s=s.replace(/\btongue(s?)$/u,'language$1');
+  if(tv&&np.lemma==='television set'&&k==='dat')s='TV';
+  if(np.en==='that'&&k==='dat'&&['kömək etmək','zəng etmək'].includes(finite.row[0]))s='them';
   if(k==='gen')return null;
   const gov=governed[(infinitive||finite.row)[0]];
   if(k==='nom'||k==='acc'||k===gov){components.object.push(s);continue;}
@@ -615,7 +663,7 @@ function azClause(body,question,gerund=false){
   components.other.push(adjuncts.splice(direction,1)[0].en);
   if(finite.row[0]==='atmaq'&&!components.object.length)components.object.push('it');
  }
- if(infinitive)components.object.unshift('to '+firstMeaning(infinitive));
+ if(infinitive)components.object.unshift((innerNegative?'not to ':'to ')+firstMeaning(infinitive));
  return renderEnVerb(subject,finite,question,wh,components,adjuncts,gerund);
 }
 function azCopula(words,adv,question,wh){
@@ -661,8 +709,96 @@ const unfold={
  en:{'i think that':'düşünürəm ki,','i think':'düşünürəm ki,','as far as i know':'bildiyimə görə,','of course':'əlbəttə,','by the way':'yeri gəlmişkən,','to be honest':'düzünü desəm,','in short':'bir sözlə,'},
  az:{'məncə':'I think','mən düşünürəm ki':'I think','düşünürəm ki':'I think','bildiyimə görə':'as far as I know,','əlbəttə':'of course,','bir sözlə':'in short,','yeri gəlmişkən':'by the way,','yəqin ki':'probably','əslində':'actually,','yaxşı':'okay,'}
 };
+// Additional combinations outside the reviewed phrase pairs. Accept only
+// an active predicate and a complete method with the same subject. Each
+// clause supplies its own arguments and each can independently be negative.
+function methodClause(body,lang,question){
+ if(lang===EN){
+  if(!/\bby (?:not )?\w+ing\b/iu.test(body))return null;
+  const front=/^by ([^,]+),\s+([^,]+)$/iu.exec(body);
+  const tail=!front&&/^([^,]+?) by ([^,]+)$/iu.exec(body);
+  if(!front&&!tail)return null;
+  const main=front?front[2]:tail[1],how=front?front[1]:tail[2];
+  if(!/^(?:(?:can|could|do|does|did|will) )?(?:i|you|we|he|she|they) /iu.test(main))return null;
+  if(/\b(?:am|is|are|was|were|been|standing|stood|sat) /iu.test(main+' '))return null;
+  const tokens=tokenize(how);
+  if(!tokens?.length)return null;
+  const negative=lower(tokens[0],EN)==='not';
+  if(negative)tokens.shift();
+  const {rest,adjuncts}=detachAdverbs(tokens,EN);
+  const action=enVerbAt(rest,0,['ing']);
+  if(!action||adjuncts.some(a=>a.conjoined))return null;
+  const args=enComplements(rest.slice(action.length),action.row);
+  if(!args)return null;
+  const sentence=englishClause(main,question);
+  if(!sentence)return null;
+  const [subject,...predicate]=sentence.split(' ');
+  if(!azPeople.includes(lower(subject,AZ))||!predicate.length)return null;
+  const method=verbs.make(profile(action.row),'by_doing',0,negative);
+  // The possessive ending already marks the owner when it matches
+  // the subject. Keep a distinct possessor explicit.
+  const p=azPeople.indexOf(lower(subject,AZ));
+  const parts=[...adjuncts.map(a=>a.az),...args,method,...predicate].join(' ').split(' ');
+  const content=parts.filter((w,i)=>![0,1,3,4].includes(p)||w!==azOwners[p+1]||
+   !parts[i+1]||!readNouns(parts[i+1]).some(n=>n.owner===p+1));
+  return [subject,...content].join(' ');
+ }
+ if(!/(?:maqla|məklə) /iu.test(body))return null;
+ const m=/^(.+?m(?:aqla|əklə)) (.+)$/iu.exec(body);
+ if(!m||/^(?:yanaşı|bərabər|bağlı|kifayət|məşğul|deyil)(?: |$)/iu.test(m[2]))return null;
+ const lead=tokenize(m[1]),matrix=finiteTail(m[2]);
+ if(!lead||!matrix||['imperative','conditional'].includes(matrix.f.tense))return null;
+ const person=azPeople.indexOf(lower(lead[0],AZ));
+ if(person!==-1&&person!==matrix.f.person)return null;
+ if(person!==-1)lead.shift();
+ if(!lead.length||sharedSubject(m[2].split(' ')[0]))return null;
+ for(let size=Math.min(4,lead.length);size;size--){
+  const form=lower(lead.slice(-size).join(' '),AZ),inf=form.slice(0,-2);
+  const row=fromAz(inf,'v')||fromAz(inf.replace(/m[əa](m(?:aq|ək))$/u,'$1'),'v');
+  if(!row)continue;
+  const negative=row[0]!==inf,p=profile(row);
+  if(verbs.make(p,'by_doing',0,negative)!==form)continue;
+  // Nominal yemək ('meal') plus ilə, for instance, is ambiguous on its own.
+  if(!negative&&fromAz(inf,'n')&&size===lead.length)return null;
+  const objects=lead.slice(0,-size);
+  const {rest}=detachAdverbs(objects,AZ);
+  const args=rest.length?unpackAz(rest):[];
+  if(!args||args.some(g=>g.kase==='nom'&&(g.name||g.pronominal||!bareObjectVerbs.has(row[0]))))return null;
+  // Gerunds have no overt subject here. Use first-person agreement for
+  // the parser so it cannot silently consume a noun as a third-person actor.
+  const method=azClause([...objects,verbs.make(p,'present',0,negative)].join(' '),false,true);
+  if(!method)return null;
+  const sentence=azClause(m[2],question);
+  if(!sentence||sentence.endsWith('?')&&!question)return null;
+  return sentence.replace(/\?$/u,'')+' by '+method+(question?'?':'');
+ }
+ return null;
+}
+// Only promote a whole, parsed action to the phone's first choice. A
+// sentence containing "by" or a noun ending in -la alone is insufficient.
+export function actionTranslation(text,lang){
+ const end=text.match(/[.?!…]+$/u)?.[0]||'',body=text.slice(0,text.length-end.length);
+ if(!body||/[.?!…;:\r\n]/u.test(body))return null;
+ const question=end.includes('?');
+ let parsed=methodClause(body,lang,question);
+ if(!parsed){
+  if(lang===EN){
+   if(!/\blearn(?:s|t|ed|ing)? (?:how )?(?:not )?to \w/iu.test(body))return null;
+   parsed=englishClause(body,question);
+  }else{
+   if(!/(?:mağı|məyi) öyrən\p{L}*$/iu.test(body))return null;
+   parsed=azClause(body,question);
+   if(!parsed||!/\blearn(?:s|t|ed|ing)? (?:not )?to /iu.test(parsed))return null;
+  }
+ }
+ if(!parsed)return null;
+ return initial(parsed,lang===EN?AZ:EN).replace(/[.?!…]+$/u,'')+end;
+}
 export function transfer(body,lang,question=false){
- const parsed=lang===EN?englishClause(body,question):azClause(body,question);
+ // -maqla yanaşı means 'in addition to'. Do not reinterpret yanaşı
+ // as an adjective modifying the following noun.
+ if(lang===AZ&&/(?:maqla|məklə) (?:yanaşı|bərabər)(?: |$)/iu.test(body))return null;
+ const parsed=methodClause(body,lang,question)||(lang===EN?englishClause(body,question):azClause(body,question));
  return parsed?initial(parsed,lang===EN?AZ:EN):null;
 }
 export function singleMeaning(text,lang){

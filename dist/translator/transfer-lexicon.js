@@ -1,7 +1,7 @@
 // Lexical transfer uses the same declensions and finite forms as the study screens.
 import {lexicon,memory,names} from './lexicon-data.js?v=3f055f14f379ea1e';
-import * as azVerbs from '../conjugation-engine.js?v=6c8a3da80ae90327';
-import * as enVerbs from '../conjugation-english.js?v=c308cdab4d85715e';
+import * as azVerbs from '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
+import * as enVerbs from '../conjugation-english.js?v=ac9f14ec3fac6378';
 import * as nouns from '../morphology.js?v=59e3bc318aac5641';
 export const verbs=globalThis.ConjugationEngine||azVerbs.default;
 export const english=globalThis.ConjugationEnglish||enVerbs.default;
@@ -183,6 +183,20 @@ export function knownAzForm(s){
     if(verbs.make(p,r.id,who,negative)===s)return true;
    }
   }
+ }
+ // A substantivized adjective can be possessed and declined (dolusu,
+ // yaxşısını). Keep the exact stem and require the generated ending.
+ if(/s[ıiuü](?:n[ıiuü]|n[ıiuü]n|n[əa]|nd[əa]n?)?$/u.test(s)){
+  for(const adj of candidates(s,'j')){
+   if(/[aəıiuüoö]$/u.test(adj[0])&&nominal.declension(adj[0])[3].rows.some(r=>r.singular===s))return true;
+  }
+ }
+ // Plural past copula, as in qadir idilər -> qadirdilər. This is
+ // distinct from the written present ending -dırlar / -dirlər.
+ const past=/^(.{2,}?)d([ıiuü])l([aə])r$/u.exec(s);
+ if(past&&!/[aəıioöuü]$/u.test(past[1])&&(fromAz(past[1],'j')||fromAz(past[1],'n'))){
+  const {I,A}=verbs.harmony(past[1]);
+  if(past[2]===I&&past[3]===A)return true;
  }
  // A noun or adjective may itself carry the distinct personal or copular suffix.
  const cop=/^(.{2,}?)(?:y?[aə]m|s[aə]n|y?[ıiuü][qk]|s[ıiuü]n[ıiuü]z|d[ıiuü]r(?:l[əa]r)?)$/u.exec(s);

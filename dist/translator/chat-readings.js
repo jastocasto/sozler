@@ -64,6 +64,12 @@ export async function latinText(text){
  try {return (await import('./keyboard.js?v=679d17a2d5ed3218')).cyrillicText(text);} catch {return text;}
 }
 
+// Honor a name explicitly introduced as such, even at the beginning of
+// a sentence where a capital alone cannot distinguish a name from a word.
+export function namedPerson(word,following){
+ return /^\p{Lu}\p{Ll}+$/u.test(word)&&/^[ \t]+(?:adlı|adında|xanım|bəy)(?!\p{L})/u.test(following);
+}
+
 // Only Azerbaijani translation needs the larger keyboard model. The reviewed
 // phrase reader still works if the optional download is interrupted.
 export async function readChatText(text,knownAz=()=>false){
@@ -90,14 +96,21 @@ export async function readChatText(text,knownAz=()=>false){
    const matches=Array.from(exact.matchAll(tokens));
    const words=matches.map(p=>lower(p[0]));
    const context=keyboard.keyboardContext(words);
+   // Use evidence in the original run, never accents added by the first pass.
+   const marked=original.filter(w=>/[əıöüğçş]/u.test(w)).length;
    let pos=0,restored='';
    for(const [i,part] of matches.entries()){
+    if(i===0&&namedPerson(part[0],exact.slice(part[0].length)))continue;
     const word=keyboard.keyboardWord(words[i],part[0],words,i,context);
     if(!word||word===words[i])continue;
     if(part[0].startsWith('İ')&&word.startsWith('ı'))continue;
     // A fully inflected dictionary word can be missing from the much
     // smaller chat vocabulary. Respect letters the writer already supplied.
-    if(/[əıöüğçş]/u.test(words[i])&&word.length===words[i].length&&knownAz(words[i]))continue;
+    // In otherwise carefully accented prose, don't replace an exact
+    // dictionary word with an unrelated, more frequent one (gerb -> qərb).
+    // Still expand spoken spellings and the common short texting forms.
+    const keep=/[əıöüğçş]/u.test(words[i])||marked>=2&&!['sen','men','gun','ile'].includes(words[i]);
+    if(keep&&word.length===words[i].length&&knownAz(words[i]))continue;
     restored+=exact.slice(pos,part.index)+withCase(word,part[0]);
     pos=part.index+part[0].length;
    }

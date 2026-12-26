@@ -44,7 +44,7 @@ async function grammar(){
 }
 
 async function build(){
- const [azModule,enModule]=await Promise.all([import('../conjugation-engine.js?v=6c8a3da80ae90327'),import('../conjugation-english.js?v=c308cdab4d85715e')]);
+ const [azModule,enModule]=await Promise.all([import('../conjugation-engine.js?v=0b9fd4e7f72d0b6b'),import('../conjugation-english.js?v=ac9f14ec3fac6378')]);
  if(!globalThis.WORD_CONJUGATIONS)await import('../conjugation-data.js?v=03c5d75d8e812970');
  const az=globalThis.ConjugationEngine||azModule.default,en=globalThis.ConjugationEnglish||enModule.default;
  const profiles=globalThis.WORD_CONJUGATIONS.verbs;

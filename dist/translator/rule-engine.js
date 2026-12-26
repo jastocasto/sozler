@@ -1,13 +1,14 @@
-import {predicateReading} from './predicates.js?v=9d034ef1731f5229';
-import {locationReading} from './location-readings.js?v=1fdcf81a8b09ac69';
+import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
+import {locationReading} from './location-readings.js?v=bf1d737a56ae5a9b';
 // Static resources only. Each successful rule accounts for its entire source span.
-import '../conjugation-engine.js?v=6c8a3da80ae90327';
+import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=5f0a48f20333ec26';
-import {exampleReading} from './example-transfer.js?v=d6eb04e29c5bead1';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4186479391e29a58';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=69f10e9b58afa708';
-import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=6bef4188cac82de4';
+import * as context from './context.js?v=9103e739310f3a9c';
+import {exampleReading} from './example-transfer.js?v=5ac9ccc25a9eae90';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=dc0fb5d35b320edb';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=c9519a4a802bf258';
+export {actionTranslation};
+import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=c2d50b7b79083332';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});
@@ -41,7 +42,7 @@ async function frameFor(s,lang,conversation){
  if(timed?.input)return timed;
  const habitFrame=habit?.(s,lang);if(habitFrame)return habitFrame;
  let forms;
- if(lang==='az'&&context.needsModalForms(s))forms=await (await import('./modal-forms.js?v=2098af67d970e2f4')).modalForms();
+ if(lang==='az'&&context.needsModalForms(s))forms=await (await import('./modal-forms.js?v=418c213a47a25d16')).modalForms();
  return context.clauseReading(s,lang,forms);
 }
 const joins={en:{but:'amma',because:'çünki',and:'və',or:'yaxud',so:'ona görə də'},az:{amma:'but',lakin:'but',çünki:'because',və:'and',yaxud:'or',ona_görə_də:'so'}};

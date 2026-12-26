@@ -59,7 +59,7 @@ let loading;
 async function vocabulary(){
  if(!loading)loading=(async()=>{
   const morph=globalThis.SozMorphology||(await import('../morphology.js?v=59e3bc318aac5641')).default||globalThis.SozMorphology;
-  const conjugation=globalThis.ConjugationEngine||(await import('../conjugation-engine.js?v=6c8a3da80ae90327')).default||globalThis.ConjugationEngine;
+  const conjugation=globalThis.ConjugationEngine||(await import('../conjugation-engine.js?v=0b9fd4e7f72d0b6b')).default||globalThis.ConjugationEngine;
   return buildVocabulary(morph.declension,conjugation.make);
  })().catch(()=>{loading=null;return null;});
  return loading;

@@ -212,7 +212,7 @@ function profile(stem){
 // verb in a statement of ability often has bilirsən / bilirsiniz.
 function conjugate(stem,tense,i,negative){
  if(tense!=='ability_aorist')return inflection.make(profile(stem),tense,i,negative);
- const act=inflection.make(profile(stem),'ability_present',i,false).split(' ')[0];
+ const act=inflection.make(profile(stem),'ability_present',i,false).replace(/ bil\p{L}+$/u,'');
  return act+' '+inflection.make({stem:'bil'},'aorist',i,negative);
 }
 function prepare(){
@@ -1202,6 +1202,112 @@ function translate(body,lang,end=''){
   return final({word,sense},lead+(when?when[0]+' ':'')+pair[0]+' '+verb,body,p);
  }
 }
+// -maqla/-məklə indicates the means. The finite verb supplies the person
+// and the time. Keep those two predicates separate. "By the door" and
+// "by Friday" have neither a gerund nor a recognized method.
+const methods=[
+ ['basmaq','pressing',['',''],['düyməni','the button'],['bu düyməni','this button'],['düyməyə','the button'],['bu düyməyə','this button']],
+ ['toxunmaq','touching',['ekrana','the screen'],['bu işarəyə','this icon']],
+ ['daxil etmək','entering',['kodu','the code'],['şifrəni','the password'],['nömrəni','the number']],
+ ['yazmaq','writing',['',''],['sözləri','the words'],['hər gün','',true]],
+ ['yazmaq','typing',['şifrəni','the password'],['kodu','the code']],
+ ['göndərmək','sending',['mesaj','a message'],['sorğu','a request']],
+ ['seçmək','selecting',['faylı','the file'],['bu seçimi','this option']],
+ ['oxumaq','reading',['',''],['kitab','books'],['təlimatı','the instructions'],['hər gün','',true],['hər gün kitab','books',true]],
+ ['danışmaq','speaking',['',''],['hər gün','',true],['azərbaycanca','Azerbaijani'],['hər gün azərbaycanca','Azerbaijani',true]],
+ ['təkrarlamaq','repeating',['sözləri','the words'],['hər gün sözləri','the words',true]],
+ ['məşq etmək','practicing',['',''],['hər gün','',true]],
+ ['almaq','buying',['bileti əvvəlcədən','the ticket in advance'],['biletləri əvvəlcədən','the tickets in advance']],
+ ['getmək','taking',['avtobusla','the bus'],['metro ilə','the subway']],
+ ['getmək','walking',['piyada','']],
+ ['işləmək','working',['',''],['evdən','from home'],['birlikdə','together']],
+ ['etmək','doing',['bunu','this'],['belə','so']],
+ ['öyrənmək','learning',['',''],['yeni sözlər','new words']],
+ ['dinləmək','listening',['',''],['podkastlara','to podcasts']]
+];
+const outcomes=[
+ ['qapını','aç','open the door','opened the door'],['menyunu','aç','open the menu','opened the menu'],
+ ['faylı','aç','open the file','opened the file'],['faylı','saxla','save the file','saved the file'],
+ ['sənədi','saxla','save the document','saved the document'],['faylı','endir','download the file','downloaded the file'],
+ ['qapını','bağla','close the door','closed the door'],['məlumatı','yoxla','check the information','checked the information'],
+ ['vaxta qənaət','et','save time','saved time'],['pula qənaət','et','save money','saved money'],
+ ['problemi həll','et','solve the problem','solved the problem'],['azərbaycanca','öyrən','learn Azerbaijani','learned Azerbaijani'],
+ ['yeni sözlər','öyrən','learn new words','learned new words'],['sözləri','yadda saxla','remember the words','remembered the words'],
+ ['tələffüz','yaxşılaşdır','improve # pronunciation','improved # pronunciation',['ümü','ünü','ünü','ümüzü','ünüzü','lərini']],
+ ['söz ehtiyat','genişləndir','expand # vocabulary','expanded # vocabulary',['ımı','ını','ını','ımızı','ınızı','larını']]
+];
+let meansIndex;
+function buildMeans(){
+ const index={az:new Map(),en:new Map(),azActions:new Map(),enActions:new Map()};
+ const join=(...s)=>s.filter(Boolean).join(' ');
+ for(const [word,ing,...pairs] of methods){
+  const stem=word.slice(0,-3);
+  for(const [object,thing,daily] of pairs)for(const neg of [false,true]){
+   const az=join(object,inflection.make({stem},'by_doing',0,neg));
+   const en=join('by',neg&&'not',ing,thing,daily&&'every day');
+   const method={word,az,en,sense:'method'};
+   put(index.az,azKey(az),method);
+   put(index.en,enKey(en),method);
+  }
+ }
+ for(const p of [0,1,3,4,5,2]){
+  const who=pronouns[p],owner=['my','your','their','our','your','their'][p];
+  for(const [noun,stem,verb,past,suffix] of outcomes){
+   const obj=noun+(suffix?suffix[p]:'');
+   for(const [row,aux] of [['ability_present','can'],['ability_aorist','can'],['past','did'],['future','will']]){
+    for(const negative of [false,true]){
+     const az=join(obj,conjugate(stem,row,p,negative));
+     const v=verb.replace('#',owner);
+     const helper=negative?({can:"can't",did:"didn't",will:"won't"})[aux]:aux;
+     const statement=row==='past'&&!negative?join(who,past.replace('#',owner)):join(who,helper,v);
+     const question=join(helper,who,v);
+     const action={p,az,statement,question};
+     put(index.azActions,azKey(az),action);
+     put(index.enActions,enKey(statement),{action,ask:false});
+     put(index.enActions,enKey(question),{action,ask:true});
+    }
+   }
+  }
+ }
+ return index;
+}
+function meansReading(text,lang){
+ if(!text||text.length>180||/[\n\r]/u.test(text))return;
+ if(lang==='az'?!/maqla|m[əe]kl[əe]/iu.test(text):!/\bby\b/iu.test(text))return;
+ const raw=text.trim().normalize('NFC').replace(/[ \t]+/gu,' ');
+ const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
+ const index=meansIndex??=buildMeans();
+ let method,action,ask=end.includes('?'),subject;
+ if(lang==='az'){
+  const words=body.toLocaleLowerCase('az').split(' ');
+  const actor=people.find(w=>azKey(w)===azKey(words[0]));
+  if(actor){subject=actor;words.shift();}
+  const i=words.findIndex(w=>/(?:maqla|m[əe]kl[əe])$/u.test(w));
+  if(i<0)return;
+  const phrase=words.splice(0,i+1).join(' ');
+  method=index.az.get(azKey(phrase));
+  // Never turn explicitly typed başmaqla (with a slipper) into basmaqla.
+  if(!method||/[əıöüğçş]/u.test(phrase)&&[...phrase].some((c,j)=>'əıöüğçş'.includes(c)&&method.az[j]!==c))return;
+  if(!words.length)return subject?undefined:final(method,method.az,method.en,end);
+  action=index.azActions.get(azKey(words.join(' ')));
+  if(!action||subject&&subject!==people[action.p])return;
+ }else{
+  const en=enKey(body).replace(/\bcan(?:not| not)\b/gu,"can't").replace(/\bdid not\b/gu,"didn't").replace(/\bwill not\b/gu,"won't");
+  const i=en.indexOf('by ');
+  if(i<0||i&&en[i-1]!==' ')return;
+  const comma=i===0?en.indexOf(', '):-1;
+  const how=comma<0?en.slice(i):en.slice(0,comma);
+  method=index.en.get(how.replace(/\bpractising\b/gu,'practicing'));
+  if(!method)return;
+  if(!i&&comma<0)return final(method,method.az,method.en,end);
+  const entry=index.enActions.get(comma<0?en.slice(0,i-1):en.slice(comma+2));
+  if(!entry||ask&&!entry.ask)return;
+  ({action,ask}=entry);
+ }
+ return final(method,(subject?subject+' ':'')+method.az+' '+action.az,
+  (ask?action.question:action.statement)+' '+method.en,end||(ask?'?':''));
+}
+
 let searchIndex;
 function buildIndex(){
  const map=new Map([
@@ -1239,7 +1345,8 @@ function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
  const lesson=root.SozLessonLinks?.match(raw,'az')||root.SozLessonLinks?.match(raw,'en');
  if(lesson)return lesson;
- const event=()=>root.SozPermissionReadings?.read(raw,'az')||root.SozPermissionReadings?.read(raw,'en')||
+ const event=()=>meansReading(raw,'az')||meansReading(raw,'en')||
+  root.SozPermissionReadings?.read(raw,'az')||root.SozPermissionReadings?.read(raw,'en')||
   root.SozFeelingReadings?.read(raw,'az')||root.SozFeelingReadings?.read(raw,'en')||
   root.SozOutcomeReadings?.read(raw,'az')||root.SozOutcomeReadings?.read(raw,'en')||
   root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en')||
@@ -1259,5 +1366,5 @@ function search(query){
  return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end)||event()||
   phraseMatch(body,'az',end,true)||phraseMatch(body,'en',end,'suggest');
 }
-root.SozReadingMatches={azKey,translate,search,phraseMatch};
+root.SozReadingMatches={azKey,translate,search,phraseMatch,meansReading};
 })(globalThis);

@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4186479391e29a58';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=dc0fb5d35b320edb';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -471,7 +471,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=5f0a48f20333ec26').catch(()=>null);
+const loadContext=()=>import('./context.js?v=9103e739310f3a9c').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -487,7 +487,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   globalThis.SozEventReadings?.conditionFrame(body,source);
  let forms=null;
  if(source==='az'&&context.needsModalForms?.(text)){
-  try {forms=await (await import('./modal-forms.js?v=2098af67d970e2f4')).modalForms();}catch{}
+  try {forms=await (await import('./modal-forms.js?v=418c213a47a25d16')).modalForms();}catch{}
  }
  const parts=[];
  const spans=context.messageSpans?.(text,source)||[{text}];
@@ -516,7 +516,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=c5e6b6250dbec8f1');
+   const rules=await import('./rule-engine.js?v=a2690e90653bcd6e');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

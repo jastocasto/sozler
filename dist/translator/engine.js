@@ -1,13 +1,24 @@
-import '../conjugation-engine.js?v=6c8a3da80ae90327';
+import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4186479391e29a58';
-import {remembered} from './transfer-lexicon.js?v=69f10e9b58afa708';
-import {readMessage,hasConversationalGrammar} from './conversation.js?v=1c859074ae28ae53';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=dc0fb5d35b320edb';
+import {remembered} from './transfer-lexicon.js?v=c9519a4a802bf258';
+import {readMessage,hasConversationalGrammar} from './conversation.js?v=10feb6029168e86d';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=c5e6b6250dbec8f1');
-const neural=()=>import('./device.js?v=218b6a8ee570d425');
+const rules=()=>import('./rule-engine.js?v=a2690e90653bcd6e');
+const neural=()=>import('./device.js?v=fbc0edfb3b380787');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
+
+// Share productive action readings with the on-device, batch and reader
+// paths. Ordinary prose should not wait on the optional rule module.
+async function actionAnswer(text,source){
+ if(text.length>180)return null;
+ const cue=source==='en'?/\b(?:by (?:not )?\w+ing|learn(?:s|t|ed|ing)? (?:how )?(?:not )?to)\b/iu:
+  /(?:maqla|məklə) |(?:mağı|məyi) öyrən/iu;
+ if(!cue.test(text))return null;
+ try{return (await rules()).actionTranslation(text.trim(),source);}
+ catch{return null;}
+}
 
 function validate(text,source){
  lookup.checkLength(text);
@@ -35,6 +46,10 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
   if(!/\p{L}/u.test(line)){parts.push(line);continue;}
   const body=line.trim();
   let {answer,method}=reading(body,source,reviewed);
+  if(!answer){
+   answer=await actionAnswer(body,source);
+   if(answer)method='rules';
+  }
   let fallback;
   if(!answer&&!unavailable&&hasConversationalGrammar(body,source)){
    fallback=await (await rules()).translateDetailed(body,source,progress,reviewed);
@@ -73,7 +88,7 @@ export async function translateParts(texts,source,progress,beam){
  const answers=texts.slice(),pending=[];
  for(const [i,text] of texts.entries()){
   if(!/\p{L}/u.test(text))continue;
-  const saved=reading(text,source).answer;
+  const saved=reading(text,source).answer||await actionAnswer(text,source);
   if(saved)answers[i]=saved;
   else pending.push(i);
  }
@@ -96,7 +111,9 @@ export async function translateSelection(text,span,progress){
  // Complete two-clause sentences have their own participants. A selection
  // of part of a sentence still needs projection from its surrounding text.
  const matched=readMessage(text,'az');
- if(matched?.event||matched?.location||matched?.recall||matched?.obligation||matched?.completeClause)return matched.en;
+ if(matched?.event||matched?.location||matched?.recall||matched?.obligation||matched?.completeClause||matched?.sense==='method')return matched.en;
+ const action=await actionAnswer(text,'az');
+ if(action)return action;
  if(span&&text.trim()&&supportsModel()){
   const before=span.before||'',after=span.after||'';
   if(lookup.characterCount(before+text+after)<=lookup.maxLength){

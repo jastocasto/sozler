@@ -2,7 +2,7 @@
 // All exact dictionary headwords and productive noun/verb forms outrank a correction.
 import * as typedModule from '../typed-azerbaijani.js?v=423b2a054f75365d';
 import {lexicon,englishSpellings} from './lexicon-data.js?v=3f055f14f379ea1e';
-import {lower,knownAzForm,fromAz,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=69f10e9b58afa708';
+import {lower,knownAzForm,fromAz,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=c9519a4a802bf258';
 const typed=globalThis.SozTypedAzerbaijani||typedModule.default;
 const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
 const indexes={},cache={az:new Map(),en:new Map()};

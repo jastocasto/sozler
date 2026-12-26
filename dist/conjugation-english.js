@@ -54,6 +54,7 @@ function inflect(profile,id,p,negative,question){
  case 'when':text='when '+(n?'not ':'')+ing;break;
  case 'while':text='while '+(n?'not ':'')+ing;break;
  case 'as':text='as '+simple(false,'one',true,false);break;
+ case 'by_doing':text=(n?'by not ':'by ')+ing;break;
  case 'without':text='without '+ing;break;
  case 'verbal_noun':text=(n?'not ':'')+ing;break;
  case 'inf_genitive':text='of '+(n?'not ':'')+ing;break;

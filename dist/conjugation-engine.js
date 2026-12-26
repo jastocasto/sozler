@@ -53,6 +53,9 @@ for(const [id,az,en] of [
  ['as_soon_as','-an / -ən kimi','As soon as'],
  ['until','-ana / -ənə qədər','Until']
 ])rows.push({id,az,en,group:'form',personal:false,temporalPhrase:true,tags:[],negativeOnly:false});
+// Like the other non-personal forms this also applies to compound verbs.
+// Append the row so a saved wheel link still points to the same tense.
+rows.push({id:'by_doing',az:'Məsdər · -maqla / -məklə',en:'By doing',group:'form',personal:false,tags:[],negativeOnly:false});
 const vowels='aıouəeiöü',lastVowel=s=>[...s].reverse().find(c=>vowels.includes(c))||'ə',endsVowel=s=>vowels.includes(s.slice(-1));
 function harmony(s){const v=lastVowel(s),front='əeiöü'.includes(v);return {A:front?'ə':'a',I:'aı'.includes(v)?'ı':'ou'.includes(v)?'u':'öü'.includes(v)?'ü':'i',Q:front?'k':'q',front};}
 function pred(s,p,copula=false){const h=harmony(s);return s+[ (endsVowel(s)?'y':'')+h.A+'m','s'+h.A+'n',copula?'d'+h.I+'r':'',(endsVowel(s)?'y':'')+h.I+h.Q,'s'+h.I+'n'+h.I+'z',(copula?'d'+h.I+'r':'')+'l'+h.A+'r'][p];}
@@ -110,6 +113,7 @@ function make(profile,id,p,n){
  case 'while':return join(H.A+'r')+'kən';
  case 'as':return b+'d'+H.I+H.Q+'c'+H.A;
  case 'without':return neg+'d'+h.A+'n';
+ case 'by_doing':return inf+'l'+H.A;
  case 'verbal_noun':return b+'m'+H.A;
  case 'inf_genitive':return soften(inf)+harmony(inf).I+'n';
  case 'inf_dative':return soften(inf)+harmony(inf).A;

@@ -1,8 +1,8 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import {readMessage} from './everyday.js?v=420263cb83143d84';
+import {readMessage} from './everyday.js?v=4e96a5bc2b2bd4b8';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
-import {readChatText,latinText} from './chat-readings.js?v=fc4a17e3657b35da';
+import {readChatText,latinText,namedPerson} from './chat-readings.js?v=09bcae5225e0dac8';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',belive:'believe',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
@@ -61,7 +61,7 @@ export async function spelling(text,lang){
     return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
   }
  }
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=7cdc5423aee5853d');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=3f3d00a46ddb9cec');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=679d17a2d5ed3218');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
@@ -83,7 +83,7 @@ export async function spelling(text,lang){
  const repaired=standard.replace(token,(raw,word,offset)=>{
   if(!word||word.length<4)return raw;
   const low=word.toLocaleLowerCase('az');
-  if(rusWords.has(low))return raw;
+  if(rusWords.has(low)||lang==='az'&&namedPerson(word,standard.slice(offset+word.length)))return raw;
   // A word written without Azerbaijani letters may still be in the chat
   // vocabulary (sesin) or open a sentence (Sesin): only the letters are restored.
   if(lang==='az'&&!/[əıöüğçş]/u.test(low)&&!knownAz(low)){
