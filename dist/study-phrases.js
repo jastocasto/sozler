@@ -38,11 +38,19 @@ function mount({host,model,openWord,openCard,openCards}){
  controls.append(query,filter,practice,button('Gündəlik ifadə kartları','study-text-link',openCards));
  let rows=[],index=0;
  const hits=(p,g)=>Object.entries(p.sources||{}).filter(([id])=>!g||sources[id].genre===g);
- const exampleStart=p=>p.example.toLocaleLowerCase('az').indexOf(p.phrase.toLocaleLowerCase('az'));
+ // Dialogue punctuation can be inside a phrase, as in “Can, nənə?”.
+ function exampleSpan(p){
+  const line=p.example.toLocaleLowerCase('az');
+  for(const form of [p.phrase,...(p.variants||[])]){
+   const token=form.toLocaleLowerCase('az').replace(/[.!?…]+$/u,'');
+   const start=line.indexOf(token);
+   if(token&&start>=0)return [start,start+token.length];
+  }
+  return [-1,-1];
+ }
  function exampleLine(p){
-  const example=el('p','phrase-example'),start=exampleStart(p);
+  const example=el('p','phrase-example'),[start,end]=exampleSpan(p);
   if(start<0){example.textContent=p.example;return example;}
-  const end=start+p.phrase.length;
   example.append(doc.createTextNode(p.example.slice(0,start)),el('mark','',p.example.slice(start,end)),doc.createTextNode(p.example.slice(end)));
   return example;
  }
@@ -126,7 +134,7 @@ function mount({host,model,openWord,openCard,openCards}){
   practice.disabled=!rows.length;
  }
  function startPractice(){
-  rows=rows.slice();
+  rows=rows.filter(p=>exampleSpan(p)[0]>=0);
   for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];}
   index=0;showPrompt();
  }
@@ -134,8 +142,8 @@ function mount({host,model,openWord,openCard,openCards}){
   const box=el('section','weekly-work phrase-drill'),back=button('İfadələrə qayıt','study-text-link',()=>browse());
   host.replaceChildren(box);
   if(index===rows.length){box.append(el('h2','','Afərin!'),el('p','',index+' ifadəni təkrar etdin.'),back);back.focus();return;}
-  const p=rows[index],start=exampleStart(p);
-  const prompt=p.example.slice(0,start)+'_____'+p.example.slice(start+p.phrase.length);
+  const p=rows[index],[start,end]=exampleSpan(p);
+  const prompt=p.example.slice(0,start)+'_____'+p.example.slice(end);
   const input=el('input','study-input'),label=el('label','weekly-line',prompt);input.id='phrase-answer';label.htmlFor=input.id;input.autocomplete='off';input.placeholder='İfadəni yaz…';
   const clue=el('p','phrase-gloss',p.translation);clue.lang='en';
   const feedback=el('div','weekly-feedback');feedback.setAttribute('aria-live','polite');

@@ -39,8 +39,8 @@ function readRoute(hash) {
  const path=hash.slice(7);
  if(path==='progress')return 'vocab';
  if(path==='words/find')return 'words';
- if(['driving','letters','wheel','crossword','build','chat','forms','pairs','pairs/wheel','phrases','weekly','long','time','compare','words','words/sample','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
-  /^(?:patterns|grammar|signals|long)\/[a-z-]+$/.test(path) ||
+ if(['path','driving','letters','wheel','crossword','build','chat','forms','pairs','pairs/wheel','phrases','weekly','long','time','compare','words','words/sample','media','settings','grammar','signals','resources','patterns','sentences','vocab','read','reading-practice'].includes(path) ||
+  /^(?:patterns|grammar|signals|long|path)\/[a-z-]+$/.test(path) ||
   /^forms\/change(?:\/[^/]{1,180}){1,4}$/.test(path) ||
   /^(?:forms|phrases|vocab\/phrase)\/[^/]{1,180}$/.test(path) || /^read\/[a-z0-9-]{1,80}$/.test(path) ||
   /^vocab\/(new|repeat|review(?:\/[0-3])?|bank\/[0-4]|list\/[0-4])$/.test(path) || /^practice\/(words|clips|phrasing|speaking)$/.test(path) ||
@@ -64,6 +64,7 @@ function createStore(model) {
  for(const key of root.SozStudyGames.lessonKeys)lessonIds.add(key);
  for(const key of root.SozLongSentences.keys)lessonIds.add(key);
  for(const item of root.SozCloze.items)lessonIds.add(root.SozCloze.key(item));
+ for(const key of root.SozStudyPath.keys)lessonIds.add(key);
  const phraseCards=root.SozPhraseBook.studyCards();
  const store=root.SozStudyModel.create({validWord:w=>model.byWord.has(w)||phraseCards.has(w),validLesson:id=>lessonIds.has(id)});
  // A settings event preserves the goal used when replaying older flashcard sessions.
@@ -95,6 +96,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  boxes.build=$('studyBuild');
  boxes.chat=$('studyChat');
  boxes.forms=$('studyForms');
+ boxes.path=$('studyPath');
  function element(tag,cls,text) {
   const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;
  }
@@ -108,6 +110,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
    ? 'This browser could not save all of your progress. Download a backup in Settings & backup before closing this page.'
    : 'Some study records could not be read. '+study.counts().rated+' rated words loaded. Check your saved copies in Settings.';
  }
+ const path=root.SozStudyPath.mount({host:boxes.path,study,model,openWord,navigate,onChange:storageFeedback});
  const catalog=root.SozStudyVocab.catalog(model);
  const library=root.SozStudyLibrary.mount({host:boxes.words,study,model,getWord:catalog.get,openWord,onChange:storageFeedback,
   openPhrase:w=>navigate('phrases/'+encodeURIComponent(w)),
@@ -231,7 +234,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   tile('long','Uzun cümlələr',(longest.review?'Təkrar · ':'')+longest.pattern.form+' · '+longest.done+'/5',()=>navigate('long'));
   const drivingTile=tile('driving','Sürücülük','Driving theory',()=>navigate('driving'));
   drivingTile.querySelector('.desk-detail').lang='en';
-  boxes.today.replaceChildren(grid);
+  boxes.today.replaceChildren(path.home(),grid);
  }
  function renderGrammar() {
   const {rows,source}=daily(),grid=element('div','study-today-grid');
@@ -311,6 +314,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
  }
  function close() {
   if(current==='forms'||current?.startsWith('forms/'))games.closeForms();
+  if(current==='path'||current?.startsWith('path/'))path.close();
   if(current==='time')time.close();
   if(current==='wheel')wheel?.close();
   if(current==='crossword')crossword?.close();
@@ -337,7 +341,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   const bank=tab==='vocab'&&key.startsWith('list/')?Number(key.slice(5)):null;
   const area=bank===null?boxes[tab]||boxes.today:boxes.words;
   for(const box of new Set(Object.values(boxes)))box.hidden=box!==area;
-  const titles={build:'Cümləni qur',chat:'Söhbəti davam etdir',forms:'Formanı seç',pairs:'Söz cütləri',letters:'Hərflərdən söz',wheel:'Söz halqası',crossword:'Krossvord',phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',bible:'Müqəddəs Kitab',map:'Azərbaycan xəritəsi',today:'Ana səhifə',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Söz ehtiyatı',words:'My words',media:'Listening desk',read:'Kitabım','reading-practice':'Reading practice',settings:'Ayarlar',word:'Word practice',practice:'Daily practice'};
+  const titles={path:'Öyrənmə yolu',build:'Cümləni qur',chat:'Söhbəti davam etdir',forms:'Formanı seç',pairs:'Söz cütləri',letters:'Hərflərdən söz',wheel:'Söz halqası',crossword:'Krossvord',phrases:'İfadə kitabı',weekly:'Həftənin qrammatikası',long:'Uzun cümlələr',time:'Saat və tarix',compare:'Söz müqayisəsi',bible:'Müqəddəs Kitab',map:'Azərbaycan xəritəsi',today:'Ana səhifə',resources:'Study resources',grammar:'Grammar practice',signals:'Words & signals',patterns:'Grammar patterns',sentences:'Tərcümə',vocab:'Söz ehtiyatı',words:'My words',media:'Listening desk',read:'Kitabım','reading-practice':'Reading practice',settings:'Ayarlar',word:'Word practice',practice:'Daily practice'};
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dateHeading(currentDay):'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
@@ -364,6 +368,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
    }
   }
   else if(tab==='phrases'){let term='';try{term=decodeURIComponent(key);}catch{}phrases.open(term);}
+  else if(tab==='path')path.open(key);
   else if(tab==='weekly')weekly.open();
   else if(tab==='long')long.open(key);
   else if(tab==='build')games.build();
@@ -416,7 +421,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
    }
   }else renderToday();
   if(route==='forms/change'||route.startsWith('forms/change/'))title='Cümləni dəyiş';
-  $('studyHeading').lang=tab==='driving'?boxes.driving.lang:['today','letters','wheel','crossword','build','chat','forms','pairs','weekly','long','sentences','phrases','time','compare','bible','map','vocab','read','settings'].includes(tab)?'az':'en';
+  $('studyHeading').lang=tab==='driving'?boxes.driving.lang:['today','path','letters','wheel','crossword','build','chat','forms','pairs','weekly','long','sentences','phrases','time','compare','bible','map','vocab','read','settings'].includes(tab)?'az':'en';
   $('studyPage').dataset.desk=tab;
   $('studyDate').lang='az';
   $('studyHeading').textContent=title;document.title=title+' — SÖZ';storageFeedback();

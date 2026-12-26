@@ -17,10 +17,10 @@ for(const p of patterns){
  for(let seed=0;seed<12;seed++){const o=api.scrambled(p.sentences[2].parts.length,seed);assert.notDeepEqual(o,o.map((_,i)=>i));}
 }
 assert(!api.uses(patterns.find(p=>p.id==='chain'),'Mən kitab aldım.'));
-// Home shows the new card, wide, ahead of the weekly grammar card.
+// The long-sentence card precedes the driving lesson in the home grid.
 const tile=$('studyToday').querySelector('.desk-long');
 assert(tile,'home tile');assert.match(tile.textContent,/Uzun cümlələr/);assert.match(tile.textContent,/və · amma · çünki · 0\/5/);
-assert.equal(tile.nextElementSibling,null);
+assert(tile.nextElementSibling?.classList.contains("desk-driving"));
 tile.querySelector('button').click();
 const host=$('studyLong');assert(!host.hidden);assert.equal($('studyHeading').textContent,'Uzun cümlələr');
 assert.equal(host.querySelectorAll('.long-item').length,12);

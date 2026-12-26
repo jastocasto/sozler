@@ -43,7 +43,10 @@ assert.equal(page.querySelectorAll('.phrase-entry').length,entries.length);
 assert.deepEqual([...page.querySelectorAll('.phrase-entry strong')].slice(0,3).map(node=>node.textContent),['ab-hava','tez-bazar','sən öl']);
 assert.equal(new Set(entries.map(p=>phraseBook.key(p.phrase))).size,entries.length);
 for(const p of entries){
- assert(model.byWord.has(p.anchor));assert(p.example.toLocaleLowerCase('az').includes(p.phrase.toLocaleLowerCase('az')));
+ assert(model.byWord.has(p.anchor));
+ const entry=[...page.querySelectorAll('.phrase-entry')].find(e=>e.querySelector('strong').textContent===p.phrase);
+ const mark=entry.querySelector('.phrase-example mark');
+ assert(mark,p.phrase);assert.equal(phraseBook.key(mark.textContent),phraseBook.key(p.phrase));
 }
 const genre=page.querySelector('select');genre.value='spoken';genre.dispatchEvent(new window.Event('change'));
 assert.equal(page.querySelectorAll('.phrase-entry').length,data.phrases.filter(p=>Object.keys(p.sources).some(id=>data.sources[id].genre==='spoken')).length);

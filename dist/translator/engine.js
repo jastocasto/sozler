@@ -1,12 +1,12 @@
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a9e7dfcf22b420a0';
-import {remembered} from './transfer-lexicon.js?v=7caf5c56068a53df';
-import {readMessage,hasConversationalGrammar} from './conversation.js?v=8d6e96d6bbac79d8';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a794dd4514096cc7';
+import {remembered} from './transfer-lexicon.js?v=9ee816639116c155';
+import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=5e3f74110809b6bf';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=5ade245630632156');
-const neural=()=>import('./device.js?v=be5e036d0a466099');
+const rules=()=>import('./rule-engine.js?v=6edd3a71f29bdd94');
+const neural=()=>import('./device.js?v=e4640f7ed2a357d0');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 function validate(text,source){
@@ -31,6 +31,10 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
  const saved=(part,lang)=>reading(part,lang,reviewed).answer;
  // Keep the exact line separators. A failing paragraph must not discard the
  // successful translations on either side or retry a failed download for each line.
+ const dialogue=source==='en'&&text.includes('\n')&&familyDialogue(text,source);
+ if(dialogue&&!reviewed?.(text.trim(),source)){
+  return {text:text.replace(text.trim(),()=>dialogue.az),method:'rules',complete:true,unresolved:[]};
+ }
  for(const line of text.split(/([\r\n]+)/u)){
   if(!/\p{L}/u.test(line)){parts.push(line);continue;}
   const body=line.trim();

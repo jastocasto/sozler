@@ -1,6 +1,6 @@
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage,correctedCase} from './usage.js?v=7c6d1bd4cab117c9';
+import {usage,correctedCase} from './usage.js?v=f46e1e8b5a4134dd';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [
@@ -132,6 +132,52 @@ function emphasis(s,lang){
   }
  }
 }
+// A grandparent can echo their own title when answering a child. Do not
+// translate a bare “can” as a reply or guess a relative from “yes, dear”.
+function familyTurn(body,lang,end){
+ const az=lang==='az',key=az?azKey(body):body.toLowerCase();
+ const turn=az?/^(ay|can),? (nene|baba)(?:,? (.+))?$/u.exec(key):/^(?:hey,? )?(grandma|grandpa)$/u.exec(key);
+ if(turn){
+  const reply=az&&turn[1]==='can',grandma=az?turn[2]==='nene':turn[1]==='grandma';
+  const relative=grandma?'nənə':'baba',kin=grandma?'Grandma':'Grandpa';
+  if(!az&&!/[!?]/u.test(end)&&!key.startsWith('hey'))return {az:cap(relative,'az')+end,en:kin+end,word:relative};
+  const word=(reply?'can ':'ay ')+relative;
+  // Only consume a continuation we understand in full.
+  const tails=reply?[
+   ['ne olub','nə olub','what’s wrong','?'],['seni esidirem','səni eşidirəm','I hear you','.']
+  ]:[
+   ['hardasan','hardasan','where are you','?'],['haradasan','haradasan','where are you','?'],
+   ['gel bura','gəl bura','come here','!']
+  ];
+  const tail=tails.find(([key])=>key===turn[3]);
+  if(turn[3]&&!tail)return;
+  const punctuation=end||tail?.[3]||(reply?'?':'!');
+  return {az:(reply?'Can, ':'Ay ')+relative+(tail?', '+tail[1]:'')+punctuation,
+   en:(reply?'Yes, sweetheart':kin)+(tail?', '+tail[2]:'')+punctuation,
+   word,phrase:word,...(reply||tail?{}:{reply:['Can, '+relative+'?','Yes, sweetheart?']})};
+ }
+ if(!az&&/^yes,? (?:sweetheart|dear)$/u.test(key))return {az:'Bəli, əzizim'+end,en:cap(body,'en')+end,word:'əziz'};
+ if(az?/^bismil{1,2}[ae]h?$/u.test(key):/^(?:in the name of (?:god|allah)|bismillah)$/u.test(key)){
+  return {az:'Bismillah'+end,en:'In the name of God'+end,word:'bismillah',phrase:'bismillah'};
+ }
+ if(az&&/^bismil/u.test(key)){
+  const corrected=body.replace(/^bismil{1,2}[aəe]h?(?=[, ])/iu,'Bismillah');
+  if(corrected!==body)return usage(corrected,lang,end,azKey);
+ }
+}
+// Only a matched call supplies the family title missing from an English reply.
+export function familyDialogue(text,lang){
+ const dialog=text.trim().match(/^((?:ay,? +(?:n[əe]n[əe]|baba)|(?:hey,? +)?grand(?:ma|pa)))([!?]?)([ \t]*[—–-][ \t]*|[ \t]*\r?\n[ \t]*|(?<=[!?])[ \t]+|(?:, *| +)(?=(?:can|yes),? ))([^.!?\r\n—]+)([!?]?)$/iu);
+ if(!dialog)return;
+ const call=familyTurn(dialog[1],lang,dialog[2]||'!');
+ if(!call?.word.startsWith('ay '))return;
+ const relative=call.word.slice(3),response=dialog[4].trim();
+ if(lang==='en'&&!/^yes,? (?:dear|sweetheart)$/iu.test(response))return;
+ const reply=familyTurn(lang==='en'?'Can, '+relative:response,'az',dialog[5]||'?');
+ if(reply?.word!=='can '+relative)return;
+ const separator=/\n/u.test(dialog[3])?dialog[3]:' — ';
+ return {az:call.az+separator+reply.az,en:call.en+separator+reply.en,sentences:[call,reply]};
+}
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
  if(!raw||raw.length>110||/[\r\n]/u.test(raw))return;
@@ -140,6 +186,8 @@ export function everyday(text,lang){
  if(!body)return;
  const q=end.includes('?') || (lang==='en'&&/^(?:am|are|is|was|were) /iu.test(body));
  let s=lang==='az'?azKey(body):body.toLowerCase();
+ const family=familyTurn(body,lang,end);
+ if(family)return family;
  const named=lang==='az'?s==='qizil orda':/^(?:the )?golden horde$/u.test(s);
  if(named)return {az:'Qızıl Orda'+end,en:'The Golden Horde'+end,word:'orda',sense:'historical'};
  if(lang==='az')s=s.replace(/^o, /u,'o ').replace(/^orda /u,'orada ').replace(/^burda /u,'burada ');
@@ -175,6 +223,8 @@ export function everyday(text,lang){
 // they are entered separately. Keep punctuation with the sentence it closes.
 // On any gap, return control to the normal translator with the whole input.
 export function readMessage(text,lang){
+ const dialog=familyDialogue(text,lang);
+ if(dialog)return dialog;
  const whole=everyday(text,lang);
  if(whole)return whole;
  if(!/[.!?…]\s+\S|\S[\r\n]+\S/u.test(text)){
