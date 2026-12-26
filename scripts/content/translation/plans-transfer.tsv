@@ -1,0 +1,21 @@
+# Additional examples for checking generalization. Keep separate from the development examples.
+az	Əgər məşqə gələ bilməsəniz, mənə əvvəlcədən mesaj yazın.	If you can't come to practice, text me in advance.	if you	can(n't|not|'t| not)|unable	practice|training	(text me|send me a message|message me)	advance|beforehand|ahead of time
+az	Oyun başlayan kimi bizə zəng et.	Call us as soon as the game starts.	(as soon as|once) the (game|match) (starts|begins)	call us
+az	Görüşə geciksək, bizi gözləməyin.	If we're late for the meeting, don't wait for us.	if we.*late	meeting	(don't|do not) wait for us
+az	Siz evdən çıxanda mən sizə yazacağam.	When you leave home, I'll message you.	when you (leave|go out)	i('ll| will) (message|text|write to) you
+az	İşə çatmamış mənə xəbər ver, olar?	Let me know before you get to work, okay?	before you.*work	let me know|tell me|notify me	\?
+az	İndi çıxsaydım, qatarı qaçırmazdım.	If I had left now, I wouldn't have missed the train.	if i('d| had) left	now	would(n't| not) have missed the train
+az	Mewqe chatanda sene mesaj yazaram.	When I get to practice, I'll text you.	when i.*(practice|training)	text you|message you|send you a message
+az	Dərsə geciksən, müəllimə səbəbini izah et.	If you're late for class, explain why to the teacher.	if you.*late.*(class|lesson)	teacher	explain
+az	Tıxacda qalsam, başqa avtobusa minəcəyəm.	If I get stuck in traffic, I'll take a different bus.	if i.*traffic	(another|different) bus
+az	Vaxtınız varsa, gələn həftə bu məsələni müzakirə edək.	If you have time, let's discuss this issue next week.	if you have (the )?time	discuss|talk about	next week
+en	We'll wait for you until the meeting ends.	İclas bitənə qədər səni gözləyəcəyik.	(iclas|görüş) (bitənə|qurtarana) (qədər|kimi)	(səni|sizi) gözləyəcəyik
+en	If you can't come to class tomorrow, please call us.	Sabah dərsə gələ bilməsəniz, zəhmət olmasa, bizə zəng edin.	sabah	dərsə	gələ bilmə	bizə zəng (edin|eləyin|vurun)
+en	Don't call them before you get home.	Evə çatmazdan əvvəl onlara zəng etmə.	evə (çat|gəl)m[aə](zdan (əvvəl|qabaq)|mış|miş)	onlara zəng (etmə|eləmə|vurma)
+en	As soon as I leave work, I'll let you know.	İşdən çıxan kimi sənə xəbər verəcəyəm.	işdən (çıxan|gedən) kimi	(sənə|sizə) (xəbər ver|bildir|de)
+en	If we miss the bus, let's go home.	Avtobusu qaçırsaq, evə gedək.	avtobusu (qaçırsaq|buraxsaq)	evə (gedək|qayıdaq)
+en	When we get back, we can talk after dinner.	Qayıdanda axşam yeməyindən sonra danışa bilərik.	qayıdanda|dönəndə	(yeməyindən|yeməkdən) sonra	danışa bilərik
+en	If I had known, I would have texted them.	Bilsəydim, onlara mesaj yazardım.	bilsəydim	onlara (mesaj|ismarıc) (yazardım|göndərərdim)
+en	If you're free this evening, shall we walk by the sea?	Bu axşam boş olsan, dəniz kənarında gəzək?	axşam	(boş ol|vaxtın|müsait|asudə)	dəniz	gəz
+en	If we get stuck in traffic, the children will be late for school.	Tıxacda qalsaq, uşaqlar məktəbə gecikəcəklər.	tıxac|trafik	uşaq	məktəbə	gecik
+en	If there's no practice, I'll cook dinner for everyone.	Məşq olmasa, hamı üçün axşam yeməyi bişirəcəyəm.	məşq	hamı|hər kəs	yemə	(bişir|hazırla)

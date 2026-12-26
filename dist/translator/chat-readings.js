@@ -66,7 +66,7 @@ export async function latinText(text){
 
 // Only Azerbaijani translation needs the larger keyboard model. The reviewed
 // phrase reader still works if the optional download is interrupted.
-export async function readChatText(text){
+export async function readChatText(text,knownAz=()=>false){
  let keyboard;
  try {keyboard=await import('./keyboard.js?v=679d17a2d5ed3218');} catch {return standardChatText(text);}
  // Restore each uninterrupted run of words independently. Punctuation, a new
@@ -80,6 +80,10 @@ export async function readChatText(text){
    /^[ \t]+$/u.test(text.slice(parts[last].index+parts[last][0].length,parts[last+1].index)))last++;
   const end=parts[last].index+parts[last][0].length;
   const run=text.slice(parts[start].index,end);
+  // A quoted, title-cased name ("Six Days") can look like several
+  // independent, unaccented Azerbaijani words. Leave the title intact.
+  if(/["“«]/u.test(text[parts[start].index-1]||'')&&/["”»]/u.test(text[end]||'')&&
+    /^[A-Z][a-z]+(?: [A-Z][a-z]+)+$/u.test(run)){start=last;continue;}
   const original=parts.slice(start,last+1).map(p=>lower(p[0]));
   if(!keyboard.englishRun(original)){
    const exact=standardChatText(run);
@@ -90,6 +94,10 @@ export async function readChatText(text){
    for(const [i,part] of matches.entries()){
     const word=keyboard.keyboardWord(words[i],part[0],words,i,context);
     if(!word||word===words[i])continue;
+    if(part[0].startsWith('İ')&&word.startsWith('ı'))continue;
+    // A fully inflected dictionary word can be missing from the much
+    // smaller chat vocabulary. Respect letters the writer already supplied.
+    if(/[əıöüğçş]/u.test(words[i])&&word.length===words[i].length&&knownAz(words[i]))continue;
     restored+=exact.slice(pos,part.index)+withCase(word,part[0]);
     pos=part.index+part[0].length;
    }

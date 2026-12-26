@@ -1,11 +1,11 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import {readMessage} from './everyday.js?v=54982605303970ff';
+import {readMessage} from './everyday.js?v=bf50fc19a6f3e315';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
-import {readChatText,latinText} from './chat-readings.js?v=ae8f11a653a244ac';
+import {readChatText,latinText} from './chat-readings.js?v=fc4a17e3657b35da';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
- en:{teh:'the',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
+ en:{teh:'the',belive:'believe',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
  az:{kitba:'kitab',kitbı:'kitabı',məktəbdənn:'məktəbdən',məktb:'məktəb',sabha:'sabah',bilmirme:'bilmirəm',sağolun:'sağ olun',çoxsağol:'çox sağ ol',təşəkkurlər:'təşəkkürlər',təşəkkur:'təşəkkür',heyif:'heyf',ləzət:'ləzzət',ləzətdi:'ləzzətdir',ləzətdir:'ləzzətdir',ləzətli:'ləzzətli',ləzətlidi:'ləzzətlidir',əlbətdə:'əlbəttə'}
 };
 function asTyped(word,original,lang){
@@ -61,21 +61,23 @@ export async function spelling(text,lang){
     return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
   }
  }
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=4069e700c9baaea2');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=016f1b3c3aeae782');
  let attested=()=>false,weight=()=>-1;
- if(lang==='az'){try{const k=await import('./keyboard.js?v=00dcde52854c410f');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
+ if(lang==='az'){try{const k=await import('./keyboard.js?v=679d17a2d5ed3218');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
  const preserved=[];
  let prefix='@SozDil';
  while(text.includes(prefix))prefix+='X';
  const protectedText=lang==='az'?codeSwitch(text,(_,raw)=>prefix+preserved.push(raw)+'Z'):text;
+ const mixedEnglish=lang==='en'&&/[a-z]/u.test(protectedText);
  const fixed=protectedText.replace(token,(raw,word)=>{
+  if(mixedEnglish&&/^[A-Z]{2,3}$/u.test(word))return raw;
   const key=word&&word.toLocaleLowerCase(lang);
   const explicit=key&&Object.hasOwn(corrections[lang],key)&&corrections[lang][key];
   const replacement=explicit||(lang==='az'&&key?.startsWith('bad')&&eggplantPatchSpellings.get(foldPatchSpelling(key)));
   return replacement?asTyped(replacement,word,lang):raw;
  });
- let standard=lang==='az'?await readChatText(fixed):fixed;
+ let standard=lang==='az'?await readChatText(fixed,knownAz):fixed;
  // Cox opening an Azerbaijani sentence is çox (very), not the surname.
  if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
  const repaired=standard.replace(token,(raw,word,offset)=>{

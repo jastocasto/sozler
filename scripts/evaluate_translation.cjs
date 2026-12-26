@@ -60,7 +60,12 @@ async function focusedCases(page,fileName) {
   const [source,input,reference,...cues]=line.split('\t');
   if(!reference||!cues.length)throw Error('Incomplete check for '+input);
   const answer=await translate(page,input,source);
-  const pass=!answer.includes('⟦')&&cues.every(cue=>new RegExp(cue,'iu').test(answer));
+  // JavaScript's default case folding does not equate Azerbaijani İ and i.
+  const localized=source==='en'?answer.toLocaleLowerCase('az'):answer;
+  const pass=!answer.includes('⟦')&&cues.every(cue=>{
+   const re=new RegExp(cue,'iu');
+   return re.test(answer)||re.test(localized);
+  });
   passed+=Number(pass);console.log(JSON.stringify({source,input,reference,answer,pass}));
  }
  console.error(passed+' of '+lines.length+' focused meaning checks passed.');
@@ -88,6 +93,28 @@ async function flores(page,directory,source,comparison) {
   console.log(JSON.stringify({source,id:i+1,input:inputs[i],output,reference:references[i],google:archived??undefined}));
  }
 }
+// Run only on development text. A rewrite is a place to inspect, not
+// automatically a spelling error or an improvement in translation quality.
+async function spellingAudit(page,directory,source){
+ const target=source==='az'?'en':'az';
+ const file=path.join(directory,source+'-'+target,'flores-dev.'+source);
+ const rows=(await readFile(file,'utf8')).trimEnd().split(/\r?\n/u);
+ let changed=0;
+ for(let start=0;start<rows.length;start+=10){
+  const batch=rows.slice(start,start+10);
+  const results=await page.evaluate(async({texts,source})=>{
+   const {spelling}=await import('/translator/engine.js');
+   return Promise.all(texts.map(t=>spelling(t,source)));
+  },{texts:batch,source});
+  batch.forEach((input,i)=>{
+   if(input===results[i])return;
+   changed++;
+   console.log(JSON.stringify({source,id:start+i+1,input,suggestion:results[i]}));
+  });
+ }
+ console.error(source+' spelling changed '+changed+' of '+rows.length+' development passages.');
+}
+
 async function coverageSample(page,directory,source){
  const target=source==='az'?'en':'az';
  const file=path.join(directory,source+'-'+target,'flores-dev.'+source);
@@ -116,12 +143,17 @@ async function run(){
   const checks={
    '--modal':'modal-checks.tsv','--transfer':'modal-transfer.tsv','--senses':'sense-checks.tsv',
    '--habits':'habit-checks.tsv','--habit-transfer':'habit-transfer.tsv',
+   '--plans':'plans.tsv','--plans-transfer':'plans-transfer.tsv',
    '--time':'time-checks.tsv','--time-transfer':'time-transfer.tsv'
   };
   if(Object.hasOwn(checks,floresDirectory)){
    await focusedCases(page,checks[floresDirectory]);return;
   }
   if (floresDirectory) {
+   if(comparison==='--spelling-audit'){
+    for(const source of ['en','az'])await spellingAudit(page,floresDirectory,source);
+    return;
+   }
    if(comparison==='--coverage-sample'){
     for(const source of ['en','az'])await coverageSample(page,floresDirectory,source);
     return;

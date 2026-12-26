@@ -64,6 +64,14 @@ const assert=require('node:assert/strict');
  assert.equal(retry.restore('ZXQ71001 only'),null);
  assert.equal(retry.restore('ZXQ71001 ZXQ71001 ZXQ71002'),null);
  assert.equal(protectLiterals(text,text),null);
+ assert.equal(restoreTerms('The driver opened the door.','Sürücüyə qapını açdı.','en'),'Sürücü qapını açdı.');
+ assert.equal(restoreTerms('The cook washed the plates.','Aşpaza boşqabları yudu.','en'),'Aşpaz boşqabları yudu.');
+ assert.equal(restoreTerms('The driver was given the key.','Sürücüyə açar verdilər.','en'),'Sürücüyə açar verdilər.');
+ for(const value of ['https://example.org/kitab?title=night','www.example.org/read','a+b@example.org']){
+  const translated=value+' ünvanına baxın.';
+  assert.equal(restoreTerms('Check '+value+'.',translated,'en'),translated);
+ }
+ assert.equal(restoreTerms('Call me.','indi mənə zəng et.','en'),'İndi mənə zəng et.');
  assert.deepEqual(translationChecks('400 000 nəfər saat 16:45-də','400,000 people at 16:45','az'),[]);
  assert.match(translationChecks('I sent 42 copies.','Nüsxələri göndərdim.','en')[0],/42/u);
  assert.deepEqual(readings('We have two tickets.','en'),[]);

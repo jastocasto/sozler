@@ -245,12 +245,34 @@ function englishReplacement(rule,match,groups,context){
 }
 function englishFormsFor(rule,slot){return rule.plainForms[slot];}
 
+// Local physical evidence outranks the figurative sense. Inspect only the
+// words next to this occurrence, since the same sentence may use both senses.
+const literalUses=new Map([
+ ['{spill} the beans',[null,/^(?:all )?(?:on(?:to)?|in(?:to)?|over|across|under|out of|from) (?:the |a |my |your |his |her |our |their )?(?:kitchen |dining |wooden |clean )?(?:floor|stove|plate|ground|counter|table|carpet|pan|pot|bowl|bag|tin|can|sink|tray|shirt|shoes?)\b/u]],
+ ['a piece of cake',[/\b(?:ate|eat|eating|cut|slice|buy|bought|bake|baked|offer(?:ed)?|serve[d]?|want(?:ed)?|order(?:ed)?|take|took|give|gave|bring|brought)(?: (?:me|him|her|them|us|you))?$/u,
+  /^(?:with (?:cream|icing|frosting|chocolate)|(?:on|from|onto) (?:a|the|my|your|his|her) (?:plate|tray|table))\b/u]],
+ ['in hot water',[/\b(?:boil|wash|rinse|dissolve|soak|steep|cook|brew|bathe|melt)\w*(?: \w+){0,4}$/u,null]],
+ ['{break} the ice',[null,/^(?:on (?:the|a) (?:pond|lake|river)|with (?:an? |the )?(?:axe?|hammer|pick|shovel))\b/u]],
+ ['{break} a leg',[null,/^(?:in (?:a|the) (?:crash|accident|fall)|while (?:skiing|skating|running|playing))\b/u]],
+ ['on the same page',[/\b(?:print(?:ed)?|appear(?:s|ed)?|write|written|read|illustrated|listed)(?: \w+){0,4}$/u,
+  /^of (?:a |the |this |that )?(?:book|report|document|newspaper|magazine|manual|website)\b/u]],
+ ['{cut} corners',[null,/^(?:off|out of|from) (?:a |the |some )?(?:paper|cardboard|fabric|sheet|card|cloth)\b/u]]
+]);
+function physical(rule,whole,start,end){
+ const guards=literalUses.get(rule.pattern);
+ if(!guards)return false;
+ const [before,after]=guards;
+ return before?.test(whole.slice(Math.max(0,start-80),start).trimEnd().toLowerCase())||
+  after?.test(whole.slice(end,end+80).trimStart().toLowerCase());
+}
+
 export function readEnglishIdioms(text){
  for(const rule of englishRules){
   text=text.replace(rule.regex,(...args)=>{
    const [all,prefix,match,...rest]=args;
    const groups=rest.slice(0,-2).filter(v=>v!==undefined);
    const offset=args[args.length-2],whole=args[args.length-1];
+   if(physical(rule,whole,offset+prefix.length,offset+all.length))return all;
    const value=englishReplacement(rule,match,groups,whole.slice(0,offset)+prefix);
    if(value===null)return all;
    const first=match[0];

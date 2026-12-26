@@ -1,7 +1,9 @@
-// Correct an unknown token only if a single common spelling is one keyboard edit away.
+// A single common neighbor is a candidate, not evidence of a typo.
 // All exact dictionary headwords and productive noun/verb forms outrank a correction.
+import * as typedModule from '../typed-azerbaijani.js?v=423b2a054f75365d';
 import {lexicon,englishSpellings} from './lexicon-data.js?v=0f64f5c22f4f9c63';
-import {lower,knownAzForm,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
+import {lower,knownAzForm,fromAz,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
+const typed=globalThis.SozTypedAzerbaijani||typedModule.default;
 const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
 const indexes={},cache={az:new Map(),en:new Map()};
 const attestedEnglish=new Set(englishSpellings.split(' '));
@@ -11,6 +13,25 @@ function oneEdit(a,b){
  let i=0;while(a[i]===b[i])i++;
  if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
  return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+}
+// The small candidate index is not a dictionary of all valid words.
+// Arbitrary substitutions or stripping endings can change a perfectly good
+// word (commuter/computer, olduqda/olduqca, qalibi/qalib). Look for a
+// mechanical error as well. Keep curated exceptions in text-normalization.
+function probableSlip(raw,candidate,lang){
+ let i=0;
+ while(raw[i]===candidate[i])i++;
+ if(raw.length===candidate.length){
+  if(raw[i]===candidate[i+1]&&raw[i+1]===candidate[i])return true;
+  if(lang==='az'&&typed.latinForms(raw).some(x=>x.form===candidate))return true;
+  // A missing vowel in an initial Azerbaijani consonant cluster, e.g. mpvcud.
+  return lang==='az'&&i===1&&/^[^aeəıioöuü]{3}/u.test(raw)&&/[aeəıioöuü]/u.test(candidate[i]);
+ }
+ const longer=raw.length>candidate.length?raw:candidate;
+ if(i>0&&longer[i]===longer[i-1])return true;
+ // Restore a dropped medial vowel inside an unlikely cluster (kitabxna).
+ return lang==='az'&&longer===candidate&&i>1&&i<raw.length-1&&
+  /[aeəıioöuü]/u.test(candidate[i])&&/[^aeəıioöuü]{3}/u.test(raw.slice(i-2,i+2));
 }
 function vocabulary(lang){
  if(indexes[lang])return indexes[lang];
@@ -70,6 +91,14 @@ export const keptWord=s=>keptAz.has(s);
 export const isName=s=>personalNames.has(s);
 export function accentReading(s){
  if(s.length<4||s.length>18||!/^[a-zəıöüğçşx]+$/u.test(s)||!/[eiougcs]/u.test(s))return null;
+ // Qualities can stand on their own with a possessive ending (ən pisi,
+ // ən gözəli). Reaccenting the stem would change "the worst" to "doughnut".
+ const quality=/^(.{2,}[^aeəıioöuü])([ıiuü])$/u.exec(s);
+ if(quality&&harmonic(s)&&fromAz(quality[1],'j'))return null;
+ // In a long genitive, keep an attested stem even if the standard form
+ // normally drops a vowel. "beyinin" (brain) must not turn into "bəyinin".
+ const owner=/^(.{4,}[^aeəıioöuü])[ıiuü]n$/u.exec(s);
+ if(owner&&harmonic(s)&&fromAz(owner[1],'n'))return null;
  // A valid spoken ending takes precedence over an invented accent (nitodu → nitodür).
  if(/d[ıiuü]$/u.test(s)&&harmonic(s)&&knownAzForm(s+'r'))return null;
  let forms=[''];
@@ -110,7 +139,10 @@ export function repairWord(word,lang){
   if(restored){if(saved.size>3000)saved.clear();saved.set(s,restored);return restored;}
   const index=vocabulary(lang),near=new Set();
   for(const k of keys(s))for(const other of index.get(k)||[])if(oneEdit(s,other))near.add(other);
-  if(near.size===1)result=near.values().next().value;
+  if(near.size===1){
+   const candidate=near.values().next().value;
+   if(probableSlip(s,candidate,lang))result=candidate;
+  }
  }
  if(saved.size>3000)saved.clear();saved.set(s,result);return result;
 }

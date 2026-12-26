@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=26a4bc9ca6f845c2';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=ffd25a2d2e3a85e9';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -396,7 +396,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=5825161c6cffd38e').catch(()=>null);
+const loadContext=()=>import('./context.js?v=aefcaeea294fb5f2').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=3,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -408,7 +408,8 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
  text=await spelling(text,source);
  const {sentenceBoundaries,clarify,restoreTerms,protectLiterals,scheduleReading}=context;
  const habit=await context.habitGrammarFor?.(text,source);
- const construction=async body=>(await habit?.(body,source))||context.timeFrame?.(body,source);
+ const construction=async body=>(await habit?.(body,source))||(await context.timeFrame?.(body,source))||
+  globalThis.SozEventReadings?.conditionFrame(body,source);
  let forms=null;
  if(source==='az'&&context.needsModalForms?.(text)){
   try {forms=await (await import('./modal-forms.js?v=2098af67d970e2f4')).modalForms();}catch{}
@@ -440,7 +441,7 @@ export async function translate(text,source,progress=()=>{},beam=3,reviewed,cont
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=e12e6a1ae2292f0f');
+   const rules=await import('./rule-engine.js?v=1c20402e5fb8607e');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

@@ -1,0 +1,25 @@
+# Plans, requests and counterfactuals. Each cue is necessary, not sufficient, for a good translation.
+az	Məşqə geciksən, mənə xəbər ver.	If you're running late for practice, let me know.	\bif\b	you.*late	practice	(let me know|tell me|notify me)
+az	Evə çatmamış mənə zəng elə.	Call me before you get home.	before you	(get|arrive|reach).*home	call me
+az	Bir az tez çıxsaydıq, avtobusu qaçırmazdıq.	If we'd left a little earlier, we wouldn't have missed the bus.	if we.*left	earlier	would(n't| not) have missed the bus
+az	Gələcəyini bilsəydim, səni gözləyərdim.	If I'd known you were coming, I would have waited for you.	if i.*known	you (were coming|would come)	waited for you
+az	Sabah vaxtım olsa, məşqə gələcəyəm.	If I have time tomorrow, I'll come to practice.	if i have time	tomorrow	(come|go|make it) to (practice|training)
+az	Mewqden sonra eve chatanda bize zeng ele.	Call us when you get home after practice.	call us	when you.*home	after (practice|training)
+az	Sən işdən çıxanda mən səni gözləyəcəyəm.	When you leave work, I'll wait for you.	(when|once) you (leave|get off|finish) work	i.*wait.*for you
+az	İclas bitən kimi sizə xəbər verəcəyik.	We'll let you know as soon as the meeting ends.	(as soon as|once) the meeting (ends|finishes|is over)	we.*(let you know|inform you|tell you)
+az	Vaxtınız olmasa, bizə əvvəlcədən yazın.	If you don't have time, message us in advance.	if you (don't|do not|won't|will not) have time	(write to|message|text) us	(in advance|beforehand|ahead of time)
+az	Tıxacda qalsaq, dərsə gecikəcəyik.	If we get stuck in traffic, we'll be late for class.	if we.*traffic	we.*late.*(class|lesson)
+az	Yağış yağmasa, sabah oynayacağıq.	If it doesn't rain, we'll play tomorrow.	if it (doesn't|does not|won't|will not) rain	we.*play	tomorrow
+az	Evdən çıxandan sonra mənə mesaj yaz.	Text me after you leave home.	after (you )?(leave|leaving).*(home|house)	(text me|send me a message|message me)
+en	We can meet after work if you're free.	Boş olsan, işdən sonra görüşə bilərik.	(boş ol|vaxtın|sərbəst ol)	işdən sonra	görüşə bilərik
+en	Let me know if you can't make it to practice.	Məşqə gələ bilməsən, mənə xəbər ver.	məşqə	(gələ|çata|gedə) bilmə	mənə (xəbər ver|bildir|de)
+en	If we leave now, we'll make it on time.	İndi çıxsaq, vaxtında çatacağıq.	indi	(çıxsaq|getsək|yola düşsək)	vaxtında (çat|yet)
+en	I would have called you if I had known.	Bilsəydim, sənə zəng edərdim.	bilsə(y| )?dim	(sənə|sizə) zəng (edərdim|eləyərdim|vurardım)
+en	Please let us know in advance if you won't be able to come.	Gələ bilməsəniz, zəhmət olmasa, əvvəlcədən bizə xəbər verin.	gələ bilmə	bizə	(əvvəlcədən|qabaqcadan)	(xəbər verin|bildirin|deyin)
+en	Call us before you leave work.	İşdən çıxmazdan əvvəl bizə zəng et.	işdən (çıxma(zdan (əvvəl|qabaq)|mış)|getməzdən əvvəl)	bizə zəng
+en	When I get home, can you call me?	Mən evə çatanda mənə zəng edə bilərsən?	mən evə	(çatanda|gələndə)	mənə zəng edə bilər	\?
+en	If we had left earlier, we wouldn't have missed the train.	Daha tez çıxsaydıq, qatarı qaçırmazdıq.	(tez|erkən|daha əvvəl)	(çıxsaydıq|getsəydik|düşsəydik)	qatarı (qaçırmazdıq|buraxmazdıq)
+en	Text me as soon as you get to class.	Dərsə çatan kimi mənə mesaj yaz.	dərsə (çatan|gələn) kimi	mənə (mesaj |ismarıc )?yaz
+en	If there's no practice, we'll stay home.	Məşq olmasa, evdə qalacağıq.	məşq (olmasa|yoxdursa)	evdə qal(acağıq|arıq)
+en	Don't wait for me if I'm late for the meeting.	Görüşə geciksəm, məni gözləmə.	(görüşə|iclasa) geciksəm	məni gözləmə
+en	If you have time tomorrow morning, could you call us?	Sabah səhər vaxtın olsa, bizə zəng edə bilərsən?	sabah səhər	vaxtın(ız)? (varsa|olsa)	bizə zəng edə bilər	\?

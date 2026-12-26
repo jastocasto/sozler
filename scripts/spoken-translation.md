@@ -10,6 +10,41 @@ Both entry points accept up to 3,000 Unicode graphemes, including spaces and par
 
 To regenerate the lexical tables and offline asset versions, run `python scripts/version_assets.py` followed by `python scripts/build_offline.py`. The build uses the site's English definitions and bilingual examples to protect attested spellings. The pinned Tatoeba development pairs supply translation memory. See the attributions in `dist/translator/NOTICE.txt`.
 
+## Plans and requests
+
+The event reader pairs independently inflected actions and conditions, including the case of the person receiving a call or message. It recognizes a whole construction before using a dictionary answer. Reviewed examples take priority. A sentence with an unfamiliar main action still goes to the on-device pack. If a first translation loses a recognized opening condition, the browser can translate just the main action and restore the condition. No translation pack, saved-word keys or study formats changed.
+
+Use the same browser runner with these separate checks.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| `--plans` | 9/24 before, 24/24 after | Development cases for meaning, order, negation, timing and participants |
+| `--plans-transfer` | 18/20 | Additional combinations written after implementation and kept separate |
+| Existing default checks | 38/38 | Covers key details such as links, idiom senses and time expressions |
+
+The additional set missed the requested wording for returning and talking after dinner, and for going on a walk by the sea. The checks look for specific elements. They can miss an acceptable paraphrase or pass a sentence with errors elsewhere.
+
+The spelling audit flagged changes in 6 of 1,994 FLORES development passages, down from 56 in the previous version. It counts changed passages, including valid corrections. It does not measure accuracy. Separate chat tests cover alternate keyboards and genuine typos.
+
+The broader check compares each system to the same human reference. The fixed sample contains 48 FLORES test passages per direction. Google translations are the archive distributed with Mozilla's evaluation data. Higher chrF++ means greater character and word overlap. This sample cannot establish a general ranking.
+
+| Direction | Before (154bce18b) | With event and spelling changes | Archived Google |
+| --- | ---: | ---: | ---: |
+| Azerbaijani → English | 51.87 | 51.93 | 57.20 |
+| English → Azerbaijani | 43.17 | 43.17 | 45.00 |
+
+Only one of the 96 translations changed in this comparison. The focused gains were in conversational phrasing. No new neural weights were fitted.
+
+Run against a local HTTP server serving `dist/` with Playwright and Chromium. The evaluation folder is from Mozilla's Firefox translation models. Keep all source passages and reference text outside the application.
+
+```sh
+node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" --plans
+node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" --plans-transfer
+node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" "$EVAL" --spelling-audit > changes.jsonl
+node scripts/evaluate_translation.cjs "$URL" "$CHROMIUM" "$EVAL" --google-sample > sample.jsonl
+python3 scripts/score_translation.py sample.jsonl
+```
+
 ## December 3 evaluation
 
 | Measure | Grammar and dictionary | Current browser translator |

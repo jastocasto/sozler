@@ -1204,7 +1204,9 @@ function search(query){
  const raw=query.normalize('NFC').trim().replace(/[ \t]+/gu,' ');
  const lesson=root.SozLessonLinks?.match(raw,'az')||root.SozLessonLinks?.match(raw,'en');
  if(lesson)return lesson;
- if(raw.length<2||raw.length>110||/[\n\r]/u.test(raw))return;
+ const event=()=>root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en');
+ if(raw.length>110)return event();
+ if(raw.length<2||/[\n\r]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'',body=raw.slice(0,raw.length-end.length);
  // Retain both directions for homographs such as file (fillet) and
  // English file (fayl). The menu keeps the literal headword first.
@@ -1214,7 +1216,7 @@ function search(query){
  const phrase=literal||english;
  if(phrase||body.length<4)return phrase;
  searchIndex??=buildIndex();
- return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end)||
+ return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end)||event()||
   phraseMatch(body,'az',end,true)||phraseMatch(body,'en',end,'suggest');
 }
 root.SozReadingMatches={azKey,translate,search,phraseMatch};

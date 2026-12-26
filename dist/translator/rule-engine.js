@@ -1,9 +1,9 @@
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=5825161c6cffd38e';
+import * as context from './context.js?v=aefcaeea294fb5f2';
 import {exampleReading} from './example-transfer.js?v=ff81bd7c8babac68';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=26a4bc9ca6f845c2';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=ffd25a2d2e3a85e9';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
 import {transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=b9eb5589f54c0088';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
@@ -46,6 +46,8 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
  const end=text.match(/[.!?…]+$/u)?.[0]||'',body=end?text.slice(0,-end.length).trim():text.trim();
  if(!body)return text;
  const known=exact(text,lang,reviewed);if(known)return keepEnd(known,end);
+ const event=globalThis.SozEventReadings.read(text,lang);
+ if(event)return event[target(lang)];
  const conversation=context.chatClause(text,lang);
  if(conversation?.answer)return conversation.answer;
  const canonical=lang==='az'?nativeCodeSwitch(text):text;

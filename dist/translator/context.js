@@ -1,13 +1,13 @@
-export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=ae8f11a653a244ac';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=0e543d043e955fa3';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=fc4a17e3657b35da';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=e8f71cb961853316';
 import {clockReading} from './clock-readings.js?v=79e481a5550d3c02';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=cad0fbf519e5745d';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=5b29de4eac75cdf2';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=34c24266c89d9f7b';
-import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=87437ae481fd1ea0';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=ca6baf9d69a4aab3';
+import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=f2a9cfa27128dfea';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -611,6 +611,18 @@ export function missingSpokenTerms(source,translation){
 
 const onlyOne = (text,pattern)=>Array.from(text.matchAll(pattern)).length===1;
 
+// A person performing a physical action is the subject, not a recipient.
+// Only repair a matching sentence-initial dative. Keep recipients, passive
+// clauses and predicates that naturally take a dative untouched.
+const roles={cook:'aşpaz',chef:'aşpaz',teacher:'müəllim',driver:'sürücü',doctor:'həkim',waiter:'ofisiant'};
+function restoreActor(text,answer){
+ const actor=/^the (cook|chef|teacher|driver|doctor|waiter) (?:accidentally |carefully |quickly )?(?:spill(?:s|ed|t)|drop(?:s|ped)|wash(?:es|ed)|clean(?:s|ed)|open(?:s|ed)|close[sd]|carr(?:ies|ied)|cut[s]?|put[s]?|took|brought|held|picked up) (?:an? |the |some |this |that |these |those )/iu.exec(text);
+ if(!actor)return answer;
+ const person=roles[actor[1].toLowerCase()];
+ const ending=person==='sürücü'?'yə':person==='aşpaz'||person==='ofisiant'?'a':'ə';
+ const first=answer.split(' ')[0];
+ return first.toLocaleLowerCase('az')===person+ending?first.slice(0,-ending.length)+answer.slice(first.length):answer;
+}
 export function restoreTerms(sourceText,target,source) {
  if(source==='az'&&/(?:^|\s)vaxtında\s+(?:xəbər ver|çat|gəl|qayıt|göndər|bildir|de[mdy])/iu.test(sourceText)&&
     !/(?:^|\s)(?:indi|o vaxt|həmin vaxt)(?=\s|[.!?]|$)/iu.test(sourceText)){
@@ -926,6 +938,7 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/\bcents?\b/giu,m=>m.toLowerCase()==='cent'?'qapik':'qapiks');
   }
  } else {
+  target=restoreActor(sourceText,target);
   // A dialogue dash the source does not have goes.
   if(!/^\s*[-–—]/u.test(sourceText))target=target.replace(/^\s*[-–—]\s+/u,'');
   // Turkish yarın is sabah in Azerbaijani.
@@ -952,7 +965,12 @@ export function restoreTerms(sourceText,target,source) {
  // A stray capital after a joining word (But Just listen) reads lower case.
  target=target.replace(/\b(But|And|So|Or|but|and|so|or) (Just|Only|Even|Also|Then|Still)\b/gu,(_,join,word)=>join+' '+word.toLowerCase());
  // A sentence that opens with a capital in the source opens with one in the translation.
- if(/^\s*\p{Lu}/u.test(sourceText))target=target.replace(/^(\s*)(\p{Ll})/u,(_,space,first)=>space+first.toUpperCase());
+ // Reordering can bring a protected link or mailbox to the front.
+ if(/^\s*\p{Lu}/u.test(sourceText)&&/^\s*\p{Ll}/u.test(target)){
+  const first=target.trimStart();
+  const address=/^(?:https?:\/\/|www\.|[^\s@]+@)/iu.test(first);
+  if(!address)target=target.replace(/^(\s*)(\p{Ll})/u,(_,space,letter)=>space+letter.toLocaleUpperCase(source==='en'?'az':'en'));
+ }
  return target;
 }
 

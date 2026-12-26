@@ -44,6 +44,16 @@ const assert=require('node:assert/strict');
  const en=readEnglishIdioms;
  assert.equal(en("I'm gonna hit the sack."),"I'm going to go to bed.");
  assert.equal(en('She hit the sack early.'),'She went to bed early.');
+ for(const literal of [
+  'She spilled the beans onto the kitchen counter.',
+  'They broke the ice on the pond.',
+  'He gave me a piece of cake.',
+  'The child broke a leg while skiing.',
+  'She soaked the towels in hot water.',
+  'These are printed on the same page of the manual.',
+  'We cut corners off the cardboard.'
+ ])assert.equal(en(literal),literal,literal);
+ assert.equal(en('We ate a piece of cake. The quiz was a piece of cake.').split('. ')[0],'We ate a piece of cake');
  assert.equal(en('She spilled the beans.'),'She revealed the secret.');
  assert.equal(en('It costs an arm and a leg.'),'It is very expensive.');
  assert.equal(en('I dunno, tbh.'),"I don't know, to be honest.");
