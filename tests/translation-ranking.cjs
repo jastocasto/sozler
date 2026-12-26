@@ -4,6 +4,13 @@ const fs=require('node:fs');
 const crypto=require('node:crypto');
 const dir=__dirname+'/../dist/';
 (async()=>{
+ const {rankingSegments}=await import('../dist/translator/device.js');
+ const paragraph='I paid 12.50 for the book.  Did you read it? I liked it!';
+ assert.deepEqual(rankingSegments(paragraph),['I paid 12.50 for the book.  ','Did you read it? ','I liked it!']);
+ for(const text of ['Dr. Ali will come tomorrow. We will wait.','I spoke with A. Karimov. We agreed.',
+  'She said, “It is late. Let us go.”','Look at https://example.com. They have a sale.',
+  'I left... It rained.','I arrived. he left.','I paid.\nHe left.','The rain stopped. '.repeat(5),
+  'He came. '.repeat(60),'I sent <em>one</em> report.'])assert.equal(rankingSegments(text),null,text);
  const {create}=await import('../dist/translator/candidate-decoder.js');
  const {makeRanker}=await import('../dist/translator/candidate-ranking.js');
  const {weights}=await import('../dist/translator/rank-weights.js');

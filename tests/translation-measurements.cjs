@@ -32,6 +32,36 @@ const assert=require('node:assert/strict');
  assert.equal(clarify('It went from 4.5% to 6%.','en'),'It increased from 4.5% to 6%.');
  assert.equal(clarify('It went from 80% to 61%.','en'),'It decreased from 80% to 61%.');
  assert.equal(clarify('We went from 3 to 5.','en'),'We went from 3 to 5.');
+ // A stated maximum is not a minimum or a count without a limit.
+ const {prepareMeasurements,restoreMeasurements}=await import('../dist/translator/measurements.js');
+ assert.equal(prepareMeasurements('Ən çoxu otuz dörd nəfər gələ bilər.','az'),'Maksimum otuz dörd nəfər gələ bilər.');
+ assert.equal(prepareMeasurements('Biz ən çoxu 15 dəqiqə gözləyəcəyik.','az'),'Biz maksimum 15 dəqiqə gözləyəcəyik.');
+ for(const text of ['Mən ən çox musiqini sevirəm.','İnsanların çoxu gəldi.','“Ən çoxu iki” yazıb.','Ən çoxu bir neçə dəqiqə.']){
+  assert.equal(prepareMeasurements(text,'az'),text);
+ }
+ assert.equal(prepareMeasurements("We'll be ready shortly.",'en'),"We'll be ready soon.");
+ for(const text of ['We will leave shortly after lunch.','He replied shortly.','She will speak shortly before the break.']){
+  assert.equal(prepareMeasurements(text,'en'),text);
+ }
+ assert.equal(restoreMeasurements('Ən çoxu iki gün qalacağıq.','We will stay for at least two days.','az'),'We will stay for at most two days.');
+ assert.equal(restoreMeasurements('Ən azı 25 nəfər lazımdır.','Twenty-five people are needed.','az'),'At least twenty-five people are needed.');
+ assert.equal(restoreMeasurements('Ən çoxu doxsan bir dəqiqə çəkəcək.','It will take 91 minutes.','az'),'It will take at most 91 minutes.');
+ assert.equal(restoreMeasurements('Ən azı on manat ödəyəcək.','He will pay at least ten.','az'),'He will pay at least ten manats.');
+ assert.equal(restoreMeasurements('At most six people can come.','Ən azı altı nəfər gələ bilər.','en'),'Ən çoxu altı nəfər gələ bilər.');
+ assert.equal(restoreMeasurements('We need at least ten weeks.','Bizə on həftə lazımdır.','en'),'Bizə ən azı on həftə lazımdır.');
+ assert.equal(restoreMeasurements('Qatar bir azdan yola düşəcək.','The train will depart for a little while.','az'),'The train will depart in a little while.');
+ for(const [az,en] of [
+  ['Ən çoxu beş gün qalacağıq.','We will stay for thirty-five days.'],
+  ['Ən çoxu beş gün qalacağıq.','We will stay for 2.5 days.'],
+  ['Ən çoxu beş gün qalacağıq.','We will stay for five hours.'],
+  ['Ən çoxu beş gün qalacağıq.','We will stay for up to five days.'],
+  ['Ən çoxu beş gün qalacağıq.','We will stay no more than five days.'],
+  ['Ən çoxu iki saat, ən azı on dəqiqə.','Two hours, ten minutes.'],
+  ['Ən çoxu iki saat.','Two hours. Two minutes.'],
+  ['Ən çoxu beş nəfər.','Five people and five cars.'],
+  ['Mən bir az gözləyəcəyəm.',"I'll wait for a little while."],
+  ['Ən azı on manat ödəyəcək.','He will pay at least $10.']
+ ])assert.equal(restoreMeasurements(az,en,'az'),en,az);
  assert.equal(restoreTerms('23,50 manat ödədik.','We paid £23.50.','az'),'We paid 23.50 manats.');
  assert.equal(restoreTerms('12 manata aldım.','I bought it for $12.','az'),'I bought it for 12 manats.');
  assert.equal(restoreTerms('12 manata aldım.','I bought it for $121.','az'),'I bought it for $121.');

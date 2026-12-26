@@ -3,7 +3,7 @@ import {locationReading} from './location-readings.js?v=1fdcf81a8b09ac69';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=8759b9d97cd11916';
+import * as context from './context.js?v=6979367830239075';
 import {exampleReading} from './example-transfer.js?v=d6eb04e29c5bead1';
 import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9970fe9eac478038';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=69f10e9b58afa708';

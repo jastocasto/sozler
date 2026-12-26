@@ -87,11 +87,27 @@ const rankedPack={
  lex:'6b2f36c13a98c677af7a5f4e0087636fe2af44e004dd142add1ac2207cfa8ad1'
 };
 let ranking=false,unavailable=false;
-function canRank(pack,texts,beam,html){
- return !unavailable&&!html&&beam===defaultBeam&&pack.from==='en'&&pack.to==='az'&&
-  Object.keys(rankedPack).every(k=>pack.files[k]?.expectedSha256Hash===rankedPack[k])&&
-  texts.every(t=>t.length<=480&&!/[\r\n]|[.!?…]\s+\p{Lu}|[<>]|https?:\/\//iu.test(t))&&
-  texts.reduce((size,t)=>size+t.length,0)<=640;
+// Rank a short paragraph sentence by sentence. Never let an uncertain
+// boundary split a name, quotation or abbreviation into independent inputs.
+export function rankingSegments(text){
+ if(!text.trim()||text.length>480||/[\r\n<>]|https?:\/\//iu.test(text))return null;
+ if(!/[.!?…]\s+\S/u.test(text))return [text];
+ if(/["“”«»()\[\]\x60@#…]|\.\.|\b(?:[a-z]|mr|mrs|ms|dr|prof|sr|jr|st|mt|rev|gen|vs|no|fig|dept|inc|ltd|etc)\.\s/iu.test(text))return null;
+ const units=segments(text,'en',t=>t);
+ if(units.length<2||units.length>4||units.join('')!==text)return null;
+ for(const [index,unit] of units.entries()){
+  if(index>0&&!/^\p{Lu}/u.test(unit))return null;
+  if((unit.match(/\p{L}+/gu)||[]).length<2||/[.!?…]\s+\S/u.test(unit))return null;
+  if(index<units.length-1&&!/[.!?]\s+$/u.test(unit))return null;
+ }
+ return units;
+}
+function rankedGroups(pack,texts,beam,html){
+ if(unavailable||html||beam!==defaultBeam||pack.from!=='en'||pack.to!=='az'||
+  !Object.keys(rankedPack).every(k=>pack.files[k]?.expectedSha256Hash===rankedPack[k])||
+  texts.reduce((size,t)=>size+t.length,0)>640)return null;
+ const groups=texts.map(rankingSegments);
+ return groups.every(Boolean)&&groups.flat().length<=12?groups:null;
 }
 function reset(reason=Error('Translation worker stopped.')) {
  worker?.terminate();worker=null;current=null;ranking=false;
@@ -143,19 +159,29 @@ async function infer(texts,source,progress,beam,html=false) {
  const pack=await packFor(source);
 
  const request={models:[{from:source,to:pack.to}],texts:texts.map(text=>({text,html,qualityScores:false}))};
- const run=async()=>{
-  const results=await call('translate',[request]);
-  if(results?.length!==texts.length || results.some(row=>!row?.target?.text?.trim()))
+ const run=async(payload=request)=>{
+  const results=await call('translate',[payload]);
+  if(results?.length!==payload.texts.length || results.some(row=>!row?.target?.text?.trim()))
    throw Error('Empty translation result');
   return results.map(row=>row.target.text.trim());
  };
  // A failed optional worker must not take the translator down. Keep only
  // one worker alive and fall back to the standard pack before compact mode.
- if(canRank(pack,texts,beam,html)){
+ const groups=rankedGroups(pack,texts,beam,html);
+ if(groups){
   try{
    if(!ranking||current!==source)await start(pack,progress,beam,false,true);
    progress('Bu cihazda tərcümə edilir…');
-   return await run();
+   if(groups.every(group=>group.length===1))return await run();
+   const inputs=groups.flat();
+   const answers=await run({...request,texts:inputs.map(t=>({text:t.trim(),html:false,qualityScores:false}))});
+   let index=0;
+   return groups.map(group=>group.map(unit=>{
+    const answer=answers[index++];
+    if(brokenOutput(unit,answer)||looksCutOff(unit,answer)||unusuallyShort(unit,answer,source)||
+       /[.!?]$/u.test(unit.trim())&&!/[.!?]$/u.test(answer))throw Error('Chunk required');
+    return unit.replace(unit.trim(),()=>answer);
+   }).join('').trim());
   }catch(error){
    reset();
    // Surface connection failures from the normal verified pack loader.
@@ -431,7 +457,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=8759b9d97cd11916').catch(()=>null);
+const loadContext=()=>import('./context.js?v=6979367830239075').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -476,7 +502,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=aa83b9660a09b348');
+   const rules=await import('./rule-engine.js?v=3c973ab333cc2e84');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

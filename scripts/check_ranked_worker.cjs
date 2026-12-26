@@ -28,6 +28,10 @@ async function probe(browser,base,fail){
   assert.deepEqual(starts,fail?['ranked-worker.js','translator-worker.js']:['ranked-worker.js']);
   assert.equal(fetches,3);
   if(!fail){
+   const combined=await decode(['I love you very much.  The weather is good today.','I love you very much.']);
+   assert.deepEqual(combined,[first.join('  '),first[0]]);
+   assert.deepEqual(starts,['ranked-worker.js']);
+   assert.equal(fetches,3);
    // The original path continues to segment long paragraphs and selections.
    const long='The children are going to school today. '.repeat(14);
    const [answer]=await decode([long]);
@@ -45,7 +49,7 @@ async function probe(browser,base,fail){
    assert.deepEqual(await decode(['I love you very much.']),first.slice(0,1));
    assert.equal(starts.length,2);
   }
-  console.log(fail?'Unavailable WASM falls back without re-downloading the pack.':'Ranked English, long paragraphs, cache reuse and standard Azerbaijani passed.');
+  console.log(fail?'Unavailable WASM falls back without re-downloading the pack.':'Ranked English sentences and short paragraphs, long paragraphs, cache reuse and standard Azerbaijani passed.');
  }finally{await page.context().close()}
 }
 (async()=>{

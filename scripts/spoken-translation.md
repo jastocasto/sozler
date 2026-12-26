@@ -1104,3 +1104,102 @@ same build passed 31 regression suites, 49 phone-size UI checks, the
 200 schedule checks, 24/24 plans, 19/20 additional plans and 38/38
 core meaning checks. The previous additional-plan result was 18/20.
 No general advantage over Google has been established.
+
+## Preserving limits and ranking short paragraphs
+
+The browser now recognizes a maximum before an explicit numeric quantity in
+Azerbaijani. For example, *ən çoxu iki dəqiqə* gives someone **at most**
+two minutes to answer. The earlier translator sometimes reversed this into
+a minimum. The model receives an unambiguous expression with *maksimum*.
+When checking a translated limit, both directions require an unambiguous
+match between the numbers and units. The number names are shared with the
+clock lesson. The checks skip quotations, links, competing quantities and
+incompatible units. An additional rule covers a dropped manat unit on an
+explicit payment. A train departing *bir azdan* departs **in** a little
+while. In a future arrival or departure, “shortly” means soon.
+
+Of 66 authored development checks per direction, the previous build
+passed 49 into English and 64 into Azerbaijani. This build passed all 66
+in each direction. These check the stated bound, amount and unit or a
+timing expression. They do not grade the whole sentence.
+
+~~~sh
+node tests/translation-measurements.cjs
+node scripts/evaluate_translation_bounds.cjs http://127.0.0.1:4173 /usr/bin/chromium
+~~~
+
+The English worker can now rank each sentence in a short paragraph.
+The limit is four sentences, 480 characters per input and 640 in a batch.
+Uncertain breaks, such as those after an initial or a title, leave the
+passage together for the standard decoder. The original spacing is used
+to put the answers back together. If a piece appears cut off, retry the
+whole passage in the standard decoder. The application's overall input
+limit is unchanged.
+
+### Azerbaijani source experiments
+
+We also tried two changes to how the decoder generates English. Neither
+is enabled in this build. The proxy used five paths, source-length batches
+of 12 and a common vocabulary shortlist for each batch. Each shortlist
+included the first 2,048 tokens, all source tokens and their direct lexical
+links. These raw model checks exclude contextual repairs.
+
+* For words with several possible segmentations we let the decoder
+  attend to two independent readings of the source. We used the second
+  segmentation of a multi-piece word if it was within 3.75 log units
+  of the best one. On 997 development passages, the original browser
+  scored 49.658, the five-path control 49.720 and the combined version
+  49.679. The new version lost 0.041 against its matched control with
+  a paired 95% interval of −0.158 to +0.079.
+* We trained a rank-48 adjustment to the final hidden state and a
+  vocabulary bias on 4,209 independent pairs with 93,342 target pieces.
+  At each step the target and 31 competing tokens supplied the loss.
+  We used the 374 speech development pairs to select a checkpoint by
+  validation loss. On 420 development passages, the score fell from
+  50.695 in the control to 50.216 with the adjustment, a change of
+  −0.479 with 95% interval −0.846 to −0.112. The speech check went from
+  58.821 to 58.324. Lower training loss did not lead to better translations.
+
+### Fixed browser comparison
+
+All samples, references, Google outputs and scoring settings were held
+constant. The gains below use the original 156d148c baseline. They are
+computed before rounding the two displayed scores.
+
+| Direction, 48 each | Baseline | 9a8a2bfe | Current | Gain from baseline | Paired 95% gain | Google |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| AZ→EN | 52.02 | 52.02 | 52.02 | 0.000 | 0.00 to 0.00 | 57.20 |
+| EN→AZ | 43.18 | 43.81 | 43.97 | +0.785 | +0.10 to +1.57 | 45.00 |
+
+One English input changed from 9a8a2bfe. Its effect on the corpus was
++0.155, with a paired interval of 0.00 to +0.48. This small repeated
+comparison does not establish general improvement. Both directions
+remain short of the one-point milestone. The separate test stays reserved.
+
+### Independent check on longer technical passages
+
+We compared English input on the same 55 two-sentence passages in
+9a8a2bfe and the revised browser. The sources were the
+[English edition](https://github.com/progit/progit2/tree/a013e3230a1207cfa5ae94d28ba7d2021063c337)
+and [Azerbaijani edition](https://github.com/progit2-aze/progit2/tree/9f5e87d19b622e05fd9f7cc215bcd39c79d5995b)
+of *Pro Git* by Scott Chacon, Ben Straub and contributors, CC BY-NC-SA
+3.0. This local noncommercial evaluation distributed no book text and
+supplied no training material.
+
+The 84 shared section paths yielded 2,307 automatically aligned line
+pairs. We filtered for matching numerals and punctuation, relative length,
+dictionary coverage in both directions and consistent paragraph order.
+We used consecutive pairs with a score of at least 0.80 per line and
+at least six words in each sentence. We chose one passage per eligible
+section in the numbered chapters by the hash of its path and line number.
+Alignment was automatic, so some pairs may not correspond exactly.
+
+Both versions returned complete results for 55/55. There were 53 changed
+outputs. Corpus chrF++ rose from 66.097 to 67.024. The paired gain of
+0.928 had a 95% interval from −0.016 to +1.802 over 2,000 draws. This
+result is specific to technical prose. It does not measure the comparison
+with Google.
+
+The revised app also passed the 31 selected regression suites, 200 schedule
+checks and 49 phone-sized UI checks. The results on plans, additional plans
+and core meanings remained 24/24, 19/20 and 38/38 respectively.

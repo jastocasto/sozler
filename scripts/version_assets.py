@@ -39,6 +39,7 @@ version_imports(translator/'time-readings.js',['../conjugation-engine.js','../co
 version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-paradigms.js','./keyboard-supplement.js','../typed-azerbaijani.js','./spoken-forms.js'])
 version_imports(translator/'chat-readings.js',['../usage-evidence.js','./keyboard.js'])
 version_imports(translator/'clock-readings.js',['../time-language.js'])
+version_imports(translator/'measurements.js',['./clock-readings.js'])
 version_imports(translator/'idioms.js',['../conjugation-engine.js','./idioms-data.js'])
 version_imports(translator/'transfer-lexicon.js',['./lexicon-data.js','../conjugation-engine.js','../conjugation-english.js','../morphology.js'])
 version_imports(translator/'report-readings.js',['./transfer-lexicon.js'])

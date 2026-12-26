@@ -4,14 +4,15 @@ import '../time-language.js?v=5a9d77413a113ee0';
 const {numberWords,hourForm}=globalThis.SozTimeLanguage;
 const hours=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const until=hours.map((_,i)=>i?hourForm(i,'dative'):'');
-const enTens=['','','twenty','thirty','forty','fifty'];
+const enTens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 const teens=['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
-const minuteNames=Array.from({length:60},(_,n)=>{
+export const numberNames=Array.from({length:100},(_,n)=>{
  const unit=n%10,tens=Math.floor(n/10);
  const az=n?numberWords(n):'';
  const en=tens===0?hours[unit]:tens===1?teens[unit]:[enTens[tens],hours[unit]].filter(Boolean).join('-');
  return {az,en};
 });
+const minuteNames=numberNames.slice(0,60);
 export function clockReading(text,lang){
  const ending=text.match(/[.!]$/u)?.[0]||'';
  const key=text.toLocaleLowerCase(lang).replace(/[.!]$/u,'').replaceAll('’',"'");

@@ -1,3 +1,4 @@
+import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
 // Keep measured values intact when a compact unit would be decoded as a
 // name or part of a word. Leave identifiers and literal spans untouched.
 const protectedSpan=/(?:https?:\/\/|www\.)\S+|\x60[^\x60]*\x60|[\w.+-]+@[\w.-]+|[#@][\p{L}\d_-]+/giu;
@@ -10,6 +11,7 @@ export function inProse(text,transform){
  return out+transform(text.slice(cursor));
 }
 export function prepareMeasurements(text,source){
+ text=prepareBounds(text,source);
  if(!/\d/u.test(text))return text;
  return inProse(text,part=>{
   if(source==='en'){
@@ -41,6 +43,7 @@ function manatAmounts(input,answer){
 }
 
 export function restoreMeasurements(input,answer,source){
+ answer=restoreBounds(input,answer,source);
  if(!/\d/u.test(input))return answer;
  if(source==='az'){
   answer=manatAmounts(input,answer);
@@ -60,4 +63,96 @@ export function restoreMeasurements(input,answer,source){
   if(/\d:\d{2}/u.test(input))part=part.replace(/(\d{1,2}):\s+(\d{2})(?!\d)/gu,'$1:$2');
   return part;
  });
+}
+
+// In a numeric limit, ən çoxu means "at most". Outside that construction
+// çoxu can refer to the majority. Keep quoted material and identifiers intact.
+const opaque=/[\n;“”«»"\x60@#]|https?:\/\/|\bwww\.|[.!?]\s+\p{L}/iu;
+const upperAz=/(?<![\p{L}\d_-])ən çoxu (?=(?:\d|(?:bir(?! neçə)|iki|üç|dörd|beş|altı|yeddi|səkkiz|doqquz|on|iyirmi|otuz|qırx|əlli|altmış|yetmiş|səksən|doxsan|yüz|min)(?!\p{L})))/giu;
+function prepareBounds(text,source){
+ if(opaque.test(text))return text;
+ if(source==='az'){
+  return text.replace(upperAz,word=>word.startsWith('Ə')?'Maksimum ':'maksimum ');
+ }
+ // Sentence-final "shortly" in a future event means soon. It does not
+ // name a period of days, or signal the manner of someone's speech.
+ if(/\b(?:will|shall)\b|['’]ll\b/iu.test(text)){
+  return text.replace(/\b(arrive|start|begin|return|end|depart|leave|open|close|be back|be ready|call you|see you) shortly(?=[.?!]?$)/iu,'$1 soon');
+ }
+ return text;
+}
+
+const levels={
+ az:['ən azı','ən çoxu'],
+ en:['at least','at most']
+};
+const limitPattern={
+ az:/(?<![\p{L}\d_-])(ən azı?|minimum|ən çoxu?|maksimum)(?!\p{L})/giu,
+ en:/\b(at least|a minimum of|no (?:less|fewer) than|at most|a maximum of|no more than|up to)\b/giu
+};
+const manat=[/^manat(?:a|ı|ın|dan|da|la)?$/iu,/^manats?$/iu];
+const countUnits=[
+ [/^nəfər/iu,/^(?:people|persons?)$/iu],
+ [/^saniyə/iu,/^seconds?$/iu],
+ [/^dəqiqə/iu,/^minutes?$/iu],
+ [/^saat(?:a|ı|ın|dan|da|lıq)?$/iu,/^hours?$/iu],
+ [/^gün(?:ə|ü|ün|dən|də|lük)?$/iu,/^days?$/iu],
+ [/^həftə/iu,/^weeks?$/iu],
+ [/^ay(?:a|ı|da|dan|ın)?$/iu,/^months?$/iu],
+ [/^il(?:ə|i|də|dən|in)?$/iu,/^years?$/iu],
+ manat,
+ [/^kilometr/iu,/^kilomet(?:er|re)s?$/iu]
+];
+function oneMatch(text,pattern){
+ const matches=[...text.matchAll(pattern)];
+ return matches.length===1?matches[0]:null;
+}
+function amount(text,lang){
+ // Match the whole number first. A suffix such as "five" in "twenty
+ // five" must never align with a different, isolated five.
+ const hits=[...text.matchAll(countPattern[lang])];
+ if(hits.length!==1)return null;
+ const hit=hits[0],label=hit[0].toLocaleLowerCase(lang).replaceAll('-',' ');
+ const n=numberValues[lang].get(label)??Number(label);
+ if(!Number.isSafeInteger(n))return null;
+ const rest=text.slice(hit.index+hit[0].length);
+ const unit=/^ (\p{L}+)/u.exec(rest)?.[1]||'';
+ const kind=countUnits.find(pair=>pair[lang==='az'?0:1].test(unit));
+ return {n,kind,hit,rest};
+}
+const numberValues={},countPattern={};
+for(const lang of ['az','en']){
+ const words=numberNames.slice(1).map((row,index)=>[row[lang].replaceAll('-',' '),index+1]);
+ numberValues[lang]=new Map(words);
+ const names=words.map(([s])=>s.replace(' ','[ -]')).sort((a,b)=>b.length-a.length);
+ countPattern[lang]=new RegExp('(?<!\\d[.,])(?<![\\p{L}\\d_+-])(?:\\d+|'+names.join('|')+')(?![\\p{L}\\d_-]|[.,]\\d)','giu');
+}
+function restoreBounds(input,answer,source){
+ if(opaque.test(input)||opaque.test(answer))return answer;
+ if(source==='az'&&/(?<!\p{L})bir azdan (?!çox|az|artıq)/iu.test(input)&&/\bwill\b|['’]ll\b/iu.test(answer)){
+  answer=answer.replace(/\bfor a (little while|bit|moment)(?=[.!?]?$)/iu,'in a $1');
+ }
+ const dest=source==='az'?'en':'az';
+ const marker=oneMatch(input,limitPattern[source]);
+ if(!marker||/^(?:ən çox|ən az|up to)$/iu.test(marker[0]))return answer;
+ if(/(?:\b(?:not|never|under|over|between|nearly|about|than) |(?:deyil|təxminən) )$/iu.test(input.slice(0,marker.index)))return answer;
+ const from=amount(input,source),to=amount(answer,dest);
+ if(!from||!to||from.n!==to.n||!from.kind||marker.index+marker[0].length+1!==from.hit.index)return answer;
+ if(source==='az'&&from.kind===manat&&!to.kind&&/^[.!?]?$/u.test(to.rest)&&
+    /\bpay(?:s|ing)?\b|\bpaid\b/iu.test(answer)&&!/[$€£₼]|dollar|euro|manat|AZN/iu.test(answer)){
+  const end=to.hit.index+to.hit[0].length;
+  answer=answer.slice(0,end)+(to.n===1?' manat':' manats')+answer.slice(end);
+ }else if(from.kind!==to.kind)return answer;
+ const limits=[...answer.matchAll(limitPattern[dest])];
+ const found=limits[0];
+ if(limits.length>1||found&&found.index+found[0].length+1!==to.hit.index)return answer;
+ const level=m=>Number(/çox|maksimum|at most|maximum|more than|up to/iu.test(m[0]));
+ const expected=level(marker);
+ if(found&&level(found)===expected)return answer;
+ // Avoid doubling natural alternatives or changing a negative construction.
+ if(/(?:\b(?:not|only|under|over|about|around|within|roughly|approximately|exactly|than|nearly|between|another|just)\b|təxminən|yalnız|cəmi|qədər|az deyil|çox deyil|artıq deyil|az olmayaraq|çox olmayaraq|[$€£₼%])/iu.test(answer))return answer;
+ const index=found?.index??to.hit.index;
+ const phrase=levels[dest][expected];
+ const opening=index===0?phrase[0].toLocaleUpperCase(dest)+phrase.slice(1):phrase;
+ return answer.slice(0,index)+opening+' '+to.hit[0].toLocaleLowerCase(dest)+answer.slice(to.hit.index+to.hit[0].length);
 }
