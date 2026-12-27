@@ -1,0 +1,160 @@
+// Manat amounts in everyday payments. In "taksiyə pul verdim" the
+// dative names the expense. With a person it is often just the recipient.
+// Keep those readings distinct and require a match for the whole clause.
+import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
+
+const spelling={az:new Map(),en:new Map()};
+for(const [n,pair] of numberNames.entries()){
+ if(!n)continue;
+ for(const lang of ['en','az'])spelling[lang].set(pair[lang].replace('-',' '),String(n));
+}
+function number(raw,lang){
+ const word=spelling[lang].get(raw.replace('-',' '));
+ if(word)return word;
+ // Reject malformed grouping, leading zeroes, and fractions of a qəpik.
+ const valid=lang==='az'?/^(?:0|[1-9]\d{0,8}|[1-9]\d{0,2}(?: \d{3}){1,2})(?:[.,]\d{1,2})?$/u:
+  /^(?:0|[1-9]\d{0,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/u;
+ if(!valid.test(raw))return;
+ return lang==='az'?raw.replaceAll(' ','').replace(',','.'):raw.replaceAll(',','');
+}
+function amount(raw,lang){
+ const numeric=raw.match(/^(?:azn|₼) *(.+)$/u);
+ const match=raw.match(lang==='az'?/^(.+?) *(?:manat|azn|₼)(?: (?:və )?(.+) qəpik)?$/u:
+  /^(.+?) *(?:manats?|azn|₼)(?: (?:and )?(.+) (?:qəpik|qapik|gapik)s?)?$/u);
+ const coin=raw.match(lang==='az'?/^(.+) qəpik$/u:/^(.+) (?:qəpik|gapik|qapik)s?$/u);
+ let n=number(numeric?.[1]||match?.[1]||'0',lang);
+ if(n===undefined)return;
+ const fraction=match?.[2]||(!match&&coin?.[1]);
+ if(fraction){
+  const f=number(fraction,lang);
+  if(!f||n.includes('.')||f.includes('.')||f.length>2)return;
+  n+='.'+f.padStart(2,'0');
+ }else if(!numeric&&!match)return;
+ const [major,minor]=n.split('.');
+ if(!Number(major)&&Number(minor)){
+  const count=Number(minor.padEnd(2,'0'));
+  return {az:count+' qəpik',en:count+' qəpik',coin:true};
+ }
+ return {az:n.replace('.',',')+' manat',en:n+(Number(n)===1?' manat':' manats')};
+}
+
+const payers=[
+ ['I','mən','ödədim','verdim','borcum','ım'],
+ ['we','biz','ödədik','verdik','borcumuz','ımız'],
+ ['you','sən','ödədin','verdin','borcun','ın'],
+ ['you','siz','ödədiniz','verdiniz','borcunuz','ınız'],
+ ['they','onlar','ödədilər','verdilər','borcları','ları']
+];
+const recipients=[['me','mənə'],['us','bizə'],['you','sənə'],['you','sizə'],['them','onlara']];
+const items=[
+ // English description, AZ nominative and dative
+ ['the taxi','taksi','taksiyə'],['the tickets','biletlər','biletlərə'],
+ ['the ticket','bilet','biletə'],['the bus','avtobus','avtobusa'],
+ ['the hotel','otel','otelə'],['the room','otaq','otağa'],
+ ['the book','kitab','kitaba'],['the books','kitablar','kitablara'],
+ ['the car','maşın','maşına'],['the repairs','təmir','təmirə'],
+ ['the delivery','çatdırılma','çatdırılmaya'],['the food','yemək','yeməyə'],
+ ['dinner','axşam yeməyi','axşam yeməyinə'],['lunch','nahar','nahara'],
+ ['breakfast','səhər yeməyi','səhər yeməyinə'],['rent','kirayə','kirayəyə'],
+ ['the electricity','işıq','işığa'],['the internet','internet','internetə']
+];
+function change(s,lang){
+ const request=lang==='az'?s.match(/^(.+) x[ıi]rdalaya bil[əe]r(?:s[əe]n|si(?:ni)?z)$/u):
+  s.match(/^(?:can|could) you (?:give me change for|break) (.+)$/u);
+ const have=lang==='az'?s.match(/^(.+ manata) x[ıi]rdan(?:[ıi]z)? var$/u):
+  s.match(/^do you have change for (.+)$/u);
+ if(!request&&!have)return;
+ const price=amount(request?.[1]||(lang==='az'?have[1].slice(0,-1):have[1]),lang);
+ if(!price||price.coin)return;
+ if(lang==='en')return price.az+(have?'a xırdanız var':' xırdalaya bilərsiniz');
+ return (have?'Do you have change for ':'Can you give me change for ')+price.en;
+}
+function fromEnglish(s,question){
+ const request=change(s,'en');
+ if(request)return request+'?';
+ const back=s.match(/^how much change (?:should|will) (i|we|they) get back$/u);
+ if(back)return ({i:'Mənə',we:'Bizə',they:'Onlara'})[back[1]]+' nə qədər pul qaytarmalısınız?';
+ if(question)return;
+ const fare=s.match(/^the (bus|metro|train|taxi) fare is (.+)$/u);
+ if(fare){
+  const price=amount(fare[2],'en');
+  const vehicle={bus:'avtobusda',metro:'metroda',train:'qatarda',taxi:'taksidə'}[fare[1]];
+  if(price)return vehicle+' gediş haqqı '+price.az+(price.coin?'dir':'dır');
+ }
+ const paid=s.match(/^(i|we|you|they) paid (.+?)(?: for (.+))?$/u);
+ if(paid){
+  const who=payers.find(p=>p[0].toLowerCase()===paid[1]);
+  const price=amount(paid[2],'en'),item=items.find(row=>row[0]===paid[3]);
+  if(price&&(!paid[3]||item))return (item?item[2]+' ':'')+price.az+' '+who[2];
+ }
+ const cost=s.match(/^(.+) cost (me|you|us|them) (.+)$/u);
+ if(cost){
+  const item=items.find(row=>row[0]===cost[1]),price=amount(cost[3],'en');
+  const to=recipients.find(row=>row[0]===cost[2]);
+  if(item&&price)return item[1]+' '+to[1]+' '+(price.coin?price.az.slice(0,-1)+'yə':price.az+'a')+' başa gəldi';
+ }
+ const debt=s.match(/^(i|we|you|they) (still )?owe (me|us|you|them) (.+)$/u);
+ if(debt){
+  const price=amount(debt[4],'en'),to=recipients.find(p=>p[0]===debt[3]);
+  const who=payers.find(p=>p[0].toLowerCase()===debt[1]);
+  if(price)return to[1]+(debt[2]?' hələ ':' ')+price.az+' '+who[4]+' var';
+ }
+ const left=s.match(/^(i|we|you|they) (only )?have (.+) left$/u);
+ if(left){
+  const price=amount(left[3],'en'),who=payers.find(p=>p[0].toLowerCase()===left[1]);
+  if(price&&!price.coin)return (left[2]?'cəmi ':'')+price.az+who[5]+' qalıb';
+ }
+}
+function fromAz(s,question){
+ const request=change(s,'az');
+ if(request)return request+'?';
+ const back=s.match(/^(mənə|bizə|onlara) nə qədər pul qaytarmalıs(?:an|ınız)$/u);
+ if(back)return 'How much money should you give '+recipients.find(row=>row[1]===back[1])[0]+' back?';
+ if(question)return;
+ const fare=s.match(/^(avtobusda|metroda|qatarda|taksidə) gediş haqqı (.+?)(?:dir|dır)?$/u);
+ if(fare){
+  const price=amount(fare[2],'az');
+  const vehicle={avtobusda:'bus',metroda:'metro',qatarda:'train',taksidə:'taxi'}[fare[1]];
+  if(price)return 'The '+vehicle+' fare is '+price.en;
+ }
+ const subject=payers.find(p=>s.startsWith(p[1]+' '));
+ if(subject)s=s.slice(subject[1].length+1);
+ for(const payer of payers){
+  if(subject&&subject!==payer)continue;
+  const [who,,pay,give,debt,ending]=payer;
+  if(s.endsWith(' '+pay)||s.endsWith(' '+give)){
+   const gave=s.endsWith(' '+give);
+   const rest=s.slice(0,-(gave?give:pay).length-1);
+   const item=items.find(row=>rest.startsWith(row[2]+' '));
+   if(gave&&!item)return; // Without an expense, pul verdim can mean gave.
+   const price=amount(item?rest.slice(item[2].length+1):rest,'az');
+   if(price)return who+' paid '+price.en+(item?' for '+item[0]:'');
+  }
+  const to=recipients.find(row=>s.startsWith(row[1]+' '));
+  if(to&&s.endsWith(' '+debt+' var')){
+   const rest=s.slice(to[1].length+1,-debt.length-5);
+   const price=amount(rest.replace(/^hələ /u,''),'az');
+   if(price)return who+(rest.startsWith('hələ ')?' still':'')+' owe '+to[0]+' '+price.en;
+  }
+  if(!subject&&s.endsWith('manat'+ending+' qalıb')){
+   const price=amount(s.slice(0,-ending.length-6).replace(/^(?:cəmi|cəmi-cümlətanı|yalnız) /u,''),'az');
+   if(price)return who+(/^(?:cəmi|yalnız)/u.test(s)?' only':'')+' have '+price.en+' left';
+  }
+ }
+ if(subject)return;
+ const item=items.find(row=>s.startsWith(row[1]+' '));
+ if(item&&/(?:manata|qəpiyə) başa gəldi$/u.test(s)){
+  const rest=s.slice(item[1].length+1,-' başa gəldi'.length).replace(/manata$/u,'manat').replace(/qəpiyə$/u,'qəpik');
+  const to=recipients.find(row=>rest.startsWith(row[1]+' '));
+  const price=to&&amount(rest.slice(to[1].length+1),'az');
+  if(price)return item[0]+' cost '+to[0]+' '+price.en;
+ }
+}
+export function moneyReading(text,lang){
+ if(text.length>160||!/manat|azn|₼|qəpi[ky]|[qg]apik|how much change|pul qaytarmalı/iu.test(text))return;
+ const end=text.match(/[.?!]$/u)?.[0];
+ const s=(end?text.slice(0,-1):text).trim().toLocaleLowerCase(lang).replace(/\s+/gu,' ');
+ const t=(lang==='az'?fromAz:fromEnglish)(s,end==='?');
+ if(!t)return;
+ return t[0].toLocaleUpperCase(lang==='az'?'en':'az')+t.slice(1)+(t.endsWith('?')?'':end||'.');
+}

@@ -67,10 +67,83 @@ function edit(text,changes){
  for(const item of changes.sort((a,b)=>b.at-a.at))text=text.slice(0,item.at)+item.value+text.slice(item.end);
  return text;
 }
+// Some common English personal names are too short for the automatic
+// title filter, also words (Brown), or places (Jordan). Permit these
+// spellings only inside a supported given name + surname, on BOTH sides.
+// Never infer a person's identity from a lone first name or a title.
+const given=new Map(),family=new Map();
+function personal(table,en,az,...variants){
+ const person={en,az,forms:Array.from(new Set([en,az,...variants]))};
+ for(const key of person.forms)table.set(key,person);
+}
+for(const pair of [
+ ['John','Con'],['Michael','Maykl'],['James','Ceyms'],['George','Corc'],
+ ['William','Vilyam','Uilyam'],['Charles','Çarlz'],['Andrew','Endryu'],
+ ['David','Devid'],['Paul','Pol'],['Peter','Piter'],['Stephen','Stiven'],
+ ['Jane','Ceyn'],['Elizabeth','Elizabet'],['Thomas','Tomas'],['Mary','Meri'],
+ ['Robert','Robert'],['Albert','Albert'],['Abraham','Avraam'],['Isaac','İsaak'],
+ ['Mark','Mark'],['Daniel','Daniel'],['Harry','Harri'],['Henry','Henri'],
+ ['Alexander','Aleksandr'],['Richard','Riçard'],['Arthur','Artur'],
+ ['Martin','Martin'],['Edward','Edvard'],['Benjamin','Bencamin'],
+ ['Jack','Cek'],['Samuel','Samuel'],['Ernest','Ernest'],['Oscar','Oskar'],
+ ['Walter','Valter'],['Victor','Viktor'],['Frank','Frenk'],['Alan','Alan']
+])personal(given,...pair);
+for(const pair of [
+ ['Jordan','Cordan'],['Jackson','Cekson'],['Smith','Smit'],['Taylor','Teylor'],
+ ['Johnson','Conson'],['Williams','Uilyams','Vilyams'],['Jones','Cons'],
+ ['Brown','Braun'],['White','Uayt'],['Green','Qrin'],['King','Kinq'],
+ ['Walker','Uoker'],['Wright','Rayt'],['Miller','Miller'],['Shakespeare','Şekspir'],
+ ['Stewart','Stüart'],['Watson','Uotson'],['Austen','Ostin'],['Ford','Ford'],
+ ['Harris','Harris'],['Lewis','Lyuis'],['Scott','Skott'],['Wilson','Vilson']
+])personal(family,...pair);
+function familyName(word,src){
+ const entry=family.get(word)||forms[src].get(word);
+ if(!entry||entry.kind>0||given.has(entry.en))return;
+ return entry;
+}
+function adjacent(tokens,index){
+ const first=tokens[index],second=tokens[index+1];
+ return second&&second.at===first.end+1;
+}
+function surnameFor(word,src){
+ const direct=familyName(word,src);
+ if(direct)return direct;
+ if(src!=='az')return;
+ for(let n=1;n<=3;n++){
+  const base=word.slice(0,-n);
+  const entry=familyName(base,src);
+  if(entry&&checkStem(word,base))return entry;
+ }
+}
+function personEdits(input,src,tokens){
+ const originals=words(input),changes=new Map();
+ for(let i=0;i<originals.length-1;i++){
+  if(!adjacent(originals,i))continue;
+  const first=given.get(originals[i].word);
+  if(!first||src==='en'&&originals[i].word!==first.en)continue;
+  const last=originals[i+1].word;
+  const surname=surnameFor(last,src);
+  if(!surname||src==='en'&&last!==surname.en)continue;
+  for(let j=0;j<tokens.length-1;j++){
+   const a=tokens[j],b=tokens[j+1];
+   if(!adjacent(tokens,j)||!first.forms.includes(a.word))continue;
+   const stem=(surname.forms||[surname.az,surname.en]).find(form=>checkStem(b.word,form)!=null);
+   if(!stem)continue;
+   const role=checkStem(b.word,stem);
+   if(src==='az'&&role)continue; // do not drop a case without a preposition
+   if(a.word===first[src])changes.set(a,{...a,value:src==='en'?first.az:first.en});
+   if(src==='az'||stem===surname.en){
+    const value=src==='en'?inflect(surname.az,role):surname.en;
+    if(value)changes.set(b,{...b,value});
+   }
+  }
+ }
+ return changes;
+}
 export function restoreSpellings(input,answer,src){
  if(!input||!answer||excluded.test(input+answer))return answer;
  const az=src==='az',tokens=words(answer);
- const edits=new Map();
+ const edits=personEdits(input,src,tokens);
  for(const {entry} of targets(input,src)){
   const source=entry[src],target=az?entry.en:entry.az;
   if(tokens.some(t=>az?t.word===target:checkStem(t.word,target)!=null))continue;
@@ -79,7 +152,10 @@ export function restoreSpellings(input,answer,src){
   const token=copies[0],role=checkStem(token.word,source);
   // A copied suffix in English may be part of another name. Require
   // the model to have supplied the preposition before dropping it.
-  if(az&&role&&!/(?:in|from|to|at|with|of) $/iu.test(answer.slice(0,token.at)))continue;
+  if(az&&role){
+   const prep={from:'from',to:'to|into',at:'in|at',of:'of',with:'with'}[role];
+   if(!prep||!new RegExp('\\b(?:'+prep+') $','iu').test(answer.slice(0,token.at)))continue;
+  }
   // English spellings can legitimately be kept as written in Azerbaijani.
   if(!az&&(!role||entry.kind!==1))continue;
   const value=az?target:inflect(target,role);

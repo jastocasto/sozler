@@ -1,13 +1,14 @@
+import {moneyReading} from './money-readings.js?v=d58db8b2094b5e83';
 import {groupReading} from './group-readings.js?v=8753ac391bbba681';
 import {worthReading} from './worth-readings.js?v=e933969f6569c732';
 import {concession} from './concessions.js?v=ae14d5a2825f63a0';
 import {relativeEvents} from './relative-readings.js?v=6e4a08b10d7d15c8';
-export {hasScheduleDetails} from './schedule-details.js?v=6804f0506d61112a';
-import {restoreScheduleDetails} from './schedule-details.js?v=6804f0506d61112a';
+export {hasScheduleDetails} from './schedule-details.js?v=109316902d4e13df';
+import {restoreScheduleDetails} from './schedule-details.js?v=109316902d4e13df';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
 import {restoreJourneyMode} from './journeys.js?v=3874e0ac1579b7b6';
-import {intervalReading,restoreInterval} from './interval-readings.js?v=6c4eaa1fe87bcc5f';
-export {intervalFrame} from './interval-readings.js?v=6c4eaa1fe87bcc5f';
+import {intervalReading,restoreInterval} from './interval-readings.js?v=9c0d1af31cda8c3c';
+export {intervalFrame} from './interval-readings.js?v=9c0d1af31cda8c3c';
 export {reportFrame} from './report-readings.js?v=67be9d590d62969d';
 import {declinedPlace} from './location-checks.js?v=bf1376db447bd8a5';
 export {hasLocation,locationRetry} from './location-checks.js?v=bf1376db447bd8a5';
@@ -1199,7 +1200,7 @@ for(const [azVerb,enVerb] of proposals)for(const [azTime,enTime] of when){
 export function scheduleReading(text,source) {
  const relation=groupReading(text,source)||concession(text,source)||worthReading(text,source)||relativeEvents(text,source);
  if(relation)return relation;
- const clock=rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
+ const clock=moneyReading(text,source)||rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
  if(clock)return clock;
  const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));

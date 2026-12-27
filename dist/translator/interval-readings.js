@@ -1,3 +1,4 @@
+import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
 import {verbs} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
 // Recurrence is different from counting two days, or doing something twice
 // in one day. Keep a single interval tied to its verb across word orders.
@@ -83,7 +84,40 @@ function parse(text,lang){
   en:!contrast?en:ordinaryFirst?row.en+', not '+en:en+', not '+row.en};
 }
 
+// A single stay can have two independent counts. Retain both even if
+// the model would repeat the first one or translate gecə as "evening".
+const stays=[
+ ['I','mən','qaldım','qalacağam'],['we','biz','qaldıq','qalacağıq'],
+ ['you','sən','qaldın','qalacaqsan'],['you','siz','qaldınız','qalacaqsınız'],
+ ['they','onlar','qaldılar','qalacaqlar']
+];
+function stay(text,lang){
+ if(!/gecə|nights?/iu.test(text))return;
+ const end=text.match(/[.!]$/u)?.[0]||'';
+ const s=text.slice(0,text.length-end.length).toLocaleLowerCase(lang);
+ const clause=lang==='az'?s.match(/^(?:(mən|sən|siz|biz|onlar) )?(.+?) gün(?:,| və)? (.+?) gecə (\p{L}+)$/u):
+  s.match(/^(i|we|you|they) (stayed|will stay) (?:for )?(.+?) days?(?:,| and) (.+?) nights?$/u);
+ if(!clause)return;
+ const person=stays.find(([en,az,past,future])=>lang==='az'?
+  (!clause[1]||clause[1]===az)&&(past===clause[4]||future===clause[4]):en.toLowerCase()===clause[1]);
+ if(!person)return;
+ const target=lang==='az'?'en':'az';
+ function count(raw){
+  if(/^[1-9]\d{0,2}$/u.test(raw))return raw;
+  return numberNames.find(pair=>pair[lang]===raw)?.[target];
+ }
+ const days=count(clause[lang==='az'?2:3]),nights=count(clause[lang==='az'?3:4]);
+ if(!days||!nights)return;
+ const plural=v=>v==='one'||v==='1'?'':'s';
+ if(lang==='az'){
+  const action=clause[4]===person[2]?'stayed':'will stay';
+  return upper(person[0]+' '+action+' for '+days+' day'+plural(days)+' and '+nights+' night'+plural(nights),'en')+end;
+ }
+ return upper(days+' gün, '+nights+' gecə '+person[clause[2]==='stayed'?2:3],'az')+end;
+}
 export function intervalReading(text,lang){
+ const duration=stay(text,lang);
+ if(duration)return duration;
  const plan=parse(text,lang);
  if(!plan)return;
  const {left,right,az,en,contrast}=plan;

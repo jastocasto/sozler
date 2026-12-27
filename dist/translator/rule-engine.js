@@ -4,7 +4,7 @@ import {locationReading} from './location-readings.js?v=333a6b053ddf98c4';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=190b851d4b8c8a2f';
+import * as context from './context.js?v=30c8b1c74f50082d';
 import {exampleReading} from './example-transfer.js?v=abddec6ff024377b';
 import {spelling,nativeCodeSwitch} from './text-normalization.js?v=500daf73c3c1553d';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';

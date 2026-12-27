@@ -6,8 +6,8 @@ import {remembered} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
 import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=19f39d93b39ffa31';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=ae81db48db3f9f26');
-const neural=()=>import('./device.js?v=0caddab74e32735f');
+const rules=()=>import('./rule-engine.js?v=1b3eff2f9638ead2');
+const neural=()=>import('./device.js?v=bb9fc5bc2e3700ee');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader

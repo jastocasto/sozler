@@ -13,6 +13,13 @@ const assert=require('node:assert/strict');
  assert.equal(fix('Brisbendən gəldi.','He saw Brisbendən.'),'He saw Brisbendən.');
  assert.equal(fix('Aydın, necəsən?','Aydın, how are you?'),'Aydın, how are you?');
  assert.equal(fix('We met William.','Biz William ilə görüşdük.','en'),'Biz William ilə görüşdük.');
+ assert.equal(fix('A painting by William Turner.','William Turnerin rəsmi.','en'),'Vilyam Törnerin rəsmi.');
+ assert.equal(fix('We called John Smith.','John Smithə zəng etdik.','en'),'Con Smitə zəng etdik.');
+ assert.equal(fix('John Smith met Mary Brown.','John Smith Mary Brown ilə tanış oldu.','en'),'Con Smit Meri Braun ilə tanış oldu.');
+ assert.equal(fix('Maykl Cordanın kitabı','Michael Cordan’s book'),'Michael Jordan’s book');
+ assert.equal(fix('I spoke to William Smith.','William Jones ilə danışdım.','en'),'William Jones ilə danışdım.');
+ assert.equal(fix('We met Michael.','Michael ilə görüşdük.','en'),'Michael ilə görüşdük.');
+ assert.equal(fix('Brisbendən gəldi.','He went to Brisbendən.'),'He went to Brisbendən.');
  assert.equal(fix('Have you read King Lear?','King Lear oxumusan?','en'),'King Lear oxumusan?');
  assert.equal(fix('See https://example.com/Darvin','See https://example.com/Darvin'),'See https://example.com/Darvin');
  for(const input of ['We visited the Open University.','The match was postponed.','We defeated the team.','Open the door.','The King visited London Bridge.']){

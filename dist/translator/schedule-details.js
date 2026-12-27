@@ -7,6 +7,31 @@ const enDay=new RegExp('(?<![\\p{L}\\d_])('+days.join('|')+')(s?)(?: (morning|ev
 const azDay=new RegExp('(?<![\\p{L}\\d_])('+[...weekdays].sort((a,b)=>b.length-a.length).join('|')+')( günləri| günü)?(?: (səhər|axşam|gecə|günorta))?(?![\\p{L}\\d_])','giu');
 const parts={morning:'səhər',evening:'axşam',night:'gecə',afternoon:'günorta'};
 const unsafe=/[\n;“”«»"\x60@#]|https?:\/\/|\bwww\.|[.?!]\s+\p{L}/iu;
+// A two-word weekday must count as one, before considering its first
+// word. Bazar without günü is ambiguous. Remove a case or a copular
+// ending only from the last part of a complete weekday expression.
+function weekdayIds(text,lang){
+ if(/[\n@#<>]|https?:\/\//iu.test(text)||/\b(?:Black|Good|Easter|Cyber) (?:Friday|Monday|Sunday)\b/iu.test(text))return;
+ if(lang==='az')text=text.toLocaleLowerCase('az')
+  .replace(/(?<!\p{L})(bazar ertəsi|günü|günləri)(?:n(?:ə|i|də|dən|in)|d[üi]r)(?!\p{L})/gu,'$1')
+  .replace(/(?<!\p{L})((?:çərşənbə|cümə) axşamı)(?:n(?:a|ı|da|dan|ın)|dır)(?!\p{L})/gu,'$1')
+  .replace(/(?<!\p{L})(şənbə|çərşənbə|cümə)(?:yə|ni|də|dən|nin|dir)(?!\p{L})/gu,'$1');
+ const result=[];
+ for(const m of text.matchAll(lang==='en'?enDay:azDay)){
+  if(lang==='en'){
+   result.push(days.findIndex(d=>d.toLowerCase()===m[1].toLowerCase()));
+  }else{
+   const id=weekdays.indexOf(m[1].toLocaleLowerCase('az'));
+   if(id<0||id===0&&!m[2]||/^ (?:ertəs|axşamı|gün[üəl])/u.test(text.slice(m.index+m[0].length)))return;
+   result.push(id);
+  }
+ }
+ return result.sort().join(',');
+}
+export function weekdayCheck(source,lang){
+ const ids=weekdayIds(source,lang);
+ if(ids)return answer=>weekdayIds(answer,lang==='az'?'en':'az')===ids;
+}
 function single(text,re){
  const matches=[...text.matchAll(re)];
  return matches.length===1?matches[0]:null;

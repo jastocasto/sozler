@@ -1814,3 +1814,104 @@ each direction remains open. The focused abbreviation checks went from
 6/23 to 23/23 for AZ input and 11/17 to 17/17 for EN input. Those examples
 were written to check specific behaviors and should be reported separately
 from the general sample.
+
+## Prices, names, days and quantities
+
+In *Taksiyə 7 manat verdim*, the dative names the expense. In *Sənə
+7 manat verdim*, it names the recipient. The translator can use the
+payment reading for a recognized expense. The second sentence remains
+with the general translator. In *Sənə hələ 8 manat borcum var*, the
+dative names the creditor and the possessive ending on *borcum* identifies
+the debtor. The amount parser accepts decimal manat prices and combined
+manat and qəpik amounts. It performs no exchange rate conversion.
+
+When selecting a sentence from the local model's alternatives, keep
+single digits, repeated quantities and the association of a value with
+its unit. Reading *5 min* depends on the language. In Azerbaijani the
+multiplier means thousand. In English the abbreviation can mean minutes.
+Clock comparisons allow equivalent 12- and 24-hour forms. The day check
+uses the time lesson's weekday names. *Cümə axşamı* counts as one Thursday.
+A bare *bazar* may be a market. If no alternative matches, these checks
+do not supply a missing value. They also cannot detect a swap of two
+identically measured quantities between people.
+
+For conventional personal spellings, a recognized given name and a
+matching surname must stay together on both sides of the translation.
+*Michael Jordan* can become *Maykl Cordan* without turning an isolated
+*Jordan* into a surname. The caller can keep a case ending intact while
+regenerating it on the new stem, as in *Turnerin* → *Törnerin*.
+
+### Focused checks against e5779fcb6
+
+The checks below use authored prompts, including examples used to develop
+the rules. Each checks a specific fact or wording in the English or
+Azerbaijani output. In each direction 9/17 passed in the previous preview
+and 17/17 in the new build. These results describe the covered
+constructions only.
+
+~~~sh
+node tests/translation-quantities.cjs
+node tests/translation-names.cjs
+node scripts/evaluate_translation_payments.cjs "$URL" "$CHROMIUM"
+~~~
+
+### Development and rejected experiment
+
+We tried a preference model for frequent words, pairs of adjacent words
+and endings of length 2–4. It required at least 18 training groups with
+variation per feature. Training used the earlier independent groups and
+their original reserved split. The English output model used 4,003 groups
+and the Azerbaijani output model used 3,804. Centered ridge regression
+predicted sentence chrF++ differences, also using the existing score
+and reciprocal candidate rank. No comparison outputs, evaluation prompts
+or personal messages entered training.
+
+For English output, penalty 200 improved the two general development
+subsets by 0.101 and 0.114 and the speech subset by 0.152. In the fixed
+browser sample the trial scored 51.99, down 0.092 against 52.08.
+For Azerbaijani output all four penalties lost on the second general
+development subset. The release excludes both experimental models.
+
+Here are comparisons using the same saved sets of up to eight model
+outputs per development passage. Only selection and spelling are applied
+in this diagnostic. It excludes the app's payment and duration grammar.
+Intervals for the change use 1,500 paired bootstrap draws, seed 843.
+
+| Source → target | Set | Previous | Updated | Change | 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 997 general | 49.679 | 49.687 | +0.008 | −0.001 to +0.026 |
+| EN → AZ | 997 general | 43.270 | 43.282 | +0.012 | −0.007 to +0.032 |
+| AZ → EN | 374 speech | 59.047 | 59.052 | +0.006 | 0.000 to +0.018 |
+| EN → AZ | 374 speech | 54.729 | 54.729 | 0.000 | 0.000 to 0.000 |
+
+### How much can selection alone change?
+
+On the same 997 development inputs we compared distinct alphabetic words
+of five letters or more per passage, ignoring case. Among the English
+reference words absent from the selected output, only 329 of 4,418
+appeared in *any* of the available alternatives. For Azerbaijani the count
+was 418 of 8,100. An absent reference word can be a valid paraphrase or
+a different inflection. These are figures for word coverage, not counts
+of mistranslations. Even retrospectively taking the candidate with the
+highest sentence chrF++ for each reference yielded corpus scores of
+52.36 and 45.34 on development material. This diagnostic uses references,
+so its choices cannot be made by the app. No selections from it were saved
+or used to train the decoder. Improving the sentences produced in the first
+place is a more promising next experiment than further selection alone.
+
+### Fixed browser comparison against e5779fcb6
+
+The final version returned the previous output on all 96 passages in
+the unchanged sample. The previous preview and the current preview use the
+same model weights. The numbers for Google are archived. No comparison
+materials were used to fit the models, and the remaining test passages
+stay reserved.
+
+| Source → target | Passages | Before | After | Change | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 48 | 52.08 | 52.08 | 0.00 | 57.20 |
+| EN → AZ | 48 | 43.97 | 43.97 | 0.00 | 45.00 |
+
+Against abed784be the gains remain +0.06 and 0.00 respectively.
+Neither direction meets the one-point goal. The browser also passed the
+38 core meaning checks and the 40 separate abbreviation checks.

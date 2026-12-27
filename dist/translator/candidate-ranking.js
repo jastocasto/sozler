@@ -1,3 +1,5 @@
+import {weekdayCheck} from './schedule-details.js?v=109316902d4e13df';
+import {quantityCheck} from './quantity-checks.js?v=1f6945b97dad646f';
 // Lightweight candidate selection. Do not read any text except the source
 // sentence and the predictions from this sentence's beam.
 function counter(values){
@@ -88,8 +90,6 @@ const details=[
  [/\b(?:reporter|journalist)s?\b/iu,/(?<!\p{L})(?:jurnalist|müxbir)/iu],
  [/\b(?:training|practice|workout)\b/iu,/(?<!\p{L})məşq(?:ə|də|dən|lərə|ləri|ini|i|in)?(?!\p{L})/iu,/\b(?:in practice|practice (?:law|medicine)|training (?:data|model))\b/iu]
 ];
-const figures=text=>(text.match(/\d{1,3}(?:[ \u00a0\u202f]\d{3}\b)+|\d+(?:[.,:]\d+)*/gu)||[])
- .map(n=>n.replace(/\D/gu,'')).filter(n=>n.length>=2).sort().join('|');
 export function preferDetails(text,options,{best,scores}){
  const tests=[];
  for(const pair of details){
@@ -98,9 +98,9 @@ export function preferDetails(text,options,{best,scores}){
   if(pair[2]?.test(text))continue;
   tests.push(pair[1]);
  }
- const numbers=figures(text);
- if(!tests.length&&!numbers)return best;
- const matches=option=>(!numbers||figures(option)===numbers)&&tests.every(check=>check.test(option));
+ const numbers=quantityCheck(text,'en'),days=weekdayCheck(text,'en');
+ if(!tests.length&&!numbers&&!days)return best;
+ const matches=option=>(!days||days(option))&&(!numbers||numbers(option))&&tests.every(check=>check.test(option));
  if(matches(options[best]))return best;
  let next=-1;
  for(const [i,option] of options.entries()){
@@ -117,11 +117,14 @@ export function englishConsensus(source,options){
   const letters=Array.from(s.toLowerCase().replace(/\s/gu,''));
   return [2,4,6].map(n=>chars(letters,n));
  });
- const numbers=figures(source);
- const eligible=options.map(s=>(!numbers||figures(s)===numbers)&&(!/[.!?]$/u.test(source)||s.endsWith(source.at(-1))));
+ const numbers=quantityCheck(source,'az'),days=weekdayCheck(source,'az');
+ const eligible=options.map(s=>(!numbers||numbers(s))&&(!/[.!?]$/u.test(source)||s.endsWith(source.at(-1))));
+ // Keep the same voters even if a candidate omits a weekday. Otherwise
+ // a detail already present in the winner can change unrelated wording.
+ const keepDay=days&&options.some((s,i)=>eligible[i]&&days(s));
  let best=0,high=-Infinity;
  for(const [i,a] of grams.entries()){
-  if(!eligible[i])continue;
+  if(!eligible[i]||keepDay&&!days(options[i]))continue;
   let score=0;
   for(const [j,b] of grams.entries()){
    if(eligible[j])score+=sum(a.map((g,k)=>f1(g,b[k])))/Math.sqrt(j+1);

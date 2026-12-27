@@ -143,7 +143,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=57afbd9d691de38c',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=0cb8c4e69f8ec7bc',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -520,7 +520,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=190b851d4b8c8a2f').catch(()=>null);
+const loadContext=()=>import('./context.js?v=30c8b1c74f50082d').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -565,7 +565,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=ae81db48db3f9f26');
+   const rules=await import('./rule-engine.js?v=1b3eff2f9638ead2');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);
@@ -688,7 +688,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   /\s\p{Lu}\p{Ll}{2,}/u.test(translatedParts[i].body)?[i]:[]);
  if(named.length){
   try{
-   const {restoreSpellings,nameRetry}=await import('./named-entities.js?v=a6caa236c46d13a3');
+   const {restoreSpellings,nameRetry}=await import('./named-entities.js?v=da3a35ff60785b93');
    conventionalNames=restoreSpellings;
    const plans=[];
    for(const i of named){
