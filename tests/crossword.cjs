@@ -14,7 +14,9 @@ const lower=s=>s.toLocaleLowerCase('az');
 
 function check(board){
  const {width,height,slots,letters}=board;
- assert(width<=9&&height<=7&&[6,7].includes(slots.length));
+ assert(width<=11&&height<=10&&slots.length>=6&&slots.length<=16);
+ // The board holds every familiar word its letters spell, and nothing else.
+ assert.deepEqual(slots.map(s=>s.word).sort(),game.answers(board.words,answers,model).sort());
  assert.equal(letters.length,8);
  assert.equal(new Set(slots.map(s=>s.word)).size,slots.length);
  const cells=new Map(),uses=new Map(),runs=new Set();
@@ -45,7 +47,7 @@ function check(board){
   positions.forEach(p=>connected.add(p));
  }
 }
-let count=0,alternates=0;
+let count=0,bonuses=0;
 for(const seed of wheel.makeDeck(model).slice(-200)){
  const b=game.puzzle(seed,answers,model);
  if(!b)continue;
@@ -60,19 +62,12 @@ for(const seed of wheel.makeDeck(model).slice(-200)){
   assert(!first.positions.includes(hint.pos));
   assert.equal(b.found.size,1);
  }
- for(const word of b.words){
-  if(b.slots.some(s=>s.word===word))continue;
-  const before=b.slots.map(s=>s.word);
-  const response=game.submit(b,word);
-  if(response.slot){
-   assert.equal(response.slot.word,word);alternates++;
-   assert.equal(first.word,original,'an alternative never changes an accepted word');
-   for(const {word,positions} of b.slots)positions.forEach((p,i)=>{
-    if(b.hints.has(p))assert.equal(b.hints.get(p),word[i]);
-   });
-   check(b);break;
-  }
-  assert.deepEqual(b.slots.map(s=>s.word),before);
+ // Any other dictionary word from the letters counts as a bonus.
+ const extra=[...b.words].find(word=>!b.slots.some(s=>s.word===word));
+ if(extra){
+  assert(game.submit(b,extra).bonus);bonuses++;
+  assert(game.submit(b,extra).error);
+  assert(b.bonus.has(extra)&&!b.found.has(extra));
  }
  for(const {word} of wheel.shuffle(b.slots)){
   if(b.found.has(word))continue;
@@ -82,17 +77,15 @@ for(const seed of wheel.makeDeck(model).slice(-200)){
  }
  assert.equal(b.slots.length,b.found.size);
 }
-assert(count>160&&alternates>0);
+assert(count>=10&&bonuses>0);
 
-// One letter can constrain both sides of an intersection. Valid alternatives
-// still work if they keep the hint and a consistent crossing intact.
+// A revealed crossing letter still leaves both words to find.
 const fixed={
  slots:[{word:'ata',positions:[0,1,2]},{word:'iti',positions:[3,1,4]}],
- found:new Set(),hints:new Map([[1,'t']]),words:new Set(['ata','iti','ana','ini','ota']),
- pool:['ata','iti','ana','ini','ota']
+ found:new Set(),bonus:new Set(),hints:new Map([[1,'t']]),words:new Set(['ata','iti','ana','ini','ota'])
 };
-assert(game.submit(fixed,'ana').error);
-assert(game.submit(fixed,'ota').slot);
+assert(game.submit(fixed,'ana').bonus);
+assert(game.submit(fixed,'ata').slot);
 assert(game.submit(fixed,'iti').complete);
 assert(!game.hasHint(fixed));
 assert.equal(game.reveal(fixed),null);
@@ -132,7 +125,7 @@ assert(!host.querySelector('.wheel-bonus'));
 const before=letters();
 middle.click();
 assert.notEqual(before,letters());
-advance(24000);assert.equal($('crossTime').textContent,'2:00');
+advance(24000);assert.equal($('crossTime').textContent,'0:00');
 finger('down',0);finger('move',3);finger('move',0);
 finger('down',4,8);finger('up',7,8);
 assert.equal($('crossLive').textContent,upper(letters()[0]));
@@ -144,23 +137,31 @@ assert.equal($('crossLive').textContent,upper(one.word));
 assert($('crossGloss').querySelector('[lang=en]'));
 assert.equal(cells().filter(c=>c.textContent).length,one.word.length);
 stroke(one.word);assert.match($('crossLive').textContent,/tapmısan/);
+const extra=[...board.words].find(w=>!board.slots.some(s=>s.word===w));
+assert($('crossBonus').hidden);
+stroke(extra);
+assert.equal($('crossLive').textContent,'Bonus · '+upper(extra));
+assert.equal($('crossBonus').textContent,'+1');assert(!$('crossBonus').hidden);
+assert.equal($('crossCount').textContent,'1 / '+board.slots.length);
 for(const i of indices(two.word)){finger('down',i);finger('up',i);}
 middle.click();assert.equal(board.found.size,2);
-advance(4000);assert.equal($('crossTime').textContent,'1:56');
+advance(4000);assert.equal($('crossTime').textContent,'0:04');
 $('crossPause').click();assert(dialog.hasAttribute('open'));
 function resume(){
  $('crossResume').click();dialog.dispatchEvent(new window.Event('close'));
 }
 advance(180000);resume();advance(3000);
-assert.equal($('crossTime').textContent,'1:53');
+assert.equal($('crossTime').textContent,'0:07');
 $('studyHome').click();advance(180000);homeTile().click();
 assert(dialog.hasAttribute('open'));resume();
-assert.equal($('crossTime').textContent,'1:53');
+assert.equal($('crossTime').textContent,'0:07');
 for(const {word} of others.reverse())stroke(word);
 assert.equal($('crossTitle').textContent,'Hamısını tapdın!');
 assert(cells().every(c=>c.classList.contains('solved')));
-assert.equal($('crossWords').children.length,board.slots.length);
-advance(120000);assert.equal($('crossTime').textContent,'1:53');
+assert.equal($('crossWords').children.length,board.slots.length+board.bonus.size);
+assert.match($('crossSummary').textContent,/^0:07 · \d+ \/ \d+ söz · \+1 bonus$/);
+assert(host.querySelector('#crossWords .bonus'));
+advance(120000);assert.equal($('crossTime').textContent,'0:07');
 const previous=board.seed;
 // Immediately after a long swipe, a phone can deliver touchend without click.
 const replay=$('crossAgain'),touch={identifier:7,clientX:170,clientY:634};
@@ -176,10 +177,13 @@ assert(cells().every(c=>!c.textContent));
 stroke(board.slots[0].word);
 $('crossHint').click();
 assert.equal(cells().filter(c=>c.textContent).length,board.slots[0].word.length+1);
-finger('down',1);advance(120000);finger('up',5);
+// There is no time limit: the clock keeps counting until the player stops.
+advance(3600000+125000);assert.equal($('crossTime').textContent,'1:02:05');
+assert.equal(host.querySelector('.cross-end').hidden,true);
+$('crossPause').click();$('crossReveal').click();
 assert.equal(captures.size,0);
-assert.equal($('crossTitle').textContent,'Vaxt bitdi');
-assert.equal($('crossTime').textContent,'0:00');
+assert.equal($('crossTitle').textContent,'Cavablar');
+assert.equal($('crossTime').textContent,'1:02:05');
 assert.equal(board.found.size,1);
 assert(cells().every(c=>c.textContent));
 assert(host.querySelector('.cross-cell.missed'));
@@ -188,12 +192,12 @@ assert($('crossHint').disabled);
 $('crossWords').firstElementChild.click();
 assert.equal($('mapReaderReturn').getAttribute('href'),'#study/crossword');
 window.location.hash='#study/crossword';window.dispatchEvent(new window.Event('hashchange'));
-assert.equal($('crossTime').textContent,'0:00');
+assert.equal($('crossTime').textContent,'1:02:05');
 $('crossAgain').click();
 const hint=$('crossHint');
 assert(!hint.disabled);
 hint.click();advance(1000);
-assert.equal($('crossTime').textContent,'1:59');
+assert.equal($('crossTime').textContent,'0:01');
 assert.equal(board.hints.size,1);
 assert.equal(board.found.size,0);
 assert.equal(cells().filter(c=>c.textContent).length,1);
@@ -227,4 +231,4 @@ $('studyHome').click();$('studyToday').querySelector('.desk-wheel button').click
 assert.equal($('studyHeading').textContent,'Söz halqası');
 assert.equal($('wheelTime').textContent,'2:00');
 assert.deepEqual(app.errors,[]);
-console.log('Crossword grids:',count,'alternatives:',alternates,'swipes, pause, replay, completion, timeout and dictionary return passed');
+console.log('Crossword grids:',count,'bonus words:',bonuses,'swipes, pause, replay, completion, count-up clock, answers and dictionary return passed');
