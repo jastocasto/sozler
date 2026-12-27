@@ -2507,3 +2507,102 @@ places and cases (128/128), acronyms (40/40) and core meanings (38/38).
 The 42 regression suites, the new boundary tests and the worker checks
 passed, including offline updates, private save and vocabulary study.
 The offline package uses the same 1,300 files and grew by 9,561 bytes.
+
+## Everyday events, possession and age ranges
+
+The same verb can describe different events depending on its subject
+or complement. A bridge can collapse and a bird can fly. The difference
+between *işıq kəsildi* and *imtahandan kəsildim* depends on both grammar
+and meaning. The shared reader now checks the complete predicate,
+participant and object before returning an answer. If anything remains
+unexplained, it passes the sentence on. In a longer sentence an adjacent
+structural subject can disambiguate *uçmaq* for the local pack. A path
+such as *damdan* or *binanın üstündən* does not trigger this change.
+
+The examples in the existing verb case data distinguish flying to a place
+from a wall collapsing (explanatory dictionary, volume 4, pp. 394–395),
+and a power cut from failing an exam (volume 2, p. 692). The BivalTyp
+examples for *çatmaq* distinguish the owner's resources being sufficient
+from reaching a destination. These readings inform the short glosses in the
+translator. The code uses the site's existing conjugator and noun declension
+tables. The owner in *Suyumuz qurtardı* supplies the English subject in
+“We ran out of water.” Some readings change the subject in English, while
+others keep a possessive such as “my shoulder.” An explicit *döndü* is
+excluded from the device-freezing reading.
+
+A separate check for age bands requires the subject and owner to agree.
+An age can be approximate, in a range, or exact. In weather forecasts
+the app disambiguates phrases such as “temperatures in the 90s” before
+on-device translation. It uses approximate ranges for low, mid and high
+and leaves the temperature scale unspecified if the speaker did.
+A date such as “in the 1990s” remains a decade.
+
+### Development checks against 5e143e30e
+
+The 64 new prompts check meaning cues on purpose-built examples, including
+questions, negatives, unrelated uses of flying and multi-clause sentences.
+They identify specific improvements and do not measure general accuracy.
+The English-source checks use Azerbaijani lowercasing for capital İ. On
+the same stored output this corrected one missed match in the previous
+build and three in this build. The independent scorer did not change.
+
+| Focused checks | Before | After |
+| --- | ---: | ---: |
+| AZ → EN | 8/32 | 32/32 |
+| EN → AZ | 15/32 | 32/32 |
+
+Run `node scripts/evaluate_translation_states.cjs <local-origin> <chromium-path>`
+and `node tests/translation-states.cjs`. The latter checks 448 combinations
+and 22 shared cases across the translator, API and Kainat. It also tests
+sentence boundaries, keyboard variants, reader selections and unrelated
+uses of the same words. Of 44 additional prompts about ages, weather and
+years, 14 outputs changed. One sentence still repeated *isti* after the
+temperature reading improved.
+
+Applying only the new full-input reader and the structure and weather
+rewrites to separate saved development inputs found one match per
+direction among 997 general and 374 spoken passages. This is an activation
+count, not a score for those passages or a full pipeline replay. A trial
+of deleting *bir* after selected adjectives decreased chrF++ on the
+affected sentences in all three development groups. A trial extending
+conventional name spellings also had inconsistent results. Neither change
+is included. No network translation service or model weight change is
+part of this update.
+
+A longer development passage with a name and an incomplete quotation
+exposed a regression. The weather reading was correct, but the translation
+dropped “said.” We now check for an explicit reporting verb after the
+same two-part name before a single quote in both languages. The app can
+restore that verb if the target joins the speaker directly to the quote.
+Different names, a negative attribution, interrupted dialogue and a
+reporting verb after the quote are excluded.
+
+The browser recheck kept the speaker and reporting verb, removed the
+repeated adjective and retained the range. The other long passage now
+describes a hotel collapsing. These examples are from development
+material and are excluded from the independent comparison below.
+
+All 44 regression suites passed. The browser checks also passed on
+abbreviations (40/40), geography (48/48), core meaning (38/38) and
+worker cache reuse in both directions. Offline packaging adds one
+file and 23,183 bytes. The registered hashes for the two models, two
+vocabularies and two lexical tables matched all six corresponding
+version 2.1 entries in the [Firefox translation manifest](https://github.com/mozilla-firefox/firefox/blob/main/services/settings/dumps/main/translations-models.json)
+at the time of comparison.
+
+### Fixed browser comparison against 5e143e30e
+
+The original scorer checked the same 48 inputs, references and archived
+Google outputs in each direction. The reserved comparison data stayed
+outside development. All 96 answers in this build matched the previous
+preview exactly. The one-point objective remains open in both directions.
+
+| Direction | Goal baseline abed784be | 5e143e30e | Updated | Gain since baseline | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+Changes use unrounded chrF++ scores. Against the original goal baseline,
+16 English translations scored higher by sentence chrF++, 15 lower and
+17 the same. The paired 95% interval for the corpus gain is −0.46 to
++1.09. The Azerbaijani translations are unchanged.

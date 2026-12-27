@@ -10,11 +10,25 @@ export function inProse(text,transform){
  }
  return out+transform(text.slice(cursor));
 }
+// A range in a weather forecast is not a decade. Do not infer a temperature
+// scale from the language or change an independently dated sentence.
+const forecast=/\b(temperatures? (?:(?:(?:are|is) expected to |(?:will|may|could|should) )?(?:be |(?:rise|climb|drop|fall|dip) into |reach )|(?:was|were|is|are) )?(?:in )?)the (?:(low|lower|mid|upper|high)[ -])?([1-9]0|100)s\b(?!\s+(?:(?:were|are|was|is)(?! expected)|had|have|compared|than|saw|set|and the)\b)/giu;
+function weatherBands(text){
+ if(/\b(?:century|decades?|history|historical|during|since|throughout|back in|(?:18|19|20)\d\d)\b/iu.test(text))return text;
+ return text.replace(forecast,(all,prefix,band,tens)=>{
+  if(!/ (?:in|into|reach) $/iu.test(prefix))return all;
+  const [lo,hi]=({low:[0,3],lower:[0,3],mid:[4,6],high:[7,9],upper:[7,9]})[band?.toLowerCase()]||[0,9];
+  const span=(Number(tens)+lo)+'–'+(Number(tens)+hi)+' degrees';
+  const bare=/^temperatures? in $/iu.test(prefix);
+  return prefix.replace(/(?:in|into) $/iu,m=>bare?'of ':m.toLowerCase()==='into '?'to ':'')+(band?'roughly ':'')+span;
+ });
+}
 export function prepareMeasurements(text,source){
  text=prepareBounds(text,source);
  if(!/\d/u.test(text))return text;
  return inProse(text,part=>{
   if(source==='en'){
+   if(/temperatures? /iu.test(part))part=weatherBands(part);
    part=part.replace(/(?<![\p{L}\d_.])(\d{1,2})h\s*([0-5]?\d)m(?![\p{L}\d_])/gu,
     (_,h,m)=>h+(h==='1'?' hour ':' hours ')+Number(m)+(Number(m)===1?' minute':' minutes'));
    // "Went from" leaves the direction implicit. Give the decoder the
@@ -104,6 +118,9 @@ export function restoreMeasurements(input,answer,source){
   }
  }
  return inProse(answer,part=>{
+  // The model sometimes translates both “degrees” and “hot” as isti.
+  if(source==='en'&&/\bhot\b/iu.test(input)&&/\btemperatures?\b/iu.test(input))
+   part=part.replace(/(\d dərəcə) isti(?:lik)? olan isti(?= )/gu,'$1 olan isti');
   if(/\d\s*AZN/u.test(input))part=part.replace(/(\d)AZN\b/gu,'$1 AZN');
   if(/\d\s*°\s*[CF]/iu.test(input))part=part.replace(/(\d)\s*°\s*([CF])(?=[-\s.,!?;:]|$)/gu,'$1 °$2');
   if(/\d\s*km\/(?:saat|h)/iu.test(input))part=part.replace(/(\d)\s*km\/(saat|h)/gu,'$1 km/$2');

@@ -1,5 +1,5 @@
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
-import {verbs} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
+import {verbs} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 // Recurrence is different from counting two days, or doing something twice
 // in one day. Keep a single interval tied to its verb across word orders.
 const periods=[

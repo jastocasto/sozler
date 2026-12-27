@@ -3,8 +3,8 @@
 // Keep those readings distinct and require a match for the whole clause.
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
-import '../reading-matches.js?v=2c73a8da3b9bb9c6';
-import {nominal} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
+import '../reading-matches.js?v=64670de9779b548f';
+import {nominal} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 const {azKey}=globalThis.SozReadingMatches;
 
 const spelling={az:new Map(),en:new Map()};

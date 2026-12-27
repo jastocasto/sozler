@@ -1,6 +1,6 @@
 // The person on -sa/-sə belongs to the first clause. A past main event
 // and a future possibility need different readings of -sa da/-sə də.
-import {verbs,lower,initial} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
+import {verbs,lower,initial} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 import {journeyDestinations} from './journeys.js?v=1492aba03007c9d8';
 
 const az=['mən','sən','o','biz','siz','onlar'];

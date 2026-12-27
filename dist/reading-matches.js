@@ -1347,6 +1347,7 @@ function search(query){
  if(lesson)return lesson;
  const event=()=>meansReading(raw,'az')||meansReading(raw,'en')||
   root.SozPermissionReadings?.read(raw,'az')||root.SozPermissionReadings?.read(raw,'en')||
+  root.SozStateReadings?.read(raw,'az')||root.SozStateReadings?.read(raw,'en')||
   root.SozFeelingReadings?.read(raw,'az')||root.SozFeelingReadings?.read(raw,'en')||
   root.SozOutcomeReadings?.read(raw,'az')||root.SozOutcomeReadings?.read(raw,'en')||
   root.SozEventReadings?.read(raw,'az')||root.SozEventReadings?.read(raw,'en')||

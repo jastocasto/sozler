@@ -2,7 +2,7 @@
 // listeners. The flight is the subject of the embedded clause. Try stating
 // that clause with ki only if the first translation lost a participant or
 // turned a report into an unqualified fact.
-import {readNouns,readEmbedded,verbs,profile} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
+import {readNouns,readEmbedded,verbs,profile} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 
 const events=new Map([
  ['uçuş',/\bflights?\b/iu],['reys',/\bflights?\b/iu],['qatar',/\btrains?\b/iu],

@@ -1,22 +1,22 @@
-import {moneyReading} from './money-readings.js?v=fa9df22625c3a878';
-import {groupReading} from './group-readings.js?v=abcbed1437d0f9b2';
-import {worthReading} from './worth-readings.js?v=e933969f6569c732';
-import {concession} from './concessions.js?v=314789423a4f2e45';
-import {relativeEvents} from './relative-readings.js?v=e8831c3033769820';
+import {moneyReading} from './money-readings.js?v=307f7c9f79bd4996';
+import {groupReading} from './group-readings.js?v=8942761b645fb8cf';
+import {worthReading} from './worth-readings.js?v=05b75eaf1c2fa1fb';
+import {concession} from './concessions.js?v=aa2ab4d012c940b6';
+import {relativeEvents} from './relative-readings.js?v=a91eabd90fddfb55';
 export {hasScheduleDetails} from './schedule-details.js?v=109316902d4e13df';
 import {restoreScheduleDetails} from './schedule-details.js?v=109316902d4e13df';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
-import {intervalReading,restoreInterval} from './interval-readings.js?v=22e59ebdcc72a96e';
-export {intervalFrame} from './interval-readings.js?v=22e59ebdcc72a96e';
-export {reportFrame} from './report-readings.js?v=67be9d590d62969d';
-import {geographicUse,joinPlaceEndings} from './location-checks.js?v=5a309ce28996b3cf';
-export {hasLocation,locationRetry} from './location-checks.js?v=5a309ce28996b3cf';
-import {protectRecall,protectObligation} from './predicates.js?v=184cf6ed4f30c0c4';
+import {intervalReading,restoreInterval} from './interval-readings.js?v=5e268e2830cc6d7c';
+export {intervalFrame} from './interval-readings.js?v=5e268e2830cc6d7c';
+export {reportFrame} from './report-readings.js?v=c430d4749a9a70a7';
+import {geographicUse,joinPlaceEndings} from './location-checks.js?v=0b7b29b63de19ff2';
+export {hasLocation,locationRetry} from './location-checks.js?v=0b7b29b63de19ff2';
+import {protectRecall,protectObligation} from './predicates.js?v=489353ff65229262';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=88474036dd36853f';
-import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=2ee7f969fdc32563';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=aaf2b66f04d942f2';
+import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=93a5e154794c60ae';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800cc1d74f0670cb';
@@ -24,7 +24,7 @@ export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} f
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=6c1d47752d775767';
-import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
+import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -651,6 +651,7 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   if(/kirayəyə/iu.test(text))text=inProse(text,part=>part
    .replace(/((?:gəliri(?:min|nin|mizin|nizin)|maaşı(?:mın|nın|mızın|nızın)|təqaüdü(?:mün|nün|müzün|nüzün)) (?:təxminən )?(?:yarısını|(?:üçdə|dörddə|beşdə) birini) kirayəyə )verir(əm|ik|sən|siniz|lər)?(?!\p{L})/giu,'$1xərcləyir$2')
    .replace(/^(Mən |Biz |O,? |Onlar )?([Kk]irayəyə) ((?:ayda |ildə |həftədə )?\d+ manat) verir(əm|ik|lər)?([.!]?)$/u,'$1$2 $3 ödəyir$4$5'));
+  if(/uç/iu.test(text))text=inProse(text,globalThis.SozStateReadings.clarify);
   text=clarifyClockTime(text);
   text=clarifyOffTargetThrow(text);
   if(inferQuestion)text=restoreQuestion(text);
@@ -697,7 +698,30 @@ function restoreActor(text,answer){
  const first=answer.split(' ')[0];
  return first.toLocaleLowerCase('az')===person+ending?first.slice(0,-ending.length)+answer.slice(first.length):answer;
 }
+// The decoder can keep a speaker and an opening quote but drop “said”.
+// Keep the original quote boundaries, including a partial pasted quote.
+// Require the same two-part name immediately before the quote in both
+// languages. Never infer a speaker from a missing or translated name.
+const reporting=[
+ ['said','dedi'],['asked','soruşdu'],['wrote','yazdı'],['replied','cavab verdi'],
+ ['added','əlavə etdi'],['explained','izah etdi'],['whispered','pıçıldadı']
+];
+function restoreAttribution(input,answer,source){
+ if(!/[,:] *["“«]/u.test(input)||!/[,:] *["“«]/u.test(answer))return answer;
+ const quoted=/^([\p{L} ]{3,96})[,:] *["“«]([^"“”«»\r\n]+)(?:["”»][.!?…]*)?$/u;
+ const original=quoted.exec(input),translated=quoted.exec(answer);
+ if(!original||!translated||!/\p{L}/u.test(translated[2]))return answer;
+ const i=source==='en'?0:1;
+ const verb=reporting.find(row=>original[1].endsWith(' '+row[i]));
+ if(!verb)return answer;
+ const head=original[1].slice(0,-verb[i].length-1);
+ const name=head.match(/(?:^| )(\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+)$/u)?.[1];
+ if(!name||!(' '+translated[1]).endsWith(' '+name))return answer;
+ const body=answer.slice(translated[1].length+1).trimStart();
+ return translated[1]+' '+verb[1-i]+(source==='en'?': ':', ')+body;
+}
 export function restoreTerms(sourceText,target,source) {
+ target=restoreAttribution(sourceText,target,source);
  target=restoreScheduleDetails(sourceText,target,source);
  target=restoreMeasurements(sourceText,target,source);
  target=restoreInterval(sourceText,target,source);

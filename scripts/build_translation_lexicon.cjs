@@ -65,6 +65,13 @@ for(const [word,sense,az,en,from] of verificationFile('ranked-phrases')){
 // A Turkish loan, a historical Turkic gloss and a personal name must
 // not become the regular reverse translation of angle, distress or Osman.
 for(const [word,terms] of Object.entries({
+ // The case examples distinguish a flight from a collapse, and failing
+ // an exam from an interruption. Keep the common standalone reading first.
+ 'uçmaq':['fly','collapse'],'çökmək':['come down','descend','collapse','sink'],
+ 'çatmaq':['reach','arrive','be enough','catch up'],
+ 'qurtarmaq':['finish','end','run out','save'],
+ 'kəsilmək':['be cut','be cut off','stop','fail'],
+ 'sönmək':['go out','be extinguished','fade away'],
  // Translate register-sensitive words through one-way phrases. Keep
  // usage notes, insults and ambiguous forms out of reverse lookup.
  'psix':[],'ibnə':[],'sürtük':[],'qaraçı':['romani person'],

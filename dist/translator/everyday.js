@@ -1,14 +1,14 @@
-import {hypothetical} from './hypotheticals.js?v=4028c6bf611d510e';
-import {reasonReading} from './reasons.js?v=760b4ec53063d1c1';
-import {ongoing} from './ongoing.js?v=1a676e6c9b762ab6';
-import {groupReading,groupForms} from './group-readings.js?v=abcbed1437d0f9b2';
-import {worthReading,worthForms} from './worth-readings.js?v=e933969f6569c732';
-import {concession,concessionForms} from './concessions.js?v=314789423a4f2e45';
+import {hypothetical} from './hypotheticals.js?v=348a620467a70f40';
+import {reasonReading} from './reasons.js?v=0e43e423c46d3e0f';
+import {ongoing} from './ongoing.js?v=0987ac627bec7d2f';
+import {groupReading,groupForms} from './group-readings.js?v=8942761b645fb8cf';
+import {worthReading,worthForms} from './worth-readings.js?v=05b75eaf1c2fa1fb';
+import {concession,concessionForms} from './concessions.js?v=aa2ab4d012c940b6';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage,correctedCase} from './usage.js?v=da32b755dcecebf6';
-import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
-import {locationReading} from './location-readings.js?v=daa3dd3c9e4b5dbc';
+import {usage,correctedCase} from './usage.js?v=c98dfc2f99e60691';
+import {predicateReading} from './predicates.js?v=489353ff65229262';
+import {locationReading} from './location-readings.js?v=d1489474fa1262be';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [

@@ -1,9 +1,9 @@
 // A possessed participle names the actor of the reason. It need not
 // be the actor of the main verb. A bare infinitive before üçün
 // gets a separate purpose reading.
-import '../reading-matches.js?v=2c73a8da3b9bb9c6';
-import {verbs,initial,lower} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
-import {conditions,forms,tasks} from './concessions.js?v=314789423a4f2e45';
+import '../reading-matches.js?v=64670de9779b548f';
+import {verbs,initial,lower} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
+import {conditions,forms,tasks} from './concessions.js?v=aa2ab4d012c940b6';
 import {journeyDestinations} from './journeys.js?v=1492aba03007c9d8';
 const {azKey}=globalThis.SozReadingMatches;
 const az=['mən','sən','o','biz','siz','onlar'];
