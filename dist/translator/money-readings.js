@@ -3,6 +3,10 @@
 // Keep those readings distinct and require a match for the whole clause.
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
+import '../reading-matches.js?v=2c73a8da3b9bb9c6';
+import {nominal} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
+const {azKey}=globalThis.SozReadingMatches;
+
 const spelling={az:new Map(),en:new Map()};
 for(const [n,pair] of numberNames.entries()){
  if(!n)continue;
@@ -168,11 +172,68 @@ function fromAz(s,question){
   if(price)return item[0]+' cost '+to[0]+' '+price.en;
  }
 }
+// Use the same nominatives, plurals and genitives as word lookup. Only
+// handle complete price questions. In particular, neçə and neçədə alone
+// ask about a count and a time, respectively.
+const goods=[
+ ['gödəkçə','jacket'],['köynək','shirt'],['çanta','bag'],['palto','coat'],
+ ['don','dress'],['papaq','hat'],['ayaqqabı','shoe'],['şərf','scarf'],
+ ['telefon','phone'],['kompüter','computer'],['noutbuk','laptop'],['saat','watch'],
+ ['stul','chair'],['masa','table'],['qələm','pen'],['dəftər','notebook'],
+ ['top','ball'],['disk','disc'],['velosiped','bicycle'],['oyuncaq','toy'],
+ ['kitab','book'],['bilet','ticket'],['otaq','room'],['maşın','car'],
+ ['alma','apple'],['portağal','orange'],['nar','pomegranate'],['banan','banana'],
+ ['qəhvə','coffee'],['çay','tea'],['çörək','bread',true],['süd','milk',true],
+ ['su','water',true],['düyü','rice',true],['pendir','cheese',true],['ət','meat',true]
+];
+let prices;
+function priceIndex(){
+ const az=new Map(),en=new Map();
+ function add(subject,owner,item,many){
+  const copula=many?'are':'is',verb=many?'do':'does';
+  const question='how much '+copula+' '+item,answer=subject+' neçəyədir?';
+  az.set(azKey(subject),question+'?');
+  az.set(azKey(owner+' qiyməti'),question+'?');
+  en.set(question,answer);
+  en.set('how much '+verb+' '+item+' cost',answer);
+  en.set('what is the price of '+item,answer);
+ }
+ for(const [a,b,mass] of goods){
+  const rows=nominal.declension(a,['köynək','oyuncaq','otaq','çörək'].includes(a)?'soft':'')[0].rows;
+  const nom=rows.find(r=>r.id==='nom'),gen=rows.find(r=>r.id==='gen');
+  for(const many of mass?[false]:[false,true]){
+   const n=many?'plural':'singular',word=many?nominal.pluralize(b):b;
+   for(const [prefix,det] of [['','the '],['bu ',many?'these ':'this '],['o ',many?'those ':'that ']]){
+    add(prefix+nom[n],prefix+gen[n],det+word,many);
+   }
+   if(!many&&!mass){
+    const article=/^[aeiou]/u.test(b)?'an ':'a ';
+    add('bir '+a,'bir '+gen.singular,article+b,false);
+   }
+  }
+ }
+ add('bu','bunun','this',false);
+ add('o','onun','that',false);
+ add('bunlar','bunların','these',true);
+ add('onlar','onların','those',true);
+ return {az,en};
+}
+function priceQuestion(s,lang){
+ if(lang==='en'){
+  if(!/^(?:how much (?:is|are|does|do) |what(?:'s| is) the price of )/u.test(s))return;
+  return (prices??=priceIndex()).en.get(s.replace(/^what's /u,'what is '));
+ }
+ const m=/^(.+?) (nec[ei]ye(?:dir?)?|nece manat(?:dir?)?|ne qeder(?:dir?)?)$/u.exec(azKey(s));
+ if(!m||m[2].startsWith('ne qeder')&&!m[1].endsWith(' qiymeti'))return;
+ return (prices??=priceIndex()).az.get(m[1]);
+}
 export function moneyReading(text,lang){
- if(text.length>160||!/manat|azn|₼|qəpi[ky]|[qg]apik|how much change|pul qaytarmalı/iu.test(text))return;
+ if(text.length>160)return;
  const end=text.match(/[.?!]$/u)?.[0];
  const s=(end?text.slice(0,-1):text).trim().toLocaleLowerCase(lang).replace(/\s+/gu,' ');
- const t=(lang==='az'?fromAz:fromEnglish)(s,end==='?');
+ const price=priceQuestion(s,lang);
+ if(!price&&!/manat|azn|₼|qəpi[ky]|[qg]apik|how much change|pul qaytarmalı/u.test(s))return;
+ const t=price||(lang==='az'?fromAz:fromEnglish)(s,end==='?');
  if(!t)return;
  return t[0].toLocaleUpperCase(lang==='az'?'en':'az')+t.slice(1)+(t.endsWith('?')?'':end||'.');
 }

@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a66e5712a3bfc675';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e2dc8687544b5e29';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -143,7 +143,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=820d676698ad3cda',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=563950df19bbcbf7',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -520,7 +520,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=7a76a689c7add210').catch(()=>null);
+const loadContext=()=>import('./context.js?v=806541490a9a93d0').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -565,7 +565,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=8a8b98f32a3dd16b');
+   const rules=await import('./rule-engine.js?v=1d33439ffe68a287');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

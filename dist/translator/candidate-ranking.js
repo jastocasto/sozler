@@ -1,3 +1,4 @@
+import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
 import {weekdayCheck} from './schedule-details.js?v=109316902d4e13df';
 import {quantityCheck} from './quantity-checks.js?v=41feca00dc66f35b';
 // Lightweight candidate selection. Do not read any text except the source
@@ -109,6 +110,13 @@ export function preferDetails(text,options,{best,scores}){
  return next<0?best:next;
 }
 
+// A price must not turn into a size, time or count when the item is
+// unfamiliar. Keep competing phrasings like "what does ... cost?".
+function asksPrice(text){
+ return /(?:^|\s)(?:ne[çc](?:[əei])y[əe](?:dir?)?|ne[çc][əe] manat(?:d[ıi]r?)?|qiym[əe]ti n[əe] q[əe]d[əe]r(?:dir?)?)[?!.]?$/iu.test(text);
+}
+const mentionsPrice=s=>/\b(?:how much|costs?|price|how expensive)\b/iu.test(s);
+
 // English candidates from the Azerbaijani model. Prefer a complete reading
 // close to the other high-probability translations of this same sentence.
 // No reference translations or other requests are available in the worker.
@@ -122,14 +130,17 @@ export function englishConsensus(source,options){
  // Keep the same voters even if a candidate omits a weekday. Otherwise
  // a detail already present in the winner can change unrelated wording.
  const keepDay=days&&options.some((s,i)=>eligible[i]&&days(s));
+ const keepPrice=asksPrice(source)&&options.some((s,i)=>eligible[i]&&(!keepDay||days(s))&&mentionsPrice(s));
  let best=0,high=-Infinity;
+ const scores=options.map(()=>null);
  for(const [i,a] of grams.entries()){
-  if(!eligible[i]||keepDay&&!days(options[i]))continue;
+  if(!eligible[i]||keepDay&&!days(options[i])||keepPrice&&!mentionsPrice(options[i]))continue;
   let score=0;
   for(const [j,b] of grams.entries()){
    if(eligible[j])score+=sum(a.map((g,k)=>f1(g,b[k])))/Math.sqrt(j+1);
   }
+  scores[i]=score;
   if(score>high){high=score;best=i;}
  }
- return best;
+ return selectEnglish(source,options,best,scores);
 }

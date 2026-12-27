@@ -189,3 +189,6 @@ export function concession(text,lang){
  const result=(lang==='az'?translateAz:translateEn)(...halves,tables);
  return result?result+end:undefined;
 }
+
+// Share the same events, personal forms and states with causal clauses.
+export {conditions,forms,tasks};

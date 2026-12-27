@@ -2141,3 +2141,127 @@ stayed reserved.
 | EN → AZ | 43.97 | 43.97 | 43.97 | 0.00 | 45.00 |
 
 Neither direction has reached the one-point target.
+
+## Reasons, purposes and retaining meaning in English
+
+Azerbaijani marks the actor of a reason on the participle. The actor can
+change before the main verb. The translator now reads both verbs, personal
+endings, objects and negation together. It treats an infinitive before
+*üçün* as a purpose and a possessed participle as a reason. It also reads
+finite clauses joined by *çünki* and *ona görə də*. When the form
+*gəldiyinə görə* leaves the actor ambiguous, an explicit subject or a
+conventional reply such as *sağ ol* can resolve it. Otherwise this rule
+defers to the general translator. Shared destination and verb tables supply
+places, ability, necessity and the forms used by the offline fallback.
+
+In the previous preview, *Səni gözlətdiyim üçün üzr istəyirəm* became
+“I'm sorry for waiting for you.” It now reads “I'm sorry I kept you
+waiting.” The contrast with *gözlədiyim* holds in both directions.
+In a second example typed without Azerbaijani characters, *məşqə*
+(previously interpreted as school) now gives “to practice.”
+
+### Training a selector for English output
+
+During training only, we asked which disputed words, word pairs and
+three- and five-character sequences also appeared in the human target.
+We numbered repeated occurrences separately. A second mention in a
+candidate needs a second mention in the target. Features describe
+agreement, position, spelling, nearby context and prior model scores.
+On the device, the selector sees the input and complete candidates from
+the same request. It cannot insert a word or combine two sentences.
+Eligibility checks protect quantities, days and punctuation.
+
+Training reused groups of two to five translations of talks, speech,
+prose and software strings, including reverse-drafted sources. The
+previous reserved flags and group order stayed fixed. The training
+inputs and targets had zero normalized exact matches against the
+development inputs. No independent comparison passages, saved vocabulary
+or personal messages were used to train the selector.
+
+| Output language | Training groups | Reserved groups | Disputed fragments |
+| --- | ---: | ---: | ---: |
+| English | 4,003 | 571 | 409,528 |
+| Azerbaijani | 3,804 | 542 | 332,012 |
+
+We used 64 small trees, weighting character examples at 0.35 and word
+examples at 1. The second stage fits centered sentence chrF++ differences
+using predictions from the opposite half of training. We tried ridge
+penalties of 60, 500 and 2,000. The strongest penalty made fewer changes
+and improved both development sets in each direction. The mean changes
+in sentence chrF++ on the separate reserved groups were −0.014 into
+English and +0.294 into Azerbaijani, with standard errors of 0.175 and
+0.166. This check gives little evidence for a general improvement.
+
+The following diagnostic replays saved alternatives with JavaScript
+and spelling correction. Intervals use 1,500 paired bootstrap draws
+with seed 417. These development sets have been used for multiple trials.
+
+| Direction | Set | Changed | Corpus chrF++ change | 95% interval |
+| --- | --- | ---: | ---: | ---: |
+| AZ → EN | 997 general | 413 | +0.121 | −0.009 to +0.241 |
+| AZ → EN | 374 speech | 159 | +0.358 | +0.048 to +0.697 |
+| EN → AZ | 997 general | 290 | +0.035 | −0.073 to +0.145 |
+| EN → AZ | 374 speech | 125 | +0.120 | −0.188 to +0.409 |
+
+In a two-way browser trial, English output rose from 52.08 to 52.17
+while Azerbaijani output fell from 43.97 to 43.81. The preview keeps
+the previous selector for Azerbaijani output. The scorer for English
+uses 27,890 bytes of numeric data including the module wrapper.
+
+With the original local AZ-source training groups and aligned baseline
+scores, this command reproduced the JavaScript weights byte for byte
+using NumPy 2.5.5 and scikit-learn 1.8.0. The script describes both input
+formats. Only parameters are deployed.
+
+~~~sh
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+python3 scripts/train_translation_retention.py "$groups" "$baselines" /tmp/retention.js
+cmp /tmp/retention.js dist/translator/retention-weights.js
+~~~
+
+### Regression checks
+
+The first trial changed a question about a jacket's price to a question
+about size. When a complete candidate keeps an explicit price question,
+the worker now requires a price reading. For familiar items the offline
+grammar also reads singular, plural and genitive forms in questions such
+as *Bu köynəyin qiyməti nə qədərdir?* The same morphology module supplies
+word lookup. A count (*neçə*), a time (*neçədə*) and a price (*neçəyə*)
+have different meanings.
+
+On the 40 authored probes in `scripts/evaluate_translation_reasons.cjs`,
+the previous browser build passed 16/20 from Azerbaijani and 17/20
+from English. The new readings passed 20/20 in each direction. Tests
+also cover 480 combinations of destinations, actors and predicates,
+typed forms, partial readings and ambiguity. The general meaning suite
+passed 38/38 after the price change, restoring its earlier result.
+Replaying the final English selector reproduced all 1,371 English
+outputs from the development trial above. The checks for prices,
+reasons and purposes are separate from the fixed reference comparison.
+
+### Fixed browser comparison against bba540868
+
+The unchanged scorer verified the 48 original IDs, inputs, references
+and archived Google outputs per direction against both earlier runs.
+No additional comparison passages were opened. With repeated use for
+release decisions this sample can favor the chosen changes. The
+separate confirmation set remains reserved.
+
+| Direction | Start abed784be | Previous bba540868 | This build | Gain from start | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.08 | 52.17 | +0.155 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+Gains use unrounded scores. Relative to the previous preview, 10
+AZ-source passages scored higher by sentence chrF++, eight lower,
+and 30 stayed the same. The corpus change was +0.095, with a paired
+95% interval of −0.27 to +0.54. Relative to the goal baseline, 15
+scored higher, 16 lower and 17 the same, with a corpus gain interval
+of −0.61 to +0.93. All English-source comparison outputs were unchanged.
+Neither direction reached the one-point target.
+
+All 234 browser prompts covering dialogue, durations, payments,
+abbreviations, reasons and the general examples passed. The worker
+probe now checks both pinned packs. It verifies that each can fall
+back to the standard worker without downloading the pack a second
+time. The offline package, prior progress and private save checks passed.

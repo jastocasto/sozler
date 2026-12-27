@@ -1,7 +1,8 @@
+import {reasonReading} from './reasons.js?v=6bbe08324e154c85';
 import {ongoing} from './ongoing.js?v=1a676e6c9b762ab6';
 import {groupReading,groupForms} from './group-readings.js?v=8753ac391bbba681';
 import {worthReading,worthForms} from './worth-readings.js?v=e933969f6569c732';
-import {concession,concessionForms} from './concessions.js?v=ae14d5a2825f63a0';
+import {concession,concessionForms} from './concessions.js?v=a18f6ff1d0c38b9d';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=da32b755dcecebf6';
@@ -226,7 +227,7 @@ export function familyDialogue(text,lang){
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
  const lesson=globalThis.SozLessonLinks.match(raw,lang);
- const pairReading=!lesson&&(ongoing(raw,lang)||pairedClause(raw,lang));
+ const pairReading=!lesson&&(ongoing(raw,lang)||reasonReading(raw,lang)||pairedClause(raw,lang));
  if(pairReading)return pairReading;
  if(raw.length>110)return lesson||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
  if(!raw||/[\r\n]/u.test(raw))return;

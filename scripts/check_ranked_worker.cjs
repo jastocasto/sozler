@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 
-async function probe(browser,base,fail){
+async function probe(browser,base,fail,source='en'){
  const page=await browser.newPage({serviceWorkers:'block',isMobile:true,viewport:{width:390,height:844}});
  const starts=[];
  page.on('worker',worker=>starts.push(new URL(worker.url()).pathname.split('/').at(-1)));
@@ -22,9 +22,14 @@ async function probe(browser,base,fail){
    const device=await import('/translator/device.js');
    return device.translateParts(inputs,lang);
   },{inputs,lang});
-  const first=await decode(['I love you very much.','The weather is good today.']);
-  assert.match(first[0],/sevirəm/iu);
-  assert.match(first[1],/hava/iu);
+  const reverseInput='Mən səni çox sevirəm.';
+  const inputs=source==='az'?[reverseInput]:['I love you very much.','The weather is good today.'];
+  const first=await decode(inputs,source);
+  if(source==='az')assert.match(first[0],/love you/iu);
+  else{
+   assert.match(first[0],/sevirəm/iu);
+   assert.match(first[1],/hava/iu);
+  }
   assert.deepEqual(starts,fail?['ranked-worker.js','translator-worker.js']:['ranked-worker.js']);
   assert.equal(fetches,3);
   if(!fail){
@@ -41,15 +46,21 @@ async function probe(browser,base,fail){
    assert.deepEqual(await decode(['I love you very much.']),first.slice(0,1));
    assert.equal(starts.at(-1),'ranked-worker.js');
    assert.equal(fetches,3);
-   const [reverse]=await decode(['Mən səni çox sevirəm.'],'az');
+   // Switching direction loads a second pinned pack into a fresh ranked
+   // worker. Check actual startup as well as reuse on the next request.
+   const before=starts.length;
+   const [reverse]=await decode([reverseInput],'az');
    assert.match(reverse,/love you/iu);
-   assert.equal(starts.at(-1),'translator-worker.js');
+   assert.deepEqual(starts.slice(before),['ranked-worker.js']);
+   assert.deepEqual(await decode([reverseInput],'az'),[reverse]);
+   assert.equal(starts.length,before+1);
    assert.equal(fetches,6);
   }else{
-   assert.deepEqual(await decode(['I love you very much.']),first.slice(0,1));
+   assert.deepEqual(await decode(inputs.slice(0,1),source),first.slice(0,1));
    assert.equal(starts.length,2);
+   assert.equal(fetches,3);
   }
-  console.log(fail?'Unavailable WASM falls back without re-downloading the pack.':'Ranked English sentences and short paragraphs, long paragraphs, cache reuse and standard Azerbaijani passed.');
+  console.log(fail?source+' fallback reused the verified pack.':'Ranked translation in both directions, paragraph segmentation and cache reuse passed.');
  }finally{await page.context().close()}
 }
 (async()=>{
@@ -59,5 +70,6 @@ async function probe(browser,base,fail){
  try{
   await probe(browser,base,false);
   await probe(browser,base,true);
+  await probe(browser,base,true,'az');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
