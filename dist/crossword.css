@@ -22,8 +22,9 @@
 }
 .cross-top svg { width:20px; height:20px; stroke-width:1.8; color:var(--wheel-blue); }
 .cross-counter svg { color:var(--wheel-good); }
+.cross-bonus { color:var(--wheel-blue); font:600 .9rem/1 var(--app-font); }
+.cross-progress div { background:var(--wheel-good); transform:scaleX(0); }
 .cross-clock strong { font:500 1.55rem/1 var(--word-font); }
-.urgent .cross-clock,.urgent .cross-clock svg { color:var(--wheel-error); }
 .cross-actions { display:flex; justify-self:end; }
 .cross-actions button {
  width:44px; height:44px; padding:0; display:grid; place-items:center;
@@ -58,6 +59,7 @@
 }
 #crossLive { font:600 clamp(1.2rem,3.65cqh,1.8rem)/1.15 var(--word-font); letter-spacing:.045em; }
 #crossLive[data-state=success] { color:var(--wheel-good); letter-spacing:0; }
+#crossLive[data-state=bonus] { color:var(--wheel-blue); letter-spacing:0; }
 #crossLive[data-state=error] { color:var(--wheel-error); font:600 .95rem/1.2 var(--app-font); letter-spacing:0; }
 .cross-turn .wheel-gloss { height:auto; padding:0; text-align:left; max-width:58%; }
 .cross-turn .wheel-gloss:empty { display:none; }
@@ -74,6 +76,8 @@
 .word-wheel .cross-end h2 { font:500 clamp(1.45rem,4.2cqh,2rem)/1.2 var(--word-font); margin:0; text-align:center; }
 #crossWords { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:390px; overflow:auto; padding:4px; }
 #crossWords .wheel-answer { border-width:1px; border-style:solid; }
+#crossWords .bonus { border-color:var(--wheel-blue); color:var(--wheel-blue); }
+#crossSummary { margin:0; font:500 .95rem/1.2 var(--app-font); color:var(--app-muted); font-variant-numeric:tabular-nums; }
 #crossAgain { min-height:46px; padding:8px 22px; width:min(320px,95%); font:600 1rem/1 var(--app-font); }
 @media (prefers-reduced-motion:no-preference) {
  .cross-cell.hinted { animation:cross-reveal .32s ease-out; }

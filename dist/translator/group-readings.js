@@ -1,6 +1,6 @@
 // The suffix on üçümüz identifies the group. In heç birimiz gəlmədik
 // the verb must also be negative, while "none of us came" has one negative.
-import {nounForm,verbs,lower,initial} from './transfer-lexicon.js?v=c9519a4a802bf258';
+import {nounForm,verbs,lower,initial} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
 import {journeyDestinations} from './journeys.js?v=3874e0ac1579b7b6';
 
 const actors=[

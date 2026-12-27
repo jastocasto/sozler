@@ -1,15 +1,15 @@
-import '../acronyms.js?v=14b644b8c831fc4e';
+import '../acronyms.js?v=ce92d331c9bb3130';
 import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
 import {locationReading} from './location-readings.js?v=333a6b053ddf98c4';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=a46bb058e27c9a7f';
-import {exampleReading} from './example-transfer.js?v=5ac9ccc25a9eae90';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9d6aa29bf6affd89';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=c9519a4a802bf258';
+import * as context from './context.js?v=190b851d4b8c8a2f';
+import {exampleReading} from './example-transfer.js?v=abddec6ff024377b';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=500daf73c3c1553d';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
 export {actionTranslation};
-import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=c2d50b7b79083332';
+import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=81ca25b3e570171e';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});

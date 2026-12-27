@@ -9,7 +9,28 @@ const assert=require('node:assert/strict');
   assert.ok(translate(t.en,'en').startsWith(t.word+' '),t.word);
   if(t.short)assert.ok(translate(t.short,'en').startsWith(t.word+' '),t.word);
  }
+ const files=require('../vercel.json').functions['api/translate.mjs'].includeFiles;
+ assert(files.includes('acronyms.js'));
+ const {POST}=await import('../api/translate.mjs');
+ const response=await POST(new Request('http://localhost/api/translate',{
+  method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({source:'az',text:'Vöen'})
+ }));
+ assert.equal(response.status,200);
+ assert.equal((await response.json()).text,'taxpayer identification number (TIN)');
  const cases=[
+  ['FİN kodunuz nədir?','What is your personal identification number?'],
+  ['voen nomreniz var?', 'Do you have a tax ID?'],
+  ['VÖEN nömrənizi yoxlayın.','Check your tax ID.'],
+  ['VÖEN-im var.','I have a tax ID.'],
+  ['FİN kodunuz: 0001234','your personal identification number: 0001234'],
+  ['VÖEN lazımdır?','Is a tax ID required?'],
+  ['What does VAT stand for?','ƏDV nə deməkdir?','en'],
+  ['Do you have a tax ID?','VÖEN-iniz varmı?','en'],
+  ['ASAN xidmət','Azerbaijan Service and Assessment Network'],
+  ['İİV','human immunodeficiency virus (HIV)'],
+  ['IBAN kodu','international bank account number'],
+  ['VÖEN nə deməkdir?','What does VÖEN mean?'],
+  ['Please check your TIN.','Zəhmət olmasa, VÖEN-inizi yoxlayın.','en'],
   ['voen','taxpayer identification number (TIN)'],
   ['VÖEN: 0012345678','tax ID: 0012345678'],
   ['voenim yoxdu',"I don't have a tax ID"],
@@ -44,7 +65,7 @@ const assert=require('node:assert/strict');
  assert.equal(expand('Şəxsi VÖEN-imi göstərə bilərəm','az'),'Şəxsi vergi ödəyicisinin eyniləşdirmə nömrəmi göstərə bilərəm');
  assert.equal(expand('ƏDV-ni hesablayın.','az'),'Əlavə dəyər vergisini hesablayın.');
  assert.equal(expand('Dost və təbib','az'),'Dost və təbib');
- for(const q of ['dost','üst','din','fin','təbib','VÖENxyz','VÖEN-i yaz və mənə zəng et','ƏDV daxil deyil, amma istəyirəm'])assert(!translate(q,'az'),q);
- for(const q of ['who','tin','us','A tin','Where is my tin?','Please enter your name'])assert(!translate(q,'en'),q);
+ for(const q of ['asan','dost','üst','din','fin','təbib','VÖENxyz','VÖEN-i yaz və mənə zəng et','ƏDV daxil deyil, amma istəyirəm'])assert(!translate(q,'az'),q);
+ for(const q of ['aids','who','tin','us','A tin','Where is my tin?','Please enter your name'])assert(!translate(q,'en'),q);
  console.log('PASS offline acronym translation, preserved suffixes, numbers, ambiguity and reader selections');
 })().catch(e=>{console.error(e);process.exitCode=1});

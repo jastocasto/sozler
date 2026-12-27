@@ -1,6 +1,6 @@
-# Candidate decoder for English input
+# Candidate decoder for both language directions
 
-This worker is for the exact Mozilla 2.1 English to Azerbaijani model
+This worker is for the two exact Mozilla model releases
 identified in dist/translator/device.js. It uses the same verified model,
 lexical table and SentencePiece vocabulary as the standard worker. A pack
 change, an unsupported browser, a long or marked-up passage or a worker
@@ -15,7 +15,7 @@ python3 -B scripts/build_offline.py
 node tests/translation-ranking.cjs
 ~~~
 
-The C code uses the offsets in weights.h for the fixed model. For each
+The C code uses the offsets in weights.h for these model layouts. For each
 encoder and decoder layer, they locate the query, key, value and output
 projection weights and biases, normalization vectors and two feed-forward
 projections. Decoder rows also include the recurrent layer's weights, gate
@@ -25,7 +25,11 @@ products and separate int32 lane sums. Model data stays in the original
 byte layout. The worker never patches a downloaded model.
 
 The JS decoder maintains at most eight live paths with recurrent states.
-It orders completed paths by mean token log probability. The scorer uses
+It orders completed paths by mean token log probability. For Azerbaijani input the worker scores English candidates by their
+weighted agreement on character sequences, giving higher-ranked paths
+more weight. Candidates that lose source figures or final punctuation
+are ineligible when a complete alternative exists. For English input
+the scorer uses
 75 input and candidate features. The development fit used 1,291 independent
 groups, 4,638 candidate sentences and ridge penalty 1,150. Within each
 group, subtract the mean from each feature and the sentence-level chrF++

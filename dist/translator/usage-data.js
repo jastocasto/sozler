@@ -2,5 +2,5 @@
 import '../event-readings.js?v=a3dced2f875a132b';
 import '../sentence-games-data.js?v=adb56e386566d9b1';
 import '../lesson-links.js?v=e80ae96cc9c7e011';
-import '../reading-examples.js?v=de8e75108a6fdb5d';
+import '../reading-examples.js?v=315ac09f107b2191';
 export const examples=globalThis.SozReadingExamples;

@@ -6,8 +6,13 @@ const {window,model,$,input}=h;
 const terms=window.SozAcronyms.terms;
 assert.equal($('meaningWord').textContent,'VÖEN');
 assert.equal(new Set(terms.map(t=>t.word)).size,terms.length);
+assert.equal(terms.length,84);
+assert.match($('meaningExample').textContent,/VÖEN-inizi/);
+assert.match($('meaningExample').textContent,/tax ID/);
+assert.match($('meaningDeclension').textContent,/VÖEN-immy tax ID/);
+assert.equal($('meaningDeclension').querySelector('.owner-filters'),null);
 assert.equal(model.acronymList('').length,terms.length);
-assert.equal(model.acronyms.length,62);
+assert.equal(model.acronyms.length,77);
 for(const {word,az,en} of terms){
  const n=model.byWord.get(word);
  assert.equal(model.resolveWord(word),n,word);
@@ -24,7 +29,7 @@ for(const {word,az,en} of terms){
 for(const [q,w] of Object.entries({'voen':'VÖEN','Vöen':'VÖEN','VÖEN-i':'VÖEN','VÖEN-imiz':'VÖEN',
  'vergi nömrəsi':'VÖEN','TIN':'VÖEN','taxpayer identification number':'VÖEN','BMT-nin':'BMT',
  'dost':'dost','DOST':'DOST','təbib':'təbib','TƏBİB':'TƏBİB','FİN':'FİN','fin':'fin',
- 'üst':'üst','ÜST':'ÜST','din':'din','DİN':'DİN','AI':'AI','Aİ':'Aİ','MMC':'MMC'})){
+ 'üst':'üst','ÜST':'ÜST','din':'din','DİN':'DİN','ASAN':'ASAN','asan':'asan','ASAN xidmət':'ASAN','IBAN kodu':'IBAN','AI':'AI','Aİ':'Aİ','MMC':'MMC'})){
  assert.equal(model.search(q,3)[0].w,w,q);
  assert.equal(model.resolveWord(q).w,w,q);
 }
@@ -42,6 +47,7 @@ input('librarySearch','value added tax');
 assert.equal($('libraryList').children.length,1);
 $('libraryList').firstElementChild.click();
 assert.equal($('meaningWord').textContent,'ƏDV');
+assert.match($('meaningDeclension').textContent,/ƏDV-sizexcluding VAT/);
 for(const [q,w] of [['TƏBİB','TƏBİB'],['vergi nömrəsi','VÖEN'],['VÖEN-i','VÖEN'],['dost','dost']]){
  input('search',q);
  assert.equal($('searchResults').querySelector('button').dataset.word,w,q);

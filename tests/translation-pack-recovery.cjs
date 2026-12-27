@@ -22,7 +22,9 @@ const {createHash}=require('node:crypto');
    if(name==='translate' && interrupt){interrupt=false;queueMicrotask(()=>this.onerror({message:'worker interrupted'}));return;}
    queueMicrotask(()=>this.onmessage({data:{id,result:name==='translate'?args[0].texts.map(()=>({target:{text:forced.shift()||'translated'}})):true}}));}
  };
- const engine=await import('../dist/translator/device.js');
+ // Keep this warmed worker separate from the later cold-start simulation,
+ // even before version_assets has added import hashes to the page module.
+ const engine=await import('../dist/translator/device.js?isolated-pack-test');
  const translate=(beam)=>engine.translateParts(['A new sentence.'],'en',()=>{},beam);
  await translate(3);
  assert.equal(downloads.length,3);

@@ -1195,6 +1195,120 @@
         "səsiniz kəsilir"
       ],
       "componentLinks": "reviewed"
+    },
+    {
+      "word": "ay nənə",
+      "pos": "phrase",
+      "az": "Nənəni səsləyəndə, onun diqqətini çəkmək üçün deyilir.",
+      "en": "Grandma! (calling out)",
+      "register": "colloquial",
+      "example": [
+        "Ay nənə, gəl bura!",
+        "Grandma, come here!"
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «nənə», cild 3, s. 478",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 478
+        }
+      ],
+      "usage": "«Ay» burada çağırış nidasıdır. Cavab olaraq «Can, nənə?», yaxud sadəcə «Can?» eşidə bilərsən."
+    },
+    {
+      "word": "can nənə",
+      "pos": "phrase",
+      "az": "«Ay nənə!» deyə səslənən nəvəyə nənənin mehriban cavabı. Bəzi ailələrdə böyüklər öz qohumluq adlarını nəvəyə deyirlər.",
+      "en": "Yes, sweetheart? (a warm reply from Grandma)",
+      "register": "colloquial",
+      "example": [
+        "Ay nənə! — Can, nənə?",
+        "Grandma! — Yes, sweetheart?"
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «nənə», cild 3, s. 478",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 478
+        }
+      ],
+      "usage": "Ailədə eşidilən danışıq nümunəsidir. «Can?» cavabı da işlənir. Mənbələr ayrı-ayrı sözlərin mənasını göstərir.",
+      "aliases": [
+        "can, nənə"
+      ]
+    },
+    {
+      "word": "ay baba",
+      "pos": "phrase",
+      "az": "Babanı səsləyəndə, onun diqqətini çəkmək üçün deyilir.",
+      "en": "Grandpa! (calling out)",
+      "register": "colloquial",
+      "example": [
+        "Ay baba, gəl bura!",
+        "Grandpa, come here!"
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «baba», cild 1, s. 193",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 193
+        }
+      ],
+      "usage": "«Ay» burada çağırış nidasıdır. Cavab olaraq «Can, baba?», yaxud sadəcə «Can?» eşidə bilərsən."
+    },
+    {
+      "word": "can baba",
+      "pos": "phrase",
+      "az": "«Ay baba!» deyə səslənən nəvəyə babanın mehriban cavabı. Bəzi ailələrdə böyüklər öz qohumluq adlarını nəvəyə deyirlər.",
+      "en": "Yes, sweetheart? (a warm reply from Grandpa)",
+      "register": "colloquial",
+      "example": [
+        "Ay baba! — Can, baba?",
+        "Grandpa! — Yes, sweetheart?"
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «baba», cild 1, s. 193",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 193
+        }
+      ],
+      "usage": "Ailədə eşidilən danışıq nümunəsidir. «Can?» cavabı da işlənir. Mənbələr ayrı-ayrı sözlərin mənasını göstərir.",
+      "aliases": [
+        "can, baba"
+      ]
     }
   ],
   "revisions": [
@@ -3026,6 +3140,153 @@
         "A bridge was built over the river."
       ],
       "usage": "«Ev tikilir» və «paltar tikilir» cümlələrində işi görən adamı demirik."
+    },
+    {
+      "word": "bismillah",
+      "pos": "interjection",
+      "az": "«Allahın adı ilə». Yeməyə və ya başqa bir işə başlayanda deyilən dua.",
+      "en": "In the name of God",
+      "aliases": [
+        "bismilla",
+        "bismilah",
+        "bismila",
+        "bismilləh"
+      ],
+      "example": [
+        "Çörəyi bölməzdən əvvəl «Bismillah» dedi.",
+        "Before breaking the bread, she said “In the name of God.”"
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «bismillah», cild 1, s. 322",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 322
+        }
+      ],
+      "usage": "Ərəb mənşəlidir. Sözün məqamına və deyilişinə görə mənası dəyişir.",
+      "senses": [
+        {
+          "az": "Süfrə arxasında başqalarını yeməyə dəvət edəndə deyilir.",
+          "en": "Please, help yourselves.",
+          "id": "table",
+          "pos": "interjection",
+          "example": [
+            "Uşaqlar, bismillah!",
+            "Help yourselves, everyone!"
+          ]
+        },
+        {
+          "az": "Kiməsə bir işə başlamağı təklif edəndə deyilir.",
+          "en": "Go ahead, get started.",
+          "id": "start",
+          "pos": "interjection",
+          "example": [
+            "Hazırsansa, bismillah!",
+            "If you’re ready, go ahead!"
+          ]
+        },
+        {
+          "az": "Danışıqda təəccüb və ya diksinmə bildirə bilər.",
+          "en": "Good heavens! (in surprise or alarm)",
+          "id": "surprise",
+          "pos": "interjection",
+          "example": [
+            "Bismillah, bu nə səsdir?",
+            "Good heavens, what’s that noise?"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "ay",
+      "pos": "noun",
+      "az": "Yerin təbii peyki və ya təqvim dövrü.",
+      "en": "moon, month",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        }
+      ],
+      "senses": [
+        {
+          "az": "Yerin təbii peyki.",
+          "en": "the Moon"
+        },
+        {
+          "az": "İlin on iki hissəsindən biri.",
+          "en": "month"
+        },
+        {
+          "az": "Ayın müəyyən günü.",
+          "en": "date (day of the month)"
+        },
+        {
+          "az": "Kiminsə diqqətini cəlb etmək üçün adın və ya müraciət sözünün əvvəlində işlənən nida.",
+          "en": "hey, oh (calling to someone)",
+          "id": "call",
+          "pos": "interjection",
+          "example": [
+            "Ay nənə, hardasan?",
+            "Grandma, where are you?"
+          ]
+        },
+        {
+          "az": "Diksinmə, ağrı və ya heyrət bildirən nida.",
+          "en": "oh! ouch! (surprise or pain)",
+          "id": "surprise",
+          "pos": "interjection",
+          "example": [
+            "Ay, əlim yandı!",
+            "Ouch, I burned my hand!"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "can",
+      "pos": "noun",
+      "az": "İnsanın ruhu, həyatı.",
+      "en": "soul, spirit",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        }
+      ],
+      "senses": [
+        {
+          "az": "Canlı varlıq, məxluq.",
+          "en": "being, creature"
+        },
+        {
+          "az": "Bədən, vücud.",
+          "en": "body (in expressions about physical sensations)"
+        },
+        {
+          "az": "Güc, qüvvət.",
+          "en": "strength, vigour"
+        },
+        {
+          "az": "Həyat, dirilik.",
+          "en": "life"
+        },
+        {
+          "az": "Əzizləmə sözü. Yaxın adam səni çağıranda ona mehribanlıqla belə cavab verə bilərsən.",
+          "en": "dear, darling. In a warm reply to someone calling, “Yes, dear?”",
+          "id": "reply",
+          "pos": "interjection",
+          "example": [
+            "Ay nənə! — Can, nənə?",
+            "Grandma! — Yes, sweetheart?"
+          ]
+        }
+      ]
     }
   ],
   "connections": [
@@ -5313,6 +5574,180 @@
           "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
           "volume": 1,
           "pdf_page": 279
+        }
+      ]
+    },
+    {
+      "a": "ay nənə",
+      "b": "can nənə",
+      "type": "topic",
+      "sense_az": "«Ay nənə!» çağırışına «Can, nənə?» deyə cavab verilə bilər.",
+      "sense_en": "A call to Grandma and a possible affectionate reply.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «nənə», cild 3, s. 478",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 478
+        }
+      ]
+    },
+    {
+      "a": "ay nənə",
+      "b": "ay",
+      "type": "topic",
+      "sense_az": "«Ay» müraciət bildirir.",
+      "sense_en": "Ay gets someone’s attention.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        }
+      ]
+    },
+    {
+      "a": "can nənə",
+      "b": "can",
+      "type": "topic",
+      "sense_az": "«Can» burada nəvaziş bildirir.",
+      "sense_en": "Can expresses affection here.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        }
+      ]
+    },
+    {
+      "a": "ay nənə",
+      "b": "nənə",
+      "type": "topic",
+      "sense_az": "Səslənən adamın qohumluq adı.",
+      "sense_en": "The family member being called.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «nənə», cild 3, s. 478",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 478
+        }
+      ]
+    },
+    {
+      "a": "can nənə",
+      "b": "nənə",
+      "type": "topic",
+      "sense_az": "Cavab verən adamın qohumluq adı.",
+      "sense_en": "The family member answering in this exchange.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «nənə», cild 3, s. 478",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 478
+        }
+      ]
+    },
+    {
+      "a": "ay baba",
+      "b": "can baba",
+      "type": "topic",
+      "sense_az": "«Ay baba!» çağırışına «Can, baba?» deyə cavab verilə bilər.",
+      "sense_en": "A call to Grandpa and a possible affectionate reply.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        },
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «baba», cild 1, s. 193",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 193
+        }
+      ]
+    },
+    {
+      "a": "ay baba",
+      "b": "ay",
+      "type": "topic",
+      "sense_az": "«Ay» müraciət bildirir.",
+      "sense_en": "Ay gets someone’s attention.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «ay», cild 1, s. 170",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 170
+        }
+      ]
+    },
+    {
+      "a": "can baba",
+      "b": "can",
+      "type": "topic",
+      "sense_az": "«Can» burada nəvaziş bildirir.",
+      "sense_en": "Can expresses affection here.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «can», cild 1, s. 382",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 382
+        }
+      ]
+    },
+    {
+      "a": "ay baba",
+      "b": "baba",
+      "type": "topic",
+      "sense_az": "Səslənən adamın qohumluq adı.",
+      "sense_en": "The family member being called.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «baba», cild 1, s. 193",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 193
+        }
+      ]
+    },
+    {
+      "a": "can baba",
+      "b": "baba",
+      "type": "topic",
+      "sense_az": "Cavab verən adamın qohumluq adı.",
+      "sense_en": "The family member answering in this exchange.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «baba», cild 1, s. 193",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 193
         }
       ]
     }

@@ -227,8 +227,30 @@ function refreshEvidence(n){for(const chip of $('connections').querySelectorAll(
 let declensionOwner=0;
 const OWNER_LABEL=['adi','mənim','sənin','onun','bizim','sizin','onların'];
 const STEM_SOURCE={archive:'formalar arxivinə görə',corpus:'mətnlərdəki işlənməyə görə',compound:'sözün son hissəsinə görə',rule:'qayda ilə',uncertain:'mənbədə yoxlanılmayıb'};
+// An initialism takes a hyphen and follows its pronunciation. A regular
+// noun table would invent forms such as “bduda” and “vöenim”.
+const acronymEndings=new Map([
+ ['VÖEN',['im','iniz','siz']],['FİN',['im','iniz']],
+ ['ƏDV',['li','siz']],['ABŞ',['a','da','dan']],
+ ['BMT',['nin','yə']],['Aİ',['nin','yə','də']],['ÜST',['ün','ə']],
+ ...['DİN','XİN','FHN','DİM'].map(word=>[word,['in','ə']]),
+ ...['BDU','ADU','ADNSU','ADPU','AzTU','ATU'].map(word=>[word,['ya','dan']])
+]);
 function renderDeclension(n){
  const box=$('meaningDeclension'),M=window.SozMorphology;box.replaceChildren();
+ if(n.acronym){
+  const endings=acronymEndings.get(n.w);
+  box.hidden=!endings;
+  if(!endings)return;
+  const table=html('table','declension-table'),body=html('tbody');
+  for(const ending of endings){
+   const form=n.w+'-'+ending,tr=html('tr'),th=html('th','',form);
+   const en=html('td','',window.SozAcronyms.translate(form,'az'));
+   th.scope='row';en.lang='en';tr.append(th,en);body.append(tr);
+  }
+  table.append(body);box.append(html('div','section-label','ŞƏKİLÇİLİ FORMALAR'),table);
+  return;
+ }
  // A word retained under its original noun ID can now lead with a verb
  // form. Only offer declension for a noun sense and name it in the heading.
  const senses=n.bilingualSenses;

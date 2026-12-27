@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9d6aa29bf6affd89';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=500daf73c3c1553d';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -79,8 +79,8 @@ async function loadFiles(pack,progress) {
  }
  return parts;
 }
-// This decoder uses fixed tensor offsets and lexical features from a single
-// Mozilla en→az release. A different pack always follows the standard path.
+// This decoder uses fixed tensor offsets and lexical features from the two
+// pinned Mozilla releases below. A different pack always follows the standard path.
 const rankedPacks={
  az:{
   model:'21d16602a6b21738d2f750e918bc369b01d83e3d11d4ad1f9ce0a9c99599f50c',
@@ -520,7 +520,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=a46bb058e27c9a7f').catch(()=>null);
+const loadContext=()=>import('./context.js?v=190b851d4b8c8a2f').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -565,7 +565,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=8077cbf6c0ee8356');
+   const rules=await import('./rule-engine.js?v=ae81db48db3f9f26');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

@@ -73,7 +73,22 @@ UNESCO|BMT-nin Təhsil, Elm və Mədəniyyət Təşkilatı|United Nations Educat
 UNICEF|BMT-nin Uşaq Fondu|United Nations Children's Fund|uşaq fond
 ƏMAS|Əmək və Məşğulluq altsistemi|Labour and Employment subsystem|əmək məşğulluq
 MTK|mənzil-tikinti kooperativi|housing construction cooperative|mənzil tikinti
-AAYDA|Azərbaycan Avtomobil Yolları Dövlət Agentliyi|State Agency of Azerbaijan Automobile Roads|avtomobil yol`.trim().split('\n').map(row=>{
+AAYDA|Azərbaycan Avtomobil Yolları Dövlət Agentliyi|State Agency of Azerbaijan Automobile Roads|avtomobil yol
+ASAN|“ASAN xidmət” — dövlət xidmətlərinin bir mərkəzdə göstərilməsi sistemi|Azerbaijan Service and Assessment Network|dövlət xidmət mərkəz
+AR|Azərbaycan Respublikası|Republic of Azerbaijan|respublika ölkə
+NMR|Naxçıvan Muxtar Respublikası|Nakhchivan Autonomous Republic|muxtar respublika
+NK|Nazirlər Kabineti|Cabinet of Ministers|hökumət nazir
+MN|Müdafiə Nazirliyi|Ministry of Defence|müdafiə nazirlik
+İH|icra hakimiyyəti|executive authority|hakimiyyət rayon
+BŞBPİ|Bakı Şəhər Baş Polis İdarəsi|Baku City Main Police Department|polis idarə şəhər
+TQDK|Tələbə Qəbulu üzrə Dövlət Komissiyası (keçmiş qurum)|State Student Admission Commission (former body)|qəbul imtahan tələbə
+İTSDA|İcbari Tibbi Sığorta üzrə Dövlət Agentliyi|State Agency for Mandatory Health Insurance|sığorta səhiyyə
+İİV|insanın immunçatışmazlığı virusu|human immunodeficiency virus|virus infeksiya|HIV
+QİÇS|qazanılmış immun çatışmazlığı sindromu|acquired immunodeficiency syndrome|immunitet xəstəlik|AIDS
+IBAN|beynəlxalq bank hesabı nömrəsi|international bank account number|hesab bank nömrə
+SMS|qısa mesaj xidməti|short message service|qısa mesaj telefon
+ATM|bankomat — nağd pul çıxarmaq üçün avtomat|automated teller machine|bank pul nağd
+POS|satış nöqtəsi (POS-terminalda kartla ödəniş qəbul edilir)|point of sale|satış kart ödəniş`.trim().split('\n').map(row=>{
  const [word,az,en,links,short]=row.split('|');
  return {word,az,en,links:links.split(' '),short};
 });
@@ -87,16 +102,34 @@ for(const t of terms){
  if(t.short)english.set(fold(t.short),t);
 }
 const byCode=w=>local.get(fold(w));
-const aliases=new Map([
- ['tax identification number','VÖEN'],['tax id','VÖEN'],['taxpayer id','VÖEN'],
- ['vergi nomresi','VÖEN'],['fin kod','FİN'],['fin kodu','FİN'],['fərdi identifikasiya kodu','FİN'],
+const aliases=rows=>new Map(rows.map(([key,code])=>[fold(key),byCode(code)]));
+const azAliases=aliases([
+ ['ASAN xidmət','ASAN'],['POS-terminal','POS'],['IBAN kodu','IBAN'],['vergi nömrəsi','VÖEN'],
+ ['fin kod','FİN'],['fərdi identifikasiya kodu','FİN']
+]);
+const enAliases=aliases([
+ ['ASAN service','ASAN'],['tax identification number','VÖEN'],['tax id','VÖEN'],['taxpayer id','VÖEN'],
  ['personal identification number','FİN'],['value added tax','ƏDV'],
- ['socar','ARDNŞ'],['united states','ABŞ'],['soviet union','SSRİ'],['azerbaijani manat','AZN']
-].map(([key,code])=>[fold(key),byCode(code)]));
+ ['united states','ABŞ'],['soviet union','SSRİ'],['azerbaijani manat','AZN']
+]);
+// Possession and case can sit on the label instead of the initials.
+// Match the whole label before reducing it to a form the same rules know.
+const labelEndings=new Map([
+ ['kodu',''],['kodum','im'],['kodumu','imi'],['kodunuz','iniz'],['kodunuzu','inizi'],
+ ['kodumuz','imiz'],['kodumuzu','imizi'],['kodun','in'],['kodunu','ini'],
+ ['nomresi',''],['nomrem','im'],['nomremi','imi'],['nomreniz','iniz'],['nomrenizi','inizi'],
+ ['nomremiz','imiz'],['nomremizi','imizi'],['nomren','in'],['nomreni','ini']
+]);
+function reduceLabels(s){
+ return s.replace(/(?<![\p{L}\p{N}_-])(v[oö]en|f[iİ]n)[ \t]+(kod\p{L}+|n[oö]mr\p{L}+)(?![\p{L}\p{N}_-])/giu,(all,word,label)=>{
+  const ending=labelEndings.get(fold(label));
+  return ending==null?all:byCode(word).word+(ending?'-'+ending:'');
+ });
+}
 // Common words, names or other initialisms when written in lower case.
 // Never interpret English "who" or "tin", or Azerbaijani "üst", "din" or
 // "dost", as an institution just because the folded key agrees.
-const ambiguous=new Set('DOST AYNA ÜST TƏBİB DİN Aİ FİN AZAL DİM KOB İTS AMB ATU ADU AFFA ETN'.split(' '));
+const ambiguous=new Set('DOST AYNA ÜST TƏBİB DİN Aİ FİN AZAL DİM KOB İTS AMB ATU ADU AFFA ETN ASAN AR NMR NK MN İH ATM POS'.split(' '));
 const caps=s=>/^\p{Lu}[\p{Lu}\d]*$/u.test(s);
 const suffix=/^([\p{L}]+)(?:[-‐‑–](n?[ıiuü]n?|n?[ıiuü]z|[ıiuü]m(?:[ıiuü]z)?|[ıiuü]n[ıiuü]z|[ıiuü](?:m|n|m[ıiuü]z|n[ıiuü]z)[ıiuü]|[ıiuü]m[ıiuü]n|[ıiuü]n[ıiuü]n|[yn]?[aəe]|d[aəe]n?|l[aəe]|l[ıiuü]|s[ıiuü]z|l[aəe]r(?:[ıiuü]n?)?))?$/iu;
 function parse(s){
@@ -114,16 +147,16 @@ function parse(s){
 function lookup(text,lang){
  const q=text.trim(),key=fold(q);
  if(lang!=='en'){
-  const code=parse(q)?.t||expanded.get(key);
+  const code=parse(reduceLabels(q))?.t||expanded.get(key)||azAliases.get(key);
   if(code)return code;
  }
  if(lang!=='az'){
   if(q==='US')return byCode('ABŞ');
-  if(/^(?:AZN|NATO|UNESCO|UNICEF|UNEC|AZAL)$/u.test(q))return byCode(q);
-  const t=english.get(key);
-  if(t&&(key!==fold(t.short||'')||caps(q)||!['TIN','WHO','UN','ANAS','CIS'].includes(t.short)))return t;
+  if(/^(?:AZN|NATO|UNESCO|UNICEF|UNEC|AZAL|IBAN|SMS|ATM|POS|ASAN)$/u.test(q))return byCode(q);
+  const t=english.get(key)||enAliases.get(key);
+  if(t&&(key!==fold(t.short||'')||caps(q)||!['TIN','WHO','UN','ANAS','CIS','AIDS'].includes(t.short)))return t;
  }
- if(!lang||key==='socar'||(lang==='az')===['vergi nomresi','fin kod','fin kodu','ferdi identifikasiya kodu'].includes(key))return aliases.get(key);
+ if(key==='socar')return byCode('ARDNŞ');
 }
 const gloss=t=>t.en+(t.short?' ('+t.short+')':'');
 function attach(model,normalize){
@@ -208,16 +241,16 @@ function canonical(text){
  });
 }
 // Form labels and requests in tax, registration and university contexts.
-const actionAz=/^(?:(zehmet olmasa|xahis edirem),? )?((?:voen|fin)(?:[-‐‑–]?[a-z]+)?(?: kod[a-z]*)?(?: ve (?:voen|fin)(?:[-‐‑–]?[a-z]+)?(?: kod[a-z]*)?)?) (daxil edin|daxil et|gosterin|yazin|yaz|yoxla|yoxlayin|gonderin|gonder)$/u;
+const actionAz=/^(?:(zehmet olmasa|xahis edirem),? )?((?:voen|fin)(?:[-‐‑–]?[a-z]+)?(?: ve (?:voen|fin)(?:[-‐‑–]?[a-z]+)?)?) (daxil edin|daxil et|gosterin|yazin|yaz|yoxla|yoxlayin|gonderin|gonder)$/u;
 function requestAz(body,key){
  const a=actionAz.exec(key);
- if(!a||key.includes('fin')&&!/(?:\bFIN|FİN|fin kod)/u.test(body))return;
+ if(!a||key.includes('fin')&&!/(?:\bFIN|FİN)/u.test(body))return;
  const labels=a[2].split(' ve ');
  const nouns=[];
  for(const label of labels){
-  const m=/^(voen|fin)(?:[-‐‑–]?(i|im|imi|inizi|ini|imizi)| kod(u|unuzu|unu|umu|umuzu))?$/u.exec(label);
+  const m=/^(voen|fin)(?:[-‐‑–]?(i|im|imi|inizi|ini|imizi))?$/u.exec(label);
   if(!m)return;
-  const who=ownership[m[2]]||({unuzu:'your',unu:'your',umu:'my',umuzu:'our'})[m[3]];
+  const who=ownership[m[2]];
   nouns.push({who,name:idName(byCode(m[1]))});
  }
  const subjects=new Set(nouns.map(n=>n.who).filter(Boolean));
@@ -234,7 +267,7 @@ function taxAz(key){
  if(/^(?:bu )?qiymete edv daxildir(?:mi)?$/u.test(key))return (key.endsWith('mi')?'Is VAT included':'VAT is included')+' in '+(key.startsWith('bu ')?'this':'the')+' price';
  if(/^(?:bu )?qiymete edv daxil deyil$/u.test(key))return 'VAT is not included in '+(key.startsWith('bu ')?'this':'the')+' price';
 }
-function taxEn(key){
+function taxEn(key,body){
  if(/^i need a (?:tax id|taxpayer identification number)$/u.test(key))return 'Mənə VÖEN lazımdır';
  if(/^i (?:don't|don’t|do not) have a (?:tax id|taxpayer identification number)$/u.test(key))return 'Mənim VÖEN-im yoxdur';
  if(/^i want to get a (?:tax id|taxpayer identification number)$/u.test(key))return 'VÖEN almaq istəyirəm';
@@ -242,7 +275,7 @@ function taxEn(key){
  if(/^does (?:the|this) price include vat$/u.test(key))return (key.includes('this')?'Bu qiymətə':'Qiymətə')+' ƏDV daxildirmi';
  if(/^(?:the|this) price includes vat$/u.test(key))return (key.startsWith('this')?'Bu qiymətə':'Qiymətə')+' ƏDV daxildir';
  if(/^please (?:enter|check|send|show) /u.test(key)){
-  const phrase=readEn(key.slice(7),key.slice(7));
+  const phrase=readEn(body.slice(7),key.slice(7));
   if(phrase)return 'Zəhmət olmasa, '+phrase;
  }
 }
@@ -271,23 +304,34 @@ function inflected({t,ending}){
  if(/^(?:n?[iu])$/u.test(ending))return (the?'the ':'')+name;
 }
 const companies={MMC:'LLC',ASC:'OJSC',QSC:'CJSC'};
-function readAz(body,key){
+function readAz(body,key,question){
  const term=parse(body);
  if(term)return inflected(term);
- const m=/^([\p{L}]+(?:[-‐‑–]\p{L}+)?)(?:\s+kodu)?\s+(.+)$/u.exec(body);
+ const m=/^([\p{L}]+(?:[-‐‑–]\p{L}+)?)\s+(.+)$/u.exec(body);
  const head=m&&parse(m[1]);
  if(head){
   const {t,ending}=head,rest=fold(m[2]);
-  if(!ending&&/^(?:nedir|ne demekdir|ne demekdi|nedi)$/u.test(rest))return 'What is '+(ids.has(t.word)?'a '+idName(t):gloss(t));
+  if(!ending&&/^(?:ne demekdir|ne demekdi)$/u.test(rest))return 'What does '+t.word+' mean';
+  if(!ending&&/^(?:nedir|nedi)$/u.test(rest))return 'What is '+(ids.has(t.word)?'a '+idName(t):gloss(t));
   if(ids.has(t.word)){
    const who=ownership[ending],noun=(who||'the')+' '+idName(t);
    if(who&&/^(?:nedir|nedi|necedir)$/u.test(rest))return 'What is '+noun;
-   if(who&&rest==='yoxdur')return (who==='my'?'I':who==='our'?'We':'You')+" don't have a "+idName(t);
+   if(who&&/^(?:var|vardir|varmi|yoxdur?|yoxdurmu)$/u.test(rest)){
+    const person=who==='my'?'I':who==='our'?'we':'you';
+    const no=rest.startsWith('yox'),ask=question||rest.endsWith('mi')||rest.endsWith('mu');
+    const subject=ask?(no?"Don't ":"Do ")+person:
+     person[0].toUpperCase()+person.slice(1)+(no?" don't":'');
+    return subject+' have a '+idName(t);
+   }
+   if(!ending&&/^(?:lazimdir|lazimdir mi|lazimdirmi|teleb olunur|teleb olunurmu)$/u.test(rest)){
+    const ask=question||/m[iu]$/u.test(rest);
+    return (ask?'Is a ':'A ')+idName(t)+(ask?' required':' is required');
+   }
    if(/^(?:haradan|hardan|harada|harda) tapa bilerem$/u.test(rest))return 'Where can I find '+noun;
   }
  }
- if(/^(?:qiymete )?edv (?:qiymete )?daxil(dir)?$/u.test(key))return 'VAT is included';
- if(/^(?:qiymete )?edv (?:qiymete )?daxil deyil(dir)?$/u.test(key))return 'VAT is not included';
+ if(/^edv (?:qiymete )?daxil(dir)?$/u.test(key))return 'VAT is included';
+ if(/^edv (?:qiymete )?daxil deyil(dir)?$/u.test(key))return 'VAT is not included';
  if(/^edv (?:qiymete )?daxildir(mi)?$/u.test(key)&&key.endsWith('mi'))return 'Is VAT included';
  const pct=/^(\d+(?:[.,]\d+)?)\s*%\s*edv$/u.exec(key);
  if(pct)return pct[1].replace(',','.')+'% VAT';
@@ -297,6 +341,16 @@ function readAz(body,key){
  if(company)return company[1]+' '+companies[company[2]];
 }
 function readEn(body,key){
+ const asking=/^what does ([A-ZƏÖÜÇİŞĞ]{2,8}) (?:mean|stand for)$/iu.exec(body);
+ if(asking&&caps(asking[1])){
+  const code=lookup(asking[1],'en')||parse(asking[1])?.t;
+  if(code)return code.word+' nə deməkdir';
+ }
+ const has=/^(do (?:i|we|you) have|(?:i|we|you) have) a (tax id|taxpayer identification number|personal identification number)$/u.exec(key);
+ if(has){
+  const ending=/\bi\b/u.test(has[1])?'im':/\bwe\b/u.test(has[1])?'imiz':'iniz';
+  return (has[2]==='personal identification number'?'FİN':'VÖEN')+'-'+ending+' var'+(has[1].startsWith('do ')?'mı':'');
+ }
  const m=/^(what is|what's|where can i find|enter|check|send|show|write down) (my|your|our|the|a) (tax id|taxpayer id|taxpayer identification number|tax identification number|tin|personal identification number)$/u.exec(key);
  if(m){
   if(m[3]==='tin'&&!body.endsWith('TIN'))return;
@@ -318,13 +372,17 @@ function readEn(body,key){
 function translate(text,lang){
  if(!text||text.length>160)return;
  const original=text.trim(),end=original.match(/[?!…]+$|\.$/u)?.[0]||'';
- const body=original.slice(0,original.length-end.length),key=fold(body);
- const id=/^([\p{L} ]+)\s*:\s*([A-Z0-9-]+)$/u.exec(body);
+ const raw=original.slice(0,original.length-end.length);
+ const body=lang==='az'?reduceLabels(raw):raw,key=fold(body);
+ const id=/^([\p{L} -]+)\s*:\s*([A-Z0-9-]+)$/u.exec(body);
  if(id){
   const t=lookup(id[1],lang);
-  if(t&&ids.has(t.word))return (lang==='az'?idName(t):t.word)+': '+id[2]+end;
+  if(t&&ids.has(t.word)){
+   const who=lang==='az'&&ownership[parse(id[1])?.ending];
+   return (who?who+' ':'')+(lang==='az'?idName(t):t.word)+': '+id[2]+end;
+  }
  }
- let answer=lang==='az'?requestAz(body,key)||taxAz(key)||readAz(body,key):taxEn(key)||readEn(body,key);
+ let answer=lang==='az'?requestAz(body,key)||readAz(body,key,end.includes('?'))||taxAz(key):taxEn(key,body)||readEn(body,key);
  if(answer&&end.includes('?'))answer=answer.replace(/^VAT is included/u,'Is VAT included').replace(/^I have to pay VAT$/u,'Do I have to pay VAT');
  if(!answer){
   const t=lookup(body,lang);

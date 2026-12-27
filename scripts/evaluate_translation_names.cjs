@@ -1,5 +1,5 @@
 'use strict';
-// Run on a locally served build. No names below are included in the scoring benchmark.
+// Run on a locally served build. These authored prompts are separate from the general scoring set.
 const {chromium}=require('playwright');
 const queries={
  en:[

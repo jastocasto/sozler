@@ -1769,3 +1769,48 @@ All 96 fixed outputs matched the previous preview. The browser passed
 38 core meaning checks, both focused checks (24 and 20) and 56 mobile
 viewport checks. The chat, offline, worker and recovery tests passed.
 The separate full comparison remains reserved.
+
+## Abbreviations, names and sentence recovery
+
+The same local abbreviation table drives the Kainat list, bilingual
+search, reading selections and translation. A form such as *VÖEN-inizi*
+can carry case and possession on the abbreviation itself. With *FİN
+kodunuzu*, the ending belongs to the following noun. The recognizer checks
+the complete expression and preserves identifier strings, including leading
+zeroes. For general prose the model receives a grammatical expansion for
+a limited set of terms, such as *BDU-da* → *Bakı Dövlət Universitetində*.
+Ordinary words that overlap abbreviations keep their lowercase readings.
+See [the maintenance notes](../docs/acronyms.md).
+
+The name table uses interlanguage links and geographic or biographical
+metadata from the December 2026 Azerbaijani Wikipedia dump. The generator
+checks the hashes of five files. The runtime can correct a copied spelling,
+or try two substitutions for a missing name and require agreement on the
+rest of the sentence. It can still miss names with multiple conventional
+spellings. The authored name prompts are qualitative checks.
+
+For short Azerbaijani inputs with the pinned pack the local decoder can
+choose among eight candidates by their agreement, subject to checks for
+numbers and final punctuation. Longer inputs and unsupported packs still
+use the standard worker. This extra work costs time. On 112 development
+inputs the observed median rose from about 144 to 544 ms on the test
+machine. These timings do not estimate phone performance.
+
+### Fixed sample against abed784be
+
+The baseline and preview used the existing 48 inputs in each direction.
+The comparison with Google uses archived translations. All 96 preview
+outputs were identical before and after bringing in the current live lessons
+and dictionary. No held-out remainder, archived answers or learner data
+were used for training or tuning.
+
+| Source → target | Baseline chrF++ | Preview | Change | Paired 95% interval for change | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.08 | +0.06 | −0.72 to +0.86 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.00 | 0.00 to 0.00 | 45.00 |
+
+The change in English output is inconclusive. The one-point target in
+each direction remains open. The focused abbreviation checks went from
+6/23 to 23/23 for AZ input and 11/17 to 17/17 for EN input. Those examples
+were written to check specific behaviors and should be reported separately
+from the general sample.

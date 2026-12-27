@@ -1,0 +1,18 @@
+Spoken word excerpts from Mozilla Common Voice Azerbaijani, CC0.
+https://github.com/mozilla/legal-docs/blob/aa53f562cf4ce921f6397f159c251d2054e3e674/en/common_voice_terms.md
+Source recordings and transcripts, data/clips/common_voice_az_<id>.mp3:
+https://github.com/FamilFG/Speech-Recognition-System-for-aze/tree/330aac76caf823098d02191b72acdd03d2112002/data
+Edits: isolated words, short fades and silence, peak normalization, mono 24 kHz MP3.
+Filenames use ASCII. The recording of çay in its river sense illustrates pronunciation only.
+file,clip id,start seconds,end seconds
+su,36729369,1.17,1.447
+cay,40798922,0.99,1.325
+sud,40737699,1.752,2.071
+ve,37772797,0.90,1.103
+bir,43516617,1.005,1.189
+iki,27646625,0.47,0.788
+uc,27646636,0.72,1.07
+bes,38206780,0.8,1.125
+boyuk,36729343,1.04,1.50
+usaq,38206780,1.184,1.498
+var,43516617,2.222,2.65

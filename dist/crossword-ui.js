@@ -2,17 +2,17 @@
 'use strict';
 const wheel=root.SozWordWheel,ui=root.SozWheelUI,puzzles=root.SozCrossword;
 const upper=word=>word.toLocaleUpperCase('az');
-const {duration}=ui;
 function mount({host,model,openWord}){
  const find=selector=>host.querySelector(selector);
  const field=find('.cross-grid'),dial=find('.wheel-dial'),space=find('.wheel-space');
- const time=find('#crossTime'),track=find('.wheel-track div'),count=find('#crossCount');
+ const time=find('#crossTime'),track=find('.wheel-track div'),count=find('#crossCount'),bonusCount=find('#crossBonus');
  const hintButton=find('#crossHint'),hintStatus=find('#crossHintStatus');
  const pauseButton=find('#crossPause'),dialog=find('dialog');
  const live=find('#crossLive'),gloss=find('#crossGloss'),results=find('.cross-end');
  const index=ui.indexFor(model),cells=new Map();
  const {sound,paintSound,tone}=ui.soundController();
- let active=false,board,deck=[],finished=false,remaining=duration,deadline=null,timer,feedback;
+ // The clock counts up from zero while the board is open and stops on pause.
+ let active=false,board,deck=[],finished=false,elapsed=0,started=null,timer,feedback;
  const enabled=()=>active&&!finished&&!document.hidden&&!dialog.hasAttribute('open');
  const controls=ui.bindDial(dial,{begin,preview,submit,shuffle,tick:n=>tone(320+n*55),enabled});
 
@@ -21,9 +21,9 @@ function mount({host,model,openWord}){
   live.textContent=upper(word);live.dataset.state='spelling';
   if(word)gloss.replaceChildren();
  }
- function message(text,error=false){
+ function message(text,error=false,state=error?'error':'success'){
   live.textContent=text;
-  live.dataset.state=error?'error':'success';
+  live.dataset.state=state;
   if(error)feedback=root.setTimeout(()=>preview(''),1100);
  }
  function shuffle(){
@@ -31,29 +31,30 @@ function mount({host,model,openWord}){
   controls.arrange(board.letters);
   gloss.replaceChildren();tone(480);
  }
- function renderTime(){
-  const seconds=Math.ceil(remaining/1000);
-  time.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-  host.classList.toggle('urgent',seconds<=15);
-  track.style.transform='scaleX('+remaining/duration+')';
+ function clock(ms){
+  const seconds=Math.floor(ms/1000),pad=n=>String(n).padStart(2,'0');
+  const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
+  return (hours?hours+':'+pad(minutes):minutes)+':'+pad(seconds%60);
  }
+ function renderTime(){time.textContent=clock(elapsed);}
  function updateClock(){
-  if(deadline===null)return;
-  remaining=Math.max(0,deadline-root.performance.now());
+  if(started===null)return;
+  const now=root.performance.now();
+  elapsed+=now-started;started=now;
   renderTime();
-  if(!remaining)finish();
  }
  function begin(){
   if(!enabled())return false;
-  if(deadline===null){
-   deadline=root.performance.now()+remaining;
-   timer=root.setInterval(updateClock,100);
+  if(started===null){
+   started=root.performance.now();
+   timer=root.setInterval(updateClock,250);
   }
   updateClock();
   return !finished;
  }
  function stop(){
-  root.clearInterval(timer);deadline=null;
+  updateClock();
+  root.clearInterval(timer);started=null;
   controls.reset();
  }
  function pause(){
@@ -62,14 +63,15 @@ function mount({host,model,openWord}){
   if(finished)return;
   stop();gloss.replaceChildren();dialog.showModal();
  }
- function hide(){if(active&&deadline!==null)pause();}
+ function hide(){if(active&&started!==null)pause();}
  function visibility(){if(document.hidden)hide();}
  function dismiss(){dialog.close();}
- dialog.addEventListener('close',()=>{if(remaining<duration&&enabled())begin();});
+ dialog.addEventListener('close',()=>{if(elapsed>0&&enabled())begin();});
  pauseButton.onclick=pause;
  find('#crossResume').onclick=dismiss;
  find('.wheel-dialog-top button').onclick=dismiss;
  find('#crossNew').onclick=()=>{dismiss();deal();};
+ find('#crossReveal').onclick=()=>{dismiss();finish();};
  find('#crossAgain').onclick=deal;
 
  hintButton.onclick=()=>{
@@ -87,6 +89,10 @@ function mount({host,model,openWord}){
   hintButton.disabled=!puzzles.hasHint(board);
   count.textContent=board.found.size+' / '+board.slots.length;
   field.setAttribute('aria-label','Tapılan sözlər: '+count.textContent);
+  bonusCount.hidden=!board.bonus.size;
+  bonusCount.textContent='+'+board.bonus.size;
+  bonusCount.setAttribute('aria-label','Bonus sözlər: '+board.bonus.size);
+  track.style.transform='scaleX('+board.found.size/board.slots.length+')';
  }
  function renderBoard(){
   hintStatus.textContent='';
@@ -116,8 +122,13 @@ function mount({host,model,openWord}){
  function submit(word){
   updateClock();
   if(!enabled())return;
-  const {error,slot,complete}=puzzles.submit(board,word);
+  const {error,slot,complete,bonus}=puzzles.submit(board,word);
   if(error){message(error,true);tone(190);return;}
+  if(bonus){
+   renderCount();
+   message('Bonus · '+upper(word),false,'bonus');ui.showGloss(gloss,model,index,word);
+   tone(660,true);return;
+  }
   fill(slot);renderCount();
   message(upper(word));ui.showGloss(gloss,model,index,word);
   tone(complete?1040:780,true);
@@ -125,10 +136,10 @@ function mount({host,model,openWord}){
  }
  function deal(){
   stop();
-  // Skip wheels with too few familiar intersections. Bound the work even
-  // if a future dictionary update leaves too few playable words.
+  // Most wheels spell too many or too few familiar words for one board.
+  // Those are skipped quickly; bound the work if the dictionary changes.
   let next;
-  for(let attempt=0;attempt<32&&!next;attempt++){
+  for(let attempt=0;attempt<600&&!next;attempt++){
    if(!deck.length)deck=wheel.makeDeck(model);
    const seed=deck.pop();
    if(!seed)break;
@@ -141,7 +152,7 @@ function mount({host,model,openWord}){
    find('#crossWords').replaceChildren();
    return;
   }
-  board=next;remaining=duration;finished=false;
+  board=next;elapsed=0;finished=false;
   host.classList.remove('ended');results.hidden=true;
   space.hidden=false;pauseButton.disabled=false;
   gloss.replaceChildren();controls.arrange(board.letters);
@@ -154,7 +165,9 @@ function mount({host,model,openWord}){
   host.classList.add('ended');
   results.hidden=false;space.hidden=true;pauseButton.disabled=hintButton.disabled=true;
   const title=find('#crossTitle'),words=find('#crossWords');
-  title.textContent=won?'Hamısını tapdın!':'Vaxt bitdi';
+  title.textContent=won?'Hamısını tapdın!':'Cavablar';
+  find('#crossSummary').textContent=clock(elapsed)+' · '+board.found.size+' / '+board.slots.length+' söz'+
+   (board.bonus.size?' · +'+board.bonus.size+' bonus':'');
   words.replaceChildren();
   for(const slot of board.slots){
    const hit=board.found.has(slot.word);
@@ -167,12 +180,20 @@ function mount({host,model,openWord}){
    button.onclick=()=>openWord(index.headword(slot.word)?.w||index.forms.get(slot.word).base.w);
    words.append(button);
   }
+  for(const word of board.bonus){
+   const node=index.headword(word)||index.forms.get(word)?.base;
+   const button=document.createElement('button');
+   button.type='button';button.className='wheel-answer g2-surface bonus';button.textContent=word;
+   button.setAttribute('aria-label',word+' · Bonus söz · Kainatda aç');
+   button.onclick=()=>openWord(node.w);
+   if(node)words.append(button);
+  }
   title.focus({preventScroll:true});
  }
  function open(){
   active=true;sound.hidden=false;paintSound();
   if(!board)deal();
-  else if(!finished&&remaining<duration)pause();
+  else if(!finished&&elapsed>0)pause();
   document.addEventListener('keydown',controls.keydown);
   document.addEventListener('visibilitychange',visibility);
   root.addEventListener('pagehide',hide);

@@ -1,6 +1,6 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import {readMessage} from './everyday.js?v=ea83b8fab00af1e6';
+import {readMessage} from './everyday.js?v=969646c88dfb797b';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
 import {readChatText,latinText,namedPerson} from './chat-readings.js?v=09bcae5225e0dac8';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
@@ -62,7 +62,7 @@ export async function spelling(text,lang){
     return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
   }
  }
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=3f3d00a46ddb9cec');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=6cf9e34a237225f5');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=679d17a2d5ed3218');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);

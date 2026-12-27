@@ -1,6 +1,7 @@
 """Derive conventional AZ/EN name spellings from interlanguage links only.
 Usage: python3 scripts/build_translation_names.py PATH_TO_DUMPS
-The source directory contains azwiki's page.sql.gz and langlinks.sql.gz.
+The source directory contains the azwiki page, langlinks, geo_tags,
+linktarget and categorylinks SQL dumps (.sql.gz) from the same release.
 No article text, user data, benchmark files or translation outputs are inputs.
 """
 import collections
