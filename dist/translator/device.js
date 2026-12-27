@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=500daf73c3c1553d';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a66e5712a3bfc675';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -520,7 +520,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=4e5929fb80ff3a5f').catch(()=>null);
+const loadContext=()=>import('./context.js?v=7a76a689c7add210').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -565,7 +565,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=07708c4d77c9b5d6');
+   const rules=await import('./rule-engine.js?v=8a8b98f32a3dd16b');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

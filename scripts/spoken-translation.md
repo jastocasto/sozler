@@ -2001,3 +2001,143 @@ The remaining independent passages stayed reserved.
 | EN → AZ | 43.97 | 43.97 | 0.00 | 45.00 |
 
 Neither direction has reached the one-point target.
+
+## Durations that continue into the present
+
+*İki ildir ki, burada işləyirəm* tells us the job is still current.
+*I worked here for two years* makes a different claim. In the new
+reading the duration, person, verb and complement must all match a
+complete clause. The verb conjugator supplies the finite forms. A
+starting point can be a weekday, month or year. The calendar supplies
+Azerbaijani names and the ending for a year in digits. A duration
+can be counted in seconds through years. A future deadline, an
+unrecognized extra phrase or a mismatch between a subject and its
+verb stays with the rest of the translator.
+
+For example, *Səhərdən bəri səni gözləyirəm* becomes *I have been waiting
+for you since this morning*. *Bir həftədir ki, səndən xəbər almıram*
+becomes *I haven't heard from you in a week*. The object changes case
+with the verb. *Görüşmürük* can express not seeing each other. Without
+evidence for gender, a third-person singular subject can be rendered
+with English *they*. Conversational *neçə ildi* retains its short
+ending in the spelling suggestion. The duration reading is also
+available to reader selections, offline rules and individual sentences
+within a paragraph. The explicit spelling *şəhərdən* (from the city)
+blocks the *səhərdən* (since morning) reading. A plain keyboard
+*seherden* can still be ambiguous.
+
+For ongoing studies and employment, the rule draws the university
+names from Kainat's abbreviations. *İki ildir BDU-da oxuyuram* becomes
+*I have been studying at Baku State University for two years*. The
+long form in Azerbaijani takes a different suffix sequence, as in
+*Bakı Dövlət Universitetində*.
+
+### Local browser checks
+
+These checks use examples written for this change. They include example
+sentences used during development. They check specific elements of the
+output and can reject another valid translation.
+
+| Direction | 8710baa93 | Updated |
+| --- | ---: | ---: |
+| AZ → EN | 16/18 | 18/18 |
+| EN → AZ | 13/18 | 18/18 |
+
+The separate code tests include all seven weekdays, 490 combinations
+of a count and a period in both directions, and clauses that should
+pass through to the general translator.
+
+~~~sh
+node tests/translation-duration.cjs
+node scripts/evaluate_translation_duration.cjs "$URL" "$CHROMIUM"
+~~~
+
+### Training from competing translations
+
+We compared two outputs for each of 2,135 AZ-source and 1,745 EN-source
+training inputs from earlier talk, speech and prose groups. Each pair
+used the alternatives with the highest and lowest sentence chrF++ against
+the human target. The minimum difference was two points. We excluded
+highly unequal lengths, pairs with the same token sequence and pairs
+whose better output scored below 26. The original split stayed in place.
+Neither the comparison data nor private messages entered training.
+
+The update adjusted the scales and biases of layer normalization in
+the last two encoder layers and all four decoder layers. Each direction
+had 12,288 trainable values. A smooth L1 loss targeted a change in the
+log probability gap of min(1.7, score difference / 12). A KL penalty of
+weight eight on the top 32 tokens plus the observed token limited drift.
+The experiment used one pass, batches of 16, AdamW at 0.00275, gradient
+clipping at four, seed 2101 and an average over updates with final decay
+15/16. On separate reserved training groups, the probability gap moved
+in the desired direction in 163/305 and 130/238 pairs respectively.
+
+The more useful test generates fresh translations. The five-path
+research decoder used the same settings and JavaScript selector in
+both conditions. The general subset contains 420 of the 997 development
+examples. The speech set contains 374. Intervals use 1,500 paired
+bootstrap draws with seed 417.
+
+| Direction | Development set | Unchanged | Trial | Change | 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 420 general | 50.673 | 50.724 | +0.051 | −0.214 to +0.308 |
+| EN → AZ | 420 general | 43.592 | 43.680 | +0.088 | −0.077 to +0.276 |
+| AZ → EN | 374 speech | 58.891 | 58.635 | −0.256 | −0.602 to +0.089 |
+| EN → AZ | 374 speech | 54.472 | 54.593 | +0.121 | −0.220 to +0.491 |
+
+The EN → AZ estimate on the remaining 577 general examples was
++0.105 with interval −0.073 to +0.288. Across all 997, 447 outputs
+changed. The result went from 43.208 to 43.305, a gain of 0.097
+with interval −0.030 to +0.213. All four main intervals include
+zero and translation from Azerbaijani speech deteriorated. This
+preview excludes the experimental weights.
+
+### How much better could selection be?
+
+A diagnostic used up to eight saved translations per development
+passage. The browser selector and spelling correction ran on the
+same alternatives as the diagnostic. For the last column alone we
+picked the alternative closest to the human reference by **sentence**
+chrF++, then measured the resulting corpus. This last column requires
+access to the answer and is unavailable to the product. It shows
+how much the choice among candidates can affect this metric. It
+does not imply a translation is accurate.
+
+| Direction | Development set | First choice | Current selection | With access to the reference |
+| --- | --- | ---: | ---: | ---: |
+| AZ → EN | 997 general | 49.666 | 49.687 | 52.363 |
+| EN → AZ | 997 general | 43.100 | 43.282 | 45.361 |
+| AZ → EN | 374 speech | 58.951 | 59.053 | 63.175 |
+| EN → AZ | 374 speech | 54.495 | 54.729 | 58.399 |
+
+In an independent check on these development groups, we tried
+preferring translations that kept explicit negatives, quoted spans
+and avoided repeated four-word runs. The change was below 0.01
+in absolute value on all four sets. Some valid translations use a
+different way of negating a claim.
+
+We also tried giving more weight to dictionary translations of
+nouns and adjectives, with a lower weight for words with many
+meanings. At a coefficient of 0.5 the general change was +0.035
+into Azerbaijani and −0.032 into English. On speech it was +0.097
+and +0.025. Increasing the coefficient to 1.5 hurt both general
+scores. These comparisons reused the same development sentences.
+Using the app's exact noun declensions and English plurals instead
+gave +0.027 on general English input and +0.080 on speech. Only
+six speech outputs changed. Closer agreement with a dictionary
+can also change a nationality or the sense of a word in context.
+The preview excludes these experimental selection rules.
+
+### Fixed browser comparison against 8710baa93
+
+The unchanged scorer verified the input, reference and archived
+Google translation for each of 48 passages per direction. All 96
+outputs matched the previous preview. The remaining test passages
+stayed reserved.
+
+| Direction | Goal baseline abed784be | 8710baa93 | Updated | Gain from goal baseline | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.08 | 52.08 | +0.06 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.00 | 45.00 |
+
+Neither direction has reached the one-point target.

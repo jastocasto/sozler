@@ -1,3 +1,4 @@
+import {ongoing} from './ongoing.js?v=1a676e6c9b762ab6';
 import {groupReading,groupForms} from './group-readings.js?v=8753ac391bbba681';
 import {worthReading,worthForms} from './worth-readings.js?v=e933969f6569c732';
 import {concession,concessionForms} from './concessions.js?v=ae14d5a2825f63a0';
@@ -225,7 +226,7 @@ export function familyDialogue(text,lang){
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
  const lesson=globalThis.SozLessonLinks.match(raw,lang);
- const pairReading=!lesson&&pairedClause(raw,lang);
+ const pairReading=!lesson&&(ongoing(raw,lang)||pairedClause(raw,lang));
  if(pairReading)return pairReading;
  if(raw.length>110)return lesson||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
  if(!raw||/[\r\n]/u.test(raw))return;
