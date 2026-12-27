@@ -58,6 +58,8 @@ const examples=require('../scripts/evaluate_translation_reasons.cjs');
  }
  for(const [input,answer] of [
   ['I was late, so I took a taxi.','Gecikdiyim üçün taksiyə mindim.'],
+  ['It was snowing, so we stayed home.','Qar yağırdı, ona görə də evdə qaldıq.'],
+  ['The road was closed, so I turned back.','Yol bağlı idi, ona görə də geri qayıtdım.'],
   ['It was raining so we stayed home.','Yağış yağdığı üçün evdə qaldıq.'],
   ["I'm sorry I couldn't help her.",'Ona kömək edə bilmədiyim üçün üzr istəyirəm.'],
   ['I came to see him.','Onu görmək üçün gəldim.'],

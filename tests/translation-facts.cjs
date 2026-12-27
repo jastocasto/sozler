@@ -41,6 +41,24 @@ const assert=require('node:assert/strict');
  assert.equal(restoreMeasurements('3.000 kg','3,000 kq','en'),'3,000 kq');
  assert.equal(restoreMeasurements('A 5 min walk','5 dəqiqə','en'),'5 dəqiqə');
  assert.equal(restoreMeasurements('7,500','https://example.org/7,500','en'),'https://example.org/7,500');
+ for(const [lang,original,answer,expected=answer] of [
+  ['az','12 500 tamaşaçı','12.500 spectators','12,500 spectators'],
+  ['az','12\u202f500,25 manat','12.500,25 manats','12,500.25 manats'],
+  ['en','1,350,070.25 kg','1.350.070,25 kq','1 350 070,25 kq'],
+  ['en','7,500 tickets and 12,000 seats','12.000 oturacaq və 7.500 bilet','12 000 oturacaq və 7 500 bilet'],
+  ['en','7,500, 8,500 and 9,500','7,500, 8,500 və 9,500','7 500, 8 500 və 9 500'],
+  ['en','7,500.12 manat','7.500,21 manat'],
+  ['en','7,500 people','7.501 nəfər'],
+  ['az','7,500 kq','7.500 kg'],
+  ['en','7.500 kg and 7,500 kg','7,500 kq və 7.500 kq'],
+  ['az','12 500 ton və 12,500 ton','12.500 tons and 12,500 tons'],
+  ['az','telefon nömrəsi 50 700 123 456','phone number 50 700 123 456'],
+  ['az','12 500 nəfər','https://example.com/12.500'],
+  ['en','https://example.com/7,500','7,500'],
+  ['en','7,500 tickets','7,500,000 bilet'],
+  ['en','7,500 tickets','v7,500 və 7,500.00'],
+  ['az','12 500,75 manat','12,500.75 manats']
+ ])assert.equal(restoreMeasurements(original,answer,lang),expected,original);
  assert.equal(translationChecks(source,'7,500 tickets were sold.','az').length,0);
  assert.ok(translationChecks(source,'7,000 tickets were sold.','az').length);
  console.log('Event order, time, participants, destinations and quantities passed.');

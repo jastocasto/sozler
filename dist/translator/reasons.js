@@ -164,6 +164,7 @@ function build(){
  }
  for(const [prefix,stem,done,body]of weather){
   index(-1,prefix,stem,false,done);
+  setFirst(outcomes,'-1 '+done,body);
   effects.set(azKey(body),{p:-1,body,done});
  }
  for(const [a,b]of nouns){
@@ -289,6 +290,7 @@ function enReading(s,{reasons,effectEn,gerunds,goals}){
   return;
  }
  const so=/^([^,]+?),? so ((?:i|you|he|she|we|they) .+)$/u.exec(s);
+ const separate=so&&s.includes(', so ');
  if(so)s='because '+so[1]+', '+so[2];
  const leading=/^because ([^,]+), (.+)$/u.exec(s);
  const trailing=!leading&&/^([^,]+?),? because (.+)$/u.exec(s);
@@ -301,6 +303,12 @@ function enReading(s,{reasons,effectEn,gerunds,goals}){
  if(p===other&&actor[1]!==main[1])return;
  const reason=reasons.get(p+' '+(actor?actor[2]:left)),body=effectEn(other+' '+main[2]);
  if(!reason||!body)return;
+ // Keep a separately stated weather or road condition as a sentence
+ // with its own tense, as in the course's result clauses.
+ if(separate&&p===-1){
+  const first=effectEn('-1 '+left);
+  if(first)return join(first+', ona görə də',body);
+ }
  const different=p!==other&&p!==-1;
  const owner=reason.owner==='o'&&reason.attribute?'o,':reason.owner;
  return join(different&&owner,reason.az||reason.phrase+' üçün',different&&az[other],body);
@@ -326,3 +334,4 @@ export function reasonReading(text,lang){
  const az=initial(pair[0],'az')+end,en=lang==='en'?text:initial(pair[1].replace(/\bhim\b/gu,'them'),'en')+end;
  return {az,en,completeClause:true};
 }
+export {activities,personal,recipients};

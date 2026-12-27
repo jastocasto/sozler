@@ -2265,3 +2265,125 @@ abbreviations, reasons and the general examples passed. The worker
 probe now checks both pinned packs. It verifies that each can fall
 back to the standard worker without downloading the pack a second
 time. The offline package, prior progress and private save checks passed.
+
+## Wishes, obligations and hypothetical outcomes
+
+Azerbaijani can mark a hypothetical event on the verb without a separate
+subject pronoun. The on-device reader now checks the whole construction,
+including the person on **each** verb. It shares verbs, recipients and
+travel destinations with the purpose and reason reader. A complete
+match keeps a choice distinct from an inability, and an unnecessary
+action distinct from one the speaker regrets.
+
+| Input | Reading |
+| --- | --- |
+| Məni gözlətməməli idin. | You shouldn't have kept me waiting. |
+| Gözləməyə məcbur deyildik. | We didn't have to wait. |
+| Yağış yağmasaydı, məşqə gedərdik. | If it hadn't rained, we would have gone to practice. |
+| Kaş ki, sən də burada olaydın! | I wish you were here too! |
+| If we had known, we wouldn't have gone to the airport. | Bilsəydik, hava limanına getməzdik. |
+
+Context can license more than one reading. For example, *-malı idi*
+can describe a past requirement or an action someone should have taken.
+The reader favors advice here. Without an explicit time, it favors
+present advice for *sənin yerində olsaydım* and a past outcome for a
+completed event such as *mənə desəydin*. A conflicting subject,
+unrecognized complement or extra clause leaves the general translator
+in control. Keyboard folding applies to lookup. The suggested spelling
+is rebuilt from matched words and endings.
+
+On the 56 authored browser checks, 90cff8cce passed 21/28 from
+Azerbaijani and 27/28 from English. This build passed 28/28 in each
+direction. Before comparing the builds we broadened the new probes to
+accept valid alternatives, including *İmkanım olsaydı* and *telefonu
+götürərdim*. These are development checks. They do not contribute to
+the fixed comparison. The unit suite also checks 640 round trips over
+40 travel destinations, sentence boundaries, spelling, reader
+selections, negative verbs and changes of actor.
+
+Separately, a weather or road condition followed by a comma and
+*so* can now retain *ona görə də*, the connector used in the course.
+An explicitly grouped amount such as *12 500,25* can be displayed as
+*12,500.25* in English when all digits agree. Ambiguous amounts,
+conflicting decimals, phone numbers and protected spans are excluded.
+
+### Choosing among complete Azerbaijani translations
+
+We counted 4,376,660 pieces from 253,794 deduplicated Azerbaijani
+news sentences and book excerpts. For competing translations we
+estimated how common the pieces and sequences of two, three or four
+pieces were. As in the earlier selection trials, only the training
+partition supplied targets to fit a centered ridge model, with penalty
+4,200. The 542 reserved groups stayed outside fitting. No personal
+messages, learner data or comparison references went into the fit.
+
+| Minimum count | First 420 | Remaining 577 | Speech, 374 |
+| --- | ---: | ---: | ---: |
+| Previous corpus chrF++ | 43.694 | 42.956 | 54.729 |
+| Change at 2 | +0.125 | −0.120 | +0.027 |
+| Change at 10 | +0.040 | −0.139 | +0.093 |
+
+The table replays saved alternatives on development material only.
+Both versions lost ground on the second group. Neither is in the app.
+
+### Calibrating the next word or ending
+
+We collected next-piece probabilities with the on-device weights,
+giving the model each preceding piece of the target during this
+offline experiment. We used the existing speech, talk and prose
+training partitions plus news with human targets and locally drafted
+source sentences. We excluded the reserved groups and every news
+row at index 5 modulo 8. Comparing both sides after removing spacing,
+punctuation and case, we found zero exact matches with the 997
+general and 374 speech development examples in each direction.
+
+| Direction | Pairs | Positions after the confidence filter | Target in top 12 | Fitted offsets retained |
+| --- | ---: | ---: | ---: | ---: |
+| EN → AZ | 10,881 | 228,762 | 224,091 | 5,512 |
+| AZ → EN | 11,009 | 296,695 | 291,973 | 9,081 |
+
+The fit used a shortlist of the first 4,096 pieces plus target pieces
+in the batch. We excluded positions whose target was more than eight
+natural log units below total probability. For the remaining top-12
+choices, we fitted regularized offsets for each piece and for its
+combination with the preceding piece. The offsets were capped at
+±0.48 and rounded to multiples of 1/512. The comparison generates
+translations from the source alone using five competing paths, with
+the same JavaScript selection code in each arm. This is a development
+experiment, separate from the browser's eight-path evaluation.
+
+| Direction | 420 passages, previous | With offsets | Changed | Change in chrF++ | Paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EN → AZ | 43.592 | 43.577 | 148 | −0.015 | −0.202 to +0.191 |
+| AZ → EN | 50.808 | 50.647 | 192 | −0.162 | −0.408 to +0.067 |
+
+Changes use unrounded scores. Paired intervals use 1,500 draws with
+seed 417. The first candidate alone improved by 0.026 into Azerbaijani
+and 0.043 into English. After the current selection step, both scores
+fell. Qualitative checks also found dropped articles before river
+names. We excluded both adjustments. No experimental weights, news
+articles or book excerpts are bundled with the app.
+
+### Fixed browser comparison against 90cff8cce
+
+The 48 passages per direction used the same IDs, inputs, references
+and archived Google outputs as both previous runs. The separate
+confirmation set was left unopened. All 96 browser outputs were
+unchanged from the previous preview.
+
+| Direction | Goal start abed784be | Previous 90cff8cce | This build | Gain from start | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.17 | 52.17 | +0.155 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+Gains use unrounded scores. The AZ → EN change from the start has
+a paired 95% interval of −0.61 to +0.93. Fifteen passages scored
+higher by sentence chrF++, 16 lower and 17 the same. All 48 EN → AZ
+outputs were unchanged from the start. Neither direction reached +1.0.
+
+All 290 focused browser prompts passed. Both language packs passed
+the fallback and cache checks. The 41 suites passed after rerunning
+the path and method suites on the rebuilt files. The path check
+exposed the connector mismatch above. One API request failed
+while assets were being rebuilt and passed on the finished build.
+The offline download, update, personal save and study tests passed.

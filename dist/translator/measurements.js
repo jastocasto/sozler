@@ -46,18 +46,40 @@ function manatAmounts(input,answer){
 // the remainder before changing how it is printed. A decimal, range,
 // address or a short "min" duration is not a grouped number.
 const thousands=/(?<![\p{L}\d_.,+-])([1-9]\d{0,2}) (min|thousand)(?: ([1-9]\d{0,2}))?(?![\p{L}\d_]|[.,]\d|\s+\d)/giu;
-const grouped=/\b[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?\b/gu;
+// With the wrong punctuation, "12 500" can become "12.500" in English.
+// Only reprint a number whose grouping and full digit sequence the source
+// establishes. Never infer thousands from a three-place decimal alone.
+const count=/(?<![\p{L}\d_:/+#@]|\d[.,\s-])([1-9]\d{0,2})([., \u00a0\u202f])(\d{3}(?:\2\d{3}){0,3})(?:([.,])(\d+))?(?![\p{L}\d_:/]|[.,\s-]\d)/gu;
+function displayCounts(input,answer,source){
+ const english=source==='en',known=new Map(),ambiguous=new Set();
+ if(/(?:\b(?:tel|phone|mobile|fax|isbn|iban|pin|id|ip|code|version)\b|telefon|nömrəsi|kodu|versiya)/iu.test(input))return answer;
+ inProse(input,s=>{
+  for(const [,head,sep,tail,point,fraction] of s.matchAll(count)){
+   const groups=[head,...tail.split(sep)],key=groups.join('')+':'+(fraction||'');
+   const grouped=english?sep===',':!sep.trim();
+   if(!grouped||point&&point!==(english?'.':',')){
+    ambiguous.add(key);
+    continue;
+   }
+   known.set(key,groups.join(english?' ':',')+(fraction?(english?',':'.')+fraction:''));
+  }
+  return s;
+ });
+ if(!known.size)return answer;
+ return inProse(answer,s=>s.replace(count,(raw,head,sep,tail,point,fraction)=>{
+  if(point===sep)return raw;
+  const key=head+tail.split(sep).join('')+':'+(fraction||'');
+  return ambiguous.has(key)?raw:known.get(key)||raw;
+ }));
+}
 export function expandCounts(text,lang){
  const unit=lang==='en'?'thousand':'min';
  return inProse(text,s=>s.replace(thousands,(all,a,label,b)=>
   label.toLowerCase()===unit?a+(b||'').padStart(3,'0'):all));
 }
 function printCounts(input,answer,source){
- if(source==='en'){
-  const forms=new Set(input.match(grouped));
-  if(!forms.size)return answer;
-  return inProse(answer,s=>s.replace(grouped,n=>forms.has(n)?n.replaceAll(',',' ').replace('.',','):n));
- }
+ answer=displayCounts(input,answer,source);
+ if(source==='en')return answer;
  const values=new Set(expandCounts(input,'az').match(/\b[1-9]\d{3,5}\b/gu));
  if(!values.size)return answer;
  return inProse(answer,s=>s.replace(thousands,(all,a,label,b)=>{
