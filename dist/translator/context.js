@@ -1,21 +1,21 @@
 import {moneyReading} from './money-readings.js?v=fa9df22625c3a878';
-import {groupReading} from './group-readings.js?v=8753ac391bbba681';
+import {groupReading} from './group-readings.js?v=abcbed1437d0f9b2';
 import {worthReading} from './worth-readings.js?v=e933969f6569c732';
-import {concession} from './concessions.js?v=a18f6ff1d0c38b9d';
+import {concession} from './concessions.js?v=314789423a4f2e45';
 import {relativeEvents} from './relative-readings.js?v=e8831c3033769820';
 export {hasScheduleDetails} from './schedule-details.js?v=109316902d4e13df';
 import {restoreScheduleDetails} from './schedule-details.js?v=109316902d4e13df';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
-import {restoreJourneyMode} from './journeys.js?v=3874e0ac1579b7b6';
+import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=22e59ebdcc72a96e';
 export {intervalFrame} from './interval-readings.js?v=22e59ebdcc72a96e';
 export {reportFrame} from './report-readings.js?v=67be9d590d62969d';
-import {declinedPlace} from './location-checks.js?v=bf1376db447bd8a5';
-export {hasLocation,locationRetry} from './location-checks.js?v=bf1376db447bd8a5';
+import {geographicUse,joinPlaceEndings} from './location-checks.js?v=5a309ce28996b3cf';
+export {hasLocation,locationRetry} from './location-checks.js?v=5a309ce28996b3cf';
 import {protectRecall,protectObligation} from './predicates.js?v=184cf6ed4f30c0c4';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=4ab62dc1b294ea7b';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=88474036dd36853f';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=2ee7f969fdc32563';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
@@ -497,7 +497,14 @@ function namesIn(text){
   const pure=!fromAz(stemLow)&&!wordyNames.has(stemLow)&&!/(?:stan|iya|ya)$/u.test(stemLow)&&(commonNames.has(stemLow)||!knownAzForm(wordLow));
   // A name called out before a comma, with "you" in the rest (Hikmət, dəli olmusan?).
   const vocative=opening&&wordLow===stemLow&&personalNames.has(stemLow)&&!calledWords.has(stemLow)&&/^,\s/u.test(after)&&/(?:san|sən|sınız|siniz|sunuz|sünüz|\?)/u.test(after.split(/[.!]/u)[0]);
-  if(!titled&&!vocative&&declinedPlace(word))continue;
+  if(!titled&&!vocative){
+   if(geographicUse(word,parts.stem,before,after))continue;
+   if(/^(?:bahar|yaz|qış|payız|zəfər|novruz|qurban|ramazan)$/u.test(stemLow)&&
+      /^\s+(?:bayram|festival|mövsüm|fəsli|tətil|şənli|günü|ay[ıi]|gəlişi|yarmarka)/iu.test(after))continue;
+   if(stemLow==='tayfun'&&(/^\s+(?:sürəti|istiqaməti|gücü|mərkəzi|sahil|okean)/iu.test(after)||
+      /fırtına|külək|qasırğa|yağıntı|saatda \d+/iu.test(text)))continue;
+   if(stemLow==='zəfər'&&(/^\s+nəticələn/iu.test(after)||/(?:^|\s)(?:tarixi|böyük|möhtəşəm) $/iu.test(before)))continue;
+  }
   if(!titled&&!vocative&&stemLow==='israil'&&
      (/^\s+(?:nümayəndə|sərhəd|ordusu|dövlət|hökumət|prezident|parlament|ərazisi|paytaxt|baş naziri|xarici işlər)/u.test(after)||
       /(?:^|\s)Fələstin (?:və|ilə) $/u.test(before)||/^\s+(?:və|ilə) Fələstin/u.test(after)))continue;
@@ -505,6 +512,13 @@ function namesIn(text){
   if(!titled&&!vocative&&!pure&&((opening&&!openingNames.has(stemLow))||!wordNames.has(stemLow)||nextTitle))continue;
   const kind=nameClass(parts.stem);
   if(!kind)continue;
+  // A repeated name needs the same identity in every case, and
+  // must leave a slot for the next distinct person.
+  const repeated=found.find(n=>n.stem===parts.stem);
+  if(repeated){
+   found.push({...repeated,...parts,word,index});
+   continue;
+  }
   // Two names of one kind take the two stand-ins; one already in the text is skipped.
   const free=nameStandIns[kind].filter(([az,en])=>!used.has(en)&&!new RegExp('(?:^|[^\\p{L}])(?:'+az+'|'+en+')','u').test(text));
   if(!free.length)continue;
@@ -691,6 +705,7 @@ export function restoreTerms(sourceText,target,source) {
  target=globalThis.SozOutcomeReadings.protectGoal(sourceText,target,source);
  if(source==='az')target=protectRecall(sourceText,target);
  if(source==='en'){
+  target=joinPlaceEndings(sourceText,target);
   target=restoreNationality(sourceText,target);
   // In a quantified group "two out of five cannot ..." reports the
   // subjects' ability. Keep the model's verb and use the same conjugation
@@ -818,7 +833,7 @@ export function restoreTerms(sourceText,target,source) {
   for(const {english,standEn} of placesIn(sourceText))target=target.replace(new RegExp('\\b'+standEn+'\\b','u'),english);
   // Put each first name back where its stand-in came out; a dative name with de- is told.
   for(const {english,standEn,rest} of namesIn(sourceText)){
-   target=target.replace(new RegExp('\\b(?:'+standEn+')\\b','u'),english);
+   target=target.replace(new RegExp('\\b(?:'+standEn+')\\b','gu'),english);
    if(/^gil[əd]/u.test(rest))target=target.replace(new RegExp('\\b((?:to|at|from) )'+english+"\\b(?!['’]s)",'u'),"$1"+english+"'s");
    if(/^y?[aə]$/u.test(rest))target=target.replace(new RegExp('\\b(?:said|says|say) (?:to )?'+english+'\\b','u'),m=>m.replace(/\b(?:said|says|say) (?:to )?/u,w=>({said:'told ',says:'tells ',say:'tell '})[w.split(' ')[0]]));
   }
@@ -1098,13 +1113,26 @@ function literalValue(match) {
  }
  return value;
 }
+// Hide periods from the sentence segmenter only. Preserve the original
+// spelling and code-unit offsets sent to the pack, including after URLs.
+const titlePeriod=/(?<![\p{L}\p{N}])(?:Mr|Mrs|Ms|Dr|Prof|Rev|Gen|Sgt|Lt|Capt|Mt|St|prof|dos|akad)\.(?=[ \t]+\p{Lu}(?:\p{L}|\.\s))/gu;
+const initialGroup=/(?<![\p{L}\p{N}])(?:\p{Lu}\.[ \t]*){1,5}\p{Lu}\.(?=[ \t]+\p{Lu}\p{Ll})/gu;
+const newSentence=/^[ \t]+(?:I|It|He|She|They|We|You|This|That|These|Those|Then|The|Now|But|And|Next|Today|Tomorrow|Yesterday|There|Mən|Sən|Biz|Siz|Onlar|Sonra|İndi|Bu|Amma|Sabah|Dünən)(?!\p{L})/u;
+function nameBoundary(match,index,text){
+ const rest=text.slice(index+match.length);
+ if(newSentence.test(rest))return match;
+ // St. can end a street address as well as begin a place name.
+ if(match==='St.'&&/(?:^|\s)\d+[A-Za-z]? (?:\p{Lu}[\p{L}’-]* ){1,4}$/u.test(text.slice(0,index)))return match;
+ return match.replaceAll('.','x');
+}
 export function sentenceBoundaries(text) {
  // Segmenters treat a URL's query separator like the end of a question.
  // Keep offsets in UTF-16 code units so they also work after emoji.
  return text.replace(literalPattern,(match,prefix,code)=>{
   const value=code||literalValue(match);
   return code?prefix+'x'.repeat(code.length):'x'.repeat(value.length)+match.slice(value.length);
- });
+ }).replace(titlePeriod,nameBoundary).replace(initialGroup,nameBoundary)
+   .replace(/(?<![\p{L}\p{N}])No\.(?=[ \t]+\d)/gu,'Nox');
 }
 export function protectLiterals(input,answer) {
  const literals=[];

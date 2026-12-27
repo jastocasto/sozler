@@ -72,6 +72,13 @@ const assert=require('node:assert/strict');
    count+=2;
   }
  }
+ assert.equal(restore('She walked home alone.','O, evdə tək getdi.','en'),'O, evə tək piyada getdi.');
+ assert.equal(restore('They walked to the park in the rain.','Yağışda parka tərəf getdilər.','en'),'Yağışda parka piyada getdilər.');
+ assert.equal(restore('I drove to the airport.','Hava limanında getdim.','en'),'Hava limanına maşınla getdim.');
+ assert.equal(restore('We cycled to class together.','Dərsə birlikdə getdik.','en'),'Dərsə birlikdə velosipedlə getdik.');
+ assert.equal(restore('We did not walk to work.','İşdə getmədik.','en'),'İşə piyada getmədik.');
+ assert.equal(restore('She walked home and I left.','O, evdə tək getdi.','en'),'O, evdə tək getdi.');
+ assert.equal(restore('I walked to the office.','Ofisdə oturub gözlədim.','en'),'Ofisdə oturub gözlədim.');
  assert.equal(restore('Tom walked home alone.','Tom evə tək getdi.','en'),'Tom evə tək piyada getdi.');
  assert.equal(restore('He drove to school, then walked home.','O, məktəbə getdi, sonra evə getdi.','en'),'O, məktəbə maşınla getdi, sonra evə piyada getdi.');
  assert.equal(restore('Niyə evə piyada getdin?','Why did you go home?','az'),'Why did you walk home?');

@@ -1,7 +1,7 @@
 // A fluent complete sentence may still have lost a city, or even substituted
 // a different country. Check only explicit place readings, and use the same
 // vowel harmony and direction forms as the travel lesson.
-import {locationForms} from './location-readings.js?v=333a6b053ddf98c4';
+import {locationForms} from './location-readings.js?v=daa3dd3c9e4b5dbc';
 import * as conjugation from '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 const {harmony}=globalThis.ConjugationEngine||conjugation.default;
 const aliases=new Map([
@@ -29,11 +29,33 @@ for(const form of locationForms){
   local:form.at+'k'+(form.at.endsWith('a')?'ı':'i')};
  places.set(az,place);
  for(const role of ['az','to','from','at','of','object','local'])unique(azIndex,place[role],{place,role});
- unique(enIndex,en.replace(/^the /u,''),{place});
+ if(az!=='Qüds')unique(enIndex,en.replace(/^the /u,''),{place});
 }
-export function declinedPlace(word){
+// For disambiguation, a country or region can be a modifier, a
+// possessor, or part of a longer title. No new translation is inferred.
+// Keep ambiguous skipped entries out of automatic route retries.
+const geography=new Set(locationForms.map(p=>p.az));
+const geoNoun=/^\s+(?:əyaləti|rayonu|kəndi|respublikası|ərazisi|sahili|dağı|səhrası|paytaxtı|sərhədi|ordusu|hökuməti|krallığı|muzeyi|universiteti|beynəlxalq hava limanı)/iu;
+const geoPrefix=/(?:^|\s)(?:şimali|cənubi|şərqi|qərbi|mərkəzi|qədim|şimali-qərbi|cənub-şərqi) $/iu;
+const sharedNames=new Set(['Viktoriya','Alberta','Virciniya','Mədinə','Qafqaz','İsrail','Riyad','Afina','İndiana','Asiya','Florida','Misir']);
+export function geographicUse(word,stem,before,after){
  const ref=azIndex.get(word);
- return !!ref&&['from','to','at','local'].includes(ref.role);
+ const place=ref?.place.az||stem;
+ // Clear geographic classifiers are useful for out-of-list rivers,
+ // islands and settlements too. A simple locative (şəhərdə) is not one.
+ if(/^\s+(?:çayı|gölü|dənizi|okeanı|adası|şəhəri|ştatı|vilayəti|körfəzi|yarımadası)(?:n\p{L}*)?(?!\p{L})/iu.test(after))return true;
+ if(/(?:^|\s)(?:Santa|San|Nyu) $/u.test(before))return true;
+ if(!geography.has(place))return false;
+ if(geoNoun.test(after)||geoPrefix.test(before))return true;
+ if(!ref)return false;
+ // A place can double as a first name. Check the role before shielding
+ // a recipient, speaker or family name from the usual name handling.
+ if(sharedNames.has(place)){
+  if(/^\s+\p{Lu}\p{Ll}+(?:ov|ova|yev|yeva|zadə)(?!\p{L})/u.test(after))return false;
+  if(/^\s+(?:zəng|məktub|mesaj|kömək|salam|görüş|danış|soruş|yazdı|oxudu|çalış|işlə|gördü|dedi|deyir|gülür|otur|ayağa|oyna)/iu.test(after))return false;
+  if(ref.role==='az'&&/^\s+(?:gəl|get|ged|qaç)/iu.test(after))return false;
+ }
+ return true;
 }
 const protectedText=/[“”"«»\x60@#<>]|(?:https?:|www\.)|\p{L}+-\d|[\r\n]|[.!?…]\s+\p{Lu}/u;
 const termPattern=/[\p{Lu}][\p{L}\p{M}]*(?:-[\p{L}\p{M}]+)*/gu;
@@ -46,6 +68,10 @@ function hasWord(text,word){
  }
  return false;
 }
+function indexedWord(rest,index){
+ const pair=/^\p{Lu}[\p{L}-]+ (?:\p{Lu}[\p{L}-]+|ştatı\p{L}*)/u.exec(rest)?.[0];
+ return pair&&index.has(pair)?pair:/^\p{Lu}[\p{L}-]*/u.exec(rest)?.[0];
+}
 function references(text,lang){
  const az=lang==='az',index=az?azIndex:enIndex;
  const result=[];
@@ -54,8 +80,7 @@ function references(text,lang){
   const start=m.index;
   if(start<end||start&&/[\p{L}\p{M}\d'-]/u.test(text[start-1]))continue;
   const rest=text.slice(start);
-  const pair=/^\p{Lu}\p{L}+ \p{Lu}\p{L}+/u.exec(rest)?.[0];
-  const word=pair&&index.has(pair)?pair:m[0];
+  const word=indexedWord(rest,index);
   const match=index.get(word);
   if(!match)continue;
   end=start+word.length;
@@ -65,11 +90,12 @@ function references(text,lang){
   const governed=az?['at','from','to','local'].includes(match.role):!!direction;
   // Londondan Parisə contains two adjacent declined names. Neither
   // is part of a title such as London Bridge or West Virginia.
-  const next=az&&match.role==='from'&&azIndex.get(/^ ([\p{L}-]+)/u.exec(after)?.[1]);
+  const next=az&&match.role==='from'&&after.startsWith(' ')&&azIndex.get(indexedWord(after.slice(1),azIndex));
   const precedesDestination=next?.role==='to';
   const bareCountry=az&&match.role==='az'&&adjectives.has(word);
   const named=beforeName.test(before);
-  const eligible=(governed||bareCountry)&&!named&&(precedesDestination||!/^ \p{Lu}|^ (?:xanım|bəy|müəllim|Universiteti|şirkəti|University|State|City|Street|River)(?!\p{L})/u.test(after));
+  const personal=az&&sharedNames.has(match.place.az)&&!geographicUse(word,match.place.az,before,after);
+  const eligible=(governed||bareCountry)&&!named&&!personal&&(precedesDestination||!/^ \p{Lu}|^ (?:xanım|bəy|müəllim|Universiteti|şirkəti|University|State|City|Street|River)(?!\p{L})/u.test(after));
   const article=!az&&match.place.en.startsWith('the ')&&/the $/iu.test(before);
   result.push({...match,start:article?start-4:start,end,eligible,direction});
  }
@@ -79,7 +105,10 @@ export function hasLocation(text,lang){
  return !protectedText.test(text)&&references(text,lang).some(m=>m.eligible);
 }
 function targetForms(place,src){
- if(src==='en')return ['az','at','from','to','of','object','local'].map(key=>place[key]);
+ if(src==='en'){
+  const forms=place.az==='Yerusəlim'?[place,places.get('Qüds')]:[place];
+  return forms.flatMap(p=>['az','at','from','to','of','object','local'].map(key=>p[key]));
+ }
  const name=place.en.replace(/^the /u,'');
  const plain=name.normalize('NFD').replace(/\p{M}/gu,'');
  return [name,...(aliases.get(place.az)||[]),...(name===plain?[]:[plain])];
@@ -102,6 +131,21 @@ function roleMatches(mention,hit,src){
  if(mention.role==='from')return direction==='from';
  if(mention.role==='to')return ['to','into','toward','towards'].includes(direction);
  return !direction||!['from','to','toward','towards'].includes(direction);
+}
+// A decoder sometimes quotes a bare place and appends the case
+// outside the quotes. Join only an exact, already correct surface form
+// licensed by a matching source preposition. Never remove a user's quotes.
+export function joinPlaceEndings(input,answer){
+ if(!/["”»]\p{Ll}/u.test(answer)||protectedText.test(input))return answer;
+ const mentions=references(input,'en').filter(m=>m.eligible&&/^(?:in|inside|to|into|from)$/u.test(m.direction));
+ if(!mentions.length)return answer;
+ return answer.replace(/(?<![\p{L}\p{N}])(["“«])(\p{Lu}[\p{L}-]*(?: [\p{L}-]+){0,2})(["”»])(\p{Ll}{1,5})(?![\p{L}\p{M}])/gu,
+  (whole,open,base,close,ending)=>{
+   if(!['""','“”','«»'].includes(open+close))return whole;
+   const form=azIndex.get(base+ending);
+   if(!form||form.place.az!==base)return whole;
+   return mentions.some(m=>m.place===form.place&&roleMatches(m,form,'en'))?base+ending:whole;
+  });
 }
 const carriers=['Berlin','London','Madrid','Kanada','Paris','Almaniya','Vyana'];
 function substitute(source,changes){

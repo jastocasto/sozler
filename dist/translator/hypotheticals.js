@@ -2,9 +2,9 @@
 // past ending in Azerbaijani. Resolve the construction before the tense.
 import '../reading-matches.js?v=2c73a8da3b9bb9c6';
 import {verbs,english,initial,lower} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
-import {forms} from './concessions.js?v=a18f6ff1d0c38b9d';
-import {personal,activities,recipients} from './reasons.js?v=90d141bfa40c751e';
-import {journeyDestinations} from './journeys.js?v=3874e0ac1579b7b6';
+import {forms} from './concessions.js?v=314789423a4f2e45';
+import {personal,activities,recipients} from './reasons.js?v=760b4ec53063d1c1';
+import {journeyDestinations} from './journeys.js?v=1492aba03007c9d8';
 
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...words)=>words.filter(Boolean).join(' ');

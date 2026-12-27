@@ -380,9 +380,13 @@ export function journeyDestinations(){return destinations.entries()}
 const englishDestinations=new Map([...destinations].map(([az,en])=>[en,az]));
 englishDestinations.set('to the store','mağazaya');
 englishDestinations.set('to the city centre','şəhərin mərkəzinə');
-const enSteps=new RegExp('\\b(walk(?:s|ed|ing)?|driv(?:e|es|ing)|drove|cycl(?:e|es|ing)|bik(?:e|es|ing)) (?:back )?(?:from (?:the )?[a-z]{2,24} )?('+
+const enSteps=new RegExp('\\b(walk(?:s|ed|ing)?|driv(?:e|es|ing)|drove|cycl(?:e|es|ed|ing)|bik(?:e|es|ed|ing)) (?:back )?(?:from (?:the )?[a-z]{2,24} )?('+
  [...englishDestinations.keys()].map(d=>d.replace('to the ','to (?:the|a) ')).join('|')+')\\b(?![-’\x27]| (?:office|page|team|from home|harder|together on|out|on a|for a living)\\b)','giu');
 const azSteps=new RegExp('(?<!\\p{L})('+[...destinations.keys()].join('|')+') (piyada|maşınla|avtobusla|velosipedlə|qatarla|taksi ilə|metro ilə) '+azMovement+'(?!\\p{L})','gu');
+// The locative is the ablative minus its final n, including possessor
+// compounds (hava limanından → hava limanında). Only an explicit route
+// licenses turning this into a destination (hava limanına).
+const locatives=new Map(ordinary.map(([,to,from])=>[to,from.slice(0,-1)]));
 const travelTerms=/\b(?:by (?:bus|bike|bicycle|car|train|taxi|metro)|on foot|walk\w*|driv\w*|drove|cycl\w*|bik\w*)\b/iu;
 const how={piyada:'on foot',maşınla:'by car',avtobusla:'by bus',velosipedlə:'by bike',qatarla:'by train','taksi ilə':'by taxi','metro ilə':'by metro'};
 const modesAz=/(?:^|\s)(?:piyada|ayaqla|maşınla|avtomobillə|velosipedlə|sür\p{L}*|qatarla|avtobusla|metro ilə|taksi ilə|velosiped ilə)(?!\p{L})/iu;
@@ -399,14 +403,27 @@ export function restoreJourneyMode(input,answer,lang){
    const to=englishDestinations.get(route.toLowerCase().replace(/^to a /u,'to the '));
    if(!to||used.has(to)||input.toLowerCase().split(route.toLowerCase()).length!==2)return answer;
    used.add(to);
-   const matches=[...target.matchAll(new RegExp('(?<!\\p{L})'+to+' (?:tək )?(?='+azMovement+'(?!\\p{L}))','gu'))];
+   // When the pack supplied “at” or “towards” for a destination,
+   // require a single final movement with no competing clause.
+   const direct=trips.length===1&&!/[,;:\n]|\b(?:and|but|while|before|after|towards?|via)\b/iu.test(input)&&
+    !/[;:\n]|[.!?]\s|\s(?:və|amma|sonra|lakin)\s/u.test(target);
+   const place=direct?'(?:'+to+'|'+locatives.get(to)+')':to;
+   const exact=new RegExp('(?<!\\p{L})('+to+') ((?:tək |təkbaşına |birlikdə )?)(?='+azMovement+'(?!\\p{L}))','gu');
+   let matches=[...target.matchAll(exact)];
+   if(!matches.length&&direct){
+    const loose=new RegExp('(?<!\\p{L})('+place+') (?:tərəf |doğru )?((?:tək |təkbaşına |birlikdə )?)(?='+azMovement+'[.!?…]*\\s*$)','gu');
+    matches=[...target.matchAll(loose)];
+   }
    if(matches.length!==1)return answer;
-   const index=matches[0].index+matches[0][0].length;
+   const [{index,0:span,1:found,2:modifier}]=matches;
+   if(direct&&[...target.matchAll(new RegExp('(?<!\\p{L})'+place+'(?!\\p{L})','gu'))].length!==1)return answer;
    const mode=/^walk/iu.test(verb)?'piyada':/^dr/iu.test(verb)?'maşınla':'velosipedlə';
-   edits.push({index,mode});
+   const stem=answer.slice(index,index+found.length);
+   const destination=found===to?stem:/^\p{Lu}/u.test(stem)?to[0].toLocaleUpperCase('az')+to.slice(1):to;
+   edits.push({index,length:span.length,phrase:destination+' '+modifier+mode+' '});
   }
-  for(const {index,mode} of edits.sort((a,b)=>b.index-a.index)){
-   answer=answer.slice(0,index)+mode+' '+answer.slice(index);
+  for(const {index,length,phrase} of edits.sort((a,b)=>b.index-a.index)){
+   answer=answer.slice(0,index)+phrase+answer.slice(index+length);
   }
   return answer;
  }

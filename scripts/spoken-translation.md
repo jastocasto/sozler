@@ -2387,3 +2387,123 @@ the path and method suites on the rebuilt files. The path check
 exposed the connector mismatch above. One API request failed
 while assets were being rebuilt and passed on the finished build.
 The offline download, update, personal save and study tests passed.
+
+## Places, people and multiword routes
+
+The Azerbaijani input step protected the names of people by temporarily
+substituting common names familiar to the language pack. The same step
+could turn a city or a country into a person. In a sentence about
+meeting in central Athens, the old build produced “the center of Annan.”
+The input step now checks the complete declined name and cues such as
+geographic modifiers, rivers, cities, holidays and storms. A form of
+address, a surname or a phone call still supports the personal reading
+of names such as İsrail. Repeated references to one person share a single
+placeholder, leaving room for another name.
+
+The route grammar now recognizes 529 place entries, up from 445.
+Regional spellings include selected [Unicode CLDR 47 subdivisions](https://github.com/unicode-org/cldr/tree/release-47/common/subdivisions)
+in Azerbaijani and English, with the existing Unicode license. A route
+can have more than one word on either side. It must have an unambiguous
+split, matching cases and complete coverage of the source. For example,
+“Şimali Karolinadan Qərbi Virciniyaya getdik” means “We went from North
+Carolina to West Virginia.” Men ştatı keeps the state of Maine distinct
+from mən typed as men. Both Qüds and Yerusəlim translate as Jerusalem.
+
+### Development checks against fe2702ab3
+
+The same new prompts ran locally in Chromium with requests to other
+origins blocked. They check referents and key parts of the meaning.
+The English set includes the US state of Georgia and the country.
+These checks exercise the change directly. They cannot estimate its
+benefit on unrelated text.
+
+| Focused browser prompts | Previous | Updated |
+| --- | ---: | ---: |
+| AZ → EN | 14/24 | 24/24 |
+| EN → AZ | 23/24 | 24/24 |
+
+Run `node scripts/evaluate_translation_geography.cjs <local-origin> <chromium-path>`.
+The separate `node tests/translation-geography.cjs` check puts every
+indexed place in both grammatical roles across 529 routes in each
+direction. It also exercises keyboard spelling, partial routes,
+personal names, case agreement and unsupported inputs.
+
+During development, a newly recognized region exposed a sentence break
+between *St.* and the rest of a place name. The same issue affects
+initials such as *M. Ə. Rəsulzadə*. The segmenter now gets a copy of
+the text with just the relevant periods masked. The translator gets
+the original characters. Checks cover addresses, titles, line breaks
+and multi-period abbreviations. A model-added quote around a place
+can also split its Azerbaijani ending. A repair requires a matching
+source preposition, a known name and a fully inflected destination,
+origin or location. Quoted input is excluded.
+
+The English motion check found two cases where the translation dropped
+the mode. When a single trip clearly indicates movement to a known
+destination, the translation can now recover both direction and mode,
+including *evə tək piyada getdi*. The checks include a second person
+or clause, a mismatched destination, negation and the past forms
+*cycled* and *biked*.
+
+### Development replay
+
+This separate experiment replays cached candidate translations on 997
+general and 374 spoken passages per direction. It runs the current
+translation pipeline with the same initial candidate lists in each
+version and uses the local decoder for new plain-text requests. This is
+an approximation. The harness reuses the original candidate for HTML
+and oversized retries. The end-to-end comparison below runs in Chromium
+with the actual offline packs.
+
+| Direction | Material | Previous chrF++ | Updated chrF++ | Change | Changed translations |
+| --- | --- | ---: | ---: | ---: | ---: |
+| AZ → EN | General | 49.7532 | 49.7988 | +0.0456 | 14 |
+| AZ → EN | Speech | 59.0458 | 59.1648 | +0.1190 | 5 |
+| EN → AZ | General | 43.3643 | 43.3821 | +0.0178 | 3 |
+| EN → AZ | Speech | 54.6840 | 54.6840 | 0 | 0 |
+
+Of 22 changed translations, 16 scored higher by sentence chrF++, five
+lower and one the same. One lower score restored the missing location
+Florida but shortened “governor” to “Gov.” The measure is sensitive to
+wording. A higher score did not guarantee correctness either. One
+translation kept the full name of a naval fleet but called a Japanese
+prefecture a state. Another sentence now uses Mecca correctly but still
+uses the wrong sense of uçmaq for a building collapsing. Applying the
+last two repairs for place endings and travel modes to these replayed
+outputs made no further changes.
+
+### Fixed browser comparison against fe2702ab3
+
+The original 48 passages in each direction, reference translations,
+archived Google translations and evaluation scripts remain unchanged.
+The separate confirmation set stayed unopened. No benchmark passages
+were used to fit the changes.
+
+| Direction | Goal start abed784be | Previous fe2702ab3 | Updated | Change from goal start | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.17 | 52.29 | +0.272 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+The change relative to the previous preview was +0.117 chrF++ into
+English. Only one of 48 outputs changed and it scored higher. The
+paired 95% interval from the goal start runs from −0.46 to +1.09.
+Sixteen passages improved, 15 declined and 17 were unchanged compared
+with that start. All English-to-Azerbaijani outputs in the final run
+were unchanged from the start. Neither direction reached the one-point
+goal.
+
+An intermediate run with other jobs active produced 43.76 into
+Azerbaijani. Five translations differed from the previous preview.
+Worker fallback requests occurred during this period on the shared
+test server. The shared log cannot attribute the score change to any
+individual request. The finished build returned to 43.97.
+A second run of the finished build on an isolated server produced
+byte-identical output files, including all 96 answers. The isolated
+server recorded one request for the fallback worker, so loading that
+worker alone does not explain the earlier variation.
+
+The development checks passed for geography (48/48), travel (48/48),
+places and cases (128/128), acronyms (40/40) and core meanings (38/38).
+The 42 regression suites, the new boundary tests and the worker checks
+passed, including offline updates, private save and vocabulary study.
+The offline package uses the same 1,300 files and grew by 9,561 bytes.

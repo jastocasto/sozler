@@ -1,6 +1,6 @@
 // Travel questions and statements. Identify each place by its grammatical
 // role before rendering anything. No partial matches or guesses from names.
-import {journeyReader} from './journeys.js?v=3874e0ac1579b7b6';
+import {journeyReader} from './journeys.js?v=1492aba03007c9d8';
 import * as conjugation from '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import '../reading-matches.js?v=2c73a8da3b9bb9c6';
 import {worldPlaces} from './world-places.js?v=237a30b784bd60fd';
@@ -15,7 +15,39 @@ const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/\bi'm\b/gu,'i am')
 const subjects=['mən','sən','o','biz','siz','onlar'];
 const actors=['I','you','they','we','you','they'];
 const copulas=['am','are','are','are','are','are'];
+// Selected geographic forms from Unicode CLDR 47, common/subdivisions/{az,en}.xml.
+// Unicode-3.0, see UNICODE-LICENSE.txt. Keep Georgia distinct from the country.
+const regions=[
+ ['Kvinslend','Queensland'],['Tasmaniya','Tasmania'],['Viktoriya','Victoria'],
+ ['Alberta','Alberta'],['Manitoba','Manitoba'],['Nyu-Brunsvik','New Brunswick'],
+ ['Nunavut','Nunavut'],['Ontario','Ontario'],['Kvebek','Quebec'],
+ ['Saskaçevan','Saskatchewan'],['Yukon','Yukon'],['Brandenburq','Brandenburg'],
+ ['Baden-Vürtemberq','Baden-Württemberg'],['Bavariya','Bavaria'],['Hessen','Hesse'],
+ ['Hamburq','Hamburg'],['Reynland-Pfalts','Rhineland-Palatinate'],['Şlezviq-Holşteyn','Schleswig-Holstein'],
+ ['Saarland','Saarland'],['Saksoniya','Saxony'],['Saksoniya-Anhalt','Saxony-Anhalt'],
+ ['Türingiya','Thuringia'],['Alyaska','Alaska'],['Alabama','Alabama'],
+ ['Arkanzas','Arkansas'],['Arizona','Arizona'],['Kaliforniya','California'],
+ ['Kolorado','Colorado'],['Konnektikut','Connecticut'],['Delaver','Delaware'],
+ ['Florida','Florida'],['Havay','Hawaii'],['Ayova','Iowa'],
+ ['Aydaho','Idaho'],['İllinoys','Illinois'],['İndiana','Indiana'],
+ ['Kanzas','Kansas'],['Kentukki','Kentucky'],['Luiziana','Louisiana'],
+ ['Massaçusets','Massachusetts'],['Merilend','Maryland'],['Miçiqan','Michigan'],
+ ['Minnesota','Minnesota'],['Missuri','Missouri'],['Missisipi','Mississippi'],
+ ['Montana','Montana'],['Şimali Karolina','North Carolina'],['Şimali Dakota','North Dakota'],
+ ['Nebraska','Nebraska'],['Nyu Hempşir','New Hampshire'],['Nyu Cersi','New Jersey'],
+ ['Nyu Meksiko','New Mexico'],['Nevada','Nevada'],['Ohayo','Ohio'],
+ ['Oklahoma','Oklahoma'],['Oreqon','Oregon'],['Pensilvaniya','Pennsylvania'],
+ ['Rod-Aylend','Rhode Island'],['Cənubi Karolina','South Carolina'],['Cənubi Dakota','South Dakota'],
+ ['Tennessi','Tennessee'],['Texas','Texas'],['Yuta','Utah'],
+ ['Virciniya','Virginia'],['Vermont','Vermont'],['Viskonsin','Wisconsin'],
+ ['Qərbi Virciniya','West Virginia'],['Vayominq','Wyoming'],
+ ['Corciya ştatı','the state of Georgia'],['Men ştatı','Maine']
+];
 const extras=[
+ ['Məkkə','Mecca'],['Mədinə','Medina'],['Qüds','Jerusalem'],['Dağıstan','Dagestan'],
+ ['Qafqaz','the Caucasus'],['Cənubi Qafqaz','the South Caucasus'],['Şimali Qafqaz','the North Caucasus'],
+ ['Anadolu','Anatolia'],['Mərkəzi Asiya','Central Asia'],['Şimali Amerika','North America'],
+ ['Cənubi Amerika','South America'],['Avropa','Europe'],['Asiya','Asia'],['Afrika','Africa'],
  ['London','London'],['Tbilisi','Tbilisi'],['Berlin','Berlin'],['Paris','Paris'],['Madrid','Madrid'],
  ['Vyana','Vienna'],['Münhen','Munich'],['Tokio','Tokyo'],['Pekin','Beijing'],['Tehran','Tehran'],
  ['İrəvan','Yerevan'],['Cenevrə','Geneva'],['Toronto','Toronto'],['Helsinki','Helsinki'],
@@ -42,7 +74,7 @@ function timeAt(text,lang,atEnd){
  return [null,text];
 }
 
-const places=new Map([...worldPlaces,...azPlaces,...extras]);
+const places=new Map([...worldPlaces,...azPlaces,...regions,...extras]);
 // The CLDR time-zone label Qəza is also the common noun "accident".
 // Keep only the unambiguous double-z spelling for the city.
 places.delete('Qəza');
@@ -55,15 +87,21 @@ function unique(map,key,value){
 }
 for(const [az,en] of places){
  const A=az==='ABŞ'? 'a':verbs.harmony(az).A;
- const stem=az==='ABŞ'?az+'-':az;
- const to=stem+(/[aıouəeiöü]$/u.test(az)?'y':'')+A;
+ // Possessive compounds take a linking n (Men ştatında). Bare Men
+ // would also match the first person pronoun in keyboard spelling.
+ const compound=az.endsWith(' ştatı');
+ const stem=az==='ABŞ'?az+'-':compound?az+'n':az;
+ const to=stem+(!compound&&/[aıouəeiöü]$/u.test(az)?'y':'')+A;
  const place={az,en,to,at:stem+'d'+A,from:stem+'d'+A+'n'};
  locationForms.push(place);
  for(const role of ['to','from','at'])unique(declined,fold(place[role]),{...place,role});
- unique(english,enKey(en),place);
- unique(bare,fold(az),place);
+ // Accept both Azerbaijani names for Jerusalem. Preserve the original
+ // English-to-Azerbaijani choice (Yerusəlim) rather than nulling the key.
+ if(az!=='Qüds')unique(english,enKey(en),place);
+ unique(bare,fold(compound?stem:az),place);
 }
-for(const [alias,key] of [['türkiye','turkey'],['sheki','shaki'],['şəki','shaki'],['sumqayit','sumgait'],['kiev','kyiv'],['the us','the united states'],['the usa','the united states'],['usa','the united states']]){
+for(const [alias,key] of [['georgia state','the state of georgia'],['makkah','mecca'],
+ ['south caucasus','the south caucasus'],['north caucasus','the north caucasus'],['caucasus','the caucasus'],['türkiye','turkey'],['sheki','shaki'],['şəki','shaki'],['sumqayit','sumgait'],['kiev','kyiv'],['the us','the united states'],['the usa','the united states'],['usa','the united states']]){
  if(english.get(key))english.set(alias,english.get(key));
 }
 
@@ -124,17 +162,20 @@ paradigm('köçmək','move','moving','moved');
 paradigm('qayıtmaq','return','returning','returned');
 paradigm('yaşamaq','live','living','lived','at');
 
+// Try a complete place first. A space can separate two parts of a name
+// or an origin and a destination. Never drop an unrecognized route leg.
 function routeAz(key){
- const words=key.split(' ');
- if(!words.length||words.length>2)return;
- const path={};
- for(const w of words){
-  const place=declined.get(w);
-  if(!place||path[place.role]||path.at||place.role==='at'&&words.length>1)return;
-  path[place.role]=place;
+ const single=declined.get(key);
+ if(single)return {[single.role]:single};
+ let match;
+ for(const boundary of key.matchAll(/ /gu)){
+  const from=declined.get(key.slice(0,boundary.index));
+  const to=declined.get(key.slice(boundary.index+1));
+  if(from?.role!=='from'||to?.role!=='to'||from.en===to.en)continue;
+  if(match)return;
+  match={from,to};
  }
- if(path.from&&path.from.az===path.to?.az)return;
- return path;
+ return match;
 }
 function routeEn(key){
  const parts=/^(?:from (.+?) to (.+)|from (.+)|to (.+)|in (.+))$/u.exec(key);
@@ -181,7 +222,7 @@ function stateAz(key,time,asking,subject){
  for(let p=0;p<6;p++){
   if(subject&&subjects[p]!==subject)continue;
   const state=locationState(p,role,place,time,asking,subject);
-  if(fold(state.az.split(' ').at(-1))===key)return state;
+  if(fold(state.az)===join(subject&&fold(subject),time?.key,key))return state;
  }
 }
 const fromQuestions=new Map();
@@ -202,7 +243,9 @@ function localQuestion(place,time,question){
 function azReading(key,ask){
  let subject;
  const [leading,rest]=timeAt(key,'az',false);
- const first=rest.split(' ')[0],id=subjects.findIndex(p=>fold(p)===first);
+ const first=rest.split(' ')[0];
+ // Keyboard folding maps both mən and Men to men.
+ const id=rest.startsWith('men stati')?-1:subjects.findIndex(p=>fold(p)===first);
  if(leading&&id>=0){
   // Preserve the actual token order for the in-place spelling suggestion.
   const row=azReading(join(first,leading.key,rest.slice(first.length+1)),ask);
@@ -215,12 +258,15 @@ function azReading(key,ask){
   return {...q,az:join(subject,q.az),ask:true};
  }
  const [time,body]=timeAt(key,'az',false);
- const n=body.split(' ').length;
- if(n===1)return stateAz(body,time,ask,subject);
+ const state=stateAz(body,time,ask,subject);
+ if(state)return state;
  if(!subject){
-  const [name,...rest]=body.split(' '),place=declined.get(name);
-  const q=localQuestions.find(([az])=>fold(az)===rest.join(' '));
-  if(q&&place?.role==='at')return localQuestion(place,time,q);
+  for(const q of localQuestions){
+   const tail=' '+fold(q[0]);
+   if(!body.endsWith(tail))continue;
+   const place=declined.get(body.slice(0,-tail.length));
+   if(place?.role==='at')return localQuestion(place,time,q);
+  }
  }
  if(!time&&body.startsWith('ne vaxt ')&&!body.slice(8).includes('ne vaxt ')){
   const row=azReading(join(subject&&fold(subject),body.slice(8)),true);
@@ -236,7 +282,7 @@ function azReading(key,ask){
   }
  }
  const words=body.split(' ');
- for(const count of [2,1]){
+ for(let count=Math.min(words.length-1,6);count>0;count--){
   const rest=words.slice(count).join(' ');
   const mode=transport.find(m=>rest.startsWith(m.key+' '));
   const v=verbsAz.get(mode?rest.slice(mode.key.length+1):rest);

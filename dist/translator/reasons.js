@@ -3,8 +3,8 @@
 // gets a separate purpose reading.
 import '../reading-matches.js?v=2c73a8da3b9bb9c6';
 import {verbs,initial,lower} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
-import {conditions,forms,tasks} from './concessions.js?v=a18f6ff1d0c38b9d';
-import {journeyDestinations} from './journeys.js?v=3874e0ac1579b7b6';
+import {conditions,forms,tasks} from './concessions.js?v=314789423a4f2e45';
+import {journeyDestinations} from './journeys.js?v=1492aba03007c9d8';
 const {azKey}=globalThis.SozReadingMatches;
 const az=['mən','sən','o','biz','siz','onlar'];
 const en=['I','you','they','we','you','they'];
