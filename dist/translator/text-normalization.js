@@ -47,6 +47,7 @@ function sentenceCase(text,lang,known=()=>false,weight=()=>-1,kept=()=>false){
  });
 }
 export async function spelling(text,lang){
+ if(lang==='az'&&globalThis.SozAcronyms)text=globalThis.SozAcronyms.canonical(text);
  // A supported complete clause supplies the spelling as well as the reading.
  // Preserve separators, case and punctuation in the suggestion.
  if(lang==='az'){

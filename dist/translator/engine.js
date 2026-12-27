@@ -1,12 +1,13 @@
+import '../acronyms.js?v=14b644b8c831fc4e';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=5752d50a8e473d01';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9d6aa29bf6affd89';
 import {remembered} from './transfer-lexicon.js?v=c9519a4a802bf258';
 import {readMessage,hasConversationalGrammar} from './conversation.js?v=6d476f9f2110765a';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=f0151909e7220408');
-const neural=()=>import('./device.js?v=5febc711dd36bb69');
+const rules=()=>import('./rule-engine.js?v=8077cbf6c0ee8356');
+const neural=()=>import('./device.js?v=3f12b280ee35b2d6');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader
@@ -25,6 +26,8 @@ function validate(text,source){
  if(source!=='en'&&source!=='az')throw new RangeError('Choose English or Azerbaijani.');
 }
 function reading(text,source,reviewed){
+ const term=globalThis.SozAcronyms.translate(text,source);
+ if(term)return {answer:term,method:'rules'};
  const exact=reviewed?.(text,source)||lookup.exactTranslation(text,source);
  // Example memory can have a different pronoun, emphasis or sense. Check
  // the complete construction first, just as we do in the clause translator.
@@ -96,7 +99,7 @@ export async function translateParts(texts,source,progress,beam){
  if(supportsModel()){
   try{
    const normalized=await Promise.all(pending.map(i=>spelling(texts[i],source)));
-   const inputs=source==='az'?normalized.map(nativeCodeSwitch):normalized;
+   const inputs=normalized.map(s=>globalThis.SozAcronyms.expand(source==='az'?nativeCodeSwitch(s):s,source));
    const results=await (await neural()).translateParts(inputs,source,progress,beam);
    pending.forEach((i,j)=>{answers[i]=results[j];});
    return answers;
@@ -108,6 +111,8 @@ export async function translateParts(texts,source,progress,beam){
 }
 export async function translateSelection(text,span,progress){
  validate(text,'az');
+ const term=globalThis.SozAcronyms.translate(text,'az');
+ if(term)return term;
  // Complete two-clause sentences have their own participants. A selection
  // of part of a sentence still needs projection from its surrounding text.
  const matched=readMessage(text,'az');

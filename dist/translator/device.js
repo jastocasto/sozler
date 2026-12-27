@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=5752d50a8e473d01';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9d6aa29bf6affd89';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -81,10 +81,17 @@ async function loadFiles(pack,progress) {
 }
 // This decoder uses fixed tensor offsets and lexical features from a single
 // Mozilla en→az release. A different pack always follows the standard path.
-const rankedPack={
- model:'fcf1f5f36dd586db7078e938252f17ecb90ae6f2d1b28952fc3878738f81336a',
- vocab:'ebe0ebd2e652a03e2f23c2209b8c297930df2c5da9391c4afe7762ec04af899a',
- lex:'6b2f36c13a98c677af7a5f4e0087636fe2af44e004dd142add1ac2207cfa8ad1'
+const rankedPacks={
+ az:{
+  model:'21d16602a6b21738d2f750e918bc369b01d83e3d11d4ad1f9ce0a9c99599f50c',
+  vocab:'9ae0beed517ad39a95b4e1ae95be4ddfdeba8b004139886d40a3a50874e16aa6',
+  lex:'d534a8a29537e2539cac09d23360f27291765a030d424e108b9b0cabaa593672'
+ },
+ en:{
+  model:'fcf1f5f36dd586db7078e938252f17ecb90ae6f2d1b28952fc3878738f81336a',
+  vocab:'ebe0ebd2e652a03e2f23c2209b8c297930df2c5da9391c4afe7762ec04af899a',
+  lex:'6b2f36c13a98c677af7a5f4e0087636fe2af44e004dd142add1ac2207cfa8ad1'
+ }
 };
 // A single unusual sentence must not disable ranking for the rest of
 // the session. Back off after worker failures, then try on the next
@@ -95,11 +102,11 @@ function rankingRecovered(){
 }
 // Rank a short paragraph sentence by sentence. Never let an uncertain
 // boundary split a name, quotation or abbreviation into independent inputs.
-export function rankingSegments(text){
+export function rankingSegments(text,source='en'){
  if(!text.trim()||text.length>480||/[\r\n<>]|https?:\/\//iu.test(text))return null;
  if(!/[.!?…]\s+\S/u.test(text))return [text];
  if(/["“”«»()\[\]\x60@#…]|\.\.|\b(?:[a-z]|mr|mrs|ms|dr|prof|sr|jr|st|mt|rev|gen|vs|no|fig|dept|inc|ltd|etc)\.\s/iu.test(text))return null;
- const units=segments(text,'en',t=>t);
+ const units=segments(text,source,t=>t);
  if(units.length<2||units.length>4||units.join('')!==text)return null;
  for(const [index,unit] of units.entries()){
   if(index>0&&!/^\p{Lu}/u.test(unit))return null;
@@ -109,10 +116,11 @@ export function rankingSegments(text){
  return units;
 }
 function rankedGroups(pack,texts,beam,html){
- if(Date.now()<retryRankingAt||html||beam!==defaultBeam||pack.from!=='en'||pack.to!=='az'||
+ const rankedPack=rankedPacks[pack.from];
+ if(Date.now()<retryRankingAt||html||beam!==defaultBeam||!rankedPack||pack.to!==(pack.from==='az'?'en':'az')||
   !Object.keys(rankedPack).every(k=>pack.files[k]?.expectedSha256Hash===rankedPack[k])||
   texts.reduce((size,t)=>size+t.length,0)>640)return null;
- const groups=texts.map(rankingSegments);
+ const groups=texts.map(text=>rankingSegments(text,pack.from));
  return groups.every(Boolean)&&groups.flat().length<=12?groups:null;
 }
 function reset(reason=Error('Translation worker stopped.')) {
@@ -135,7 +143,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=3cec60af5ed56d78',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=57afbd9d691de38c',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -327,6 +335,47 @@ async function recoverPassage(input,answer,source,progress,beam) {
  const result=recovered.join(' ');
  return (brokenOutput(input,answer)||result.length>answer.length)&&!unusuallyShort(input,result,source)?result:null;
 }
+// A short sentence in the middle can disappear even when a paragraph
+// still looks long enough and ends with the right punctuation. Require an
+// ordered subsequence of complete translations before filling any gaps.
+// A legitimate merger of two sentences will not match this test.
+function sentences(text,lang){
+ if(!text || /[\r\n@#<>"“”«»\x60…]|\.\.|https?:\/\/|(?:^|\s)(?:\p{L}|[Mm]r[s]?|[Mm]s|[Dd]r|[Pp]rof|[Ss]t|[Nn]o|[Vv]s|etc|və s)\.\s|\p{L}\.\p{L}\./u.test(text))return;
+ const parts=segments(text,lang,t=>t);
+ if(parts.length>12||parts.join('')!==text||parts.some(s=>!/[.!?]\s*$/u.test(s)||!/\p{L}/u.test(s)))return;
+ return parts;
+}
+async function restoreSentences(input,answer,source,progress,beam){
+ if(!/[.!?]\s+\p{Lu}/u.test(input))return;
+ const from=sentences(input,source);
+ if(!from||from.length<2||from.some(s=>!(/^\p{Lu}/u.test(s.trim()))))return;
+ const target=source==='az'?'en':'az';
+ const to=sentences(answer,target);
+ if(!to?.length||from.length<=to.length)return;
+ const clean=s=>s.trim().replace(/\s+/gu,' ');
+ const batch=from.map(s=>s.trim());
+ try{
+  const pieces=await infer(batch,source,progress,beam);
+  let next=0;
+  const result=[];
+  for(const [i,piece] of pieces.entries()){
+   if(brokenOutput(batch[i],piece)||unusuallyShort(batch[i],piece,source)||
+      batch[i].at(-1)!==piece.at(-1)||sentences(piece,target)?.length!==1)return;
+   if(next<to.length&&clean(to[next])===clean(piece))next++;
+   else{
+    // Do not introduce a duplicate, invent a quantity, or insert a
+    // source-language echo from a failed isolated translation.
+    const figures=s=>(s.match(/\d+/gu)||[]).sort().join('|');
+    if(to.some(s=>clean(s)===clean(piece))||clean(piece)===clean(batch[i])||
+       figures(batch[i])!==figures(piece))return;
+   }
+   result.push(from[i].replace(batch[i],()=>piece));
+  }
+  if(next===to.length)return result.join('').trim();
+ }catch{ /* A failed optional check cannot discard the original answer. */ }
+}
+
+
 export function translateParts(texts,source,progress=()=>{},beam=defaultBeam) {
  const job = queue.then(async()=>{
   const translated=[];
@@ -340,7 +389,7 @@ export function translateParts(texts,source,progress=()=>{},beam=defaultBeam) {
      // Length alone cannot invalidate an idiomatic translation. Only replace
      // it when separately translating complete units recovers missing text.
      answers[j]=await recoverPassage(input,answers[j],source,progress,beam) || answers[j];
-    }
+    }else answers[j]=await restoreSentences(input,answers[j],source,progress,beam)||answers[j];
    }
    if(suspect.length){
     const retried=await infer(suspect.map(j=>batch[j]),source,progress,beam===1?3:1);
@@ -516,12 +565,15 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=f0151909e7220408');
+   const rules=await import('./rule-engine.js?v=8077cbf6c0ee8356');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);
   }
   const prepared=body && !known && prepare(standard,source,clarify,context.clauseReading,forms,conversation||await construction(standard));
+  if(prepared&&!prepared.frame&&!prepared.reviewPlan&&globalThis.SozAcronyms){
+   prepared.input=globalThis.SozAcronyms.expand(prepared.input,source);
+  }
   const sensePlans=prepared&&context.sensesFor?await context.sensesFor(prepared.input,source):[];
   // Keep ordinary prose together. A quotation, initials, or an ellipsis can
   // look like a sentence break while the model still needs the next clause.
@@ -628,6 +680,29 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
    locations.forEach(({i,plan},j)=>{answers[i]=plan.restore(variants[j])||answers[i];});
   }catch{ /* Preserve the first translation when the optional retry fails. */ }
  }
+ // Optional proper-name checks. Load only for prose with an internal
+ // capital or a full name. Keep all first translations on any error.
+ let conventionalNames;
+ const named=translatedParts.flatMap(({prepared,sensePlans},i)=>
+  !prepared.frame&&!prepared.reviewPlan&&!prepared.intro&&!prepared.question&&!sensePlans?.length&&
+  /\s\p{Lu}\p{Ll}{2,}/u.test(translatedParts[i].body)?[i]:[]);
+ if(named.length){
+  try{
+   const {restoreSpellings,nameRetry}=await import('./named-entities.js?v=a6caa236c46d13a3');
+   conventionalNames=restoreSpellings;
+   const plans=[];
+   for(const i of named){
+    if(inputs[i]!==translatedParts[i].body)continue;
+    const plan=plans.length<3&&nameRetry(inputs[i],answers[i],source);
+    if(plan)plans.push({i,plan});
+   }
+   if(plans.length){
+    const variants=await translateParts(plans.flatMap(r=>r.plan.inputs),source,progress,beam);
+    plans.forEach(({i,plan},k)=>{answers[i]=plan.restore(variants[2*k],variants[2*k+1])||answers[i];});
+   }
+  }catch{ /* The ordinary translations remain usable offline. */ }
+ }
+
  const repairs=[];
  for (let i=0;i<inputs.length;i++) {
   const protection=protectLiterals(inputs[i],answers[i]);
@@ -644,6 +719,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if (!body) return segment;
   let translated=known || finish(body,source,prepared,answers[index++],restoreTerms);
   if(!known&&source==='en'&&context.deadlineWording)translated=context.deadlineWording(body,translated);
+  if(!known&&conventionalNames&&named.includes(index-1))translated=conventionalNames(body,translated,source);
   if(name)translated=context.retainName(translated,name);
   return segment.replace(body,()=>translated);
  }).join('').trim();

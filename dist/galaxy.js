@@ -303,6 +303,17 @@ function createAtlas(data,model,layout){
    points.push({word:node.w,x:Math.round(x+Math.cos(angle)*distance),y:Math.round(y+Math.sin(angle)*distance),z:0,cluster,region,node});
   }
  }
+ // A new initialism belongs in its subject area, e.g. VÖEN next to vergi.
+ // Place it in the cluster before the active world layout spaces the points.
+ if(model.acronyms?.length){
+  const anchors=new Map(points.map(p=>[p.node,p]));
+  for(const node of model.acronyms){
+   const p=model.adjacency.get(node.id).map(x=>anchors.get(x.node)).find(Boolean);
+   if(!p)throw Error('Missing topic for '+node.w);
+   const angle=hash(node.w)*goldenAngle;
+   points.push({...p,node,word:node.w,x:p.x+Math.cos(angle)*74,y:p.y+Math.sin(angle)*74});
+  }
+ }
  const placeNames=layout?.(regions,clusters,points);
  // Counts describe the words actually on this map (a model without the spelling layer has fewer).
  const names=addNamesRegion(regions,clusters,points,model.nameMembers,placeNames);

@@ -1,3 +1,4 @@
+import '../acronyms.js?v=14b644b8c831fc4e';
 import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
 import {locationReading} from './location-readings.js?v=333a6b053ddf98c4';
 // Static resources only. Each successful rule accounts for its entire source span.
@@ -5,7 +6,7 @@ import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
 import * as context from './context.js?v=a46bb058e27c9a7f';
 import {exampleReading} from './example-transfer.js?v=5ac9ccc25a9eae90';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=5752d50a8e473d01';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=9d6aa29bf6affd89';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=c9519a4a802bf258';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=c2d50b7b79083332';
@@ -48,6 +49,8 @@ async function frameFor(s,lang,conversation){
 const joins={en:{but:'amma',because:'çünki',and:'və',or:'yaxud',so:'ona görə də'},az:{amma:'but',lakin:'but',çünki:'because',və:'and',yaxud:'or',ona_görə_də:'so'}};
 async function clause(text,lang,reviewed,depth=0,joinClauses=true){
  if(depth>8)return null;
+ const term=globalThis.SozAcronyms.translate(text,lang);
+ if(term)return term;
  const end=text.match(/[.!?…]+$/u)?.[0]||'',body=end?text.slice(0,-end.length).trim():text.trim();
  if(!body)return text;
  const known=exact(text,lang,reviewed);if(known)return keepEnd(known,end);
@@ -155,6 +158,8 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
 // still render complete clauses on either side, retaining the original line layout.
 async function cover(original,lang,reviewed){
  if(!original.trim())return understood(original);
+ const term=globalThis.SozAcronyms.translate(original,lang);
+ if(term)return understood(term);
  const opening=lang==='az'&&/^bir d[əe],[ \t]+/iu.exec(original);
  if(opening){
   const rest=await cover(original.slice(opening[0].length),lang,reviewed);
@@ -237,6 +242,8 @@ export async function translateParts(texts,source,progress){
 }
 export async function translateSelection(text,span,progress){
  validate(text,'az');
+ const term=globalThis.SozAcronyms.translate(text,'az');
+ if(term)return term;
  if(span&&text.trim()&&lookup.characterCount((span.before||'')+text+(span.after||''))<=lookup.maxLength){
   const full=(span.before||'')+text+(span.after||''),start=(span.before||'').length;
   const plans=(await context.sensesFor(full,'az')).filter(p=>p.token.start>=start&&p.token.end<=start+text.length);

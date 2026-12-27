@@ -325,7 +325,7 @@ const usageLabels={
  'habelə':'written','sözügedən':'written','müvafiq':'formal','müvafiq olaraq':'formal','qüvvəyə minmək':'formal'
 };
 function registerLabel(node){return registers[node.definitionRegister]||registers[usageLabels[node.w]]||'';}
-function partOfSpeech(node){return posNames[node.bilingualSenses?.[0]?.pos]||(node.orthographyPage&&node.pos==='word'?'orfoqrafiya':posNames[node.pos]||node.pos);}
+function partOfSpeech(node){if(node.acronym)return 'qısaltma';return posNames[node.bilingualSenses?.[0]?.pos]||(node.orthographyPage&&node.pos==='word'?'orfoqrafiya':posNames[node.pos]||node.pos);}
 function describeWord(node,byWord){
  const base=node.base?byWord.get(node.base):null,form=forms[node.form],meaning=root.WordWeb?.meaningText??(text=>text);
  let definition=meaning(node.az)||'';

@@ -75,6 +75,24 @@ const {createHash}=require('node:crypto');
  forced.push('Anna «Привет» dedi.');
  assert.deepEqual(await engine.translateParts(['Anna said «Привет».'],'en'),['Anna «Привет» dedi.']);
 
+
+ // Short independent sentences can disappear without tripping a length
+ // threshold. Restore one only when the rest agrees in the original order.
+ const article='My older brother opened the front door. Wait! Our guests were carrying a heavy bag.';
+ const begin='Böyük qardaşım giriş qapısını açdı.',end='Qonaqlarımız ağır çanta daşıyırdılar.';
+ const omitted=begin+' '+end;
+ forced.push(omitted,begin,'Gözlə!',end);
+ assert.deepEqual(await engine.translateParts([article],'en'),[begin+' Gözlə! '+end]);
+ for(const bad of ['Wait!','Gözlə.','Gözlə 2!']){
+  forced.push(omitted,begin,bad,end);
+  assert.deepEqual(await engine.translateParts([article],'en'),[omitted]);
+ }
+ // A valid combined translation must not be overwritten by a retry.
+ const merged='Böyük qardaşım qapını açıb gözlədi. Qonaqlarımız ağır çanta daşıyırdılar.';
+ forced.push(merged,begin,'Gözlə!',end);
+ assert.deepEqual(await engine.translateParts([article],'en'),[merged]);
+ assert.equal(forced.length,0);
+
  // Exercise the same entry point as the two editing fields, including a fresh
  // failed download, retry, and loss of just one paragraph during decoding.
  const page=await import('../dist/translator/engine.js');

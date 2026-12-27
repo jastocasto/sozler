@@ -4,7 +4,7 @@
 const {interpret,maxLength,characterCount,key} = root.SozSentenceLookup;
 // ES module loaders remember failed URLs for the life of a page. Share each
 // successful load, and give a failed load a fresh URL on recovery.
-const runtimeFiles={normalization:'./translator/text-normalization.js?v=5752d50a8e473d01',context:'./translator/context.js?v=a46bb058e27c9a7f',engine:'./translator/engine.js?v=28475ce9788e5ac3',register:'./translator/register.js?v=c65a441649518f69'};
+const runtimeFiles={normalization:'./translator/text-normalization.js?v=9d6aa29bf6affd89',context:'./translator/context.js?v=a46bb058e27c9a7f',engine:'./translator/engine.js?v=104657f20417d05c',register:'./translator/register.js?v=c65a441649518f69'};
 const modules=new Map(),attempts=new Map();
 function loadRuntime(name){
  if(modules.has(name))return modules.get(name);
@@ -365,6 +365,14 @@ function mount({host,model,analyze,navigate,openWord}) {
   const text=root.SozSentenceLookup.captionText(input).trim(),result=interpret(text,source);
   if(!result){unfinished=false;status.textContent='';return;}
   const job={id,text,result,original:root.SozSentenceLookup.captionText(input)};
+  // A recognized form label does not need the large dictionary, a
+  // language pack or a second guess from the chat spelling pass.
+  const acronym=root.SozAcronyms?.translate(text,source);
+  if(acronym){
+   const fixed=source==='az'?root.SozAcronyms.canonical(text):text;
+   if(fixed!==text)spelling.replaceChildren(el('span','interpret-variant-label','Yazılış təklifi '),fixed);
+   complete(job,acronym);return;
+  }
   const reviewedWhole=result.complete&&!/[\r\n]/u.test(text);
   if(reviewedWhole){
    complete(job,result.translation);
@@ -471,6 +479,8 @@ function mount({host,model,analyze,navigate,openWord}) {
   }
   const result=interpret(text);
   let lang=result?.source || 'en';
+  if(root.SozAcronyms?.translate(text,'az'))lang='az';
+  else if(root.SozAcronyms?.translate(text,'en'))lang='en';
   if(result?.overLimit){lang=/[əğıöüşç]/iu.test(text)?'az':'en';fields[lang].value=text;edit(lang,false,true);return;}
   if(lang==='en' && !result?.complete && !result?.parts.some(part=>part.entry)){
    const tokens=text.toLocaleLowerCase('az').match(/[\p{L}]+/gu)||[];

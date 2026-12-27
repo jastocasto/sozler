@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{boot}=require('./galaxy-harness.cjs');
 const {headwords:lexiconHeadwords}=require('../dist/word-count.json');
 const h=boot({reduced:true}),{window,$,input,runFrames,pointer,counts,frames,captures}=h,inspect=()=>window.SozApp.inspect(),click=id=>$(id).click();
-const headwords=lexiconHeadwords+[...h.model.nameMembers.values()].filter(node=>node.nameOnly).length;
+const headwords=lexiconHeadwords+h.model.acronyms.length+[...h.model.nameMembers.values()].filter(node=>node.nameOnly).length;
 function separated(){const ps=inspect().particles;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)assert(Math.hypot(ps[i].x-ps[j].x,ps[i].y-ps[j].y)>=ps[i].r+ps[j].r-1e-3,ps[i].word+' overlaps '+ps[j].word);}
 assert.equal(inspect().points,headwords);assert.equal(inspect().visible,headwords);assert.equal(inspect().view,'universe');assert.equal(inspect().particles.length,0);assert($('mapLoading').hidden);assert($('sheetExtra').hidden);assert.equal($('meaningWord').textContent,'gözəl');assert(!$('relativeButton')&&!$('exploreTab')&&!$('pauseButton'));assert.equal($('regionDirectory').children.length,window.WORD_GALAXY_DATA.regions.length+1);
 const coordinates=JSON.stringify(window.WORD_GALAXY_DATA.points);

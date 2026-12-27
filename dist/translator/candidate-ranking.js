@@ -1,4 +1,4 @@
-// One-pack lightweight ranker. Do not read any text except the source
+// Lightweight candidate selection. Do not read any text except the source
 // sentence and the predictions from this sentence's beam.
 function counter(values){
  const c=new Map();
@@ -107,4 +107,26 @@ export function preferDetails(text,options,{best,scores}){
   if((next===-1||scores[i]>scores[next])&&matches(option))next=i;
  }
  return next<0?best:next;
+}
+
+// English candidates from the Azerbaijani model. Prefer a complete reading
+// close to the other high-probability translations of this same sentence.
+// No reference translations or other requests are available in the worker.
+export function englishConsensus(source,options){
+ const grams=options.map(s=>{
+  const letters=Array.from(s.toLowerCase().replace(/\s/gu,''));
+  return [2,4,6].map(n=>chars(letters,n));
+ });
+ const numbers=figures(source);
+ const eligible=options.map(s=>(!numbers||figures(s)===numbers)&&(!/[.!?]$/u.test(source)||s.endsWith(source.at(-1))));
+ let best=0,high=-Infinity;
+ for(const [i,a] of grams.entries()){
+  if(!eligible[i])continue;
+  let score=0;
+  for(const [j,b] of grams.entries()){
+   if(eligible[j])score+=sum(a.map((g,k)=>f1(g,b[k])))/Math.sqrt(j+1);
+  }
+  if(score>high){high=score;best=i;}
+ }
+ return best;
 }
