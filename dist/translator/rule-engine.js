@@ -1,10 +1,11 @@
+import {directSpeech} from './direct-speech.js?v=d369fa9b4d53fdb0';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import {predicateReading} from './predicates.js?v=184cf6ed4f30c0c4';
 import {locationReading} from './location-readings.js?v=333a6b053ddf98c4';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=30c8b1c74f50082d';
+import * as context from './context.js?v=4e5929fb80ff3a5f';
 import {exampleReading} from './example-transfer.js?v=abddec6ff024377b';
 import {spelling,nativeCodeSwitch} from './text-normalization.js?v=500daf73c3c1553d';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
@@ -217,6 +218,11 @@ async function cover(original,lang,reviewed){
 }
 export async function translateDetailed(text,source,progress=()=>{},reviewed){
  validate(text,source);
+ const speech=directSpeech(text,source);
+ if(speech){
+  const result=await translateDetailed(speech.body,source,progress,reviewed);
+  return {...result,text:text.replace(text.trim(),()=>speech.render(result.text))};
+ }
  const parts=[];
  for(const span of context.messageSpans(text,source)){
   if(span.literal!==undefined){parts.push(understood(span.literal));continue;}

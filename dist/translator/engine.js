@@ -1,3 +1,4 @@
+import {directSpeech} from './direct-speech.js?v=d369fa9b4d53fdb0';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
@@ -6,8 +7,8 @@ import {remembered} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
 import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=19f39d93b39ffa31';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=1b3eff2f9638ead2');
-const neural=()=>import('./device.js?v=bb9fc5bc2e3700ee');
+const rules=()=>import('./rule-engine.js?v=07708c4d77c9b5d6');
+const neural=()=>import('./device.js?v=49618549d17f74e6');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader
@@ -51,7 +52,11 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
  }
  for(const line of text.split(/([\r\n]+)/u)){
   if(!/\p{L}/u.test(line)){parts.push(line);continue;}
-  const body=line.trim();
+  const whole=line.trim();
+  const speech=directSpeech(whole,source);
+  const body=speech?.body??whole;
+  const checked=speech&&reviewed?.(whole,source);
+  if(checked){parts.push(line.replace(whole,()=>checked));methods.add('reviewed');continue;}
   let {answer,method}=reading(body,source,reviewed);
   if(!answer){
    answer=await actionAnswer(body,source);
@@ -78,7 +83,7 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
    answer=fallback.text;unresolved.push(...fallback.unresolved);
    fallbackReason=unavailable||fallbackReason;method='rules';
   }
-  parts.push(line.replace(body,()=>answer));
+  parts.push(line.replace(whole,()=>speech?speech.render(answer):answer));
   methods.add(method);
  }
  let method='literal';
@@ -95,6 +100,7 @@ export async function translateParts(texts,source,progress,beam){
  const answers=texts.slice(),pending=[];
  for(const [i,text] of texts.entries()){
   if(!/\p{L}/u.test(text))continue;
+  if(directSpeech(text,source)){answers[i]=await translate(text,source,progress,beam);continue;}
   const saved=reading(text,source).answer||await actionAnswer(text,source);
   if(saved)answers[i]=saved;
   else pending.push(i);
@@ -115,6 +121,7 @@ export async function translateParts(texts,source,progress,beam){
 }
 export async function translateSelection(text,span,progress){
  validate(text,'az');
+ if(directSpeech(text,'az'))return translate(text,'az',progress);
  const term=globalThis.SozAcronyms.translate(text,'az');
  if(term)return term;
  // Complete two-clause sentences have their own participants. A selection

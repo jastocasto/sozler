@@ -1,4 +1,4 @@
-import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
+import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 // Keep measured values intact when a compact unit would be decoded as a
 // name or part of a word. Leave identifiers and literal spans untouched.
 const protectedSpan=/(?:https?:\/\/|www\.)\S+|\x60[^\x60]*\x60|[\w.+-]+@[\w.-]+|[#@][\p{L}\d_-]+/giu;

@@ -1,6 +1,6 @@
 // Compare complete alternatives. Never write a new amount into a sentence:
 // if the alternatives all disagree with the source, leave selection alone.
-import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
+import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
 const units=[
  ['%', /^(?:%|per ?cent(?:age)?\b|faiz\p{L}*)/u],

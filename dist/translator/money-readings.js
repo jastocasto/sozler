@@ -1,7 +1,7 @@
 // Manat amounts in everyday payments. In "taksiyə pul verdim" the
 // dative names the expense. With a person it is often just the recipient.
 // Keep those readings distinct and require a match for the whole clause.
-import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
+import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
 const spelling={az:new Map(),en:new Map()};
 for(const [n,pair] of numberNames.entries()){
@@ -58,13 +58,31 @@ const items=[
  ['breakfast','səhər yeməyi','səhər yeməyinə'],['rent','kirayə','kirayəyə'],
  ['the electricity','işıq','işığa'],['the internet','internet','internetə']
 ];
+// A banknote is a denomination, not a decimal amount. Preserve that
+// distinction in both directions, including manatlıq → manatlığı / -a.
+function banknote(raw,lang,have){
+ const match=lang==='en'?/^(?:(?:a|the) )?(.+?)[ -]manat (?:banknote|note|bill)$/u.exec(raw):
+  (have?/^(.+) (?:manatlığa|manatlıq əskinasa)$/u:/^(.+) (?:manatlığı|manatlıq əskinası)$/u).exec(raw);
+ if(!match)return;
+ const n=number(match[1],lang);
+ if(!n||!Number(n)||n.includes('.'))return;
+ const article=/^(?:8|11|18|80)$/u.test(n)?'an':'a';
+ return {az:n+' manatlığ'+(have?'a':'ı'),en:article+' '+n+'-manat note'};
+}
 function change(s,lang){
  const request=lang==='az'?s.match(/^(.+) x[ıi]rdalaya bil[əe]r(?:s[əe]n|si(?:ni)?z)$/u):
-  s.match(/^(?:can|could) you (?:give me change for|break) (.+)$/u);
- const have=lang==='az'?s.match(/^(.+ manata) x[ıi]rdan(?:[ıi]z)? var$/u):
+  s.match(/^(?:can|could) you (?:please )?(?:give me change for|break|change) (.+?)$/u);
+ const have=lang==='az'?s.match(/^(.+) x[ıi]rdan(?:[ıi]z)? var$/u):
   s.match(/^do you have change for (.+)$/u);
  if(!request&&!have)return;
- const price=amount(request?.[1]||(lang==='az'?have[1].slice(0,-1):have[1]),lang);
+ const raw=request?.[1]||have[1];
+ const note=banknote(raw,lang,!!have);
+ if(note){
+  if(lang==='en')return note.az+(have?' xırdanız var':' xırdalaya bilərsiniz');
+  return (have?'Do you have change for ':'Can you break ')+note.en;
+ }
+ if(lang==='az'&&have&&!raw.endsWith(' manata'))return;
+ const price=amount(lang==='az'&&have?raw.slice(0,-1):raw,lang);
  if(!price||price.coin)return;
  if(lang==='en')return price.az+(have?'a xırdanız var':' xırdalaya bilərsiniz');
  return (have?'Do you have change for ':'Can you give me change for ')+price.en;

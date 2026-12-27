@@ -2,7 +2,7 @@
 // participle, the second modifies the finite verb. Keep both owners and
 // both times with their predicates even when the word order changes.
 import {verbs,english,nounForm} from './transfer-lexicon.js?v=ad6a77b2e15a58f1';
-import {numberNames} from './clock-readings.js?v=3415cbc40a449fae';
+import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
 const subjects=['mən','sən','o','biz','siz','onlar'];
 const owners=['mənim','sənin','onun','bizim','sizin','onların'];

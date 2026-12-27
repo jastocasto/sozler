@@ -1915,3 +1915,89 @@ stay reserved.
 Against abed784be the gains remain +0.06 and 0.00 respectively.
 Neither direction meets the one-point goal. The browser also passed the
 38 core meaning checks and the 40 separate abbreviation checks.
+
+## Direct speech, clock readings and banknotes
+
+A quoted sentence now gets the same translation as a standalone sentence
+when the complete attribution can be parsed. The speaker and listener are
+kept separate. For example, `I told Leyla` takes the dative `Leylaya`,
+while `I asked Leyla` takes the ablative `Leyladan`. The parser accepts
+an attribution before or after the quotation, restores the speaker first
+and keeps the quotation's terminal punctuation. It leaves incomplete,
+nested and interrupted dialogue to the ordinary translation path.
+It does not infer a gender for Azerbaijani `o`. It uses singular English
+`they` when the speaker's gender is unspecified.
+
+The clock parser handles both formats shown in Saat və tarix. Expressions
+with `işləyib` and `yarısıdır` use the upcoming hour, including at noon
+and midnight. A request for change can now name a banknote. In this context
+a 50-manat bill is money and `break` means `xırdalamaq`. The amount reader
+keeps decimal amounts separate from banknote denominations.
+
+The checks in `tests/translation-dialogue.cjs` cover every minute of a
+12-hour cycle in words and digits, inflected recipients, invalid inputs,
+preserved line separators, multi-item translation and book selections.
+Run `node scripts/evaluate_translation_dialogue.cjs "$URL" "$CHROMIUM"`
+against a local build for the 46 browser checks. They check selected
+facts and forms in authored examples. These counts cannot stand in
+for a score on unseen text.
+
+| Direction and examples | 1a2541563 | Updated |
+| --- | ---: | ---: |
+| AZ → EN attributed speech | 12/14 | 14/14 |
+| EN → AZ attributed speech | 9/14 | 14/14 |
+| AZ → EN clock and cash | 1/9 | 9/9 |
+| EN → AZ clock and cash | 2/9 | 9/9 |
+
+### Decoder experiment
+
+The experiment froze the two existing models. Each of the 32 decoder
+attention heads learned five adjustments to attention strength, the
+end-of-source weight, output scale, cumulative attention to earlier
+tokens and attention at the previous step. This gives 160 parameters
+per direction. History follows the parent of each hypothesis. It is
+computed from the original attention distribution, with accumulated
+attention capped at one.
+
+One pass over 2,614 AZ-source and 2,482 EN-source aligned pairs used
+batches of 24, seed 1751, Adam at 0.009 and a moving average over updates
+with a final decay of 11/12. Training used talks, speech and prose.
+The loss combined prediction of the human text with a penalty for moving
+away from the original distribution on the top 64 tokens plus the target.
+No case-folded input stripped of punctuation and spaces overlapped the
+997 general or 374 speech development inputs in either direction.
+
+The comparisons used the same five-path research decoder and the same
+JavaScript ranking logic in each condition. These are development
+measurements. The browser uses a different decoder implementation.
+Paired intervals use 1,500 bootstrap draws with seed 417.
+
+| Direction | Development set | Unchanged model | Adjusted model | Change | 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 997 general | 49.699 | 49.777 | +0.078 | −0.059 to +0.213 |
+| EN → AZ | 997 general | 43.208 | 43.238 | +0.030 | −0.084 to +0.152 |
+| AZ → EN | 374 speech | 58.891 | 58.745 | −0.146 | −0.438 to +0.138 |
+| EN → AZ | 374 speech | 54.472 | 54.443 | −0.029 | −0.324 to +0.254 |
+
+The adjustment stays out of the browser. Both speech estimates fell and
+all four intervals include zero. A follow-up count helps explain how
+small the net effect was. On the general set, the adjustment recovered
+66 English reference word occurrences of five letters or more and
+lost 64 others. In the opposite direction the counts were 83 and 66.
+On speech they were 14 and 19 into English, 21 and 25 into Azerbaijani.
+These are case-insensitive multiset overlaps within passages. Different
+inflections and correct paraphrases can count as misses.
+
+### Fixed browser comparison against 1a2541563
+
+The unchanged scoring script verified the same source, human reference
+and archived Google output for each of the 96 passages. The browser
+returned the same output as the previous preview on every passage.
+The remaining independent passages stayed reserved.
+
+| Direction | Previous preview | Updated preview | Gain from abed784be | Archived Google |
+| --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.08 | 52.08 | +0.06 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.00 | 45.00 |
+
+Neither direction has reached the one-point target.

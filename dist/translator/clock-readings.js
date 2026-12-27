@@ -13,28 +13,59 @@ export const numberNames=Array.from({length:100},(_,n)=>{
  return {az,en};
 });
 const minuteNames=numberNames.slice(0,60);
+function hourNumber(raw){
+ return /^(?:[1-9]|1[0-2])$/u.test(raw)?Number(raw):hours.indexOf(raw);
+}
+function minuteNumber(raw,lang){
+ return minuteNames.findIndex((pair,n)=>n>0&&(String(n)===raw||pair[lang]===raw));
+}
+function englishMinute(n){
+ return n===15?'a quarter':minuteNames[n].en+(n===1?' minute':' minutes');
+}
 export function clockReading(text,lang){
  const ending=text.match(/[.!]$/u)?.[0]||'';
  const key=text.toLocaleLowerCase(lang).replace(/[.!]$/u,'').replaceAll('’',"'");
  if(lang==='az'){
+  if(/^saat neçədir\??$/u.test(key))return 'What time is it?';
+  if(key==='gecdir')return "It's late"+ending;
   if(!key.startsWith('saat '))return null;
   const rest=key.slice(5);
   for(let i=1;i<hours.length;i++){
-   if(!rest.startsWith(until[i]+' '))continue;
-   const part=rest.slice(until[i].length+1);
+   // At half past and during the first half-hour, Azerbaijani names
+   // the next hour. Both word and numeral forms come from Saat və tarix.
+   const previous=hours[i===1?12:i-1];
+   if(rest===numberNames[i].az+' tamamdır'||rest===i+' tamamdır')return "It's "+hours[i]+" o'clock"+ending;
+   if([hourForm(i,'genitive'),hourForm(i,'genitive',true)].some(form=>rest===form+' yarısıdır'||rest===form+' yarısı'))
+    return "It's half past "+previous+ending;
+   const prefix=[until[i],hourForm(i,'dative',true)].find(word=>rest.startsWith(word+' '));
+   if(!prefix)continue;
+   const part=rest.slice(prefix.length+1);
    if(part==='az qalıb'||part==='çox az qalıb')return "It's almost "+hours[i]+" o'clock"+ending;
-   const minute=minuteNames.findIndex(({az},n)=>n>0&&(part===az+' dəqiqə qalıb'||part===n+' dəqiqə qalıb'));
-   if(minute>0)return "It's "+(minute===15?'a quarter':minuteNames[minute].en+(minute===1?' minute':' minutes'))+' to '+hours[i]+ending;
+   const reading=/^(.+) dəqiqə (qalıb|işləyib|işləyir)$/u.exec(part);
+   if(!reading)return null;
+   const n=minuteNumber(reading[1],'az'),past=reading[2]!=='qalıb';
+   if(n<=0||past&&n>=30)return null;
+   return "It's "+englishMinute(n)+(past?' past '+previous:' to '+hours[i])+ending;
   }
   return null;
  }
- const m=/^it(?: is|'s) (almost|nearly|a quarter to|(?:[a-z]+(?:[- ][a-z]+)?|\d{1,2})(?: minutes?)? to) ([a-z]+|\d{1,2})( o'clock)?$/u.exec(key);
+ if(/^(?:what time is it|what's the time)\??$/u.test(key))return 'Saat neçədir?';
+ if(/^it(?: is|'s) late$/u.test(key))return 'Gecdir'+ending;
+ const past=/^it(?: is|'s) (?:(half|(?:a )?quarter|(?:[a-z]+(?:[- ][a-z]+)?|\d{1,2})(?: minutes?)?) (?:past|after) ([a-z]+|\d{1,2})|([a-z]+|\d{1,2}) o'clock)$/u.exec(key);
+ if(past){
+  const h=hourNumber(past[2]||past[3]);
+  const n=past[3]?0:past[1]==='half'?30:past[1].endsWith('quarter')?15:
+   minuteNumber(past[1].replace(/ minutes?$/u,'').replace(' ','-'),'en');
+  if(h<=0||!past[3]&&n<=0)return null;
+  return globalThis.SozTimeLanguage.timeReading(h*60+n).slice(0,-1)+ending;
+ }
+ const m=/^it(?: is|'s) (almost|nearly|(?:a )?quarter to|(?:[a-z]+(?:[- ][a-z]+)?|\d{1,2})(?: minutes?)? to) ([a-z]+|\d{1,2})( o'clock)?$/u.exec(key);
  if(!m)return null;
- const index=/^\d/u.test(m[2])?Number(m[2]):hours.indexOf(m[2]);
- if(index<=0||index>=hours.length)return null;
+ const index=hourNumber(m[2]);
+ if(index<=0)return null;
  if(m[1]==='almost'||m[1]==='nearly')return m[3]?'Saat '+until[index]+' az qalıb'+ending:null;
  const amount=m[1].replace(/(?: minutes?)? to$/u,'').replace(' ','-');
- const minute=m[1]==='a quarter to'?15:minuteNames.findIndex(({en},n)=>en===amount||String(n)===amount);
+ const minute=m[1].endsWith('quarter to')?15:minuteNumber(amount,'en');
  return minute>0?'Saat '+until[index]+' '+minuteNames[minute].az+' dəqiqə qalıb'+ending:null;
 }
 
