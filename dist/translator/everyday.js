@@ -1,14 +1,14 @@
-import {hypothetical} from './hypotheticals.js?v=348a620467a70f40';
-import {reasonReading} from './reasons.js?v=0e43e423c46d3e0f';
-import {ongoing} from './ongoing.js?v=0987ac627bec7d2f';
+import {hypothetical} from './hypotheticals.js?v=ba3aca0ab348eeeb';
+import {reasonReading} from './reasons.js?v=ab8951f6864bc856';
+import {ongoing} from './ongoing.js?v=3f00ae0e0827e2b5';
 import {groupReading,groupForms} from './group-readings.js?v=8942761b645fb8cf';
 import {worthReading,worthForms} from './worth-readings.js?v=05b75eaf1c2fa1fb';
 import {concession,concessionForms} from './concessions.js?v=aa2ab4d012c940b6';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage,correctedCase} from './usage.js?v=c98dfc2f99e60691';
-import {predicateReading} from './predicates.js?v=489353ff65229262';
-import {locationReading} from './location-readings.js?v=d1489474fa1262be';
+import {usage,correctedCase} from './usage.js?v=abb8cce96ac29ae4';
+import {predicateReading} from './predicates.js?v=5bda8094009d1337';
+import {locationReading} from './location-readings.js?v=247c99bc06ef942b';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [

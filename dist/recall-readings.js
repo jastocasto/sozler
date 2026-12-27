@@ -266,6 +266,152 @@ function know(text,lang){
  return render({...row,v:row.v+particle},event,ask,subject,end);
 }
 
+// Forgetting an action takes an accusative infinitive, while a forgotten
+// item takes its own case ending. Keep both apart from "what I said".
+// Use the same noun tables as Kainat, including softening and possession.
+let tasks;
+function prepareTasks(){
+ const {declension}=root.SozMorphology||(typeof require==='function'&&require('./morphology.js'));
+ const en=new Map(),az=new Map(),objects=new Map(),replies=[];
+ function put(a,e,formal=false,direct=false){
+  const entry={az:a,en:e,direct,formal};
+  if(!az.has(azKey(a)))az.set(azKey(a),entry);
+  const k=enKey(e);
+  if(!en.has(k))en.set(k,[]);
+  en.get(k)[formal?1:0]=entry;
+ }
+ for(const [word,name,shape] of [
+  ['açar','key'],['pasport','passport'],['sənəd','document'],['bilet','ticket'],['kitab','book'],
+  ['telefon','phone'],['çanta','bag'],['məktub','letter'],['ünvan','address'],['mesaj','message'],
+  ['hesab','bill'],['şəkil','photo','drop'],['fayl','file'],['işıq','light','soft'],['qapı','door'],
+  ['pəncərə','window'],['pul','money'],['dərman','medicine'],['çörək','bread','soft'],
+  ['süd','milk'],['su','water'],['saat','time'],['xərc','cost']
+ ]){
+  const table=declension(word,shape),forms=[];
+  const mass=/^(?:pul|süd|su|çörək|dərman|saat)$/u.test(word);
+  for(const [i,det] of [[0,'the'],[1,'my'],[2,'your'],[4,'our'],[5,'your']]){
+   const row=table[i].rows.find(r=>r.id==='acc'),dative=table[i].rows.find(r=>r.id==='dat');
+   for(const plural of mass?[false]:[false,true]){
+    const a=plural?row.plural:row.singular,e=det+' '+name+(plural?(name==='address'?'es':'s'):'');
+    forms.push([a,e,i===5]);
+    if(word==='məktub'||word==='mesaj')replies.push([plural?dative.plural:dative.singular,e,i===5]);
+    if(!/^(?:saat|işıq|xərc)$/u.test(word))put(a,e,i===5,true);
+   }
+  }
+  if(mass&&word!=='saat')forms.push([word,name,false]);
+  if(!mass)forms.push(['bir '+word,(/^[aeiou]/u.test(name)?'an ':'a ')+name,false]);
+  objects.set(word,forms);
+ }
+ // The case ending of a code is hyphenated and the initials stay in
+ // capitals, even after a politeness marker or a recipient.
+ for(const [code,name] of [['VÖEN','tax ID'],['FİN','personal identification number']]){
+  const forms=[];
+  for(const [ending,det] of [['i','the'],['imi','my'],['ini','your'],['imizi','our'],['inizi','your']]){
+   const a=code+'-'+ending,e=det+' '+name,formal=ending==='inizi';
+   forms.push([a,e,formal]);
+   put(a,e,formal,true);
+  }
+  objects.set(code,forms);
+ }
+ const inflections=new Map();
+ function task(stem,english,a='',e='',formal=false){
+  if(!inflections.has(stem)){
+   const inf=make({stem},'infinitive',1,false);
+   inflections.set(stem,declension(inf,'soft')[0].rows.find(r=>r.id==='acc').singular);
+  }
+  const action=join(a,inflections.get(stem));
+  for(const phrase of english.split('|')){
+   const gloss=phrase.includes('_')?phrase.replace('_',e):join(phrase,e);
+   put(action,'to '+gloss,formal);
+  }
+ }
+ for(const [stem,verb,items] of [
+  ['gətir','bring','açar pasport sənəd bilet kitab telefon çanta məktub pul dərman çörək süd su'],
+  ['götür','take|pick up','açar pasport sənəd bilet kitab telefon çanta məktub pul'],
+  ['al','buy','bilet kitab telefon çanta dərman çörək süd su'],
+  ['daxil et','enter','VÖEN FİN'],['yoxla','check','saat ünvan mesaj bilet sənəd telefon hesab VÖEN FİN'],
+  ['bağla','close|shut','qapı pəncərə'],['aç','open','qapı pəncərə'],
+  ['kilidlə','lock','qapı'],['ödə','pay','hesab'],['qəbul et','take','dərman'],
+  ['söndür','turn off|switch off|turn _ off|switch _ off','işıq telefon'],
+  ['yandır','turn on|switch on|turn _ on|switch _ on','işıq'],
+  ['əlavə et','add|include','xərc ünvan fayl şəkil VÖEN FİN'],
+  ['oxu','read','kitab məktub mesaj sənəd'],['imzala','sign','sənəd məktub'],
+  ['göndər','send','sənəd bilet ünvan məktub mesaj şəkil fayl pul VÖEN FİN']
+ ])for(const item of items.split(' '))for(const [a,e,formal] of objects.get(item)){
+  task(stem,verb,a,e,formal);
+  if(stem==='göndər')for(const [to,who] of [['mənə','me'],['bizə','us'],['onlara','them']])
+   task(stem,'send '+who+'|send _ to '+who,join(to,a),e,formal);
+ }
+ for(const [to,who] of [['mənə','me'],['sənə','you'],['bizə','us'],['onlara','them']]){
+  task('zəng et','call|phone',to,who);
+  task('yaz','write to',to,who);
+ }
+ for(const args of replies)task('cavab ver','reply to|respond to|answer',...args);
+ task('əlavə et','add|include','ƏDV-ni','VAT');
+ task('ödə','pay','ƏDV-ni','VAT');
+ task('zəng et','call');
+ task('cavab ver','reply|respond');
+ task('əlavə et','add|include','çatdırılma xərclərini','the delivery costs');
+ return {en,az};
+}
+const taskTimes=[['sabah','tomorrow'],['bu axşam','this evening'],['bu gün','today'],
+ ['evdən çıxanda','when you leave home'],['evdən çıxmazdan əvvəl','before you leave home'],
+ ['çıxanda','when you leave'],['çıxmazdan əvvəl','before you leave'],['evə gedərkən','on your way home']];
+function taskReading(text,lang){
+ const match=/^([\p{L} ’',-]+)([.!?…]*)$/u.exec(text);
+ if(!match)return;
+ const raw=match[1].trim().replace(/ +/gu,' '),end=match[2];
+ const az=lang==='az',key=az?azKey(raw):enKey(raw);
+ const please=az?/^zehmet olmasa,? /u:/^please,? /u;
+ const polite=please.test(key),words=key.replace(please,'').split(' ');
+ let row,subject,question=false,remember=false;
+ if(az){
+  row=byEnding.get(words.pop());
+  if(!row||row.word!=='unutmaq')return;
+  if(!row.command&&words[0]===azKey(pronouns[row.p])){
+   subject=pronouns[row.p];
+   words.shift();
+  }
+  question=end.includes('?');
+ }else{
+  remember=words[0]==='remember'&&words[1]==='to';
+  if(remember)words.splice(0,1,"don't",'forget');
+  const n=words.findIndex(w=>/^(?:forgot|forget|forgotten)$/u.test(w));
+  if(n<1)return;
+  row=byOpening.get(words.splice(0,n+1).join(' '));
+  if(!row||end.includes('?')&&!row.isQuestion)return;
+  if(polite&&row.command)row=byEnding.get(azKey('unutmayın'));
+  question=row.isQuestion;
+ }
+ if(!words.length||polite&&!row.command||question&&row.command)return;
+ let body=words.join(' ');
+ const when=taskTimes.find(([a,e])=>(row.command||!e.includes('you'))&&
+  (az?body.startsWith(azKey(a)+' '):body.endsWith(' '+e)));
+ if(when)body=az?body.slice(when[0].length+1):body.slice(0,-when[1].length-1);
+ if(!az){
+  if(/\bTIN\b/u.test(raw))body=body.replace(/\btin\b/u,'tax id');
+  body=body.replace(/\btaxpayer identification number\b/u,'tax id');
+ }else{
+  if(/\bfin(?:-|i)/u.test(body)&&!/(?:^| )(?:FİN|FIN)(?:-|[iİ])/u.test(raw))return;
+  body=body.replace(/\b(voen|fin)(i|imi|ini|imizi|inizi)(?= |$)/gu,'$1-$2');
+ }
+ const home=az?body.endsWith(' evde'):body.endsWith(' at home');
+ if(home)body=body.slice(0,az?-5:-8);
+ tasks??=prepareTasks();
+ const item=az?tasks.az.get(body):tasks.en.get(body)?.[row.p===4&&body.includes('your ')?1:0];
+ if(!item||home&&(!item.direct||row.command)||remember&&item.direct)return;
+ // Bare açarını can refer to your key or someone else's. Don't infer
+ // the addressee in a third person's report or silently change register.
+ if(az&&item.en.includes('your ')&&!item.formal&&row.p!==1&&row.p!==4)return;
+ const reading=render(row,{az:join(when?.[0],item.az,home&&'evdə'),en:join(item.en,home&&'at home',when?.[1])},question,subject,end);
+ if(!reading)return;
+ if(polite){
+  reading.az='Zəhmət olmasa, '+reading.az.replace(/^\p{Lu}(?=\p{Ll})/u,m=>m.toLocaleLowerCase('az'));
+  reading.en='Please '+reading.en[0].toLowerCase()+reading.en.slice(1);
+ }
+ return reading;
+}
+
 function recallReading(text,lang){
  if(!text||text.length>170||/[\n\r]/u.test(text))return;
  if(lang==='az'?/(?:^| )b[iİ]l(?:[iİ]r|m[iİ]r)/iu.test(text):lang==='en'&&/\b(?:know|knew)\b/iu.test(text)){
@@ -274,6 +420,10 @@ function recallReading(text,lang){
  }
  if(lang==='az'?!/unut|xat[iı]rla|yad[iı]/iu.test(text):!/\b(?:remember|forg[eo]t)/iu.test(text))return;
  if(!byEnding.size)preparePredicates();
+ if((lang==='en'||lang==='az')&&/(?:unut|forg[oe]|remember to)/iu.test(text)){
+  const task=taskReading(text.trim().normalize('NFC'),lang);
+  if(task)return task;
+ }
  if(!azEvents.size)prepareEvents();
  const match=/^([\p{L} ’']+)([.!?…]*)$/u.exec(text.trim().normalize('NFC'));
  if(!match)return;

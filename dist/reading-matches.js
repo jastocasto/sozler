@@ -161,7 +161,8 @@ const frames=[
   ['faylı','the file'],['sənədi','the document'],['qovluğu','the folder']]],
  ['göndərmək',null,'send','sent',[
   ['faylı','the file'],['faylı mənə','me the file',0],['videonu','the video'],['videonu mənə','me the video',0],
-  ['şəkli','the photo'],['sənədi','the document'],['mesajı','the message']]],
+  ['şəkli','the photo'],['sənədi','the document'],['mesajı','the message'],
+  ['mesaj','a message'],['bir mesaj','a message'],...toPerson('mesaj',p=>p+' a message')]],
  ['silmək',null,'delete','deleted',[
   ['videonu','the video'],['faylı','the file'],['mesajı','the message'],['şəkli','the photo']]],
  ['silmək',null,'wipe','wiped',[['masanı','the table'],['lövhəni','the board'],['pəncərəni','the window']]],
@@ -171,6 +172,21 @@ const frames=[
   ['bu imkandan','from this opportunity'],['bu xidmətdən','from this service'],['təcrübəndən','from your experience']]],
  ['salam vermək',null,'say','said',[
   ['salam','hello'],...recipients.map(([az,en,i])=>[az+' salam','hello to '+en,i])]],
+ // The interrupted person owns the word in Azerbaijani. The English
+ // object is the speaker, not the literal word. Likewise with xətrinə.
+ ['sözünü kəsmək',null,'interrupt','interrupted',[
+  ['sözümü','me',0],['sözünü','you',1],['sözümüzü','us',3],['sözünüzü','you',4],
+  ['onun sözünü','them',2],['onların sözünü','them',5],
+  ['müəllimin sözünü','the teacher'],['uşağın sözünü','the child'],
+  ['mənim sözümü','me',0],['sənin sözünü','you',1],['bizim sözümüzü','us',3],['sizin sözünüzü','you',4]]],
+ ['xətrinə dəymək',null,'hurt','hurt',[
+  ['xətrimə','my feelings',0],['xətrinə','your feelings',1],['xətrimizə','our feelings',3],
+  ['xətrinizə','your feelings',4],['onun xətrinə','their feelings',2],['onların xətrinə','their feelings',5],
+  ['mənim xətrimə','my feelings',0],['sənin xətrinə','your feelings',1],['bizim xətrimizə','our feelings',3],
+  ['sizin xətrinizə','your feelings',4]]],
+ ['qırmaq','hurt','hurt','hurt',[
+  ['xətrimi','my feelings',0],['xətrini','your feelings',1],['xətrimizi','our feelings',3],
+  ['xətrinizi','your feelings',4],['onun xətrini','their feelings',2],['onların xətrini','their feelings',5]]],
  ['salamını almaq',null,'return','returned',[
   ['salamımı','my greeting',0],['salamını','your greeting',1],['salamımızı','our greeting',3],
   ['salamınızı','your greeting',4],['onun salamını','their greeting',2],['onların salamını','their greeting',5]]],
@@ -1099,6 +1115,58 @@ function phraseMatch(body,lang,end,correct){
  }
  if(correct)return frameRepair(body,lang,end);
 }
+// An intention takes the whole infinitive. Only istəmək agrees with
+// the speaker. Keep the idiom, its object case and the owner together.
+const intentions={az:new Map(),en:new Map()};
+function intention(key,lang,end){
+ if(lang==='az'?!/m(?:aq|ek) iste/u.test(key):!/\b(?:wants?|wanted|mean) to /u.test(key))return;
+ if(!intentions.az.size){
+  for(const i of [0,1,3,5,4,2]){
+   const actor=pronouns[i],who=actor.toLowerCase();
+   for(const tense of ['present','past','past_continuous'])for(const negative of [false,true]){
+    const v=conjugate('istə',tense,i,negative),past=tense!=='present';
+    const verb=negative?(past?"didn't want":"don't want"):past?'wanted':'want';
+    const entry={i,v,statement:actor+' '+verb,question:(past?'did ':'do ')+actor+(negative?' not':'')+' want'};
+    intentions.az.set(azKey(v),entry);
+    if(tense==='past_continuous'){
+     if(negative)for(const subject of i===2?['he','she']:[who])put(intentions.en,subject+" didn't mean",entry);
+     continue;
+    }
+    const actors=i===2?['he','she']:[who];
+    for(const subject of actors){
+     const aux=past?'did':i===2?'does':'do';
+     const action=negative?aux+"n't want":past?'wanted':i===2?'wants':'want';
+     put(intentions.en,subject+' '+action,entry);
+     put(intentions.en,aux+(negative?"n't":'')+' '+subject+' want',{...entry,ask:true});
+     if(negative)put(intentions.en,subject+' '+aux+' not want',entry);
+    }
+   }
+  }
+ }
+ const words=key.split(' '),q=end.includes('?');
+ if(lang==='az'){
+  const row=intentions.az.get(words.pop());
+  if(!row)return;
+  const explicit=words[0]===azKey(people[row.i]);
+  if(explicit)words.shift();
+  const item=phrases.get('az:'+words.join(' '));
+  if(!item||item.command||item.imperative||item.target===row.i)return;
+  const lead=explicit?subjectPrefix(row.i,false,item.target===undefined):'';
+  const predicate=q?row.question:row.statement;
+  return final(item,lead+item.az+' '+item.verbBase+' '+row.v,predicate+' to '+item.inf+' '+item.en,end);
+ }
+ const split=key.indexOf(' to ');
+ const head=key.slice(0,split).replace(' did not mean'," didn't mean");
+ const row=intentions.en.get(head);
+ if(!row||q&&!row.ask)return;
+ const item=phrases.get('en:'+key.slice(split+1));
+ if(!item||item.target===row.i)return;
+ // "Didn't mean to" marks an unintended event. Avoid flattening an
+ // unrelated negative intention or "what did you mean to say?".
+ if(head.endsWith(' mean')&&!['interrupt','hurt','offend'].includes(item.inf))return;
+ const lead=subjectPrefix(row.i,false,item.target===undefined);
+ return final(item,lead+item.az+' '+item.verbBase+' '+row.v,key.replace(/^i /u,'I '),end||(row.ask?'?':''));
+}
 function translate(body,lang,end=''){
  const match=phraseMatch(body,lang,end,false)||onCall(body,lang,end)||knownReading(body,lang,end)||arrangeTime(body,lang,end)||approximateTime(body,lang,end)||duration(body,lang,end)||sequence(body,lang,end)||along(body,lang,end)||report(body,lang,end)||transportAgent(body,lang,end);
  if(match)return match;
@@ -1111,6 +1179,8 @@ function translate(body,lang,end=''){
    .replace(/\bturn(ed|s)? the (lights?) (on|off)\b/u,(_,suffix,light,dir)=>'turn'+(suffix||'')+' '+dir+' the '+light)
    .replace(/\bturn(ed|s)? the (?:volume|sound) (up|down)\b/u,(_,suffix,dir)=>'turn'+(suffix||'')+' '+dir+' the volume');
  const question=end.includes('?');
+ const intent=intention(key,lang,end);
+ if(intent)return intent;
  const politeRequest=lang==='az'&&key.match(/^(zehmet olmasa|xahis edirem),? /u);
  const phrase=phrases.get(lang+':'+(politeRequest?key.slice(politeRequest[0].length):key));
  if(phrase&&!question&&(!politeRequest||phrase.command||phrase.imperative)){
@@ -1186,7 +1256,7 @@ function translate(body,lang,end=''){
   let tense='present';
   if(aux==='will'||request&&when?.[2]==='future')tense='future';
   else if(aux==='did'||aux==='could'&&!request)tense='past';
-  if(!aux&&predicate.startsWith(past+' ')&&(past!==inf||i===2||when?.[2]==='past'))tense='past';
+  if(!aux&&predicate.startsWith(past+' ')&&(past!==inf||i===2||when?.[2]==='past'||inf==='hurt'&&!when))tense='past';
   if(when?.[2]&&tense!==when[2])continue;
   const third=inf==='try'?'tries':inf+(/(?:ss|sh|ch|x)$/u.test(inf)?'es':'s');
   const base=aux?inf:tense==='past'?past:i===2?third:inf;

@@ -8,6 +8,15 @@ The shared list in `dist/acronyms.js` supplies the Kainat collection, standalone
 - The [government directory](https://www.gov.az/), [state statistics](https://www.stat.gov.az/) and [ASAN services](https://asan.gov.az/) provide Azerbaijani institutional terminology.
 - Official names and usage can be checked with [DOST](https://dost.gov.az/en/), [TƏBİB](https://tabib.gov.az/), [AYNA](https://www.ayna.gov.az/), [AQTA](https://afsa.gov.az/) and [DİM](https://dim.gov.az/).
 
+## Reminders
+
+The shared grammar in `dist/recall-readings.js` also recognizes short
+reminders with identifiers. For example, try *VÖEN-ini daxil etməyi
+unutma* or *Please remember to check your personal identification
+number*. The latter uses *FİN-inizi* with *unutmayın*. A reminder
+to include VAT uses *ƏDV-ni*. The endings belong after a hyphen.
+In these patterns, *TIN* stands for a tax ID only when capitalized.
+
 ## Maintenance
 
 Use one row per abbreviation. Choose dictionary anchors that describe the subject. Never merge a lower-case word or a name on the basis of a keyboard spelling alone. The uppercase institution DİN and the noun din must stay distinct. Match an existing exact entry first so its identity, notes and ratings survive. The supplementary nodes are added after names and before the atlas layout. They require no change to the core, archives or learner storage.

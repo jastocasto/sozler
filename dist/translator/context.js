@@ -1,4 +1,4 @@
-import {moneyReading} from './money-readings.js?v=307f7c9f79bd4996';
+import {moneyReading} from './money-readings.js?v=e521f8e7a374a417';
 import {groupReading} from './group-readings.js?v=8942761b645fb8cf';
 import {worthReading} from './worth-readings.js?v=05b75eaf1c2fa1fb';
 import {concession} from './concessions.js?v=aa2ab4d012c940b6';
@@ -10,12 +10,12 @@ import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=5e268e2830cc6d7c';
 export {intervalFrame} from './interval-readings.js?v=5e268e2830cc6d7c';
 export {reportFrame} from './report-readings.js?v=c430d4749a9a70a7';
-import {geographicUse,joinPlaceEndings} from './location-checks.js?v=0b7b29b63de19ff2';
-export {hasLocation,locationRetry} from './location-checks.js?v=0b7b29b63de19ff2';
-import {protectRecall,protectObligation} from './predicates.js?v=489353ff65229262';
+import {geographicUse,joinPlaceEndings} from './location-checks.js?v=660720400eb5e41e';
+export {hasLocation,locationRetry} from './location-checks.js?v=660720400eb5e41e';
+import {protectRecall,protectObligation} from './predicates.js?v=5bda8094009d1337';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=aaf2b66f04d942f2';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=489329256411abae';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=93a5e154794c60ae';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
@@ -720,7 +720,53 @@ function restoreAttribution(input,answer,source){
  const body=answer.slice(translated[1].length+1).trimStart();
  return translated[1]+' '+verb[1-i]+(source==='en'?': ':', ')+body;
 }
+// -ma/-mə also forms nouns. Require a separate command clause and a
+// matching positive imperative in English before restoring a lost negative.
+// This rules out both Qızdırma başladı and Araşdırma, ... / Research, ...
+function restoreOpeningCommand(text,target){
+ const first=/^\s*(\p{L}+m(?:a(?:yın)?|ə(?:yin)?))\s*(?=[,!….]|$)/u.exec(text.toLocaleLowerCase('az'))?.[1];
+ if(!first||!/^[A-Za-z]/u.test(target))return target;
+ const clause=target.split(/[,!….]/u,1)[0].trim().toLowerCase();
+ for(const {row,tense,person,negative} of readVerbs(first)){
+  if(!negative||tense!=='imperative'||(person!==1&&person!==4))continue;
+  const forms=row[2].split('|');
+  if(row[0]==='qorxmaq')forms.push('be afraid','be scared');
+  if(row[0]==='qarışmaq')forms.push('interfere','mess with it');
+  if(!forms.includes(clause))continue;
+  // A bare identical noun sense can still be a list item or title.
+  if(fromAz(first,'n')?.[2].split('|').includes(clause)&&!first.endsWith('yın')&&!first.endsWith('yin'))continue;
+  return "Don't "+clause+target.slice(clause.length);
+ }
+ return target;
+}
+
+// The decoder can emit a complete phrase twice, especially around a
+// reporting clause or a coordinated object. Keep intentional repetition,
+// proper names, quotations, addresses and numbers intact.
+function removeEcho(input,answer,source){
+ if(answer.length<7||/["“”«»\x60@#]|https?:\/\//iu.test(answer))return answer;
+ const phrase=/(?<![\p{L}\p{N}_-])(\p{L}+(?: \p{L}+){2,7})(,? )\1(?=[,;.!? ]|$)/giu;
+ const particle=source==='az'?
+  /(?<![\p{L}\p{N}_-])(the|probably|likely|perhaps|and|from|with|of|back(?= back to )) \1(?![\p{L}\p{N}_-])/giu:
+  /(?<![\p{L}\p{N}_-])(və|üçün|çünki|isə|lakin) \1(?![\p{L}\p{N}_-])/giu;
+ const keep=(all,first,separator,offset)=>{
+  const second=all.slice(first.length+separator.length);
+  if(/\p{Lu}/u.test((offset?first:first.slice(1))+second))return all;
+  if(separator===', '&&answer[offset+all.length]!==',')return all;
+  return first;
+ };
+ const fixed=answer.replace(phrase,keep).replace(particle,(all,word,at)=>keep(all,word,' ',at));
+ if(answer===fixed)return answer;
+ // Also protect repeated wording separated by intervening words. Two
+ // different occurrences may really translate to the same words.
+ const words=input.toLocaleLowerCase(source).match(/\p{L}+/gu)||[];
+ const triples=words.slice(2).map((word,i)=>words[i]+' '+words[i+1]+' '+word);
+ if(new Set(triples).size<triples.length||words.some((w,i)=>w===words[i-1]))return answer;
+ return fixed;
+}
+
 export function restoreTerms(sourceText,target,source) {
+ target=removeEcho(sourceText,target,source);
  target=restoreAttribution(sourceText,target,source);
  target=restoreScheduleDetails(sourceText,target,source);
  target=restoreMeasurements(sourceText,target,source);
@@ -1057,10 +1103,7 @@ export function restoreTerms(sourceText,target,source) {
    if(/oyna/iu.test(sourceText))target=target.replace(/\b(We|They|I|You|He|She) played\b/u,'$1 danced').replace(/\bplay(ed|ing)? a lot\b/u,(m,e)=>'danc'+(e||'e')+' a lot');}
   if(/^\s*qorxma(?:yın)?\b/iu.test(sourceText))target=target.replace(/^Don['’]t worry\b/u,"Don't be afraid");
   if(/^\s*unutma(?:yın)?\s*,/iu.test(sourceText))target=target.replace(/^Don['’]t remember\b/u,"Don't forget");
-  // A negative command at the start (Əsəbiləşmə, ...) keeps its don't.
-  {const first=/^\s*(\p{L}+)(?=[\s,!.]|$)/u.exec(sourceText)?.[1]?.toLocaleLowerCase('az');
-   if(first&&/[^\s](?:ma|mə)$/u.test(first)&&first.length>=5){const stem=first.slice(0,-2);
-    if((knownAzForm(stem+'maq')||knownAzForm(stem+'mək'))&&!/^(?:alma|dolma|qazma|bəzmə|sürmə|əymə)$/u.test(first))target=target.replace(/^(?!Don['’]t|Do not|Never|No\b|Stop\b|Leave\b|Let\b|Quit\b|Stay\b|Keep\b|Avoid\b|Hands\b|Forget\b)(\p{Lu})(\p{Ll}+)\b/u,(m,a,b)=>"Don't "+a.toLowerCase()+b);}}
+  target=restoreOpeningCommand(sourceText,target);
   // Do not replace a real second city when both appear in the source.
   if(/(?:^|[^\p{L}])bakı(?:ya|da|dan|nın|nı|dakı|dadır)?(?!\p{L})/iu.test(sourceText)&&
      !/bangkok|banqkok|buffalo|baffalo|bufalo/iu.test(sourceText)&&!/\bBaku\b/u.test(target)){

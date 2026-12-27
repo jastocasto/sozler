@@ -1,7 +1,7 @@
 // The standalone translator and Kainat share the same verb readings.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
-import '../reading-matches.js?v=64670de9779b548f';
-import '../recall-readings.js?v=d28ae90290842b73';
+import '../reading-matches.js?v=8a354d3ab2a7d22d';
+import '../recall-readings.js?v=279090c461b3f427';
 import '../obligation-readings.js?v=b165c21dcbcba785';
 import {calendarReading} from './calendar-readings.js?v=93ff14a21b41e780';
 import '../morphology.js?v=59e3bc318aac5641';

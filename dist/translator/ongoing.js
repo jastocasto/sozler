@@ -1,7 +1,7 @@
 // "İki ildir ki, işləyirəm" describes a span continuing to the present.
 // A simple past event or an ordinary future use of "in two hours" does not.
 import '../acronyms.js?v=ce92d331c9bb3130';
-import '../reading-matches.js?v=64670de9779b548f';
+import '../reading-matches.js?v=8a354d3ab2a7d22d';
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 import {verbs,initial} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 const {azKey}=globalThis.SozReadingMatches;

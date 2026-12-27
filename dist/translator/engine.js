@@ -2,13 +2,13 @@ import {directSpeech} from './direct-speech.js?v=b7c63290f07703d0';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=63c8c3c6b0f24346';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=7f51d1f5cbd4df76';
 import {remembered} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
-import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=aaf2b66f04d942f2';
+import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=489329256411abae';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=ef20f2b3b179a94a');
-const neural=()=>import('./device.js?v=aba3b3d02fcd5b83');
+const rules=()=>import('./rule-engine.js?v=8654612a6f887ab9');
+const neural=()=>import('./device.js?v=565d91b5b64d2ce1');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader

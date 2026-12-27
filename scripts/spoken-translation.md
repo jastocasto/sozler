@@ -2606,3 +2606,120 @@ Changes use unrounded chrF++ scores. Against the original goal baseline,
 16 English translations scored higher by sentence chrF++, 15 lower and
 17 the same. The paired 95% interval for the corpus gain is −0.46 to
 +1.09. The Azerbaijani translations are unchanged.
+
+## Commands, ordinary nouns and reminders
+
+A sentence starting with an Azerbaijani word ending in *-ma* or *-mə*
+could acquire a spurious English “don't” after decoding. The same ending
+appears on nouns such as *dondurma* and *araşdırma*. Restoring a dropped
+negative now requires a separate opening clause, a negative imperative
+reading and a matching English verb phrase. Ambiguous noun glosses and
+existing negatives stay intact.
+
+The reminder reader shares noun declensions and verb forms with Kainat.
+It distinguishes the item in *açarlarımı unutdum* from the action in
+*açarları götürməyi unutdum*. The embedded Azerbaijani verb determines
+which case to use for its object. Compare *məktubu göndərməyi* with *məktuba
+cavab verməyi*. It handles short reminders, recalled actions, questions,
+forgotten items, selected time expressions and recipients. It leaves
+unmatched complements to the regular translator. Hyphenated forms of
+VÖEN, FİN and ƏDV preserve case and possession. The shared reading
+table also interprets *sözümü kəsmə* as “don't interrupt me” and
+*xətrimə dəymə* as “don't hurt my feelings”.
+
+A separate pass removes adjacent copies of complete phrases and a
+limited set of doubled function words in prose. It skips quotations,
+addresses, proper names and repeated source wording. On 997 general
+and 374 spoken development passages per direction, this pass alone
+changed three cached English answers and two Azerbaijani ones. The
+English sentence scores rose by 0.07 to 0.90 and the Azerbaijani ones
+fell by 0.15 and 1.19. The two latter answers repeated the attribution
+and the object of a preposition respectively. In both cases the source
+only expressed the phrase once, so we retained the cleaner readings.
+These are isolated replays, separate from the full browser evaluation.
+
+### Focused checks against d0a3d9ddc
+
+The 70 authored prompts were translated in a local browser before
+editing. Meaning and register checks were written after inspecting
+the first outputs, then applied to both runs. These counts measure
+the selected cues only. They cannot establish general fluency.
+
+| Direction | Before | After |
+| --- | ---: | ---: |
+| AZ → EN | 19/38 | 38/38 |
+| EN → AZ | 27/32 | 32/32 |
+
+Run `node scripts/evaluate_translation_commands.cjs <local-origin> <chromium-path>`
+and `node tests/translation-commands.cjs`. The latter includes 144
+combinations of actions and predicates in both directions, checks
+of Kainat search, API, reader selections, spelling and negative
+controls, plus 84 two-way checks for intentions. The offline bundle grew by 15,354 bytes with no added files.
+
+A follow-up with 24 additional prompts caught a literal reading of
+*xətrinə dəymək istəmirdim* as “I didn't want to break the line”.
+For recognized verb expressions followed by *istəmək*, the translator
+now looks up the entire infinitive with its object and inflects only
+the outer verb. The reverse reading checks the speaker, tense,
+negation and question, including “didn't mean to” with expressions
+for interruptions and hurt feelings. These follow-ups are development
+material and are excluded from the fixed comparison. On rerunning all
+24 inputs, the only text change was the intended correction to “I
+didn’t want to hurt your feelings.”
+
+### Adjusting residual updates during decoding
+
+We froze each Mozilla pack and fitted four scalars for each of the
+24 residual updates in the encoder and decoder. Each scale depends
+on a constant, relative energy, cosine similarity and its absolute
+value. The change to the update is capped at 18% in either direction.
+Training used the existing public talk, speech and prose partitions.
+We excluded reserved pairs and their normalized source and target
+repetitions, then checked that neither side duplicated the development
+inputs in either language after stripping punctuation, spaces and case.
+This left 2,482 training pairs into Azerbaijani and 2,614 into English.
+No private chats, personal data, benchmark answers or Google outputs
+were used for training.
+
+One pass used batches of 32 ordered by length and shuffled with seed
+3657. We used Adam with learning rate 0.004, a confidence-weighted
+target loss, a penalty for divergence from the original distribution
+on its 48 leading pieces plus the gold piece, and squared shrinkage.
+Both arms of the comparison used five decoding paths and the same
+JavaScript selection functions. This research decoder differs from
+the browser's eight-path decoder. Paired 95% intervals use 1,500
+resamples with seed 417. The general group combines the pilot and
+confirmation splits. Speech is evaluated separately.
+
+| Direction | Development passages | Original | Adjusted | Gain | Paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EN → AZ | 420 general | 43.592 | 43.673 | +0.081 | −0.091 to +0.261 |
+| EN → AZ | 374 speech | 54.472 | 54.352 | −0.119 | −0.392 to +0.147 |
+| AZ → EN | 420 general | 50.808 | 50.657 | −0.152 | −0.359 to +0.062 |
+| AZ → EN | 374 speech | 59.142 | 59.126 | −0.016 | −0.256 to +0.208 |
+
+Changes use unrounded scores. Across both groups the adjustment changed
+232 English and 253 Azerbaijani translations. Neither fit improved
+both groups. The preview retains the existing model weights and decoder.
+
+### Fixed browser comparison against d0a3d9ddc
+
+All 49 distinct automated suites passed across the main run and the
+targeted follow-up. The final browser rerun passed the 70 focused checks
+and all 38 general meaning checks. Additional browser checks on the
+first build passed on 40 abbreviation inputs, 64 event readings and
+worker fallback and cache reuse in both directions.
+
+The original browser scorer used the unchanged 48 sample passages
+in each direction. The reserved split was not used. All 96 outputs
+matched d0a3d9ddc exactly. The one-point target remains open.
+
+| Direction | Starting abed784be | Previous | Preview | Gain since start | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+The paired 95% interval for the gain since abed784be into English
+was −0.46 to +1.09. Sixteen sentence scores rose, 15 fell and 17
+were unchanged. All Azerbaijani outputs were unchanged. The gains
+from the focused checks do not carry over to this comparison.
