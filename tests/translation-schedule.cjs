@@ -9,6 +9,11 @@ const assert=require('node:assert/strict');
  assert.equal(az('Şənbə günü sinaqoqa gedirlər.','They go to synagogue on the Sabbath.'),'They go to synagogue on the Sabbath.');
  assert.equal(az('Bir yerdə nahar yemək istəyirsən?','Do you want to eat lunch?'),'Do you want to have lunch together?');
  assert.equal(az('Birlikdə səhər yeməyi yemək istəyirsiniz?','Would you like to have breakfast?'),'Would you like to have breakfast together?');
+ assert.equal(az('Bu gün səhər yeməyini kim hazırlayıb?', "Who's going to make breakfast this day?"),'Who made breakfast today?');
+ assert.equal(az('Srağagün şam yeməyini kim bişirdi?', 'Who made it?'),'Who cooked dinner the day before yesterday?');
+ assert.equal(az('Dünən naharı kim hazırladı?', 'Who will cook?'),'Who made lunch yesterday?');
+ assert.equal(az('Sabah naharı kim hazırlayacaq?', 'Who will make lunch tomorrow?'),'Who will make lunch tomorrow?');
+ assert.equal(az('Dünən naharı kim hazırladı və kim yedi?', 'Who made lunch yesterday and who ate it?'),'Who made lunch yesterday and who ate it?');
  assert.equal(az('Bu gün naharı kim bişirib?', "Who's going to cook lunch today?"),'Who cooked lunch today?');
  assert.equal(en('When we return, we can leave after lunch.', 'Geri qayıtdıqdan sonra nahardan sonra gedə bilərik.'),'Qayıdanda nahardan sonra gedə bilərik.');
  const {earlierEvent}=await import('../dist/translator/time-readings.js');
@@ -56,6 +61,17 @@ const assert=require('node:assert/strict');
     assert.equal(az(a,'The train arrives on '+names[j]+' night.'),e);
     assert.equal(en(e,a),a);
    }
+  }
+ }
+ for(const [compound,name] of [['çərşənbə axşamı','Tuesday'],['cümə axşamı','Thursday']]){
+  for(const timing of ['evening','night']){
+   const sentence='The registration deadline is '+name+' '+timing+'.';
+   assert.equal(az('Qeydiyyat '+compound+' bitir.',sentence),'The registration deadline is '+name+'.');
+   assert.equal(az('Qeydiyyat '+compound+' günü bitir.',sentence),'The registration deadline is '+name+'.');
+   assert.equal(az('Qeydiyyat '+compound+' günləri bitir.',sentence),'The registration deadline is '+name+'s.');
+   assert.equal(az('Qeydiyyat '+compound+' saat 21:00-da bitir.',sentence),sentence);
+   assert.equal(az('Qeydiyyat '+compound+' '+(timing==='night'?'gecə':'axşam')+' bitir.',sentence),sentence);
+   assert.equal(az('Axşam görüşü '+compound+' keçiriləcək.',sentence),sentence);
   }
  }
  assert.equal(az('Cümə axşamı gəl.', 'Come on Friday evening.'),'Come on Thursday.');

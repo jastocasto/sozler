@@ -1,5 +1,5 @@
 import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
-import {weekdayCheck} from './schedule-details.js?v=109316902d4e13df';
+import {weekdayCheck} from './schedule-details.js?v=f531e06cce24f222';
 import {quantityCheck} from './quantity-checks.js?v=41feca00dc66f35b';
 // Lightweight candidate selection. Do not read any text except the source
 // sentence and the predictions from this sentence's beam.

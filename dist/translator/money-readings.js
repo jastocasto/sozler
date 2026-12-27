@@ -3,7 +3,7 @@
 // Keep those readings distinct and require a match for the whole clause.
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
-import '../reading-matches.js?v=8a354d3ab2a7d22d';
+import '../reading-matches.js?v=5e16978f33ef6149';
 import {nominal} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
 const {azKey}=globalThis.SozReadingMatches;
 

@@ -2723,3 +2723,119 @@ The paired 95% interval for the gain since abed784be into English
 was −0.46 to +1.09. Sixteen sentence scores rose, 15 fell and 17
 were unchanged. All Azerbaijani outputs were unchanged. The gains
 from the focused checks do not carry over to this comparison.
+
+## How plans differ from journeys and promises
+
+The new reading in `dist/plan-readings.js` shares the object, case and
+dictionary sense with Kainat and uses the study conjugator. A past plan
+such as *Məktubu sabah göndərəcəkdim* retains both “I was going to send”
+and “tomorrow”. The action may still be in the future. A recognized
+*amma* clause can explain why it did not happen. An unrecognized clause
+leaves the entire input to the regular translator.
+
+* *Gələcəyəm* means “I will come”, *qayıdacağam* means “I will come back”
+  and *gələcəkdim* means “I was going to come”. Bare *gələcək* can be a
+  noun and stays ambiguous.
+* “I was going to work when you called” describes a journey. With no
+  overlapping event, “I was going to work” can also describe a plan.
+  The rule makes no choice in that case.
+* With a Latin keyboard, *deyəcəkdin* and *dəyəcəkdin* can both become
+  *deyecekdin*. Preserve a supplied spelling and otherwise require a
+  single reading compatible with the object.
+* The weekday correction also handles an unsupported “evening” or “night”
+  after Tuesday and Thursday. A second time expression or a clock time
+  can supply independent evidence for the time of day.
+
+The 64 prompts in `scripts/evaluate_translation_plans.cjs` were written
+before implementation. Checks on the saved previous answers and the new
+browser output test particular distinctions. They allow some equivalent
+answers and do not measure general quality.
+
+| Focused browser checks | efc0f3761 | Preview |
+| --- | ---: | ---: |
+| AZ → EN | 19/32 | 32/32 |
+| EN → AZ | 26/32 | 32/32 |
+
+### Choosing among completed translations
+
+We compared the default selection with choosing the candidate that had
+the highest sentence chrF++ against the human reference on separate
+development material. For each source we took the same saved list of up
+to eight candidates in decoder order, chose the first maximum for each
+list length, then scored the resulting corpus. This is a diagnostic.
+It requires the reference at selection time and cannot run in the app.
+
+Run `python3 scripts/local-decoder/choices.py az development.jsonl` or
+use `en` for English source input. Each row needs `split` set to `dev`,
+`source`, `reference` and `candidates` in decoder order. The Node selector
+only receives the source and candidate list. Scoring stays in Python.
+
+| Source and development material | Current selector | First | Best of two | Best of four | Best of eight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ, 997 general | 49.804 | 49.662 | 50.710 | 51.726 | 52.360 |
+| EN, 997 general | 43.269 | 43.079 | 44.083 | 44.928 | 45.341 |
+| AZ, 374 speech | 59.411 | 58.951 | 60.751 | 61.999 | 63.175 |
+| EN, 374 speech | 54.729 | 54.494 | 56.221 | 57.607 | 58.399 |
+
+A blanket preference for brevity hurt both directions. Subtracting
+0.0272 per nonspace character from English scores and 0.0394 from
+Azerbaijani scores reduced general chrF++ by 0.025 and 0.062 and
+speech chrF++ by 0.055 and 0.095, respectively.
+
+### More varied continuations in the decoder
+
+The separate five-path research decoder ran a second experiment. From
+the third step onward, subtract 0.225 per higher-scoring expansion ending
+with the same token and an additional 0.675 when both previous tokens
+also match. Use this only to choose which five paths survive. Keep the
+original probabilities and JavaScript selector for completed paths.
+Paired intervals use 1,500 resamples with seed 417. The first 420
+general passages and the further 577 English-source passages belong
+to the development set.
+
+| Direction | Material | Unchanged | Trial | Change | 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 420 general | 50.808 | 50.739 | −0.069 | −0.253 to +0.117 |
+| AZ → EN | 374 speech | 59.142 | 59.214 | +0.071 | −0.101 to +0.250 |
+| EN → AZ | 420 general | 43.592 | 43.650 | +0.059 | −0.091 to +0.219 |
+| EN → AZ | 577 further general | 42.925 | 42.929 | +0.004 | −0.100 to +0.117 |
+| EN → AZ | 997 general combined | 43.208 | 43.235 | +0.027 | −0.068 to +0.124 |
+| EN → AZ | 374 speech | 54.472 | 54.615 | +0.143 | −0.135 to +0.414 |
+
+Neither experiment changed the shipped selector, model weights or
+language packs. All diagnostics here use development texts only.
+
+### Browser validation and fixed comparison
+
+All 49 automated suites passed, including the scorer tests, private
+saving, study progress, offline updates and contextual search. The
+new suite checks 552 grammatical combinations plus 18 examples
+through the engine, API and Kainat. It checks additional future forms,
+ambiguous inputs, keyboard spelling and book selections separately.
+
+The first schedule run passed 100/100 English and 99/100 Azerbaijani
+inputs. A past question about preparing breakfast became a future
+question. For complete, recognized questions, the original verb and
+date now determine the answer even when the translation pack changes
+the meaning. A separate future question stays untouched. The rerun on
+the final build passed 100/100 in each direction.
+
+The browser checks during development passed 38 general meaning
+checks and 70 command, 64 event and 40 acronym examples. Both
+directions passed the worker and fallback cache tests. The final
+schedule correction changed neither the packs nor the saved data
+format. The package grew by about 16 KB.
+
+The unchanged scorer verified the same 48 sample passages in each
+direction and their archived Google results. No reserved comparison
+passages were used. The outputs for all 96 passages matched efc0f3761.
+The goal of a one-point gain in each direction remains open.
+
+| Direction | Start abed784be | efc0f3761 | Preview | Gain since start | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+Relative to the start, 16 English sentence scores increased, 15 fell
+and 17 stayed the same. The 95% paired gain interval was −0.46 to
++1.09. All Azerbaijani scores remained unchanged.

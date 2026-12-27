@@ -276,6 +276,15 @@ function prepare(){
   }
  }
 }
+// A dependent construction can reuse the reviewed object, case and
+// dictionary sense without constructing its own copies of the tables.
+function* actionFrames(){
+ prepare();
+ for(const [word,sense,verb,,pairs] of frames){
+  if(['darıxmaq','bənzəmək','fərqlənmək'].includes(word))continue;
+  for(const [object,gloss,target] of pairs)yield [word,object,verb+' '+gloss,target,sense];
+ }
+}
 function final(item,az,en,end){
  return {az:cap(az,'az')+end,en:cap(en,'en')+end,word:item.word,sense:item.sense};
 }
@@ -1417,6 +1426,7 @@ function search(query){
  if(lesson)return lesson;
  const event=()=>meansReading(raw,'az')||meansReading(raw,'en')||
   root.SozPermissionReadings?.read(raw,'az')||root.SozPermissionReadings?.read(raw,'en')||
+  root.SozPlanReadings?.read(raw,'az')||root.SozPlanReadings?.read(raw,'en')||
   root.SozStateReadings?.read(raw,'az')||root.SozStateReadings?.read(raw,'en')||
   root.SozFeelingReadings?.read(raw,'az')||root.SozFeelingReadings?.read(raw,'en')||
   root.SozOutcomeReadings?.read(raw,'az')||root.SozOutcomeReadings?.read(raw,'en')||
@@ -1437,5 +1447,5 @@ function search(query){
  return searchIndex.get(enKey(body))||searchIndex.get(azKey(body))||translate(body,'az',end)||translate(body,'en',end)||event()||
   phraseMatch(body,'az',end,true)||phraseMatch(body,'en',end,'suggest');
 }
-root.SozReadingMatches={azKey,translate,search,phraseMatch,meansReading};
+root.SozReadingMatches={azKey,translate,search,phraseMatch,meansReading,actionFrames};
 })(globalThis);

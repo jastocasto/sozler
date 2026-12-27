@@ -60,11 +60,15 @@ function weekday(en,az,source){
  if(index<0||(index===0&&!a[2])||/^ (?:ertəsi|axşamı|gün[ül]|günortadan|səhərdən|gecəsi)/iu.test(rest))return source==='en'?az:en;
  if(source==='az'){
   const part=Object.keys(parts).find(p=>parts[p]===a[3]?.toLocaleLowerCase('az'));
-  // The second word of a compound can be mistaken for a time.
-  const literalEvening=(index===2||index===4)&&!a[2]&&day===index+1&&e[3]?.toLowerCase()==='evening';
+  // Axşamı is part of the weekday. Even with the day correct, a model
+  // can invent “Tuesday night”. Preserve separate time cues anywhere
+  // in the clause, including an explicitly stated hour or a meal.
+  const elsewhere=az.slice(0,a.index)+' '+rest;
+  const literalEvening=(index===2||index===4)&&!part&&/^(?:evening|night)$/iu.test(e[3])&&
+   !/(?:axşam|gecə|səhər|günorta|sübh|qaranlıq|şər qarış|saat|şam yeməyi|\d{1,2}[:.]\d{2})/iu.test(elsewhere);
   const time=part||(literalEvening?'':e[3]);
   const plural=(a[2]===' günləri'||/s$/iu.test(e[0]))&&!/\b(?:each|every)\s+$/iu.test(en.slice(0,e.index));
-  if(day===index&&!part&&!plural)return en;
+  if(day===index&&!part&&!plural&&!literalEvening)return en;
   return put(en,e,days[index]+(time?' '+time:'')+(plural?'s':''),'en');
  }
  const explicit=parts[e[3]?.toLowerCase()];
@@ -86,14 +90,15 @@ function meal(en,az,source){
  if(/\b(?:brunch|midday dinner|school dinner|dinner (?:party|jacket|plate|table|ware)|lunch break|lunch box|lunch money|bed and breakfast)\b/iu.test(en))return source==='en'?az:en;
  if(source==='az'){
   if(!kind)return en;
+  // In a complete question the source identifies the meal, the time
+  // and the past action. The decoder may even drop the meal or suggest
+  // a future action, so don't require a particular English paraphrase.
+  const prep=/^(?:(bu gün|dünən|srağagün) )?(?:(?:səhər|günorta|nahar|axşam|şam) yeməyini|naharı) kim (hazırla(?:yıb|dı)|bişir(?:ib|di))\??$/iu.exec(az.toLocaleLowerCase('az'));
+  if(prep){
+   const when={'bu gün':' today',dünən:' yesterday',srağagün:' the day before yesterday'}[prep[1]]||'';
+   return 'Who '+(prep[2].startsWith('bişir')?'cooked ':'made ')+kind+when+'?';
+  }
   if(e){
-   // Hazırlamaq / bişirmək ask who prepared the meal, not who ate it.
-   // Restrict this repair to an otherwise complete, simple past question.
-   if(/^(?:bu gün |dünən )?(?:(?:səhər|günorta|nahar|axşam|şam) yeməyini|naharı) kim (?:hazırla(?:yıb|dı)|bişir(?:ib|di))\??$/iu.test(az)&&
-      /^who(?:(?:['’]s| is) (?:having|going to (?:make|prepare|cook))| will (?:make|prepare|cook)| ate| had| made| cooked| prepared) (?:the )?(?:breakfast|lunch|dinner|supper)(?: tonight| today| yesterday)?\?$/iu.test(en)){
-    const when=/^dünən /iu.test(az)?' yesterday':/^bu gün /iu.test(az)?' today':'';
-    return 'Who '+(/bişir/iu.test(az)?'cooked ':'made ')+kind+when+'?';
-   }
    // Bir yerdə / birlikdə in an invitation describes company, even
    // if the decoder already got the meal right.
    if(/^(?:(?:sən|siz) )?(?:bir yerdə|birlikdə) (?:\p{L}+ ){1,2}yemək istəyir(?:sən|siniz)\?$/iu.test(az)&&
