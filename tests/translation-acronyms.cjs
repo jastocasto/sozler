@@ -10,6 +10,7 @@ const assert=require('node:assert/strict');
   if(t.short)assert.ok(translate(t.short,'en').startsWith(t.word+' '),t.word);
  }
  const files=require('../vercel.json').functions['api/translate.mjs'].includeFiles;
+ assert(files.length<=256,'Vercel limits each function include pattern to 256 characters');
  assert(files.includes('acronyms.js'));
  const {POST}=await import('../api/translate.mjs');
  const response=await POST(new Request('http://localhost/api/translate',{
