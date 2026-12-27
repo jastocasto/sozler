@@ -811,10 +811,8 @@ function phraseFamilyEdges(nodes,byWord,lexical,grammar,nominal,existing,blocked
  }
  return extra;
 }
-function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={records:[],excluded:[],overrides:{}},vocabulary={nodes:[],edges:[]},review={nodes:[],edges:[],blocked:[],evidence:{},overrides:{}},bilingual=null,expansion={nodes:[],edges:[]},nominal={records:[],excluded:[],overrides:{},aliases:{}},additions={nodes:[],edges:[]},relations={edges:[],evidence:{},overrides:{},blocked:[]},references={nodes:[],edges:[],evidence:{}},growth={nodes:[],edges:[],evidence:{},blocked:[],overrides:{}},verification={edges:[],evidence:{},blocked:[],overrides:{},status:{}},orthography={entries:[]},lexical={verbs:{},edges:[],evidence:{}},printDefinitions=null){
- // Print-dictionary definitions fill headwords that have none; existing reviewed text always wins.
- if(printDefinitions)lexical={...lexical,definitions:{...printDefinitions.definitions,...lexical.definitions},edges:[...(lexical.edges||[]),...(printDefinitions.edges||[])]};
- const collator=new Intl.Collator('az');
+// Keep the sourced pairs auditable before spelling, derivation and display cleanup.
+function sourceRecords(raw,extra,grammar,vocabulary,review,bilingual,expansion,nominal,additions,relations,references,growth,verification){
  function translationPair(language,text){const pair=verification.texts?.[language+'\t'+text]||bilingual?.texts?.[language+'\t'+text];if(!pair?.[0]||!pair?.[1])throw new Error('Missing bilingual text: '+language+' / '+text);return {az:pair[0],en:pair[1]};}
  function localize(n){
   if(!bilingual)return n;
@@ -825,6 +823,13 @@ function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={record
  const allNodes=[...raw.nodes,...(extra.nodes||[]),...(vocabulary.nodes||[]),...(review.nodes||[]),...(expansion.nodes||[]),...(additions.nodes||[]),...(references.nodes||[]),...(growth.nodes||[])].map((n,id)=>({id,w:n[0],en:n[1],az:n[2],pos:n[3],topic:n[4],base:n[5],form:n[6],quality:n[7],source:n[8]||extra.enrichment?.[n[0]]||null,lower:n[0].toLocaleLowerCase('az'),key:normalize(n[0]),english:normalize(n[1])}));
  const nominalAliases=nominal.aliases||{},aliases={...verification.scripture?.forms,...nominalAliases},allByWord=new Map(allNodes.map(n=>[n.w,n])),excluded=new Set([...(grammar.excluded||[]),...(nominal.excluded||[]),...(verification.excluded||[]),...Object.keys(nominalAliases)]);
  const nodes=allNodes.filter(n=>!excluded.has(n.w)).map(n=>{const override={...grammar.overrides?.[n.w],...review.overrides?.[n.w]},localized=localize({...n,...override,english:normalize(override.en??n.en)}),lexical=nominal.overrides?.[n.w];const correction={...relations.overrides?.[n.w],...growth.overrides?.[n.w],...verification.overrides?.[n.w],...(verification.status?.[n.w]?{definitionAuditStatus:verification.status[n.w]}:{})};if(!lexical&&!Object.keys(correction).length)return localized;const result={...localized,...lexical,...correction};return {...result,english:normalize([result.en,...(result.bilingualSenses||[]).map(s=>s.en)].join('; ')),azerbaijani:normalize([result.az,...(result.bilingualSenses||[]).map(s=>s.az)].join('; '))};});
+ return {nodes,allNodes,allByWord,aliases,translationPair};
+}
+function createModel(raw,extra={nodes:[],edges:[],enrichment:{}},grammar={records:[],excluded:[],overrides:{}},vocabulary={nodes:[],edges:[]},review={nodes:[],edges:[],blocked:[],evidence:{},overrides:{}},bilingual=null,expansion={nodes:[],edges:[]},nominal={records:[],excluded:[],overrides:{},aliases:{}},additions={nodes:[],edges:[]},relations={edges:[],evidence:{},overrides:{},blocked:[]},references={nodes:[],edges:[],evidence:{}},growth={nodes:[],edges:[],evidence:{},blocked:[],overrides:{}},verification={edges:[],evidence:{},blocked:[],overrides:{},status:{}},orthography={entries:[]},lexical={verbs:{},edges:[],evidence:{}},printDefinitions=null){
+ // Print-dictionary definitions fill headwords that have none; existing reviewed text always wins.
+ if(printDefinitions)lexical={...lexical,definitions:{...printDefinitions.definitions,...lexical.definitions},edges:[...(lexical.edges||[]),...(printDefinitions.edges||[])]};
+ const collator=new Intl.Collator('az');
+ const {nodes,allNodes,allByWord,aliases,translationPair}=sourceRecords(raw,extra,grammar,vocabulary,review,bilingual,expansion,nominal,additions,relations,references,growth,verification);
  for(const node of nodes){
   const definition=lexical.definitions?.[node.w];
   if(!definition?.replaceExisting)continue;
@@ -1242,5 +1247,5 @@ function restoreModel(core,{fetchJSON}={}){
  }
  return {meta:core.meta,setPersonalDefinition,originalDefinition,personalDefinition:word=>personal.get(word)||null,addNameMeaningEdge,ensureText,textLoaded:()=>textLoaded,ensurePrimary,ensureCardSenses,primaryReady,frequency,learnerLevel,commonWords,levelWords,wordDetails:word=>wordDetails.get(word)||null,isHomonym:word=>homonyms.has(word),prepareSearch,degree:n=>{const cached=linkLists.get(n.id);if(cached)return cached.length;const i=position.get(n.id);return i===undefined?0:degree[i+1]-degree[i];},nodes,orthographyNodes,specialNodes,verbEvidence,byWord,byId,edges,adjacency,related,search,lookupAlias,neighborhood,alphabetical,allByWord,grammarRecords,grammarSearch,nominalRecords,nominalSearch,formsByWord,resolveWord,archiveMode,aliases,connectionInfo,ensureDetails,ensureForms,formsLoaded:()=>formsLoaded,detailsLoaded:word=>Boolean(byWord.get(word)?.nameOnly)||loadedShards.has(shardOf(word,shardCount))};
 }
-const api={normalize,chatReading,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WordWeb=api;
+const api={normalize,chatReading,types,meaningText,createModel,restoreModel,shardOf,isPreferredSearchResult};if(typeof module!=='undefined'&&module.exports)module.exports={...api,sourceRecords};else root.WordWeb=api;
 })(typeof window!=='undefined'?window:globalThis);

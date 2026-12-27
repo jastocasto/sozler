@@ -9,7 +9,7 @@ const fetchJSON = name => JSON.parse(read(name.split('?')[0]));
 const model = require('../dist/model.js').restoreModel(fetchJSON('soz-core.json'),{fetchJSON});
 model.ensureText();
 const window = {};
-for (const name of ['conjugation-data','conjugation-english-data','study-content','usage-evidence','name-spellings','phrase-book']) {
+for (const name of ['conjugation-data','conjugation-english-data','study-content','usage-evidence','name-spellings','phrase-book','study-path-data']) {
  vm.runInNewContext(read(name+'.js'),{window});
 }
 const shapes = require('./content/nouns/stems.json');
@@ -125,6 +125,22 @@ const drills={};
 vm.runInNewContext(read('form-practice.js'),drills);
 for(const {az,en,verb} of drills.SozFormPractice.items){
  if(!verbSentences.has(az))examples.push([verb,null,az,en,'']);
+}
+// The path uses the same bilingual example index as Kainat and Tərcümə.
+// A lesson is evidence for the whole sentence, never a new word sense.
+const seenExamples=new Set(examples.map(row=>row[2]));
+const cardsByPhrase=new Map(window.SozPhraseBook.entries().map(card=>[card.phrase,card]));
+for(const [id,,,,anchor,lines] of window.SozPathData.units){
+ for(const [i,[marked,en]] of lines.entries()){
+  const az=marked.replace(/[\[\]]/gu,'');
+  const target=window.SozPathData.targets[id]?.[i]||anchor;
+  const card=cardsByPhrase.get(target);
+  const word=model.byWord.has(target)?target:card?.anchor;
+  if(!model.byWord.has(word))throw new Error('Missing path word: '+target);
+  if(seenExamples.has(az))continue;
+  examples.push([word,null,az,en,'',card?.phrase]);
+  seenExamples.add(az);
+ }
 }
 fs.writeFileSync(path.join(dist,'reading-examples.js'),
  '// Generated from reviewed readings, dictionary examples and phrase cards by scripts/build_translation_lexicon.cjs.\nglobalThis.SozReadingExamples=[\n'+

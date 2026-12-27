@@ -4,7 +4,7 @@ import '../time-language.js?v=4f9bc9f4ec6f0257';
 import '../conjugation-engine.js?v=6c8a3da80ae90327';
 import '../reading-matches.js?v=9144ad06d610b45a';
 import * as caseModule from '../case-sentences.js?v=051122636e30c586';
-import {examples} from './usage-data.js?v=f24350b35ed0617b';
+import {examples} from './usage-data.js?v=1a28614ea071a444';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');

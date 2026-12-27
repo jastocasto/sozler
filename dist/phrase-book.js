@@ -2,6 +2,7 @@
 (function (root) {
 'use strict';
 
+const relatives = [['nənə','Grandma'],['baba','Grandpa']];
 const everyday = [
   {
     phrase:'ab-hava', topic:'conversation', level:'B1', anchor:'ab-hava', register:'Neytral',
@@ -24,6 +25,25 @@ const everyday = [
     example:'Sən öl, bundan xəbərim yox idi.', translation:'I swear, I had no idea about this.',
     sourcesToRead:[['Frazeologiya lüğəti','https://azleks.az/index.php/dictionary/sen-ol']]
   },
+  ...relatives.flatMap(([relative,english])=>[
+    {phrase:'ay '+relative, anchor:'ay '+relative, topic:'greetings', register:'Ailədə', level:'A1',
+     az:'«Ay» adın və ya qohumluq sözünün əvvəlində diqqəti cəlb edir.',
+     english:english+'! (calling out)', example:'Ay '+relative+'!', translation:english+'!'},
+    {phrase:'can '+relative, anchor:'can '+relative, topic:'greetings', register:'Ailədə · mehriban', level:'A2',
+     variants:['Can, '+relative+'?'],
+     az:'Bəzi ailələrdə '+relative+' özünü səsləyən nəvəsinə belə cavab verir. Sadəcə «Can?» da demək olar.',
+     english:'Yes, sweetheart? ('+english+' answering a grandchild)',
+     example:'Ay '+relative+'! — Can, '+relative+'?', translation:english+'! — Yes, sweetheart?'}
+  ]),
+  {phrase:'bismillah', anchor:'bismillah', topic:'greetings', register:'Dini ifadə · danışıq',
+   textings:['bismila','bismilla','bismilah','bismilləh'],
+   az:'Yeməyə və ya başqa işə başlayanda «Allahın adı ilə» mənasında deyilir.',
+   english:'In the name of God', example:'Bismillah, başlayaq!', translation:'In the name of God, let’s begin!',
+   senses:[
+    {az:'Süfrəyə dəvət.',en:'An invitation to eat.',example:'Uşaqlar, bismillah!',translation:'Help yourselves, everyone!'},
+    {az:'Başlamağa çağırış.',en:'Encouragement to begin.',example:'Hazırsansa, bismillah!',translation:'If you’re ready, go ahead!'},
+    {az:'Təəccüb və ya diksinmə.',en:'An exclamation of surprise or alarm.',example:'Bismillah, bu nə səsdir?',translation:'Good heavens, what’s that noise?'}
+   ]},
   {
     phrase:'əsənliklər', topic:'greetings', anchor:'əsənlik', sense:'greeting', register:'Az işlənən salamlaşma',
     az:'Bəzi danışanlar «Salam!» əvəzinə «Əsənliklər!» deyirlər. «Əsənlik» sözü ayrılıqda sağlıq, salamatlıq deməkdir.',
@@ -444,6 +464,11 @@ const notes = {
  'yenə də':['Neytral','Bir işin maneəyə baxmayaraq baş verdiyini və ya təkrarlandığını göstərir.']
 };
 const replies = {
+ ...Object.fromEntries(relatives.flatMap(([r])=>[
+  ['ay '+r,['Can, '+r+'?', 'Yes, sweetheart?']],
+  ['can '+r,['Mənə bir nağıl danışarsan?', 'Will you tell me a story?']]
+ ])),
+ 'bismillah':['Başlayaq!', 'Let’s get started!'],
  'səsim gəlir':['Hə, indi aydın gəlir.','Yes, I can hear you clearly now.'],
  'səsin gəlmir':['Bir saniyə, mikrofonu açım.','One second, let me unmute my microphone.'],
  'səsin kəsilir':['İndi yaxşıdır?','Is it better now?'],
@@ -570,6 +595,7 @@ const replies = {
 // An intention may have several natural expressions and vice versa. Search in
 // English as well as Azerbaijani without treating tags as attestations.
 const intentions = [
+ ['family','Ailədə səslənmək','family calling answering grandmother grandfather grandma grandpa',['ay nənə','can nənə','ay baba','can baba']],
  ['greet','Salamlaşmaq','greet hello welcome',['əsənliklər','xoş gördük','salam vermək','salamını almaq','salam göndərmək','nə var, nə yox','sabahınız xeyir','xoş gəldin','hər vaxtınız xeyir olsun']],
  ['thanks','Təşəkkür etmək','thank someone show appreciation',['çox sağ ol','çox sağ olun','təşəkkür edirəm','əlinə sağlıq']],
  ['favor','Xahiş etmək','ask a favor request help politely',['zəhmət olmasa','nə olar','heç olmasa']],
