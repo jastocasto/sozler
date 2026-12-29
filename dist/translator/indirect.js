@@ -2,9 +2,9 @@
 // identifies the speaker, a dative can identify the listener, and a finite
 // ending or a possessed clause identifies the person doing the action.
 import {azPerson,englishPerson,people} from './participants.js?v=752ff8b84175ea27';
-import {actions} from './requests.js?v=4553417642ee8839';
+import {actions} from './requests.js?v=4cc4d8bce871bb77';
 import {forms} from './concessions.js?v=bac4bf1f0cfecc17';
-import {times,pastTime,perfect} from './completed.js?v=585ef0c47cfdd20e';
+import {times,pastTime,perfect} from './completed.js?v=d720724f95689383';
 import {initial,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
 
 const {azKey}=globalThis.SozReadingMatches;
@@ -17,8 +17,11 @@ const states=[
 ];
 const reports=[
  ['de','say','said','past'],['bil','know','knew','past_continuous'],
- ['düşün','think','thought','past_continuous']
+ ['düşün','think','thought','past_continuous'],['başa düş','understand','understood','past'],
+ ['anla','understand','understood','past']
 ];
+const understands=stem=>stem==='başa düş'||stem==='anla';
+const takesQuestion=stem=>stem==='bil'||understands(stem);
 const verbsByEnding=new Map();
 for(const [stem,,,past] of reports){
  for(let p=0;p<6;p++)for(const tense of ['present',past])for(const neg of [false,true]){
@@ -163,7 +166,8 @@ function enBody(words,original,report,link){
  }else{
   negative=clause.startsWith('did not ');
   const table=actions(p).en;
-  const action=negative?table.get(clause.slice(8)):[...table.values()].find(r=>r.past?.toLowerCase()===clause);
+  const action=negative?table.get(clause.slice(8)):clause==='left'?table.get('leave'):
+   [...table.values()].find(r=>r.past?.toLowerCase()===clause);
   if(!action||whether&&negative||negative&&action.verb.startsWith('be '))return;
   if(!negative&&action.verb===action.past&&!pastTime(time))return;
   ({stem,object}=action);
@@ -200,7 +204,8 @@ function fromEnglish(body,question){
  const v={stem,past,who};
  const main=forms(stem,past?entry[3]:'present',who.p,neg);
  const link=['that','whether','if','why','when','where','what','who'].includes(words[0])?words.shift():'that';
- if(link!=='that'&&stem!=='bil')return;
+ if(link!=='that'&&!takesQuestion(stem))return;
+ if(understands(stem)&&!['what','who','why','where','when'].includes(link))return;
  const owned=link!=='that'||/\b(?:had|has|have) already /u.test(words.join(' '));
  const clause=enBody(words,body,v,link==='if'?'whether':link);
  if(!clause)return;
@@ -252,7 +257,7 @@ function inflections(stem,p,owned){
 }
 function azBody(words,owner,v,owned){
  function takeQuestion(){
-  if(v.stem!=='bil')return;
+  if(!takesQuestion(v.stem))return;
   const match=questionWords.find(([az])=>(owned||az==='niyə')&&azKey(words.join(' ')).startsWith(azKey(az)+' '));
   if(match)words.splice(0,match[0].split(' ').length);
   return match;
@@ -263,7 +268,7 @@ function azBody(words,owner,v,owned){
  const after=!before&&when&&takeQuestion();
  // In "dünən dərsə niyə gəlmədiyimi" the question word follows
  // the destination. Require the full object + verb to match below.
- const delayed=owned&&v.stem==='bil'&&!before&&!after&&words.length>=3&&azKey(words.at(-2))==='niye';
+ const delayed=owned&&takesQuestion(v.stem)&&!before&&!after&&words.length>=3&&azKey(words.at(-2))==='niye';
  if(delayed)words.splice(-2,1);
  const wh=before||after||(delayed&&['niyə','why']);
  const already=owned&&!when&&!wh&&azKey(words[0]||'')==='artiq'&&words.shift();
@@ -272,10 +277,13 @@ function azBody(words,owner,v,owned){
  if(!key)return;
  const parts=key.split(' ');
  const objectKey=parts.slice(0,-1).join(' ');
- const objectWh=owned&&v.stem==='bil'&&!wh&&!already&&!still;
+ const objectWh=owned&&takesQuestion(v.stem)&&!wh&&!already&&!still;
  const recipient=objectWh&&words.length===3&&azKey(words[1])==='ne'&&azPerson(words[0],'dat');
+ // "Dediyini başa düşmədim" also works without an explicit nə.
+ const implied=objectWh&&understands(v.stem)&&!objectKey&&owner;
  const question=recipient?[recipient.dat+' nə','de','what','tell '+recipient.object,'told '+recipient.object]:
-  objectWh&&questions.find(([az])=>objectKey===azKey(az));
+  implied?['','de','what','say','said']:objectWh&&questions.find(([az])=>objectKey===azKey(az));
+ if(understands(v.stem)&&(!owned||!wh&&!question))return;
  const readings=[];
  function add(actor,form,predicate,link='that'){
   if(wh&&link==='whether')return;
@@ -297,7 +305,8 @@ function azBody(words,owner,v,owned){
    const [object,stem,link,base,done]=question;
    const action=inflections(stem,p,true).get(parts.at(-1));
    if(!action||action.neg)continue;
-   const phrase=action.kind==='future'?join(future,base):action.kind==='past'&&pastTime(when)&&done;
+   const finished=pastTime(when)||!when&&understands(v.stem)&&v.past;
+   const phrase=action.kind==='future'?join(future,base):action.kind==='past'&&finished&&done;
    if(phrase)add(actor,join(object,action.form),phrase,link);
    continue;
   }
@@ -351,9 +360,10 @@ function azBody(words,owner,v,owned){
     }else if(pastAction){
      // -dığını can also describe an ongoing or habitual action.
      // Require a completed time, or a delay reported in the past.
-     if(owned&&!pastTime(when)&&!(stem==='gecik'&&v.past))continue;
+     if(owned&&!pastTime(when)&&!(stem==='gecik'&&v.past)&&
+        !(understands(v.stem)&&v.past&&!when&&wh?.[1]==='why'))continue;
      if(stem==='gecik')phrase=join(was,neg&&'not',verb.slice(3));
-     else if(!verb.startsWith('be '))phrase=neg?"didn't "+verb:past;
+     else if(!verb.startsWith('be '))phrase=neg?"didn't "+verb:verb==='go'&&wh?.[1]==='why'?'left':past;
     }else if(kind==='future'||kind==='ability_future'||kind==='whether'){
      phrase=join(future,neg&&'not',kind==='ability_future'&&'be able to',verb);
     }
@@ -368,7 +378,9 @@ function fromAz(body,question){
  const owned=tail===undefined;
  if(extra.length||!head||!owned&&!tail)return;
  const words=head.split(' ');
- const v=verbsByEnding.get(azKey(words.pop()));
+ const last=words.pop();
+ const prefix=azKey(words.at(-1)||'')==='basa'&&words.pop();
+ const v=verbsByEnding.get(azKey(join(prefix,last)));
  if(!v)return;
  const now=azKey(words[0]||'')==='indi'&&!owned&&words.shift();
  const subject=azPerson(words[0]);
@@ -398,7 +410,7 @@ export function indirect(raw,lang){
  const end=raw.match(/[.!?]$/u)?.[0]||'';
  const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
  if(!body||!body.includes(' '))return;
- if(lang==='en'&&!/\b(?:say|says|said|tell|tells|told|know|knows|knew|think|thinks|thought) /iu.test(body))return;
+ if(lang==='en'&&!/\b(?:say|says|said|tell|tells|told|know|knows|knew|think|thinks|thought|understands?|understood) /iu.test(body))return;
  const reading=lang==='en'?fromEnglish(body,end==='?'):fromAz(body,end==='?');
  if(!reading)return;
  const target=lang==='en'?'az':'en';

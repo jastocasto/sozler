@@ -41,6 +41,29 @@ class ScreenTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             diagnostic.capture(Path("."), "az", "https://example.com", "chromium")
 
+    def test_word_overlap_respects_case_repetitions_and_passage_boundaries(self):
+        rows = [
+            dict(split="dev", lang="en", i=i, input=str(i), reference=r, output=s)
+            for i, (r, s) in enumerate([
+                ("İŞIQ kitabı kitabı açdı", "işıq kitabı açdı"),
+                ("Kitabdan danışdı", "Danışdı, kitablar."),
+                ("A B C", "C B A"),
+            ] + [("A", "A")] * 994)
+        ]
+        def digest(key):
+            return hashlib.sha256("\n".join(r[key] for r in rows).encode()).hexdigest()
+        with patch.dict(diagnostic.DEV, {"en": digest("input"), "az": digest("reference")}):
+            result = diagnostic.word_gaps(rows, "en")
+            self.assertEqual(result["exact"], 1001)
+            self.assertEqual(result["unmatched_long"], 2)
+            self.assertEqual(result["same_start"], 1)
+            self.assertEqual(result["pairs"], 6)
+            self.assertEqual(result["adjacent"], 2)
+            self.assertEqual(result["both_present"], 4)
+            self.assertNotIn("kitab", json.dumps(result))
+            with self.assertRaises(ValueError):
+                diagnostic.word_gaps([{**rows[0], "split": "test"}, *rows[1:]], "en")
+
 
 if __name__ == "__main__":
     unittest.main()

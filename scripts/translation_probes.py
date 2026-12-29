@@ -1,4 +1,4 @@
-"""Recreate supplementary speech, event and software translation probes from local files.
+"""Recreate supplementary speech, event, modal and software probes from local files.
 
 Keep the generated JSON outside the site and training sets. Only supplementary
 data goes through this script. The primary comparison has a separate scorer.
@@ -55,6 +55,58 @@ def events(dev, test):
         if keys[0] not in spoken and cue.search(az + " " + en):
             candidates.append(["events", az, en])
     return candidates
+
+
+def modals(dev, test):
+    """Set aside speech and past-event pairs before checking modal predicates."""
+    seen = {normalize(text) for pair in tatoeba(dev) for text in pair}
+    prior = {normalize(az) for group in (reports, events) for _, az, _ in group(dev, test)}
+    cue = re.compile(
+        r"\b(?:must(?:n['’]t)?|should(?:n['’]t)?|may|might|can(?:not|['’]t)?|"
+        r"could(?:n['’]t)?|(?:have|has|need|needs) to|"
+        r"bil(?:ər|mə|mir)\w*|\w+m(?:alı|əli)\w*|ehtiyac\w*)\b", re.I)
+    candidates = []
+    for az, en in tatoeba(test):
+        keys = normalize(az), normalize(en)
+        if not seen.isdisjoint(keys):
+            continue
+        seen.update(keys)
+        if keys[0] not in prior and cue.search(az + " " + en):
+            candidates.append(["modals", az, en])
+    return candidates
+
+
+def questions(data, dev, test, flores):
+    """Supplementary coverage from Nihat Garibli's AZ-Eval v2.0.1, CC BY 4.0.
+
+    Evaluate question wording only. Answer keys, notes and names of reviewers
+    are deliberately left out. These are paired questions, not an MT gold set.
+    """
+    rows = []
+    for line in data.read_text(encoding="utf-8").splitlines():
+        item = json.loads(line)
+        rows.append([item[k] for k in ("id", "category", "question_az", "question_en")])
+    content = json.dumps(rows, ensure_ascii=False).encode()
+    if hashlib.sha256(content).hexdigest() != "db022db942cb44643e5de8cf0284eccd7e3090b9f0414f54b7b59a13fcfad073":
+        raise ValueError("Expected AZ-Eval v2.0.1 questions in the published order")
+    seen = {normalize(text) for path in (dev, test) for pair in tatoeba(path) for text in pair}
+    for lang in ("az", "en"):
+        path = flores / "az-en" / ("flores-dev." + lang)
+        seen.update(normalize(line) for line in path.read_text(encoding="utf-8").splitlines())
+    used = defaultdict(int)
+    pairs = []
+    for key, category, az, en in sorted(rows, key=lambda row: hashlib.sha256(str(row[0]).encode()).digest()):
+        if used[category] >= 6 or not all(text.endswith("?") and 4 <= len(text.split()) <= 30 for text in (az, en)):
+            continue
+        if re.findall(r"\d+", az) != re.findall(r"\d+", en):
+            continue
+        keys = normalize(az), normalize(en)
+        if not seen.isdisjoint(keys):
+            continue
+        seen.update(keys)
+        pairs.append([category + "#" + str(key), az, en])
+        used[category] += 1
+    return pairs
 
 
 def simple_messages(path):
@@ -141,16 +193,26 @@ def main():
     parser.add_argument("tatoeba_dev", type=Path)
     parser.add_argument("tatoeba_test", type=Path)
     probes = parser.add_mutually_exclusive_group()
+    probes.add_argument("--questions", type=Path, help="AZ-Eval v2.0.1 data/az_eval_v0.jsonl")
+    probes.add_argument("--modals", action="store_true", help="Use modal cues outside the speech and event probes")
     probes.add_argument("--events", action="store_true", help="Use time and event cues outside the reports probe")
     probes.add_argument("--firefox", type=Path, help="firefox-l10n checkout with az and en-GB")
     parser.add_argument("--flores", type=Path, help="Mozilla evaluation folder for development exclusions")
     parser.add_argument("--compare", type=Path, nargs=2, metavar=("BEFORE", "AFTER"))
     args = parser.parse_args()
-    if args.firefox:
+    if args.questions:
+        if not args.flores:
+            parser.error("Supply --flores for development exclusions")
+        rows = questions(args.questions, args.tatoeba_dev, args.tatoeba_test, args.flores)
+        expected = "315a20f8dfb29a1ab83693d95e174c8b50418e4b4ee5ec9e22ddb654d6a9d700"
+    elif args.firefox:
         if not args.flores:
             parser.error("Supply --flores for development exclusions")
         rows = firefox(args.firefox, args.tatoeba_dev, args.tatoeba_test, args.flores)
         expected = "7f24b6945c6bca9f9cd931cb6dc6c66113ed3d21280fa55fa8882de24960395e"
+    elif args.modals:
+        rows = modals(args.tatoeba_dev, args.tatoeba_test)
+        expected = "9e8bad1e229435f355408cc1f2a419e088a8f5c5f0d06dabf935d1acfe960a4f"
     elif args.events:
         rows = events(args.tatoeba_dev, args.tatoeba_test)
         expected = "2df55c851f30dc28352459a3b55542aef75ec781bca07cee8faf47facc78f249"

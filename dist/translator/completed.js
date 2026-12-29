@@ -1,6 +1,6 @@
 // Shared affirmative, negative and question forms for a complete event.
 import {azPerson,englishPerson,people} from './participants.js?v=752ff8b84175ea27';
-import {actions} from './requests.js?v=4553417642ee8839';
+import {actions} from './requests.js?v=4cc4d8bce871bb77';
 import {forms} from './concessions.js?v=bac4bf1f0cfecc17';
 import {initial,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
 

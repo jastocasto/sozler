@@ -4,11 +4,13 @@ Development only. The browser receives source strings and language codes.
 The summary contains corpus scores, never prompts or reference translations.
 """
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
+import unicodedata
 
 import numpy as np
 from sacrebleu.metrics import CHRF
@@ -119,6 +121,45 @@ def screen(rows, lang):
                    comparison=score(np.array(controls)))
 
 
+def word_gaps(rows, lang):
+    """Separate surface wording, endings and adjacency. Never expose individual strings."""
+    validate(rows, lang)
+    target = "en" if lang == "az" else "az"
+
+    def words(text):
+        value = unicodedata.normalize("NFC", text)
+        if target == "az":
+            value = value.replace("I", "ı").replace("İ", "i")
+        return re.findall(r"[^\W\d_]+", value.casefold())
+
+    def prefixes(tokens):
+        return Counter(w[:5] for w in tokens)
+
+    # Clip per passage, just as a corpus metric clips overlap. A missing
+    # mention cannot be supplied by repeated words in the next passage.
+    counts = Counter()
+    for row in rows:
+        ref, out = words(row["reference"]), words(row["output"])
+        gold, got = Counter(ref), Counter(out)
+        counts["words"] += len(ref)
+        counts["exact"] += (gold & got).total()
+        # Remove exact mentions first so no token earns credit twice.
+        missing = [w for w in (gold - got).elements() if len(w) >= 5]
+        extra = [w for w in (got - gold).elements() if len(w) >= 5]
+        counts["unmatched_long"] += len(missing)
+        counts["same_start"] += (prefixes(missing) & prefixes(extra)).total()
+        # For each word pair consider adjacency, even when the two words
+        # are individually available elsewhere in the translation.
+        present = gold & got
+        wanted = Counter(zip(ref, ref[1:]))
+        matched = wanted & Counter(zip(out, out[1:]))
+        counts["pairs"] += wanted.total()
+        counts["adjacent"] += matched.total()
+        counts["both_present"] += sum(n for (a, b), n in wanted.items()
+                                      if present[a] and present[b] >= 1 + (a == b))
+    return dict(source=lang, target=target, passages=len(rows), **counts)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", choices=DEV)
@@ -126,6 +167,7 @@ def main():
     parser.add_argument("--capture", type=Path, help="Mozilla evaluation directory")
     parser.add_argument("--origin", help="Local HTTP origin for capture")
     parser.add_argument("--chromium", default="/usr/bin/chromium")
+    parser.add_argument("--word-gaps", action="store_true", help="Count word and adjacent-pair overlap on development only")
     args = parser.parse_args()
     if args.capture:
         if not args.origin or args.log.exists() or args.log.resolve().is_relative_to(ROOT):
@@ -137,6 +179,9 @@ def main():
                 print(json.dumps(row, ensure_ascii=False), file=log)
     else:
         rows = [json.loads(line) for line in args.log.read_text(encoding="utf-8").splitlines()]
+    if args.word_gaps:
+        print(json.dumps(word_gaps(rows, args.source)))
+        return
     for summary in screen(rows, args.source):
         print(json.dumps(summary))
 

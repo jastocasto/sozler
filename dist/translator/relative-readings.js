@@ -11,7 +11,7 @@ const person={i:0,you:1,he:2,she:2,we:3,they:5};
 const objects=[
  ['kitab','book'],['bilet','ticket'],['məktub','letter'],['mesaj','message'],
  ['fayl','file'],['hesabat','report'],['sənəd','document'],['məqalə','article'],
- ['şəkil','photo'],['hədiyyə','gift'],['telefon','phone'],['çanta','bag'],
+ ['şəkil','photo','drop'],['hədiyyə','gift'],['telefon','phone'],['çanta','bag'],
  ['qələm','pen'],['açar','key'],['maşın','car']
 ];
 const actions=[
@@ -40,9 +40,9 @@ function build(){
    pair(dates,i+' '+az+' əvvəl',i+' '+unit+' ago');
   }
  }
- for(const [az,en] of objects){
-  pair(noun,nounForm([az],0,'singular','acc'),en);
-  pair(noun,nounForm([az],0,'plural','acc'),en+'s');
+ for(const [az,en,shape] of objects){
+  pair(noun,nounForm([az,null,null,shape],0,'singular','acc'),en);
+  pair(noun,nounForm([az,null,null,shape],0,'plural','acc'),en+'s');
  }
  for(const [stem,base] of actions){
   const {past,participle}=english.principal(base);
@@ -59,6 +59,7 @@ function build(){
 }
 // Almaq is normally 'receive' with correspondence.
 const received=/^(?:letters?|messages?|reports?|files?|documents?)$/u;
+export {objects,actions,received};
 function toEnglish(body,{noun,outer,inner,dates,main}){
  const words=body.split(' '),event=outer.get(words.pop());
  if(!event||typeof event==='string')return;

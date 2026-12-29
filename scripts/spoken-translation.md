@@ -3674,3 +3674,218 @@ reuses the local JSONL and prints only aggregate results.
   bytes, an increase of 14,037 bytes. The two save files, primary
   evaluator, scoring script and all six language resources matched
   the previous review. There are no changes to the save format.
+
+## Negation, availability and shared objects
+
+### Reading a modal verb
+
+Negation changes meaning depending on which part of the predicate
+carries it. The same person and time can occur in all four readings.
+
+| Azerbaijani | A possible English reading |
+| --- | --- |
+| Həkim sabah gəlməyə bilər. | The doctor might not come tomorrow. |
+| Həkim sabah gələ bilməz. | The doctor can't come tomorrow. |
+| Həkim sabah gəlməməlidir. | The doctor must not come tomorrow. |
+| Həkimin sabah gəlməsinə ehtiyac yoxdur. | The doctor doesn't need to come tomorrow. |
+
+*Gəlməməlidir* can also be advice, “shouldn't come”. Context matters.
+English *may not* can express a ban or uncertainty. The new reading
+leaves that ambiguity open. Explicit alternatives like *might not* or
+*must not* are safer. The active and passive readings use the verb
+engine from the conjugation screens. Inanimate plurals such as
+*biletlər* normally take singular predicates. The browser checks the
+whole expression, including the person on the ending, before accepting
+a match. A person's *boş* in a scheduling expression can mean “free”.
+This reading requires a recognized time and a human subject.
+
+### Keeping the speaker and the object
+
+In *Ayselin mənə verdiyi kitabı Murada qaytardım*, the embedded
+verb describes Aysel giving me a book. The final verb says I returned
+it to Murad. The shared object marks the boundary. A single *to Murad*
+that could belong to either verb is left to the ordinary translator.
+The same applies to a date that could belong to either of two past
+events. The name check also stays conservative. Two names in the
+dictionary, *Leyla* and *Leylan*, have the same genitive *Leylanın*.
+
+*Başa düşmək* and *anlamaq* take embedded questions such as *Mənim
+nə dediyimi başa düşdün?* The dative in *mənə nə dediyini* identifies
+the person spoken to. This also works with familiar keyboard variants.
+A bare *düşdüm* cannot trigger the idiom on its own.
+
+In a separate check after the first implementation, *sabah boş ola
+bilərəm* became “I can be empty tomorrow”, and *Açılmır* after a
+request to resend a document came back garbled. These became
+development examples. The interpreter now carries the availability
+reading through a contrast with *amma*. It handles a request about
+an object from a previous action and a short follow-up such as
+“It won't open” or “The files won't load”. A general opinion about
+whether it is necessary to do some work should also stay impersonal
+when the speaker names no person who would perform the work.
+
+~~~sh
+node tests/translation-scope.cjs
+python3 -B tests/translation-probes.py
+python3 -B tests/translation-screen.py
+~~~
+
+### Experiments on general passages
+
+Use only FLORES development for these experiments. As in the previous
+review, take groups where one decoder call produced the displayed
+winner. The initial 200 inputs yielded 165 Azerbaijani and 157 English
+groups. All four experiments kept the existing selector, beam and
+tokenizer. Intervals are from the same paired resampling as the main
+comparison.
+
+| Trial | AZ → EN change | EN → AZ change |
+| --- | --- | --- |
+| Scale the source positional vector by 0.92 | −0.085 [−0.27, +0.09] | +0.022 [−0.17, +0.20] |
+| Scale the source positional vector by 1.08 | −0.451 [−0.80, −0.14] | +0.011 [−0.17, +0.17] |
+| Add 0.75 at the source end token | −0.174 [−0.50, +0.15] | +0.030 [−0.21, +0.27] |
+| Subtract 0.75 at the source end token | −0.220 [−0.58, +0.16] | +0.216 [−0.06, +0.50] |
+| Subtraction on the next 280 EN inputs, 228 eligible | — | −0.088 [−0.41, +0.19] |
+
+The first two tests restore the original positions before decoding.
+The other two change only the attention logits before softmax for
+the end of the source, across heads in zero-based decoder layers
+1 and 2. The initial positive result reversed on the second group.
+The review contains none of these experimental changes.
+
+### Where the remaining differences are
+
+Use the same saved, hash-verified 997-row development logs as in
+[the earlier diagnostic](#looking-for-broader-gains). Run once per
+source language with the matching file.
+
+~~~sh
+python3 -B scripts/translation_screen.py az "$SCRATCH/az-dev.jsonl" --word-gaps
+python3 -B scripts/translation_screen.py en "$SCRATCH/en-dev.jsonl" --word-gaps
+~~~
+
+| Target | Exact word occurrences / reference | Missing words of 5+ letters | Same first five letters among unused output words | Exact adjacent pairs / reference pairs |
+| --- | ---: | ---: | ---: | ---: |
+| English | 12,221 / 21,000 | 4,553 | 678 | 5,811 / 20,003 |
+| Azerbaijani | 7,568 / 18,287 | 8,228 | 1,889 | 3,146 / 17,290 |
+
+Counts are clipped within each passage. An exact match consumes a word
+before comparing prefixes. A shared beginning can indicate different
+endings, unrelated words or several acceptable alternatives. A different
+word can be a good translation. These figures are a way to prioritize
+work. They cannot establish linguistic accuracy.
+
+For the next broad experiment, compare generation of content words and
+case endings on unfamiliar multi-clause sentences. Check the proportion
+of whole passages affected before spending time on another full run.
+A preliminary check of the new short readings for modal verbs, shared
+objects and understanding a question found no whole matches across
+the 997 development passages in either direction. The next attempt
+at a general score gain needs to reach ordinary model-generated text.
+
+### Supplementary comparisons for modal verbs
+
+For the public modal comparison, reuse the pinned Tatoeba files and
+the normalization and duplicate rules from the event check. Exclude
+all 105 report pairs and 36 event pairs. The broad filter includes
+English modal cues or Azerbaijani forms such as *bilər* and *-malı*.
+It is possible for a cue to be unrelated to the intended reading.
+
+The second new comparison uses [Nihat Garibli's AZ-Eval, version
+2.0.1](https://github.com/nihatgaribli/AZ-Eval-benchmark)
+([data license CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+question file Git blob `bc51d96a74b23190cb46042ea1d33069af438feb`).
+The authors describe the questions as human-checked. The original
+resource evaluates factual and mathematical answers. Here we compare
+only the two wordings of a question, which can be independently phrased.
+We take six eligible pairs per category in hashed ID order. Require
+aligned numbers, 4–30 words on each side and two question marks, one
+at the end of each version. Exclude normalized Tatoeba and development
+matches. All pair lists are pinned and stay outside the product.
+No answer keys, comparison text or private messages enter training.
+
+~~~sh
+python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" \
+    --modals > "$SCRATCH/modals.json"
+python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" \
+    --questions "$AZ_EVAL/data/az_eval_v0.jsonl" --flores "$FLORES_DIR" > "$SCRATCH/questions.json"
+~~~
+
+Use the local browser procedure from [the speech checks](#supplementary-public-checks)
+for each file. Repeat the corresponding probes command with `--compare`
+and the two resulting logs, omitting the redirect.
+
+### Fixed comparison for negation and shared objects
+
+The fixed browser run compared the same 48 passages in each direction
+with the original starting record, the previous review and the archived
+Google translations. All 96 outputs matched the previous review at
+`2eefd40f8`. The one-point check failed in both directions.
+
+| Direction | Starting chrF++ | Review | Gain and paired 95% interval | Archived Google |
+| --- | ---: | ---: | --- | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+The same primary evaluator, scorer, IDs and pack bytes were used.
+The other 964 test passages per direction remain reserved. The
+primary score supports no claim of beating the archived comparison.
+
+### Supplementary results and checks
+
+All numbers below are chrF++ from local Chromium against the
+corresponding human wording. The intervals apply to the change.
+
+| Group | Source → target | Previous | Review | Changed | Paired 95% change |
+| --- | --- | ---: | ---: | ---: | --- |
+| Modals, 121 | AZ → EN | 69.205 | 69.810 | 5 | +0.04 to +1.30 |
+| Modals, 121 | EN → AZ | 63.769 | 64.044 | 3 | −0.34 to +1.08 |
+| Reports, 105 | AZ → EN | 71.517 | 71.517 | 0 | 0.00 to 0.00 |
+| Reports, 105 | EN → AZ | 57.066 | 57.066 | 0 | 0.00 to 0.00 |
+| Events, 36 | AZ → EN | 70.253 | 70.253 | 0 | 0.00 to 0.00 |
+| Events, 36 | EN → AZ | 66.527 | 66.527 | 0 | 0.00 to 0.00 |
+| AZ-Eval questions, 42 | AZ → EN | 69.926 | 69.926 | 0 | 0.00 to 0.00 |
+| AZ-Eval questions, 42 | EN → AZ | 64.664 | 64.664 | 0 | 0.00 to 0.00 |
+| Firefox, 64 | AZ → EN | 55.709 | 55.709 | 0 | 0.00 to 0.00 |
+| Firefox, 64 | EN → AZ | 51.218 | 51.218 | 0 | 0.00 to 0.00 |
+
+Only eight answers changed across the 368 supplementary pairs
+in both directions. On sentence chrF++, five improved into English,
+two improved into Azerbaijani and one regressed into Azerbaijani.
+An automatic check found no new loss of an explicit negative marker
+in those eight, no change of digits and no change of question marks.
+It cannot certify nuances of modality, idiom or register. The public
+comparison measures overlap with one wording. The small number of
+changes limits confidence in generalization.
+
+The 40 authored pairs used during development gave complete answers
+in all 80 directions, with changes to 24 English and 23 Azerbaijani
+outputs. Some changes were just contractions or wording. In a further
+12-pair exercise, three issues informed the follow-up changes on
+availability, shared tasks and resending files. All three are checked
+in both directions in the final browser run. These checks are part of
+development and are separate from all public comparisons.
+
+### Validation for the scope review
+
+- 57 JavaScript regression suites and nine Python tests passed,
+  including the primary scorer, candidate checks, development split
+  validation and supplementary exclusions. Kainat retained every one
+  of its 92,649 positions. No save keys, save formats or private-save
+  code changed.
+- On 360-pixel light and 390-pixel dark Chromium screens, 43 input
+  checks per screen matched the expected text with no external calls,
+  language pack requests or page errors. These particular examples
+  use local readings. General text still needs the on-device pack.
+  Physical iPhone Safari remains untested.
+- Offline package `1bb4d8548a36ace7` has 1,314 files and 196,630,348
+  bytes, up 19,323 bytes from `2eefd40f8`. All six language file hashes
+  matched. The primary evaluation and scoring scripts, decoder binary
+  and save files were byte-identical to the preceding review.
+- Chromium passed 48 report, 36 sports, 38 core, 70 command, 70 request
+  and loan, 34 payment and 54 clause and measurement checks. Both
+  directions reused verified packs after a simulated worker failure.
+  In the loaded interpreter with networking disabled, six repeated
+  messages padded to 3,000 characters retained every line. The limit
+  rejected 3,001 characters, two reading selections translated correctly
+  and an invented progress value survived.

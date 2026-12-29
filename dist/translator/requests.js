@@ -21,6 +21,8 @@ const specific=[
  ['gəl','tez','come early','came early'],['qayıt','','come back','came back'],
  ['gözlə','bir az','wait a bit','waited a bit'],['et','bunu','do this','did this'],['et','onu','do that','did that'],
  ['de','bunu','say this','said this'],['bitir','işi','finish the work','finished the work'],
+ ['gör','işi','do the work','did the work'],['gör','bu işi','do this work','did this work'],
+ ['bitir','bu işi','finish this work','finished this work'],
  ['aç','qapını','open the door','opened the door'],['aç','pəncərəni','open the window','opened the window'],
  ['bağla','qapını','close the door','closed the door'],['bağla','pəncərəni','close the window','closed the window'],
  ['saxla','maşını','stop the car','stopped the car'],['danış','','talk','talked'],['danış','yavaş','speak slowly','spoke slowly'],
