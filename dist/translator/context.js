@@ -1,24 +1,24 @@
 import {maskAbbreviations,clarifyReferences} from './prose.js?v=7da3edd20b46bf3f';
-import {moneyReading} from './money-readings.js?v=26c955ad3529ab1a';
+import {moneyReading} from './money-readings.js?v=49571a653d03c980';
 import {groupReading} from './group-readings.js?v=e81111d8aa6bc7a0';
 import {worthReading} from './worth-readings.js?v=bde3b4ba96649f8b';
 import {concession} from './concessions.js?v=6c4227c7f976bea2';
-import {relativeEvents} from './relative-readings.js?v=cb9c3895f13e2bb4';
-export {hasScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
-import {restoreScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
+import {relativeEvents} from './relative-readings.js?v=0cf8cc1bdfe44e4d';
+export {hasScheduleDetails} from './schedule-details.js?v=e837d4bec2d20cb1';
+import {restoreScheduleDetails} from './schedule-details.js?v=e837d4bec2d20cb1';
 import {clarifyDates,clarifySequence} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
-import {intervalReading,restoreInterval} from './interval-readings.js?v=da9927478269eb9d';
-export {intervalFrame} from './interval-readings.js?v=da9927478269eb9d';
+import {intervalReading,restoreInterval} from './interval-readings.js?v=f7a541887c2cb2ea';
+export {intervalFrame} from './interval-readings.js?v=f7a541887c2cb2ea';
 export {reportFrame} from './report-readings.js?v=6706d7e72d2227a6';
 import {geographicUse,joinPlaceEndings} from './location-checks.js?v=7a4cd1f706588127';
 export {hasLocation,locationRetry} from './location-checks.js?v=7a4cd1f706588127';
 import {protectRecall,protectObligation} from './predicates.js?v=6f7f521407d38b78';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=06d76f24f9c5ad0b';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=48839b562aa86f7b';
-import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=570a134e94d2aac5';
-import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=99483b847d320300';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=615b6438a00849f9';
+import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=83a36aa2a959bc53';
+import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800cc1d74f0670cb';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
@@ -1047,6 +1047,12 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/\b(postponed|delayed|put off|moved) (?:to|until|in) the morning\b/u,'$1 until tomorrow').replace(/\bwas held in the morning\b/u,'was moved to tomorrow').replace(/\b([Kk]eep|[Ss]ave|[Ll]eave) (it|this|that) in the morning\b/u,'$1 $2 for tomorrow').replace(/\buntil the morning\b/u,'until tomorrow').replace(/\bto the morning\b/u,'to tomorrow').replace(/\bin the morning\b/u,'by tomorrow');
   }
   if(/(?:^|[^\p{L}])sabah səhər(?![\p{L}])/iu.test(sourceText)&&!/\btomorrow\b/iu.test(target))target=target.replace(/\bin the morning\b/u,'tomorrow morning');
+  // Clearing a meal away is different from physically lifting a table.
+  if(/(?<!\p{L})süfrəni yığışdır/iu.test(sourceText)&&!/[“”«»"]|\bmasa\b/iu.test(sourceText))
+   target=target.replace(/\b(pick|clean)(s|ed|ing)? up the table\b/iu,
+    (_,verb,suffix)=>(verb[0]===verb[0].toUpperCase()?'Clear':'clear')+(suffix||'')+' the table');
+  if(/(?<!\p{L})qabları yu/iu.test(sourceText)&&/süfrə|yemək|mətbəx/iu.test(sourceText))
+   target=target.replace(/\b(wash|washes|washing|washed) the containers\b/iu,'$1 the dishes');
   // süfrə açmaq is setting the table.
   if(/süfrə(?:ni)? açıl|süfrə(?:ni)? aç/iu.test(sourceText))target=target.replace(/\btable (was|is|has been|had been) (not )?opened\b/u,(m,a,n)=>'table '+(n?(a==='was'?"wasn't":a==='is'?"isn't":a.replace(/ been$/,'')+' not been'):a)+' set').replace(/\b([Oo])pen(ed|s)? the table\b/u,(m,o,e)=>(o==='O'?'S':'s')+'et'+(e==='s'?'s':'')+' the table');
   // yatıb: is asleep now.
@@ -1125,6 +1131,14 @@ export function restoreTerms(sourceText,target,source) {
   }
  } else {
   target=restoreActor(sourceText,target);
+  if(/\bclear(?:s|ed|ing)? the table\b/iu.test(sourceText)&&/\b(?:eat|eating|eaten|meal|dinner|lunch|breakfast|dishes|guests)\b/iu.test(sourceText)&&
+     !/[“”«»"]|\b(?:clean|wipe|lift|set)\b/iu.test(sourceText)){
+   const forms=new Map([['təmizləyin','yığışdırın'],['təmizləmə','yığışdırma'],['təmizləməyin','yığışdırmayın'],
+    ['təmizlə','yığışdır'],['təmizlədi','yığışdırdı'],['təmizlədim','yığışdırdım'],['təmizlədilər','yığışdırdılar'],
+    ['təmizləyib','yığışdırıb'],['təmizləyirik','yığışdırırıq']]);
+   target=target.replace(/(?<!\p{L})([Mm])asanı (\p{L}+)/u,(phrase,m,form)=>
+    forms.has(form)?(m==='M'?'S':'s')+'üfrəni '+forms.get(form):phrase);
+  }
   // The decoder sometimes separates an Azerbaijani suffix with a Turkish
   // apostrophe. Check the original name before joining it, and keep a
   // hyphen for initialisms. Preserve quotations, English possessives and URLs.

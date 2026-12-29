@@ -6,9 +6,9 @@ import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=35e4d3c9425b0f73';
+import * as context from './context.js?v=3a34fbafa7c7aaa5';
 import {exampleReading} from './example-transfer.js?v=c53c069ae8cd83fb';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=e8145316772e81fa';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=82c8794372ab8ccb';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=0ee49cc679b3043a';

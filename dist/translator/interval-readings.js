@@ -1,4 +1,4 @@
-import {numberNames} from './clock-readings.js?v=99483b847d320300';
+import {numberNames} from './clock-readings.js?v=8e222b5bd698832b';
 import {verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 // Recurrence is different from counting two days, or doing something twice
 // in one day. Keep a single interval tied to its verb across word orders.

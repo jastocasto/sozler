@@ -174,12 +174,31 @@ def single_choices(rows, lang):
         yield row, options
 
 
+def word_edits(first, second, target):
+    """Minimum word substitutions, insertions and deletions. Keep numbers."""
+    def words(text):
+        text = unicodedata.normalize("NFC", text)
+        if target == "az":
+            text = text.replace("I", "ı").replace("İ", "i")
+        return re.findall(r"\w+", text.casefold())
+
+    left, right = words(first), words(second)
+    costs = list(range(len(right) + 1))
+    for i, a in enumerate(left, 1):
+        previous, costs = costs, [i]
+        for j, b in enumerate(right, 1):
+            costs.append(min(costs[-1] + 1, previous[j] + 1, previous[j - 1] + (a != b)))
+    return costs[-1]
+
+
 def choice_headroom(rows, lang):
     """Compare whole alternatives on development only. Never export per-passage picks."""
     metric = CHRF(word_order=2)
     shown = [r["output"] for r in rows]
     refs = [r["reference"] for r in rows]
     results = {n: shown.copy() for n in (1, 3, 8)}
+    limited = {k: shown.copy() for k in (0, 1, 2, 4)}
+    target = "en" if lang == "az" else "az"
     groups = improved = substantial = 0
     for row, options in single_choices(rows, lang):
         groups += 1
@@ -188,9 +207,17 @@ def choice_headroom(rows, lang):
         # opportunity for a second pass with no new model calls.
         current = score = metric.sentence_score(shown[i], [refs[i]]).score
         choice = shown[i]
+        best = dict.fromkeys(limited, current)
         for j in range(8):
             if j < len(options) and options[j] != shown[i]:
                 alt = metric.sentence_score(options[j], [refs[i]]).score
+                # Distance is to the displayed sentence, never to the reference.
+                # Compare existing whole options only. Never splice phrases.
+                if alt > current:
+                    edits = word_edits(shown[i], options[j], target)
+                    for k in limited:
+                        if edits <= k and alt > best[k]:
+                            limited[k][i], best[k] = options[j], alt
                 if alt > score:
                     choice, score = options[j], alt
             if j + 1 in results:
@@ -203,7 +230,14 @@ def choice_headroom(rows, lang):
     def corpus(outputs):
         return round(metric.corpus_score(outputs, [refs]).score, 3)
 
+    baseline = metric.corpus_score(shown, [refs]).score
+    by_edits = {
+        k: dict(changed=sum(a != b for a, b in zip(shown, outputs)),
+                reference_delta=round(metric.corpus_score(outputs, [refs]).score - baseline, 3))
+        for k, outputs in limited.items()
+    }
     return dict(source=lang, passages=len(rows), groups=groups, improved=improved,
+                by_max_word_edits=by_edits,
                 gained_five=substantial, displayed=corpus(shown),
                 with_reference={n: corpus(outputs) for n, outputs in results.items()})
 

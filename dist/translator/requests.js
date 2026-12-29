@@ -45,6 +45,9 @@ export function actions(p){
   if(!az.get(k).has(stem))az.get(k).set(stem,row);
  }
  for(const row of [...specific,...activities,...personal(p)])add(...row);
+ add('qayıt','evə','go back home','went back home');
+ add('yığışdır','süfrəni','clear the table','cleared the table');
+ add('yu','qabları','wash the dishes','washed the dishes');
  for(const [stem,verb,past,,object] of tasks)add(stem,object||'',verb,past);
  for(const [loc,place] of [['burada','here'],['burda','here'],['orada','there'],['orda','there'],
   ['çöldə','outside'],['bayırda','outside'],['içəridə','inside'],['evdə','at home']]){
@@ -70,7 +73,7 @@ function actionForm(stem,p,negative,finite){
  if(finite)return forms(stem,'imperative',p,negative);
  return p===2||p===5?shortForm(stem,p,negative):forms(stem,'owned_inf_acc',p,negative);
 }
-function azAction(key,p,finite){
+function azAction(key,p,finite,ownedOnly=false){
  const pieces=key.split(' '),ending=pieces.pop();
  const table=actions(p).az;
  const body=pieces.join(' ');
@@ -81,11 +84,129 @@ function azAction(key,p,finite){
   if(!options)continue;
   for(const {stem,object,verb} of options.values())for(const negative of [false,true]){
    const possible=[actionForm(stem,p,negative,finite)];
-   if(!finite)possible.push(shortForm(stem,p,negative),forms(stem,'owned_inf_acc',p,negative),forms(stem,'inf_accusative',p,negative));
+   if(!finite){
+    possible.push(shortForm(stem,p,negative),forms(stem,'owned_inf_acc',p,negative));
+    if(!ownedOnly)possible.push(forms(stem,'inf_accusative',p,negative));
+   }
    const form=possible.find(s=>azKey(s)===ending);
    if(form)return {az:join(when,object,form),en:join(negative?'not':'','to',verb,time)};
   }
  }
+}
+// In “sənin gəlməyini istəmirəm” the person on the inner verb
+// controls coming. The ending on istəmək identifies the one wanting
+// it. Keep each negative on the verb where the writer put it.
+const wants=new Map();
+for(const tense of ['past','past_continuous','present']){
+ for(let p=0;p<6;p++)for(const negative of [false,true]){
+  const word=forms('istə',tense,p,negative);
+  wants.set(azKey(word),{p,word,negative,past:tense!=='present'});
+ }
+}
+function neither(one,two){
+ if(!one||!two||one.p!==2||two.p!==2||one===people[2]||two===people[2]||one.az===two.az)return;
+ return {p:2,az:'nə '+one.az+', nə də '+two.az,subject:'neither '+one.subject+' nor '+two.subject,pair:true};
+}
+function compatible(speaker,actor){
+ if(!speaker||!actor)return false;
+ if(speaker.p===actor.p&&speaker.p!==2&&speaker.p!==5)return false;
+ return speaker.az!==actor.az||speaker===people[2]||speaker===people[5];
+}
+function wantAz(body,ask){
+ const words=body.replace(/^([Oo]), /u,'$1 ').split(' ');
+ const predicate=wants.get(azKey(words.pop()));
+ if(!predicate)return;
+ const {p,word,negative,past}=predicate;
+ let speaker;
+ if(azKey(words[0])==='ne'&&words[1]?.endsWith(',')&&azKey(words.slice(2,4).join(' '))==='ne de'){
+  speaker=neither(azPerson(words[1].slice(0,-1)),azPerson(words[4]));
+  if(!speaker||negative||ask)return;
+  words.splice(0,5);
+ }else if(!azPerson(words[0],'gen')){
+  speaker=azPerson(words[0]);
+  if(speaker)words.shift();
+ }
+ if(speaker&&speaker.p!==p)return;
+ const owner=azPerson(words[0],'gen');
+ if(owner)words.shift();
+ const what=azKey(words[0]||'')==='ne';
+ if(what)words.shift();
+ const key=azKey(words.join(' '));
+ const readings=[];
+ for(const actor of owner?[owner]:people.slice(0,6)){
+  const action=what?whatAction(key,actor.p):azAction(key,actor.p,false,true);
+  if(action)readings.push({actor,action});
+ }
+ // A missing owner on gəlməyini leaves “you” and “them” ambiguous.
+ if(readings.length!==1)return;
+ const [{actor,action}]=readings,who=speaker||people[p];
+ if(!compatible(who,actor))return;
+ const aux=past?'did':p===2&&who.subject!=='they'?'does':'do';
+ if(what&&who.pair)return;
+ const base=ask||what?join(what?'what':'',aux,who.subject,negative?'not':'','want'):
+  join(who.subject,negative?aux+' not want':past?'wanted':aux==='does'?'wants':'want');
+ const event=action.en.replace(/^(not )?to go(?=$| (?:today|tomorrow|tonight|now|later|again|on time)$)/u,'$1to leave');
+ return {az:join(speaker?.az==='o'?'o,':speaker?.az,owner?.gen,action.az,word),
+  en:join(base,actor.object,event),question:ask||what};
+}
+function whatAction(key,p){
+ const form=[actionForm('et',p,false,false),shortForm('et',p,false)].find(f=>azKey(f)===key);
+ if(form)return {az:'nə '+form,en:'to do'};
+}
+function wantEn(key,body,ask){
+ const what=key.startsWith('what ');
+ if(what)key=key.slice(5);
+ const match=/^(?:(do|does|did) )?(.+?) (?:(do not|does not|did not|not) )?(want|wants|wanted) ((?:(?:the|my) )?\p{L}+) (not )?to (.+)$/u.exec(key);
+ if(!match)return;
+ const [,front,subject,negative,verb,object,not,rest]=match;
+ if(what&&(!front||not||rest!=='do'))return;
+ if(ask&&!front||negative&&(front?negative!=='not':negative==='not'))return;
+ const pair=/^neither (.+) nor (.+)$/u.exec(subject);
+ const speaker=pair?neither(englishPerson(pair[1],body,true),englishPerson(pair[2],body,true)):
+  englishPerson(subject,body,true);
+ const actor=englishPerson(object,body);
+ if(!compatible(speaker,actor)||pair&&(front||negative))return;
+ const past=verb==='wanted'||front==='did'||negative==='did not';
+ const expected=past?'did':speaker.p===2?'does':'do';
+ if(front&&front!==expected||!front&&negative&&negative!==expected+' not'||
+    verb!==(front||negative?'want':past?'wanted':speaker.p===2?'wants':'want'))return;
+ const time=times.find(([,en])=>rest.endsWith(' '+en));
+ const base=time?rest.slice(0,-time[1].length-1):rest;
+ const action=what?{stem:'et',object:'nə'}:actions(actor.p).en.get(base);
+ if(!action)return;
+ const event=actionForm(action.stem,actor.p,!!not,false);
+ const main=forms('istə',past?'past_continuous':'present',speaker.p,!!negative);
+ const head=speaker===people[0]?'':speaker.az==='o'?'o,':speaker.az;
+ return {az:join(head,actor.gen,time?.[0],action.object,event,main),question:!!front};
+}
+function wantFrom(key,body,lang){
+ if(lang==='en'){
+  const m=/^what (do|does|did) (.+?) want from (.+)$/u.exec(key);
+  if(!m)return;
+  const who=englishPerson(m[2],body,true),from=englishPerson(m[3],body);
+  if(!compatible(who,from)||m[1]!=='did'&&(who.p===2)!==(m[1]==='does'))return;
+  const az=join([0,1,3].includes(who.p)?'':who.az==='o'?'o,':who.az,
+   from.abl,'nə',forms('istə',m[1]==='did'?'past_continuous':'present',who.p));
+  return {az,question:true};
+ }
+ const words=body.replace(/^([Oo]), /u,'$1 ').split(' ');
+ if(words.length<3||words.length>4||azKey(words.at(-2))!=='ne')return;
+ const v=wants.get(azKey(words.at(-1)));
+ if(!v||v.negative)return;
+ const who=words.length===4?azPerson(words[0]):people[v.p],from=azPerson(words.at(-3),'abl');
+ if(!compatible(who,from)||who.p!==v.p)return;
+ const aux=v.past?'did':who.p===2&&who.subject!=='they'?'does':'do';
+ return {az:body,en:join('what',aux,who.subject,'want from',from.object),question:true};
+}
+export function desireReading(body,lang,end){
+ if(body.length>110||!body.includes(' '))return;
+ if(lang==='az'?!/ ist[əe]\p{L}+$/iu.test(body):!/ want(?:s|ed)? /iu.test(body))return;
+ const ask=end==='?';
+ const key=body.replaceAll('İ','i').toLowerCase().replace(/[‘’]/gu,"'").replace(/\b(do|does|did)n't\b/gu,'$1 not');
+ const row=wantFrom(key,body,lang)||(lang==='az'?wantAz(body,ask):wantEn(key,body,ask));
+ if(!row||row.question&&end&&!ask)return;
+ const mark=end||(row.question?'?':'');
+ return {az:initial(row.az,'az')+mark,en:lang==='en'?body+mark:initial(row.en,'en')+mark,completeClause:true};
 }
 const predicates=new Map();
 const can=(stem,p)=>forms(stem,'converb_a',p)+' '+forms('bil','aorist',p);

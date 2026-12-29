@@ -1,7 +1,7 @@
 // Manat amounts in everyday payments. In "taksiyə pul verdim" the
 // dative names the expense. With a person it is often just the recipient.
 // Keep those readings distinct and require a match for the whole clause.
-import {numberNames} from './clock-readings.js?v=99483b847d320300';
+import {numberNames} from './clock-readings.js?v=8e222b5bd698832b';
 
 import '../reading-matches.js?v=5e16978f33ef6149';
 import {people,azPerson,englishPerson} from './participants.js?v=136c3fa9784d064c';
@@ -41,6 +41,96 @@ function amount(raw,lang){
   return {az:count+' qəpik',en:count+' qəpik',coin:true};
  }
  return {az:n.replace('.',',')+' manat',en:n+(Number(n)===1?' manat':' manats')};
+}
+
+// In a comparison each quantity belongs to its own finite verb.
+// Inflect the two verbs independently, even if the second was left
+// implicit. Only inherit an omitted verb with a compatible unit.
+const quantities=[
+ ['money','ödə','paid'],['money','xərclə','spent'],['money','qazan','earned'],
+ ['money','itir','lost'],['money','yığ','saved'],
+ ['duration','işlə','worked'],['duration','gözlə','waited'],['duration','yat','slept'],
+ ['distance','qaç','ran'],['text','oxu','read'],['text','yaz','wrote'],
+ ['goods','al','bought'],['goods','sat','sold']
+];
+const measures=[
+ ['duration','saat','hour'],['duration','dəqiqə','minute'],['duration','gün','day'],
+ ['duration','həftə','week'],['duration','ay','month'],
+ ['distance','kilometr','kilometer'],['distance','metr','meter'],
+ ['text','səhifə','page'],['text','məktub','letter'],['text','məqalə','article'],
+ ['text','mesaj','message'],['text','kitab','book'],
+ ['goods','kitab','book'],['goods','bilet','ticket']
+];
+function measured(raw,lang,kind){
+ const only=lang==='az'?/^(?:cəmi|yalnız|cəmi-cümlətanı) /u:/^only /u;
+ const limited=only.test(raw);
+ raw=raw.replace(only,'');
+ let unit;
+ if(kind==='money')unit=amount(raw,lang);
+ else{
+  const i=raw.lastIndexOf(' ');
+  if(i<=0)return;
+  const n=number(raw.slice(0,i),lang);
+  if(!n||n.includes('.'))return;
+  const row=measures.find(([group,az,en])=>group===kind&&raw.slice(i+1)===
+    (lang==='az'?az:en+(n==='1'?'':'s')));
+  if(!row)return;
+  unit={az:n+' '+row[1],en:n+' '+row[2]+(n==='1'?'':'s')};
+ }
+ if(unit)return {az:(limited?'cəmi ':'')+unit.az,en:(limited?'only ':'')+unit.en};
+}
+function comparisonEn(text,previous){
+ const data=text.replaceAll('İ','i').toLowerCase().split(' ');
+ const key=data.splice(0,['the','my'].includes(data[0])?2:1).join(' ');
+ const who=englishPerson(key,text,true);
+ if(!who)return;
+ const before=data[0]==='only'&&data.shift();
+ const verb=quantities.find(([,,past])=>past===data[0]);
+ if(verb)data.shift();
+ const item=verb||previous;
+ if(!item)return;
+ if(item[0]==='duration'&&data[0]==='for')data.shift();
+ if(before)data.unshift('only');
+ const value=measured(data.join(' '),'en',item[0]);
+ if(value)return {who,item,value};
+}
+function comparisonAz(text,previous){
+ const data=text.replace(/^[Oo], /u,'O ').split(' ');
+ const subject=azPerson(data[0]);
+ if(subject)data.shift();
+ const contrast=/^is[əe]$/iu.test(data[0])&&data.shift();
+ if(contrast&&!subject)return;
+ const end=azKey(data.at(-1)||'');
+ for(const who of subject?[subject]:people.slice(0,6)){
+  for(const item of quantities){
+   if(azKey(verbs.make({stem:item[1]},'past',who.p,false))!==end)continue;
+   const value=measured(data.slice(0,-1).join(' ').toLocaleLowerCase('az'),'az',item[0]);
+   if(value)return {who,item,value,contrast};
+  }
+ }
+ if(subject&&previous&&contrast){
+  const value=measured(data.join(' ').toLocaleLowerCase('az'),'az',previous[0]);
+  if(value)return {who:subject,item:previous,value,contrast};
+ }
+}
+export function quantityContrast(raw,lang){
+ if(raw.length>190||/[\n;?!@#]/u.test(raw))return;
+ if(lang==='az'?!/, (?:amma |lakin |\p{L}+ is[əe] )/iu.test(raw):!/ (?:but|whereas|while) /iu.test(raw))return;
+ const mark=raw.endsWith('.')?'.':'';
+ const s=raw.slice(0,raw.length-mark.length);
+ const cuts=[...s.matchAll(lang==='en'?/,? (but|whereas|while) /giu:/, (?:(amma|lakin) )?/giu)];
+ if(cuts.length!==1)return;
+ const [cut]=cuts,read=lang==='az'?comparisonAz:comparisonEn;
+ const a=read(s.slice(0,cut.index)),b=a&&read(s.slice(cut.index+cut[0].length),a.item);
+ if(!b||a.who.az===b.who.az||a.contrast||(!cut[1]&&!b.contrast))return;
+ function render({who,item,value},second){
+  const az=[second?who.az+' isə':who.az==='o'?'o,':who.az,value.az,verbs.make({stem:item[1]},'past',who.p,false)].join(' ');
+  const en=who.subject+' '+item[2]+(item[0]==='duration'?' for ':' ')+value.en;
+  return {az,en};
+ }
+ const first=render(a,false),last=render(b,true);
+ return {az:initial(first.az+', '+last.az,'az')+mark,
+  en:lang==='en'?raw:initial(first.en+', but '+last.en,'en')+mark,completeClause:true};
 }
 
 const payers=[

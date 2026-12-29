@@ -87,7 +87,8 @@ export function explicitTimes(text){
 }
 const events=[
  ['uçuş','flight'],['iclas','meeting'],['görüş','appointment'],['dərs','class'],['məşq','practice'],
- ['imtahan','exam'],['tədbir','event'],['oyun','game'],['konsert','concert'],['müsahibə','interview']
+ ['imtahan','exam'],['tədbir','event'],['oyun','game'],['konsert','concert'],['müsahibə','interview'],
+ ['reys','flight'],['matç','match'],['konfrans','conference'],['yarış','race']
 ];
 const moves=[['keçirildi','was moved'],['keçirilib','has been moved'],['keçiriləcək','will be moved'],['keçirilmədi','was not moved']];
 const cap=(s,locale)=>s[0].toLocaleUpperCase(locale)+s.slice(1);
@@ -126,6 +127,10 @@ for(const [day,name] of [['bazar ertəsinə','Monday'],['çərşənbə axşamın
  ['çərşənbəyə','Wednesday'],['cümə axşamına','Thursday'],['cüməyə','Friday'],
  ['şənbəyə','Saturday'],['bazar gününə','Sunday']]){
  destinations.push([day,name],['gələn '+day,'next '+name],['bu '+day,'this '+name]);
+ if(['Wednesday','Friday','Saturday'].includes(name)){
+  const long=day.slice(0,-2)+' gününə';
+  destinations.push([long,name],['gələn '+long,'next '+name],['bu '+long,'this '+name]);
+ }
 }
 const objects=[];
 for(const [az,en] of events){
@@ -185,7 +190,38 @@ function changeDate(clean,source){
   }
  }
 }
+const decisions=[
+ ['təxirə salındı','was postponed'],['təxirə salınıb','has been postponed'],
+ ['təxirə salınacaq','will be postponed'],['təxirə salınmadı','was not postponed'],
+ ['təxirə salınmayıb','has not been postponed'],['təxirə salınmayacaq','will not be postponed'],
+ ['ləğv edildi','was canceled'],['ləğv edilib','has been canceled'],['ləğv ediləcək','will be canceled'],
+ ['ləğv edilmədi','was not canceled'],['ləğv edilməyib','has not been canceled'],['ləğv edilməyəcək','will not be canceled'],
+ ['ləğv olundu','was canceled'],['ləğv olunub','has been canceled'],['ləğv olunacaq','will be canceled']
+];
+function decision(text,source){
+ const az=source==='az';
+ const end=text.match(/[.!]$/u)?.[0]||'';
+ const key=text.slice(0,text.length-end.length).toLocaleLowerCase(source).replace(/\bcancelled\b/u,'canceled');
+ const event=events.find(([noun,en])=>key.startsWith((az?noun:'the '+en)+' '));
+ if(!event)return;
+ const rest=key.slice(az?event[0].length+1:event[1].length+5);
+ for(const [word,action] of decisions){
+  const target=az?'the '+event[1]+' '+action:event[0]+' '+word;
+  if(rest===(az?word:action))return cap(target,az?'en':'az')+(end||'.');
+  // The new time belongs to a postponement. Never turn the date
+  // of a cancellation into the date of a future event.
+  if(!action.endsWith('postponed'))continue;
+  const until=az?' '+word:action+' until ';
+  const to=az?until:action+' to ';
+  const marker=az?rest.endsWith(until)&&until:rest.startsWith(until)?until:rest.startsWith(to)&&to;
+  if(!marker)continue;
+  const date=newTime(az?rest.slice(0,-marker.length):rest.slice(marker.length),source);
+  if(date)return cap(az?target+' until '+date:event[0]+' '+date+' '+word,az?'en':'az')+(end||'.');
+ }
+}
 export function rescheduled(text,source){
+ if(source==='az'?/təxirə |ləğv /iu.test(text):/\b(?:postponed|cancell?ed)\b/iu.test(text))
+  return decision(text.trim(),source);
  if(source==='az'?!/keçir/iu.test(text):!/(?:move|reschedule)/iu.test(text))return;
  const clean=source==='en'?explicitTimes(text.trim()).replace(/\breschedule(d?)\b/giu,'move$1'):text.trim();
  const change=changeDate(clean,source);

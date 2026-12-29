@@ -1,7 +1,7 @@
 import {dateCheck} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
-import {weekdayCheck} from './schedule-details.js?v=f531e06cce24f222';
-import {quantityCheck} from './quantity-checks.js?v=1d3adbee35c0c762';
+import {weekdayCheck} from './schedule-details.js?v=e837d4bec2d20cb1';
+import {quantityCheck} from './quantity-checks.js?v=0639990c31fed6d5';
 // Lightweight candidate selection. Do not read any text except the source
 // sentence and the predictions from this sentence's beam.
 function counter(values){

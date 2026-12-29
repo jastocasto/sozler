@@ -4679,3 +4679,212 @@ reserved passage was used to design rules or fit weights.
   clauses, units and mixed paragraphs. With networking disabled the
   reader translated a selection, accepted three inputs of 3,000
   characters and rejected a 3,001-character input.
+
+## Contrasts, intentions and changes of plan
+
+### What to try in Tərcümə
+
+Compare *I don't want you to come* with *I want you not to come*.
+The first negates the wish (*Sənin gəlməyini istəmirəm*). The
+second asks for the other person to stay away (*Sənin gəlməməyini
+istəyirəm*). The ending of *istəmək* identifies the person expressing
+the wish. The genitive and the ending of the action word identify
+who would act. An omitted owner can still leave two possible
+interpretations. The rule declines to choose between them.
+
+- *What do you want me to do?* asks about an action. *What do you
+  want from me?* uses the ablative. The reader also handles questions,
+  a pair of subjects with *nə … nə də* and an inner action with its
+  own time. The same action vocabulary supports requests and sequences.
+- *I paid 150 manats, but they paid only 50 manats.* The reader inflects
+  each action separately, keeping the number, unit and *only* with
+  the right person. It can recover an omitted second verb when the
+  unit is compatible. Other contrasts include hours worked, distances
+  run, pages read and tickets sold.
+- *Konsert cümə günü keçirildi* states when a concert was held.
+  *Konsert cümə gününə keçirildi* moves it to Friday. Announcements
+  distinguish *təxirə salınmaq* from *ləğv edilmək*. In longer model
+  outputs, a correction requires a single recognizable event and
+  change on each side. A new date also needs evidence such as
+  *gününə*. The longer-sentence check cannot recover every omitted
+  detail or independently verify the date.
+- *Süfrəni yığışdırmaq* means to clear the table. A meal context
+  helps distinguish clearing away the dishes from lifting or wiping
+  a table.
+
+The rules run on the device. No additional language files, service
+calls, profile changes or benchmark data are needed. Test the two
+engines, a paragraph, batch and selection with
+`node tests/translation-contrasts.cjs`.
+
+### Extra translations of the same prose
+
+We tried producing additional complete sentences without a new
+model. The inputs came from the previously captured, hash-checked
+development logs. We used only rows where the displayed answer
+matched a single call's chosen option. No references went into
+generation or selection. The first 235 development positions gave
+196 eligible AZ inputs and 189 EN inputs. For the follow-up we used
+242 eligible EN inputs at positions 235 through 534, counting from
+zero. This was a comparison on development text only.
+
+The same eight-path decoder read each source inside double quotes,
+inside parentheses, or after a list number. A valid result must keep
+the corresponding delimiters or list marker. Strip them, remove
+duplicates, then apply the usual selector to the original source
+and the new complete translations. If none survive, keep the earlier
+answer. For a vote, select the translation with the highest sum of
+pairwise similarities among the original and valid new winners.
+Similarity is the clipped multiset F1 of lowercased character
+sequences of length 2, 4 and 6 after removing whitespace.
+
+The last method lets every distinct choice in each group vote. Take
+the mean counts in each group, compute each complete option's F1
+against each mean and give the original group 75% of the weight.
+Prefer the displayed answer on ties. We screened several weights
+and decision rules. We kept the quote comparison for a separate
+follow-up after an encouraging early reading. Results below give
+changes in corpus chrF++ with paired 95% intervals.
+
+| Method | AZ → EN pilot | EN → AZ pilot | EN → AZ follow-up |
+| --- | ---: | ---: | ---: |
+| Original score | 50.790 | 43.153 | 44.152 |
+| Quotes | −0.393 [−0.95, +0.12] | −0.064 [−0.39, +0.25] | +0.080 [−0.32, +0.49] |
+| Parentheses | −1.067 [−1.72, −0.49] | −0.124 [−0.70, +0.41] | — |
+| List number | −0.674 [−1.11, −0.28] | −0.388 [−0.85, +0.07] | — |
+| Vote on winners | −0.373 [−0.83, +0.03] | −0.141 [−0.49, +0.17] | — |
+| Original and quoted choices, 75/25 | −0.214 [−0.50, +0.05] | +0.068 [−0.29, +0.43] | −0.070 [−0.33, +0.17] |
+
+The three extra passes produced an average of 7.2 additional choices
+into English and 5.6 into Azerbaijani. A separate diagnostic *with
+reference access* selected the highest sentence chrF++ and then
+rescored the corpus. Expanding the options raised this hypothetical
+score from 53.312 to 54.465 and from 45.190 to 46.535 respectively.
+On the follow-up, adding just quotes raised it from 46.298 to
+46.963. A better candidate often existed. The reference-free vote
+could not reliably identify it. Each extra pass also required a
+median 0.62–0.81 seconds on the shared CPU across these runs. We
+have no physical iPhone speed measurement for this experiment.
+None of these extra passes ship.
+
+For a new test, use independently sourced parallel material to
+check whether a choice drops an argument, qualifier or event. Use
+contrast pairs with the same content words and the participants,
+polarity or time changed. Check whether a selection method can reject
+the altered meaning without preferring an exact wording or an extra
+subject. Validate on separate prose and conversation before considering
+a runtime change. Keep all evaluation material out of fitting.
+
+### Validation of contrasts
+
+Compared with `6cbf5ff30`, exact matches to a single authored wording
+changed as follows. The first set was written before the changes.
+The second set focuses on the new readings. Both helped guide the
+work. Four inputs per direction recur across sets. The last row
+counts each source once, keeping the broader set's wording first.
+These numbers describe development examples and are poor estimates
+of general accuracy.
+
+| Browser inputs | AZ → EN before → after | EN → AZ before → after |
+| --- | ---: | ---: |
+| 30 broader pairs | 0 → 3 | 4 → 5 |
+| 50 targeted pairs | 10 → 35 | 2 → 29 |
+| 76 distinct inputs each way | 10 → 35 | 6 → 32 |
+
+Run the same fixture against each local build. Each line gives the
+source language, index in the fixture, group, completeness and
+translated text. Compare to the other language in the same row.
+These original examples are for checking future changes only.
+
+~~~sh
+node scripts/evaluate_translation_reports.cjs "$LOCAL_URL" "$CHROMIUM" \
+  --probe tests/fixtures/translation-contrasts.json
+~~~
+
+| Input | At `6cbf5ff30` | Current |
+| --- | --- | --- |
+| Sərnişinlərə bildirildi ki, güclü küləyə görə reys təxirə salınıb. | Passengers were told that the flight had been canceled due to strong winds. | Passengers were told that the flight had been postponed due to strong winds. |
+| I paid 150 manats, but they paid only 50 manats. | Mən 150 manat ödəmişəm, amma cəmi 50 manat ödəmişəm. | Mən 150 manat ödədim, onlar isə cəmi 50 manat ödədilər. |
+| Nə müəllim, nə də məşqçi bizim getməyimizi istəyirdi. | Neither the teacher nor the teacher wanted us to leave. | Neither the teacher nor the coach wanted us to leave. |
+
+The one previously exact output that changed added the optional *Sən*
+in *Sən mənim nə etməyimi istəyirsən?* The answer keeps the same
+meaning. For longer questions there are still cases where the model
+loses a time reference or a repeated action.
+
+The fixed sample has 48 passages per direction. All 96 answers
+matched the previous preview at `6cbf5ff30`. The original comparison
+is against `abed784be`. The one-point gate failed in both directions.
+The Google scores come from the same archive as earlier reviews.
+The scorer, membership, ordering and the 964 reserved passages per
+direction are unchanged. We used no benchmark passages for fitting
+or rule design.
+
+| Direction | Original | Current | Change | Paired 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 | −0.46 to +1.09 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.000 | 0.00 to 0.00 | 45.00 |
+
+- Light and dark Chromium checks at 360 and 390 pixels passed.
+  A separate phone-sized run loaded the three files for each
+  direction and then translated 12 additional messages offline.
+  No network attempts, errors, layout overflow, input replacement
+  or changes to the simulated study record were observed. We did
+  not test physical iPhone Safari.
+- Package `1f9e98075be7d544` contains 1,322 assets and uses
+  196,830,925 bytes, up 17,450 bytes. All asset hashes and the
+  manifest matched. Both packs, the decoder and the personal-save
+  code remain unchanged. The dictionary release check preserved
+  all 92,649 Kainat positions.
+- All 64 JavaScript suites and 16 Python checks passed, including
+  the additional edit-distance diagnostic and the expanded tests
+  for tense, negation and who paid each amount. The checked-in
+  browser fixture reproduced all 160 outputs from the final build.
+- The 105 Tatoeba report pairs and 64 Firefox localization pairs
+  matched their earlier runs in both directions. All 100 outputs
+  on the 50 coordination pairs matched `6cbf5ff30`. The 80 earlier
+  focused results were unchanged as well.
+- Browser checks passed for 48 reported statements, 36 match
+  results, 38 core meanings, 70 commands, 34 payment cases, 40
+  requests, 30 loans, 30 clause examples and 24 unit examples.
+  Both fallback directions reused the verified language files.
+  With networking disabled, the reader translated a selection and
+  three inputs of 3,000 characters and rejected 3,001 characters.
+
+### How many words differ between alternatives
+
+A separate screen on the two pinned development logs found no
+whole-passage matches for the new quantity, wish or event readings
+among 997 sources each way. Reapplying the old and new term
+corrections to the logged answers also gave identical text. This
+screen omits internal sentence splits and does not measure the
+end-to-end score. It helps explain the importance of going beyond
+common short exchanges.
+
+Run the existing `--choice-headroom` commands under
+[whole translations](#how-much-could-choosing-a-different-complete-translation-help).
+The new `by_max_word_edits` result measures word distance from the
+displayed answer to each of up to eight existing options. It counts
+insertions, deletions and substitutions after NFC normalization and
+case folding, keeping numbers and ignoring punctuation. It does
+not edit the answers. For each limit an evaluator with the reference
+keeps the highest sentence chrF++ among eligible choices, including
+the displayed text. It then rescores all 997 rows as a corpus.
+
+| Max edits from displayed | AZ → EN changes | Hypothetical gain | EN → AZ changes | Hypothetical gain |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 43 | +0.095 | 61 | +0.085 |
+| 1 | 472 | +0.932 | 386 | +0.737 |
+| 2 | 575 | +1.326 | 506 | +1.109 |
+| 4 | 656 | +1.788 | 555 | +1.442 |
+| Unrestricted | 691 | +2.122 | 576 | +1.633 |
+
+The development baselines are 49.699 and 43.380. The one-edit
+comparison fell short in both directions even with reference access.
+The two-edit comparison left little room for ordinary selection
+errors, particularly into Azerbaijani. The next comparison should
+include changes to whole phrases. Test which candidate preserves
+who did what to whom across the clause. Distinguish an inflection
+change that preserves the meaning from the loss of a participant.
+These are retrospective diagnostics only. The fixed evaluation,
+model weights and phone runtime never receive the reference.

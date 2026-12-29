@@ -1,17 +1,18 @@
-import {sequenceReading} from './sequence.js?v=96c1b02211455410';
+import {rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
+import {sequenceReading} from './sequence.js?v=db7094418dfdfa2f';
 import {caseMeaning} from './case-meanings.js?v=fc5160dfabdd336f';
 import {caseQuestion} from './case-questions.js?v=7081aee83970449e';
-import {objectClause} from './object-clauses.js?v=ecb729ade382252e';
-import {modality} from './modality.js?v=0d86439e1c81456a';
-import {completedEvent} from './completed.js?v=74dcd07bf97722b8';
-import {indirect} from './indirect.js?v=a6e4cfde8e452499';
-import {loanReading,moneyReading} from './money-readings.js?v=26c955ad3529ab1a';
+import {objectClause} from './object-clauses.js?v=7a4a32aacbac2138';
+import {modality} from './modality.js?v=83ede5f0ad9fe306';
+import {completedEvent} from './completed.js?v=c6cb0bb79262ecbc';
+import {indirect} from './indirect.js?v=6cbdd153adfc0139';
+import {loanReading,moneyReading,quantityContrast} from './money-readings.js?v=49571a653d03c980';
 import {azPerson} from './participants.js?v=136c3fa9784d064c';
-import {requestReading} from './requests.js?v=3970cdf563a92e71';
-import {matchResult} from './match-results.js?v=0663ce4798537b1d';
+import {desireReading,requestReading} from './requests.js?v=5ade826a75307cfe';
+import {matchResult} from './match-results.js?v=8b74100ec53374ec';
 import {hypothetical} from './hypotheticals.js?v=45d7452c751bda98';
 import {reasonReading} from './reasons.js?v=1a0b89429f18e9b3';
-import {ongoing} from './ongoing.js?v=98e2340cb1c1b0e2';
+import {ongoing} from './ongoing.js?v=9e640c5ab63426be';
 import {groupReading,groupForms} from './group-readings.js?v=e81111d8aa6bc7a0';
 import {worthReading,worthForms} from './worth-readings.js?v=bde3b4ba96649f8b';
 import {concession,concessionForms} from './concessions.js?v=6c4227c7f976bea2';
@@ -261,7 +262,13 @@ function singleReading(text,lang,inline=false){
  const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
  const taught=usage(body,lang,end,azKey);
  if(lesson)return taught?.exercise?{...lesson,...taught}:lesson;
- if(!pair)return taught||caseMeaning(body,lang,end)||caseQuestion(body,lang,end)||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang)||completedEvent(body,lang,end)||modality(body,lang,end)||objectClause(body,lang,end);
+ // Make complete status announcements available to batch translation,
+ // selections and linked clauses, even before the device pack is loaded.
+ if(!pair&&!taught&&!q){
+  const change=rescheduled(raw,lang);
+  if(change)return {[lang]:raw,[lang==='az'?'en':'az']:end?change:change.replace(/\.$/u,''),completeClause:true};
+ }
+ if(!pair)return taught||desireReading(body,lang,end)||caseMeaning(body,lang,end)||caseQuestion(body,lang,end)||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang)||completedEvent(body,lang,end)||modality(body,lang,end)||objectClause(body,lang,end);
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
  const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};
@@ -349,7 +356,7 @@ function linkedReading(raw,lang){
 }
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
- return singleReading(raw,lang)||indirect(raw,lang)||linkedReading(raw,lang)||sequenceReading(raw,lang);
+ return singleReading(raw,lang)||indirect(raw,lang)||quantityContrast(raw,lang)||linkedReading(raw,lang)||sequenceReading(raw,lang);
 }
 
 // A sequence of supported sentences should use the same readings as when

@@ -14,6 +14,14 @@ import evaluate_translation_prose as prose
 
 
 class ScreenTests(unittest.TestCase):
+    def test_distances_ignore_punctuation_but_count_numbers_and_order(self):
+        distance = diagnostic.word_edits
+        self.assertEqual(distance("İŞIQ, 7!", "işıq 7", "az"), 0)
+        self.assertEqual(distance("They paid 15.", "They paid 50.", "en"), 1)
+        self.assertEqual(distance("Aysel called Murad", "Murad called Aysel", "en"), 2)
+        self.assertEqual(distance("He came", "He never came", "en"), 1)
+        self.assertEqual(distance("He never came", "He came", "en"), 1)
+
     def test_keyboard_rows_only_change_the_sources(self):
         self.assertEqual(prose.typed("Şəki, Çörək, çığır, İŞ!", "az", "plain-keys"),
                          "Seki, Corek, cigir, IS!")
@@ -183,6 +191,11 @@ class ScreenTests(unittest.TestCase):
             self.assertEqual(scores["with_reference"][1], scores["displayed"])
             self.assertGreater(scores["with_reference"][8], scores["with_reference"][3])
             self.assertEqual(scores["improved"], 2)
+            limited = scores["by_max_word_edits"]
+            self.assertEqual(limited[0]["changed"], 0)
+            self.assertEqual(limited[1]["changed"], 1)
+            self.assertEqual(limited[2]["changed"], 2)
+            self.assertGreater(limited[2]["reference_delta"], limited[1]["reference_delta"])
             self.assertNotIn("kitab", json.dumps(scores))
             with self.assertRaises(ValueError):
                 diagnostic.choice_headroom([{**rows[0], "split": "test"}, *rows[1:]], "en")

@@ -146,16 +146,63 @@ function duration(en,az,source){
  return expected?put(en,e,e[0].replace(/morning|evening|night|day/iu,expected),'en'):en;
 }
 
+// A postponement leaves the event on the calendar. A cancellation
+// removes it. Only compare one explicit change in a single sentence.
+const eventAz=/(?<!\p{L})(?:reys|uçuş|oyun|matç|görüş|iclas|toplantı|tədbir|imtahan|konsert|dərs|məşq|yarış|səfər|səyahət|müsahibə|konfrans|festival|tamaşa)\p{L}*(?!\p{L})/giu;
+const eventEn=/\b(?:flight|game|match|meeting|appointment|event|exam|concert|class|lesson|practice|race|trip|interview|conference|festival|show)s?\b/giu;
+const changeAz=/(?<!\p{L})(təxirə salın|ləğv (?:edil|olun))(\p{L}+)(?!\p{L})/giu;
+const changeEn=/\b(postpone[sd]?|cancel(?:s|l?ed)?)\b/giu;
+const datesAz=/(?:sabaha|birisi günə|gələn (?:həftəyə|aya|ilə)|bazar ertəsinə|(?:çərşənbə|cümə) axşamına|(?:bazar|şənbə|çərşənbə|cümə) gününə|(?:cümə|şənbə|çərşənbə)yə|\d{1,2}-n?[aə]) keçir(?:ildi|ilib|iləcək)(?!\p{L})/iu;
+const heldOn=/\bheld (?:on )?((?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|tomorrow|next (?:week|month|year)|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:st|nd|rd|th)?))\b/giu;
+function eventChange(az,en,intoAz){
+ const original=intoAz?az:en;
+ if(!single(az,eventAz)||!single(en,eventEn))return original;
+ const a=single(az,changeAz),e=single(en,changeEn);
+ if(!a&&!e&&!intoAz&&!/(?:ləğv|təxirə)/iu.test(az)&&datesAz.test(az)){
+  // Dative gününə marks a new date. Locative or bare günü can
+  // simply tell us when the event took place.
+  const held=single(en,heldOn);
+  if(held&&!/\b(?:moved|rescheduled|postponed|cancell?ed)\b/iu.test(en))
+   return put(en,held,'moved to '+held[1],'en');
+ }
+ if(!a||!e||/təxirə .+ləğv|ləğv .+təxirə|ertələ|gecikdir/iu.test(az)||
+    /\b(?:delay(?:ed)?|rescheduled|called off|put off|moved to)\b/iu.test(en))return original;
+ const postponed=a[1].toLocaleLowerCase('az').startsWith('təxirə');
+ if(postponed===/^postpone/iu.test(e[0]))return original;
+ if(intoAz){
+  // salın- and olun- share back vowels, but not every suffix.
+  // Use matched forms only. Preserve the original number and tense.
+  const suffixes=[['dı','di','du'],['dılar','dilər','dular'],['ır','ir','ur'],['ıb','ib','ub'],
+   ['ıbsa','ibsə','ubsa'],['ıbmış','ibmiş','ubmuş'],['mış','miş','muş'],
+   ['acaq','əcək','acaq'],['madı','mədi','madı'],['mayıb','məyib','mayıb'],['mayacaq','məyəcək','mayacaq']];
+  const index=postponed?0:/edil$/iu.test(a[1])?1:2;
+  const forms=suffixes.find(row=>row[index]===a[2]);
+  if(!forms)return original;
+  return put(az,a,postponed?'ləğv olun'+forms[2]:'təxirə salın'+forms[0],'az');
+ }
+ const word=postponed?'postpone':'cancel';
+ const verb=/ed$/iu.test(e[0])?postponed?'postponed':'canceled':word+(/s$/iu.test(e[0])?'s':'');
+ const result=put(en,e,verb,'en');
+ if(!postponed)return result;
+ if(/(?:sabaha|gələn (?:həftəyə|aya|ilə)) təxirə salın/iu.test(az))
+  return result.replace(/\bpostponed (tomorrow|next (?:week|month|year))\b/iu,'postponed until $1');
+ if(/sabahkı /iu.test(az))
+  return result.replace(/^The (\w+) (was|has been) postponed tomorrow\b/u,"Tomorrow's $1 $2 postponed");
+ return result;
+}
+
 // Keep adjacent sentences separate when a specific meal, duration or
 // weekday would otherwise get mixed with its neighbour.
 export function hasScheduleDetails(text,lang){
- const patterns=lang==='en'?[enDay,spanEn,enMeal]:[azDay,spanAz,azMeal];
+ const patterns=lang==='en'?[enDay,spanEn,enMeal,changeEn]:[azDay,spanAz,azMeal,changeAz];
+ if(lang==='az'&&datesAz.test(text))return true;
  return patterns.some(pattern=>single(text,pattern));
 }
 
 export function restoreScheduleDetails(input,answer,source){
  if(unsafe.test(input)||unsafe.test(answer))return answer;
  const intoAz=source==='en';
+ answer=intoAz?eventChange(answer,input,true):eventChange(input,answer,false);
  // Avoid two successive -dan sonra clauses for "when" and "after".
  // A separate time phrase following the return keeps its own postposition.
  if(intoAz&&/^when (?:I|you|we|they|he|she) (?:gets? back|returns?), .+\bafter\b/iu.test(input))

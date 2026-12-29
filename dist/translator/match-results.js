@@ -1,7 +1,7 @@
 // A score, a margin and an amount won are different constructions.
 // Parse a complete result before reading hesab as an account, top as a
 // ball or a colon as a clock. Never infer the winner from the score order.
-import {numberNames} from './clock-readings.js?v=99483b847d320300';
+import {numberNames} from './clock-readings.js?v=8e222b5bd698832b';
 import '../reading-matches.js?v=5e16978f33ef6149';
 const {azKey}=globalThis.SozReadingMatches;
 const persons=['mən','sən','o','biz','siz','onlar'];

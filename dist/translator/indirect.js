@@ -3,9 +3,9 @@ import {embeddedCaseAz,embeddedCaseEn} from './case-questions.js?v=7081aee839704
 // identifies the speaker, a dative can identify the listener, and a finite
 // ending or a possessed clause identifies the person doing the action.
 import {azPerson,englishPerson,people} from './participants.js?v=136c3fa9784d064c';
-import {actions} from './requests.js?v=3970cdf563a92e71';
+import {actions} from './requests.js?v=5ade826a75307cfe';
 import {forms} from './concessions.js?v=6c4227c7f976bea2';
-import {times,pastTime,perfect} from './completed.js?v=74dcd07bf97722b8';
+import {times,pastTime,perfect} from './completed.js?v=c6cb0bb79262ecbc';
 import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 const {azKey}=globalThis.SozReadingMatches;
