@@ -2,7 +2,7 @@
 // participant ("Kimə zəng etdin?"). Only a complete predicate with the
 // matching case and agreement is eligible, including after keyboard folding.
 import * as caseModule from '../case-sentences.js?v=a28b745cd18895dc';
-import {azPerson,englishPerson,people} from './participants.js?v=136c3fa9784d064c';
+import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
 import {english,initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const {azKey}=globalThis.SozReadingMatches;
@@ -75,11 +75,7 @@ function question(row,tense,p,negative,subject,target,progressive=row.progressiv
  return join(aux,subject,negative&&aux==='am'&&'not',rest);
 }
 function indexAz(){
- for(const [word,base,slot=cases.slotFor(word)] of frames){
-  const stem=word.slice(0,-3);
-  const profile={stem,vowelStem:stem.endsWith(' et')?stem.slice(0,-1)+'d':undefined};
-  const row={word,slot,profile,progressive:base.startsWith('*'),verb:english.principal(base.replace(/^\*/,''))};
-  readings.push(row);
+ for(const row of casePredicates()){
   for(const tense of [...tenses,'suggest'])for(let p=0;p<6;p++){
    if(tense==='past_continuous'&&!row.progressive&&row.verb.head!=='be'||tense==='suggest'&&p!==0&&p!==3)continue;
    for(const negative of [false,true]){
@@ -88,6 +84,15 @@ function indexAz(){
    }
   }
  }
+}
+// Questions and statements with a contrast share the same governed case.
+export function casePredicates(){
+ if(!readings.length)for(const [word,base,slot=cases.slotFor(word)] of frames){
+  const stem=word.slice(0,-3);
+  const profile={stem,vowelStem:stem.endsWith(' et')?stem.slice(0,-1)+'d':undefined};
+  readings.push({word,slot,profile,progressive:base.startsWith('*'),verb:english.principal(base.replace(/^\*/,''))});
+ }
+ return readings;
 }
 const keyEn=s=>s.toLowerCase().replaceAll('’',"'").replace(/\b(do|does|did|is|are|was|were|have|has|should|will|can) (#|\w+) not /u,
  (_,aux,sub)=>((aux==='will'?'wo':aux==='can'?'ca':aux)+"n't "+sub+' '));

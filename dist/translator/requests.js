@@ -1,7 +1,7 @@
 // The person inflected on xahiş etmək or demək is the speaker.
 // The person on the requested action is the listener. Neither the
 // person nor the negation on one verb can be copied onto the other.
-import {people,azPerson,englishPerson} from './participants.js?v=136c3fa9784d064c';
+import {people,azPerson,englishPerson} from './participants.js?v=02e4d7a71b418437';
 import '../reading-matches.js?v=5e16978f33ef6149';
 import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 import {forms,tasks} from './concessions.js?v=6c4227c7f976bea2';

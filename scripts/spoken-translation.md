@@ -4888,3 +4888,281 @@ who did what to whom across the clause. Distinguish an inflection
 change that preserves the meaning from the loss of a participant.
 These are retrospective diagnostics only. The fixed evaluation,
 model weights and phone runtime never receive the reference.
+
+## Who helped whom and when
+
+### Reading participant roles
+
+* **Mən sənə yox, sən mənə borclusan.** You owe me, not the other way
+  around. Reverse the two pairs and change the ending to *borcluyam*
+  and now I owe you. Both inputs previously produced “You owe it to
+  me, not to you.”
+* **Müəllim mənə yox, sənə kömək etdi.** The teacher helped you,
+  not me. Both alternatives have the dative ending. In *Sənə mən
+  yox, Leyla zəng etdi*, the recipient stays the same and it is
+  the caller who changes. The reader compares the two groups and
+  checks the person on the verb against the affirmed subject.
+* **Dünən mənə yazdıqlarını bu gün oxudum.** Today I read what was
+  written to me yesterday. The old answer supplied a male writer
+  and lost *today*. The new reading can leave a writer implicit,
+  or use the owner if supplied. An appeal to repeat what was said
+  to me takes the person being addressed as the speaker. In some
+  contexts a different speaker is possible. English *you* still
+  defaults to *sən* and *they* to *onlar*.
+* **Repeat what I said yesterday.** *Dünən dediklərimi təkrar et.*
+  This was previously a statement about what I am repeating.
+  The plural participle can have its own subject, recipient and
+  time. *Nə dediyimi* is another valid construction. Existing
+  indirect questions keep priority where the patterns overlap.
+* **İşçilər bu barədə vaxtında xəbər tutmadılar.** The workers didn't
+  find out about it in time. **İşçilərə bu barədə vaxtında xəbər
+  vermədilər.** They didn't notify the workers about it in time.
+  The dative marks the recipient of the news. The ending on *vermək*
+  can supply an unspoken subject.
+
+The two engines reuse the case and verb tables. Names have to
+match the dictionary and the generated case ending. For instance,
+*Leylanı* can have more than one name as its base. The reader leaves
+that choice to the rest of the translator. A rejected clause, a
+named participant or a negative ending must fit the complete pattern.
+The app still uses the device model outside supported constructions.
+
+For longer sentences, check the existing alternatives for an explicit
+day, a deadline attached to an action, or someone receiving news.
+Keep the constraints on numbers, dates, quantities and days of the
+week ahead of this check. *If you had told me in time* used to pick
+*right now* for *vaxtında*. English *in time* can also mean *zamanla*,
+as in “In time, you will understand.” The check requires evidence
+of a timed action. A separate repair for *traffic jam* handles a
+literal rendering about fruit preserves, including several case
+endings. Mixed references to both traffic and fruit are left alone.
+
+### Can the reverse model detect a missing word?
+
+An offline experiment used the existing decoder and the opposite
+language pack. For each alternative it measured how well the pack
+could reproduce each piece of the original input, given all the true
+preceding pieces. We added these negative log probabilities within
+each source word, excluding the end marker. Piece costs were rounded
+to three decimals. References were used only to calculate scores.
+
+The same eligibility check as [the previous experiment](#extra-translations-of-the-same-prose)
+required the displayed answer to equal the selected alternative of
+a single call. The first 200 development positions gave 165 AZ and
+157 EN sources. Positions 200 through 439 gave another 193 and 197.
+The starting development scores in each group were 50.340 and 43.393,
+then 51.252 and 44.221. Each cell below is the change in corpus chrF++.
+
+| Choice | First AZ → EN | First EN → AZ | Second AZ → EN | Second EN → AZ |
+| --- | ---: | ---: | ---: | ---: |
+| Lowest total cost | −0.216 | −0.282 | −0.718 | −0.466 |
+| Smallest sum of word gaps | −0.295 | −0.103 | −0.549 | −0.211 |
+| Same comparison against the median | −0.046 | −0.057 | −0.143 | −0.209 |
+| Smallest worst gap | −0.496 | −0.264 | −0.712 | −0.214 |
+| Large improvement on one word with limited losses | −0.149 | −0.191 | −0.459 | −0.165 |
+
+For summed gaps, compare each word cost with its minimum or median
+across alternatives, subtract 1.5 and clip to the range 0–5. The
+worst gap uses the largest unadjusted excess over a minimum. The
+last test requires a gain of at least 3 on one word, a total gain
+greater than 1.5 and no loss above 1.5 on any word. Preserve the
+original choice on a tie. The extra evaluation took a median
+0.74–1.33 seconds per set of alternatives on the shared CPU across
+the four groups. All five methods regressed in both groups in both
+directions. None of this extra computation runs in the app.
+
+### Does the reverse score notice a role reversal?
+
+We also tested the total cost with 48 invented sentences each way.
+Pair each name with the next, looping back to the first (Murad,
+Leyla, Aysel, Rauf, Nigar, Elvin). Combine those six pairs with the
+past forms of invite, see, call, help, wait for, thank, listen to and
+hire. Compare a correct version with one change at a time. Exchange
+the people, negate the action or replace yesterday with today.
+Repeat the comparison with a second correct version that moves
+*yesterday* to the front in English or moves the inflected object
+to the front in Azerbaijani. Leave the altered sentences in their
+ordinary order. Count a success only for strictly lower total cost.
+
+| Source and correct target order | Role | Negation | Time | Beat all three |
+| --- | ---: | ---: | ---: | ---: |
+| Azerbaijani, ordinary English | 48 | 46 | 48 | 46 |
+| Azerbaijani, time first in English | 48 | 44 | 47 | 44 |
+| English, ordinary Azerbaijani | 48 | 48 | 48 | 48 |
+| English, object first in Azerbaijani | 45 | 32 | 13 | 10 |
+
+The last comparison is especially important. The dative or accusative
+on a name still identifies the object. With that name first, the
+score often preferred a different day in a more familiar order. A
+contrast check that always presents the correct answer in the same
+order as the wrong ones would miss this failure.
+
+### How much change could a clause check reach?
+
+In a separate diagnostic, we used the [earlier single-call development
+recordings](#how-many-words-differ-between-alternatives). For each
+group below, use the option with the highest sentence chrF++ from
+the original and up to eight alternatives. Leave other rows alone.
+Rescore the entire 997-row development set each way. Ties favor the
+original. This analysis **uses the reference** to estimate how much
+room there is for better selection. The app has no such information.
+
+| Source marker | AZ inputs | Hypothetical gain into English | EN inputs | Hypothetical gain into Azerbaijani |
+| --- | ---: | ---: | ---: | ---: |
+| Contrast | 24 | +0.068 | 41 | +0.091 |
+| Coordination | 305 | +0.784 | 338 | +0.736 |
+| Comma, semicolon or colon followed by space | 396 | +1.116 | 455 | +0.993 |
+| Any clause marker | 532 | +1.390 | 586 | +1.211 |
+| At least 16 words | 488 | +1.264 | 637 | +1.271 |
+| Long or linked | 603 | +1.574 | 696 | +1.401 |
+| All eligible inputs | 812 | +2.122 | 820 | +1.633 |
+
+Markers need at least four whitespace-separated words on each side.
+Use *but, yet* or *amma, lakin, ancaq* for contrast and *and, or* or
+*və, ya, yaxud* for coordination. The full set also counts the three
+punctuation marks and *while, whereas, because, though, although,
+however, so* or *halbuki, çünki, baxmayaraq, ki*. Groups overlap.
+These are surface cues. Some mark lists or noun phrases.
+
+A choice restricted to contrast markers will reach very few passages.
+Even the comparison with references was below one point in both
+directions for coordination alone. For any new generation experiment,
+measure both coverage and clause completeness, including
+longer sentences without explicit connectors. Before enabling any
+additional decoding, check whether it introduces the missing action
+or argument and whether it damages already-correct agreement or names.
+Keep a separate sample for confirming any improvements.
+
+### Checking changes in participant roles
+
+We checked 146 original pairs against the previous preview at
+`f17124fc2`. This set excludes duplicate inputs and malformed drafts.
+The local comparison kept all 154 rough pairs during development.
+No exact matches were lost on the full set or the cleaned fixture.
+The counts use one possible wording per language. These examples
+helped design and debug the rules. Use them for future regressions
+only. They cannot measure general accuracy.
+
+| Group | Pairs | AZ → EN exact before → after | EN → AZ exact before → after |
+| --- | ---: | ---: | ---: |
+| Participants and contrasts | 45 | 0 → 45 | 0 → 19 |
+| Broader clauses | 44 | 8 → 11 | 3 → 4 |
+| Reported content | 25 | 8 → 20 | 1 → 7 |
+| Timing, news and journeys | 32 | 0 → 5 | 2 → 3 |
+| Total | 146 | 16 → 81 | 6 → 33 |
+
+74 English and 70 Azerbaijani outputs changed. A grammatical answer
+can still differ in word order, pronouns, subject omission, or tense.
+For example, *dediklərini* may not identify a writer, while a single
+reference assumes one. Some longer translations are still awkward.
+The model can say “get to the last bus” where “catch the last bus”
+would be clearer. Some explicit times and subjects can still be lost.
+
+~~~sh
+node tests/translation-participants.cjs
+node scripts/evaluate_translation_reports.cjs "$LOCAL_URL" "$CHROMIUM" \
+  --probe tests/fixtures/translation-participants.json
+~~~
+
+### Validation of participant roles and timing
+
+All 96 fixed translations matched `f17124fc2`. The one-point target
+remains unmet in both directions. We compared the same 48 passages per
+direction using the original baseline at `abed784be` and the archived
+Google responses. The inputs, order, scorer and 964 reserved passages
+in each direction are unchanged. No benchmark text went into the app,
+training or rule design.
+
+| Direction | Original | Current | Change | Paired 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 | −0.46 to +1.09 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | +0.000 | 0.00 to 0.00 | 45.00 |
+
+- At 360 and 390 pixels the light and dark Chromium checks passed.
+  In two separate 390 × 844 runs we loaded the three language files
+  for each direction, disabled networking and entered seven more
+  sentences per direction. All 14 gave the expected result with no
+  network attempts, horizontal overflow, script errors, replacement
+  of the source or changes to the simulated study record. Physical
+  iPhone Safari remains untested.
+- Package `a9921c82eb0f649b` contains 1,324 assets and uses
+  196,855,037 bytes, up 24,112 bytes. All 1,325 checksums including
+  the manifest matched. The six language files, decoder, scoring
+  scripts and personal-save code are unchanged. The dictionary
+  release check against production kept all 92,649 Kainat positions.
+- 65 JavaScript suites and 16 Python tests passed, including reader
+  selections, paragraph and batch translation, study progress, recovery,
+  personal saves and offline updates. Running the 146-pair fixture again
+  in Chromium reproduced all 292 outputs. Each was marked complete.
+- The 160 earlier contrast checks have three overlapping inputs with
+  this fixture. Exactly those three outputs changed. The translation
+  into English now retains the repetition and both days. One answer
+  into Azerbaijani now uses *vaxtında* instead of *zamanla*. The
+  other makes *sənin* explicit and changes the expression for *in
+  front of everyone*. All 100 coordination outputs and 80 earlier
+  focused results were unchanged.
+- In a replay of the [single-call development groups](#how-many-words-differ-between-alternatives),
+  none of the 812 AZ or 820 EN inputs matched a whole new participant or
+  reported-content pattern. Ten AZ inputs had timing or news checks,
+  with a compatible option for nine. Neither the selection nor the
+  schedule repair changed a displayed answer in this replay. The
+  prior selector already differed once from the archived English-source
+  choice. This comparison uses historical calls and cannot estimate
+  the score of a full new run.
+- In the separate 105-pair Tatoeba report sample one output changed
+  into Azerbaijani, moving chrF++ from 57.066 to 57.082 (paired
+  95% interval on the difference 0.00 to 0.06). All outputs into
+  English were unchanged at 71.517. Both directions on the 64
+  Firefox pairs were unchanged at 55.795 and 51.218 respectively
+  into English and Azerbaijani. Neither comparison establishes a
+  general gain. These are supplementary evaluation sets only.
+- Browser checks passed for 48 reports, 36 match results, 38 core
+  meanings, 70 commands, 34 payment cases, 40 requests, 30 loans,
+  30 clause examples and 24 unit examples. The device worker
+  reused the verified packs on fallback. With the network off,
+  selection and three 3,000-character inputs worked. The app rejected
+  a 3,001-character input.
+
+### What happened when we split linked clauses
+
+Using only the previously validated development inputs, we tried
+translating two halves separately with the local decoder. We required
+exactly one boundary (a semicolon, a contrast like *but* or *amma*,
+or a comma with a conjunction like *and* or *və*), four words on
+each side and a final period. We excluded quotes, brackets, interior
+sentence breaks and several other punctuation marks. This was a
+surface check and did not require two distinct subjects. Each part
+received the initial capital and final period of a complete sentence.
+We used the usual selection on complete alternatives and rejoined
+the two with the translated conjunction, lowercasing common initial
+articles and pronouns. Keep the displayed answer if a side fails.
+We used no references during generation or selection.
+
+The first two comparisons score only the eligible rows in each group.
+The last comparison in each direction applies the replacement across
+the 997-row corpus and leaves other answers intact.
+
+| Source | Development positions (zero based) | Eligible | Changed | Baseline | Change | Paired 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AZ | 0–499 | 8 | 7 | 54.891 | −2.263 | −3.99 to −0.98 |
+| AZ | 500–996 | 26 | 25 | 43.624 | −0.577 | −2.01 to +0.80 |
+| AZ | All | 34 | 32 | 49.699 | −0.033 | −0.08 to +0.01 |
+| EN | 0–499 | 34 | 34 | 43.044 | −1.265 | −2.59 to −0.09 |
+| EN | 500–996 | 69 | 68 | 42.632 | −0.921 | −1.90 to +0.02 |
+| EN | All | 103 | 102 | 43.380 | −0.119 | −0.21 to −0.03 |
+
+The median extra time was 1.76 seconds from Azerbaijani and 1.03
+seconds from English on a shared CPU. Separate checks on 15 original
+inputs showed why keeping both clauses matters. With *məktubu
+göndərdi* in view the decoder got *haven't received it yet* for
+*hələ almamışam*. Without the letter, it chose *haven't bought it
+yet*. A teacher example changed *read* in the past to *oxuyurlar*
+in the present. These compare raw decoder runs without the app's
+full name and tense restoration. No automatic splitting was added.
+The existing recovery path for incomplete translations remains.
+
+For the next experiment keep the full sentence visible and compare
+alternative continuations at a clause boundary. Challenge the
+selector with both true paraphrases and actual changes in the
+person, negation and time. Establish how many long passages
+benefit before considering any extra phone computation.

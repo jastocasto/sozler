@@ -1,11 +1,11 @@
 import {maskAbbreviations,clarifyReferences} from './prose.js?v=7da3edd20b46bf3f';
-import {moneyReading} from './money-readings.js?v=49571a653d03c980';
+import {moneyReading} from './money-readings.js?v=7e3b2a378d3272ac';
 import {groupReading} from './group-readings.js?v=e81111d8aa6bc7a0';
 import {worthReading} from './worth-readings.js?v=bde3b4ba96649f8b';
 import {concession} from './concessions.js?v=6c4227c7f976bea2';
 import {relativeEvents} from './relative-readings.js?v=0cf8cc1bdfe44e4d';
-export {hasScheduleDetails} from './schedule-details.js?v=e837d4bec2d20cb1';
-import {restoreScheduleDetails} from './schedule-details.js?v=e837d4bec2d20cb1';
+export {hasScheduleDetails} from './schedule-details.js?v=3a732d40e00a7e5a';
+import {restoreScheduleDetails} from './schedule-details.js?v=3a732d40e00a7e5a';
 import {clarifyDates,clarifySequence} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=f7a541887c2cb2ea';
@@ -16,7 +16,7 @@ export {hasLocation,locationRetry} from './location-checks.js?v=7a4cd1f706588127
 import {protectRecall,protectObligation} from './predicates.js?v=6f7f521407d38b78';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=06d76f24f9c5ad0b';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=615b6438a00849f9';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=b31d7ccf50be58aa';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=83a36aa2a959bc53';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
@@ -798,10 +798,6 @@ export function restoreTerms(sourceText,target,source) {
    target=target.replace(/(\p{L}+[aə] bil)(ib(?:lər|sən|siniz)?|miş(?:əm|ik|sən|siniz|dir|lər)?)([.…]*)$/u,
     (_,stem,end,stop)=>stem+(end.startsWith('ib')?'məy':'mə')+end+stop);
   }
- }
- if(source==='az'&&/(?:^|\s)vaxtında\s+(?:xəbər ver|çat|gəl|qayıt|göndər|bildir|de[mdy])/iu.test(sourceText)&&
-    !/(?:^|\s)(?:indi|o vaxt|həmin vaxt)(?=\s|[.!?]|$)/iu.test(sourceText)){
-  target=target.replace(/\b(?:right now|at the time)\b/iu,'in time');
  }
  if (source==='az') {
   if(/(?:^|\s)məlumat(?:[ıiauə]\p{L}*|lar\p{L}*)?(?!\p{L})/iu.test(sourceText)){

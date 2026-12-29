@@ -1,11 +1,11 @@
-import {embeddedCaseAz,embeddedCaseEn} from './case-questions.js?v=7081aee83970449e';
+import {embeddedCaseAz,embeddedCaseEn} from './case-questions.js?v=22e2e56942e93bca';
 // Indirect reports have two independent subjects. The reporting verb
 // identifies the speaker, a dative can identify the listener, and a finite
 // ending or a possessed clause identifies the person doing the action.
-import {azPerson,englishPerson,people} from './participants.js?v=136c3fa9784d064c';
-import {actions} from './requests.js?v=5ade826a75307cfe';
+import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
+import {actions} from './requests.js?v=0b2579589d294af1';
 import {forms} from './concessions.js?v=6c4227c7f976bea2';
-import {times,pastTime,perfect} from './completed.js?v=c6cb0bb79262ecbc';
+import {times,pastTime,perfect} from './completed.js?v=690798efc00f707d';
 import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 const {azKey}=globalThis.SozReadingMatches;

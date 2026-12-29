@@ -191,17 +191,70 @@ function eventChange(az,en,intoAz){
  return result;
 }
 
+// Deadline and elapsed time are distinct. A sentence about learning
+// something "in time" may well mean zamanla, so require a timed action.
+const timedAz=/(?<!\p{L})vaxtında (?:xəbər(?:dar| ver| tut)|çat|gəl|qayıt|göndər|bildir|yola çıx|təqdim et|təqdim ed|de(?:[mdy]|sə)|ödə|başla)/iu;
+const deadlineEn=/\b(?:in|on) time\b/iu;
+const arrivalEn=/\b(?:arriv\w*|reach(?:es|ed|ing)?|warn(?:s|ed|ing)?|notif(?:y|ies|ied|ying)|inform(?:s|ed|ing)?|alert(?:s|ed|ing)?|send(?:s|ing)?|sent|submit(?:s|ted|ting)?|deliver(?:s|ed|ing)?|finish(?:es|ed|ing)?|pay(?:s|ing)?|paid|tell|told)\b/iu;
+const receivingAz=/(?<!\p{L})xəbər tut(?:du|muş|ub|acaq|ur|ma(?:dı|yıb))\p{L}*(?!\p{L})/iu;
+const notifyAz=/(?<!\p{L})(?:xəbər ver|bildir|məlumat ver|danış|de[dy]|açıqla|bəyan et)/iu;
+const receivesEn=/\b(?:(?:finds?|found|finding) out|learn(?:s|t|ed|ing)?|hear(?:s|d)?|became aware|was informed|were informed|got word|discovered)\b/iu;
+function deadline(text,lang){
+ if(lang==='az')return timedAz.test(text)&&
+  !/(?<!\p{L})(?:indi|o vaxt|həmin vaxt|bu vaxt|zamanla|(?:iş|nahar|dərs|oyun|müharibə|imtahan|fasilə) vaxtında)(?!\p{L})/iu.test(text);
+ return deadlineEn.test(text)&&arrivalEn.test(text)&&
+  !/(?:^|[,;] )in time\b|\b(?:point|moment|back|changes?|travel|step|difference) in time\b|\b(?:in|on) time (?:for|and|with|zones?)\b/iu.test(text);
+}
+export function timingCheck(text,lang){
+ if(unsafe.test(text))return;
+ const checks=[];
+ if(deadline(text,lang))checks.push(lang==='az'?/\b(?:(?:in|on) time|promptly|punctually|timely|soon enough|on schedule)\b/iu:
+  /(?<!\p{L})(?:vaxtında|vaxtlı-vaxtında|zamanında)(?!\p{L})/iu);
+ if(lang==='az'){
+  if(receivingAz.test(text)&&!notifyAz.test(text))checks.push(receivesEn);
+  if(/(?<!\p{L})dünən(?:ki)?(?!\p{L})/iu.test(text))checks.push(/\byesterday\b/iu);
+  if(/(?<!\p{L})bu gün(?:kü)?(?!\p{L})/iu.test(text))checks.push(/\b(?:today|this day)\b/iu);
+  if(/(?<!\p{L})sabah(?:kı)?(?!\p{L})/iu.test(text)&&!/xeyir|sabah-sabah/iu.test(text))checks.push(/\btomorrow\b/iu);
+ }
+ if(checks.length)return option=>checks.every(re=>re.test(option));
+}
+function restoreTiming(input,answer,source){
+ if(source==='en'&&/\btraffic jams?\b/iu.test(input)&&!/\b(?:jam|preserves?)\b/iu.test(input.replace(/\btraffic jams?\b/giu,''))){
+  const jam=single(answer,/(?<!\p{L})(?:trafik|nəqliyyat) mürəbbəsi(\p{L}*)/giu);
+  const forms=new Map([['','tıxac'],['nə','tıxaca'],['ni','tıxacı'],['ndə','tıxacda'],['ndən','tıxacdan'],['nin','tıxacın']]);
+  if(jam&&forms.has(jam[1]))answer=put(answer,jam,forms.get(jam[1]),'az');
+ }
+ if(source==='az'&&receivingAz.test(input)&&!notifyAz.test(input)&&!receivesEn.test(answer)){
+  // xəbər tutdu receives the news. xəbər verdi passes it on.
+  const reported=single(answer,/\b(?:reported|announced|stated) that\b/giu);
+  if(reported&&!/\b(?:was|were|been|is|are|have|has|had) (?:reported|announced|stated) that\b/iu.test(answer))
+   answer=put(answer,reported,'found out that','en');
+ }
+ if(!deadline(input,source))return answer;
+ if(source==='en'){
+  const over=single(answer,/(?<!\p{L})(?:zamanla|vaxt keçdikcə)(?!\p{L})/giu);
+  if(over&&!/vaxtında|zamanında/iu.test(answer)&&!/\b(?:over time|eventually|gradually)\b/iu.test(input))
+   return put(answer,over,'vaxtında','az');
+ }else if(!deadlineEn.test(answer)){
+  const now=single(answer,/\b(?:(?:right )?now|at (?:this |that |the )?time)\b/giu);
+  if(now&&!/\b(?:by now|now that|now and then)\b/iu.test(answer))
+   return put(answer,now,'in time','en');
+ }
+ return answer;
+}
+
 // Keep adjacent sentences separate when a specific meal, duration or
 // weekday would otherwise get mixed with its neighbour.
 export function hasScheduleDetails(text,lang){
  const patterns=lang==='en'?[enDay,spanEn,enMeal,changeEn]:[azDay,spanAz,azMeal,changeAz];
- if(lang==='az'&&datesAz.test(text))return true;
+ if(deadline(text,lang)||lang==='az'&&(datesAz.test(text)||receivingAz.test(text)))return true;
  return patterns.some(pattern=>single(text,pattern));
 }
 
 export function restoreScheduleDetails(input,answer,source){
  if(unsafe.test(input)||unsafe.test(answer))return answer;
  const intoAz=source==='en';
+ answer=restoreTiming(input,answer,source);
  answer=intoAz?eventChange(answer,input,true):eventChange(input,answer,false);
  // Avoid two successive -dan sonra clauses for "when" and "after".
  // A separate time phrase following the return keeps its own postposition.

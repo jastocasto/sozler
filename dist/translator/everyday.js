@@ -1,14 +1,16 @@
+import {saidContent} from './said-content.js?v=a6e4309f87c1145d';
+import {personContrast} from './contrast-readings.js?v=1362b095ce2b70d7';
 import {rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
-import {sequenceReading} from './sequence.js?v=db7094418dfdfa2f';
+import {sequenceReading} from './sequence.js?v=122e1a7d88e7c440';
 import {caseMeaning} from './case-meanings.js?v=fc5160dfabdd336f';
-import {caseQuestion} from './case-questions.js?v=7081aee83970449e';
-import {objectClause} from './object-clauses.js?v=7a4a32aacbac2138';
-import {modality} from './modality.js?v=83ede5f0ad9fe306';
-import {completedEvent} from './completed.js?v=c6cb0bb79262ecbc';
-import {indirect} from './indirect.js?v=6cbdd153adfc0139';
-import {loanReading,moneyReading,quantityContrast} from './money-readings.js?v=49571a653d03c980';
-import {azPerson} from './participants.js?v=136c3fa9784d064c';
-import {desireReading,requestReading} from './requests.js?v=5ade826a75307cfe';
+import {caseQuestion} from './case-questions.js?v=22e2e56942e93bca';
+import {objectClause} from './object-clauses.js?v=e8a7825e1d146136';
+import {modality} from './modality.js?v=a65f1fab5d8a2641';
+import {completedEvent} from './completed.js?v=690798efc00f707d';
+import {indirect} from './indirect.js?v=268a8eca525b3573';
+import {loanReading,moneyReading,quantityContrast} from './money-readings.js?v=7e3b2a378d3272ac';
+import {azPerson} from './participants.js?v=02e4d7a71b418437';
+import {desireReading,requestReading} from './requests.js?v=0b2579589d294af1';
 import {matchResult} from './match-results.js?v=8b74100ec53374ec';
 import {hypothetical} from './hypotheticals.js?v=45d7452c751bda98';
 import {reasonReading} from './reasons.js?v=1a0b89429f18e9b3';
@@ -356,7 +358,7 @@ function linkedReading(raw,lang){
 }
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
- return singleReading(raw,lang)||indirect(raw,lang)||quantityContrast(raw,lang)||linkedReading(raw,lang)||sequenceReading(raw,lang);
+ return singleReading(raw,lang)||indirect(raw,lang)||saidContent(raw,lang)||personContrast(raw,lang)||quantityContrast(raw,lang)||linkedReading(raw,lang)||sequenceReading(raw,lang);
 }
 
 // A sequence of supported sentences should use the same readings as when

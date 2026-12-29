@@ -1,9 +1,9 @@
 // Gəlməyə bilər, gələ bilməz, gəlməməlidir and gəlməli deyil put the
 // negative on different parts of a predicate. Keep the whole predicate
 // together, including a passive stem and any required complement.
-import {azPerson,englishPerson,people} from './participants.js?v=136c3fa9784d064c';
-import {actions} from './requests.js?v=5ade826a75307cfe';
-import {times,pastTime} from './completed.js?v=c6cb0bb79262ecbc';
+import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
+import {actions} from './requests.js?v=0b2579589d294af1';
+import {times,pastTime} from './completed.js?v=690798efc00f707d';
 import {forms} from './concessions.js?v=6c4227c7f976bea2';
 import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 

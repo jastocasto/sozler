@@ -4,7 +4,7 @@
 import {numberNames} from './clock-readings.js?v=8e222b5bd698832b';
 
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {people,azPerson,englishPerson} from './participants.js?v=136c3fa9784d064c';
+import {people,azPerson,englishPerson} from './participants.js?v=02e4d7a71b418437';
 import {nominal,verbs,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const {azKey}=globalThis.SozReadingMatches;
 

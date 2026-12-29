@@ -1,6 +1,6 @@
 import {dateCheck} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
-import {weekdayCheck} from './schedule-details.js?v=e837d4bec2d20cb1';
+import {weekdayCheck,timingCheck} from './schedule-details.js?v=3a732d40e00a7e5a';
 import {quantityCheck} from './quantity-checks.js?v=0639990c31fed6d5';
 // Lightweight candidate selection. Do not read any text except the source
 // sentence and the predictions from this sentence's beam.
@@ -93,6 +93,7 @@ const details=[
  [/\b(?:training|practice|workout)\b/iu,/(?<!\p{L})məşq(?:ə|də|dən|lərə|ləri|ini|i|in)?(?!\p{L})/iu,/\b(?:in practice|practice (?:law|medicine)|training (?:data|model))\b/iu]
 ];
 export function preferDetails(text,options,{best,scores}){
+ const timing=timingCheck(text,'en');
  const tests=[];
  for(const pair of details){
   if(!pair[0].test(text))continue;
@@ -101,12 +102,13 @@ export function preferDetails(text,options,{best,scores}){
   tests.push(pair[1]);
  }
  const numbers=quantityCheck(text,'en'),days=weekdayCheck(text,'en'),dates=dateCheck(text,'en');
- if(!tests.length&&!numbers&&!days&&!dates)return best;
+ if(!tests.length&&!numbers&&!days&&!dates&&!timing)return best;
  const valid=option=>(!days||days(option))&&(!dates||dates(option))&&tests.every(check=>check.test(option));
  // Keep a compatible surface reading, including a digit in a numbered
  // century. Allow equivalent scales or Roman numerals when needed.
  const basic=numbers&&quantityCheck(text,'en',false);
- const validDetails=option=>valid(option)&&(!numbers||numbers(option));
+ const keepTiming=timing&&options.some(o=>valid(o)&&(!numbers||numbers(o))&&(!basic||basic(o))&&timing(o));
+ const validDetails=option=>valid(option)&&(!numbers||numbers(option))&&(!keepTiming||timing(option));
  if(validDetails(options[best])&&(!basic||basic(options[best])))return best;
  const accurate=options.map(validDetails);
  const aligned=options.map((option,i)=>accurate[i]&&(!basic||basic(option)));
@@ -154,10 +156,13 @@ export function englishConsensus(source,options){
  const allowed=(s,i)=>eligible[i]&&(!keepDay||days(s))&&(!keepPrice||mentionsPrice(s));
  const keepDate=dates&&options.some((s,i)=>allowed(s,i)&&dates(s));
  const keepMeasure=exact?.some((ok,i)=>ok&&allowed(options[i],i)&&(!keepDate||dates(options[i])));
+ const timing=timingCheck(source,'az');
+ const compatible=(s,i)=>allowed(s,i)&&(!keepDate||dates(s))&&(!keepMeasure||exact[i]);
+ const keepTiming=timing&&options.some((s,i)=>compatible(s,i)&&timing(s));
  let best=0,high=-Infinity;
  const scores=options.map(()=>null);
  for(const [i,a] of grams.entries()){
-  if(!allowed(options[i],i)||keepDate&&!dates(options[i])||keepMeasure&&!exact[i])continue;
+  if(!compatible(options[i],i)||keepTiming&&!timing(options[i]))continue;
   let score=0;
   for(const [j,b] of grams.entries()){
    if(eligible[j])score+=sum(a.map((g,k)=>f1(g,b[k])))/Math.sqrt(j+1);
