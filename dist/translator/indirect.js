@@ -481,11 +481,86 @@ function phoneAz(body){
  const text=join(who.subject,'called',to.object,time?.[1],asked?'and asked':'and said',clause);
  return {az,text};
 }
+// "She said she'd call, but she didn't." The last auxiliary stands
+// for the reported action. Require agreement on all three verbs, and
+// supply only the part of the predicate needed after amma.
+function outcomes(event,p,negative){
+ const {stem,object,verb,past}=event;
+ const head=stem==='et'?object.replace(/^(?:mənə|məni|sənə|səni|ona|onu|bizə|bizi|sizə|sizi|onlara|onları) /u,''):
+  stem==='ver'?object.split(' ').at(-1):'';
+ const repeated=join(head,forms(stem,'past',p,!negative));
+ const rows=[[repeated,negative?'did':"didn't"]];
+ if(head)rows.push([forms(stem,'past',p,!negative),negative?'did':"didn't"]);
+ if(object)rows.push([join(object,forms(stem,'past',p,!negative)),negative?past:"didn't "+verb]);
+ if(!negative){
+  rows.push([join(head,forms(stem,'ability_past',p,true)),"couldn't"],
+   [forms('unut','past',p),'forgot'],
+   [['vaxtım','vaxtın','vaxtı','vaxtımız','vaxtınız','vaxtları'][p]+' olmadı',"didn't have time"]);
+  if(stem==='et'&&head)rows.push([forms(stem,'ability_past',p,true),"couldn't"]);
+ }
+ return rows;
+}
+function promised(p){
+ const choices=[...actions(p).az.values()].flatMap(group=>[...group.values()]);
+ choices.push({object:'kömək',stem:'et',verb:'help',past:'helped'});
+ return choices.filter(x=>!x.verb.startsWith('be ')&&x.past&&x.verb!=='forget');
+}
+function outcomeEn(body){
+ const pair=englishKey(body).split(/,? but /u);
+ if(pair.length!==2)return;
+ const words=pair[0].split(' '),speaker=enPerson(words,body,true);
+ if(!speaker)return;
+ const had=words[0]==='had'&&words.shift();
+ if(words.shift()!=='said')return;
+ if(words[0]==='that')words.shift();
+ const sub=words.shift(),p=speaker.p;
+ if(!['i','you','we','they','he','she'].includes(sub)||words.shift()!=='would')return;
+ // Never collapse "he said she would" into one person.
+ if(speaker===people[2]&&englishKey(body).split(' ')[0]!==sub)return;
+ if(p===2?!['he','she'].includes(sub):sub!==people[p].subject.toLowerCase())return;
+ const neg=words[0]==='not';
+ if(neg)words.shift();
+ if(!pair[1].startsWith(sub+' '))return;
+ const result=pair[1].slice(sub.length+1).replace(/^did not\b/u,"didn't").replace(/^could not\b/u,"couldn't");
+ const action=words.join(' ');
+ const event=actions(p).en.get(action)||promised(p).find(row=>row.verb===action);
+ if(!event||!event.past||event.verb.startsWith('be ')||event.verb==='forget')return;
+ const follow=outcomes(event,p,neg).find(([,en])=>en===result);
+ if(!follow)return;
+ return join(speaker.az==='o'?'o,':speaker.az,event.object,possessive(event.stem,p,true,neg,false),
+  forms('de',had?'past_perfect':'past',p))+', amma '+follow[0];
+}
+function outcomeAz(body){
+ const pair=body.replace(/^([Oo]), /u,'$1 ').split(/,? (?:amma|lakin) /u);
+ if(pair.length!==2)return;
+ const words=pair[0].split(' '),report=azKey(words.pop()||'');
+ const who=azPerson(words[0]);
+ if(who)words.shift();
+ const content=azKey(words.join(' ')),follow=azKey(pair[1]);
+ for(const speaker of who?[who]:people.slice(0,6)){
+  const p=speaker.p;
+  const had=azKey(forms('de','past_perfect',p))===report;
+  if(!had&&azKey(forms('de','past',p))!==report)continue;
+  const pronoun=people[p].subject;
+  for(const event of promised(p))for(const negative of [false,true]){
+   if(azKey(join(event.object,possessive(event.stem,p,true,negative,false)))!==content)continue;
+   for(const [az,en] of outcomes(event,p,negative)){
+    if(!en)continue;
+    if(follow!==azKey(az))continue;
+    return join(speaker.subject,had&&'had','said',pronoun,negative?"wouldn't":'would',event.verb)+', but '+join(pronoun,en);
+   }
+  }
+ }
+}
 export function indirect(raw,lang){
  if(raw.length>200||/[^ \t\p{L}'’,-]/u.test(raw.replace(/[.!?]$/u,'')))return;
  const end=raw.match(/[.!?]$/u)?.[0]||'';
  const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
  if(!body||!body.includes(' '))return;
+ if(end!=='?'&&(lang==='en'?/\bsaid .+ but /iu:/ de(?:di|miş)\p{L}*,? (?:amma|lakin) /iu).test(body)){
+  const pair=lang==='en'?outcomeEn(body):outcomeAz(body);
+  if(pair)return {[lang]:raw,[lang==='en'?'az':'en']:initial(pair,lang==='en'?'az':'en')+end,completeClause:true};
+ }
  if(end!=='?'&&(lang==='az'?/ z[əe]ng (?:edib|vurub) /iu.test(body):/ called .+ and (?:said|asked|told) /iu.test(body))){
   const call=lang==='az'?phoneAz(body):phoneEn(body);
   if(call)return {az:initial(call.az||call.text,'az')+end,en:lang==='az'?initial(call.text,'en')+end:raw,completeClause:true};

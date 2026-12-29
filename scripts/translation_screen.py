@@ -174,15 +174,28 @@ def single_choices(rows, lang):
         yield row, options
 
 
+def comparison_words(text, target):
+    text = unicodedata.normalize("NFC", text)
+    if target == "az":
+        text = text.replace("I", "ı").replace("İ", "i")
+    return re.findall(r"\w+", text.casefold())
+
+
+def first_change(shown, alternative, target):
+    """Position in the displayed answer. The reference never determines the group."""
+    left = comparison_words(shown, target)
+    right = comparison_words(alternative, target)
+    if left == right:
+        return "same_words"
+    shared = next((i for i, (a, b) in enumerate(zip(left, right)) if a != b),
+                  min(len(left), len(right)))
+    return "first_half" if 2 * shared < len(left) else "second_half"
+
+
 def word_edits(first, second, target):
     """Minimum word substitutions, insertions and deletions. Keep numbers."""
-    def words(text):
-        text = unicodedata.normalize("NFC", text)
-        if target == "az":
-            text = text.replace("I", "ı").replace("İ", "i")
-        return re.findall(r"\w+", text.casefold())
-
-    left, right = words(first), words(second)
+    left = comparison_words(first, target)
+    right = comparison_words(second, target)
     costs = list(range(len(right) + 1))
     for i, a in enumerate(left, 1):
         previous, costs = costs, [i]
@@ -198,6 +211,8 @@ def choice_headroom(rows, lang):
     refs = [r["reference"] for r in rows]
     results = {n: shown.copy() for n in (1, 3, 8)}
     limited = {k: shown.copy() for k in (0, 1, 2, 4)}
+    position = {k: shown.copy() for k in ("first_half", "second_half", "same_words")}
+    available = Counter()
     target = "en" if lang == "az" else "az"
     groups = improved = substantial = 0
     for row, options in single_choices(rows, lang):
@@ -208,9 +223,15 @@ def choice_headroom(rows, lang):
         current = score = metric.sentence_score(shown[i], [refs[i]]).score
         choice = shown[i]
         best = dict.fromkeys(limited, current)
+        by_position = dict.fromkeys(position, current)
+        seen = set()
         for j in range(8):
             if j < len(options) and options[j] != shown[i]:
+                key = first_change(shown[i], options[j], target)
+                seen.add(key)
                 alt = metric.sentence_score(options[j], [refs[i]]).score
+                if alt > by_position[key]:
+                    position[key][i], by_position[key] = options[j], alt
                 # Distance is to the displayed sentence, never to the reference.
                 # Compare existing whole options only. Never splice phrases.
                 if alt > current:
@@ -223,6 +244,7 @@ def choice_headroom(rows, lang):
             if j + 1 in results:
                 results[j + 1][i] = choice
         improved += score > current
+        available.update(seen)
         substantial += score - current >= 5
     if not groups:
         raise ValueError("Expected development logs with displayed decoder choices")
@@ -231,13 +253,14 @@ def choice_headroom(rows, lang):
         return round(metric.corpus_score(outputs, [refs]).score, 3)
 
     baseline = metric.corpus_score(shown, [refs]).score
-    by_edits = {
-        k: dict(changed=sum(a != b for a, b in zip(shown, outputs)),
-                reference_delta=round(metric.corpus_score(outputs, [refs]).score - baseline, 3))
-        for k, outputs in limited.items()
-    }
+    def compare(outputs):
+        return dict(changed=sum(a != b for a, b in zip(shown, outputs)),
+                    reference_delta=round(metric.corpus_score(outputs, [refs]).score - baseline, 3))
+
     return dict(source=lang, passages=len(rows), groups=groups, improved=improved,
-                by_max_word_edits=by_edits,
+                by_max_word_edits={k: compare(outputs) for k, outputs in limited.items()},
+                by_first_change={k: dict(available=available[k], **compare(outputs))
+                                 for k, outputs in position.items()},
                 gained_five=substantial, displayed=corpus(shown),
                 with_reference={n: corpus(outputs) for n, outputs in results.items()})
 

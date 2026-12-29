@@ -14,6 +14,14 @@ import evaluate_translation_prose as prose
 
 
 class ScreenTests(unittest.TestCase):
+    def test_first_change_keeps_numbers_and_distinguishes_trailing_additions(self):
+        change = diagnostic.first_change
+        self.assertEqual(change("İŞIQ, 7!", "işıq 7", "az"), "same_words")
+        self.assertEqual(change("She sent me 2 letters", "She sent him 2 letters", "en"), "first_half")
+        self.assertEqual(change("He paid 12 manats", "He paid 15 manats", "en"), "second_half")
+        self.assertEqual(change("He went", "He went home", "en"), "second_half")
+        self.assertEqual(change("He went home", "He went", "en"), "second_half")
+
     def test_distances_ignore_punctuation_but_count_numbers_and_order(self):
         distance = diagnostic.word_edits
         self.assertEqual(distance("İŞIQ, 7!", "işıq 7", "az"), 0)
@@ -191,6 +199,11 @@ class ScreenTests(unittest.TestCase):
             self.assertEqual(scores["with_reference"][1], scores["displayed"])
             self.assertGreater(scores["with_reference"][8], scores["with_reference"][3])
             self.assertEqual(scores["improved"], 2)
+            position = scores["by_first_change"]
+            self.assertEqual(position["first_half"]["available"], 2)
+            self.assertEqual(position["second_half"]["available"], 1)
+            self.assertEqual(position["second_half"]["changed"], 1)
+            self.assertEqual(position["same_words"]["changed"], 0)
             limited = scores["by_max_word_edits"]
             self.assertEqual(limited[0]["changed"], 0)
             self.assertEqual(limited[1]["changed"], 1)

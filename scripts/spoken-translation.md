@@ -5166,3 +5166,229 @@ alternative continuations at a clause boundary. Challenge the
 selector with both true paraphrases and actual changes in the
 person, negation and time. Establish how many long passages
 benefit before considering any extra phone computation.
+
+## Promises, messages and replies
+
+### What changed in Tərcümə
+
+A follow-up can change how we understand the first half of a message.
+Try these in either direction on the private preview. The same translation
+code serves the reader, selections, batches and pasted paragraphs.
+
+| Input | At `c22b6ae13` | Current reading |
+| --- | --- | --- |
+| Leyla said she would call me, but she didn't. | Leyla dedi ki, mənə zəng edəcək, amma o, yox idi. | Leyla mənə zəng edəcəyini dedi, amma zəng etmədi. |
+| Murad said he wouldn't come, but he did. | Murad dedi ki, gəlməyəcək, amma o, bunu etdi. | Murad gəlməyəcəyini dedi, amma gəldi. |
+| Aysel called you, not me, but you didn't answer. | Aysel sənə zəng etdi, mən yox, sən cavab vermədin. | Aysel mənə yox, sənə zəng etdi, amma sən cavab vermədin. |
+| Murad sent me a letter, but I didn't receive it. | Murad mənə məktub göndərdi, amma mən onu qəbul etmədim. | Murad mənə məktub göndərdi, amma mən onu almadım. |
+| Mən sənə yox, sən mənə borclusan, ona görə də pulu mənə qaytar. | I owe you money, not me, so give me the money back. | You owe me, not the other way around, so give me the money back. |
+| Mən vaxtında gəldim, amma sən gecikdin. | I arrived on time, but you're late. | I arrived on time, but you were late. |
+| Leyla məni dəvət etdi, amma mən gedə bilmədim. | Leyla invited me, but I couldn't leave. | Leyla invited me, but I couldn't go. |
+
+For reported intentions, match the subject, intended action, tense
+and subsequent outcome. Supply the appropriate inflected action when
+English ends in a bare auxiliary. Distinguish failure, inability, lack
+of time, forgetting and doing something one said one would avoid. With
+different speakers or incomplete agreement, leave the sentence available
+to the other readings and the on-device model.
+
+The two-clause reading can now combine earlier corrections of a speaker
+or recipient, reports of what someone said, and actions from the request
+and verb-case tables. The person who received the call in the third
+example is the alternative to *me*. Putting *mən yox* after the verb
+would make *me* a competing caller. The passive voice, speaker changes
+and complicated timelines remain open work.
+
+For a fully recognized delivery, remember the item while translating
+the second clause. For instance *onu aldım* can mean *I received it*.
+An unrelated purchase or a negated delivery cannot establish that
+context. The special reading for signing requires a document. Item
+and person information stays inside this translation. No message or
+name goes into the shared verb tables. There is no cross-message memory.
+
+These readings have limits. *O* gives no gender. We use singular
+*they* for a person whose gender is unspecified. A name and a pronoun
+can still refer to different people. English *you* defaults to *sən*.
+A short statement about *ona* can lose the distinction between *him*
+and *her*. Two completed actions in one sentence can repeat a subject
+where a speaker might omit it. Unknown clauses still rely on the normal
+translation path.
+
+### Comparison on newly written examples
+
+The [74 distinct pairs](../tests/fixtures/translation-followup.json) include
+50 connected sentences and 24 additional reports, with one repeated pair
+removed. They were written before the changes, used during development
+and scored with a single suggested wording per language. They include
+unsupported constructions. A different pronoun, accepted contraction,
+word order or polite form can change these counts without a change in
+meaning. These results cannot estimate progress against Google.
+
+| Direction | Exact wording before → after | chrF++ before → after | Changed outputs | Inputs handled without a ranked decoder call before → after |
+| --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 13 → 30 | 79.712 → 86.839 | 41 | 0 → 51 |
+| EN → AZ | 9 → 33 | 71.289 → 89.591 | 44 | 0 → 52 |
+
+One English result lost an exact match. *Leyla mənə dünən zəng etdi və
+mesaj göndərdi* now ends with *sent a message*. The earlier answer
+supplied an implied *me* after *sent*. That interpretation is plausible.
+The second verb has no explicit recipient. No Azerbaijani result lost
+an exact match.
+
+Use `node tests/translation-followup.cjs` for the two APIs, combinations
+and rejection checks. To replay the full set, serve the chosen revision
+on localhost and use the same fixture for both runs. Compare outputs
+to the opposite language by source and zero-based index. Compute chrF++
+over each whole direction with SacreBLEU CHRF and word order two. The
+optional diagnostic in `translation_screen.py` records ranked decoder
+calls on localhost. It does not enter the site.
+
+~~~sh
+node scripts/evaluate_translation_reports.cjs "$LOCAL_URL" "$CHROMIUM" \
+  --probe tests/fixtures/translation-followup.json
+~~~
+
+### Using two views of the same source
+
+We tested a second copy of the verified local model in scratch space.
+It followed the same target history as the first for each live path.
+We averaged the two sets of 32,000 next-token logits before selection
+at every step, keeping the original eight paths and final ranking.
+A zero-weight control reproduced 8 AZ and 9 EN outputs.
+
+In one experiment the second model read a numbered item with a leading
+*1.* and had to generate that same prefix before contributing 40% of
+the score. In another, the second model read the same source with
+different word segmentation. We subtracted 3.2 from the tokenizer score
+of any previously used piece longer than one code point containing a
+letter. We required identical decoded source text, a different token
+sequence and at most 128 tokens including the end marker. Other rows
+kept their displayed answer. The second model received one initial
+word-boundary token in the target history and contributed 33%.
+
+The table uses the same eligible single-call groups in the first 200
+development positions. Changes are paired corpus chrF++ against
+50.340 for the 165 AZ inputs and 43.393 for the 157 English inputs.
+The intervals use 2,000 paired resamples. A new choice means the
+selected string was absent from the original set of alternatives.
+
+| Second view | Direction | Changed | New choices | Change | 95% interval | Median total time on shared CPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Numbered | AZ → EN | 64 | 20 | −0.349 | −0.68 to −0.02 | 1.35 s |
+| Numbered | EN → AZ | 65 | 33 | −0.045 | −0.31 to +0.24 | 1.31 s |
+| Alternate segmentation | AZ → EN | 58 | 21 | −0.175 | −0.51 to +0.11 | 1.25 s |
+| Alternate segmentation | EN → AZ | 25 | 10 | −0.019 | −0.21 to +0.15 | 1.32 s |
+
+Neither experiment justified the extra work or memory. Both stayed
+outside the app and outside fixed testing. The second trial combines
+segmentation and the extra initial boundary. It cannot attribute a
+change solely to segmentation.
+
+### Where alternatives first differ
+
+The existing `--choice-headroom` development command now also returns
+`by_first_change`. It verifies the pinned development inputs and
+references for each direction. For each of up to eight alternatives
+to the displayed text, compare words from the start, ignoring case
+and punctuation and keeping numbers. Classify a change as early if the
+shared prefix covers less than half the displayed words. The groups
+can contain the same input with different alternatives. Within each
+group, keep the displayed answer unless a whole alternative has higher
+sentence chrF++ against the reference. Rescore the entire 997 rows,
+including the unchanged ones. No per-input choices leave the report.
+
+~~~sh
+python3 -B scripts/translation_screen.py az "$AZ_LOG" --choice-headroom
+python3 -B scripts/translation_screen.py en "$EN_LOG" --choice-headroom
+~~~
+
+| Direction | First difference | Eligible with this kind of alternative | Would change | Hypothetical difference |
+| --- | --- | ---: | ---: | ---: |
+| AZ → EN | First half | 689 | 495 | +1.486 |
+| AZ → EN | Second half | 663 | 443 | +0.991 |
+| AZ → EN | Same words | 102 | 43 | +0.095 |
+| EN → AZ | First half | 617 | 376 | +1.131 |
+| EN → AZ | Second half | 581 | 354 | +0.801 |
+| EN → AZ | Same words | 118 | 61 | +0.085 |
+
+These differences require access to the reference and cannot be added.
+The available late alternatives fell short of a point even with that
+advantage. The early choices may also change everything that follows.
+The first different word need not be the cause of the error.
+
+A separate scratch run tried to keep earlier alternatives alive without
+adding another model. Starting with decoding step four, keep the top six
+unfinished paths. Compare the first half of their parent token histories,
+rounded down and decoded as text. Reserve up to two of the eight slots
+for paths with different earlier text within 1.5 log units of eighth
+place. Skip incomplete characters and fill the remaining slots in score
+order. Keep the original score and selection procedure. No reference
+enters generation or selection.
+
+On the same 165 AZ and 157 EN development groups, 34 and 29 selected
+outputs changed, respectively. Eleven and fifteen were previously
+unavailable. The paired chrF++ differences were −0.069 [−0.29, +0.15]
+and +0.033 [−0.18, +0.25]. These intervals do not support making that
+change on the phone. The next step is to check whether a candidate
+preserves the first action and its participants on independent parallel
+material. Simply keeping more ways of starting a sentence did not
+reliably improve the final translation.
+
+### Validation of promises and messages
+
+The fixed comparison uses the same 48 passages per direction, the
+baseline at `abed784be` and archived Google output. All 964 reserved
+passages per direction remain unused. We did not fit a model, extract
+phrases or choose rules from benchmark data.
+
+All 96 translations matched the previous private preview at
+`c22b6ae13`. The one-point goal is still unmet in both directions.
+
+| Direction | Original | Current | Gain | 95% interval on gain | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 | −0.46 to +1.09 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | +0.000 | 0.00 to 0.00 | 45.00 |
+
+Package `d6478f15db046051` has 1,325 assets and 196,871,977 bytes,
+up 16,940 bytes. All 1,326 checksums including the manifest matched.
+There are no changes to the six language files, decoder, fixed
+evaluation scripts or private-save code. The comparison with production
+kept all 92,649 Kainat positions.
+
+- 66 JavaScript suites and 17 Python tests passed. The new suite
+  checks 37 translations through both APIs, selection, batches,
+  paragraphs, changes of speaker and intentionally unsupported
+  interpretations. A further 448 combinations check the clause reader
+  with different senders, recipients, nouns and positive or negative
+  outcomes in both directions. These generated combinations are
+  regression checks only.
+- A regression initially made *They called me and helped you* translate
+  as two coordinated clauses. The final version prefers the existing
+  *mənə zəng edib sənə kömək etdilər* construction. The unchanged
+  sequence tests passed. We also checked an explicit switch of subject
+  after *və* and kept the second subject.
+- All 700 browser outputs completed across four groups. All 148 new
+  results were reproduced through a second browser harness. The 160
+  earlier contrast and 100 coordination outputs were unchanged from
+  `c22b6ae13`. Only one of the 146 previous participant pairs changed.
+  *Sənin dediklərini eşitdim, amma başa düşmədim* now uses *I heard*
+  in place of *I've heard*. In the other direction, *mən* moved to
+  the second clause. That pair occurs in both the earlier and new
+  examples. All 80 other focused results were unchanged.
+- Both supplementary comparisons returned identical outputs. On the
+  105 Tatoeba pairs chrF++ was 71.517 into English and 57.082 into
+  Azerbaijani. On the 64 Firefox pairs it was 55.795 and 51.218
+  respectively. No public comparison was used for fitting.
+- Chromium checks at 360 pixels in light mode and 390 pixels in dark
+  mode passed. Two 390 × 844 runs each downloaded three verified
+  files, went offline and translated eight more messages. All 16
+  answers matched expectations. There were no network attempts after
+  disconnection, page errors, horizontal overflow, changes to the
+  typed source or changes to the simulated saved record. A physical
+  iPhone was unavailable.
+- Browser checks passed for 48 reports, 36 match results, 38 core
+  meanings, 70 commands, 34 payment cases, 40 requests, 30 loans,
+  30 clause examples and 24 unit examples. Both worker fallbacks
+  reused the verified packs. With networking disabled, three inputs of
+  3,000 characters and a selection translated successfully. The app
+  rejected a 3,001-character input and preserved the existing text.

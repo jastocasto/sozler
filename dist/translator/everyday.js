@@ -1,3 +1,4 @@
+import {connectedAction} from './connected-actions.js?v=4931729ae5360545';
 import {saidContent} from './said-content.js?v=a6e4309f87c1145d';
 import {personContrast} from './contrast-readings.js?v=1362b095ce2b70d7';
 import {rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
@@ -7,7 +8,7 @@ import {caseQuestion} from './case-questions.js?v=22e2e56942e93bca';
 import {objectClause} from './object-clauses.js?v=e8a7825e1d146136';
 import {modality} from './modality.js?v=a65f1fab5d8a2641';
 import {completedEvent} from './completed.js?v=690798efc00f707d';
-import {indirect} from './indirect.js?v=268a8eca525b3573';
+import {indirect} from './indirect.js?v=712f191278e415c6';
 import {loanReading,moneyReading,quantityContrast} from './money-readings.js?v=7e3b2a378d3272ac';
 import {azPerson} from './participants.js?v=02e4d7a71b418437';
 import {desireReading,requestReading} from './requests.js?v=0b2579589d294af1';
@@ -334,31 +335,71 @@ function linkedReading(raw,lang){
  const left=body.slice(0,cut.index),right=body.slice(cut.index+cut[0].length);
  const link=links.get(lang==='az'?azKey(cut[1]):cut[1].toLowerCase());
  if(!link||!left||!right)return;
- const a=statement(left,lang);
+ const extend=(text,prior)=>personContrast(text,lang)||saidContent(text,lang)||
+  connectedAction(text,lang,prior);
+ const a=statement(left,lang)||extend(left);
  if(!a)return;
+ // After a reversal of a debt, resolve an explicit request to return
+ // the money. Avoid treating an unrelated bare verb as a command.
+ if(link[0]==='ona görə də'&&/^You owe (me|us), not the other way around$/iu.test(a.en)){
+  const pay=lang==='az'?/^(?:pulu )?(mənə|bizə) (?:pulu )?qaytar$/iu.exec(right):
+   /^(?:give (me|us) (?:back the money|the money back)|pay (me|us) back)$/iu.exec(right);
+  if(pay&&!/^pulu .+ pulu /iu.test(right)){
+   const us=/^(?:bizə|us)$/iu.test(pay[1]||pay[2]);
+   if(us!==/^You owe us\b/iu.test(a.en))return;
+   return {az:a.az+', ona görə də pulu '+(us?'bizə':'mənə')+' qaytar'+end,
+    en:a.en+', so give '+(us?'us':'me')+' the money back'+end,completeClause:true};
+  }
+ }
  let rest=right,shared=false;
+ const contact=lang==='az'&&/ zəng /iu.test(' '+left)&&/(?:^| )cavab ver/iu.test(right);
  if(lang==='en'){
   // A finite past verb after "and/but" can share an explicit subject.
   // A bare infinitive may still belong to a request ("to go and wait").
-  if(/^(?:lent|borrowed|paid|won|lost|drew|tied|equali[sz]ed|asked|told|did not |didn['’]t )\b/iu.test(right)){
-   const actor=left.match(/^(I|you|we|they|he|she) /iu)?.[1];
+  if(/^(?:lent|borrowed|paid|won|lost|drew|tied|equali[sz]ed|asked|told|sent|called|helped|wrote|replied|answered|signed|did not |didn['’]t )\b/iu.test(right)){
+   let actor=left.match(/^(I|you|we|they|he|she) /iu)?.[1];
+   if(!actor){
+    const name=left.split(' ')[0];
+    if(azPerson(name)?.subject===name&&connectedAction(left,lang))actor=name;
+   }
    if(!actor||!['və','amma'].includes(link[0]))return;
    rest=actor+' '+right;
-   shared=true;
+   shared=actor;
   }else if(/^(?:ask|tell|lend|borrow|pay|leave|go|wait|come|do|don['’]t) /iu.test(right))return;
  }
- const b=statement(rest,lang,true);
+ // Keep a sent item available even if the first clause was
+ // already recognized as a standalone event. Never guess a noun
+ // for a pronoun when the first clause did not mention it.
+ let b=statement(rest,lang,true);
+ if(!b){
+  const prior=a.sent||!/(?:^| )(?:it|onu)(?: |$)/iu.test(rest)?a:connectedAction(left,lang);
+  b=extend(rest,prior);
+ }
  if(!b)return;
+ if(shared&&b.actor&&b.actor.p===2&&b.actor.az!=='o'&&b.actor.az!==shared)return;
  const azJoin=link[0]==='və'?' və ':', '+link[0]+' ';
  const enJoin=(link[1]==='but'||link[1]==='so'?', ':' ')+link[1]+' ';
- const second=shared?b.az.replace(/^(?:Mən|Sən|Biz|Onlar|O,?) /u,''):b.az;
+ let second=b.az;
+ if(shared)second=b.actor&&b.actor.az===shared?b.az.slice(shared.length+1):b.az.replace(/^(?:Mən|Sən|Biz|Onlar|O,?) /u,'');
+ let after=b.en;
+ if(contact)after=after.replace(/\breply(?: to)?\b/u,'answer').replace(/\breplied(?: to)?\b/u,'answered');
+ if(lang==='az'&&link[0]==='və'&&!azPerson(right.split(' ')[0])){
+  const actor=azPerson(left.split(' ')[0]);
+  const finite=connectedAction(right,'az',a);
+  if(finite?.implicit&&actor?.p===finite.actor.p){
+   const pronoun=finite.actor.subject+' ';
+   if(after.toLowerCase().startsWith(pronoun.toLowerCase()))after=after.slice(pronoun.length);
+  }
+ }
  const az=a.az.replace(/\.$/u,'')+azJoin+(b.location?second:continuation(second,'az'))+end;
- const en=lang==='en'?raw:a.en.replace(/\.$/u,'')+enJoin+continuation(b.en,'en')+end;
+ const en=lang==='en'?raw:a.en.replace(/\.$/u,'')+enJoin+continuation(after,'en')+end;
  return {az,en,completeClause:true};
 }
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
- return singleReading(raw,lang)||indirect(raw,lang)||saidContent(raw,lang)||personContrast(raw,lang)||quantityContrast(raw,lang)||linkedReading(raw,lang)||sequenceReading(raw,lang);
+ // A single actor can govern several verbs. Prefer the existing -ıb/-ib
+ // chain before attempting to translate two independent clauses.
+ return singleReading(raw,lang)||indirect(raw,lang)||saidContent(raw,lang)||personContrast(raw,lang)||quantityContrast(raw,lang)||sequenceReading(raw,lang)||linkedReading(raw,lang);
 }
 
 // A sequence of supported sentences should use the same readings as when

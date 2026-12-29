@@ -1,6 +1,6 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import {readMessage} from './everyday.js?v=9740fffbf835c3bd';
+import {readMessage} from './everyday.js?v=47977505780d92a3';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
 import {readChatText,latinText,namedPerson} from './chat-readings.js?v=06d76f24f9c5ad0b';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
