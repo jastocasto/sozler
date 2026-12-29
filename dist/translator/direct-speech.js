@@ -40,6 +40,10 @@ for(const [verb,stem,mode] of speechVerbs){
 function named(word){
  return /^\p{Lu}\p{Ll}{1,24}$/u.test(word)&&personalNames.has(lower(word,'az'));
 }
+function fullName(text){
+ const [first,last,extra]=text.split(' ');
+ return !extra&&last&&named(first)&&/^\p{Lu}\p{Ll}+(?:ov|ova|yev|yeva|zadə|oğlu|qızı)$/u.test(last);
+}
 function person(word,source){
  const s=lower(word,source);
  const pair=people.find(row=>row[source==='az'?1:0]===s);
@@ -57,7 +61,8 @@ function fromEnglish(text,inverted){
  let who=match[1],to=match[3];
  if(!who&&inverted){who=to;to='';}
  if(!who||(!to&&verb==='told'))return;
- const subject=subjects.find(row=>lower(row[0],'en')===lower(who,'en'))||person(who,'en');
+ const subject=subjects.find(row=>lower(row[0],'en')===lower(who,'en'))||person(who,'en')||
+  (fullName(who)?[who,who]:null);
  if(!subject)return;
  const [,speaker,p=2]=subject;
  let listener='';
@@ -85,11 +90,13 @@ function fromAzerbaijani(text,inverted){
   count=find(0,2)?2:1;form=find(0,count);
   if(form)words.splice(0,count);
  }
- if(!form||words.length>2)return;
+ if(!form||words.length>3)return;
  const {p,verb,mode}=form;
  // "O" does not specify a gender. Do not invent one in English.
  let speaker=['I','you','they','we','you','they'][p];
- if(words.length){
+ if(p===2&&words.length>=2&&fullName(words.slice(0,2).join(' '))){
+  speaker=words.splice(0,2).join(' ');
+ }else if(words.length){
   const who=lower(words[0],'az');
   const explicit=subjects.find(row=>row[1]===who);
   if(explicit){
@@ -139,4 +146,35 @@ export function directSpeech(text,source){
   const content=answer.trim().replace(/[.!?…]+$/u,'');
   return prefix+'“'+content+end+'”';
  }};
+}
+
+// Several speakers can share a paragraph. A period inside a quotation
+// never ends a turn. Require every piece to pass the same attribution
+// checks as an isolated quote, including text after the closing mark.
+export function speechTurns(line,source){
+ if(!/["”»].+["“«]/u.test(line)||/[\r\n]/u.test(line))return [line];
+ const quotes=[...line.matchAll(/["“«][^"“”«»]+["”»]/gu)];
+ if(quotes.length<2||quotes.length>12)return [line];
+ const turns=[];
+ let start=0;
+ for(const [i,quote] of quotes.entries()){
+  let end=line.length;
+  if(i<quotes.length-1){
+   end=quote.index+quote[0].length;
+   if(line.slice(start,quote.index).trim()){
+    if(line[end]==='.')end++;
+    else if(!/[.!?…]["”»]$/u.test(quote[0]))return [line];
+   }else{
+    const stop=line.indexOf('.',end);
+    if(stop<0||stop>=quotes[i+1].index)return [line];
+    end=stop+1;
+   }
+   if(!/[ \t]/u.test(line[end]))return [line];
+  }
+  const turn=line.slice(start,end);
+  if(!directSpeech(turn,source))return [line];
+  turns.push(turn);
+  start=end;
+ }
+ return turns;
 }

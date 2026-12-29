@@ -1,13 +1,13 @@
-import {directSpeech} from './direct-speech.js?v=b1159057eb8f59e4';
+import {directSpeech,speechTurns} from './direct-speech.js?v=ae2b91e3f99063f8';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import {predicateReading} from './predicates.js?v=1a9312abb5bdd9af';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=a654c90e9d2718a2';
+import * as context from './context.js?v=cd6f97741385b248';
 import {exampleReading} from './example-transfer.js?v=ba71f099ce420e81';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=66479b06e8e66335';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=421f44d7d2b4bf22';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=23694330b66b9897';
@@ -224,7 +224,12 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed){
   return {...result,text:text.replace(text.trim(),()=>speech.render(result.text))};
  }
  const parts=[];
- for(const span of context.messageSpans(text,source)){
+ const turns=speechTurns(text,source);
+ if(turns.length>1){
+  const checked=reviewed?.(text.trim(),source);
+  if(checked)return {...understood(text.replace(text.trim(),()=>checked)),complete:true};
+  for(const turn of turns)parts.push(await translateDetailed(turn,source,progress,reviewed));
+ }else for(const span of context.messageSpans(text,source)){
   if(span.literal!==undefined){parts.push(understood(span.literal));continue;}
   for(const segment of splitSentences(span.text,source)){
    const body=segment.trim();

@@ -3287,3 +3287,211 @@ loans and requests (70/70), and sports results (36/36). The dictionary
 audit found the same 92,649 entries and positions, with 252,371
 connections. No progress records, storage keys, save formats or
 production settings changed.
+
+## Speakers, reported plans and questions
+
+29 December 2026 · Private review on `codex/translation-quality`, starting
+from `cfe8a4fd4`. The user’s text stays on the device. The browser, book
+selection and local rule path share the same complete readings.
+
+### What changed for readers
+
+- *Sənə dedim ki, gəl.* gives “I told you to come.” With *gələcəyəm*
+  the speaker promises to come. With *gələcəksən* the listener will
+  come. The imperative still goes through the request grammar first.
+- *Mən demədim ki, sən gələcəksən* denies saying it. *Dedim ki, sən
+  gəlməyəcəksən* reports a negative statement. The two verbs carry
+  their own negation, time and person.
+- *Leyla mənə Muradın sabah gələcəyini dedi* gives “Leyla told me
+  that Murad would come tomorrow.” The genitive ending on *Muradın*
+  identifies who is coming. A bare *gələcəyini* can refer to either
+  second or third person. The new rule leaves that ambiguity to the
+  general translator. A form such as *gələcəyimi* can also mean “my
+  future” in a different context. Prefer a time word such as *sabah*
+  in a teaching example to make the intended meaning clear.
+- *Do you know if they will come?* gives *Onların gəlib-gəlməyəcəklərini
+  bilirsənmi?* A positive and negative pair in this construction signals
+  uncertainty. Use plain *sən* for English “you” by default. Accept *siz*
+  in the other direction. Use singular “they” for an Azerbaijani pronoun
+  with no gender cue.
+- The reader also handles contracted first-person futures such as
+  *gələcəm* and *zəng eliyəcəm* inside supported reports. It checks the
+  action and full inflection before suggesting the standard spelling.
+  The grammar shares the action and case tables used for requests.
+  *Leyla mene Muradin sabah geleceyini dedi* works without Azerbaijani
+  keyboard keys. To restore *Muradın*, keep the exact name and check
+  the generated genitive ending. *Leylanın* can come from both Leyla
+  and Leylan in this dictionary. Leave the choice to the general
+  translator when two verified stems compete.
+- Consecutive attributed quotations can keep their own speakers in one
+  paragraph. Every turn must have a complete quotation and a recognized
+  tag. A title, an interrupted quotation or an unmatched mark leaves the
+  paragraph intact for ordinary translation. Missing words remain flagged.
+  A separate spoken “Thanks!” gives *Çox sağ ol!* The dictionary keeps
+  the noun *çoxsağol*.
+
+### Focused checks for reports
+
+The local Chromium exercise blocks external origins and API requests.
+These are 48 authored examples, with checks for particular phrases.
+Before implementing the rules we expanded accepted variants for
+contractions, alternative past forms, pronouns and spelling. Both builds
+ran the same final checks. A grammatical alternative may still miss one.
+
+| Direction | cfe8a4fd4 | Review |
+| --- | ---: | ---: |
+| AZ → EN | 19/24 | 24/24 |
+| EN → AZ | 20/24 | 24/24 |
+
+The unit test also checks 392 combinations of two subjects, two
+negations and two ways of reporting the event, plus invalid agreement,
+ambiguous ownership, quoted dialogue, keyboard forms, a partial failure
+and review overrides. A routing check found no direct triggers for the
+new report and quotation rules among 997 general development inputs in
+either direction. The focused counts only measure coverage of these
+constructions.
+
+~~~sh
+node tests/translation-indirect.cjs
+node scripts/evaluate_translation_reports.cjs "$LOCAL_URL" "$CHROMIUM" --check
+~~~
+
+### Supplementary public checks
+
+These checks run separately from the primary comparison. No probe
+sentences are bundled, used to fit weights or used to write rules.
+
+1. Use the [Tatoeba Challenge](https://github.com/Helsinki-NLP/Tatoeba-Challenge/tree/bd05f087e91e359a88594bd6d6c99a079e0ac621/data)
+   files described under reported instructions. After the same exclusions,
+   select 105 pairs containing a form of say, know or think in English
+   or a word beginning with *deyir* or *dedi*. This is a broad topical
+   filter. Some rows have no reported clause.
+2. [Mozilla Firefox localizations](https://github.com/mozilla-l10n/firefox-l10n/tree/aed5f494a51d0a864914e72d4150422e0b46336a)
+   supply a separate check on software messages in Azerbaijani and British
+   English. Match the file, message and attribute in 19 pairs of Fluent
+   files. Exclude markup, unmatched numbers, implausible length ratios,
+   repeated sides and overlaps with Tatoeba and FLORES development.
+   Of 757 eligible pairs, take the first 64 by SHA-256 of the message
+   identifier and file path. These are project translations. The review
+   status of each string and its presence in any Mozilla pretraining
+   data are unknown.
+
+The selector rejects a different set or order. Generate a file outside
+the site for each check. Use the same file on each build. To reproduce
+the speech check, leave the two extra flags out of the probes command.
+For Firefox, pass the localization checkout and Mozilla evaluation
+directory as shown. The development exclusions read only flores-dev.
+
+~~~sh
+probes() {
+  python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" \
+    --firefox "$FIREFOX_L10N" --flores "$FLORES_DIR" "$@"
+}
+probes > "$SCRATCH/probe.json"
+node scripts/evaluate_translation_reports.cjs "$BEFORE" "$CHROMIUM" --probe "$SCRATCH/probe.json" > "$SCRATCH/old.jsonl"
+node scripts/evaluate_translation_reports.cjs "$AFTER" "$CHROMIUM" --probe "$SCRATCH/probe.json" > "$SCRATCH/new.jsonl"
+probes --compare "$SCRATCH/old.jsonl" "$SCRATCH/new.jsonl"
+~~~
+
+| Supplementary group | Direction | Pairs | cfe8a4fd4 | Review | Changed answers | Paired 95% change |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Tatoeba | AZ → EN | 105 | 71.916 | 71.517 | 2 | −1.06 to 0.00 |
+| Tatoeba | EN → AZ | 105 | 56.190 | 57.016 | 2 | 0.00 to +2.20 |
+| Firefox | AZ → EN | 64 | 55.709 | 55.709 | 0 | 0.00 to 0.00 |
+| Firefox | EN → AZ | 64 | 51.218 | 51.218 | 0 | 0.00 to 0.00 |
+
+The decrease into English is a regression on the public speech check.
+Across the two changed English outputs, marker counts for attribution,
+negation and future modals still matched the references. That check
+cannot establish whether the wording and tense were correct. One pair
+of old and new answers became equivalent after normalizing contractions,
+case, punctuation, gendered pronouns, forms of “be” and optional “that”.
+Both intervals include zero. Keep the English direction under review
+with fresh examples of reference across clauses.
+
+### What the model experiments showed
+
+The development trials used rows with one recorded candidate group
+whose original selection equalled the final answer. Both changes stayed
+outside the preview.
+
+One experiment aligned complete translations at identical words that
+occur once in each option, in the same order. Between anchors, substitute
+a more popular stretch only when at least half the group agrees. On 812
+AZ → EN groups, chrF++ fell by 0.452. On 820 EN → AZ groups it fell by
+0.291. Stricter voting, longer anchors and extra weight for the leading
+option failed to produce a gain. Independent agreement on two stretches
+does not guarantee they make a coherent sentence together.
+
+The other trial added a multiple of the next-token entropy in nats,
+capped at three nats, to each path's cumulative log probability before
+pruning. It used the standard eight paths and left sentence selection
+alone. Scores below are changes in corpus chrF++ with paired 95% intervals.
+
+| Trial | AZ → EN | EN → AZ |
+| --- | ---: | ---: |
+| First 200 inputs, eligible groups | 165 | 157 |
+| Factor +0.27 | −0.240 [−0.57, +0.09] | −0.050 [−0.25, +0.15] |
+| Factor −0.22 | −0.165 [−0.51, +0.18] | +0.100 [−0.06, +0.26] |
+
+On the next 280 English inputs, 228 groups qualified. Factor −0.22
+lost 0.233 [−0.42, −0.06]. Neither trial was run on the fixed sample.
+
+### Fixed comparison and limits
+
+| Direction | Original abed784be | cfe8a4fd4 | Review | Change from original, paired 95% | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+Chromium reran the pinned 48 inputs per direction against the local
+build. All 96 outputs matched the previous review. The one-point goal
+remains open in both directions. The fixed IDs, scoring code, references,
+Google archive, decoder and six pack files are unchanged. The other 964
+passages per direction remain reserved. There were no new Google requests.
+
+### Next investigation
+
+Mozilla's current translation manifest at blob
+`276ca3340b1a16511623a4881493b13757ace9d3` still lists 2.1 for both
+directions. All six local hashes match. A new data source would need
+its own licensing, size and mobile performance checks.
+
+A screening pass on the earlier 997-row development logs per direction
+suggests where to look next. Into English, 397 Azerbaijani inputs with
+a possible dependent, future or attributive suffix scored 48.651
+compared with 50.489 on the rest. The broad screen looked for the
+letter sequences *dığ, dik, diy, duğ, düy, dəki, dakı, acaq, əcək*
+inside a word. This includes false matches. Into Azerbaijani, 69 English
+inputs with reporting cues scored 41.162 against 43.380 overall. These
+are exploratory group scores from an earlier build. They do not
+demonstrate the cause of any error. Start with independently written
+examples involving a noun as subject, time shifts and more than one
+possible actor. Verify on fresh full translations before considering
+another preview. Avoid changing a gender-neutral pronoun to optimize
+reference overlap.
+
+### Verification for the speech review
+
+All 55 selected JavaScript suites and four Python tests passed in the
+initial run. Chromium passed 38 core, 36 sports, 70 command, 70 request
+and loan, 34 payment and 54 clause and measurement checks. The worker
+also reused each verified language pack after a simulated failure.
+
+A follow-up keyboard check caught the missing suffix on *Muradin*.
+After the fix we rebuilt asset versions and the offline manifest. We
+reran the three comparisons, all 48 reporting checks, the two mobile
+checks and 12 suites for the changed translation paths, offline updates,
+progress and personal saving. The UI checks used 360-pixel light and
+390-pixel dark Chromium layouts with model requests counted and outside
+origins blocked. No model or outside requests were needed for those
+examples. With the translation engine loaded and the browser explicitly
+offline, three separate 3,000-character cases returned all expected
+lines, 3,001 characters raised the limit error and a synthetic progress
+entry stayed intact. A book selection of the informal name example
+returned the same answer. Physical iPhone Safari remains untested.
+
+Package `bbdf223e71532d5b` contains 1,311 files and 196,596,988 bytes,
+16,520 bytes more than the previous package. The two personal save files
+are byte-identical to the previous review. No deployment to production
+or migration of stored progress is part of this change.

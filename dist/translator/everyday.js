@@ -1,6 +1,7 @@
-import {loanReading,moneyReading} from './money-readings.js?v=30760bb72afee423';
-import {azPerson} from './participants.js?v=e679e1731fe471b8';
-import {requestReading} from './requests.js?v=e26be087e1db8e2d';
+import {indirect} from './indirect.js?v=5b55de0fa7582c38';
+import {loanReading,moneyReading} from './money-readings.js?v=0f7ab5a0e8c286b2';
+import {azPerson} from './participants.js?v=8f77892a97705807';
+import {requestReading} from './requests.js?v=4ce13265e1024e94';
 import {matchResult} from './match-results.js?v=41860a3635b66e9f';
 import {hypothetical} from './hypotheticals.js?v=6db8ac42155f652d';
 import {reasonReading} from './reasons.js?v=d8e31d14152e4480';
@@ -187,6 +188,9 @@ function pairedClause(text,lang){
 // translate a bare “can” as a reply or guess a relative from “yes, dear”.
 function familyTurn(body,lang,end){
  const az=lang==='az',key=az?azKey(body):body.toLowerCase();
+ // As a complete reply, "Thanks!" is a spoken formula. The noun
+ // çoxsağol is still available in the dictionary.
+ if(!az&&key==='thanks'&&!end.includes('?'))return {az:'Çox sağ ol'+end,en:'Thanks'+end};
  const turn=az?/^(ay|can),? (nene|baba)(?:,? (.+))?$/u.exec(key):/^(?:hey,? )?(grandma|grandpa)$/u.exec(key);
  if(turn){
   const reply=az&&turn[1]==='can',grandma=az?turn[2]==='nene':turn[1]==='grandma';
@@ -338,7 +342,8 @@ function linkedReading(raw,lang){
  return {az,en,completeClause:true};
 }
 export function everyday(text,lang){
- return singleReading(text,lang)||linkedReading(text.trim().normalize('NFC'),lang);
+ const raw=text.trim().normalize('NFC');
+ return singleReading(raw,lang)||indirect(raw,lang)||linkedReading(raw,lang);
 }
 
 // A sequence of supported sentences should use the same readings as when

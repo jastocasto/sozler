@@ -1,7 +1,7 @@
 // The person inflected on xahiş etmək or demək is the speaker.
 // The person on the requested action is the listener. Neither the
 // person nor the negation on one verb can be copied onto the other.
-import {people,azPerson,englishPerson} from './participants.js?v=e679e1731fe471b8';
+import {people,azPerson,englishPerson} from './participants.js?v=8f77892a97705807';
 import '../reading-matches.js?v=5e16978f33ef6149';
 import {initial,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
 import {forms,tasks} from './concessions.js?v=bac4bf1f0cfecc17';
@@ -27,11 +27,11 @@ const specific=[
  ['et','davam','continue'],['ol','sakit','be quiet'],['dayan','','stop']
 ];
 const byPerson=[];
-function actions(p){
+export function actions(p){
  if(byPerson[p])return byPerson[p];
  const en=new Map(),az=new Map();
- function add(stem,object,verb){
-  const row={stem,object,verb:verb.replace(/\bhim\b/u,'them')};
+ function add(stem,object,verb,past){
+  const row={stem,object,verb:verb.replace(/\bhim\b/u,'them'),past:past?.replace(/\bhim\b/u,'them')};
   const key=verb.toLowerCase();
   if(!en.has(key))en.set(key,row);
   if(key.includes(' him'))en.set(key.replace(/\bhim\b/u,'her'),row);
@@ -40,15 +40,15 @@ function actions(p){
   if(!az.get(k).has(stem))az.get(k).set(stem,row);
  }
  for(const row of [...specific,...activities,...personal(p)])add(...row);
- for(const [stem,verb,,,object] of tasks)add(stem,object||'',verb);
+ for(const [stem,verb,past,,object] of tasks)add(stem,object||'',verb,past);
  for(const [loc,place] of [['burada','here'],['burda','here'],['orada','there'],['orda','there'],
   ['çöldə','outside'],['bayırda','outside'],['içəridə','inside'],['evdə','at home']]){
   for(const [stem,verb] of [['gözlə','wait'],['qal','stay'],['otur','sit'],['işlə','work']])
    add(stem,loc,verb+' '+place);
  }
  for(const [to,place] of journeyDestinations()){
-  add('get',to,'go '+place);
-  add('gəl',to,'come '+place);
+  add('get',to,'go '+place,'went '+place);
+  add('gəl',to,'come '+place,'came '+place);
  }
  en.set('leave',en.get('go'));
  en.set('wait a little',en.get('wait a bit'));

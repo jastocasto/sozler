@@ -1,4 +1,4 @@
-// Nominative, ablative and dative forms. Spoken English 'you' maps
+// Nominative, ablative, dative and genitive forms. Spoken English 'you' maps
 // to sən by default. Accept both sən and siz in the other direction.
 import '../reading-matches.js?v=5e16978f33ef6149';
 import {initial,lower,nominal,personalNames} from './transfer-lexicon.js?v=822326fba0f30bad';
@@ -15,6 +15,10 @@ const people=[
  ['uşaqlar','uşaqlardan','uşaqlara','the children',null,5],
  ['valideynlərim','valideynlərimdən','valideynlərimə','my parents',null,5]
 ].map(([az,abl,dat,subject,object,p],i)=>({az,abl,dat,subject,object:object||subject,p:p??(i<6?i:2)}));
+for(const [i,row] of people.entries()){
+ row.gen=['mənim','sənin','onun','bizim','sizin','onların'][i]||
+  nominal.declension(row.az)[0].rows.find(r=>r.id==='gen').singular;
+}
 const subjects=new Map(),listeners=new Map();
 for(const person of people){
  if(person===people[2]||person===people[4])continue;
@@ -30,7 +34,7 @@ function named(base){
  if(!/^\p{Lu}\p{Ll}{1,24}$/u.test(base)||!personalNames.has(lower(base,'az')))return;
  const forms=nominal.declension(base)[0].rows;
  const get=id=>initial(forms.find(r=>r.id===id).singular,'az');
- return {az:base,dat:get('dat'),abl:get('abl'),subject:base,object:base,p:2};
+ return {az:base,dat:get('dat'),abl:get('abl'),gen:get('gen'),subject:base,object:base,p:2};
 }
 export function englishPerson(key,body,subject=false){
  if(!key)return;
@@ -46,11 +50,16 @@ export function azPerson(word,role='az'){
  if(known)return known;
  if(role==='az')return named(word);
  if(!/^\p{Lu}\p{Ll}{2,27}$/u.test(word))return;
- const forms=[];
- for(const n of role==='dat'?[1,2]:[3]){
+ const forms=[],typed=[];
+ for(const n of role==='dat'?[1,2]:role==='gen'?[2,3]:[3]){
   const name=named(word.slice(0,-n));
   if(name?.[role]===word)forms.push(name);
+  // Muradin can be Muradın on an English keyboard. Keep the exact
+  // name stem and fold only the generated ending, never the whole name.
+  else if(role==='gen'&&name&&name.gen.startsWith(name.az)&&
+          name.gen.slice(name.az.length).replaceAll('ı','i').replaceAll('ü','u')===word.slice(-n))typed.push(name);
  }
  if(forms.length===1)return forms[0];
+ if(!forms.length&&typed.length===1&&!named(word))return typed[0];
 }
 export {people};
