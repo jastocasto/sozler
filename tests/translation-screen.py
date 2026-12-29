@@ -14,6 +14,15 @@ import evaluate_translation_prose as prose
 
 
 class ScreenTests(unittest.TestCase):
+    def test_keyboard_rows_only_change_the_sources(self):
+        self.assertEqual(prose.typed("Şəki, Çörək, çığır, İŞ!", "az", "plain-keys"),
+                         "Seki, Corek, cigir, IS!")
+        self.assertEqual(prose.typed("Şəki, Çörək, çığır, İŞ!", "az", "chat-keys"),
+                         "Weki, Chorek, chigir, IW!")
+        self.assertEqual(prose.typed("My tickets are here.", "en", "plain-keys"), "My tikcets are here.")
+        self.assertEqual(prose.typed("My tickets are here.", "en", "chat-keys"), "My tikets are here.")
+        self.assertEqual(prose.typed("I am here.", "en", "mixed-keys"), "I am here.")
+
     def test_printed_lines_use_distinct_development_rows(self):
         rows = [("A longer sentence to check the simulated right margin of a page " + str(i))
                 for i in range(997)]
@@ -30,6 +39,14 @@ class ScreenTests(unittest.TestCase):
             self.assertEqual(len(pages), 40)
             self.assertEqual(len(confirm), 40)
             self.assertFalse(set(ref1) & set(ref2))
+            _, plain = prose.passages(folder, "en", "plain-keys")
+            _, chat = prose.passages(folder, "en", "chat-keys")
+            mixed, confirm_refs = prose.passages(folder, "en", "mixed-keys")
+            clean, clean_refs = prose.passages(folder, "en", "clean-keys")
+            self.assertEqual(len(set(plain + chat + confirm_refs + ref1 + ref2)), 200)
+            self.assertEqual(confirm_refs, clean_refs)
+            self.assertEqual(clean, rows[3::25])
+            self.assertNotEqual(mixed, clean)
             self.assertEqual(pages[0].replace("\n", " "), rows[0])
             self.assertEqual(confirm[0].replace("\n", " "), rows[12])
             with self.assertRaises(ValueError):
@@ -104,6 +121,13 @@ class ScreenTests(unittest.TestCase):
                 diagnostic.word_gaps([{**rows[0], "split": "test"}, *rows[1:]], "en")
             with self.assertRaises(ValueError):
                 diagnostic.candidate_gaps(rows, "en")
+            heads = diagnostic.inflection_gaps(rows, "en")
+            self.assertEqual(heads["missing"], 2)
+            self.assertEqual(heads["same_head"], 1)
+            self.assertEqual(heads["unique"] + heads["ambiguous"] + heads["unknown"], 2)
+            self.assertNotIn("kitab", json.dumps(heads))
+            with self.assertRaises(ValueError):
+                diagnostic.inflection_gaps([{**rows[0], "split": "test"}, *rows[1:]], "en")
             rows[0]["calls"] = [dict(best=0, options=[rows[0]["output"], "kitabı", "Kitabı"])]
             rows[1]["calls"] = [dict(best=0, options=[rows[1]["output"], "Kitabdan danışdı"])]
             result = diagnostic.candidate_gaps(rows, "en")

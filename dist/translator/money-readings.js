@@ -1,11 +1,11 @@
 // Manat amounts in everyday payments. In "taksiyə pul verdim" the
 // dative names the expense. With a person it is often just the recipient.
 // Keep those readings distinct and require a match for the whole clause.
-import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
+import {numberNames} from './clock-readings.js?v=99483b847d320300';
 
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {people,azPerson,englishPerson} from './participants.js?v=752ff8b84175ea27';
-import {nominal,verbs,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {people,azPerson,englishPerson} from './participants.js?v=136c3fa9784d064c';
+import {nominal,verbs,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const {azKey}=globalThis.SozReadingMatches;
 
 const spelling={az:new Map(),en:new Map()};

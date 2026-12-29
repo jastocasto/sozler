@@ -11,7 +11,8 @@ vm.runInNewContext(fs.readFileSync(path.join(dir,'conjugation-data.js'),'utf8'),
 const {w,pos}=core.nodes.cols;
 const nodes=w.values.map((word,i)=>({w:word,pos:pos.dict[pos.values[i]]}));
 const profiles=verbs.withDictionary(sandbox.window.WORD_CONJUGATIONS,{nodes,verbEvidence:core.verbEvidence}).verbs;
-const emitPatterns=process.argv.includes('--patterns');
+const clauses=process.argv.includes('--embedded');
+const emitPatterns=clauses||process.argv.includes('--patterns');
 const patterns=new Map(), forms=new Set();
 for(const [i,node] of nodes.entries()){
  const rank=core.frequency[i];
@@ -21,7 +22,19 @@ for(const [i,node] of nodes.entries()){
   if(!/^[a-zəıöüğçş]+$/u.test(surface))return;
   if(emitPatterns)readings.set(surface,standard);else forms.add(standard);
  }
- if(node.pos==='noun'){
+ if(clauses){
+  if(node.pos!=='verb'||!profiles[node.w]||profiles[node.w].blocked)continue;
+  // A subordinate clause can itself be a subject, object or complement.
+  // The third person's possessive vowel needs an n before the case ending.
+  for(const row of ['possessive_past','possessive_future']){
+   for(const negative of [true,false])for(let person=0;person<6;person++){
+    const form=verbs.make(profiles[node.w],row,person,negative);
+    const {A,I}=verbs.harmony(form),link=person===2||person===5?'n':'';
+    add(form);
+    for(const ending of [I,I+'n',A,'d'+A,'d'+A+'n'])add(form+link+ending);
+   }
+  }
+ }else if(node.pos==='noun'){
   for(const table of nouns.declension(node.w,stems[node.w]?.[0]))for(const row of table.rows){
    add(row.singular);add(row.plural);
   }

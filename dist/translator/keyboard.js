@@ -1,8 +1,10 @@
 // Restore only spellings compatible with the letters the writer actually supplied.
 import data from './keyboard-data.js?v=074b81a23babb7bf';
 import {spokenForms} from './spoken-forms.js?v=15694f4eaea0d028';
+import {geographicSpellings} from './location-checks.js?v=7a4cd1f706588127';
 
 import paradigms from './keyboard-paradigms.js?v=7591138e373b163c';
+import participles from './keyboard-participles.js?v=fed06b67ca549a7d';
 import supplement from './keyboard-supplement.js?v=a548c49aa8fd5cd5';
 const typed=globalThis.SozTypedAzerbaijani||(await import('../typed-azerbaijani.js?v=423b2a054f75365d')).default||globalThis.SozTypedAzerbaijani;
 const alternatives={ə:'e',ı:'i',ö:'o',ü:'u',ğ:'g',ç:'c',ş:'s'};
@@ -40,7 +42,7 @@ const neighbors=new Map(data.context.map(row=>{const [w,...cues]=row.split(' ');
 const possibleNames=new Set(data.names.split(' '));
 const literals=new Set(data.literal.split(' '));
 const stems=new Map();
-for(const [endings,bases] of paradigms){
+for(const [endings,bases] of paradigms.concat(participles)){
  const suffixes=new Map();
  // A paradigm with perfect or future forms conjugates verbs.
  suffixes.verbal=/(?:^| )m[ıiuü]ş|(?:^| )[aə]c[aə][kq]/u.test(endings);
@@ -123,9 +125,17 @@ function plausible(raw){
 export function keyboardContext(words){
  const noisy=words.some(w=>{
   const candidates=families.get(key(w));
-  return candidates&&!candidates.some(c=>c.word===w)&&candidates.some(c=>compatible(w,c.word));
+  if(candidates)return !candidates.some(c=>c.word===w)&&candidates.some(c=>compatible(w,c.word));
+  if(w.length>=7&&w.length<=32){
+   const form=inflection(w,key(w));
+   return form&&form!==w;
+  }
+  return false;
  });
- return {supported:words.some(plausible),noisy};
+ const supported=words.some(plausible);
+ const connected=words.length>1&&(noisy||words.some(w=>/[əıöüğçş]/u.test(w))||
+  words.filter(w=>azAnchor.has(key(w))&&!english.has(w)).length>=2);
+ return {supported,noisy,connected};
 }
 export function englishRun(words){
  const count=words.filter(w=>english.has(w)).length;
@@ -232,12 +242,48 @@ export function cyrillicText(text){
  });
 }
 
-export function keyboardWord(raw,original,words,i,{supported,noisy}){
+const writtenPlaces=new Map();
+for(const place of geographicSpellings()){
+ const word=place.toLocaleLowerCase('az'),k=fold(word);
+ writtenPlaces.set(k,writtenPlaces.has(k)?null:word);
+}
+const institution=/^(?:universitet|institut|fakultə|məktəb|kollec|nazirli[ky]|idarə|mərkəz|şöbə|şura|xidmət|dövlət|respublika|beynəlxalq|təhsil|hüquq|mədəniyyət|araşdırma|tədqiqat|cəmiyyət|şirkət|şəhər|bələdiyyə|səhiyyə|nəqliyyat|təhlükəsizli[ky]|komitə|səfirli[ky]|kitabxana|akademiya)/u;
+function titledReading(raw,k,original,first){
+ if(!/^\p{Lu}\p{Ll}+$/u.test(original))return;
+ const spelling=original.startsWith('I')?'i'+raw.slice(1):raw;
+ const place=writtenPlaces.get(k);
+ if(place&&compatible(spelling,place))return place;
+ const word=known(spelling)?.word;
+ if(first&&word?.startsWith('i')&&original.startsWith('I')&&word.length>=4&&
+    !known(raw)&&!possibleNames.has(spelling)&&!proper.has(k))return word;
+ if(word&&institution.test(word))return word;
+}
+function connector(raw,left,right){
+ if(raw==='ve'&&left&&right)return 'və';
+ if(raw==='ise'&&left&&right)return 'isə';
+ if(raw==='her'&&right&&!english.has(right))return 'hər';
+ if(raw==='oz'&&right&&!/^\d/u.test(left))return 'öz';
+ if(raw==='en'&&/^(?:az|cox|yaxsi|gozel|boyuk|kicik|yuksek|asagi|yeni|kohne|uzun|qisa|tez|gec|son|birinci|vacib|muhum|cetin|asan|agir|suretl|meshur|yaxin|uzaq|pis|bahali|ucuz|maraqli)/u.test(right))return 'ən';
+ // "Tell me" uses the imperative de. A subject + də before an
+ // inflected predicate, on the other hand, means "also".
+ if(raw==='de'&&/^(?:men|biz|siz|onlar|bir|hele|hem)$/u.test(left)&&right&&right!=='ki')return 'də';
+ if(raw==='seher'&&(/^(?:saat|tezd|erken|yemeyi|dur|oyan|seherde)/u.test(right)||/^(?:dunen|sabah)$/u.test(left)))return 'səhər';
+ if(raw==='uc'&&counters.has(right))return 'üç';
+}
+export function keyboardWord(raw,original,words,i,{supported,noisy,connected}){
  if(raw.length>32)return null;
  if(!/^[a-zəıöüğçş]+$/u.test(raw))return /^[a-zəıöüğçşä4-6'’]+$/u.test(raw)&&/[a-zəıöüğçşä]/u.test(raw)?looseWord(raw,words,i):null;
  const left=words[i-1]||'',right=words[i+1]||'';
  const k=key(raw),l=key(left),r=key(right);
  const caps=original!==original.toLocaleLowerCase('az');
+ if(connected&&caps){
+  const title=titledReading(raw,k,original,i===0);
+  if(title)return title;
+ }
+ if(connected&&(!caps||i===0)){
+  const reading=connector(raw,l,r);
+  if(reading)return reading;
+ }
  if(caps&&(proper.has(k)||possibleNames.has(raw)||possibleNames.has(k)||
    i>0&&original!==original.toLocaleUpperCase('az')))return null;
  if(english.has(raw)||collisions.has(raw)&&!supported||!supported&&(english.has(left)||english.has(right)))return null;

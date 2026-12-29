@@ -1,17 +1,17 @@
-import {directSpeech,speechTurns} from './direct-speech.js?v=ae2b91e3f99063f8';
-import {printedLines} from './printed-lines.js?v=9c16a0f4a457739f';
+import {directSpeech,speechTurns} from './direct-speech.js?v=0c74d03c32cb62dc';
+import {printedLines} from './printed-lines.js?v=66161b50dbea429a';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import {predicateReading} from './predicates.js?v=6f7f521407d38b78';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=9c25fbfe1afa16f2';
-import {exampleReading} from './example-transfer.js?v=ba71f099ce420e81';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=486617dd14a5010f';
-import {remembered,lower,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
+import * as context from './context.js?v=6ca27fcfe34f8799';
+import {exampleReading} from './example-transfer.js?v=c53c069ae8cd83fb';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=7e048a594939ec31';
+import {remembered,lower,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 export {actionTranslation};
-import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=23694330b66b9897';
+import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=0ee49cc679b3043a';
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
 const target=lang=>lang==='az'?'en':'az';
 const unresolved=text=>({text:'⟦'+text+'⟧',unresolved:[text]});

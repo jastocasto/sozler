@@ -1,9 +1,9 @@
 // A wish, a missed obligation and a hypothetical result all contain a
 // past ending in Azerbaijani. Resolve the construction before the tense.
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {verbs,english,initial,lower} from './transfer-lexicon.js?v=822326fba0f30bad';
-import {forms} from './concessions.js?v=bac4bf1f0cfecc17';
-import {personal,activities,recipients} from './reasons.js?v=d8e31d14152e4480';
+import {verbs,english,initial,lower} from './transfer-lexicon.js?v=3198bdf977e6defc';
+import {forms} from './concessions.js?v=6c4227c7f976bea2';
+import {personal,activities,recipients} from './reasons.js?v=1a0b89429f18e9b3';
 import {journeyDestinations} from './journeys.js?v=1492aba03007c9d8';
 
 const {azKey}=globalThis.SozReadingMatches;

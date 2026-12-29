@@ -80,6 +80,10 @@ for(const row of [...preferences,...lexicon]){
   }
  }
 }
+// The typo reader checks hundreds of single-letter alternatives. Those are
+// already lowercase ASCII, so avoid repeated normalization and array scans.
+export function hasEnglishForm(s){return enIndex.has(s);}
+export function englishForms(){return enIndex.keys();}
 export function fromEnglish(s,kind,forms){
  return enIndex.get(lower(s,'en'))?.find(x=>(!kind||x.row[1]===kind)&&(!forms||forms.includes(x.form)));
 }

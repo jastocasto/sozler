@@ -1,7 +1,7 @@
 import {maskAbbreviations} from './prose.js?v=7da3edd20b46bf3f';
-import {quantityCheck} from './quantity-checks.js?v=b6941bfde42bf747';
+import {quantityCheck} from './quantity-checks.js?v=1d3adbee35c0c762';
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=486617dd14a5010f';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=7e048a594939ec31';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -149,7 +149,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=579a9f73e6b094c6',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=a891fb8ea82744fd',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -549,7 +549,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=9c25fbfe1afa16f2').catch(()=>null);
+const loadContext=()=>import('./context.js?v=6ca27fcfe34f8799').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -594,7 +594,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=4f8d8020e83cd410');
+   const rules=await import('./rule-engine.js?v=6d4f3ad993cde05a');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

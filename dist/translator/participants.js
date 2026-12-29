@@ -1,7 +1,7 @@
 // Nominative, ablative, dative and genitive forms. Spoken English 'you' maps
 // to sən by default. Accept both sən and siz in the other direction.
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {initial,lower,nominal,personalNames} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {initial,lower,nominal,personalNames} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const {azKey}=globalThis.SozReadingMatches;
 const people=[
  ['mən','məndən','mənə','I','me'],['sən','səndən','sənə','you','you'],

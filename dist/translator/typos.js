@@ -2,11 +2,47 @@
 // All exact dictionary headwords and productive noun/verb forms outrank a correction.
 import * as typedModule from '../typed-azerbaijani.js?v=423b2a054f75365d';
 import {lexicon,englishSpellings} from './lexicon-data.js?v=07ff8ffccf5c9258';
-import {lower,knownAzForm,fromAz,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {lower,knownAzForm,fromAz,hasEnglishForm,verbs,profile,personalNames} from './transfer-lexicon.js?v=3198bdf977e6defc';
+import protectedSpellings from './english-guard.js?v=95dc4b6344ef8eed';
 const typed=globalThis.SozTypedAzerbaijani||typedModule.default;
-const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
-const indexes={},cache={az:new Map(),en:new Map()};
+const functionWords='çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli';
+let azIndex;
+const cache={az:new Map(),en:new Map()};
 const attestedEnglish=new Set(englishSpellings.split(' '));
+const leaveAlone=new Set(protectedSpellings.split(' '));
+const englishWord=s=>attestedEnglish.has(s)||hasEnglishForm(s);
+// Ask the complete dictionary about one mechanical slip. A guard word
+// can prevent a change but cannot itself be suggested as a correction.
+function englishSlip(s){
+ if(!/^[a-z]+$/u.test(s)||englishWord(s)||leaveAlone.has(s))return s;
+ if(/^(?:re|un|over|pre)([a-z]{5,})$/u.test(s)&&englishWord(s.replace(/^(?:re|un|over|pre)/u,'')))return s;
+ // Keep legitimate British and American consonant doubling conventions.
+ if(/([a-z])\1(?:ing|ed|er|ers)$/u.test(s)&&englishWord(s.replace(/([a-z])\1(?=ing$|ed$|ers?$)/u,'$1')))return s;
+ let match;
+ function tryWord(w){
+  if(match===w||!englishWord(w))return true;
+  if(match)return false;
+  match=w;
+  return true;
+ }
+ for(let i=0;i<s.length-1;i++){
+  const a=s.slice(0,i),b=s.slice(i+2);
+  if(s[i]===s[i+1]){
+   if(!tryWord(a+s[i]+b))return s;
+  }else if(!tryWord(a+s[i+1]+s[i]+b))return s;
+ }
+ // A missing letter inside a word. Do not invent a prefix or an ending.
+ for(let i=1;i<s.length;i++){
+  const a=s.slice(0,i),b=s.slice(i);
+  for(const letter of 'abcdefghijklmnopqrstuvwxyz'){
+   const w=a+letter+b;
+   if(!tryWord(w))return s;
+   // Alternative ae/e and oe/e spellings, e.g. anaemia and anemia.
+   if(w===match&&b.startsWith('e')&&/[ao]/u.test(letter))return s;
+  }
+ }
+ return match||s;
+}
 function keys(s){const out=new Set([s]);for(let i=0;i<s.length;i++)out.add(s.slice(0,i)+s.slice(i+1));return out;}
 function oneEdit(a,b){
  if(a===b||Math.abs(a.length-b.length)>1)return false;
@@ -18,34 +54,28 @@ function oneEdit(a,b){
 // Arbitrary substitutions or stripping endings can change a perfectly good
 // word (commuter/computer, olduqda/olduqca, qalibi/qalib). Look for a
 // mechanical error as well. Keep curated exceptions in text-normalization.
-function probableSlip(raw,candidate,lang){
+function probableSlip(raw,candidate){
  let i=0;
  while(raw[i]===candidate[i])i++;
  if(raw.length===candidate.length){
   if(raw[i]===candidate[i+1]&&raw[i+1]===candidate[i])return true;
-  if(lang==='az'&&typed.latinForms(raw).some(x=>x.form===candidate))return true;
+  if(typed.latinForms(raw).some(x=>x.form===candidate))return true;
   // A missing vowel in an initial Azerbaijani consonant cluster, e.g. mpvcud.
-  return lang==='az'&&i===1&&/^[^aeəıioöuü]{3}/u.test(raw)&&/[aeəıioöuü]/u.test(candidate[i]);
+  return i===1&&/^[^aeəıioöuü]{3}/u.test(raw)&&/[aeəıioöuü]/u.test(candidate[i]);
  }
  const longer=raw.length>candidate.length?raw:candidate;
  if(i>0&&longer[i]===longer[i-1])return true;
  // Restore a dropped medial vowel inside an unlikely cluster (kitabxna).
- return lang==='az'&&longer===candidate&&i>1&&i<raw.length-1&&
+ return longer===candidate&&i>1&&i<raw.length-1&&
   /[aeəıioöuü]/u.test(candidate[i])&&/[^aeəıioöuü]{3}/u.test(raw.slice(i-2,i+2));
 }
-function vocabulary(lang){
- if(indexes[lang])return indexes[lang];
- const words=new Set(functionWords[lang].split(' '));
+function vocabulary(){
+ if(azIndex)return azIndex;
+ const words=new Set(functionWords.split(' '));
  for(const row of lexicon.slice(0,3500)){
-  const [az,kind,list]=row,base=list.split('|')[0];
-  if(lang==='az'){
-   words.add(az);
-   if(kind==='v'&&!az.includes(' '))for(const tense of ['present','past','future'])for(let p=0;p<6;p++)words.add(verbs.make(profile(row),tense,p,false));
-  }else{
-   words.add(base);
-   if(kind==='v'){const forms=english.principal(base);if(forms)for(const k of ['ing','past','third'])words.add(forms[k]);}
-   if(kind==='n')words.add(nominal.pluralize(base));
-  }
+  const [az,kind]=row;
+  words.add(az);
+  if(kind==='v'&&!az.includes(' '))for(const tense of ['present','past','future'])for(let p=0;p<6;p++)words.add(verbs.make(profile(row),tense,p,false));
  }
  const index=new Map();
  for(const w of words){
@@ -54,7 +84,7 @@ function vocabulary(lang){
    if(!index.has(k))index.set(k,[]);index.get(k).push(w);
   }
  }
- return indexes[lang]=index;
+ return azIndex=index;
 }
 // Closed-class words and spoken forms that are correct as written. Without them
 // a one-letter neighbour wins (bizim: bilim, lakin: sakin, olursa: olursan).
@@ -131,17 +161,15 @@ export function repairWord(word,lang){
  if(word!==s||s.length<5||s.length>18||!/^[\p{Ll}]+$/u.test(s))return word;
  const saved=cache[lang];
  if(saved.has(s))return saved.get(s);
- const spoken=lang==='az'&&!knownAzForm(s)?spokenAz(s):null;
- const valid=lang==='en'?(attestedEnglish.has(s)||fromEnglish(s)):knownAzForm(s)||!!spoken;
- let result=spoken||s;
- if(!valid){
-  const restored=lang==='az'?accentReading(s):null;
+ let result=lang==='en'?englishSlip(s):s;
+ if(lang==='az'&&!knownAzForm(s)){
+  const restored=spokenAz(s)||accentReading(s);
   if(restored){if(saved.size>3000)saved.clear();saved.set(s,restored);return restored;}
-  const index=vocabulary(lang),near=new Set();
+  const index=vocabulary(),near=new Set();
   for(const k of keys(s))for(const other of index.get(k)||[])if(oneEdit(s,other))near.add(other);
   if(near.size===1){
    const candidate=near.values().next().value;
-   if(probableSlip(s,candidate,lang))result=candidate;
+   if(probableSlip(s,candidate))result=candidate;
   }
  }
  if(saved.size>3000)saved.clear();saved.set(s,result);return result;

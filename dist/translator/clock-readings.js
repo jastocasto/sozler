@@ -1,6 +1,8 @@
 // In Azerbaijani the dative names the upcoming hour. Keep this reading
 // separate from how long an activity lasted or how much time is left for it.
 import '../time-language.js?v=5a9d77413a113ee0';
+import * as nouns from '../morphology.js?v=59e3bc318aac5641';
+const {declension}=globalThis.SozMorphology||nouns.default;
 const {numberWords,hourForm}=globalThis.SozTimeLanguage;
 const hours=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const until=hours.map((_,i)=>i?hourForm(i,'dative'):'');
@@ -96,9 +98,99 @@ function timeCase(t,to){
  const dative=hourForm(last,'dative',true).split('-')[1];
  return t+'-'+(to?dative:'d'+dative.slice(-1)+'n');
 }
+// The new date takes the dative. The thing being moved is accusative
+// for a request or active verb, nominative in the passive. A locative
+// time alone can mean 'hold the meeting', so require a complete match.
+const scheduleVerbs = [
+ ['keçirdim','I moved'],['keçirdik','We moved'],['keçirdilər','They moved'],
+ ['keçiriblər',"They've moved"],['keçirəcəyik',"We'll move"],
+ ['keçirmədilər',"They didn't move"],['keçirməyəcəyik',"We won't move"]
+];
+const moveActions=[
+ ...scheduleVerbs,
+ ['keçirəcəyəm',"I'll move"],['keçirəcəklər',"They'll move"],
+ ['keçirmədim',"I didn't move"],['keçirmədik',"We didn't move"],
+ ['keçirməyəcəyəm',"I won't move"],['keçirməyəcəklər',"They won't move"],
+ ['keçirin','Move','request'],['keçirməyin',"Don't move",'request'],
+ ['keçirək',"Let's move"],['keçirməyək',"Let's not move"],
+ ['keçirə bilərsinizmi','Could you move','question'],
+ ['keçirə bilərikmi','Can we move','question'],
+ ['keçirək','Shall we move','question']
+];
+const destinations=[
+ ['bu günə','today'],['sabaha','tomorrow'],['birigünə','the day after tomorrow'],
+ ['bu axşama','this evening'],['sabah səhərə','tomorrow morning'],['sabah axşama','tomorrow evening'],
+ ['gələn həftəyə','next week'],['gələn aya','next month'],['gələn ilə','next year']
+];
+for(const [day,name] of [['bazar ertəsinə','Monday'],['çərşənbə axşamına','Tuesday'],
+ ['çərşənbəyə','Wednesday'],['cümə axşamına','Thursday'],['cüməyə','Friday'],
+ ['şənbəyə','Saturday'],['bazar gününə','Sunday']]){
+ destinations.push([day,name],['gələn '+day,'next '+name],['bu '+day,'this '+name]);
+}
+const objects=[];
+for(const [az,en] of events){
+ const table=declension(az);
+ for(const [owner,article] of [[0,'the'],[1,'my'],[4,'our']]){
+  objects.push([table[owner].rows.find(row=>row.id==='acc').singular,article+' '+en]);
+ }
+}
+function newTime(input,source){
+ const az=source==='az',n=az?0:1;
+ const date=destinations.find(pair=>pair[n].toLowerCase()===input);
+ if(date)return date[1-n];
+ const clock=az?/^(?:saat )?(\d{1,2}:\d{2})-y?[aə]$/u.exec(input):/^(\d{1,2}:\d{2})$/u.exec(input);
+ if(!clock)return;
+ const form=timeCase(clock[1],true);
+ if(form&&(!az||input.endsWith(form)))return az?clock[1]:'saat '+form;
+}
+function changeDate(clean,source){
+ const az=source==='az',n=az?0:1;
+ const end=clean.match(/[.!?]$/u)?.[0]||'';
+ let key=clean.slice(0,clean.length-end.length).replace(/’/gu,"'").toLocaleLowerCase(source);
+ if(!az)key=key.replace(/\bdo not move\b/u,"don't move")
+  .replace(/^can you (please )?move /u,(_,polite)=>(polite||'')+'could you move ')
+  .replace(/^could you please move /u,'please could you move ')
+  .replace(/^could we move /u,'can we move ');
+ const please=(az?/^(?:zəhmət olmasa|xahiş edirəm|lütfən),? /u:/^please,? /u).exec(key)?.[0]||'';
+ const body=key.slice(please.length);
+ const target=az?'en':'az';
+ for(const [verb,action,kind] of moveActions){
+  const question=kind==='question';
+  if(question!==(end==='?')||please&&kind!=='request'&&!question)continue;
+  const marker=az?' '+verb:action.toLowerCase()+' ';
+  if(az?!body.endsWith(marker):!body.startsWith(marker))continue;
+  const rest=az?body.slice(0,-marker.length):body.slice(marker.length);
+  const object=objects.find(pair=>rest.startsWith(pair[n]+(az?' ':' to ')));
+  if(!object)continue;
+  const time=newTime(rest.slice(object[n].length+(az?1:4)),source);
+  if(!time)continue;
+  let answer=az?action+' '+object[1]+' to '+time:object[0]+' '+time+' '+verb;
+  if(please){
+   if(!az)answer='Zəhmət olmasa, '+answer;
+   else if(question)answer=answer.replace(' move ',' please move ');
+   else answer='Please '+answer[0].toLowerCase()+answer.slice(1);
+  }
+  return cap(answer,target)+(end||'.');
+ }
+ if(please||end==='?')return;
+ for(const event of events){
+  const start=az?event[0]+' ':'the '+event[1]+' ';
+  if(!body.startsWith(start))continue;
+  const rest=body.slice(start.length);
+  for(const [verb,action] of moves){
+   const marker=az?' '+verb:action+' to ';
+   if(az?!rest.endsWith(marker):!rest.startsWith(marker))continue;
+   const time=newTime(az?rest.slice(0,-marker.length):rest.slice(marker.length),source);
+   if(time)return cap(az?'the '+event[1]+' '+action+' to '+time:event[0]+' '+time+' '+verb,target)+(end||'.');
+  }
+ }
+}
 export function rescheduled(text,source){
- if(!text.includes(':')&&!/\d\s*[ap]\.?m/iu.test(text))return;
- const clean=source==='en'?explicitTimes(text.trim()):text.trim();
+ if(source==='az'?!/keçir/iu.test(text):!/(?:move|reschedule)/iu.test(text))return;
+ const clean=source==='en'?explicitTimes(text.trim()).replace(/\breschedule(d?)\b/giu,'move$1'):text.trim();
+ const change=changeDate(clean,source);
+ if(change||!clean.includes(':'))return change;
+ // Keep the original and new time together when both are supplied.
  const end=clean.match(/[.!]$/u)?.[0]||'';
  const key=clean.slice(0,clean.length-end.length).toLocaleLowerCase(source);
  if(source==='az'){

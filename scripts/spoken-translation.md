@@ -4090,3 +4090,213 @@ match version 2.1, the newest listed pair in that snapshot.
   directions. The offline checks retained six 3,000-character passages,
   rejected 3,001 characters, translated two reading selections and kept
   the simulated progress record.
+
+## Phone keyboards and rescheduling
+
+### What a learner can try
+
+Try *Burada yasadiginizi ve iwlediyinizi bilmirdim.* The suggestion
+should read *Burada yaşadığınızı və işlədiyinizi bilmirdim.* The
+possessive and case endings belong to the verbs. The keyboard reader
+now uses the verb lesson's forms for past and future participles, all
+six persons, both polarities and the nominative, genitive, dative,
+accusative, locative and ablative. It indexes shared endings for the
+supported verbs among the 10,000 highest ranked words. Twelve groups
+represent 118,482 distinct generated spellings in 28,448 bytes. These
+forms are grammatical possibilities, not a count of attested words.
+The reader requires a
+unique spelling compatible with the letters that were supplied.
+
+The keyboard reader also uses nearby words when interpreting short
+connectors and pronouns. Compare *Mən də işləyirəm* with *Mənə de ki…*.
+A capitalized place with a case ending can draw on the travel lesson's
+inventory. For example, *Wekiden Genceye getdik* can recover *Şəkidən
+Gəncəyə getdik*. Introduced personal names, ambiguous place spellings,
+handles, addresses and code have separate protections. An English run
+recognized by the chat reader is shielded from a later spelling pass.
+
+In English, the previous search for possible corrections considered a
+subset built from the first 3,500 rows. The new reader checks adjacent
+transpositions, a missing internal letter and a duplicated letter
+against the full English lookup and attested dictionary spellings.
+It skips alternatives when more than one correction fits. A separate
+guard protects valid words close to other words. For instance, *causal*
+and *casual* are both legitimate, and so are *relied* and *replied*.
+
+The guard uses a modified subset of [SCOWL](https://wordlist.aspell.net/).
+Reproduce it with Debian hunspell-en-us 1:2020.12.07-4 and
+`python3 -B scripts/build_english_guard.py` after refreshing the bilingual
+lexicon. The builder verifies both input hashes and keeps only valid
+forms at risk of a collision. The generated file is checked in so
+ordinary builds work offline without a system dictionary. See
+`dist/translator/SCOWL-LICENSE.txt`. On the same 121,644 expanded
+five-to-nineteen-letter forms, the isolated typo function changed 62
+before and zero after. This is a guard consistency check. SCOWL helped
+build that guard, so these counts do not establish independent accuracy.
+
+*Please move the meetng to tomorrow.* should give *Zəhmət olmasa, iclası
+sabaha keçirin.* Previously the repaired request could be read as
+continuing the meeting until tomorrow. The time reader distinguishes
+an event with an accusative ending from a passive subject and requires
+an explicit new date or time. It shares the noun tables with the site.
+It keeps possessors, requests, negative commands and questions, including
+*Could you move our practice to next Thursday?* An instruction to move
+equipment to a room or continue an event until a deadline does not fit
+that construction.
+
+### Dictionary guidance experiment
+
+A separate experiment used the 73,577-entry translation lexicon to bias
+the next decoder step toward possible content words. It matched source
+words and two-word groups, including possible inflections. It ignored
+entries with more than six possible translations. A matching target
+prefix of at least four letters received a score increase of 1.2 divided
+by the fourth root of the number of translations. Once a related piece
+appeared on that path, it was no longer boosted. The comparison used the
+first 200 development inputs each way, restricted to single calls with a
+selected option equal to the displayed output.
+
+| Direction | Eligible | Before | Trial | Change and paired 95% interval |
+| --- | ---: | ---: | ---: | --- |
+| AZ → EN | 165 | 50.340 | 50.059 | −0.280 [−0.72, +0.13] |
+| EN → AZ | 157 | 43.393 | 43.244 | −0.150 [−0.39, +0.06] |
+
+Neither direction improved. The decoder, its weights and the ranker
+are unchanged. The next attempt should account for which part of the
+source is being translated at the current step. Boosting every plausible
+word from anywhere in a sentence can favor the wrong sense or position.
+
+### Testing keyboard input
+
+The command below uses the same pinned development files as the print
+comparison. Only the source strings and the direction reach each local
+browser. The reference translations are unchanged. Use the version at
+`43ece1bdf` as the earlier build. These are simulated keyboard tests,
+separate from the independent benchmark and from actual private chats.
+
+~~~sh
+python3 -B scripts/evaluate_translation_prose.py "$EVAL" "$BEFORE" "$AFTER" /usr/bin/chromium plain-keys chat-keys mixed-keys clean-keys
+~~~
+
+Use every 25th row, starting at zero-based positions 7, 19 and 3.
+The first group replaces Azerbaijani diacritics with plain letters or
+swaps two middle letters in one English word. The second uses *w* and
+*ch* and removes an internal letter in English. The third independently
+varies the keyboard, position and kind of slip using a hash of the
+source. Its clean comparison uses the same rows without synthetic edits.
+The first two groups helped diagnose the spelling reader. No evaluation
+sentences were used to train a model.
+
+Each translation row below compares 40 passages using chrF++.
+The last two rows pool the three modified groups in each direction.
+Intervals use paired resampling. Neither pooled score is an estimate
+for ordinary, unmodified sentences.
+
+| Input | Target | Earlier | Current | Change and paired 95% interval | Higher / lower per sentence |
+| --- | --- | ---: | ---: | --- | --- |
+| Plain | English | 48.469 | 48.188 | −0.281 [−1.03, +0.49] | 12 / 6 |
+| Chat | English | 51.392 | 52.092 | +0.700 [−0.15, +1.68] | 9 / 6 |
+| Mixed | English | 52.218 | 52.457 | +0.240 [−0.21, +0.80] | 5 / 5 |
+| Clean | English | 54.139 | 54.139 | 0.000 [0.00, 0.00] | 0 / 0 |
+| Plain | Azerbaijani | 44.002 | 44.373 | +0.371 [−0.17, +1.09] | 8 / 4 |
+| Chat | Azerbaijani | 42.609 | 43.202 | +0.593 [+0.11, +1.12] | 12 / 10 |
+| Mixed | Azerbaijani | 44.343 | 45.255 | +0.912 [−0.19, +2.20] | 12 / 9 |
+| Clean | Azerbaijani | 45.313 | 45.313 | 0.000 [0.00, 0.00] | 0 / 0 |
+| Modified, 120 | English | 50.693 | 50.916 | +0.223 [−0.20, +0.66] | 26 / 17 |
+| Modified, 120 | Azerbaijani | 43.648 | 44.274 | +0.626 [+0.15, +1.13] | 32 / 23 |
+
+For all 18 changed translations in the plain Azerbaijani keyboard group,
+the corrected source had fewer differing characters against its original
+at equal length. Six still had worse translation scores, outweighing
+the twelve improvements. Spelling accuracy alone is a poor proxy for
+the meaning of a whole sentence.
+
+The spelling-only check compares the output of `spelling(input, lang)`
+from `translator/text-normalization.js` with the original source,
+including every letter, space and punctuation mark. It measures full
+sentence recovery, independent of translation quality. Each group has
+40 inputs per language. Four English distortions left the word as it
+was and count in both builds.
+
+| Input | Plain earlier → current | Chat earlier → current | Mixed earlier → current | Total |
+| --- | --- | --- | --- | --- |
+| Azerbaijani | 9 → 23 | 7 → 20 | 9 → 18 | 25 → 61 of 120 |
+| English | 17 → 35 | 2 → 32 | 8 → 35 | 27 → 102 of 120 |
+
+The original, unmodified inputs were also passed through spelling.
+Both builds kept 119 of 120 Azerbaijani strings verbatim. English went
+from 120 to 119. The additional difference was a transposition present
+in the source itself. Exact reconstruction of the source and appropriate
+editorial correction can disagree. Ambiguous *de*, *səhər* versus
+*şəhər*, names and unusual vocabulary still need care.
+
+### Fixed comparison for the keyboard review
+
+The same 48 inputs each way produced exactly the same 96 translations
+as `43ece1bdf`. Compared with `abed784be`, the values are below.
+The pinned Mozilla archive provides the Google comparison. No new
+Google queries were made. The 964 remaining passages in each direction
+stay reserved. Both directions failed the one-point check.
+
+| Direction | Start | Current | Change and paired 95% interval | Archived Google |
+| --- | ---: | ---: | --- | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+### Which missing words share a dictionary head
+
+Use the previous full 997-row development logs, with both source and
+reference hashes checked. Remove exact matches separately in each
+passage. Count each missing reference word of five or more letters.
+Only isolated word types reach the local morphology lookup. Compare a
+word with an unused output word only if each has one identifiable head.
+A word cannot supply two occurrences. English includes noun plurals
+and verb forms. Azerbaijani includes noun declensions, verbs and
+selected embedded forms. No suffix guess is enough on its own.
+
+~~~sh
+python3 -B scripts/translation_screen.py az "$AZ_LOG" --inflection-gaps
+python3 -B scripts/translation_screen.py en "$EN_LOG" --inflection-gaps
+~~~
+
+| Direction | Missing exact mentions | Unknown head | Multiple heads | Unique head | Shared among unique |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 4,553 | 1,241 | 620 | 2,692 | 192 (7.1%) |
+| EN → AZ | 8,228 | 2,352 | 309 | 5,567 | 1,203 (21.6%) |
+
+A match can hide changed polarity, person, number or case. A gap can
+reflect a synonym, a proper name or an analysis the dictionary lacks.
+These counts measure possible inflection differences. They cannot establish errors.
+For Azerbaijani output, evaluate case selection conditional on the
+governing verb and the role of the noun. For English output, prioritize
+contextual content word choice. Keep these logged evaluations separate
+from any learning data.
+
+### Verification of the keyboard review
+
+- All 59 selected JavaScript suites and 11 Python tests passed. The
+  dictionary comparison kept 92,649 headwords and their positions.
+  The six language files matched their recorded lengths and hashes.
+  The benchmark evaluation and scoring scripts were byte-identical to
+  the preceding preview, as were the decoder binary and both private
+  save modules. No production data was used.
+- Chromium completed 43 previous prompts at 360 pixels in light mode
+  and again at 390 pixels in dark mode. Neither run required a pack.
+  Ten more checks at 390 pixels covered suggestions and editable
+  source text. Each direction fetched its three pack files once. Eight
+  subsequent cases ran offline with no network attempts, overflow, page
+  errors or changes to the simulated progress value. Physical Safari
+  remains untested.
+- The 80 earlier focused development outputs were unchanged. Both
+  directions passed report, match score, core, command, request,
+  loan, payment, clause and measurement checks. The worker fallback
+  reused the verified packs. The offline reader retained a selected
+  passage and three 3,000-character inputs. It rejected 3,001.
+- The 105 Tatoeba report pairs were unchanged at 71.517 into English
+  and 57.066 into Azerbaijani. On 64 Firefox localization pairs three
+  English outputs changed. Scores went from 55.709 to 55.795 into
+  English and stayed at 51.218 into Azerbaijani.
+- All 1,319 offline assets and their manifest passed verification.
+  Version `bd44bfbdba2fd15d` uses 196,772,836 bytes, up 134,484.
+  Language packs remain separate. No new account, API or server is
+  needed for the keyboard or scheduling changes.

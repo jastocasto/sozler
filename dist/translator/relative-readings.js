@@ -1,8 +1,8 @@
 // "Dünən aldığım kitabı bu gün qaytardım." The first time modifies the
 // participle, the second modifies the finite verb. Keep both owners and
 // both times with their predicates even when the word order changes.
-import {verbs,english,nounForm} from './transfer-lexicon.js?v=822326fba0f30bad';
-import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
+import {verbs,english,nounForm} from './transfer-lexicon.js?v=3198bdf977e6defc';
+import {numberNames} from './clock-readings.js?v=99483b847d320300';
 
 const subjects=['mən','sən','o','biz','siz','onlar'];
 const owners=['mənim','sənin','onun','bizim','sizin','onların'];

@@ -1,4 +1,4 @@
-import {fromEnglish,fromAz,knownAzForm} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {fromEnglish,fromAz,knownAzForm} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 // A copied page can contain discretionary hyphens and a newline at every
 // right margin. Do not feed partial words or clauses to the model separately.

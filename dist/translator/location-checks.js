@@ -38,6 +38,13 @@ const geography=new Set(locationForms.map(p=>p.az));
 const geoNoun=/^\s+(?:əyaləti|rayonu|kəndi|respublikası|ərazisi|sahili|dağı|səhrası|paytaxtı|sərhədi|ordusu|hökuməti|krallığı|muzeyi|universiteti|beynəlxalq hava limanı)/iu;
 const geoPrefix=/(?:^|\s)(?:şimali|cənubi|şərqi|qərbi|mərkəzi|qədim|şimali-qərbi|cənub-şərqi) $/iu;
 const sharedNames=new Set(['Viktoriya','Alberta','Virciniya','Mədinə','Qafqaz','İsrail','Riyad','Afina','İndiana','Asiya','Florida','Misir']);
+// Share the place inventory and case endings with the keyboard reader.
+// Leave out names of people and ambiguous forms rather than guessing.
+export function* geographicSpellings(){
+ for(const [word,entry] of azIndex){
+  if(entry&&!sharedNames.has(entry.place.az)&&/^\p{Lu}\p{Ll}{3,}$/u.test(word))yield word;
+ }
+}
 export function geographicUse(word,stem,before,after){
  const ref=azIndex.get(word);
  const place=ref?.place.az||stem;

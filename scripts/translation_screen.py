@@ -229,6 +229,32 @@ def word_gaps(rows, lang):
     return dict(source=lang, target=target, passages=len(rows), **counts)
 
 
+def inflection_gaps(rows, lang):
+    """Count unique dictionary head matches after clipping exact mentions."""
+    validate(rows, lang)
+    target = "en" if lang == "az" else "az"
+    groups = []
+    for row in rows:
+        ref, out = [Counter(target_words(row[field], target)) for field in ("reference", "output")]
+        missing = [w for w in (ref - out).elements() if len(w) >= 5]
+        if missing:
+            groups.append((missing, list((out - ref).elements())))
+    types = sorted({w for pair in groups for side in pair for w in side})
+    result = subprocess.run(["node", "scripts/translation_inflections.mjs", target],
+                            cwd=ROOT, input=json.dumps(types), check=True, text=True, stdout=subprocess.PIPE)
+    ids = dict(zip(types, json.loads(result.stdout), strict=True))
+    counts = Counter(missing=0, ambiguous=0, unknown=0, unique=0, same_head=0, no_shared_head=0)
+    for missing, extra in groups:
+        gap = Counter(ids[w] for w in missing)
+        counts["missing"] += gap.total()
+        counts["ambiguous"] += gap.pop(-1, 0)
+        counts["unknown"] += gap.pop(0, 0)
+        counts["unique"] += gap.total()
+        counts["same_head"] += (gap & Counter(ids[w] for w in extra)).total()
+    counts["no_shared_head"] = counts["unique"] - counts["same_head"]
+    return dict(source=lang, target=target, passages=len(rows), **counts)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", choices=DEV)
@@ -238,6 +264,7 @@ def main():
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--word-gaps", action="store_true", help="Count word and adjacent-pair overlap on development only")
     parser.add_argument("--candidate-gaps", action="store_true", help="Compare logged decoder options on development only")
+    parser.add_argument("--inflection-gaps", action="store_true", help="Compare unique dictionary heads on development only")
     args = parser.parse_args()
     if args.capture:
         if not args.origin or args.log.exists() or args.log.resolve().is_relative_to(ROOT):
@@ -249,6 +276,9 @@ def main():
                 print(json.dumps(row, ensure_ascii=False), file=log)
     else:
         rows = [json.loads(line) for line in args.log.read_text(encoding="utf-8").splitlines()]
+    if args.inflection_gaps:
+        print(json.dumps(inflection_gaps(rows, args.source)))
+        return
     if args.candidate_gaps:
         print(json.dumps(candidate_gaps(rows, args.source)))
         return

@@ -1,6 +1,6 @@
 // The dative infinitive in "oxumağa dəyər" describes an activity.
 // Leave prices, literal contact and the standalone reply "Dəyməz" alone.
-import {verbs,english,nounForm,lower,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {verbs,english,nounForm,lower,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 let activities;
 function build(){

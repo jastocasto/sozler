@@ -1,15 +1,15 @@
-import {directSpeech,speechTurns} from './direct-speech.js?v=ae2b91e3f99063f8';
-import {printedLines} from './printed-lines.js?v=9c16a0f4a457739f';
+import {directSpeech,speechTurns} from './direct-speech.js?v=0c74d03c32cb62dc';
+import {printedLines} from './printed-lines.js?v=66161b50dbea429a';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=486617dd14a5010f';
-import {remembered} from './transfer-lexicon.js?v=822326fba0f30bad';
-import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=72e756c1414bc243';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=7e048a594939ec31';
+import {remembered} from './transfer-lexicon.js?v=3198bdf977e6defc';
+import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=e3948fa679636a7f';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=4f8d8020e83cd410');
-const neural=()=>import('./device.js?v=132efa2839c0e994');
+const rules=()=>import('./rule-engine.js?v=6d4f3ad993cde05a');
+const neural=()=>import('./device.js?v=3842dc8af6902bf6');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader

@@ -1,6 +1,6 @@
 // Keep the speaker outside the quoted clause. The two can have different
 // people, tenses and addressees, even when the quote is only one word.
-import {initial,lower,nominal,personalNames,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {initial,lower,nominal,personalNames,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 const subjects=[
  ['I','mən',0],['you','sən',1],['he','o',2],['she','o',2],['we','biz',3],

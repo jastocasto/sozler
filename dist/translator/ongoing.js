@@ -2,8 +2,8 @@
 // A simple past event or an ordinary future use of "in two hours" does not.
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
-import {verbs,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {numberNames} from './clock-readings.js?v=99483b847d320300';
+import {verbs,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const {azKey}=globalThis.SozReadingMatches;
 const {hourForm,months,weekdays,numberWords}=globalThis.SozTimeLanguage;
 const join=(...items)=>items.filter(Boolean).join(' ');

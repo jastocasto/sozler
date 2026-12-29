@@ -61,7 +61,7 @@ export function standardChatText(text) {
 // the letters a Russian keyboard leaves ambiguous).
 export async function latinText(text){
  if(!/[\u0400-\u04ff]/u.test(text))return text;
- try {return (await import('./keyboard.js?v=679d17a2d5ed3218')).cyrillicText(text);} catch {return text;}
+ try {return (await import('./keyboard.js?v=b8eef2311ec2ab23')).cyrillicText(text);} catch {return text;}
 }
 
 // Honor a name explicitly introduced as such, even at the beginning of
@@ -72,9 +72,9 @@ export function namedPerson(word,following){
 
 // Only Azerbaijani translation needs the larger keyboard model. The reviewed
 // phrase reader still works if the optional download is interrupted.
-export async function readChatText(text,knownAz=()=>false){
+export async function readChatText(text,knownAz=()=>false,preserveEnglish){
  let keyboard;
- try {keyboard=await import('./keyboard.js?v=679d17a2d5ed3218');} catch {return standardChatText(text);}
+ try {keyboard=await import('./keyboard.js?v=b8eef2311ec2ab23');} catch {return standardChatText(text);}
  // Restore each uninterrupted run of words independently. Punctuation, a new
  // message or an identifier ends the context used for choosing a spelling.
  const parts=Array.from(text.matchAll(tokens));
@@ -91,7 +91,12 @@ export async function readChatText(text,knownAz=()=>false){
   if(/["“«]/u.test(text[parts[start].index-1]||'')&&/["”»]/u.test(text[end]||'')&&
     /^[A-Z][a-z]+(?: [A-Z][a-z]+)+$/u.test(run)){start=last;continue;}
   const original=parts.slice(start,last+1).map(p=>lower(p[0]));
-  if(!keyboard.englishRun(original)){
+  if(keyboard.englishRun(original)){
+   if(preserveEnglish){
+    output+=text.slice(cursor,parts[start].index)+preserveEnglish(run);
+    cursor=end;
+   }
+  }else{
    const exact=standardChatText(run);
    const matches=Array.from(exact.matchAll(tokens));
    const words=matches.map(p=>lower(p[0]));
@@ -100,7 +105,7 @@ export async function readChatText(text,knownAz=()=>false){
    const marked=original.filter(w=>/[əıöüğçş]/u.test(w)).length;
    let pos=0,restored='';
    for(const [i,part] of matches.entries()){
-    if(i===0&&namedPerson(part[0],exact.slice(part[0].length)))continue;
+    if(namedPerson(part[0],exact.slice(part[0].length)))continue;
     const word=keyboard.keyboardWord(words[i],part[0],words,i,context);
     if(!word||word===words[i])continue;
     if(part[0].startsWith('İ')&&word.startsWith('ı'))continue;

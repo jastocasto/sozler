@@ -1,10 +1,11 @@
-"""Compare two local translators on line-wrapped and ordinary development prose.
+"""Compare two local translators on printed, typed and clean development prose.
 
 Only FLORES development files are accepted. No reference, index or corpus
 identifier is sent to the translation engine. Keep these results separate
 from the unchanged independent sample.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -14,6 +15,45 @@ import textwrap
 from sacrebleu.metrics import CHRF
 from score_translation import paired_interval
 from translation_screen import BROWSER, ROOT, verify
+
+
+def typed(text, lang, group):
+    """Simulate keyboard conventions and mechanical mistakes without a lexicon."""
+    seed = hashlib.sha256(text.encode()).digest()
+    if lang == "az":
+        plain = str.maketrans("əıöüğçşƏİÖÜĞÇŞ", "eiougcsEIOUGCS")
+        if group == "plain-keys":
+            return text.translate(plain)
+        if group == "chat-keys":
+            return text.translate({**plain, ord("ş"): "w", ord("Ş"): "W",
+                                   ord("ç"): "ch", ord("Ç"): "Ch"})
+        # In confirmation, mix keyboards and preserve some explicit letters.
+        result = []
+        for i, letter in enumerate(text):
+            n = seed[i % len(seed)]
+            choices = {"ş": ["s", "sh", "w"], "ç": ["c", "ch"]}.get(letter.lower())
+            if choices:
+                key = choices[n % len(choices)]
+                out = key.capitalize() if letter.isupper() else key
+            else:
+                out = letter.translate(plain)
+            result.append(letter if n % 5 == 0 else out)
+        return "".join(result)
+    words = list(re.finditer(r"\b[a-z]{6,}\b", text))
+    if not words:
+        return text
+    mixed = group == "mixed-keys"
+    match = words[seed[0] % len(words) if mixed else 0]
+    word = match.group()
+    i = 1 + seed[1] % (len(word) - 3) if mixed else len(word) // 2 - 1
+    kind = seed[2] % 3 if mixed else int(group == "chat-keys")
+    if kind == 0:
+        changed = word[:i] + word[i:i+2][::-1] + word[i+2:]
+    elif kind == 1:
+        changed = word[:i] + word[i+1:]
+    else:
+        changed = word[:i] + word[i] + word[i:]
+    return text[:match.start()] + changed + text[match.end():]
 
 
 def passages(folder, lang, group):
@@ -26,6 +66,11 @@ def passages(folder, lang, group):
         return rows
 
     inputs, refs = read(lang), read(target)
+    starts = {"plain-keys": 7, "chat-keys": 19, "mixed-keys": 3, "clean-keys": 3}
+    if group in starts:
+        indices = range(starts[group], len(inputs), 25)
+        return [(inputs[i] if group == "clean-keys" else typed(inputs[i], lang, group))
+                for i in indices], [refs[i] for i in indices]
     if group == "punctuation":
         # The source-only rule also picks up ordinary short sentence endings.
         indices = [i for i, s in enumerate(inputs)
@@ -67,7 +112,8 @@ if __name__ == "__main__":
     parser.add_argument("before")
     parser.add_argument("after")
     parser.add_argument("browser")
-    parser.add_argument("groups", nargs="+", choices=("page", "confirmation", "punctuation"))
+    parser.add_argument("groups", nargs="+", choices=("page", "confirmation", "punctuation",
+                                                     "plain-keys", "chat-keys", "mixed-keys", "clean-keys"))
     args = parser.parse_args()
     for group in args.groups:
         for lang in ("az", "en"):

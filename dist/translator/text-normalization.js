@@ -1,8 +1,8 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import {readMessage} from './everyday.js?v=c48a9182986687e1';
+import {readMessage} from './everyday.js?v=a5b6032fb9f44995';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
-import {readChatText,latinText,namedPerson} from './chat-readings.js?v=09bcae5225e0dac8';
+import {readChatText,latinText,namedPerson} from './chat-readings.js?v=06d76f24f9c5ad0b';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',belive:'believe',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
@@ -62,14 +62,15 @@ export async function spelling(text,lang){
     return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
   }
  }
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=e631c2a5f53e1fc0');
+ const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=f9088bc4d4ed7250');
  let attested=()=>false,weight=()=>-1;
- if(lang==='az'){try{const k=await import('./keyboard.js?v=679d17a2d5ed3218');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
+ if(lang==='az'){try{const k=await import('./keyboard.js?v=b8eef2311ec2ab23');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
  const preserved=[];
  let prefix='@SozDil';
  while(text.includes(prefix))prefix+='X';
- const protectedText=lang==='az'?codeSwitch(text,(_,raw)=>prefix+preserved.push(raw)+'Z'):text;
+ const preserve=raw=>prefix+preserved.push(raw)+'Z';
+ const protectedText=lang==='az'?codeSwitch(text,(_,raw)=>preserve(raw)):text;
  const mixedEnglish=lang==='en'&&/[a-z]/u.test(protectedText);
  const fixed=protectedText.replace(token,(raw,word)=>{
   if(mixedEnglish&&/^[A-Z]{2,3}$/u.test(word))return raw;
@@ -78,7 +79,9 @@ export async function spelling(text,lang){
   const replacement=explicit||(lang==='az'&&key?.startsWith('bad')&&eggplantPatchSpellings.get(foldPatchSpelling(key)));
   return replacement?asTyped(replacement,word,lang):raw;
  });
- let standard=lang==='az'?await readChatText(fixed,knownAz):fixed;
+ // Keep the keyboard reader's English runs protected during the second
+ // (individual word) spelling pass, e.g. "mine" must not become "minə".
+ let standard=lang==='az'?await readChatText(fixed,knownAz,preserve):fixed;
  // Cox opening an Azerbaijani sentence is çox (very), not the surname.
  if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
  const repaired=standard.replace(token,(raw,word,offset)=>{

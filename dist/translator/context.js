@@ -1,31 +1,31 @@
 import {maskAbbreviations,clarifyReferences} from './prose.js?v=7da3edd20b46bf3f';
-import {moneyReading} from './money-readings.js?v=49f09c9712fdb63a';
-import {groupReading} from './group-readings.js?v=45549a18cb77f376';
-import {worthReading} from './worth-readings.js?v=a1d3ae40671ec340';
-import {concession} from './concessions.js?v=bac4bf1f0cfecc17';
-import {relativeEvents} from './relative-readings.js?v=35b5d378680d6eb0';
+import {moneyReading} from './money-readings.js?v=26c955ad3529ab1a';
+import {groupReading} from './group-readings.js?v=e81111d8aa6bc7a0';
+import {worthReading} from './worth-readings.js?v=bde3b4ba96649f8b';
+import {concession} from './concessions.js?v=6c4227c7f976bea2';
+import {relativeEvents} from './relative-readings.js?v=cb9c3895f13e2bb4';
 export {hasScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
 import {restoreScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
 import {clarifyDates,clarifySequence} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
-import {intervalReading,restoreInterval} from './interval-readings.js?v=6f0286eebcec6b0f';
-export {intervalFrame} from './interval-readings.js?v=6f0286eebcec6b0f';
-export {reportFrame} from './report-readings.js?v=413c74a61d4eca41';
-import {geographicUse,joinPlaceEndings} from './location-checks.js?v=d5c2f4a8f56adde9';
-export {hasLocation,locationRetry} from './location-checks.js?v=d5c2f4a8f56adde9';
+import {intervalReading,restoreInterval} from './interval-readings.js?v=da9927478269eb9d';
+export {intervalFrame} from './interval-readings.js?v=da9927478269eb9d';
+export {reportFrame} from './report-readings.js?v=6706d7e72d2227a6';
+import {geographicUse,joinPlaceEndings} from './location-checks.js?v=7a4cd1f706588127';
+export {hasLocation,locationRetry} from './location-checks.js?v=7a4cd1f706588127';
 import {protectRecall,protectObligation} from './predicates.js?v=6f7f521407d38b78';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
-export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=72e756c1414bc243';
-import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=7d14f5847eebf44c';
-import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=06d76f24f9c5ad0b';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=e3948fa679636a7f';
+import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=570a134e94d2aac5';
+import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=99483b847d320300';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800cc1d74f0670cb';
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=6c1d47752d775767';
-import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.
@@ -1240,31 +1240,6 @@ export function translationChecks(text,answer,source) {
  return notes;
 }
 
-// The dative time and accusative event disambiguate keçirmək ("move to a
-// different date") from dərs keçirmək ("teach a class") and iclas keçirmək
-// ("hold a meeting"). The verb ending carries subject, tense and polarity.
-const events = [
- ['iclası','meeting'],['görüşü','appointment'],['dərsi','class'],
- ['imtahanı','exam'],['tədbiri','event'],['konserti','concert'],['oyunu','game']
-];
-const dates = [
- ['sabaha','tomorrow'],['gələn həftəyə','next week'],['gələn aya','next month'],
- ['gələn ilə','next year'],['gələn cüməyə','next Friday']
-];
-const scheduleVerbs = [
- ['keçirdim','I moved'],['keçirdik','We moved'],['keçirdilər','They moved'],
- ['keçiriblər',"They've moved"],['keçirəcəyik',"We'll move"],
- ['keçirmədilər',"They didn't move"],['keçirməyəcəyik',"We won't move"]
-];
-const schedule={en:new Map(),az:new Map()};
-for (const [object,noun] of events) for (const [date,time] of dates) {
- for (const [verb,subject] of scheduleVerbs) {
-  const en=subject+' the '+noun+' to '+time;
-  const az=object[0].toLocaleUpperCase('az')+object.slice(1)+' '+date+' '+verb;
-  schedule.en.set(en.toLowerCase(),az);
-  schedule.az.set(az.toLocaleLowerCase('az'),en);
- }
-}
 // First-person plural proposals carry their subject and mood in -aq / -ək.
 // Match a complete scheduling question so complements and negatives stay with the model.
 const proposals=[
@@ -1292,10 +1267,7 @@ export function scheduleReading(text,source) {
  if(relation)return relation;
  const clock=moneyReading(text,source)||rescheduled(text,source)||clockReading(text,source)||intervalReading(text,source);
  if(clock)return clock;
- const key=text.trim().replace(/[.!]$/u,'').replace(/’/gu,"'").toLocaleLowerCase(source);
  const proposal=proposalReadings[source]?.get(text.trim().toLocaleLowerCase(source).replace(/\?$/u,''));
- if(proposal)return proposal;
- const match=schedule[source]?.get(key);
- return match ? match+(text.trim().endsWith('!')?'!':'.') : '';
+ return proposal||'';
 }
 export {timeFrame,timeAlternative,earlierEvent} from './time-readings.js?v=c73bc9021bdb9b50';

@@ -1,9 +1,9 @@
 // A shared object separates the two actions in "mənə verdiyin kitabı
 // ona qaytardım". Attach each dative to its own verb before translating.
-import {azPerson,englishPerson,people} from './participants.js?v=752ff8b84175ea27';
-import {objects,actions,received} from './relative-readings.js?v=35b5d378680d6eb0';
-import {times,pastTime} from './completed.js?v=d720724f95689383';
-import {initial,english,nounForm,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {azPerson,englishPerson,people} from './participants.js?v=136c3fa9784d064c';
+import {objects,actions,received} from './relative-readings.js?v=cb9c3895f13e2bb4';
+import {times,pastTime} from './completed.js?v=74dcd07bf97722b8';
+import {initial,english,nounForm,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...terms)=>terms.filter(Boolean).join(' ');
 const earlier=times.filter(pastTime);

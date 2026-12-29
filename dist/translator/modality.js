@@ -1,11 +1,11 @@
 // Gəlməyə bilər, gələ bilməz, gəlməməlidir and gəlməli deyil put the
 // negative on different parts of a predicate. Keep the whole predicate
 // together, including a passive stem and any required complement.
-import {azPerson,englishPerson,people} from './participants.js?v=752ff8b84175ea27';
-import {actions} from './requests.js?v=4cc4d8bce871bb77';
-import {times,pastTime} from './completed.js?v=d720724f95689383';
-import {forms} from './concessions.js?v=bac4bf1f0cfecc17';
-import {initial,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {azPerson,englishPerson,people} from './participants.js?v=136c3fa9784d064c';
+import {actions} from './requests.js?v=3970cdf563a92e71';
+import {times,pastTime} from './completed.js?v=74dcd07bf97722b8';
+import {forms} from './concessions.js?v=6c4227c7f976bea2';
+import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...parts)=>parts.filter(Boolean).join(' ');
