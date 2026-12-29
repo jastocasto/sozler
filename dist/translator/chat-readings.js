@@ -61,7 +61,7 @@ export function standardChatText(text) {
 // the letters a Russian keyboard leaves ambiguous).
 export async function latinText(text){
  if(!/[\u0400-\u04ff]/u.test(text))return text;
- try {return (await import('./keyboard.js?v=bba87ffb2481280c')).cyrillicText(text);} catch {return text;}
+ try {return (await import('./keyboard.js?v=b70ad534c3b5156a')).cyrillicText(text);} catch {return text;}
 }
 
 // Honor a name explicitly introduced as such, even at the beginning of
@@ -74,7 +74,7 @@ export function namedPerson(word,following){
 // phrase reader still works if the optional download is interrupted.
 export async function readChatText(text,knownAz=()=>false,preserveEnglish){
  let keyboard;
- try {keyboard=await import('./keyboard.js?v=bba87ffb2481280c');} catch {return standardChatText(text);}
+ try {keyboard=await import('./keyboard.js?v=b70ad534c3b5156a');} catch {return standardChatText(text);}
  // Restore each uninterrupted run of words independently. Punctuation, a new
  // message or an identifier ends the context used for choosing a spelling.
  const parts=Array.from(text.matchAll(tokens));
@@ -147,7 +147,7 @@ export function spellingReadings(text,{preserveInput=false}={}){
 }
 
 const replies = new Map(Object.entries({
- 'baş üstə':'Will do.', 'fərqi yoxdur':'It makes no difference.', 'mən də':'Me too.',
+ 'heç vaxt':'Never.', 'baş üstə':'Will do.', 'fərqi yoxdur':'It makes no difference.', 'mən də':'Me too.',
  'görüşərik':'See you later.', 'başa düşdüm':'I got it.', 'dəqiq bilmirəm':"I'm not sure.",
  'gələ bilmirəm':"I can't come.", 'gələ bilərəm':'I can come.', 'problem deyil':'No problem.',
  'çox sağ ol':'Thanks a lot.', 'çox sağ olun':'Thank you very much.', 'saat neçədə':'What time?',

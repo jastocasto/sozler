@@ -1,3 +1,4 @@
+import {chatPlan} from './chat-plans.js?v=7c3003a9f473ea36';
 import {connectedAction} from './connected-actions.js?v=e242c41d64a85692';
 import {saidContent} from './said-content.js?v=bb36de35ac993430';
 import {personContrast} from './contrast-readings.js?v=e6ae7b8c6f7b4e29';
@@ -23,7 +24,7 @@ import {concession,concessionForms} from './concessions.js?v=6c4227c7f976bea2';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=f7897b23d56092d4';
-import {predicateReading} from './predicates.js?v=65d4b9e6ed843b66';
+import {predicateReading} from './predicates.js?v=bf36214761f4b6d9';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
@@ -272,7 +273,7 @@ function singleReading(text,lang,inline=false){
   const change=rescheduled(raw,lang);
   if(change)return {[lang]:raw,[lang==='az'?'en':'az']:end?change:change.replace(/\.$/u,''),completeClause:true};
  }
- if(!pair)return taught||desireReading(body,lang,end)||caseMeaning(body,lang,end)||caseQuestion(body,lang,end)||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang)||permissionReading(body,lang,end)||completedEvent(body,lang,end)||modality(body,lang,end)||objectClause(body,lang,end);
+ if(!pair)return taught||desireReading(body,lang,end)||caseMeaning(body,lang,end)||caseQuestion(body,lang,end)||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang)||permissionReading(body,lang,end)||completedEvent(body,lang,end)||modality(body,lang,end)||objectClause(body,lang,end)||chatPlan(body,lang,end);
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
  const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};

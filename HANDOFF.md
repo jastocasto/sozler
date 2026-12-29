@@ -4,6 +4,38 @@ Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Product
 
 ## Awaiting owner review
 
+**Translation quality · conversational Azerbaijani** on
+`codex/translation-quality` includes the previous sentence generation work
+at `d0faf0dc3`. Open the latest protected preview at `/#interpret`.
+Try *sabah biznen gelessen?*, *sabah isden sora gorusek?*, *Məncə ora
+getmiyək* and *Sənə demişdim axı, yadından çıxdı?*. Check both the
+spelling suggestion and who does what. In reverse try *Let's meet after
+work tomorrow.* Compare reader selections with the translation fields.
+
+[Browser measurements and reproduction](scripts/translation-training/README.md#conversational-sentence-generation)
+show +3.219 chrF++ across 561 conversational Tatoeba pairs into English
+and +7.097 for a simulated typing subset of 128. These sets overlap.
+The fixed 48 passages per direction still score 52.29 into English and
+43.97 into Azerbaijani. No claim of beating Google. Neither the model
+weights nor the 964 reserved pairs per direction were touched.
+
+The separate 310 TED development captions went from 46.435 to 46.366
+into English, a small decline with a paired interval spanning zero.
+Keep this separate from the shorter conversation results. All 65 targeted
+JavaScript test files and 32 Python tests passed, including offline update,
+personal storage and reader checks. Local Chromium verified both directions,
+corrections and network isolation in 360 and 390 pixel layouts.
+
+The app adds 49,064 bytes to the full offline package. No new service,
+account or change to personal storage. Recheck on a physical iPhone
+before release. Next focus on omissions of descriptive words, emphasis
+and linked clauses in independent speech. Get fresh, matched,
+speaker-reviewed Azerbaijani and English turns for evaluation. Keep raw
+text, private material, captures and trial weights outside the repository.
+Leave production alone pending approval.
+
+### Earlier sentence generation review
+
 **Translation quality · sentence generation** on `codex/translation-quality`
 supersedes the keyboard preview at `e3ebd3091`. Open the latest private
 deployment for that branch at `/#interpret`. Try *I asked the coach to

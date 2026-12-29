@@ -529,3 +529,75 @@ the original 100 spoken translations and scored 40.310 against 40.677.
 On 77 prose rows it scored 41.789 against 42.049. Keep this update
 outside the app too. Test on independently translated conversations and
 compare candidate coverage by speaker and tense before another release.
+
+## Conversational sentence generation
+
+The baseline is `d0faf0dc3`. This update changes sentence construction,
+spelling and the choice among existing on-device translations. The model
+weights and bilingual example memory are unchanged. The keyboard data comes
+from the app's conjugator via `scripts/keyboard_inflections.cjs --speech`.
+Rebuild with the normal asset and offline scripts.
+
+- The same spoken ending can signal a companion or a source. For instance
+  *sənnən danışmaq* takes *səninlə*, while *sənnən soruşmaq* takes *səndən*.
+  Other ambiguity checks protect actual nouns and adjectives.
+- Permission, suggestions and unfinished actions compose with time,
+  object and person. A past state such as *başım qarışıq idi* belongs to
+  its owner. Reminders check who spoke and who was addressed separately.
+  The reader preserves contextual alignment for incomplete selections.
+- For simple short turns, check explicit question, person, negation, time
+  and modality cues among eligible candidates before preferring model
+  order. More complex possessive chains keep the previous coverage scorer.
+
+### Browser comparison
+
+| Azerbaijani into English | Pairs | Before | After | Change | Paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tatoeba conversation sample | 561 | 73.325 | 76.544 | +3.219 | +2.03 to +4.46 |
+| Simulated texting subset | 128 | 69.850 | 76.947 | +7.097 | +3.70 to +10.68 |
+| TED development captions | 310 | 46.435 | 46.366 | −0.069 | −0.29 to +0.16 |
+
+These are corpus chrF++ scores with one English reference and 2,000 paired
+bootstrap resamples. Of 255 changed clean outputs, 185 scored higher and
+70 lower. For simulated typing the counts were 61 higher and 19 lower.
+Reference similarity penalizes some valid paraphrases. There are also real
+losses, including omitted modifiers and weaker emphasis. The two Tatoeba rows overlap.
+Never pool them or report them as the general comparison against Google.
+
+The TED check used the entire pinned `speech-dev.jsonl` from
+`fit_generator.py`, in file order, with the same browser translator and
+metric. Fourteen outputs scored higher, thirteen lower. No demonstrated
+gain on these longer captions. An additional 43 authored examples used
+during development rose from 55.743 to 71.844. Treat those as diagnostic
+only, since they directly informed changes to the grammar.
+
+The Tatoeba development file had exact memory coverage, so we excluded it. From
+the pinned Tatoeba test file choose Azerbaijani lines of at least three
+space-separated words with an English question mark or I, you or we. Remove
+matches in either direction of the baseline transfer memory and deduplicate
+both sides. Keep the first 280 of the resulting 841 in source order for
+development. The remaining 561 are alphabetically skewed and earlier project
+experiments have already used parts of this corpus. The 128 synthetic variants
+apply informal endings and keyboard substitutions to a subset of those 561.
+Neither set is a blind sample of everyday Azerbaijani speech.
+
+To repeat, serve the baseline dist and candidate dist on separate loopback
+ports. Set `BASE_DIST` to the baseline dist folder. Use the pinned
+`tatoeba-test` file in the external directory described above. Both browser
+runs receive only the Azerbaijani sources.
+
+```sh
+python3 -B scripts/translation-training/short_turns.py "$LAB" "$BASE_DIST" \
+  http://127.0.0.1:5381 http://127.0.0.1:5383
+node tests/translation-spoken-plans.cjs
+node scripts/translation-training/check_browser.cjs http://127.0.0.1:5383
+```
+
+Also checked 42 complete-looking lines from
+[the public Azerbaijani subtitle file](https://github.com/YunisMammadov/Tammy_Azerbaijan-subtitle/tree/be868936a677880c677e9fdb29866f5fb48e47a5)
+for qualitative errors. The SHA-256 of `Tammy_Azerbaycan_2setir.srt` was
+`de39583f72b7c1f8526d6091f32a350cec9562e7a4f7e9a7b8ef47df352a5384`.
+There was no paired English reference in the check. Keep the source text
+outside the repository. The fixed general test returned the same outputs
+on all 48 rows per direction, 52.292 into English and 43.968 into
+Azerbaijani. The separate 964 confirmation pairs per direction remain unused.

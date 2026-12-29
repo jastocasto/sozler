@@ -170,7 +170,16 @@ export function readAzerbaijaniIdioms(text){
     }
     if(!verb)continue;
    }else verbAt-=1;
-   const last=rule.verb?verbAt:i+rule.parts.length-1+shift;
+   let last=rule.verb?verbAt:i+rule.parts.length-1+shift;
+   // In a possessed state the auxiliary agrees with the noun (başım
+   // qarışıq idi). After rewriting the idiom, its owner is the subject
+   // (məşğuldum). Leaving idi separate silently changes I to he/she.
+   if(rule.ownerIsSubject&&owner&&!rule.verb&&!predicate&&rule.plain.length&&
+      last+1<tokens.length&&tokens[last+1].word==='idi'&&spaced(last,last+1)&&
+      !/[\n\r]/u.test(text.slice(tokens[last].end,tokens[last+1].start))){
+    predicate={past:true,person:3};
+    last++;
+   }
    if(edits.some(e=>i<e.to&&last+1>e.from))continue;
    if(rule.where==='end'&&!atEnd(text,tokens[last].end))continue;
    found.push({phrase:rule.phrase,start:tokens[i].start,end:tokens[last].end});

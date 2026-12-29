@@ -11,6 +11,9 @@ subprocess.run([sys.executable, root.parent/'scripts/build_keyboard_supplement.p
 (root/'translator/keyboard-participles.js').write_bytes(
     subprocess.check_output(['node', root.parent/'scripts/keyboard_inflections.cjs', '--embedded']))
 
+(root/'translator/keyboard-speech.js').write_bytes(
+    subprocess.check_output(['node', root.parent/'scripts/keyboard_inflections.cjs', '--speech']))
+
 def version(match):
  prefix,name=match.groups()
  digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:16]
@@ -55,14 +58,15 @@ version_imports(translator/'contrast-readings.js',['./case-questions.js','./part
 version_imports(translator/'said-content.js',['./participants.js','./transfer-lexicon.js','./completed.js'])
 version_imports(translator/'connected-actions.js',['./case-questions.js','./participants.js','./completed.js','./concessions.js','./requests.js','./transfer-lexicon.js','./relative-readings.js'])
 version_imports(translator/'permissions.js',['./requests.js','./participants.js','./concessions.js','./transfer-lexicon.js'])
-version_imports(translator/'everyday.js',['./permissions.js','./connected-actions.js','./said-content.js','./contrast-readings.js','./clock-readings.js','./sequence.js','./case-meanings.js','./case-questions.js','./object-clauses.js','./modality.js','./completed.js','./indirect.js','./participants.js','./money-readings.js','./requests.js','./match-results.js','./hypotheticals.js','./reasons.js','./ongoing.js','./group-readings.js','./concessions.js','./worth-readings.js','./predicates.js','./location-readings.js','./usage.js'])
+version_imports(translator/'chat-plans.js',['./requests.js','./concessions.js','./participants.js','./transfer-lexicon.js'])
+version_imports(translator/'everyday.js',['./chat-plans.js','./permissions.js','./connected-actions.js','./said-content.js','./contrast-readings.js','./clock-readings.js','./sequence.js','./case-meanings.js','./case-questions.js','./object-clauses.js','./modality.js','./completed.js','./indirect.js','./participants.js','./money-readings.js','./requests.js','./match-results.js','./hypotheticals.js','./reasons.js','./ongoing.js','./group-readings.js','./concessions.js','./worth-readings.js','./predicates.js','./location-readings.js','./usage.js'])
 version_imports(translator/'conversation.js',['./everyday.js'])
 version_imports(translator/'clause-readings.js',['../name-spellings.js','./question-cues.js'])
 version_imports(translator/'register.js',['./clause-readings.js'])
 version_imports(translator/'word-senses.js',['../morphology.js','../conjugation-engine.js'])
 version_imports(translator/'habit-readings.js',['../conjugation-engine.js','../conjugation-english.js','../conjugation-data.js'])
 version_imports(translator/'time-readings.js',['../conjugation-engine.js','../conjugation-english.js','../conjugation-data.js'])
-version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-paradigms.js','./keyboard-participles.js','./keyboard-supplement.js','../typed-azerbaijani.js','./spoken-forms.js','./location-checks.js'])
+version_imports(translator/'keyboard.js',['./keyboard-data.js','./keyboard-speech.js','./keyboard-paradigms.js','./keyboard-participles.js','./keyboard-supplement.js','../typed-azerbaijani.js','./spoken-forms.js','./location-checks.js'])
 version_imports(translator/'chat-readings.js',['../usage-evidence.js','./keyboard.js'])
 version_imports(translator/'measurements.js',['./clock-readings.js'])
 version_imports(translator/'idioms.js',['../conjugation-engine.js','./idioms-data.js'])
@@ -84,7 +88,7 @@ version_imports(translator/'printed-lines.js',['./transfer-lexicon.js'])
 version_imports(translator/'rule-engine.js',['./mixed-speech.js','./printed-lines.js','./direct-speech.js','../acronyms.js','./predicates.js','./location-readings.js','../conjugation-engine.js','../sentence-lookup.js','./context.js','./modal-forms.js','./text-normalization.js','./example-transfer.js','./transfer-lexicon.js','./transfer.js'])
 version_imports(translator/'quantity-checks.js',['./clock-readings.js','./calendar-readings.js'])
 version_imports(translator/'retention.js',['./retention-weights.js'])
-version_imports(translator/'candidate-ranking.js',['./retention.js','./quantity-checks.js','./schedule-details.js','./calendar-readings.js'])
+version_imports(translator/'candidate-ranking.js',['./short-utterances.js','./retention.js','./quantity-checks.js','./schedule-details.js','./calendar-readings.js'])
 version_imports(translator/'ranked-worker.js',['./ranked.wasm','./candidate-decoder.js','./candidate-ranking.js','./rank-weights.js'])
 version_imports(translator/'named-entities.js',['./name-forms.js'])
 version_imports(translator/'device.js',['./mixed-speech.js','./prose.js','./quantity-checks.js','./named-entities.js','./ranked-worker.js','./coverage.js','./context.js','./modal-forms.js','./text-normalization.js','./rule-engine.js'])

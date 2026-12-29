@@ -1,3 +1,4 @@
+import {shortUtterance} from './short-utterances.js?v=5e60736f489649d9';
 import {dateCheck} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
 import {weekdayCheck,timingCheck} from './schedule-details.js?v=3a732d40e00a7e5a';
@@ -170,5 +171,5 @@ export function englishConsensus(source,options){
   scores[i]=score;
   if(score>high){high=score;best=i;}
  }
- return selectEnglish(source,options,best,scores);
+ return shortUtterance(source,options,scores,selectEnglish(source,options,best,scores));
 }

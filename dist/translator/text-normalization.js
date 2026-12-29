@@ -1,9 +1,9 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
 import {mixedReading} from './mixed-speech.js?v=80124499e5e3be66';
-import {readMessage} from './everyday.js?v=9f79eb6195f9e3e7';
+import {readMessage} from './everyday.js?v=d6309b4abc19460f';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
-import {readChatText,latinText,namedPerson} from './chat-readings.js?v=d65766783fde7826';
+import {readChatText,latinText,namedPerson} from './chat-readings.js?v=7f1239e03e625664';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',belive:'believe',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
@@ -65,7 +65,7 @@ export async function spelling(text,lang){
  }
  const {englishWord,protectedEnglish,repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=7ece124a2536f616');
  let attested=()=>false,weight=()=>-1;
- if(lang==='az'){try{const k=await import('./keyboard.js?v=bba87ffb2481280c');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
+ if(lang==='az'){try{const k=await import('./keyboard.js?v=b70ad534c3b5156a');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
  const preserved=[];
  let prefix='@SozDil';

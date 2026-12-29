@@ -5,13 +5,13 @@ import {printedLines} from './printed-lines.js?v=66161b50dbea429a';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=680a9e1efe0d2ff9';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=14829a9245891461';
 import {remembered} from './transfer-lexicon.js?v=3198bdf977e6defc';
-import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=fdddd9898b651d49';
+import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=21aba06f342300f9';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=5f93e7d729b4a952');
-const neural=()=>import('./device.js?v=8b2482ab9fee6c18');
+const rules=()=>import('./rule-engine.js?v=495a776c1a0c9295');
+const neural=()=>import('./device.js?v=779921c1e27401ac');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader
@@ -118,11 +118,18 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
 export async function translate(text,source,progress,beam,reviewed){
  return (await translateDetailed(text,source,progress,reviewed,beam)).text;
 }
+// Recheck complete utterances after keyboard repair. Fragments still need
+// alignment with the surrounding sentence in the reader.
+function independentReading(text){
+ const m=readMessage(text,'az');
+ if(m?.event||m?.location||m?.recall||m?.obligation||m?.completeClause||m?.sense==='method')return m.en;
+}
 export async function translateParts(texts,source,progress,beam){
  if(!Array.isArray(texts)||texts.some(text=>typeof text!=='string'))throw new TypeError('Expected text segments.');
  validate(texts.join(''),source);
  texts=texts.map(text=>printedLines(text,source));
- const answers=texts.slice(),pending=[];
+ const answers=texts.slice();
+ let pending=[];
  for(const [i,text] of texts.entries()){
   if(!/\p{L}/u.test(text))continue;
   if(directSpeech(text,source)||speechTurns(text,source).length>1){answers[i]=await translate(text,source,progress,beam);continue;}
@@ -134,9 +141,18 @@ export async function translateParts(texts,source,progress,beam){
  if(supportsModel()){
   try{
    const normalized=await Promise.all(pending.map(i=>spelling(texts[i],source)));
-   const inputs=normalized.map(s=>globalThis.SozAcronyms.expand(source==='az'?nativeCodeSwitch(s):s,source));
+   const inputs=[],positions=[];
+   for(const [j,s] of normalized.entries()){
+    const i=pending[j];
+    const answer=source==='az'&&s!==texts[i]&&independentReading(s);
+    if(answer){answers[i]=answer;continue;}
+    positions.push(i);
+    inputs.push(globalThis.SozAcronyms.expand(source==='az'?nativeCodeSwitch(s):s,source));
+   }
+   if(!inputs.length)return answers;
+   pending=positions;
    const results=await (await neural()).translateParts(inputs,source,progress,beam);
-   pending.forEach((i,j)=>{answers[i]=results[j];});
+   positions.forEach((i,j)=>{answers[i]=results[j];});
    return answers;
   }catch{ /* Resolve the original segments with the bundled dictionary. */ }
  }
@@ -152,13 +168,20 @@ export async function translateSelection(text,span,progress){
  if(term)return term;
  // Complete two-clause sentences have their own participants. A selection
  // of part of a sentence still needs projection from its surrounding text.
- const matched=readMessage(text,'az');
- if(matched?.event||matched?.location||matched?.recall||matched?.obligation||matched?.completeClause||matched?.sense==='method')return matched.en;
+ const matched=independentReading(text);
+ if(matched)return matched;
  const spoken=spokenAnswer(text);
  if(spoken)return spoken;
  const action=await actionAnswer(text,'az');
  if(action)return action;
  if(span&&text.trim()&&supportsModel()){
+  if(text.length<=240&&/\p{L}\s+\p{L}/u.test(text)){
+   try{
+    const corrected=await spelling(text,'az');
+    const answer=corrected!==text&&independentReading(corrected);
+    if(answer)return answer;
+   }catch{ /* Continue with the original text if spelling is unavailable. */ }
+  }
   const before=span.before||'',after=span.after||'';
   if(lookup.characterCount(before+text+after)<=lookup.maxLength){
    try{

@@ -13,10 +13,10 @@ export {intervalFrame} from './interval-readings.js?v=f7a541887c2cb2ea';
 export {reportFrame} from './report-readings.js?v=6706d7e72d2227a6';
 import {geographicUse,joinPlaceEndings} from './location-checks.js?v=7a4cd1f706588127';
 export {hasLocation,locationRetry} from './location-checks.js?v=7a4cd1f706588127';
-import {protectRecall,protectObligation} from './predicates.js?v=65d4b9e6ed843b66';
+import {protectRecall,protectObligation} from './predicates.js?v=bf36214761f4b6d9';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
-export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=d65766783fde7826';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=fdddd9898b651d49';
+export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=7f1239e03e625664';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=21aba06f342300f9';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=83a36aa2a959bc53';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
@@ -24,7 +24,7 @@ export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800c
 export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} from './clause-readings.js?v=16c97c26198cb782';
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
-import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=6c1d47752d775767';
+import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=1281bec67f3fd697';
 import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
 // Translate clear idioms through plainer wording in the source language. The

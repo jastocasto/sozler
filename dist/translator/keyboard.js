@@ -3,6 +3,7 @@ import data from './keyboard-data.js?v=074b81a23babb7bf';
 import {spokenForms} from './spoken-forms.js?v=15694f4eaea0d028';
 import {geographicSpellings} from './location-checks.js?v=7a4cd1f706588127';
 
+import speech from './keyboard-speech.js?v=40c6d25a9d6af3b5';
 import paradigms from './keyboard-paradigms.js?v=7591138e373b163c';
 import participles from './keyboard-participles.js?v=fed06b67ca549a7d';
 import supplement from './keyboard-supplement.js?v=a548c49aa8fd5cd5';
@@ -41,32 +42,38 @@ export function attestedWord(word){
 const neighbors=new Map(data.context.map(row=>{const [w,...cues]=row.split(' ');return [w,new Set(cues)];}));
 const possibleNames=new Set(data.names.split(' '));
 const literals=new Set(data.literal.split(' '));
-const stems=new Map();
-for(const [endings,bases] of paradigms.concat(participles)){
- const suffixes=new Map();
- // A paradigm with perfect or future forms conjugates verbs.
- suffixes.verbal=/(?:^| )m[ıiuü]ş|(?:^| )[aə]c[aə][kq]/u.test(endings);
- for(const pair of endings.split(' ')){
-  const [typed,full=typed]=pair.split('~'),k=fold(typed);
-  if(!suffixes.has(k))suffixes.set(k,[]);
-  suffixes.get(k).push([typed,full]);
+function stemIndex(rows){
+ const stems=new Map();
+ for(const [endings,bases] of rows){
+  const suffixes=new Map();
+  // A paradigm with perfect or future forms conjugates verbs.
+  suffixes.verbal=/(?:^| )m[ıiuü]ş|(?:^| )[aə]c[aə][kq]/u.test(endings);
+  for(const pair of endings.split(' ')){
+   const [typed,full=typed]=pair.split('~'),k=fold(typed);
+   if(!suffixes.has(k))suffixes.set(k,[]);
+   suffixes.get(k).push([typed,full]);
+  }
+  for(const base of bases.split(' ')){
+   const k=fold(base);
+   if(!stems.has(k))stems.set(k,[]);
+   stems.get(k).push({base,suffixes});
+  }
  }
- for(const base of bases.split(' ')){
-  const k=fold(base);
-  if(!stems.has(k))stems.set(k,[]);
-  stems.get(k).push({base,suffixes});
- }
-}
 
-function inflection(raw,k,finite=false){
+ return stems;
+}
+const stems=stemIndex(paradigms.concat(participles));
+const contractions=stemIndex(speech);
+
+function inflection(raw,k,finite=false,index=stems,start=''){
  const readings=new Set();
  for(let n=1;n<=k.length;n++){
-  for(const {base,suffixes} of stems.get(k.slice(0,n))||[]){
+  for(const {base,suffixes} of index.get(k.slice(0,n))||[]){
    if(finite&&!suffixes.verbal)continue;
    for(const [typed,full] of suffixes.get(k.slice(n))||[]){
     // A finite verb ends in a personal ending or a third-person tense marker.
     if(finite&&!/(?:[mnqkz]|l[aə]r|d[ıiuü]r?|[aəıiuü]r)$/u.test(full))continue;
-    if(compatible(raw,base+typed))readings.add(base+full);
+    if((!start||(base+full).startsWith(start))&&compatible(raw,base+typed))readings.add(base+full);
    }
   }
  }
@@ -114,6 +121,24 @@ for(const [typed,standard] of [['eliyən','eləyən'],['eliyəndə','eləyəndə
  ['eləmiyin','eləməyin'],['eləmiyək','eləməyək'],['eləmiyən','eləməyən']])add(typed,standard);
 for(const ending of ['','yam','san','dur','yuq','sunuz','lar','larım','nun','nu','ya','da','dan'])
  add('oyuncu'+ending,'oyunçu'+ending);
+
+// The same spoken -nnan/-nnən can be an ablative (from someone)
+// or a companion (with someone). Explicit possessives are unambiguous.
+// Otherwise only an agreeing verb or postposition supplies the case.
+const companions=new Map([
+  ['mennen',['məndən','mənimlə']],['sennen',['səndən','səninlə']],
+  ['onnan',['ondan','onunla']],['biznen',['bizdən','bizimlə']],
+  ['siznen',['sizdən','sizinlə']],['onnarnan',['onlardan','onlarla']]
+ ]);
+function company(words,i){
+ const row=companions.get(key(words[i]));
+ if(!row)return;
+ for(const next of words.slice(i+1,i+6).map(key)){
+  if(/^(?:otru$|evvel$|sonra$|sora$|asili|basqa$|inc[iy]|xahis|xeber|sorus|iste[yms]|qorx|oyren|narazi|cavab|gozle|gozlu)/u.test(next))return row[0];
+  if(/^(?:birge$|birlikde$|beraber$|danis|sohbet|gorus|gel|ge[dt]|oyna|razi|fexr|tanis|gez|isle|isli|yasa|dalas|baris|evlen|bolus)/u.test(next))return row[1];
+ }
+}
+for(const [short,full] of [['mənimnən','mənimlə'],['səninnən','səninlə'],['onunnan','onunla'],['bizimnən','bizimlə'],['sizinnən','sizinlə']])add(short,full);
 
 function plausible(raw){
  const k=key(raw);
@@ -301,11 +326,41 @@ export function keyboardWord(raw,original,words,i,{supported,noisy,connected}){
      &&(first?/r[aiue]m$|ecem$/u:/rs[ae]n$|[ae]c[ae]ks[ae]n$/u).test(r))return first?'mən də':'sən də';
   return null;
  }
+ if(companions.has(k)){
+  const reading=company(words,i);
+  if(reading)return reading;
+ }
+ // Eləmək and ələmək (to sift) share a plain-key spelling. Restore
+ // the light verb only with its complement or a clear question.
+ if(/^(?:zeng|xahis|teklif|tesekkur|komek|sifaris|davet|qebul|mesq|tercume|izah|davam|sehv|narahat|ne|nece|bele|ele|bunu|onu)$/u.test(l)&&/^eliy/u.test(k)&&raw[0]!=='ə'){
+  const full=inflection(raw,k,false,contractions,'el');
+  if(full)return full;
+ }
+ if(raw==='sora'&&/(?:dan|den|mazdan|mezden)$/u.test(l))return 'sonra';
+ if(/^ney[nl]iy/u.test(k)){
+  // neyniyəcəm and neyliyəcəm contain a question word and a verb.
+  // Restore any recognized personal ending, not just the first person.
+  const form=inflection(raw.replace(/^neyl/u,'neyn'),k.replace(/^neyl/u,'neyn'),false,contractions);
+  if(form?.startsWith('neynəy'))return 'nə ed'+form.slice(6);
+ }
+ if(raw==='birazdan'&&(supported||connected))return 'bir azdan';
  const informal=casual.get(k)?.find(([form])=>compatible(raw,form));
  if(informal)return informal[1];
  if(supported&&raw==='ne'&&(words.length>1))return 'nə';
  const family=families.get(k);
  if(!family&&literals.has(raw))return raw;
+ // Read contracted endings only on dictionary stems. Respect a competing
+ // standard verb or noun, especially gözlüyün (your spectacles).
+ // A final -sız can also mean 'without' (dəyərsiz, yararsız).
+ // Don't turn an attested adjective into a second-person verb.
+ const adjective=/rs[ıiuü]z$/u.test(raw)&&family?.some(c=>compatible(raw,c.word));
+ if(k.length>=5&&!adjective&&!english.has(raw)&&!collisions.has(raw)){
+  const heard=inflection(raw,k,false,contractions);
+  if(heard&&heard!==raw){
+   const regular=inflection(raw,k);
+   if((!regular||regular===heard)&&k!=='gozluyun')return heard;
+  }
+ }
  if(!family)return (raw.length>=5&&!english.has(raw)&&!collisions.has(raw)?inflection(raw,k):null)||looseWord(raw,words,i);
  const options=family.filter(form=>compatible(raw,form.word));
  if(!options.length)return null;

@@ -412,6 +412,35 @@ function taskReading(text,lang){
  return reading;
 }
 
+// A reminder can change subjects without an overt pronoun. The first
+// predicate names the speaker. The owner of yad in the follow-up is
+// the person addressed, and must agree with the earlier recipient.
+function reminder(text){
+ const parts=azKey(text.trim()).match(/^([\p{L} ]+?)[,;.!] +([\p{L} ]+)\?$/u);
+ if(!parts)return;
+ const forgotten=byEnding.get(parts[2]);
+ if(forgotten?.word!=='yadından çıxmaq'||![1,4].includes(forgotten.p))return;
+ const words=parts[1].split(' ');
+ const emphasis=words.at(-1)==='axi'&&words.pop();
+ const verb=words.pop(),to=recipients[forgotten.p];
+ if(words.pop()!==azKey(to))return;
+ for(const p of [0,3]){
+  const explicit=words[0]===azKey(pronouns[p]);
+  const when=words.slice(Number(explicit)).join(' ');
+  const time=times.find(([az])=>azKey(az)===when);
+  if(when&&!time)continue;
+  for(const [stem,en] of [['de','told you'],['yaz','wrote to you'],['xatırlat','reminded you']]){
+   for(const tense of ['past','past_perfect']){
+    const form=make({stem},tense,p,false);
+    if(verb!==azKey(form))continue;
+    const az=join(explicit&&pronouns[p],time?.[0],to,form,emphasis&&'axı');
+    const first=join(people[p],(emphasis||tense==='past_perfect')&&'already',en,time?.[1]);
+    return {az:cap(az,'az')+', '+forgotten.v+'?',en:cap(first,'en')+'. '+cap(forgotten.question,'en')+'?',
+     word:forgotten.word,recall:true};
+   }
+  }
+ }
+}
 function recallReading(text,lang){
  if(!text||text.length>170||/[\n\r]/u.test(text))return;
  if(lang==='az'?/(?:^| )b[iİ]l(?:[iİ]r|m[iİ]r)/iu.test(text):lang==='en'&&/\b(?:know|knew)\b/iu.test(text)){
@@ -420,6 +449,10 @@ function recallReading(text,lang){
  }
  if(lang==='az'?!/unut|xat[iı]rla|yad[iı]/iu.test(text):!/\b(?:remember|forg[eo]t)/iu.test(text))return;
  if(!byEnding.size)preparePredicates();
+ if(lang==='az'&&text.includes('?')){
+  const turn=reminder(text);
+  if(turn)return turn;
+ }
  if((lang==='en'||lang==='az')&&/(?:unut|forg[oe]|remember to)/iu.test(text)){
   const task=taskReading(text.trim().normalize('NFC'),lang);
   if(task)return task;

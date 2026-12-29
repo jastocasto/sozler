@@ -38,7 +38,10 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/u.test(origin))throw Error('Supp
     const parts=await api.translateParts(lines,'az');
     const selected=await api.translateSelection(lines[0],{before:'',after:''});
     const typed=await api.translateDetailed(lines.join('\n'),'az');
-    return {a,b,c,ticks,length:long.length,parts,selected,translated:typed.text};
+    const sample='sabah isden sora gorusek?';
+    const plans=await api.translateParts([sample,'Deyirsən getmiyək?'],'az');
+    const plan=await api.translateSelection(sample,{before:'',after:''});
+    return {a,b,c,ticks,length:long.length,parts,selected,translated:typed.text,plans,plan};
    });
    assert.ok(requests.includes('/translator/context-weights.js'));
    assert.ok(requests.includes('/translator/english-priors.js'));
@@ -53,6 +56,8 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/u.test(origin))throw Error('Supp
     assert.ok(result.ticks>0,'The document should still run callbacks during inference');
     assert.deepEqual(result.parts,["It doesn't matter to me.",'I think you are right.']);
     assert.equal(result.selected,result.parts[0]);
+    assert.deepEqual(result.plans,['Shall we meet after work tomorrow?', "Are you saying we shouldn't go?"]);
+    assert.equal(result.plan,result.plans[0]);
     assert.equal(result.translated,result.parts.join('\n'));
    }
    assert.deepEqual([errors,external],[[],[]]);

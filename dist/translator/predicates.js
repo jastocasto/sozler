@@ -2,7 +2,7 @@ import {chatState} from './chat-states.js?v=c28e00eb19c0ef31';
 // The standalone translator and Kainat share the same verb readings.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import '../reading-matches.js?v=5e16978f33ef6149';
-import '../recall-readings.js?v=279090c461b3f427';
+import '../recall-readings.js?v=7f9e6aad5abd6e8d';
 import '../obligation-readings.js?v=b165c21dcbcba785';
 import {calendarReading} from './calendar-readings.js?v=e77f8281d7253f1d';
 import '../morphology.js?v=59e3bc318aac5641';
