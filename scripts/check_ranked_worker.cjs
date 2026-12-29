@@ -37,6 +37,18 @@ async function probe(browser,base,fail,source='en'){
    assert.deepEqual(combined,[first.join('  '),first[0]]);
    assert.deepEqual(starts,['ranked-worker.js']);
    assert.equal(fetches,3);
+   // Different inputs over the per-call limit still receive the same
+   // ranking as standalone text. Duplicates keep their original slots.
+   const lines=Array.from({length:10},(_,i)=>
+    'The children are going to school today and they have to be there by '+(10+i)+':30.');
+   const sequence=[lines[1],...lines,...lines,lines[0]];
+   const batch=await decode(sequence);
+   assert.equal(batch.length,sequence.length);
+   assert.equal(batch[0],batch[2]);
+   assert.equal(batch.at(-1),batch[1]);
+   assert.deepEqual(batch.slice(1,11),batch.slice(11,21));
+   assert.deepEqual(starts,['ranked-worker.js']);
+   assert.equal(fetches,3);
    // The original path continues to segment long paragraphs and selections.
    const long='The children are going to school today. '.repeat(14);
    const [answer]=await decode([long]);

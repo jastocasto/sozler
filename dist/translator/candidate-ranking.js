@@ -1,3 +1,4 @@
+import {dateCheck} from './calendar-readings.js?v=625381aebc1bfa51';
 import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
 import {weekdayCheck} from './schedule-details.js?v=f531e06cce24f222';
 import {quantityCheck} from './quantity-checks.js?v=41feca00dc66f35b';
@@ -99,9 +100,9 @@ export function preferDetails(text,options,{best,scores}){
   if(pair[2]?.test(text))continue;
   tests.push(pair[1]);
  }
- const numbers=quantityCheck(text,'en'),days=weekdayCheck(text,'en');
- if(!tests.length&&!numbers&&!days)return best;
- const matches=option=>(!days||days(option))&&(!numbers||numbers(option))&&tests.every(check=>check.test(option));
+ const numbers=quantityCheck(text,'en'),days=weekdayCheck(text,'en'),dates=dateCheck(text,'en');
+ if(!tests.length&&!numbers&&!days&&!dates)return best;
+ const matches=option=>(!days||days(option))&&(!dates||dates(option))&&(!numbers||numbers(option))&&tests.every(check=>check.test(option));
  if(matches(options[best]))return best;
  let next=-1;
  for(const [i,option] of options.entries()){
@@ -131,10 +132,13 @@ export function englishConsensus(source,options){
  // a detail already present in the winner can change unrelated wording.
  const keepDay=days&&options.some((s,i)=>eligible[i]&&days(s));
  const keepPrice=asksPrice(source)&&options.some((s,i)=>eligible[i]&&(!keepDay||days(s))&&mentionsPrice(s));
+ const dates=dateCheck(source,'az');
+ const allowed=(s,i)=>eligible[i]&&(!keepDay||days(s))&&(!keepPrice||mentionsPrice(s));
+ const keepDate=dates&&options.some((s,i)=>allowed(s,i)&&dates(s));
  let best=0,high=-Infinity;
  const scores=options.map(()=>null);
  for(const [i,a] of grams.entries()){
-  if(!eligible[i]||keepDay&&!days(options[i])||keepPrice&&!mentionsPrice(options[i]))continue;
+  if(!allowed(options[i],i)||keepDate&&!dates(options[i]))continue;
   let score=0;
   for(const [j,b] of grams.entries()){
    if(eligible[j])score+=sum(a.map((g,k)=>f1(g,b[k])))/Math.sqrt(j+1);

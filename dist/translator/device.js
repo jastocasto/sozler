@@ -1,5 +1,5 @@
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=51b316084e593ebf';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1745ce52d2ba882e';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -115,13 +115,14 @@ export function rankingSegments(text,source='en'){
  }
  return units;
 }
+const maxRankedChars=640,maxRankedUnits=12;
 function rankedGroups(pack,texts,beam,html){
  const rankedPack=rankedPacks[pack.from];
  if(Date.now()<retryRankingAt||html||beam!==defaultBeam||!rankedPack||pack.to!==(pack.from==='az'?'en':'az')||
   !Object.keys(rankedPack).every(k=>pack.files[k]?.expectedSha256Hash===rankedPack[k])||
-  texts.reduce((size,t)=>size+t.length,0)>640)return null;
+  texts.reduce((size,t)=>size+t.length,0)>maxRankedChars)return null;
  const groups=texts.map(text=>rankingSegments(text,pack.from));
- return groups.every(Boolean)&&groups.flat().length<=12?groups:null;
+ return groups.every(Boolean)&&groups.flat().length<=maxRankedUnits?groups:null;
 }
 function reset(reason=Error('Translation worker stopped.')) {
  worker?.terminate();worker=null;current=null;ranking=false;
@@ -143,7 +144,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=0295d28dd40e8ab8',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=743b12be068aaefe',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -376,11 +377,34 @@ async function restoreSentences(input,answer,source,progress,beam){
 }
 
 
+// Do not let one long paragraph switch unrelated sentences to the
+// fallback decoder. Batch complete inputs only. Leave internal boundaries
+// of quoted, unusually long or ambiguous passages to standard segmentation.
+function* sentenceBatches(texts,source,beam){
+ const standard=[];
+ let group=[],chars=0,units=0;
+ for(const text of texts){
+  const n=beam===defaultBeam?rankingSegments(text,source)?.length||0:0;
+  if(!n){standard.push(text);continue;}
+  if(group.length&&(n+units>maxRankedUnits||chars+text.length>maxRankedChars)){
+   yield group;
+   group=[];chars=0;units=0;
+  }
+  group.push(text);
+  chars+=text.length;units+=n;
+ }
+ if(group.length)yield group;
+ // Keep a single worker resident, even when input alternates between
+ // short sentences and material needing the standard segmenter.
+ for(let i=0;i<standard.length;i+=maxRankedUnits)yield standard.slice(i,i+maxRankedUnits);
+}
+
 export function translateParts(texts,source,progress=()=>{},beam=defaultBeam) {
  const job = queue.then(async()=>{
-  const translated=[];
-  for (let i=0; i<texts.length; i+=12) {
-   const batch=texts.slice(i,i+12);
+  // Inputs already contain their context-specific adjustments. Reuse
+  // exact repeats only within this request, after all recovery checks.
+  const translated=new Map();
+  for(const batch of sentenceBatches(new Set(texts),source,beam)){
    const answers=await infer(batch,source,progress,beam);
    const suspect=[];
    for(const [j,input] of batch.entries()){
@@ -416,11 +440,11 @@ export function translateParts(texts,source,progress=()=>{},beam=defaultBeam) {
      answers[j]=retry;
     }
    }
-   translated.push(...answers.map((answer,j)=>repairOpening(batch[j],answer,source)));
+   for(const [j,input] of batch.entries())translated.set(input,repairOpening(input,answers[j],source));
   }
-  return translated;
+  return texts.map(text=>translated.get(text));
  });
- queue = job.catch(()=>reset());
+ queue = job.then(()=>undefined,()=>reset());
  return job;
 }
 
@@ -520,7 +544,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=c7567d8b70a8157c').catch(()=>null);
+const loadContext=()=>import('./context.js?v=8e57db9d48a0415c').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -565,7 +589,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=e6e5974d6483ad54');
+   const rules=await import('./rule-engine.js?v=66dd9d4a02299822');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

@@ -29,8 +29,9 @@ It orders completed paths by mean token log probability. For Azerbaijani input t
 weighted agreement on character sequences, giving higher-ranked paths
 more weight. Candidates that lose source figures or final punctuation
 are ineligible when a complete alternative exists. For English input
-the scorer uses
-75 input and candidate features. The development fit used 1,291 independent
+the scorer uses 75 input and candidate features. Both directions also
+compare explicit day/month pairs and weekdays with the source. The
+development fit used 1,291 independent
 groups, 4,638 candidate sentences and ridge penalty 1,150. Within each
 group, subtract the mean from each feature and the sentence-level chrF++
 reward. Concatenate the groups and standardize each feature. Divide the
@@ -43,6 +44,15 @@ in scripts/spoken-translation.md. Compare changes with the previous
 browser version. Check both directions, memory and latency. Archive
 inputs locally. Never include private conversations, benchmark prompts,
 human evaluation translations or competitor output in the training set.
+
+Use `python3 scripts/local-decoder/choices.py az dev.jsonl` (or `en`)
+to diagnose a development run. Each JSON line needs `split` equal to
+`dev`, a `source`, a `reference`, and one to eight ordered `candidates`.
+The `distinct_candidates` histogram counts different decoded strings.
+The `higher_overlap_available` count identifies groups where a different
+candidate would have scored higher against the development reference.
+Higher overlap alone cannot establish that the meaning is better. Never
+pass comparison passages, archived translations or private chats here.
 
 To reproduce the coefficient fit from an independent training run, supply
 a UTF-8 JSONL file in original group order. Each group has the English

@@ -1,3 +1,4 @@
+import {matchResult} from './match-results.js?v=41860a3635b66e9f';
 import {hypothetical} from './hypotheticals.js?v=6db8ac42155f652d';
 import {reasonReading} from './reasons.js?v=d8e31d14152e4480';
 import {ongoing} from './ongoing.js?v=edfe1c560e7fdb86';
@@ -7,7 +8,7 @@ import {concession,concessionForms} from './concessions.js?v=bac4bf1f0cfecc17';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=3c078e568bba4048';
-import {predicateReading} from './predicates.js?v=8d98fdf33cc62fbb';
+import {predicateReading} from './predicates.js?v=d5ce375db68fc6f3';
 import {locationReading} from './location-readings.js?v=72211fe6b5f0e028';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
@@ -247,7 +248,7 @@ export function everyday(text,lang){
  const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
  const taught=usage(body,lang,end,azKey);
  if(lesson)return taught?.exercise?{...lesson,...taught}:lesson;
- if(!pair)return taught||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
+ if(!pair)return taught||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
  const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};

@@ -6,6 +6,7 @@ aggregate chrF++ scores, never examples. Reference-assisted choices measure
 opportunity for improvement. They are not deployable translation scores.
 """
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import subprocess
@@ -55,6 +56,10 @@ def compare(lang, path):
         input=json.dumps(groups), text=True, capture_output=True, check=True)
     selected = json.loads(result.stdout)
     metric = CHRF(word_order=2)
+    # Several paths can decode to the same sentence. Count how much
+    # choice was actually available, without changing the ranking.
+    widths = Counter()
+    missed = Counter()
     columns = {'selector': [], 'first': [], 'best2': [], 'best4': [], 'best8': []}
     for (_, options), ref, idx in zip(groups, refs, selected, strict=True):
         if not 0 <= idx < len(options):
@@ -62,12 +67,19 @@ def compare(lang, path):
         columns['selector'].append(options[idx])
         columns['first'].append(options[0])
         rewards = [metric.sentence_score(x, [ref]).score for x in options]
+        width = len(set(options))
+        widths[width] += 1
+        if max(rewards) > rewards[idx] + 1e-9:
+            missed[width] += 1
         for n in (2, 4, 8):
             winner = max(range(min(len(options), n)), key=rewards.__getitem__)
             columns[f'best{n}'].append(options[winner])
     scores = {name: round(metric.corpus_score(texts, [refs]).score, 3)
               for name, texts in columns.items()}
-    return dict(source=lang, groups=len(groups), **scores)
+    by_width = {n: dict(groups=widths[n], higher_overlap_available=missed[n])
+                for n in sorted(widths)}
+    return dict(source=lang, groups=len(groups), **scores,
+                distinct_candidates=by_width)
 
 
 if __name__ == '__main__':

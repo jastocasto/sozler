@@ -27,6 +27,31 @@ const enDate=new RegExp('\\bthe '+wordDay+' of ('+names.join('|')+')'+boundary,'
 const enSuffix=new RegExp('\\b('+names.join('|')+') ([1-9]|[12]\\d|3[01])(st|nd|rd|th)'+boundary,'gu');
 const dayOf=s=>ordinals.indexOf(s.toLowerCase().replaceAll(' ','-'));
 const safe=text=>!/[“”«»"\x60@#<>]|https?:\/\/|\bwww\./iu.test(text);
+// Numbers alone cannot distinguish March 5 and May 3, or tell which
+// of two days belongs to which month. Only align explicit month/day
+// pairs. Standalone May and March can be verbs or people's names.
+const numeral='([12]?\\d|3[01])';
+const enMonth='('+names.join('|')+')';
+const azMonth='('+months.join('|')+')';
+const enPair=new RegExp('\\b(?:'+enMonth+' '+numeral+'|'+numeral+'(?:st|nd|rd|th)? (?:of )?'+enMonth+')(?:st|nd|rd|th)?\\b','gu');
+const azPair=new RegExp('(?<![\\p{L}\\d_-])(?:'+azMonth+'(?:ın|in|un|ün) '+numeral+'|'+numeral+' '+azMonth+
+ '(?:ın|in|un|ün|a|ə|da|də|dan|dən)?)'+'(?![\\p{L}\\d_])','gu');
+function calendarPairs(text,lang){
+ if(!safe(text))return;
+ const en=lang==='en',found=[];
+ const value=en?text:text.toLocaleLowerCase('az');
+ for(const [,name,n,day,month] of value.matchAll(en?enPair:azPair)){
+  const i=(en?names:months).indexOf(name||month);
+  const d=Number(n||day);
+  if(!valid(d,i))return;
+  found.push(i+'/'+d);
+ }
+ return found.sort().join(',');
+}
+export function dateCheck(text,lang){
+ const wanted=calendarPairs(text,lang);
+ if(wanted)return answer=>calendarPairs(answer,lang==='en'?'az':'en')===wanted;
+}
 function valid(n,i,year){
  if(n<1||n>limits[i]||i<0)return false;
  if(n!==29||i!==1||!year)return true;

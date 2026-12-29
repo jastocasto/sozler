@@ -1,13 +1,13 @@
 import {directSpeech} from './direct-speech.js?v=b1159057eb8f59e4';
 import '../acronyms.js?v=ce92d331c9bb3130';
-import {predicateReading} from './predicates.js?v=8d98fdf33cc62fbb';
+import {predicateReading} from './predicates.js?v=d5ce375db68fc6f3';
 import {locationReading} from './location-readings.js?v=72211fe6b5f0e028';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=c7567d8b70a8157c';
+import * as context from './context.js?v=8e57db9d48a0415c';
 import {exampleReading} from './example-transfer.js?v=ba71f099ce420e81';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=51b316084e593ebf';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1745ce52d2ba882e';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=23694330b66b9897';

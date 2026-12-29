@@ -4,6 +4,8 @@ Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Product
 
 ## Awaiting owner review
 
+**`codex/translation-quality`** includes `codex/study-continuity` at `8f85c8fbb`. Use the newer protected preview at `/#interpret` for both sets of changes. Try *Hesabi beraberleshdirdik! Oyun hech-heche bitdi.* and *How many points did we lose by?* The [translator report](scripts/spoken-translation.md#match-reports-dates-and-long-paragraphs) covers scorelines, sentence boundaries, dates, on-device batching, rejected experiments and the fixed benchmark. Neither branch has production approval.
+
 **`codex/study-continuity`** builds on that production revision. [Review notes, coverage and checks](docs/study-continuity.md) cover lesson recovery, links from all 240 rows, keyboard search, bilingual meanings, offline lookups and install icons. Try `/#study/path/drinks` on the protected branch preview. Browser progress is local to each origin. Use invented data on previews.
 
 There were no open GitHub issues at review. Two older open changes about sharing word cards and browsing by region already have equivalents in production at `5d820a561` and `ca3d69b13`. Neither was merged again. Check branch ancestry and active previews before starting another batch. Preserve this branch while review is pending.
@@ -12,7 +14,7 @@ There were no open GitHub issues at review. Two older open changes about sharing
 
 1. Use the [roadmap](docs/dictionary-coherence.md) and [ranked decisions](docs/ranked-review.md). Start with 44 missing bilingual entries in ranks 10,001–11,000 and review the surrounding derived senses. Keep independent language review separate from automated coverage.
 2. Check the new return paths on physical iPhone Safari, especially detours through place names and a reload after a missed review. Expand keyboard cases only with evidence for the intended word. Preserve exact names.
-3. Keep the translation benchmark goal paused until the owner resumes it. The recent production changes cover intent, journeys, reminders, acronyms and dates. Preserve them when rebuilding the translation data.
+3. The translator goal is active. Preserve the starting revision `abed784be`, original sample selection, scorer, verified language packs and unused confirmation split. Do not reuse evaluation text to train or tune the translator. The fixed 48 passages per direction remain at 52.29 into English (+0.272 since start) and 43.97 into Azerbaijani (+0.000). Neither passed the +1.0 gate. A distinct-prefix experiment gained 0.118 on development text into Azerbaijani but lost 0.030 on the fixed sample. It is excluded. Next, measure missing facts and unsupported insertions on independent bilingual conversation. Use the new development-only choice histogram to distinguish missing alternatives from incorrect selection.
 
 Use one protected branch preview per review. Production requires explicit owner approval. The old automatic publishing procedure is retired. Preserve the personal save format and keys. Never put private records or secrets in the repository. No paid services.
 

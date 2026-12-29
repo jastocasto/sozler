@@ -125,6 +125,14 @@ export function restoreMeasurements(input,answer,source){
   if(/\d\s*°\s*[CF]/iu.test(input))part=part.replace(/(\d)\s*°\s*([CF])(?=[-\s.,!?;:]|$)/gu,'$1 °$2');
   if(/\d\s*km\/(?:saat|h)/iu.test(input))part=part.replace(/(\d)\s*km\/(saat|h)/gu,'$1 km/$2');
   if(/\d:\d{2}/u.test(input))part=part.replace(/(\d{1,2}):\s+(\d{2})(?!\d)/gu,'$1:$2');
+  if(source==='en'){
+   // A separated suffix makes a year or a time look like subtraction.
+   // Join only the numbers the source actually supplies. Leave ranges,
+   // literal text and arbitrary codes alone.
+   part=part.replace(/(?<![\p{L}\d_])(\d{4})[ \t]+-[ \t]*(c[ıiuü])(?= il(?![\p{L}])| il(?:də|dən|in|i|ə)(?!\p{L}))/gu,
+    (raw,n,ending)=>new RegExp('\\b'+n+'\\b','u').test(input)?n+'-'+ending:raw);
+   part=part.replace(/(?<!\p{L})([Ss]aat )([01]?\d|2[0-3]):[ \t]+([0-5]\d)(?!\d)/gu,'$1$2:$3');
+  }
   return part;
  });
 }

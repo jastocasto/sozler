@@ -5,18 +5,18 @@ import {concession} from './concessions.js?v=bac4bf1f0cfecc17';
 import {relativeEvents} from './relative-readings.js?v=f62230b2470d33c0';
 export {hasScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
 import {restoreScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
-import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
+import {clarifyDates} from './calendar-readings.js?v=625381aebc1bfa51';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=6f0286eebcec6b0f';
 export {intervalFrame} from './interval-readings.js?v=6f0286eebcec6b0f';
 export {reportFrame} from './report-readings.js?v=413c74a61d4eca41';
 import {geographicUse,joinPlaceEndings} from './location-checks.js?v=d764bb87f4633c55';
 export {hasLocation,locationRetry} from './location-checks.js?v=d764bb87f4633c55';
-import {protectRecall,protectObligation} from './predicates.js?v=8d98fdf33cc62fbb';
+import {protectRecall,protectObligation} from './predicates.js?v=d5ce375db68fc6f3';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=3c35904255dcaf03';
-import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=93a5e154794c60ae';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=c18032c01ad8a7b1';
+import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=1f55e0a718bc8206';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800cc1d74f0670cb';
@@ -1199,7 +1199,12 @@ export function sentenceBoundaries(text) {
   const value=code||literalValue(match);
   return code?prefix+'x'.repeat(code.length):'x'.repeat(value.length)+match.slice(value.length);
  }).replace(titlePeriod,nameBoundary).replace(initialGroup,nameBoundary)
-   .replace(/(?<![\p{L}\p{N}])No\.(?=[ \t]+\d)/gu,'Nox');
+   .replace(/(?<![\p{L}\p{N}])No\.(?=[ \t]+\d)/gu,'Nox')
+   // ICU can merge a sentence ending in a word with a following score,
+   // date or quantity followed by a lowercase word. Mark only that boundary
+   // in the segmenter's copy. Keep references, initials and decimals intact.
+   .replace(/(?<![\p{L}\p{N}.])(\p{L}{3,})\.(?=[ \t]+\d)/gu,(all,word)=>
+    /^(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|fig|ref|vol|art|sec|para|pp|chap|est|approx|min|max|tel|ext|apt|səh|madd|şək|yan|fev|iyn|iyl|avq|sen|okt|noy|dek)$/iu.test(word)?all:word+'!');
 }
 export function protectLiterals(input,answer) {
  const literals=[];

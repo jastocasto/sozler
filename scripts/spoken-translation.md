@@ -2839,3 +2839,164 @@ The goal of a one-point gain in each direction remains open.
 Relative to the start, 16 English sentence scores increased, 15 fell
 and 17 stayed the same. The 95% paired gain interval was −0.46 to
 +1.09. All Azerbaijani scores remained unchanged.
+
+## Match reports, dates and long paragraphs
+
+29 December 2026 · Private review on `codex/translation-quality`, based on
+`8f85c8fbb`. The model files, input limit, personal data format and
+independent evaluation scripts remain unchanged.
+
+### What readers can try
+
+- *Hesabı bərabərləşdirdik!* means “We tied the game!” In this construction
+  *hesab* is the score. *Oyun heç-heçə bitdi* describes the final draw.
+- *We were behind by three points* gives *Üç xal geridə idik*. *How many
+  points did we lose by?* gives *Neçə xal fərqi ilə uduzduq?* Winning
+  points, winning by a margin and winning with a given score carry
+  different facts. The grammar preserves the score as written, including
+  when the speaker reports a loss with the winner’s score first.
+- Try multiple sentences containing a score or a count after a full stop.
+  The shared boundary detector marks the break in a temporary copy for
+  the sentence segmenter. It keeps offsets in the original text. The
+  fallback accepts known constructions without downloading either pack.
+- The decoder checks explicit day/month pairs together, including when
+  two dates change order. It can only pick from the available translations.
+  A candidate cannot qualify on the right numbers alone with the wrong
+  months. Standalone English *may* and *march* do not supply dates.
+- The pack now groups independent sentences within its existing limits
+  of 640 characters and 12 units per ranked call. A long or ambiguously
+  split item still gets standard segmentation. Exact repeated inputs
+  share work within one request, including retry checks. The app returns
+  each occurrence in order and releases the results when the request ends.
+
+The 36 authored sports checks exercise scores, spelling, tenses and
+participant roles in a local browser. The prompts were fixed before
+implementation. The final checks accept “two points back” and capital
+Azerbaijani İ in *İki*. The earlier saved answers were checked again
+with those same criteria. For the full engine the AZ → EN result went
+from 12/18 to 18/18 and EN → AZ went from 10/18 to 18/18. Some cases
+already work with the regular pack. These checks measure selected
+facts in these examples and do not estimate general translation quality.
+
+### Development experiments excluded from the preview
+
+Only development material supplied model selection evidence. We used
+the first 360 FLORES development inputs in each language for exploration
+and a separate 637 for follow-up checks. These are all development data.
+The browser comparison below uses the existing test sample separately.
+
+- We estimated target-language unigram, bigram and trigram frequencies
+  on 151,090 English and 261,793 Azerbaijani news sentences. Sources were
+  [BBC](https://github.com/suraj-deshmukh/BBC-Dataset-News-Classification/tree/e337a35e552c65d996343f80e6403afad9367b3c),
+  [AG News](https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv)
+  and [two Azerbaijani news partitions](https://github.com/NijatZeynalov/Federated-Learning-for-News-Categorization/tree/ece3d7aa368b3f9c112e403e65f9cddd72436f23).
+  Selecting solely by average smoothed trigram probability reduced
+  pilot chrF++ by 0.435 into English and 0.132 into Azerbaijani. No
+  news text, additional pack, coefficients or provider entered the app.
+- A separate decoder experiment added a bonus of up to 0.65 to logits
+  for specific pieces linked to source pieces in the pack’s lexical
+  table. The bonus decreased as more source pieces linked to the same
+  target. On follow-up single-call rows, English fell from 50.630 to
+  50.429 (188 items) and Azerbaijani from 43.274 to 43.134 (209 items).
+  These were snapshots of eligible development rows during collection.
+  Selecting for more noun and adjective dictionary matches also failed
+  to give a consistent improvement.
+- A third experiment preferred a close candidate with more distinct
+  content. It capped the bonus at two five-letter units for Azerbaijani
+  and checked overlap, normalized model scores, numbers, polarity and
+  copied names. This experiment was removed after it reduced the
+  English → Azerbaijani fixed score to 43.77 (−0.195 from the prior
+  build, paired 95% interval −0.78 to +0.36). The baseline sample,
+  references, evaluator and split stayed fixed. No individual fixed
+  test examples were inspected or used to write rules.
+
+### How much choice is actually available
+
+`scripts/local-decoder/choices.py` now reports how many distinct decoded
+strings each group offered. A new test checks that the selector receives
+no reference text and that groups outside the development split are
+rejected. The original browser scorer remains separate.
+
+Across all 997 development inputs per direction, keep a row only if the
+browser made one ranked call and the exact selected candidate was the
+final displayed answer. This excludes rewrites, multi-part translations
+and rule-only answers. The table describes this subset. Filtering and
+deduplication can both reduce the available choices.
+
+| Direction | Groups | Mean distinct | All eight distinct | Another choice had higher reference overlap | Current chrF++ | Best with access to reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 812 | 6.118 | 263 | 691 | 49.618 | 52.318 |
+| EN → AZ | 820 | 4.755 | 91 | 576 | 43.435 | 45.463 |
+
+The last column requires seeing each reference. It measures potential
+headroom, not attainable performance. In the discarded confidence trial,
+the raw score list and the filtered choices sometimes differed in length.
+An offline replay restricted to unambiguous one-to-one rows into
+Azerbaijani rose by 0.225 on 28 early groups and fell by 0.055 on 63
+follow-up groups. Future experiments should record a candidate and its
+score together before deduplication. The browser trial already paired
+each surviving candidate with its own score.
+
+### Distinct decoding paths
+
+A separate trial kept competing paths with different decoded prefixes.
+At each step, in descending cumulative log probability, keep the first
+path for each prefix, considering finished and unfinished paths
+separately. Keep all paths containing undecodable partial characters.
+Stop at eight plus the number of live parents, remove end markers for
+the next step and carry forward the first eight remaining paths. The
+underlying weights and the final choice function are unchanged.
+
+On the first 360 development inputs, 296 eligible AZ → EN groups gained
+0.014 points with a paired 95% interval of −0.07 to +0.08. For EN → AZ,
+303 eligible groups gained 0.150 and the other 517 groups from the
+remaining development inputs gained 0.100. Across all 820 EN → AZ groups
+the mean number of distinct options rose from 4.75 to 5.99. Overlap
+rose from 43.435 to 43.553 (+0.118, paired 95% interval +0.04 to +0.21).
+A short timing check using eight synthetic sentences twice per variant
+took about 6% longer under shared CPU load.
+
+The English-source browser trial on the fixed sample scored 43.94, a
+change of −0.030 over nine changed outputs with a paired 95% interval
+of −0.32 to +0.21. This is inconclusive. Given the extra work on a
+phone and no improvement on the fixed comparison, the preview keeps
+the original decoder. Next, evaluate whether alternative paths recover
+missing facts in a separate set of real conversational translations.
+The fixed comparison was used only in aggregate, never as a source
+of new translation rules.
+
+### Fixed comparison for the review build
+
+We reproduced the original baseline and the previous build in Chromium
+with the local packs. Mozilla comparison files were pinned to
+`e7957fc407441a5e3e35bbcbf9d60d9b35764618`. The hash-selected sample
+contains 48 passages per direction. The remaining 964 passages per
+direction were left out. The scorer checked all IDs, input and reference
+text and the archived comparison for equality before calculating the
+change. No Google service was called.
+
+| Direction | Start abed784be | 8f85c8fbb | Review | Gain since start | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 | 45.00 |
+
+All 96 review outputs were identical to the preceding build. The paired
+95% interval for the cumulative change into English is −0.46 to +1.09.
+The gain into Azerbaijani is exactly zero. The original
+`--require-set sample --baseline ... --require-gain 1` gate still fails
+in both directions. Keep this goal open. Broader comparisons require
+additional independent bilingual evaluation.
+
+The local release package `d2ca3b63fa80836c` adds 11,675 bytes to the
+offline download. The translator's six language resources matched their
+manifest byte lengths and hashes. Mobile Chromium checks at 360 and
+390 pixels covered both input directions, paragraph layout, folded
+Azerbaijani and unchanged input. The match examples used neither
+network translation nor model downloads. Both directions passed forced
+worker fallback and pack reuse. The browser meaning checks passed
+38/38 and the command checks passed 70/70. Of 55 Node suites run during
+development, the offline installation check initially failed while the
+package was being rebuilt. It passed twice on the completed build,
+including the final run of 15 focused suites. The remaining suites
+passed, including backup, personal save, word edits and study recovery.
+No physical iPhone or private user record was used.
