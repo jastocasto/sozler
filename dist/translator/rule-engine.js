@@ -8,7 +8,7 @@ import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
 import * as context from './context.js?v=05b5e604cebcb167';
 import {exampleReading} from './example-transfer.js?v=c53c069ae8cd83fb';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=f9c561da6dfe813e';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1eaea7536c6ece7a';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=0ee49cc679b3043a';

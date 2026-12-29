@@ -155,15 +155,117 @@ outside the original choices. By sentence chrF++, changes improved 30
 and hurt 31 into English, improved 16 and hurt 23 into Azerbaijani.
 Neither direction showed a reliable gain. Keep the index out of the app.
 
+## Four-billion-parameter model pilot
+
+Two more open-weight checkpoints ran on a local CPU through
+[llama.cpp b13797](https://github.com/ggml-org/llama.cpp/releases/tag/b13797).
+The official Ubuntu x64 archive SHA-256 was
+`789a27bb1df40d63e9b0b4e5ea56d458c6489186f825db7c244d6aaf3ecd31c3`.
+No text went to a hosted inference service. These results describe the
+specific community quantizations and prompts below. They do not measure
+the original full-precision models or a provider's current service.
+
+- [TranslateGemma 4B](https://hub.docker.com/r/ai/translategemma)
+  used the public MLX 4-bit copy at revision
+  `5788ec08c047f3f2e17808101b8d9566ac930d58`. The source tensor file is
+  2,183,295,977 bytes. Follow the Gemma terms. The local text-only
+  [conversion](convert_translategemma.py) validates the model and tokenizer,
+  reads the 444 language tensors directly, checks the mapping of packed
+  weights and handles the RMSNorm offset. It omits vision weights.
+  The language tags are `az` and `en` from the distributed template.
+- [Qwen3.5 4B](https://hub.docker.com/r/ai/qwen3.5) used the Unsloth
+  Q4_K_M text GGUF at revision `e87f176479d0855a907a41277aca2f8ee7a09523`.
+  The file is 2,740,937,888 bytes, SHA-256
+  `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`.
+  The prompt asks for the translation only and closes the thinking block.
+
+Use verified local copies under their upstream terms. Do not add these
+weights to the site. The conversion used Python 3.12, gguf 0.19.0,
+sentencepiece 0.2.3 and NumPy 2.3.5. In addition to the dependencies
+above, put the llama.cpp binaries and shared libraries on the system
+path. Use a fresh private working directory outside the checkout. Put
+both baseline captures there as `trial-az` and `trial-en`.
+
+```sh
+python3 -B scripts/local-decoder/convert_translategemma.py "$MLX_DIR" "$LAB/tg.gguf"
+llama-server -m "$LAB/tg.gguf" --host 127.0.0.1 --port 18391 -ngl 0 \
+  -t 4 -tb 4 -np 6 -c 3072 -b 1024 -ub 256 --no-warmup --no-webui \
+  --no-slots --cache-ram 128 --fit off
+```
+
+In another terminal, run the control before the matched development pilot.
+
+```sh
+model=translategemma
+port=18391
+python3 -B scripts/local-decoder/llama_pilot.py "$LAB" "$model" "$port" --pilot control
+python3 -B scripts/local-decoder/llama_pilot.py "$LAB" "$model" "$port" --pilot smoke
+for lang in az en; do
+  python3 -B scripts/translation_models.py "$lang" "$LAB/trial-$lang" \
+    --predictions "$LAB/$model-smoke-$lang.jsonl" --pilot smoke
+done
+```
+
+For Qwen use the verified GGUF directly with the same server command,
+port 18392, the additional `--kv-unified` flag, one CPU thread for each thread setting and `model=qwen35`.
+The [pilot driver](llama_pilot.py) sends only the source sentence and
+language prompt to loopback. It rejects redirects, empty results and
+generation cutoffs. It checkpoints completed rows by language, index
+and source digest. Use a new folder when changing model or settings.
+Generation is greedy with a 175-token maximum and seed 23.
+The two servers shared CPU resources, so wall times are unsuitable for
+comparing latency. No iPhone trial was performed.
+
+On the separate bus example, both models kept *yesterday* into English.
+Into Azerbaijani, TranslateGemma kept *dünən* but shifted “I saw my
+friend” toward “I met up with my friend.” Qwen substituted *günəlik*
+(daily) for “yesterday.” A single timing check is not a quality score.
+
+### Matched results on the 12-passage pilot
+
+The two new models completed all 48 requested translations. The conversion
+was repeated independently from the pinned weights and produced the same
+2,432,842,784 bytes. All metrics below use the same source indices and
+references from the original development captures. The archived Google
+values come from the corresponding rows of Mozilla's historical files.
+
+| System | AZ → EN | EN → AZ |
+| --- | ---: | ---: |
+| Sözlər browser baseline | 49.560 | 41.517 |
+| Google, archived | 56.048 | 43.333 |
+| TranslateGemma 4B, local conversion | 43.153 | 29.742 |
+| Qwen3.5 4B, Q4_K_M | 48.710 | 36.138 |
+| Three-system agreement | 50.640 | 38.384 |
+
+The exploratory agreement rule chooses one complete answer. For each of
+the three predictions, add the pairwise chrF++ similarities to each other
+prediction in both orders. Pick the largest sum, breaking ties in favor
+of the app, then Qwen. Only the scoring step sees a reference.
+
+```sh
+for lang in az en; do
+  python3 -B scripts/translation_models.py "$lang" "$LAB/trial-$lang" --pilot smoke \
+    --agreement "$LAB/qwen35-smoke-$lang.jsonl" "$LAB/translategemma-smoke-$lang.jsonl"
+done
+```
+
+Into English, agreement changed eight answers and improved five. Its gain
+of 1.08 has a paired 95% interval of −2.61 to +4.78. Into Azerbaijani,
+all six changes scored worse, a loss of 3.13 with an interval of −5.35 to
+−1.10. The standalone models each lost in both directions. No 4B engine
+or combined strategy is ready for the app. These pilots do not change
+the fixed scores and cannot establish a lead over Google.
+
 ## What to try next
 
-Prioritize a modern checkpoint with explicit Azerbaijani coverage and a
-verified license. Evaluate it first on the same 12 examples per direction
-and on separate meaning checks for time, negation and participant roles.
-If it improves one direction, assess that direction independently.
-Measure quality before spending time on browser conversion or compression.
-For training, seek new, independently translated conversational pairs
-with original Azerbaijani sources. Split by speaker or document before
-any fitting. Compare clean and nonstandard spellings separately. Keep
-all reference translations, user chats and benchmark examples out of
-training.
+Test the unchanged agreement rule into English on the remaining 36
+development passages from the 48-passage pilot. Report those separately
+from the first 12. If it holds up, measure the complete 997 passages
+and check whether the app can learn the useful choices on independent
+training text without running three models at inference. For English
+into Azerbaijani, prioritize independent natural Azerbaijani originals
+with human English translations and a better generator for complete
+sentences. The [new spelling model and alignment trials](../translation-training/README.md)
+show why semantic coverage, typing errors and clean translation must be
+measured separately. Continue to keep user chats and evaluation text
+out of training.

@@ -3,13 +3,13 @@ import {printedLines} from './printed-lines.js?v=66161b50dbea429a';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=f9c561da6dfe813e';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1eaea7536c6ece7a';
 import {remembered} from './transfer-lexicon.js?v=3198bdf977e6defc';
 import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=52718194939bbebc';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=08a70bf24fe0687b');
-const neural=()=>import('./device.js?v=d6c45fa9ddb9a4d4');
+const rules=()=>import('./rule-engine.js?v=e17e51dd2c2ef174');
+const neural=()=>import('./device.js?v=5dc18e0a15100bb1');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader

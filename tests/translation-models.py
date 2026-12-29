@@ -58,6 +58,19 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.read(bad)
 
+    def test_agreement_uses_only_aligned_complete_options(self):
+        source = ["Bu gün.", "Sabah."]
+        a = Mock(return_value=["Today.", "Tomorrow."])
+        b = Mock(return_value=["Today.", "Yesterday."])
+        vote = models.agreement(["Yesterday.", "Tomorrow."], a, b)
+        self.assertEqual(vote("az", source), ["Today.", "Tomorrow."])
+        a.assert_called_once_with("az", source)
+        b.assert_called_once_with("az", source)
+        for broken in [["Today."], ["Today.", " "]]:
+            b.return_value = broken
+            with self.assertRaises(ValueError):
+                vote("az", source)
+
     def test_local_model_language_ids_and_truncation(self):
         ct, sp = Mock(), Mock()
         tokenizer = sp.SentencePieceProcessor.return_value

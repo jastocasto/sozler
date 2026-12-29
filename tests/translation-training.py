@@ -1,0 +1,119 @@
+"""Small synthetic fixtures only. No network, model or private text required."""
+
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [
+    str(root / "scripts" / p) for p in ("translation-training", "local-decoder")
+]
+import fit_links
+import fit_spelling
+import llama_pilot
+import prepare
+import probe
+
+
+class TrainingTests(unittest.TestCase):
+    def test_no_overlap_on_either_side(self):
+        seen = {prepare.canonical("IS IT RAINING?")}
+        sample = [
+            ("Is it raining?", "Yağış yağır?"),
+            ("Hello, friend.", "Salam, əziz dostum."),
+            ("Hello friend!", "Salam, əzizim!"),
+            ("Hello old friend.", "Salam əziz dostum."),
+        ]
+        accepted = list(prepare.records(sample, seen, "train", "example", "talk"))
+        self.assertEqual([x["en"] for x in accepted], ["Hello, friend."])
+        self.assertFalse(
+            prepare.usable("The bus comes at 2.", "Avtobus saat 3-də gəlir.")
+        )
+        self.assertFalse(prepare.usable("Add the meeting?", "Görüşü əlavə edin."))
+        self.assertFalse(prepare.usable("Open example.com", "Bu saytı açın"))
+        self.assertEqual(prepare.detokenize("I &apos;ll come ."), "I'll come.")
+
+    def test_source_splits_and_integrity(self):
+        catalogs = prepare.MANIFEST["catalogs"]
+        self.assertEqual(len({r["repo"] for r in catalogs}), len(catalogs))
+        self.assertEqual({r["split"] for r in catalogs}, {"train", "test", "dev"})
+        for r, name, path, digest in prepare.downloads():
+            self.assertRegex(r["commit"], r"^[a-f0-9]{40}$")
+            self.assertRegex(digest, r"^[a-f0-9]{64}$")
+            self.assertEqual(name, Path(name).name)
+            self.assertNotIn("..", Path(path).parts)
+        with self.assertRaises(ValueError):
+            prepare.workspace(root / "dist")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "catalog-train.jsonl"
+            f.write_text('{"split":"test"}\n')
+            with self.assertRaises(ValueError):
+                list(prepare.training(f.parent, False))
+            with (
+                patch.dict(
+                    prepare.TRAIN_HASHES,
+                    catalog=hashlib.sha256(f.read_bytes()).hexdigest(),
+                ),
+                self.assertRaisesRegex(ValueError, "Non-training"),
+            ):
+                list(prepare.training(f.parent, False))
+
+    def test_xml_by_key_and_fuzzy_exclusion(self):
+        self.assertEqual(
+            prepare.xml(
+                '<resources><string name="a">abc</string><string name="b" translatable="false">xyz</string><string name="c"><b>open</b></string></resources>'
+            ),
+            {"a": "abc"},
+        )
+        data = 'msgid ""\nmsgstr "Last-Translator: Test\\n"\n\nmsgid "Open file"\nmsgstr "Faylı aç"\n\n#, fuzzy\nmsgid "Close file"\nmsgstr "Faylı bağla"\n'
+        with patch.object(prepare, "read", return_value=data):
+            self.assertEqual(
+                list(
+                    prepare.pairs(
+                        Path("."), {"repo": "a/b", "path": "az.po", "sha256": "x"}
+                    )
+                ),
+                [("Open file", "Faylı aç")],
+            )
+
+    def test_character_and_word_models(self):
+        self.assertEqual(fit_spelling.lower("IŞIQ İSTƏYİRƏM"), "ışıq istəyirəm")
+        self.assertEqual("çiçəklər".translate(fit_spelling.to_key), "cicekler")
+        self.assertIn("0ci", list(fit_spelling.cues("cicekler", 0)))
+        self.assertEqual(probe.distance(["mən", "sən"], ["mən", "sən", "o"]), 1)
+        rank = fit_links.rewards([("saat", "clock", 0.95, 16)], "az")
+        self.assertEqual(rank("saat 5", ["time 5", "clock 5"], 0), 1)
+        self.assertEqual(rank("saat 5", ["time 5", "clock 6"], 0), 0)
+        self.assertEqual(rank("vaxt 5", ["time 5", "clock 5"], 0), 0)
+
+    def test_local_completion_only(self):
+        with patch.object(llama_pilot.http.client, "HTTPConnection") as socket:
+            conn = socket.return_value
+            response = Mock(status=200)
+            conn.getresponse.return_value = response
+            for value in (
+                {"content": "yes", "truncated": True},
+                {"content": ""},
+                {"content": "bad", "stop_type": "limit"},
+            ):
+                response.read.return_value = json.dumps(value).encode()
+                with self.assertRaises(ValueError):
+                    llama_pilot.complete(12901, "translategemma", "az", "Bəli.")
+            response.read.return_value = b'{"content":"Yes.","tokens_predicted":2}'
+            result = llama_pilot.complete(12901, "qwen35", "az", "Bəli.")
+            self.assertEqual(result["output"], "Yes.")
+            self.assertEqual(socket.call_args.args, ("127.0.0.1", 12901))
+            sent = json.loads(conn.request.call_args.args[2])
+            self.assertIn("Bəli.", sent["prompt"])
+            self.assertNotIn("Yes.", sent["prompt"])
+            response.status = 302
+            with self.assertRaises(ValueError):
+                llama_pilot.complete(12901, "qwen35", "az", "Bəli.")
+
+
+if __name__ == "__main__":
+    unittest.main()

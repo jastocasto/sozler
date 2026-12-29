@@ -1,7 +1,7 @@
 import {maskAbbreviations} from './prose.js?v=7da3edd20b46bf3f';
 import {quantityCheck} from './quantity-checks.js?v=0639990c31fed6d5';
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=f9c561da6dfe813e';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1eaea7536c6ece7a';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -594,7 +594,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=08a70bf24fe0687b');
+   const rules=await import('./rule-engine.js?v=e17e51dd2c2ef174');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

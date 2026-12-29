@@ -9,6 +9,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from sacrebleu.metrics import CHRF
+
 from evaluate_translation_prose import summary
 from translation_screen import validate
 
@@ -90,6 +92,27 @@ def saved_predictions(path, pilot):
     return translate
 
 
+def agreement(primary, first, second):
+    """Select a whole translation using only the three predictions, never a reference."""
+    metric = CHRF(word_order=2)
+
+    def proximity(a, b):
+        return metric.sentence_score(a, [b]).score + metric.sentence_score(b, [a]).score
+
+    def translate(lang, texts):
+        sources = primary, first(lang, texts), second(lang, texts)
+        result = []
+        for options in zip(*sources, strict=True):
+            if any(not isinstance(value, str) or not value.strip() for value in options):
+                raise ValueError("Incomplete agreement inputs")
+            # Symmetrize to avoid favoring the shorter or longer answer.
+            # A tie keeps the earliest option, with the app first.
+            result.append(max(options, key=lambda a: sum(proximity(a, b) for b in options)))
+        return result
+
+    return translate
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lang", choices=["az", "en"], help="Source language")
@@ -97,6 +120,8 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--m2m100", type=Path, help="Local CT2 model directory including sentencepiece.bpe.model")
     mode.add_argument("--predictions", type=Path, help="Source-hashed development output JSONL")
+    mode.add_argument("--agreement", type=Path, nargs=2, metavar=("FIRST", "SECOND"),
+                      help="Compare the app with agreement among it and two saved local models")
     parser.add_argument("--pilot", choices=["smoke", "small"],
                         help="Use the first 12 or 48 of a deterministic development permutation")
     parser.add_argument("--threads", type=int, default=2)
@@ -106,6 +131,11 @@ if __name__ == "__main__":
     rows = [json.loads(line) for line in args.baseline.read_text(encoding="utf-8").splitlines()]
     if args.m2m100:
         translate = local_m2m100(args.m2m100, args.threads)
+    elif args.agreement:
+        if args.agreement[0].samefile(args.agreement[1]):
+            parser.error("Use two different model runs")
+        translate = agreement([rows[i]["output"] for i in sample_ids(args.pilot)],
+                              *(saved_predictions(path, args.pilot) for path in args.agreement))
     else:
         translate = saved_predictions(args.predictions, args.pilot)
     report = paired(rows, args.lang, args.pilot, translate)

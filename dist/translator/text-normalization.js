@@ -62,7 +62,7 @@ export async function spelling(text,lang){
     return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
   }
  }
- const {repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=f9088bc4d4ed7250');
+ const {englishWord,repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=f88ffa8454fad4b1');
  let attested=()=>false,weight=()=>-1;
  if(lang==='az'){try{const k=await import('./keyboard.js?v=b8eef2311ec2ab23');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
@@ -84,6 +84,8 @@ export async function spelling(text,lang){
  let standard=lang==='az'?await readChatText(fixed,knownAz,preserve):fixed;
  // Cox opening an Azerbaijani sentence is çox (very), not the surname.
  if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
+ // Only unresolved Azerbaijani words should need the optional letter model.
+ const unknown=[],localContext=lang==='az'&&/[əıöüğçş]/u.test(standard)&&/\s/u.test(standard);
  const repaired=standard.replace(token,(raw,word,offset)=>{
   if(!word||word.length<4)return raw;
   const low=word.toLocaleLowerCase('az');
@@ -103,8 +105,22 @@ export async function spelling(text,lang){
   if(word.length<5||attested(low))return raw;
   // A known word with spoken -dı for -dır (saatdı, maşındı) is not a typo.
   if(lang==='az'&&/d[ıiuü]$/u.test(low)&&low.length>=6){const stem=low.slice(0,-2);if(keptWord(stem)||attested(stem)||knownAz(stem)&&stem.length>=4)return raw;}
-  return repairWord(word,lang);
+  const candidate=repairWord(word,lang);
+  if(localContext&&candidate===word&&word===low&&/^[a-zəıöüğçş]{6,32}$/u.test(word)&&
+     !knownAz(low)&&!isName(low)&&!englishWord(low)){
+   // Preserve positions rather than replacing substrings. A URL, name or
+   // quoted literal may contain exactly the same letters as the word.
+   unknown.push(preserved.length);
+   return preserve(word);
+  }
+  return candidate;
  });
+ if(unknown.length){
+  try{
+   const {restore}=await import('./learned-accents.js?v=381f3b26375140e9');
+   for(const i of unknown)preserved[i]=restore(preserved[i]);
+  }catch{/* The existing spelling remains usable if the optional module is unavailable. */}
+ }
  return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;
 }
 const groups=[

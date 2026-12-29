@@ -10,7 +10,7 @@ let azIndex;
 const cache={az:new Map(),en:new Map()};
 const attestedEnglish=new Set(englishSpellings.split(' '));
 const leaveAlone=new Set(protectedSpellings.split(' '));
-const englishWord=s=>attestedEnglish.has(s)||hasEnglishForm(s);
+export const englishWord=s=>attestedEnglish.has(s)||hasEnglishForm(s);
 // Ask the complete dictionary about one mechanical slip. A guard word
 // can prevent a change but cannot itself be suggested as a correction.
 function englishSlip(s){

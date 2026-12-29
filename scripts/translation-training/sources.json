@@ -1,0 +1,225 @@
+{
+  "catalogs": [
+    {
+      "repo": "GNOME/epiphany",
+      "commit": "0581b0fd5d0775bd4d44bb2a460f97f8cc7c8106",
+      "path": "po/az.po",
+      "sha256": "61fa9b0e31d6ff5b44769abddb902a027d6ba2724c9a7dd3d54451312708a7bb",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/evolution",
+      "commit": "b058548314615006e860bf1c1855fc44a0f762e7",
+      "path": "po/az.po",
+      "sha256": "4edfbf93c514aed404c67b4bb32969edc89ec3603313b2cb2619cbf5622c8bf3",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-calendar",
+      "commit": "bb8fde46c4689a01567b46e4c8ed61236875cbcf",
+      "path": "po/az.po",
+      "sha256": "3a285f8ddb79e3b9662f1d3269cf292d5666ac5081f58762f775027808470747",
+      "split": "dev"
+    },
+    {
+      "repo": "GNOME/gnome-clocks",
+      "commit": "25732ce1a3f2bbbd37d92c32f0a87a9400848142",
+      "path": "po/az.po",
+      "sha256": "343dde48aaedd311797c52806603aab711e565702ee4b6b144e1c42d8fc40976",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-contacts",
+      "commit": "ee3213b6584618c5a2e1e5210cefc9321b4155f5",
+      "path": "po/az.po",
+      "sha256": "2ec645df7cdcd0d786f3937a71d3f4d8fcb6833f21d1d012684d6be6bfac83a0",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-control-center",
+      "commit": "bcc5af7be3786ee14b8cb780bfb8d746087a14b5",
+      "path": "po/az.po",
+      "sha256": "0eddf6d71ed4dc52e68a0619d55aa3ef5662a62a960987cbe67944a7cbe081bb",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-music",
+      "commit": "31e05436b41eb162cb3cdbf771de5e7bda7cbb8b",
+      "path": "po/az.po",
+      "sha256": "fd2cbde29c3bcd40a5a5be6cd2ac426484324c3b09f0d723be18258358f506b4",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-shell",
+      "commit": "08c354cec8203bf4aa95fcc19cdcd37d2875a002",
+      "path": "po/az.po",
+      "sha256": "f0428838655801359ee2569f69aa979a5a8011c57fb8437056fde18557a3e268",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-software",
+      "commit": "481bab7891b3aa4d3bcd9dc5a95f92faf6e6d035",
+      "path": "po/az.po",
+      "sha256": "1c1112ee57a2ab2490ac10aaf974118627546f872cc6a5e60d02cd2507423c9d",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/gnome-weather",
+      "commit": "237ecdae8eb3840ecc0d98e0053b3a143d1b3cb7",
+      "path": "po/az.po",
+      "sha256": "540c7c8c53890090049097d6c40dd0620e1af5896a59838709d4165a269c9afa",
+      "split": "train"
+    },
+    {
+      "repo": "GNOME/nautilus",
+      "commit": "f2185349f97beee15ef6803c9b85503cadec222a",
+      "path": "po/az.po",
+      "sha256": "4db7db884e284748e1c3faa325eab4d67b9411aadd81cba377badda18afdf2bc",
+      "split": "train"
+    },
+    {
+      "repo": "KDE/dolphin",
+      "commit": "5612e5d75c033ee6d4e67ed4908aa115bbd45921",
+      "path": "po/az/dolphin.po",
+      "sha256": "06a0b306cfbb9e81d8e88bf3c2c08b006579e3613a8b11da88b8e1c87aa1153e",
+      "split": "train"
+    },
+    {
+      "repo": "KDE/gwenview",
+      "commit": "d506b9ae0daf6043ec8aef9f63fe64f46f3693c4",
+      "path": "po/az/gwenview.po",
+      "sha256": "53b18d318ceaccdffa416666219841d0421a7358f5909632aee37872748652e6",
+      "split": "train"
+    },
+    {
+      "repo": "KDE/kate",
+      "commit": "39a35a47de95bf0c4ff4f22d156210ca8ce6e4d4",
+      "path": "po/az/kate.po",
+      "sha256": "b21af18ebc117ef91d0a7746f7269f2830765f817a7ea081e655a514961e3c5a",
+      "split": "dev"
+    },
+    {
+      "repo": "KDE/korganizer",
+      "commit": "06a6d6c9badfaf2b39954bf66d4466798a0057b7",
+      "path": "po/az/korganizer.po",
+      "sha256": "aa8095e1966739c7922eab02f3667bbd4614e0780ac2a0346c428eb4422d035a",
+      "split": "test"
+    },
+    {
+      "repo": "KDE/lokalize",
+      "commit": "9063f323095f51fa134285bb80f42421698dc7e2",
+      "path": "po/az/lokalize.po",
+      "sha256": "c907bd4af1b34202482bdd077064b88ef8092357d0623de94766a0635bcd1a2d",
+      "split": "train"
+    },
+    {
+      "repo": "KDE/okular",
+      "commit": "804ac40e4d178b9f0ca656c5e1ca70ef9a1b8a6f",
+      "path": "po/az/okular.po",
+      "sha256": "9e597a44760466f612fcaccc57f366af86f3e47f04a4737984b9d895c6b97862",
+      "split": "train"
+    },
+    {
+      "repo": "element-hq/element-android",
+      "commit": "06ae34f17c380325de2c6cdcd6ce11ba5d6dff88",
+      "path": "library/ui-strings/src/main/res/values-az/strings.xml",
+      "sha256": "6597521a3ac8439e2adbf651a8ca5eaec2bc09129777611e4f3135c719a65f69",
+      "english": "library/ui-strings/src/main/res/values/strings.xml",
+      "en_hash": "c1a49635664d5f0f18d21e9dbca05fda4e53e13bde64d20508ec2bc8384c1b03",
+      "split": "dev"
+    },
+    {
+      "repo": "openfoodfacts/openfoodfacts-androidapp",
+      "commit": "ae80bc3b1b52abab961321208fb535443218639c",
+      "path": "app/src/main/res/values-az/strings.xml",
+      "sha256": "ddeb68b95a9dcd10b37088e23842e32416c503a905950facb9252221022686b2",
+      "english": "app/src/main/res/values/strings.xml",
+      "en_hash": "bbc238d9cecd6cf2a837becc82abcd133504abeb59a80bd7ec9893569136a2d8",
+      "split": "train"
+    },
+    {
+      "repo": "osmAndApp/OsmAnd",
+      "commit": "6ae42fe67d4dd180acf2b28b31873fc537dc30d8",
+      "path": "OsmAnd/res/values-az/strings.xml",
+      "sha256": "d174f7a2c0f1aca9097b6f70099fd1d4221108cd698fdf27f382f6d2488d8355",
+      "english": "OsmAnd/res/values/strings.xml",
+      "en_hash": "c277d30d12d81d97492f59d21e85964f329879568d836e20a9f41bbdea467f17",
+      "split": "test"
+    },
+    {
+      "repo": "signalapp/Signal-Android",
+      "commit": "c05596c69b6af86bd7383ff32c30090f6d80d0d2",
+      "path": "app/src/main/res/values-az/strings.xml",
+      "sha256": "0ab5ad26106bbb92ecb38e5d5de9f86e289c21fb5513c63650e0ce7eeb89325b",
+      "english": "app/src/main/res/values/strings.xml",
+      "en_hash": "ba605309cf07cb3fb5ca821c7121688c6a64392c1ce34a3e8dc4d6da93deb264",
+      "split": "train"
+    },
+    {
+      "repo": "videolan/vlc",
+      "commit": "f8c9cc850854b93621618aa9bb06d175269c7505",
+      "path": "po/az.po",
+      "sha256": "708dfcfe2239edcdd7fb67fd12e4e60adf03e0a8dac1f55de38e8d3a4ccd115d",
+      "split": "train"
+    },
+    {
+      "repo": "wordpress-mobile/WordPress-Android",
+      "commit": "dcf1096f99e0fd7d3af147592804e169d6473e4d",
+      "path": "WordPress/src/main/res/values-az/strings.xml",
+      "sha256": "254ca5df1c889384b88703bdc4a9e3ee3fd650158a2a78bc11ea1b171bd0cd2b",
+      "english": "WordPress/src/main/res/values/strings.xml",
+      "en_hash": "e04dc41fe691a84bee7409883aab103e569a3744ed53c08b4cbfeede214f665e",
+      "split": "train"
+    }
+  ],
+  "additional": [
+    {
+      "repo": "CXIAAAAA/Low-Resource-Ted-Talk",
+      "commit": "0afb0a528bc04d7c6b2849b761337c6dd373fbdb",
+      "path": "concat_data/dev.en-az.az.txt",
+      "sha256": "c7fab1ca1fd089961e5b05d6e6a0e4497d24276aa8b7968b0eb77ebdd0d7b526"
+    },
+    {
+      "repo": "CXIAAAAA/Low-Resource-Ted-Talk",
+      "commit": "0afb0a528bc04d7c6b2849b761337c6dd373fbdb",
+      "path": "concat_data/dev.en-az.en.txt",
+      "sha256": "b806eacddc3e98ab5d653bd086ea0aae3801f901555b7585a74d73abbcc8ccc2"
+    },
+    {
+      "repo": "CXIAAAAA/Low-Resource-Ted-Talk",
+      "commit": "0afb0a528bc04d7c6b2849b761337c6dd373fbdb",
+      "path": "concat_data/test.en-az.az.txt",
+      "sha256": "285bc34000b2de7ccf6b30ea7044407c6b45338cc574a2efd495c1c1a9ecf7c5"
+    },
+    {
+      "repo": "CXIAAAAA/Low-Resource-Ted-Talk",
+      "commit": "0afb0a528bc04d7c6b2849b761337c6dd373fbdb",
+      "path": "concat_data/test.en-az.en.txt",
+      "sha256": "8c3ff0651ec378b1d93cbc98890934273050a386791139d63b0d120de01584c7"
+    },
+    {
+      "repo": "CXIAAAAA/Low-Resource-Ted-Talk",
+      "commit": "0afb0a528bc04d7c6b2849b761337c6dd373fbdb",
+      "path": "concat_data/train.en-az.az.txt",
+      "sha256": "01db69752d927a69a3e604e35b5e70f9cf499d44015255cfa91971357eec01d1"
+    },
+    {
+      "repo": "CXIAAAAA/Low-Resource-Ted-Talk",
+      "commit": "0afb0a528bc04d7c6b2849b761337c6dd373fbdb",
+      "path": "concat_data/train.en-az.en.txt",
+      "sha256": "a9bd06ffa1af34c63f9e4989a1d34ebf4a8cbb86a14863346c670d8c50ac5b0f"
+    },
+    {
+      "repo": "NijatZeynalov/Federated-Learning-for-News-Categorization",
+      "commit": "ece3d7aa368b3f9c112e403e65f9cddd72436f23",
+      "path": "data/client_1.csv",
+      "sha256": "ece70f5fec70762ec1f96b276f1e2f55cef31feb8bbd12a10c4a9622501337c9"
+    },
+    {
+      "repo": "NijatZeynalov/Federated-Learning-for-News-Categorization",
+      "commit": "ece3d7aa368b3f9c112e403e65f9cddd72436f23",
+      "path": "data/client_2.csv",
+      "sha256": "1762fc099d94fbffa5b95a298b5d22cb7ad8a4ee09259a2d55160907c8f12588"
+    }
+  ]
+}

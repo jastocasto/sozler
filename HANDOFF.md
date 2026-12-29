@@ -4,6 +4,17 @@ Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Product
 
 ## Awaiting owner review
 
+The December 29 [keyboard reader](scripts/translation-training/README.md) on
+`codex/translation-quality` restores unfamiliar Azerbaijani word endings.
+Try *Dunen duwunduklerimi size dedim.* at `/#interpret`. The new spelling
+should be *Dünən düşündüklərimi sizə dedim.* The 80 separate noisy captions
+scored 41.758 → 42.020 into English. That estimate is uncertain. No account,
+paid API or 4B download is needed. Check the mobile keyboard on a physical
+iPhone before live release. The app's personal data keys did not change.
+All 59 app tests in the targeted run passed, including offline updates
+and personal saves. Local Chromium at 360 and 390 pixels verified the
+correction, reverse translation, lazy loading and network isolation.
+
 **`codex/translation-quality`** includes study continuity at `8f85c8fbb`, [sports, dates and paragraphs](scripts/spoken-translation.md#match-reports-dates-and-long-paragraphs) at `46074b2b3`, [instructions and loans](scripts/spoken-translation.md#requests-reported-instructions-and-loans) at `b25b37a8d` and [connected statements and measurements](scripts/spoken-translation.md#connected-statements-and-measurements) at `cfe8a4fd4`. The [speech review](scripts/spoken-translation.md#speakers-reported-plans-and-questions) at `9a3ea8897` covers speakers, listeners and plans. [Completed actions and embedded questions](scripts/spoken-translation.md#completed-actions-and-embedded-questions) at `2eefd40f8` covers earlier events, whether, where, who and what.
 
 The [negation and shared object review](scripts/spoken-translation.md#negation-availability-and-shared-objects) at `c523f83cf` includes uncertainty, inability and obligation, availability, passive actions, different senders and recipients, and questions about what someone meant. Compare *Həkim sabah gəlməyə bilər* with *Həkim sabah gələ bilməz*.
@@ -20,7 +31,7 @@ The [contrasts and intentions review](scripts/spoken-translation.md#contrasts-in
 
 The [participant and timing review](scripts/spoken-translation.md#who-helped-whom-and-when) at `c22b6ae13` covers corrections about who owes whom, what someone said and whether a warning arrived in time.
 
-The latest [promises and messages review](scripts/spoken-translation.md#promises-messages-and-replies) on `codex/translation-quality` is private. In `/#interpret` try *Leyla said she would call me, but she didn't.* Then reverse the outcome with *Murad said he wouldn't come, but he did.* Check that the second half says *zəng etmədi* and *gəldi*. Try *Mən sənə məktub göndərdim, amma sən onu hələ də almamısan.* The delivery makes *almaq* mean *receive*. Readings are limited to supported actions and participants. English *you* defaults to *sən*. Offline package `d6478f15db046051` adds 16,940 bytes. The language packs, decoder and personal save are unchanged. Both branches require owner approval for production.
+The [promises and messages review](scripts/spoken-translation.md#promises-messages-and-replies) on `codex/translation-quality` is private. In `/#interpret` try *Leyla said she would call me, but she didn't.* Then reverse the outcome with *Murad said he wouldn't come, but he did.* Check that the second half says *zəng etmədi* and *gəldi*. Try *Mən sənə məktub göndərdim, amma sən onu hələ də almamısan.* The delivery makes *almaq* mean *receive*. Readings are limited to supported actions and participants. English *you* defaults to *sən*. Offline package `d6478f15db046051` adds 16,940 bytes. The language packs, decoder and personal save are unchanged. Both branches require owner approval for production.
 
 **`codex/study-continuity`** builds on that production revision. [Review notes, coverage and checks](docs/study-continuity.md) cover lesson recovery, links from all 240 rows, keyboard search, bilingual meanings, offline lookups and install icons. Try `/#study/path/drinks` on the protected branch preview. Browser progress is local to each origin. Use invented data on previews.
 
@@ -28,11 +39,22 @@ There were no open GitHub issues at review. Two older open changes about sharing
 
 ## Next work
 
-The owner lifted the translation model size limit on 29 December.
-Testing a larger download is welcome. Keep it free. See the
-[larger model trials and comparison commands](scripts/local-decoder/larger-models.md).
-The research pass is local. The protected app preview, live app and
-private save format are unchanged. The automatic goal remains paused.
+The owner restarted the translation research goal on 29 December.
+The budget is zero and there is no model size ceiling. Keep the large
+checkpoints and private raw data out of deployments. The
+[4B model trials](scripts/local-decoder/larger-models.md#four-billion-parameter-model-pilot)
+and [12,703-pair training run](scripts/translation-training/README.md) are
+local research. Only the letter model is included for review. Neither
+4B model improved on the existing engine in either direction. Choosing
+by agreement gained 1.08 on the 12-passage English-output pilot with a
+wide interval and lost 3.13 in reverse. The next model trial should
+test agreement into English on the 36 additional development passages,
+keeping them separate. The bilingual word-choice model regressed in both
+directions. The spelling fit cut 518 errors to 428 on simulated keyboard
+variants of unseen talk captions. Its fixed-sample browser rerun matched
+all 96 previous outputs. Neither this work nor the larger checkpoint
+trials changed production or the personal save format. The reserved
+964 examples per direction remain unopened.
 
 1. Use the [roadmap](docs/dictionary-coherence.md) and [ranked decisions](docs/ranked-review.md). Start with 44 missing bilingual entries in ranks 10,001–11,000 and review the surrounding derived senses. Keep independent language review separate from automated coverage.
 2. Check the new return paths on physical iPhone Safari, especially detours through place names and a reload after a missed review. Expand keyboard cases only with evidence for the intended word. Preserve exact names.
