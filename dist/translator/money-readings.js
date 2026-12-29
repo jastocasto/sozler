@@ -4,7 +4,8 @@
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {nominal} from './transfer-lexicon.js?v=822326fba0f30bad';
+import {people,azPerson,englishPerson} from './participants.js?v=e679e1731fe471b8';
+import {nominal,verbs,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
 const {azKey}=globalThis.SozReadingMatches;
 
 const spelling={az:new Map(),en:new Map()};
@@ -236,4 +237,132 @@ export function moneyReading(text,lang){
  const t=price||(lang==='az'?fromAz:fromEnglish)(s,end==='?');
  if(!t)return;
  return t[0].toLocaleUpperCase(lang==='az'?'en':'az')+t.slice(1)+(t.endsWith('?')?'':end||'.');
+}
+
+// Borc vermək (lend to) needs a dative recipient. Borc almaq (borrow
+// from) needs an ablative source. Pul vermək alone is not a loan.
+const join=(...words)=>words.filter(Boolean).join(' ');
+const transfers=[
+ {stem:'ver',role:'dat',base:'lend',past:'lent'},
+ {stem:'al',role:'abl',base:'borrow',past:'borrowed'},
+ {stem:'qaytar',role:'dat',base:'pay',past:'paid'}
+];
+const days=[['dünən','yesterday'],['bu gün','today'],['sabah','tomorrow']];
+const loanForms=new Map();
+function transferVerb(item,p,tense,negative){
+ const v={stem:item.stem};
+ if(tense==='can')return verbs.make(v,'converb_a',p)+' '+verbs.make({stem:'bil'},'aorist',p);
+ return verbs.make(v,tense,p,negative);
+}
+function indexTransfers(){
+ for(const item of transfers)for(const p of [0,1,2,3,4,5]){
+  for(const tense of ['past','future','perfect','can','imperative'])for(const negative of [false,true]){
+   if(negative&&tense==='can')continue;
+   if(tense==='imperative'&&p!==1&&p!==4)continue;
+   const verb=transferVerb(item,p,tense,negative);
+   const entry={item,verb,p,tense,negative};
+   loanForms.set(azKey(verb),entry);
+   if(tense==='imperative')continue;
+   const marked=verb+'m'+verbs.harmony(verb).I;
+   loanForms.set(azKey(marked),{...entry,verb:marked,marked:true});
+  }
+ }
+}
+const numberWords=new Map();
+for(const {az} of numberNames.slice(1))for(const word of az.split(' '))numberWords.set(azKey(word),word);
+function loanAmount(raw,lang){
+ if(lang==='en')return amount(raw,lang);
+ const literal=raw.replace(/qepik$/u,'qəpik').replace(/ ve /u,' və ');
+ const spelled=literal.replace(/\p{L}+/gu,w=>numberWords.get(w)||w);
+ const value=amount(spelled,lang);
+ if(value)return {...value,az:spelled};
+}
+function loanFromAz(body,question){
+ if(!loanForms.size)indexTransfers();
+ const words=body.split(' ');
+ const verbKey=azKey(words.slice(-2).join(' '));
+ const result=loanForms.get(verbKey)||loanForms.get(azKey(words.at(-1)));
+ if(!result)return;
+ const {item,p,tense,negative,verb,marked}=result;
+ words.splice(tense==='can'?-2:-1);
+ const repaid=item.base==='pay';
+ if(!repaid&&azKey(words.pop()||'')!=='borc')return;
+ function takeDay(){
+  const day=days.find(([az])=>azKey(words.slice(0,az.split(' ').length).join(' '))===azKey(az));
+  if(day)words.splice(0,day[0].split(' ').length);
+  return day;
+ }
+ const first=takeDay();
+ const actor=azPerson(words[1],item.role)||!azPerson(words[0],item.role)?azPerson(words[0]):null;
+ if(actor){
+  if(actor.p!==p)return;
+  words.shift();
+ }
+ const second=!first&&takeDay();
+ const person=azPerson(words.shift(),item.role);
+ if(!person)return;
+ const raw=azKey(words.join(' ')),how=raw==='ne qeder';
+ const value=how?{az:'nə qədər'}:loanAmount(raw,'az');
+ if(!value||value.coin)return;
+ const ask=how||marked||question;
+ const command=tense==='imperative';
+ if(command&&(actor||ask))return;
+ const subject=(actor||people[p]).subject;
+ const aux=tense==='future'?'will':tense==='perfect'?(p===2&&subject!=='they'?'has':'have'):tense==='can'?'can':'did';
+ const plain=tense==='past'&&!ask&&!negative;
+ const prefix=command?(negative?'do':''):ask?join(how?'how much':'',aux,subject):join(subject,plain?'':aux);
+ const action=plain||tense==='perfect'?item.past:item.base;
+ const to=person.object;
+ const complement=repaid?join(to,'back',value.en):item.role==='dat'?join(to,value.en):join(value.en,'from',to);
+ const day=first||second;
+ const en=join(prefix,negative?'not':'',action,complement,day?.[1]);
+ // Keep the original word order and numeric spelling for the suggestion.
+ const az=join(first?.[0],actor?.az,second?.[0],person[item.role],value.az,repaid?'':'borc',verb);
+ return {az,en,ask};
+}
+function loanFromEn(key,question,body){
+ const time=days.find(([,en])=>key.startsWith(en+' ')||key.endsWith(' '+en));
+ if(time)key=key.startsWith(time[1]+' ')?key.slice(time[1].length+1):key.slice(0,-time[1].length-1);
+ const match=/^(how much )?(?:(did|can|could|will|have|has) )?(?:((?:(?:my|the) )?\p{L}+) )?(?:(do not|did not|will not|will|have not|has not|have|has) )?(lend|lent|borrow|borrowed|paid|pay) (.+)$/u.exec(key);
+ if(!match)return;
+ const [,how,front,who,after,verb,rest]=match;
+ const actor=englishPerson(who,body,true);
+ const command=!who;
+ if((who&&!actor)||(question&&!front)||(how&&!front)||(front&&after))return;
+ if(command&&(front||(after&&after!=='do not'))||actor&&after==='do not')return;
+ const aux=front||after||'',negative=aux.endsWith('not');
+ const tense=command?'imperative':/^will/u.test(aux)?'future':/^(?:can|could)$/u.test(aux)?'can':/^ha/u.test(aux)?'perfect':'past';
+ if(tense==='perfect'&&aux.startsWith('has')!==(actor.p===2))return;
+ if(tense==='can'&&(how||![0,1,3].includes(actor.p)))return;
+ const item=transfers.find(t=>((!command&&!aux)||tense==='perfect'?t.past:t.base)===verb);
+ if(!item)return;
+ let to,money;
+ if(item.role==='abl'){
+  const m=/^(?:(.+) )?from (.+)$/u.exec(rest);
+  if(!m)return;
+  [,money,to]=m;
+ }else{
+  const m=/^((?:(?:my|the) )?\p{L}+)( back)?(?: (.+))?$/u.exec(rest);
+  if(!m||!!m[2]!==(item.base==='pay'))return;
+  to=m[1];money=m[3];
+ }
+ const person=englishPerson(to,body);
+ if(!person||!!how===!!money)return;
+ const value=how?{az:'nə qədər'}:loanAmount(money,'en');
+ if(!value||value.coin)return;
+ const polite=front==='could'&&who==='you';
+ const form=transferVerb(item,polite?4:actor?.p??1,tense,negative);
+ const az=join(time?.[0],polite?'siz':actor?.az,person[item.role],value.az,item.base==='pay'?'':'borc',form);
+ return {az,ask:!!front};
+}
+export function loanReading(body,lang,end){
+ if(body.length>110)return;
+ const key=lang==='az'?azKey(body):body.replaceAll('İ','i').toLowerCase().replaceAll('’',"'")
+  .replace(/\bdidn't\b/u,'did not').replace(/\bdon't\b/u,'do not').replace(/\bwon't\b/u,'will not')
+  .replace(/\b(have|has)n't\b/u,'$1 not').replace(/\b(i|you|we|they|she|he)'ll\b/u,'$1 will');
+ if(lang==='az'?!/ (?:borc |qaytar)/u.test(key):!/\b(?:lend|lent|borrow(?:ed)?|pay|paid) /u.test(key))return;
+ const row=lang==='az'?loanFromAz(body,end.includes('?')):loanFromEn(key,end.includes('?'),body);
+ if(!row)return;
+ const mark=end||(row.ask?'?':'');
+ return {az:initial(row.az,'az')+mark,en:lang==='en'?body+end:initial(row.en,'en')+mark,completeClause:true};
 }

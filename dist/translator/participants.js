@@ -1,0 +1,56 @@
+// Nominative, ablative and dative forms. Spoken English 'you' maps
+// to sən by default. Accept both sən and siz in the other direction.
+import '../reading-matches.js?v=5e16978f33ef6149';
+import {initial,lower,nominal,personalNames} from './transfer-lexicon.js?v=822326fba0f30bad';
+const {azKey}=globalThis.SozReadingMatches;
+const people=[
+ ['mən','məndən','mənə','I','me'],['sən','səndən','sənə','you','you'],
+ ['o','ondan','ona','they','them'],['biz','bizdən','bizə','we','us'],
+ ['siz','sizdən','sizə','you','you'],['onlar','onlardan','onlara','they','them'],
+ ['müəllim','müəllimdən','müəllimə','the teacher'],
+ ['məşqçi','məşqçidən','məşqçiyə','the coach'],
+ ['həkim','həkimdən','həkimə','the doctor'],
+ ['müdir','müdirdən','müdirə','the manager'],
+ ['anam','anamdan','anama','my mother'],['atam','atamdan','atama','my father'],
+ ['uşaqlar','uşaqlardan','uşaqlara','the children',null,5],
+ ['valideynlərim','valideynlərimdən','valideynlərimə','my parents',null,5]
+].map(([az,abl,dat,subject,object,p],i)=>({az,abl,dat,subject,object:object||subject,p:p??(i<6?i:2)}));
+const subjects=new Map(),listeners=new Map();
+for(const person of people){
+ if(person===people[2]||person===people[4])continue;
+ subjects.set(person.subject.toLowerCase(),person);
+ listeners.set(person.object,person);
+}
+for(const [subject,object] of [['he','him'],['she','her']]){
+ subjects.set(subject,people[2]);listeners.set(object,people[2]);
+}
+// Verify the full case ending against the dictionary. Never guess a name
+// by replacing letters in the stem. Nothing from a message is retained.
+function named(base){
+ if(!/^\p{Lu}\p{Ll}{1,24}$/u.test(base)||!personalNames.has(lower(base,'az')))return;
+ const forms=nominal.declension(base)[0].rows;
+ const get=id=>initial(forms.find(r=>r.id===id).singular,'az');
+ return {az:base,dat:get('dat'),abl:get('abl'),subject:base,object:base,p:2};
+}
+export function englishPerson(key,body,subject=false){
+ if(!key)return;
+ const known=(subject?subjects:listeners).get(key);
+ if(known)return known;
+ const word=body.split(' ').find(w=>w.replaceAll('İ','i').toLowerCase()===key);
+ if(word)return named(word);
+}
+export function azPerson(word,role='az'){
+ if(!word)return;
+ const key=azKey(word);
+ const known=people.find(r=>azKey(r[role])===key);
+ if(known)return known;
+ if(role==='az')return named(word);
+ if(!/^\p{Lu}\p{Ll}{2,27}$/u.test(word))return;
+ const forms=[];
+ for(const n of role==='dat'?[1,2]:[3]){
+  const name=named(word.slice(0,-n));
+  if(name?.[role]===word)forms.push(name);
+ }
+ if(forms.length===1)return forms[0];
+}
+export {people};

@@ -3000,3 +3000,130 @@ package was being rebuilt. It passed twice on the completed build,
 including the final run of 15 focused suites. The remaining suites
 passed, including backup, personal save, word edits and study recovery.
 No physical iPhone or private user record was used.
+
+## Requests, reported instructions and loans
+
+A person can make a request, receive it or be the subject of a third
+action. In *Onlar məndən sənə zəng etməyimi xahiş etdilər*, **they**
+asked **me** to call **you**. *Məndən* identifies who was asked, the
+ending of *etməyimi* agrees with that person, and *sənə* identifies who
+gets the call. The translator checks all three roles. This also separates
+*I asked you not to go* from *I did not ask you to go*.
+
+A second use of the same case information is the difference between
+*Aysel Murada 50 manat borc verdi* and *Aysel Muraddan 50 manat borc
+aldı*. Aysel lent Murad 50 manats in the first sentence and borrowed
+that amount from Murad in the second. Giving money without *borc*, owing
+money and paying someone back need separate readings.
+
+The shared participant lookup uses the local dictionary of names and
+declension rules. A name must be capitalized and the generated form
+must match. It avoids guessing gender or spelling from
+a fragment. The translator defaults to singular *sən* for plain English
+*you*. It understands *siz* and recognizes polite forms such as
+*deyə bilərsiniz*. With no clear gender for *o*, English can use
+singular *they*. The examples cover common actions, destinations,
+times, sums in manats, questions, negation and informal keyboard
+spellings. The ordinary translator handles unrecognized combinations,
+other currencies, quotations and longer clauses.
+
+### What changed in the browser
+
+We wrote focused cases for each construction, then ran the same final
+checks against the frozen preview at `46074b2b3` and the review build
+on localhost. The checks accept several natural variants. They inspect
+specific elements of meaning and include development examples. A
+passing count cannot establish fluency or general translation quality.
+
+| Source and check | Previous preview | Review |
+| --- | ---: | ---: |
+| Azerbaijani requests and instructions | 16/20 | 20/20 |
+| English requests and instructions | 13/20 | 20/20 |
+| Azerbaijani loans and repayments | 8/15 | 15/15 |
+| English loans and repayments | 15/15 | 15/15 |
+
+The previous result for *Dünən sizə 120 manat borc verdik* reversed
+the transaction. The new result is *We lent you 120 manats yesterday.*
+The automated tests also check 1,584 combinations of speaker, listener,
+action, tense and negation, plus 432 combinations of financial roles
+and amounts. These are round trips generated from the grammar. They
+check internal consistency separately from the browser comparison.
+
+~~~sh
+node scripts/evaluate_translation_requests.cjs "$LOCAL_URL" "$CHROMIUM" --check
+node tests/translation-requests.cjs
+~~~
+
+### Decoder experiments excluded from this build
+
+Three experiments used only development data for evaluation. They
+kept the on-device models and choice functions fixed. Each group
+contains one decoder call whose selected result matched the final
+translation on the previous build. The counts reflect that filter.
+Scores are corpus chrF++ changes with paired 95% intervals.
+
+| Trial | AZ → EN | EN → AZ |
+| --- | ---: | ---: |
+| Merge equal decoded prefixes, first 140 inputs | −0.202 [−0.48, +0.06] on 115 | +0.005 [−0.16, +0.18] on 112 |
+| Discount source-independent predictions, first 140 inputs | −0.121 [−0.63, +0.40] on 115 | +0.133 [−0.23, +0.54] on 112 |
+| Select distinct complete outputs before truncation, first 200 inputs | −0.219 [−0.42, −0.06] on 165 | −0.162 [−0.41, +0.08] on 157 |
+
+The first trial merged probability mass by decoded prefix and retained
+the highest-scoring path's state. Finished paths stayed separate from
+unfinished ones, and incomplete characters stayed unmerged. We compared
+paths within three log units of the sixteenth path. The second trial ran
+a second decoder with only the source end token and the same target
+history. For each of the nine leading pieces, the adjustment subtracted
+0.14 times its source-free logit difference from the leading piece,
+clipped to ±4. End markers were exempt. On the next 280 English inputs
+the 226 eligible groups lost 0.004 [−0.35, +0.33]. The extra computation
+and memory had no consistent benefit. The third trial collected the
+first eight distinct valid texts across all completed paths before
+selection. All three trials stayed outside the app. None was tried
+against the fixed test sample.
+
+### Independent checks for this review
+
+The fixed comparison reran against the built site on localhost in
+Chromium. The sample IDs, scorer, references and archived Google
+translations are the same as for `abed784be`. All 96 outputs matched
+`46074b2b3` exactly. The 964 reserved passages per direction remain
+unused. The benchmark gain gate failed in both directions.
+
+| Direction | Start | Previous preview | Review | Change from start, paired 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+For an additional conversational check we used the
+[Tatoeba Challenge](https://github.com/Helsinki-NLP/Tatoeba-Challenge/tree/bd05f087e91e359a88594bd6d6c99a079e0ac621/data)
+Azerbaijani–English pairs from Tatoeba contributors. In file order,
+exclude pairs if either side occurs in the development data or an
+earlier retained pair. Compare case-folded alphanumeric text in NFC.
+Among 2,430 remaining test pairs, 27 included the whole words ask,
+asked, asking, tell, told, telling or xahiş. None contained lend, lent
+or a word beginning with borrow or borc. All 54 translations completed
+on both builds. The scores were identical at 74.142 into English and
+55.992 into Azerbaijani. This small selection checks for regressions.
+It supplies no evidence of broader gains or of lending coverage.
+No test text was used for fitting or to design rules.
+
+### Release checks
+
+The offline package `c281c65f68a24654` adds 18,719 bytes to the
+previous preview. We checked the asset hashes, all six local language
+resources, both fallback directions, cache reuse, two editing directions
+and preservation of original text in mobile Chromium at 360 and 390 px.
+The supported prompts needed no pack downloads or outside services.
+Separate mixed paragraphs preserved the recognized sentences around a
+model-translated sentence in both directions. No physical iPhone was
+tested.
+
+All 52 selected Node suites reported PASS. The outer shell returned a
+nonzero status after printing the finish time. We checked every individual
+result and log and reran the request, amount and private-save suites
+successfully. Four Python checks passed. Earlier browser suites passed
+38/38 general, 70/70 command, 36/36 sports and 34/34 payment checks.
+The dictionary release check found all 92,649 headwords and their
+positions intact with 252,371 connections. No saved user data was read
+or modified.
