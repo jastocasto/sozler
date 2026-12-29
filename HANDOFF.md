@@ -4,12 +4,13 @@ Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Product
 
 ## Awaiting owner review
 
-The December 29 [keyboard reader](scripts/translation-training/README.md) on
-`codex/translation-quality` restores unfamiliar Azerbaijani word endings.
+The December 29 [protected preview](https://soz-toxumasi-v3cwig64l-jasons-projects-ec574315.vercel.app/#interpret)
+at `91dca7255` includes the [keyboard reader](scripts/translation-training/README.md).
+It restores unfamiliar Azerbaijani word endings.
 Try *Dunen duwunduklerimi size dedim.* at `/#interpret`. The new spelling
 should be *Dünən düşündüklərimi sizə dedim.* The 80 separate noisy captions
-scored 41.758 → 42.020 into English. That estimate is uncertain. No account,
-paid API or 4B download is needed. Check the mobile keyboard on a physical
+scored 41.758 → 42.020 into English. That estimate is uncertain. Vercel protects
+the preview. Translation runs locally without a subscription or 4B download. Check the mobile keyboard on a physical
 iPhone before live release. The app's personal data keys did not change.
 All 59 app tests in the targeted run passed, including offline updates
 and personal saves. Local Chromium at 360 and 390 pixels verified the
@@ -47,10 +48,15 @@ and [12,703-pair training run](scripts/translation-training/README.md) are
 local research. Only the letter model is included for review. Neither
 4B model improved on the existing engine in either direction. Choosing
 by agreement gained 1.08 on the 12-passage English-output pilot with a
-wide interval and lost 3.13 in reverse. The next model trial should
-test agreement into English on the 36 additional development passages,
-keeping them separate. The bilingual word-choice model regressed in both
-directions. The spelling fit cut 518 errors to 428 on simulated keyboard
+wide interval and lost 3.13 in reverse. [The 36 additional passages](scripts/local-decoder/larger-models.md#follow-up-on-36-separate-passages-into-english)
+scored 49.886 for SÖZ, 48.915 for agreement, 48.156 for Qwen and 44.896
+for TranslateGemma. Reject the three-model selector. The original
+bilingual word-choice model regressed both ways. Filtering for 7,932
+dictionary-supported training pairs yielded −0.050 and +0.018 respectively
+on 997 rows, both uncertain. None of those experiments shipped. Next,
+seek new speaker-separated Azerbaijani originals with credited English
+translations for adapting and testing a complete sentence generator.
+The spelling fit cut 518 errors to 428 on simulated keyboard
 variants of unseen talk captions. Its fixed-sample browser rerun matched
 all 96 previous outputs. Neither this work nor the larger checkpoint
 trials changed production or the personal save format. The reserved

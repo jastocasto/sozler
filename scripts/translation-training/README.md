@@ -71,6 +71,7 @@ Place these inputs in that directory.
 T=scripts/translation-training
 python3 -B "$T/prepare.py" "$LAB" --download
 python3 -B "$T/fit_links.py" "$LAB" --score
+PYTHONHASHSEED=0 python3 -B "$T/fit_links.py" "$LAB" --anchors --score
 python3 -B "$T/fit_spelling.py" "$LAB"
 python3 -B "$T/probe.py" "$LAB" catalog-dev speech-dev dialogue prose switches news --baseline "$CONTROL"
 python3 -B "$T/probe.py" "$LAB" catalog-test speech-test --baseline "$CONTROL"
@@ -104,6 +105,46 @@ ranker. No translator weights were updated in the app by this experiment.
 | --- | ---: | ---: | ---: |
 | Azerbaijani → English | 49.699 | 49.637 | −0.13 to +0.01 |
 | English → Azerbaijani | 43.380 | 43.340 | −0.12 to +0.04 |
+
+### Checking the training pairs against the dictionary
+
+This collection reuses some sources from earlier work, including the
+[TED training files](../spoken-translation.md#training-the-attention-layers).
+The 12,703 count refers to the current fit. It does not measure net new
+sentences across the project's history. Do not treat earlier internal
+subdivisions of those training files as unseen tests of this model.
+
+For a reproducible spot check, take the first 12 training pairs per
+source kind sorted by SHA-256 of UTF-8 `train-audit-v1:` followed by the
+Azerbaijani text. One catalog translation confused locking a screen with
+dimming it. One caption changed a statement about where people get news
+into a claim about harm to humanity. Even a credited source can contain
+meaning changes.
+
+The optional [dictionary check](anchors.py) uses the headwords pinned
+at `91dca7255`. Find distinct Azerbaijani roots with matching English
+glosses. Require one such match for each six words or fraction thereof
+on the longer side and exclude semicolon lists. Match each word at most
+once. As a control, rotate the English side by one within each source
+kind and count the mismatches that still pass. The trainer sees only
+original pairs.
+
+| Training group | Available | Kept | Passing after shifting |
+| --- | ---: | ---: | ---: |
+| Credited software | 7,526 | 5,644 | 1,770 |
+| Community software | 1,945 | 1,200 | 268 |
+| Talks | 3,232 | 1,088 | 24 |
+
+Adjacent software strings often share words. A match cannot verify that
+each detail is correct, and paraphrases can fail this test. The 7,932
+retained pairs produced 1,042 associations. On the same 997 development
+passages the filtered model scored 49.649 into English (−0.050, paired
+95% interval −0.12 to +0.02) and 43.398 into Azerbaijani (+0.018, −0.05
+to +0.09). Keep both word selection experiments outside the product.
+The separate keyboard model uses only the Azerbaijani side of the full
+set and does not learn these translation links.
+
+### Restoring typing variants
 
 The spelling fit learns a binary decision at 238,390 ambiguous letter
 positions from adjacent character sequences and surrounding vowels.

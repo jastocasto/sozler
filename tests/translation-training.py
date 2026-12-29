@@ -12,6 +12,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path[:0] = [
     str(root / "scripts" / p) for p in ("translation-training", "local-decoder")
 ]
+import anchors
 import fit_links
 import fit_spelling
 import llama_pilot
@@ -20,6 +21,30 @@ import probe
 
 
 class TrainingTests(unittest.TestCase):
+    def test_dictionary_support_requires_distinct_matches(self):
+        lex = {"böyük": {"big", "large"}, "yekə": {"big"}, "şəhər": {"city"}}
+        self.assertEqual(anchors.support(lex, "Böyük yekə", "Big big"), 1)
+        self.assertEqual(anchors.support(lex, "Böyük yekə", "Big and large"), 2)
+        self.assertEqual(anchors.support(lex, "Böyük şəhərlərdə", "Large cities"), 2)
+        self.assertFalse(anchors.backed(lex, "Böyük şəhər", "The evening news"))
+        self.assertFalse(anchors.backed(lex, "Böyük;şəhər", "Big;city"))
+        self.assertFalse(
+            anchors.backed(
+                lex, "Şəhərlər haqqında", "The cities have grown over many years"
+            )
+        )
+
+    def test_filter_keeps_authentic_pairs_and_refuses_evaluation_inputs(self):
+        rows = [
+            {"split": "train", "kind": "talk", "az": "Dəniz", "en": "Sea"},
+            {"split": "train", "kind": "talk", "az": "Günəş", "en": "Tree"},
+        ]
+        with patch.object(anchors, "lexicon", return_value={"dəniz": {"sea"}}):
+            with patch("builtins.print"):
+                self.assertEqual(anchors.select(rows), rows[:1])
+            with self.assertRaises(ValueError):
+                anchors.select([dict(rows[0], split="dev")])
+
     def test_no_overlap_on_either_side(self):
         seen = {prepare.canonical("IS IT RAINING?")}
         sample = [

@@ -39,8 +39,9 @@ hashing it. Keep the reference and the existing translation out of the
 model process. Missing rows, repeats, wrong languages and misaligned
 inputs fail the run.
 
-`--pilot smoke` selects the first 12 IDs from a reproducible permutation,
-`--pilot small` the first 48. Both directions use the same IDs. See
+`--pilot smoke` selects the first 12 IDs from a reproducible permutation.
+`--pilot followup` selects the next 36. `--pilot small` combines both
+groups for 48 total. Both directions use the same IDs. See
 `sample_ids` in [the comparison tool](../translation_models.py). Omit
 `--pilot` for all 997. Use the short checks to reject failed conversions
 or clear losses. Require the full comparison, a separate conversational
@@ -172,6 +173,8 @@ the original full-precision models or a provider's current service.
   [conversion](convert_translategemma.py) validates the model and tokenizer,
   reads the 444 language tensors directly, checks the mapping of packed
   weights and handles the RMSNorm offset. It omits vision weights.
+  The converted GGUF has SHA-256
+  `85384f262c3500a839c0765fa8aa41f205e12df5700b8c6542b5b54e71d5e7b5`.
   The language tags are `az` and `en` from the distributed template.
 - [Qwen3.5 4B](https://hub.docker.com/r/ai/qwen3.5) used the Unsloth
   Q4_K_M text GGUF at revision `e87f176479d0855a907a41277aca2f8ee7a09523`.
@@ -256,16 +259,56 @@ all six changes scored worse, a loss of 3.13 with an interval of −5.35 to
 or combined strategy is ready for the app. These pilots do not change
 the fixed scores and cannot establish a lead over Google.
 
+### Follow-up on 36 separate passages into English
+
+We kept the selection rule, prompts, decoding limits and model files
+unchanged. The new sources were the remaining 36 in the 48-passage
+development pilot. For this run we resumed the larger batch from the
+first 12 outputs, verified all 48 source digests per model and separated
+the new 36 before scoring. To run only those 36, use the following with
+each server separately, with `model` and `path` set to the corresponding
+name and GGUF. Batch scheduling may change numerical rounding.
+
+```sh
+llama-server -m "$path" --host 127.0.0.1 --port 18391 -ngl 0 \
+  -t 4 -tb 4 -np 12 -c 6144 -b 2048 -ub 1024 --kv-unified --no-warmup \
+  --no-webui --no-slots --cache-ram 256 --fit off
+# In a separate terminal, once for each model
+python3 -B scripts/local-decoder/llama_pilot.py "$LAB" "$model" 18391 \
+  --pilot followup --lang az --slots 12
+python3 -B scripts/translation_models.py az "$LAB/trial-az" \
+  --pilot followup --predictions "$LAB/$model-followup-az.jsonl"
+# Only after both runs
+python3 -B scripts/translation_models.py az "$LAB/trial-az" --pilot followup \
+  --agreement "$LAB/qwen35-followup-az.jsonl" "$LAB/translategemma-followup-az.jsonl"
+```
+
+Both models completed all 36 new inputs. The comparisons below use
+exactly those inputs and exclude the first 12. Higher scores indicate
+greater overlap with one reference.
+
+| System | AZ → EN | Change vs SÖZ | Paired 95% interval |
+| --- | ---: | ---: | ---: |
+| SÖZ browser | 49.886 | — | — |
+| Google, archived | 55.053 | +5.167 | +2.42 to +8.12 |
+| TranslateGemma 4B, local conversion | 44.896 | −4.990 | −8.06 to −1.99 |
+| Qwen3.5 4B, Q4_K_M | 48.156 | −1.730 | −3.60 to +0.21 |
+| Three-system agreement | 48.915 | −0.971 | −2.29 to +0.39 |
+
+Agreement changed 23 translations, of which eight scored higher and
+15 lower. Its exploratory gain did not repeat. The English-to-Azerbaijani
+pilot already lost 3.13 points, so there was no follow-up in that
+direction. Neither model nor the agreement rule warrants replacement
+of the current engine.
+
 ## What to try next
 
-Test the unchanged agreement rule into English on the remaining 36
-development passages from the 48-passage pilot. Report those separately
-from the first 12. If it holds up, measure the complete 997 passages
-and check whether the app can learn the useful choices on independent
-training text without running three models at inference. For English
-into Azerbaijani, prioritize independent natural Azerbaijani originals
-with human English translations and a better generator for complete
-sentences. The [new spelling model and alignment trials](../translation-training/README.md)
+Prioritize original Azerbaijani interviews with independently translated
+English editions. Track the speaker, original language and translation
+credits. Reserve complete interviews and speakers before training.
+Use the rest to adapt a stronger bilingual generator for complete
+sentences, with explicit checks of agency, negation and omissions.
+Require gains on the 997 development passages and independent speech
+before a new fixed comparison. The [spelling model and alignment trials](../translation-training/README.md)
 show why semantic coverage, typing errors and clean translation must be
-measured separately. Continue to keep user chats and evaluation text
-out of training.
+measured separately. Keep user chats and evaluation text out of training.

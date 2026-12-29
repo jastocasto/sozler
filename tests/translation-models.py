@@ -48,6 +48,17 @@ class ModelTests(unittest.TestCase):
             models.paired(self.rows, "az", "small", engine)
         engine.assert_not_called()
 
+    def test_followup_excludes_discovery_rows(self):
+        followup = models.sample_ids("followup")
+        self.assertEqual(len(followup), 36)
+        self.assertEqual(models.sample_ids("smoke") + followup, self.ids)
+        translate = Mock(return_value=["answer"] * 36)
+        with patch.object(models, "validate"), patch.object(models, "summary") as score:
+            models.paired(self.rows, "az", "followup", translate)
+            translate.assert_called_once_with("az", self.sources[12:])
+            score.assert_called_once_with([f"reference {i}" for i in followup],
+                                          [f"old {i}" for i in followup], ["answer"] * 36)
+
     def test_align_by_id_and_source(self):
         self.assertEqual(self.read(reversed(self.results)), [f"new {i}" for i in self.ids])
         for change in [dict(i=True), dict(i=997), dict(lang="en"), dict(split="test"),

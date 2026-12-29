@@ -98,13 +98,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=workspace)
     parser.add_argument("--catalog-only", action="store_true")
+    parser.add_argument(
+        "--anchors",
+        action="store_true",
+        help="Require dictionary support before fitting",
+    )
     parser.add_argument("--score", action="store_true")
     args = parser.parse_args()
     p = args.folder
     # Worker text can be normalized. Rank from the pinned source, and require the displayed choice to match exactly.
-    links = train(training(p, not args.catalog_only))
+    bitext = training(p, not args.catalog_only)
+    if args.anchors:
+        from anchors import select
+
+        bitext = select(bitext)
+    links = train(bitext)
     print("learned", len(links), flush=True)
-    (p / "links.json").write_text(json.dumps(links, ensure_ascii=False))
+    dest = "links-anchored.json" if args.anchors else "links.json"
+    (p / dest).write_text(json.dumps(links, ensure_ascii=False))
     if not args.score:
         raise SystemExit
     for lang in ["az", "en"]:

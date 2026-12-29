@@ -152,7 +152,7 @@ if __name__ == "__main__":
     parser.add_argument("port", type=int)
     parser.add_argument("--slots", type=int, default=6)
     parser.add_argument(
-        "--pilot", choices=["control", "smoke", "small"], default="smoke"
+        "--pilot", choices=["control", "smoke", "followup", "small"], default="smoke"
     )
     parser.add_argument("--lang", choices=["az", "en"], action="append")
     args = parser.parse_args()

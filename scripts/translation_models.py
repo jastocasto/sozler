@@ -19,6 +19,8 @@ def sample_ids(pilot):
     # Choose the same passages in both directions, before looking at any output.
     if pilot is None:
         return list(range(997))
+    if pilot == "followup":
+        return sample_ids("small")[len(sample_ids("smoke")):]
     size = {"smoke": 12, "small": 48}[pilot]
     return sorted(range(997), key=lambda i: hashlib.sha256(
         f"large-model-dev:{i}".encode()).digest())[:size]
@@ -122,8 +124,8 @@ if __name__ == "__main__":
     mode.add_argument("--predictions", type=Path, help="Source-hashed development output JSONL")
     mode.add_argument("--agreement", type=Path, nargs=2, metavar=("FIRST", "SECOND"),
                       help="Compare the app with agreement among it and two saved local models")
-    parser.add_argument("--pilot", choices=["smoke", "small"],
-                        help="Use the first 12 or 48 of a deterministic development permutation")
+    parser.add_argument("--pilot", choices=["smoke", "followup", "small"],
+                        help="Use the first 12, the next 36, or all 48 development passages")
     parser.add_argument("--threads", type=int, default=2)
     args = parser.parse_args()
     if args.threads < 1:
