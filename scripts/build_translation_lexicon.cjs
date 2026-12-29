@@ -67,6 +67,12 @@ for(const [word,sense,az,en,from] of verificationFile('ranked-phrases')){
 for(const [word,terms] of Object.entries({
  // The case examples distinguish a flight from a collapse, and failing
  // an exam from an interruption. Keep the common standalone reading first.
+ // The beginner card leads with tea. Preserve both common readings for
+ // the existing river patterns in the two translation directions.
+ 'çay':['tea','river'],
+ 'qovurma':['qovurma','roasting','fried meat'],'zirinc':['barberry'],
+ 'çalışqan':['hardworking','industrious','assiduous','diligent'],
+ 'çaşdırmaq':['confuse','bewilder','muddle','mislead'],
  'uçmaq':['fly','collapse'],'çökmək':['come down','descend','collapse','sink'],
  'çatmaq':['reach','arrive','be enough','catch up'],
  'qurtarmaq':['finish','end','run out','save'],

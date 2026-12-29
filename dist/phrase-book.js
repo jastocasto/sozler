@@ -35,6 +35,10 @@ const everyday = [
      english:'Yes, sweetheart? ('+english+' answering a grandchild)',
      example:'Ay '+relative+'! — Can, '+relative+'?', translation:english+'! — Yes, sweetheart?'}
   ]),
+  {phrase:'hələlik', anchor:'hələlik', sense:'farewell', topic:'greetings', register:'Səmimi',
+   az:'Sağollaşanda deyilir. Cümlənin içində «indilik» mənasında da işlənir.',
+   english:'Bye for now', example:'Hələlik, sabah görüşərik!', translation:'Bye for now, see you tomorrow!',
+   senses:[{az:'İndilik, hələ bir müddət.',en:'For now',example:'Hələlik burada qalaq.',translation:'Let’s stay here for now.'}]},
   {phrase:'bismillah', anchor:'bismillah', topic:'greetings', register:'Dini ifadə · danışıq',
    textings:['bismila','bismilla','bismilah','bismilləh'],
    az:'Yeməyə və ya başqa işə başlayanda «Allahın adı ilə» mənasında deyilir.',
@@ -468,6 +472,7 @@ const replies = {
   ['ay '+r,['Can, '+r+'?', 'Yes, sweetheart?']],
   ['can '+r,['Mənə bir nağıl danışarsan?', 'Will you tell me a story?']]
  ])),
+ 'hələlik':['Görüşənədək!', 'See you!'],
  'bismillah':['Başlayaq!', 'Let’s get started!'],
  'səsim gəlir':['Hə, indi aydın gəlir.','Yes, I can hear you clearly now.'],
  'səsin gəlmir':['Bir saniyə, mikrofonu açım.','One second, let me unmute my microphone.'],

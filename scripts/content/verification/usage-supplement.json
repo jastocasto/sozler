@@ -3230,8 +3230,8 @@
           "id": "call",
           "pos": "interjection",
           "example": [
-            "Ay nənə, hardasan?",
-            "Grandma, where are you?"
+            "Ay Leyla, hardasan?",
+            "Leyla, where are you?"
           ]
         },
         {
@@ -3282,9 +3282,460 @@
           "id": "reply",
           "pos": "interjection",
           "example": [
-            "Ay nənə! — Can, nənə?",
-            "Grandma! — Yes, sweetheart?"
+            "Ana! — Can?",
+            "Mom! — Yes, dear?"
           ]
+        }
+      ]
+    },
+    {
+      "word": "hələlik",
+      "pos": "adverb",
+      "az": "Daha sonra dəyişə biləcək vəziyyət barədə indiki müddət üçün.",
+      "en": "For the time being, for now.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «hələlik», cild 2, s. 357",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 357
+        }
+      ],
+      "example": [
+        "Hələlik burada qalaq.",
+        "Let’s stay here for now."
+      ],
+      "senses": [
+        {
+          "id": "farewell",
+          "pos": "interjection",
+          "az": "Sağollaşarkən deyilən «görüşənədək», «sağ ol» sözü.",
+          "en": "bye for now, see you",
+          "example": [
+            "Hələlik, sabah görüşərik!",
+            "Bye for now, see you tomorrow!"
+          ]
+        }
+      ]
+    },
+    {
+      "word": "çay",
+      "pos": "noun",
+      "az": "Çay yarpaqlarını dəmləməklə hazırlanan içki.",
+      "en": "tea",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «çay», cild 1, s. 453",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 453
+        }
+      ],
+      "example": [
+        "Mən çay içirəm.",
+        "I am drinking tea."
+      ],
+      "senses": [
+        {
+          "id": "river",
+          "pos": "noun",
+          "az": "Müəyyən yataqla axan təbii su axını.",
+          "en": "river",
+          "example": [
+            "Kür Azərbaycanın ən uzun çayıdır.",
+            "The Kura is the longest river in Azerbaijan."
+          ]
+        },
+        {
+          "id": "leaves",
+          "pos": "noun",
+          "az": "Dəmləmək üçün qurudulmuş yarpaqlar.",
+          "en": "tea leaves",
+          "example": [
+            "Dəmliyə bir qaşıq çay tökdüm.",
+            "I put a spoonful of tea leaves in the teapot."
+          ]
+        },
+        {
+          "id": "plant",
+          "pos": "noun",
+          "az": "Yarpaqlarından içki hazırlanan həmişəyaşıl kol və ya ağac.",
+          "en": "tea plant",
+          "example": [
+            "Lənkəranda çay yetişdirirlər.",
+            "They grow tea in Lankaran."
+          ]
+        }
+      ]
+    },
+    {
+      "word": "qovurma",
+      "pos": "noun",
+      "az": "Ətin yağda qovrulması ilə hazırlanan xörək.",
+      "en": "qovurma, a dish of meat browned in fat",
+      "example": [
+        "Nənəm axşama qovurma bişirdi.",
+        "My grandmother made qovurma for dinner."
+      ],
+      "senses": [
+        {
+          "id": "process",
+          "pos": "noun",
+          "az": "Ərzağı yağda və ya quru tavada bişirmə üsulu.",
+          "en": "roasting, frying",
+          "example": [
+            "Qovurma zamanı soğanı tez-tez qarışdır.",
+            "Stir the onions often while frying them."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «qovurma», cild 3, s. 190",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 190
+        }
+      ]
+    },
+    {
+      "word": "püstə",
+      "pos": "noun",
+      "az": "Bərk qabıqlı, yaşılımtıl ləpəsi yeyilən çərəz.",
+      "en": "pistachio",
+      "example": [
+        "Paxlavanın üstünə xırdalanmış püstə səpdim.",
+        "I sprinkled chopped pistachios on the baklava."
+      ],
+      "senses": [
+        {
+          "id": "tree",
+          "pos": "noun",
+          "az": "Bu çərəzi verən, quraqlığa davamlı ağac.",
+          "en": "pistachio tree",
+          "example": [
+            "Həyətdə iki püstə ağacı var.",
+            "There are two pistachio trees in the yard."
+          ]
+        },
+        {
+          "id": "poetic",
+          "pos": "noun",
+          "az": "Şeirdə kiçik, zərif ağız və dodaqlar üçün işlənən bənzətmə.",
+          "en": "a poetic comparison for a small, delicate mouth or lips",
+          "example": [
+            "Şair gözəlin dodaqlarını püstəyə bənzədir.",
+            "The poet likens the beauty’s lips to pistachios."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «püstə», cild 3, s. 630",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 630
+        }
+      ]
+    },
+    {
+      "word": "kəklikotu",
+      "pos": "noun",
+      "az": "Xırda çiçəkləri olan ətirli, çoxillik bitki. Çaya və yeməklərə qatılır.",
+      "en": "thyme",
+      "example": [
+        "Çaya bir az kəklikotu qatdım.",
+        "I added a little thyme to the tea."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «kəklikotu», cild 2, s. 669",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 669
+        }
+      ]
+    },
+    {
+      "word": "zirinc",
+      "pos": "noun",
+      "az": "Yeməyə dad vermək üçün işlədilən turşməzə giləmeyvə.",
+      "en": "barberry, a tart berry",
+      "example": [
+        "Plova bir az zirinc əlavə etdim.",
+        "I added a few barberries to the pilaf."
+      ],
+      "senses": [
+        {
+          "id": "shrub",
+          "pos": "noun",
+          "az": "Bu meyvəni verən sarıçiçəkli kol.",
+          "en": "barberry bush",
+          "example": [
+            "Bağın kənarında zirinc kolları bitir.",
+            "Barberry bushes grow at the edge of the garden."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «zirinc», cild 4, s. 680",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 680
+        }
+      ]
+    },
+    {
+      "word": "iftar",
+      "pos": "noun",
+      "az": "Gün batanda orucu açmaq və bu vaxt yeyilən yemək.",
+      "en": "iftar, the meal that breaks the fast at sunset",
+      "example": [
+        "Bu axşam iftara bizə gəlin.",
+        "Come over for iftar this evening."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «iftar», cild 2, s. 507",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 507
+        }
+      ]
+    },
+    {
+      "word": "pijama",
+      "pos": "noun",
+      "az": "Yatmaq üçün geyilən, adətən köynək və şalvardan ibarət rahat paltar.",
+      "en": "pajamas, pyjamas",
+      "example": [
+        "Uşaq pijamasını geyinib yatdı.",
+        "The child put on pajamas and went to bed."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «pijama», cild 3, s. 601",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 601
+        }
+      ]
+    },
+    {
+      "word": "çalışqan",
+      "pos": "adjective",
+      "az": "İşinə və ya dərsinə səylə yanaşan, əməkdən çəkinməyən.",
+      "en": "hardworking, diligent",
+      "example": [
+        "Bacım çox çalışqan şagirddir.",
+        "My sister is a very diligent student."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «çalışqan», cild 1, s. 441",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 441
+        }
+      ]
+    },
+    {
+      "word": "fikirli",
+      "pos": "adjective",
+      "az": "Bir şey haqqında dərindən düşünən, fikrə dalmış, dalğın.",
+      "en": "pensive, lost in thought",
+      "example": [
+        "Bu gün niyə belə fikirlisən?",
+        "Why are you so lost in thought today?"
+      ],
+      "senses": [
+        {
+          "id": "manner",
+          "pos": "adverb",
+          "az": "Fikrə dalmış halda.",
+          "en": "pensively",
+          "example": [
+            "O, fikirli halda pəncərədən baxırdı.",
+            "They were gazing pensively out of the window."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «fikirli», cild 2, s. 195",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 195
+        }
+      ]
+    },
+    {
+      "word": "məcazi",
+      "pos": "adjective",
+      "az": "Sözün öz hərfi mənasından fərqli, bənzətmə və ya başqa əlaqə əsasında yaranan mənaya aid.",
+      "en": "figurative, metaphorical",
+      "example": [
+        "Bu sözü məcazi mənada işlətdim.",
+        "I used this word figuratively."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «məcazi», cild 3, s. 313",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 313
+        }
+      ]
+    },
+    {
+      "word": "iyirminci",
+      "pos": "numeral",
+      "az": "Sırada on doqquzuncudan sonra, iyirmi birincidən əvvəl gələn.",
+      "en": "twentieth",
+      "example": [
+        "Kitabın iyirminci səhifəsini aç.",
+        "Open the book to the twentieth page."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «iyirminci», cild 2, s. 615",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 615
+        }
+      ]
+    },
+    {
+      "word": "çaşdırmaq",
+      "pos": "verb",
+      "az": "Birinin fikrini qarışdırmaq, onu nə edəcəyini bilməyəcək hala salmaq.",
+      "en": "to confuse, to bewilder",
+      "example": [
+        "Bu iki ad məni çaşdırır.",
+        "These two names confuse me."
+      ],
+      "senses": [
+        {
+          "id": "surprise",
+          "pos": "verb",
+          "az": "Gözlənilməz bir hərəkətlə təəccübləndirmək.",
+          "en": "to take by surprise",
+          "example": [
+            "Onun qəfil gəlişi bizi çaşdırdı.",
+            "Their sudden arrival took us by surprise."
+          ]
+        },
+        {
+          "id": "mislead",
+          "pos": "verb",
+          "az": "Səhv istiqamətə yönəltmək, yanlış yola salmaq.",
+          "en": "to mislead, to lead astray",
+          "example": [
+            "Yanlış işarə sürücüləri çaşdırdı.",
+            "The incorrect sign misled the drivers."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «çaşdırmaq», cild 1, s. 450",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 450
+        }
+      ]
+    },
+    {
+      "word": "fəlakətli",
+      "pos": "adjective",
+      "az": "Böyük zərərə və ya bədbəxtliyə səbəb olan.",
+      "en": "disastrous, catastrophic",
+      "example": [
+        "Bu qərarın nəticələri fəlakətli oldu.",
+        "The consequences of this decision were disastrous."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «fəlakətli», cild 2, s. 181",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 181
+        }
+      ]
+    },
+    {
+      "word": "leylək",
+      "pos": "noun",
+      "az": "Uzun ayaqları və uzun dimdiyi olan iri quş. Hacıleylək də deyilir.",
+      "en": "stork",
+      "example": [
+        "Leylək damda yuva qurub.",
+        "A stork has built a nest on the roof."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «leylək», cild 3, s. 249",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 249
+        }
+      ]
+    },
+    {
+      "word": "hacıleylək",
+      "pos": "noun",
+      "az": "Uzunayaqlı, uzun dimdikli iri quş, leylək.",
+      "en": "stork",
+      "example": [
+        "Hacıleylək yuvaya qayıtdı.",
+        "The stork returned to the nest."
+      ],
+      "senses": [
+        {
+          "id": "tall",
+          "pos": "noun",
+          "az": "Zarafatla çox hündür, uzundraz adama deyilən söz.",
+          "en": "a very tall, lanky person (jokingly)",
+          "example": [
+            "Boyum çox uzun idi, dostlarım mənə zarafatla hacıleylək deyirdilər.",
+            "I was so tall that my friends jokingly called me a stork."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «hacıleylək», cild 2, s. 318",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 318
+        }
+      ]
+    },
+    {
+      "word": "çaşdırma",
+      "pos": "noun",
+      "az": "Birinin fikrini qarışdırıb onu səhvə yönəltmə və ya çaşqın vəziyyətə salma.",
+      "en": "the act of confusing or misleading someone",
+      "example": [
+        "Bu, rəqibi çaşdırma üsuludur.",
+        "This is a way to confuse the opponent."
+      ],
+      "senses": [],
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «çaşdırma», cild 1, s. 450",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 1,
+          "pdf_page": 450
         }
       ]
     }
@@ -5748,6 +6199,126 @@
           "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
           "volume": 1,
           "pdf_page": 193
+        }
+      ]
+    },
+    {
+      "a": "qovurma",
+      "type": "topic",
+      "b": "ət",
+      "sense_az": "Qovurmanın əsas ərzağı ətdir.",
+      "sense_en": "Meat is the main ingredient of this dish.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «qovurma», cild 3, s. 190",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 190
+        }
+      ]
+    },
+    {
+      "a": "püstə",
+      "type": "topic",
+      "b": "ləpə",
+      "sense_az": "Püstənin qabığının içindəki yeməli hissə onun ləpəsidir.",
+      "sense_en": "The kernel is the edible part inside the pistachio shell.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «püstə», cild 3, s. 630",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 630
+        }
+      ]
+    },
+    {
+      "a": "kəklikotu",
+      "type": "topic",
+      "b": "çay",
+      "sense_az": "Kəklikotunu dəmləyib çay kimi içirlər.",
+      "sense_en": "Thyme can be brewed as a herbal tea.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «kəklikotu», cild 2, s. 669",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 669
+        }
+      ]
+    },
+    {
+      "a": "zirinc",
+      "type": "topic",
+      "b": "meyvə",
+      "sense_az": "Zirinc həm kolun, həm də onun turşməzə meyvəsinin adıdır.",
+      "sense_en": "Zirinc names both the shrub and its tart fruit.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «zirinc», cild 4, s. 680",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 4,
+          "pdf_page": 680
+        }
+      ]
+    },
+    {
+      "a": "iftar",
+      "type": "topic",
+      "b": "oruc",
+      "sense_az": "İftar açmaq orucu başa vurmaq deməkdir.",
+      "sense_en": "İftar açmaq means to break the fast.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «iftar», cild 2, s. 507",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 507
+        }
+      ]
+    },
+    {
+      "a": "pijama",
+      "type": "topic",
+      "b": "paltar",
+      "sense_az": "Pijama yatmaq üçün geyilən paltardır.",
+      "sense_en": "Pajamas are clothes worn for sleeping.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «pijama», cild 3, s. 601",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 601
+        }
+      ]
+    },
+    {
+      "a": "məcazi",
+      "type": "ant",
+      "b": "hərfi",
+      "sense_az": "Hərfi məna sözün birbaşa mənasıdır, məcazi məna isə köçürmə yolu ilə yaranır.",
+      "sense_en": "Literal and figurative describe contrasting ways of using a word.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «məcazi», cild 3, s. 313",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 3,
+          "pdf_page": 313
+        }
+      ]
+    },
+    {
+      "a": "fəlakətli",
+      "type": "topic",
+      "b": "daşqın",
+      "sense_az": "Böyük ziyan vuran daşqına fəlakətli daşqın deyilir.",
+      "sense_en": "A devastating flood illustrates this adjective.",
+      "sources": [
+        {
+          "title": "Azərbaycan dilinin izahlı lüğəti (2006), «fəlakətli», cild 2, s. 181",
+          "url": "https://github.com/azerbaijan-mcp/azerbaijan-mcp/releases/tag/dict-data-1",
+          "volume": 2,
+          "pdf_page": 181
         }
       ]
     }

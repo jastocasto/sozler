@@ -1,21 +1,21 @@
-import {moneyReading} from './money-readings.js?v=931059c76ce16b92';
-import {groupReading} from './group-readings.js?v=8942761b645fb8cf';
-import {worthReading} from './worth-readings.js?v=05b75eaf1c2fa1fb';
-import {concession} from './concessions.js?v=aa2ab4d012c940b6';
-import {relativeEvents} from './relative-readings.js?v=a91eabd90fddfb55';
+import {moneyReading} from './money-readings.js?v=5c112d9a4cc04350';
+import {groupReading} from './group-readings.js?v=45549a18cb77f376';
+import {worthReading} from './worth-readings.js?v=a1d3ae40671ec340';
+import {concession} from './concessions.js?v=bac4bf1f0cfecc17';
+import {relativeEvents} from './relative-readings.js?v=f62230b2470d33c0';
 export {hasScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
 import {restoreScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
 import {clarifyDates} from './calendar-readings.js?v=93ff14a21b41e780';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
-import {intervalReading,restoreInterval} from './interval-readings.js?v=5e268e2830cc6d7c';
-export {intervalFrame} from './interval-readings.js?v=5e268e2830cc6d7c';
-export {reportFrame} from './report-readings.js?v=c430d4749a9a70a7';
+import {intervalReading,restoreInterval} from './interval-readings.js?v=6f0286eebcec6b0f';
+export {intervalFrame} from './interval-readings.js?v=6f0286eebcec6b0f';
+export {reportFrame} from './report-readings.js?v=413c74a61d4eca41';
 import {geographicUse,joinPlaceEndings} from './location-checks.js?v=d764bb87f4633c55';
 export {hasLocation,locationRetry} from './location-checks.js?v=d764bb87f4633c55';
 import {protectRecall,protectObligation} from './predicates.js?v=8d98fdf33cc62fbb';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=dada9e7b13bc5259';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=3c35904255dcaf03';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=93a5e154794c60ae';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
@@ -24,7 +24,7 @@ export {clauseReading,needsModalForms,deadlineWording,namedSubject,retainName} f
 import {spokenForms,questionWeights} from './spoken-forms.js?v=15694f4eaea0d028';
 import {questionCues,canRestoreQuestion} from './question-cues.js?v=c859b5eff3357368';
 import {readAzerbaijaniIdioms,readEnglishIdioms} from './idioms.js?v=6c1d47752d775767';
-import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
+import {personalNames,fromAz,knownAzForm,readVerbs,profile,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
 
 // Translate clear idioms through plainer wording in the source language. The
 // model still sees the surrounding sentence and supplies target agreement.

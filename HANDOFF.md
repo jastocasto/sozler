@@ -1,6 +1,25 @@
-# Handoff: continuing Söz Toxuması
+# Sözlər handoff · 29 December 2026
 
-Read this first if you are an AI agent or developer picking up the work. Everything you need is in this repository. No local state from earlier sessions is required.
+Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Production at [sozler-aze.vercel.app](https://sozler-aze.vercel.app) was `34d766a717` on `soz-toxumasi` at review. The other two production domains serve the same project. The default GitHub branch `main` is a retired Flask app.
+
+## Awaiting owner review
+
+**`codex/study-continuity`** builds on that production revision. [Review notes, coverage and checks](docs/study-continuity.md) cover lesson recovery, links from all 240 rows, keyboard search, bilingual meanings, offline lookups and install icons. Try `/#study/path/drinks` on the protected branch preview. Browser progress is local to each origin. Use invented data on previews.
+
+There were no open GitHub issues at review. Two older open changes about sharing word cards and browsing by region already have equivalents in production at `5d820a561` and `ca3d69b13`. Neither was merged again. Check branch ancestry and active previews before starting another batch. Preserve this branch while review is pending.
+
+## Next work
+
+1. Use the [roadmap](docs/dictionary-coherence.md) and [ranked decisions](docs/ranked-review.md). Start with 44 missing bilingual entries in ranks 10,001–11,000 and review the surrounding derived senses. Keep independent language review separate from automated coverage.
+2. Check the new return paths on physical iPhone Safari, especially detours through place names and a reload after a missed review. Expand keyboard cases only with evidence for the intended word. Preserve exact names.
+3. Keep the translation benchmark goal paused until the owner resumes it. The recent production changes cover intent, journeys, reminders, acronyms and dates. Preserve them when rebuilding the translation data.
+
+Use one protected branch preview per review. Production requires explicit owner approval. The old automatic publishing procedure is retired. Preserve the personal save format and keys. Never put private records or secrets in the repository. No paid services.
+
+<details>
+<summary>Historical dictionary work and build notes from November 2026</summary>
+
+The counts and branch references below describe earlier revisions. Follow the current rules above for all releases.
 
 ## Adding sourced senses to the dictionary
 
@@ -22,24 +41,11 @@ Paraphrases batch 65 adds page-checked expressions and their sense links. Some a
 
 Run `python3 scripts/audit_definition_coverage.py` for the current counts. Add `--csv review.csv` to list missing definitions, formation-only explanations, and meanings flagged for review. The older progress figures below describe earlier builds.
 
-## Autopilot (owner-approved 22 Nov 2026): read this first when resuming
-
-The owner asked for unattended, continuous work on making definitions and connections more complete and correct, published automatically once verified. Their subscription ends on 23 Nov 2026, so this may be the last session. An hourly scheduled check-in (minute 41) resumes the work after usage limits.
-
-Work on branch `claude/tender-davinci-qpimp0`. Each cycle:
-
-1. `git fetch origin && git status` (the branch must be clean and equal to `origin/claude/tender-davinci-qpimp0`). In a fresh container run `scripts/autopilot.sh setup` first (downloads the print dictionaries into `.cache/print`, about 2 minutes).
-2. `scripts/autopilot.sh queue 250` lists the next headwords that no print dictionary covers, most useful first (bases whose definition lets the suffix rules define their derivatives). `scripts/autopilot.sh next-batch` gives the next file number NN.
-3. Write `scripts/content/print-definitions/authored/batch-NN.json`: one object keyed by every listed word, `{"az": "...", "en": "...", "pos": "noun"}` (az: one short Azerbaijani sentence ending with a period; en: lowercase gloss, verbs start with "to "; pos as in `scripts/content/print-definitions/BRIEF.md`) or `{"skip": "reason"}` when unsure. Use only knowledge you are confident of; these are shown as *AI-written, needs review*. Write the file in two halves if it is long.
-4. `scripts/autopilot.sh rebuild` (about 3 minutes): rebuilds print definitions, README counts, the runtime data, cache keys and the offline package, then runs the quick tests. It must end with `REBUILD OK`.
-5. Commit (`Add AI-written definitions batch NN`) and push to the branch.
-6. After about three batches (or before stopping), `scripts/autopilot.sh release` (about 25 minutes): full test suite; if the suite passes, it fast-forwards `soz-toxumasi` to HEAD, waits for Vercel and runs `scripts/live_check.cjs` against https://soz-toxumasi.vercel.app. It must end with `RELEASED <sha>` and `LIVE CHECK PASS`.
+## November authoring history
 
 Progress (22–23 Nov 2026): the authoring queue is empty. Authored batches 00–61 cover every spelling that no print dictionary covers (defined, or skipped as uncertain); `scripts/autopilot.sh queue` now prints "next 0". Headwords without a definition: 9367 → 4706 (most of the rest were skipped as uncertain or derive from such words). Without a connection: 9425 → 5816. Live at `e60d8c8` (later commits are on the branch). Rules added in `scripts/build_print_definitions.py`, each applied only where the older steps found nothing: relational definitions ("Əlkimyaya aid", "Estoniyadan olan", "Matrisası olmayan", "Piylənmə müalicəsinə aid"), izafet heads behind homonyms (rüşeym qatı → qat), plural class words, synonyms after a semicolon, Musayev «bax X» references (labelled entries only), leading explanatory «b a x X» references, also sense-specific ones (single-entry words only), links from definitions the atlas already had (`original_definition_links`, citing the definition's own source; the model export carries `refs`, `review` and reviewer-rejected `blocked` pairs), plant names in -otu/-ağacı, quantity words with -lıq, doubled converbs and passives of t-stem verbs (tərpədə-tərpədə, turşudulmaq), doubled adjectives, -ca after ordinary adjectives (bozca), izafet heads listed as adjectives (pul vahidi → vahid), lexicalised inflected forms of function words, adverbs and adjectives (`inflected_forms`: tərəfindən → tərəf, nədən → nə), and fixes for wrong compound splits (yar + arlanmaq, din + sizcə, yaş + anılmaq). Only words of two or more syllables voice a final q/k (`unvoiced`, `possessive_stem`: payı is pay, dağı is dağ). A spot check of 738 `"conf": "low"` paraphrases against the print evidence (`.cache/evidence`, built by `python3 scripts/build_paraphrase_batches.py .cache/print/izahli.sqlite .cache/print/musayev.sqlite --out .cache/evidence`) found no clear errors, and a sample of 80 AI-written definitions one doubtful entry. To try a new link rule, dry-run the Builder (as `main()` does) and compare its edges with `dist/print-definitions.js` before rebuilding; skip-entries in authored batches can be replaced in place by a definition when a word turns out to be clear. Write each batch in two halves, check them against `.cache/print/queue.txt` (every queued word exactly once), and delete the halves only after the merged file is written (`python3 merge.py && rm …`).
 
-**Meanings (23 Nov 2026, current work).** The owner asked that definitions say what a word *means*, not only how it is built ("«istək» və «arzulu» sözlərindən düzələn qoşa söz" is not a definition). `scripts/content/print-definitions/meanings/batch-NN.json` holds AI-written meanings `{"az", "en", "pos"}` (optional `"src": "izahli|musayev|both"` when print evidence was used, `"parts": false` when the rule split is wrong or a part is shown in an unrelated sense: *transport* ≠ trans + port, *qaz-turbin* is gas not goose); `{"skip": reason}` when unsure. `Builder.meanings()` replaces a formation-only rule definition (`FORMATION_ONLY`: paired/compound/phrase/prefix/-lıq formations) and keeps it as `formation`, shown in the meaning sheet as a *quruluş* note; `"parts": false` words are never split (`unsplit`) and get their meaning before the rules run (`meanings(early=True)`), so derivatives still build on them. Method label `meaning`, needs review. `scripts/autopilot.sh meaning-queue N` lists the next words (frequent first, then paired, compound, phrase, -lıq, prefix). Batches 01–65 are in (slices of 200 written by parallel agents from a shared guide; batch = slice + 6), plus the owner’s own batch (kept as batch-98 so it loads last): 10,179 meanings. The first pass over the queue is complete; what remains are words skipped as uncertain (rare plant and animal names, -lıq words with several possible senses, rule-made prefix words), which `meaning-queue` still lists. Running many agents at once exhausts the 5-hour usage limit within about half an hour; about eight per window is sustainable. Selections now rest on the selection's own bubbles (`galaxy-view.js`; background words whose map spots sit closer than their circles used to jiggle until the cut-off, now 4.2 s), which made `camera-selection`, `selection-sizing` and `whole-word-page` layout-independent.
-
-If `release` reports new failures, fix them or `git revert` the batch, rebuild and try again; never publish a failing build and never force-push. If the live check fails after publishing, revert the last batch on the branch, rebuild, verify and release the revert. After about 13,000 words the queue empties; then review `"conf": "low"` paraphrases (shown as *yoxlanılmalıdır*) the same way.
+**Meanings (23 Nov 2026).** The owner asked that definitions say what a word *means*, not only how it is built ("«istək» və «arzulu» sözlərindən düzələn qoşa söz" is not a definition). `scripts/content/print-definitions/meanings/batch-NN.json` holds AI-written meanings `{"az", "en", "pos"}` (optional `"src": "izahli|musayev|both"` when print evidence was used, `"parts": false` when the rule split is wrong or a part is shown in an unrelated sense: *transport* ≠ trans + port, *qaz-turbin* is gas not goose); `{"skip": reason}` when unsure. `Builder.meanings()` replaces a formation-only rule definition (`FORMATION_ONLY`: paired/compound/phrase/prefix/-lıq formations) and keeps it as `formation`, shown in the meaning sheet as a *quruluş* note; `"parts": false` words are never split (`unsplit`) and get their meaning before the rules run (`meanings(early=True)`), so derivatives still build on them. Method label `meaning`, needs review. `scripts/autopilot.sh meaning-queue N` lists the next words (frequent first, then paired, compound, phrase, -lıq, prefix). Batches 01–65 are in (slices of 200 written by parallel agents from a shared guide; batch = slice + 6), plus the owner’s own batch (kept as batch-98 so it loads last): 10,179 meanings. The first pass over the queue is complete; what remains are words skipped as uncertain (rare plant and animal names, -lıq words with several possible senses, rule-made prefix words), which `meaning-queue` still lists. Running many agents at once exhausts the 5-hour usage limit within about half an hour; about eight per window is sustainable. Selections now rest on the selection's own bubbles (`galaxy-view.js`; background words whose map spots sit closer than their circles used to jiggle until the cut-off, now 4.2 s), which made `camera-selection`, `selection-sizing` and `whole-word-page` layout-independent.
 
 ## November 2026 improvement round
 
@@ -55,20 +61,11 @@ The owner approved five improvements; they were published to `soz-toxumasi` at `
 
 After any change in `dist/`, run `python3 scripts/version_assets.py && python3 scripts/build_offline.py`. `scripts/run_tests.sh` runs the tests three at a time (installs linkedom into `.cache/` on first use). An hourly scheduled check-in (minute 41) resumed this work in the owner's Claude session while it was in progress.
 
-## Where things are
-
-- **Branch `soz-toxumasi`**: the current project (Söz Toxuması). Work here.
-- **Branch `main`**: the original 2024 Söz Xəritəsi Flask app, also archived in `archive/sozler/`. Tag `legacy-sozler` marks its last commit.
-- **`dist/`**: the complete static site. There is no build step at runtime; serve `dist/` with any static server or publish it as-is.
-- **Hosting**: Vercel project `soz-toxumasi`, live at https://soz-toxumasi.vercel.app. It serves `dist/` as plain static files (no framework, no build command). Pushing to `soz-toxumasi` deploys production; other branches get preview deployments, which require a Vercel login. The production address is public.
-- **`scripts/`**: data builders. **`tests/`**: regression checks (`node tests/<name>.cjs`; interaction tests need `NODE_PATH` pointing at a `linkedom` install).
-- **`README.md`**: feature documentation. The section "Headword count and print-dictionary definitions" describes the newest data layer.
-
-## Goal of the current work
+## November scope
 
 Every headword should have a correct, cited definition (Azerbaijani + English) and real connections. The atlas has 90,849 headwords: 22,207 dictionary entries plus 68,642 spellings from the 2021 orthography dictionary, which lists spellings only. `dist/print-definitions.js` fills definitions and links for headwords that had none, using five labelled methods (paraphrase, derivation note, cross-reference, rule, and AI-written `authored` definitions for words no print source covers). Current counts are in `dist/print-definitions-attribution.json` → `summary`.
 
-## What is left
+## November backlog
 
 All 64 paraphrase batches (`batch-00` … `batch-63`) are written, and none shares five consecutive words with its print entry. This work is on branch `claude/wonderful-davinci-g526vf` and has not been merged into `soz-toxumasi`. To confirm that no batch is missing:
 
@@ -113,14 +110,4 @@ Rules that matter: write new wording, never copy the print definitions (the buil
 
 `version_assets.py` refreshes the `?v=` cache keys in `dist/index.html`; `build_offline.py` regenerates `dist/sw.js` and `dist/offline-package.json`. Run both whenever any file in `dist/` changes, or offline installs break.
 
-## Deploy
-
-Commit the rebuilt `dist/` and push to `soz-toxumasi`. Vercel deploys it to https://soz-toxumasi.vercel.app. Before calling the work live, check in the Vercel dashboard that the deployment is Ready, then open the site and the picture quiz (`#sekil`).
-
-Vercel settings: Git connection at https://vercel.com/jasons-projects-ec574315/soz-toxumasi/settings/git, production branch at https://vercel.com/jasons-projects-ec574315/soz-toxumasi/settings/environments.
-
-## Release tests
-
-`scripts/run_tests.sh` returns a failing exit status when any test fails. `scripts/autopilot.sh release` requires the full suite to pass before pushing production. The relation audit tests reciprocal navigation, citations, filters, and the whole group of neighbors on mobile and desktop. Viewport tests use the deployed atlas and its current headword count. The test harness isolates each viewport's window and document state and checks for stalled motion with a simulated time limit.
-
-Run tests a few at a time: data tests load ~100 MB of layers, and many in parallel can run out of memory. Tests that build their own `createModel` load the layers through `tests/layers.cjs` (or `boot({layers:true})` in the harness). Browser-style tests can read the model the page restored through `boot().model`.
+</details>

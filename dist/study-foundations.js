@@ -177,5 +177,28 @@ const exchanges={
  places:['You are at home right now.','Sən haradasan?','Mən evdəyəm.|I am at home.|The ending -də marks your location. Evə would mean a destination.','Mən parkdayam.','Mən evə gedirəm.'],
  actions:['You want tea.','Sən nə istəyirsən?','Mən çay istəyirəm.|I want tea.|Use istəyirəm for what you want.','Mən çay istəmirəm.','Mən süd istəyirəm.']
 };
-root.SozFoundations={units,exchanges};
+// Only the forms taught here. Show the surface breakdown even when the
+// dictionary uses a different stem (yeyirəm → yemək). Keep place names on
+// the geographic map and fixed expressions together.
+const forms={
+ yaxşıyam:['yaxşı','yaxşı + yam','I’m well'],
+ mənim:['mən','mən + im','my'],sənin:['sən','sən + in','your'],
+ adım:['ad','ad + ım','my name'],adın:['ad','ad + ın','your name'],
+ leyladır:['Leyla','Leyla + dır','is Leyla'],
+ nədir:['nə','nə + dir','what is it?'],
+ kitabdır:['kitab','kitab + dır','is a book'],sudur:['su','su + dur','is water'],
+ süddür:['süd','süd + dür','is milk'],
+ anam:['ana','ana + m','my mother'],atam:['ata','ata + m','my father'],
+ bacım:['bacı','bacı + m','my sister'],
+ haradasan:['harada','harada + san','where are you?'],
+ evdəyəm:['ev','ev + də + yəm','I’m at home'],parkdayam:['park','park + da + yam','I’m in the park'],
+ evə:['ev','ev + ə','home (destination)'],bakıya:['Bakı','Bakı + ya','to Baku'],
+ gedirəm:['getmək','ged + ir + əm','I’m going'],
+ içirəm:['içmək','iç + ir + əm','I’m drinking'],içirsən:['içmək','iç + ir + sən','you’re drinking'],
+ yeyirəm:['yemək','ye + yir + əm','I’m eating'],yeyirsən:['yemək','ye + yir + sən','you’re eating'],
+ oxuyuram:['oxumaq','oxu + yur + am','I’m reading'],
+ istəyirəm:['istəmək','istə + yir + əm','I want'],istəyirsən:['istəmək','istə + yir + sən','you want'],
+ istəmirəm:['istəmək','istə + mir + əm','I don’t want']
+};
+root.SozFoundations={units,exchanges,forms};
 })(window);

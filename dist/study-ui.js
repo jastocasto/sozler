@@ -110,7 +110,11 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
    ? 'This browser could not save all of your progress. Download a backup in Settings & backup before closing this page.'
    : 'Some study records could not be read. '+study.counts().rated+' rated words loaded. Check your saved copies in Settings.';
  }
- const path=root.SozStudyPath.mount({host:boxes.path,study,model,openWord,navigate,onChange:storageFeedback});
+ let pathTrip=null,tabStorage;
+ try{tabStorage=root.sessionStorage;}catch{}
+ const path=root.SozStudyPath.mount({host:boxes.path,study,model,openWord,navigate,onChange:storageFeedback,
+  tabStorage,explore(dest){pathTrip={origin:current,dest};navigate(dest);}
+ });
  const catalog=root.SozStudyVocab.catalog(model);
  const library=root.SozStudyLibrary.mount({host:boxes.words,study,model,getWord:catalog.get,openWord,onChange:storageFeedback,
   openPhrase:w=>navigate('phrases/'+encodeURIComponent(w)),
@@ -345,6 +349,12 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   let title=titles[tab]||titles.today;
   $('studyDate').textContent=tab==='today'||tab==='grammar'?dateHeading(currentDay):'';
   const sourceLink=$('studyWordSource');sourceLink.hidden=true;
+  // Keep the page title and home button accessible even on the fixed clock
+  // and place map. Ordinary visits to a resource have no lesson attached.
+  if(pathTrip?.dest!==route)pathTrip=null;
+  const pathBack=$('studyPathBack');
+  pathBack.hidden=!pathTrip;
+  if(pathTrip)pathBack.href=routeHash(pathTrip.origin);
   if(tab==='words'){
    if(key==='sample')title='Sample library';
    library.library({example:key==='sample'});
@@ -436,7 +446,7 @@ function mount({study,model,savedWords,restoreBookmarks,openWord,navigate,openCo
   if(!current||document.hidden)return;
   study.refresh();storageFeedback();
   const restored=refreshDeck;refreshDeck=false;
-  if((restored&&current.startsWith('vocab/'))||study.day()!==currentDay || ['today','grammar','words','vocab'].includes(current)||current.startsWith('vocab/list/'))open(current,true);
+  if((restored&&(current.startsWith('vocab/')||current.startsWith('path/')))||study.day()!==currentDay || ['today','grammar','words','vocab'].includes(current)||current.startsWith('vocab/list/'))open(current,true);
  }
  document.addEventListener('visibilitychange',resume);root.addEventListener?.('pageshow',resume);
  root.addEventListener?.('soz-library-restored',resume);

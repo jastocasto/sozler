@@ -1,8 +1,8 @@
 // A single common neighbor is a candidate, not evidence of a typo.
 // All exact dictionary headwords and productive noun/verb forms outrank a correction.
 import * as typedModule from '../typed-azerbaijani.js?v=423b2a054f75365d';
-import {lexicon,englishSpellings} from './lexicon-data.js?v=25f2c129df922163';
-import {lower,knownAzForm,fromAz,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
+import {lexicon,englishSpellings} from './lexicon-data.js?v=07ff8ffccf5c9258';
+import {lower,knownAzForm,fromAz,fromEnglish,english,verbs,nominal,profile,personalNames} from './transfer-lexicon.js?v=822326fba0f30bad';
 const typed=globalThis.SozTypedAzerbaijani||typedModule.default;
 const functionWords={en:'which where would should could these those because always together tomorrow yesterday between already enough their there people friend friends please really before after during never morning evening without anyone anything someone something',az:'çünki həmişə sabah dünən hələ indi sonra əvvəl birlikdə artıq bunlar onlar buradan oradan buraya oraya xahiş təşəkkür zəhmət həqiqətən məktəb axşam səhər ümumiyyətlə məsələn deməli'};
 const indexes={},cache={az:new Map(),en:new Map()};

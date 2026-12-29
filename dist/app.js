@@ -655,6 +655,13 @@ window.SozSiteWords?.holdDefinitions($('meaningCard'),(word,lang)=>{
  }).catch(()=>{});
  $('search').value=word;$('search').focus({preventScroll:true});showSearch();
 });
+// Course forms fill gaps in the general analyser. Deliberately accept only
+// the taught spelling and its plain-keyboard equivalent, never a guessed stem.
+const studyForms=new Map();
+for(const [form,[word,parts,english]] of Object.entries(window.SozFoundations.forms)){
+ const reading={form,word,parts,english};
+ studyForms.set(form,reading);studyForms.set(normalize(form),reading);
+}
 function showSearch(){const query=$('search').value;const result=$('searchResults');result.replaceChildren();result.scrollTop=0;if(!query.trim()){closeSearch();return;}let forms=[];
  const hints=new Map(),readings=new Map();
  if(poemForms){
@@ -684,6 +691,12 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  if(forms.length&&!model.byWord.has(query.trim())){const bases=[...new Set(forms.map(f=>model.resolveWord(f.lemma||f.base)).filter(Boolean))];state.searchItems=[...bases,...state.searchItems.filter(n=>!bases.includes(n))].slice(0,9);}
  const reading=model.byWord.has(query.trim().toLocaleLowerCase('az'))?null:window.WordWeb.chatReading(query);
  const analyses=(morphology?.analyze(reading||query)||[]).filter(a=>a.node),exact=state.searchItems[0]?.lower===query.trim().toLocaleLowerCase('az');
+ const typed=query.trim().normalize('NFC').toLocaleLowerCase('az');
+ const course=!heldEnglish&&studyForms.get(typed),base=course&&model.byWord.get(course.word);
+ if(base&&!analyses.some(a=>a.node===base)){
+  analyses.unshift({kind:'course',node:base,word:course.word,form:course.form,english:course.english,
+   segments:course.parts.split(' + '),parts:[{az:course.parts}]});
+ }
  if(!state.searchItems.length&&!analyses.length&&!forms.length){
   const guess=morphology?.suggestEnding(query,atlasWordFilter);
   if(guess){state.searchItems.push(guess.node);hints.set(guess.node,guess.form);}
@@ -748,6 +761,13 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
   else state.searchItems.push(node);
  }
  if(!atlasWordFilter){
+  // Places are not invented headwords. Keep a real word, name, form or
+  // contextual reading first when the same spelling also names a place.
+  const places=heldEnglish?[]:window.SozAzMap.find(course&&!base?course.word:typed);
+  if(places.length){
+   const keep=exact||exactName||explicit.length||analysisItems.length||readings.size;
+   state.searchItems.splice(keep?1:0,0,...places.map(place=>({place,parts:course?.word===place.name?course.parts:''})));
+  }
   const phrase=window.SozPhraseBook.find(printed);
   if(phrase){
    const top=state.searchItems[0]?.w;
@@ -772,6 +792,13 @@ function showSearch(){const query=$('search').value;const result=$('searchResult
  }
  state.searchIndex=0;result.hidden=false;$('search').setAttribute('aria-expanded','true');
  for(const [i,n]of state.searchItems.entries()){
+  if(n.place){
+   const b=html('button','search-option');b.type='button';b.id='search-option-'+i;b.dataset.place=n.place.name;
+   b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
+   b.append(html('strong','',n.place.name),html('small','preview-az',(n.parts?n.parts+' · ':'')+n.place.kind+' · Azərbaycan xəritəsi'));
+   b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{closeSearch();openStudy('map/'+encodeURIComponent(n.place.key));};
+   result.append(b);continue;
+  }
   if(n.studyPhrase){
    const p=n.studyPhrase,b=html('button','search-option');b.type='button';b.id='search-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===0);
    b.append(html('strong','',p.phrase),html('small','preview-en','İfadə kitabı · '+p.english));
@@ -906,7 +933,7 @@ function mapFromStudy(word,readingPage,readingId){
  const screen=window.SozStudyUI.readRoute(location.hash);
  const deck=screen&&/^vocab\/(?:new|repeat|review|bank\/[0-3])$/u.test(screen);
  const phraseRoute=screen?.startsWith('phrases');
- const game={sentences:'Tərcümə',driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',letters:'Hərflərdən söz',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:screen?.startsWith('forms/change')?'Cümləni dəyiş':'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
+ const game={path:'Dərsə qayıt',map:'Xəritə',sentences:'Tərcümə',driving:'Sürücülük',build:'Cümləni qur',chat:'Söhbəti davam etdir',letters:'Hərflərdən söz',wheel:'Söz halqası',crossword:'Krossvord',pairs:'Söz cütləri',forms:screen?.startsWith('forms/change')?'Cümləni dəyiş':'Formanı seç'}[screen?.split('/')[0]],comparison=screen==='compare',bibleRoute=screen==='bible'||screen?.startsWith('bible/');
  back.hidden=!readingPage&&!deck&&!phraseRoute&&!comparison&&!bibleRoute&&!game;
  if(!back.hidden){
   back.href=window.SozStudyUI.routeHash(readingPage?'read/'+readingPage:screen);

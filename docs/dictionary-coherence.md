@@ -2,9 +2,13 @@
 
 The owner’s current priority is quality across existing tools. No new games are planned. Improve the words, language and interactions already in use. Reuse the existing search box, word card, translator, reader, study views and games.
 
-## Current work
+## Current work · 29 December 2026
 
-The production baseline is `83fb82b612`. This preview continues the dictionary and teaching work from `70c81767cb` and adds no games. It leaves the storage format, sync endpoint, credentials, private-save logic and vocabulary scheduling unchanged. Browser storage is separate on each preview address.
+[Study continuity](study-continuity.md) covers the review branch based on production `34d766a717`. All 10,000 most frequent entries have bilingual definitions and connections. [The ranked review](ranked-review.md) resolved the 1,668 original primary flags with 1,557 comparisons and 111 grammatical interpretations. Alternative senses and original examples remain separate review work. The [frequent verb pass](frequent-verbs.md) reached 250 verbs.
+
+## Earlier work at 83fb82b612
+
+The earlier preview built on `83fb82b612` continued the dictionary and teaching work from `70c81767cb`. It left the storage format, sync endpoint, credentials, private-save logic and vocabulary scheduling unchanged. Browser storage is separate on each preview address.
 
 The first audit listed 127 flagged entries through rank 3,000. The first pass covered 19, the second 54 and this pass the final 54. These are editorial decisions. A draft or hold still requires independent verification.
 
@@ -29,10 +33,10 @@ These checks cover supported phrases, participant changes, questions, negation a
 ## Priorities from here
 
 1. **Keep progress intact every time.** Start at current production and compare pending previews. Run the stable word ID and connection check, the saved-data fixture, offline upgrade, backup, private save and recovery tests. Preserve personal edits, bookmarks, reading place and study records. Use a private preview for review. Publish only after explicit approval.
-2. **Finish meaning verification.** Resolve the eight holds with dated Azerbaijani references where possible. Review the highest-risk proposed readings first. Check meanings, examples, register and noun or verb patterns together. Keep corrections distinct from popularity evidence. For the remaining top 10,000, work in frequency order and review a random sample of apparently good entries for missed errors.
-3. **Make searches reliable across screens.** Expand real spelling and inflection checks for phone keyboards. Compare the ranked suggestions with exact spellings, protect names and dictionary filters, and trace the selected sense through Kainat, Tərcümə, reading and vocabulary study. Preserve the starting screen and text when returning.
-4. **Improve complete translations.** Work through negative sentences, questions, combined clauses, natural messages and paragraphs in both directions. Check dates, pronouns, numbers, omissions and register separately. Use fresh bilingual judgments before reporting comparisons. Keep private examples out of published data and test with synthetic messages.
-5. **Deepen existing study material.** Audit the first 100 verbs, then extend reliable case examples toward 250. Check that phrases, weekly grammar, the book, poetry, cards and existing games agree on meaning. Reassess levels and popularity only when the evidence supports them.
+2. **Verify the next frequency band.** Review the 44 missing bilingual entries through rank 11,000 before moving lower. Look up the intended reading in context and sample related forms after rebuilding. Track uncertain secondary senses and get independent review of teaching examples.
+3. **Connect searches to the right reading.** Extend the 48 phone spelling tests to reading passages and vocabulary. Preserve exact matches and filters. Check ambiguous names, place types and the four simulated deletions below before changing ranks.
+4. **Protect translation quality.** Retain tests for negation, intent, travel, dates, names and long messages in both directions. The automated benchmark goal is paused. Any future comparative claim needs unseen material and independent bilingual judgments.
+5. **Deepen existing lessons.** Check that the 250 frequent verb examples agree with the book, cards and phrases. Prioritize common verbs without contextual examples and unresolved case questions. Use evidence for any new level or popularity claim.
 6. **Keep the interface dependable.** On each pass check phone widths, light and dark modes, return navigation, keyboard use, scrolling, card positions and touch controls. Monitor offline size and avoid redundant deployments. Correct recurring failure patterns before broadening scope.
 
 ## Search checks and next cases
@@ -50,7 +54,7 @@ The expected word comes from the test generator. The first result is sometimes a
 
 On phones, a compact card leaves the selected word visible. Check a long entry such as **yaymaq** at 360 × 780. In both compact and expanded states the card must clear the search controls, keep all five ratings accessible and leave the return link visible. After returning to Tərcümə, reopening Kainat separately should clear the old return link.
 
-## Reproducible checks
+## Checks for the earlier preview
 
 ```sh
 node scripts/check_dictionary_release.cjs 83fb82b612

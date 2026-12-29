@@ -172,3 +172,96 @@ now+=86400000;player.open('review');write(row.row.az);
 assert.equal(focused.lesson(row.key).evidence.recall.unaided,3);
 assert.equal(status(focused).due,0);
 console.log('PASS 50 lessons, 332 exercises, audio fallback, feedback, saved progress, mixed reviews, spelling and dictionary links.');
+// A tap from submitted feedback must preserve the result, score, remaining
+// retries and disabled state. Coming back cannot award an extra answer.
+const pathApp=()=>window.SozStudyUI.createStore(model);
+const {terms}=window.SozStudyPath;
+let linked=0;
+for(const l of lessons)for(const row of l.rows){
+ if(l.beginner){
+  const items=terms(row);assert(items.length,row.az);
+  for(const item of items){
+   assert(item.en,item.text);
+   assert(model.byWord.has(item.word)||window.SozAzMapData.places.some(p=>p.n===item.word),item.text);
+  }
+ }else assert(model.byWord.has(row.anchor)||model.byWord.has(window.SozPhraseBook.find(row.anchor)?.anchor));
+ linked++;
+}
+assert.equal(linked,240);
+assert.equal(model.byWord.get('çay').en,'tea');
+assert(model.byWord.get('çay').bilingualSenses.some(r=>r.id==='river'&&r.en==='river'));
+assert(model.byWord.get('hələlik').bilingualSenses.some(r=>r.id==='farewell'));
+assert.equal(window.SozPhraseBook.find('Hələlik!').sense,'farewell');
+go('#study/path/eat');
+click('.path-bottom>.path-primary');select('I am eating');check();
+assert.equal(find('.path-answer').dataset.outcome,'again');
+assert.match(find('.path-parts').textContent,/iç \+ ir/);
+const journalAtMiss=pathApp().exportJSON(),sameResult=find('.path-answer');
+click('.path-resources>.path-link');
+assert.equal($('mapReaderReturn').hidden,false);
+assert.equal($('mapReaderReturn').getAttribute('href'),'#study/path/eat');
+go('#study/path/eat');
+assert.equal(find('.path-answer'),sameResult);assert.equal(pathApp().exportJSON(),journalAtMiss);
+assert.equal($('mapReaderReturn').hidden,true);next();
+assert.match(find('.path-big').textContent,/yeyirəm/);
+go('#study/path/greet');
+click('.path-bottom>.path-primary');select('good morning');check();
+click('.path-resources>.path-link:last-child');
+assert.match(window.location.hash,/^#study\/phrases/);
+assert.equal($('studyPathBack').hidden,false);
+assert.equal($('studyPathBack').getAttribute('href'),'#study/path/greet');
+go('#study/path/greet');
+assert.equal(find('.path-answer').dataset.outcome,'right');
+assert.equal($('studyPathBack').hidden,true);
+go('#study/phrases');assert.equal($('studyPathBack').hidden,true);
+
+// The most recent attempt wins even for the very first miss, two answers
+// recorded at the same instant and a journal restored from another device.
+const recent=create();
+recent.record({kind:'lesson',key:lessons[0].steps[0].key,channel:'recognize',correct:true});
+recent.record({kind:'lesson',key:aile.steps[0].key,channel:'recognize',correct:false});
+assert.equal(status(recent).next.lesson.id,'aile');
+const imported=create();imported.importJSON(recent.exportJSON());
+assert.equal(status(imported).next.lesson.id,'aile');
+
+// A fresh mount simulates a reload. Save queue keys and assistance, never
+// field contents. A failed daily review can have no more items due today.
+const values=new Map(),tabStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+const reload=study=>mount({host,study,model,onChange(){},navigate(){},tabStorage});
+const interrupted=create();
+let savedRun=reload(interrupted);
+savedRun.open('drinks');
+select('çay');check();next();select('çay');check();next();
+savedRun.close();savedRun=reload(interrupted);savedRun.open('drinks');
+assert.match(find('h2').textContent,/milk/);
+select('süd');check();assert.match(find('.path-nav').textContent,/4 XP/);next();
+assert.match(find('h2').textContent,/water/);assert.match(find('.path-work').textContent,/Try again/);
+select('su');check();next();assert(find('.path-pairs'));
+savedRun.close();
+const repeat=create();
+record(repeat,row);now+=86400000;
+savedRun=reload(repeat);savedRun.open('review');write('invented private text');
+assert(![...values.values()].join('').includes('invented private text'));
+assert.equal(status(repeat).due,0);
+savedRun.close();savedRun=reload(repeat);savedRun.open();
+assert.match(find('.path-review').textContent,/Resume review · 1 left/);
+savedRun.open('review');assert.match(find('.path-work').textContent,/Try again/);
+write(row.row.focus);next();assert.match(find('.path-finish').textContent,/1 tricky question/);
+assert.equal(repeat.lesson(row.key).evidence.recall.unaided,1);
+assert(!values.has('soz-path-run-v1:review'));
+savedRun.close();
+const drafted=create();savedRun=reload(drafted);savedRun.open('aile');
+select('Grandma!');check();next();click('.path-input-area>.path-link');
+find('.path-input').value='Can, nənə';savedRun.close();savedRun.open('aile');
+assert.equal(find('.path-input').value,'Can, nənə');
+savedRun.close();assert(![...values.values()].join('').includes('Can, nənə'));
+drafted.record({kind:'lesson',key:aile.steps[1].key,channel:'recognize',correct:true});
+savedRun.open('aile');assert(find('.path-blank-line'),'newer journal invalidates stale draft');
+savedRun.close();
+values.set('soz-path-run-v1:drinks','{"steps":[null],"todo":[null],"missed":[],"start":1}');
+reload(interrupted).open('drinks');assert(find('.path-pairs'),'invalid checkpoint falls back to saved answers');
+const denied={getItem(){throw Error();},setItem(){throw Error();},removeItem(){throw Error();}};
+const limited=mount({host,study:create(),model,tabStorage:denied,onChange(){},navigate(){}});
+limited.open('drinks');select('su');check();next();limited.close();limited.open('drinks');
+assert.match(find('h2').textContent,/tea/);
+console.log('PASS all 240 lesson rows linked, exact lesson returns, interrupted retries, same-day resume, stale data and denied storage.');

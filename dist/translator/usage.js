@@ -4,7 +4,7 @@ import '../time-language.js?v=5a9d77413a113ee0';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import '../reading-matches.js?v=5e16978f33ef6149';
 import * as caseModule from '../case-sentences.js?v=043052cd04db7034';
-import {examples} from './usage-data.js?v=71a4f6759d95a7f1';
+import {examples} from './usage-data.js?v=68b7c9ae23f4f0ef';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const initial=(s,lang)=>s[0].toLocaleUpperCase(lang)+s.slice(1);
 const enKey=s=>s.toLowerCase().replaceAll('’',"'").replace(/^i'm /u,'i am ').replace(/^(we|they|you)'re /u,'$1 are ');
@@ -114,7 +114,13 @@ export function usage(body,lang,end,azKey){
   const common=globalThis.SozReadingMatches.translate(body,lang,end);
   if(common)return common;
  }
- if(item)return {...item,az:item.az+end,en:item.en+end};
+ if(item){
+  // A quoted sentence may already include its full stop inside the closing
+  // quotation mark. Keep it there and restore it on the reverse translation.
+  const ending=end||body.match(/([.!?…]+)[”»"]$/u)?.[1]||'';
+  const finish=s=>/[.!?…][”»"]$/u.test(s)?s:s+ending;
+  return {...item,az:finish(item.az),en:finish(item.en)};
+ }
  return globalThis.SozReadingMatches.translate(body,lang,end)||
   globalThis.SozReadingMatches.phraseMatch(body,lang,end,true);
 }

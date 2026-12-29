@@ -3,7 +3,7 @@
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../reading-matches.js?v=5e16978f33ef6149';
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
-import {verbs,initial} from './transfer-lexicon.js?v=eecd3bd398d7ff0c';
+import {verbs,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
 const {azKey}=globalThis.SozReadingMatches;
 const {hourForm,months,weekdays,numberWords}=globalThis.SozTimeLanguage;
 const join=(...items)=>items.filter(Boolean).join(' ');

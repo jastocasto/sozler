@@ -174,3 +174,14 @@
  #studyPath .path-stats span { font-size:.76rem; }
  #studyPath .path-choices { gap:6px; margin-top:10px; }
 }
+#studyPath .path-resources>.path-parts,#studyPath .path-terms { width:100%; }
+#studyPath .path-parts { font-size:.92rem; color:var(--app-muted); }
+#studyPath .path-resources>.path-parts { text-align:center; padding-top:10px; }
+#studyPath .path-terms summary { text-align:center; cursor:pointer; color:var(--path-ink); font-size:.9rem; line-height:44px; font-weight:650; }
+#studyPath .path-terms .path-term {
+ display:flex; align-items:center; justify-content:space-between; gap:8px;
+ width:100%; text-align:start; padding:8px 0; border-top:1px solid var(--path-stroke);
+}
+#studyPath .path-term>span:first-child { display:grid; gap:2px; }
+#studyPath .path-term .path-sub { margin:0; }
+#studyPath .path-term .path-destination { color:var(--path-ink); font-weight:650; font-size:.88rem; text-align:end; }

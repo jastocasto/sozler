@@ -215,6 +215,12 @@ function applyRating(item, event, day, stats, awaitingRecall = false) {
 
 function applyAnswer(item, event, day, stats, schedule = true) {
   if (!item.last) (event.kind === 'lesson' ? stats.firstLessons : stats.firstWords).add(event.key);
+  // Derived when replaying the existing journal. Calendar dates alone cannot
+  // tell which of two unfinished lessons the learner practiced most recently.
+  if(event.kind==='lesson'){
+    item.lastAnswerAt=event.at;
+    item.lastAnswerOrder=event.order;
+  }
   item.last = day;
   stats.attempts++;
   if (event.correct) stats.correct++;

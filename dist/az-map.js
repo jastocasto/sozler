@@ -19,6 +19,14 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function svg(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
 function button(text,cls,action,label){const b=el('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',action);return b;}
 
+// Keep the existing name-only links working. A town and a lake can have
+// the same name, so disambiguate links from Kainat when needed.
+function find(text){
+ const key=text.toLocaleLowerCase('az');
+ const choices=(root.SozAzMapData?.places||[]).filter(p=>p.n.toLocaleLowerCase('az')===key||fold(p.n)===key);
+ return choices.map(({n,k})=>({name:n,kind:KINDS[k],key:choices.length>1?n+'~'+k:n}));
+}
+
 function mount({host,openWord}){
  const data=root.SozAzMapData;
  if(!data){host.replaceChildren(el('p','az-map-status','Xəritə yüklənmədi. Səhifəni yeniləyin.'));return {open(){},close(){}};}
@@ -207,7 +215,7 @@ function mount({host,openWord}){
   card.replaceChildren(...parts);card.hidden=false;card.scrollTop=0;
   requestAnimationFrame(()=>{
    resize();
-   if(focus){view.z=Math.max(view.z,p.k==='village'?4:3);view.x=p.x;view.y=p.y;}
+   if(focus){view.z=p.k==='region'?3:Math.max(view.z,p.k==='village'?4:3);view.x=p.x;view.y=p.y;}
    else{ // keep the chosen place in view above the card
     const [sx,sy]=[(p.x-view.x)*pxPerUnit()+size.w/2,(p.y-view.y)*pxPerUnit()+size.h/2];
     if(sx<20||sy<20||sx>size.w-20||sy>size.h-20){view.x=p.x;view.y=p.y;}
@@ -261,10 +269,19 @@ function mount({host,openWord}){
  return {
   open(key){
    observer?.observe?.(viewport);resize();draw(true);
-   if(key){let name='';try{name=decodeURIComponent(key);}catch{}const i=places.findIndex(p=>p.n===name);if(i>=0)select(i,true);}
+   if(key){
+    let decoded='';try{decoded=decodeURIComponent(key);}catch{}
+    const [name,kind]=decoded.split('~');
+    const i=places.findIndex(p=>p.n===name&&(!kind||p.k===kind));
+    if(i>=0){
+     if(filter!=='all'&&GROUP[places[i].k]!==filter){filter='all';syncChips();}
+     input.value='';results.hidden=true;
+     select(i,true);
+    }
+   }
   },
   close(){observer?.disconnect?.();results.hidden=true;}
  };
 }
-root.SozAzMap={mount};
+root.SozAzMap={mount,find};
 })(typeof window!=='undefined'?window:globalThis);

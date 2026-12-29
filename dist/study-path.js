@@ -59,6 +59,7 @@ for(const [index,[id,title,aim,note,anchor,lines,say,sample]] of units.entries()
   [['meaning',0],['build',1],...[0,2,1,3].map(i=>['write',i])]);
 }
 const keys=lessons.flatMap(l=>l.steps.map(s=>s.key));
+const byKey=new Map(lessons.flatMap(l=>l.steps.map(s=>[s.key,s])));
 const channel=s=>s.mode==='write'||(s.lesson.beginner&&s.mode==='build')?'recall':'recognize';
 // Revisit a trio together and a sentence separately, instead of scheduling
 // three more recognition questions for every completed lesson.
@@ -69,9 +70,12 @@ function status(study){
  let xp=0;
  for(const lesson of lessons){
   const pending=[];
-  let last='';
+  let last='',at=-1,order=-1;
   for(const step of lesson.steps){
-   const e=evidence(study,step);
+   const record=study.lesson(step.key),e=record?.evidence[channel(step)];
+   if(record?.lastAnswerAt>at||record?.lastAnswerAt===at&&record.lastAnswerOrder>order){
+    at=record.lastAnswerAt;order=record.lastAnswerOrder;
+   }
    if(e){
     xp+=e.correct*2;
     if(e.last>last)last=e.last;
@@ -79,10 +83,10 @@ function status(study){
    if(!e?.correct)pending.push(step);
    else if(spaced(step)&&e.due&&e.due<=day)due.push({step,e});
   }
-  progress.push({lesson,pending,last,done:lesson.steps.length-pending.length});
+  progress.push({lesson,pending,last,at,order,done:lesson.steps.length-pending.length});
  }
  const finished=progress.filter(x=>!x.pending.length).length;
- const next=progress.filter(x=>x.done&&x.pending.length).sort((a,b)=>b.last.localeCompare(a.last))[0]||progress.find(x=>x.pending.length);
+ const next=progress.filter(x=>x.last&&x.pending.length).sort((a,b)=>b.at-a.at||b.order-a.order||b.last.localeCompare(a.last))[0]||progress.find(x=>x.pending.length);
  due.sort((a,b)=>Number(a.e.lastCorrect)-Number(b.e.lastCorrect)||a.e.due.localeCompare(b.e.due)||a.e.unaidedDays-b.e.unaidedDays);
  // Interleave topics without moving a failed recall behind a successful one.
  const review=[];
@@ -127,10 +131,71 @@ const glosses=new Map([['və','and'],['leyladır','is Leyla']]);
 for(const l of lessons)if(l.beginner&&!l.checkpoint){
  for(const r of l.rows.slice(0,3))glosses.set(r.az.toLocaleLowerCase('az'),r.en);
 }
-function mount({host,study,model,openWord,navigate,onChange}){
+// Look up only the chunks taught in the beginner course. In particular do
+// not guess by stripping a suffix off an arbitrary word or split a greeting.
+function terms(row){
+ const tokens=row.az.match(/\p{L}+/gu)||[],items=[];
+ for(let i=0;i<tokens.length;i++){
+  const pair=tokens.slice(i,i+2).join(' ').toLocaleLowerCase('az');
+  const joined=i+1<tokens.length&&['sağ ol','sabahınız xeyir','zəhmət olmasa'].includes(pair);
+  const text=joined?tokens[i]+' '+tokens[++i]:tokens[i];
+  const key=text.toLocaleLowerCase('az');
+  const [word,parts,en]=root.SozFoundations.forms[key]||[key,'',glosses.get(key)];
+  if(!items.some(x=>x.key===key))items.push({key,word,parts,text,en});
+ }
+ return items;
+}
+function mount({host,study,model,openWord,navigate,explore=navigate,tabStorage,onChange}){
  const doc=host.ownerDocument;
  host.lang='en';
- let session=null,audio=null,speech=null;
+ let session=null,audio=null,speech=null,suspended=null;
+ // The journal is authoritative. A temporary tab checkpoint remembers only
+ // the queue and help used, never a learner's text, a rating or an event.
+ // Keep the current DOM in memory for an exact round trip to a word card.
+ const cache=new Map(),prefix='soz-path-run-v1:';
+ function stamp(steps){
+  return JSON.stringify([study.day(),...steps.map(step=>{
+   const {key}=step;
+   const item=study.lesson(key);
+   return [key,item?.lastAnswerAt,item?.lastAnswerOrder,item?.evidence[channel(step)].attempts];
+  })]);
+ }
+ function remember(run){
+  const id=run.id,keys=steps=>steps.map(s=>s.key);
+  run.stamp=stamp(run.steps);
+  const data={stamp:run.stamp,steps:keys(run.steps),todo:keys(run.todo),
+   missed:[...run.retries],start:run.start,helped:run.helped};
+  cache.set(id,data);
+  try{tabStorage?.setItem(prefix+id,JSON.stringify(data));}catch{}
+ }
+ function discard(id){
+  cache.delete(id);
+  if(suspended?.run.id===id)suspended=null;
+  try{tabStorage?.removeItem(prefix+id);}catch{}
+ }
+ function checkpoint(id){
+  let data=cache.get(id);
+  try{data??=JSON.parse(tabStorage?.getItem(prefix+id)||'null');}catch{return;}
+  if(!data)return;
+  const {steps,todo,missed,start,helped}=data,review=id==='review';
+  const unique=list=>Array.isArray(list)&&list.length<=7&&list.length===new Set(list).size;
+  if(!unique(steps)||!steps.length||!unique(todo)||!unique(missed)||
+    !Number.isInteger(start)||start<todo.length||start>steps.length||
+    ![...todo,...missed].every(k=>steps.includes(k)))return discard(id);
+  const entries=steps.map(k=>byKey.get(k));
+  if(!entries.every(s=>s&&(review?spaced(s):s.lesson.id===id))||
+    (review?steps.length>6:steps.length!==entries[0].lesson.steps.length)||
+    stamp(entries)!==data.stamp)return discard(id);
+  return {id,review,lesson:review?null:entries[0].lesson,steps:entries,total:steps.length,start,
+   todo:todo.map(k=>byKey.get(k)),retries:new Set(missed),earned:2*(start-todo.length),helped:helped===true,stamp:data.stamp};
+ }
+ function reviewLink(data){
+  const left=checkpoint('review')?.todo.length;
+  // Leaving on the final feedback already cleared the due items. A later
+  // review button should start the next batch, not reopen that last result.
+  if(left===0)discard('review');
+  return left?'Resume review · '+left+' left':data.due?'Review · '+data.review.length+' questions':'';
+ }
  function el(tag,cls,text){
   const n=doc.createElement(tag);n.className=cls;
   if(text!==undefined)n.textContent=text;
@@ -195,9 +260,10 @@ function mount({host,study,model,openWord,navigate,onChange}){
  }
  function home(){
   const {next,finished,due}=status(study);
+  const left=checkpoint('review')?.todo.length;
   const card=button('','path-home g2-surface',()=>go()),title=el('span','path-home-text');
-  title.append(el('strong','','Öyrənmə yolu'),el('span','',due?due+' to review · '+finished+'/'+lessons.length+' lessons':
-   next?(next.done?'Continue':'Unit '+(next.lesson.chapter+1))+' · '+next.lesson.title:'All lessons complete'));
+  title.append(el('strong','','Öyrənmə yolu'),el('span','',left?'Resume review · '+left+' left':due?due+' to review · '+finished+'/'+lessons.length+' lessons':
+   next?(next.last?'Continue':'Unit '+(next.lesson.chapter+1))+' · '+next.lesson.title:'All lessons complete'));
   card.append(graphic('book'),title,graphic('next'));return card;
  }
  function practiceDays(){
@@ -259,8 +325,10 @@ function mount({host,study,model,openWord,navigate,onChange}){
    svg.append(curve);
   }
   track.append(svg);
-  for(const [j,{lesson,done,pending}] of rows.entries()){
-   const current=j===active,finished=!pending.length,locked=!current&&!finished&&!done;
+  for(const [j,{lesson,done,pending,last}] of rows.entries()){
+   const current=j===active,finished=!pending.length,locked=!current&&!finished&&!last;
+   const saved=checkpoint(lesson.id);
+   if(saved&&!saved.todo.length)discard(lesson.id);
    const b=button('','path-stop',()=>go(lesson.id));
    b.style.setProperty('--stop',points[j]+'%');
    b.disabled=locked;
@@ -269,7 +337,8 @@ function mount({host,study,model,openWord,navigate,onChange}){
    const disc=el('span','path-disc'),label=el('span','path-stop-label');
    disc.append(graphic(finished?'done':locked?'lock':lesson.checkpoint?'finish':j===0?'star':'book'));
    label.append(el('strong','',lesson.title));
-   const detail=finished?'Practice again':locked?'Lesson '+(j+1):done?'Resume · '+done+'/'+lesson.steps.length:'Start lesson';
+   const detail=saved?.todo.length&&(last||saved.helped)?'Resume · '+(saved.total-saved.todo.length)+'/'+saved.total:
+    finished?'Practice again':locked?'Lesson '+(j+1):last?'Resume · '+done+'/'+lesson.steps.length:'Start lesson';
    const cue=el('span','path-action',detail);
    if(current)cue.append(graphic('next'));
    label.append(cue);b.append(disc,label);track.append(b);
@@ -277,7 +346,8 @@ function mount({host,study,model,openWord,navigate,onChange}){
   const controls=el('div','path-line path-pager');
   controls.append(link('All units',()=>go('units')));
   if(i+1<chapters.length)controls.append(link('Next unit →',()=>back(i+1)));
-  const review=data.due?button('Review · '+data.review.length+' questions →','path-review g2-surface',()=>go('review')):null;
+  const label=reviewLink(data);
+  const review=label?button(label+' →','path-review g2-surface',()=>go('review')):null;
   paint(stats(data.xp),header,...(review?[review]:[]),track,controls);
  }
  function guide(i){
@@ -292,14 +362,35 @@ function mount({host,study,model,openWord,navigate,onChange}){
   }
   box.append(primary('Back to unit',()=>back(i)));paint(box);
  }
- function resources(row,l){
+ function lookup({word}){
+  const phrase=root.SozPhraseBook.find(word);
+  const node=model.byWord.get(word)||model.byWord.get(phrase?.anchor);
+  if(node)return {label:'Kainat · '+node.w,visit:()=>openWord(node.w,null,phrase?.anchor===node.w?phrase.sense:null)};
+  if(word==='Bakı')return {label:'Xəritə · Bakı',visit:()=>explore('map/'+encodeURIComponent(word))};
+ }
+ function resources(row,l,match=false){
   const links=el('div','path-resources');
-  const anchor=row.anchor,phrase=root.SozPhraseBook.find(anchor);
-  const word=model.byWord.get(anchor)||model.byWord.get(phrase?.anchor);
-  if(word)links.append(link('Kainat · '+word.w,()=>openWord(word.w)));
-  if(phrase)links.append(link('Phrasebook',()=>navigate('phrases/'+encodeURIComponent(phrase.phrase))));
-  if(l.id==='vaxt')links.append(link('Clock',()=>navigate('time')));
-  if(l.chapter===offset+4)links.append(link('Long sentences',()=>navigate('long')));
+  const items=match?l.rows.slice(0,3).flatMap(terms):l.beginner?terms(row):[{word:row.anchor}];
+  if(items.length===1){
+   const item=items[0],target=lookup(item),phrase=root.SozPhraseBook.find(item.word);
+   if(item.parts)links.append(az(item.parts,'path-parts'));
+   if(target)links.append(link(target.label,target.visit));
+   if(phrase)links.append(link('Phrasebook',()=>explore('phrases/'+encodeURIComponent(phrase.phrase))));
+  }else{
+   const box=el('details','path-terms');
+   box.append(el('summary','',match?'Explore the words':'See how it’s built'));
+   for(const item of items){
+    const target=lookup(item);
+    if(!target)continue;
+    const b=button('','path-term',target.visit),label=el('span','');
+    label.append(az(item.text),el('span','path-sub',item.en));
+    if(item.parts)label.append(az(item.parts,'path-parts'));
+    b.append(label,az(target.label,'path-destination'));box.append(b);
+   }
+   links.append(box);
+  }
+  if(l.id==='vaxt')links.append(link('Clock',()=>explore('time')));
+  if(l.chapter===offset+4)links.append(link('Long sentences',()=>explore('long')));
   return links;
  }
  function open(id){
@@ -309,10 +400,25 @@ function mount({host,study,model,openWord,navigate,onChange}){
   const unit=chapters.findIndex(c=>'unit-'+c.slug===id||'guide-'+c.slug===id);
   if(unit>=0)return id.startsWith('guide-')?guide(unit):overview(unit);
   const data=status(study),review=id==='review',item=data.progress.find(x=>x.lesson.id===id);
-  if(!item&&(!review||!data.review.length))return overview();
-  const todo=review?data.review:item.pending.length?item.pending.slice():item.lesson.steps.slice();
-  session={review,lesson:item?.lesson,todo,total:review?todo.length:item.lesson.steps.length,
-   retries:new Set(),errors:new Set(),earned:0};
+  if(!item&&!review)return overview();
+  const saved=checkpoint(id);
+  if(saved&&suspended?.run.id===id&&suspended.run.stamp===saved.stamp){
+   const {run,shell,scroll}=suspended;
+   suspended=null;session=run;host.replaceChildren(shell);
+   root.requestAnimationFrame?.(()=>{
+    if(shell.isConnected&&session===run)doc.getElementById('studyPage').scrollTop=scroll;
+   });
+   return;
+  }
+  if(!saved&&review&&!data.review.length)return overview();
+  if(saved)session=saved;
+  else{
+   const steps=review?data.review:item.lesson.steps;
+   const todo=(!review&&item.pending.length?item.pending:steps).slice();
+   session={id,review,lesson:item?.lesson,steps,todo,total:steps.length,start:todo.length,
+    retries:new Set(),helped:false,earned:0};
+   remember(session);
+  }
   exercise();
  }
  function exercise(){
@@ -334,7 +440,10 @@ function mount({host,study,model,openWord,navigate,onChange}){
     mode==='picture'||mode==='discover'?'New '+(row.az.includes(' ')?'phrase':'word'):l.title;
   const heading=el('h2','path-prompt');
   card.append(el('span','path-eyebrow',type),heading);
-  let submitted=false,helped=false,verify,auto;
+  let submitted=false,verify,auto;
+  function support(){
+   if(!run.helped&&!submitted&&session===run){run.helped=true;remember(run);}
+  }
   const check=primary('Check',()=>{if(!check.disabled&&verify)verify();});check.disabled=true;
   bottom.append(check);
   if(mode==='write'||mode==='build'||mode==='english'){
@@ -343,13 +452,14 @@ function mount({host,study,model,openWord,navigate,onChange}){
   function answer(correct,shown=false,value=''){
    if(submitted||session!==run)return;
    submitted=true;stop();
-   const supported=shown||helped||run.retries.has(step.key)||(previous?.last===study.day()&&previous.lastCorrect===false);
+   const supported=shown||run.helped||run.retries.has(step.key)||(previous?.last===study.day()&&previous.lastCorrect===false);
    study.record({kind:'lesson',key:step.key,channel:channel(step),correct,condition:supported?'supported':'independent'});
    onChange();run.todo.shift();
    if(!correct){
-    run.retries.add(step.key);run.errors.add(step.key);
+    run.retries.add(step.key);
     run.todo.splice(Math.min(2,run.todo.length),0,step);
    }else run.earned+=2;
+   run.helped=false;remember(run);
    nav.querySelector('.path-progress').replaceWith(progress(run.total-run.todo.length,run.total));
    nav.lastElementChild.textContent=run.earned+' XP';
    card.inert=true;card.setAttribute('inert','');
@@ -370,9 +480,11 @@ function mount({host,study,model,openWord,navigate,onChange}){
     if(!correct||mode==='picture'||mode==='discover'||mode==='hear')result.append(el('p','path-note',row.tip||l.note));
    }
    if(!correct)result.append(el('p','path-sub','This question will come back.'));
-   const proceed=primary(run.todo.length?'Continue':'Finish lesson',exercise);
+   const proceed=primary(run.todo.length?'Continue':'Finish lesson',()=>{
+    if(session===run&&result.isConnected)exercise();
+   });
    result.append(proceed);
-   if(mode!=='match')result.append(resources(row,l));
+   result.append(resources(row,l,mode==='match'));
    bottom.replaceChildren(result);bottom.classList.add('is-answered');
    proceed.focus({preventScroll:true});
    if(typeof root.requestAnimationFrame==='function')root.requestAnimationFrame(()=>{
@@ -383,7 +495,7 @@ function mount({host,study,model,openWord,navigate,onChange}){
   }
   function hint(text,content,host=card){
    const b=link(text,()=>{
-    helped=true;
+    support();
     const note=el('p','path-note path-hint',content);
     note.setAttribute('role','status');b.replaceWith(note);
    });b.classList.add('path-hint-link');host.append(b);
@@ -473,7 +585,7 @@ function mount({host,study,model,openWord,navigate,onChange}){
       count++;message.textContent=r.az+' · '+r.en;
       if(count===3)check.disabled=false;
      }else{
-      helped=true;message.textContent='Those don’t match. Try another pair.';
+      support();message.textContent='Those don’t match. Try another pair.';
      }
     });
     btn.setAttribute('aria-pressed','false');
@@ -499,7 +611,7 @@ function mount({host,study,model,openWord,navigate,onChange}){
       const show=b.getAttribute('aria-expanded')!=='true';
       for(const other of sentence.querySelectorAll('button'))other.setAttribute('aria-expanded','false');
       note.textContent=show?term+' · '+definition:'';
-      if(show){helped=true;b.setAttribute('aria-expanded','true');play(key);}
+      if(show){support();b.setAttribute('aria-expanded','true');play(key);}
      });
      b.setAttribute('aria-expanded','false');sentence.append(b);
     }
@@ -535,9 +647,9 @@ function mount({host,study,model,openWord,navigate,onChange}){
     }
     controls.append(letters);
     if(whole&&mode==='write'){
-     const help=link('Show part of the sentence',()=>{helped=true;typing(false);});
+     const help=link('Show part of the sentence',()=>{support();typing(false);});
      help.classList.add('path-scaffold');controls.append(help);
-    }else if(mode==='build')controls.append(link('Use word bank',()=>{if(strong)helped=true;bank();}));
+    }else if(mode==='build')controls.append(link('Use word bank',()=>{if(strong)support();bank();}));
    }
    function bank(){
     controls.replaceChildren();check.disabled=true;
@@ -579,6 +691,7 @@ function mount({host,study,model,openWord,navigate,onChange}){
   shell.append(nav,card,bottom);paint(shell);auto?.();
  }
  function complete(run){
+  discard(run.id);session=null;
   const l=run.lesson,card=el('div','path-card path-finish g2-surface');
   const data=status(study);
   const next=l?data.progress.slice(l.index+1).find(x=>x.pending.length)||data.next:data.next;
@@ -591,7 +704,7 @@ function mount({host,study,model,openWord,navigate,onChange}){
   }
   card.append(graphic('star'),el('h2','',run.review?'Review complete!':l.checkpoint?'Unit complete!':'Lesson complete!'),
    el('p','path-result-points','+'+run.earned+' XP · '+run.total+' / '+run.total+' steps'),
-   el('p','path-sub',run.errors.size?'You worked through '+run.errors.size+' tricky question'+(run.errors.size===1?'':'s')+'.':'Afərin! Well done.'),week);
+   el('p','path-sub',run.retries.size?'You worked through '+run.retries.size+' tricky question'+(run.retries.size===1?'':'s')+'.':'Afərin! Well done.'),week);
   if(l){
    const prompt=el('div','path-transfer'),example=el('details','');
    const sample=l.sample||l.rows[4].az;
@@ -599,12 +712,16 @@ function mount({host,study,model,openWord,navigate,onChange}){
    example.append(el('summary','path-link','See an example'),az(sample),listen(sample));
    prompt.append(example);card.append(prompt);
   }
-  if(data.review.length)card.append(primary('Review · '+data.review.length+' questions',()=>{if(run.review)open('review');else go('review');}));
-  if(next)card.append((data.review.length?link:primary)('Next · '+next.lesson.title,()=>go(next.lesson.id)));
+  const label=reviewLink(data);
+  if(label)card.append(primary(label,()=>{if(run.review)open('review');else go('review');}));
+  if(next)card.append((label?link:primary)('Next · '+next.lesson.title,()=>go(next.lesson.id)));
   card.append(link('Back to path',()=>l?back(l.chapter):go()));
   paint(card);
  }
- return {home,open,close(){session=null;stop();host.replaceChildren();}};
+ return {home,open,close(){
+  if(session)suspended={run:session,shell:host.firstElementChild,scroll:doc.getElementById('studyPage').scrollTop};
+  session=null;stop();host.replaceChildren();
+ }};
 }
-root.SozStudyPath={chapters,lessons,keys,status,accepts,mount};
+root.SozStudyPath={chapters,lessons,keys,status,terms,accepts,mount};
 })(window);
