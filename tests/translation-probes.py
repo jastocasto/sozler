@@ -26,6 +26,22 @@ class ProbeTests(unittest.TestCase):
             test.write_text("".join(f"aze_Latn\teng\t{a}\t{b}\n" for a, b in rows), encoding="utf-8")
             self.assertEqual(probes.modals(dev, test), [["modals", *rows[4]]])
 
+    def test_case_probe_excludes_previous_groups_and_duplicate_targets(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dev, test = Path(folder) / "dev", Path(folder) / "test"
+            dev.write_text("aze_Latn\teng\tKim gəldi?\tWho came?\n", encoding="utf-8")
+            rows = [
+                ("Kim buraya gəldi?", "Who came!"),
+                ("Kim dedi?", "Who said it?"),
+                ("Dünən kim getdi?", "Who left yesterday?"),
+                ("Kim gələ bilər?", "Who can come?"),
+                ("Kimə kömək etdin?", "Who did you help?"),
+                ("Sən kimə kömək etdin?", "Who did you help?"),
+                ("Kitabım var.", "I have a book."),
+            ]
+            test.write_text("".join(f"aze_Latn\teng\t{a}\t{b}\n" for a, b in rows), encoding="utf-8")
+            self.assertEqual(probes.cases(dev, test), [["cases", *rows[4]]])
+
     def test_unpinned_questions_rejected_before_comparison(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "questions.jsonl"

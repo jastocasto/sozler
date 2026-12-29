@@ -158,15 +158,9 @@ def target_words(text, target):
     return re.findall(r"[^\W\d_]+", value.casefold())
 
 
-def candidate_gaps(rows, lang):
-    """Estimate the ceiling on exact word recovery using alternate decoder choices."""
+def single_choices(rows, lang):
+    """One model call, with the chosen string reaching the screen unchanged."""
     validate(rows, lang)
-    target = "en" if lang == "az" else "az"
-
-    def counts(text):
-        return Counter(w for w in target_words(text, target) if len(w) >= 5)
-
-    groups = expected = missing = reachable = affected = 0
     for row in rows:
         calls = row.get("calls", [])
         if len(calls) != 1:
@@ -177,6 +171,52 @@ def candidate_gaps(rows, lang):
             raise ValueError("Invalid candidate index")
         if options[best] != row["output"]:
             continue
+        yield row, options
+
+
+def choice_headroom(rows, lang):
+    """Compare whole alternatives on development only. Never export per-passage picks."""
+    metric = CHRF(word_order=2)
+    shown = [r["output"] for r in rows]
+    refs = [r["reference"] for r in rows]
+    results = {n: shown.copy() for n in (1, 3, 8)}
+    groups = improved = substantial = 0
+    for row, options in single_choices(rows, lang):
+        groups += 1
+        i = row["i"]
+        # Keep the displayed answer in every pool. This measures the
+        # opportunity for a second pass with no new model calls.
+        current = score = metric.sentence_score(shown[i], [refs[i]]).score
+        choice = shown[i]
+        for j in range(8):
+            if j < len(options) and options[j] != shown[i]:
+                alt = metric.sentence_score(options[j], [refs[i]]).score
+                if alt > score:
+                    choice, score = options[j], alt
+            if j + 1 in results:
+                results[j + 1][i] = choice
+        improved += score > current
+        substantial += score - current >= 5
+    if not groups:
+        raise ValueError("Expected development logs with displayed decoder choices")
+
+    def corpus(outputs):
+        return round(metric.corpus_score(outputs, [refs]).score, 3)
+
+    return dict(source=lang, passages=len(rows), groups=groups, improved=improved,
+                gained_five=substantial, displayed=corpus(shown),
+                with_reference={n: corpus(outputs) for n, outputs in results.items()})
+
+
+def candidate_gaps(rows, lang):
+    """Estimate the ceiling on exact word recovery using alternate decoder choices."""
+    target = "en" if lang == "az" else "az"
+
+    def counts(text):
+        return Counter(w for w in target_words(text, target) if len(w) >= 5)
+
+    groups = expected = missing = reachable = affected = 0
+    for row, options in single_choices(rows, lang):
         groups += 1
         gold, chosen = counts(row["reference"]), counts(row["output"])
         # Take a maximum, never a sum. A word appearing once in each of
@@ -264,12 +304,13 @@ def main():
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--word-gaps", action="store_true", help="Count word and adjacent-pair overlap on development only")
     parser.add_argument("--candidate-gaps", action="store_true", help="Compare logged decoder options on development only")
+    parser.add_argument("--choice-headroom", action="store_true", help="Score reference-assisted whole choices on development only")
     parser.add_argument("--inflection-gaps", action="store_true", help="Compare unique dictionary heads on development only")
     args = parser.parse_args()
     if args.capture:
         if not args.origin or args.log.exists() or args.log.resolve().is_relative_to(ROOT):
             parser.error("Supply a local origin and a new log path outside the project")
-        rows = capture(args.capture, args.source, args.origin, args.chromium, args.candidate_gaps)
+        rows = capture(args.capture, args.source, args.origin, args.chromium, args.candidate_gaps or args.choice_headroom)
         validate(rows, args.source)
         with args.log.open("x", encoding="utf-8") as log:
             for row in rows:
@@ -281,6 +322,9 @@ def main():
         return
     if args.candidate_gaps:
         print(json.dumps(candidate_gaps(rows, args.source)))
+        return
+    if args.choice_headroom:
+        print(json.dumps(choice_headroom(rows, args.source)))
         return
     if args.word_gaps:
         print(json.dumps(word_gaps(rows, args.source)))

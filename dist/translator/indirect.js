@@ -1,3 +1,4 @@
+import {embeddedCaseAz,embeddedCaseEn} from './case-questions.js?v=7081aee83970449e';
 // Indirect reports have two independent subjects. The reporting verb
 // identifies the speaker, a dative can identify the listener, and a finite
 // ending or a possessed clause identifies the person doing the action.
@@ -18,10 +19,10 @@ const states=[
 const reports=[
  ['de','say','said','past'],['bil','know','knew','past_continuous'],
  ['düşün','think','thought','past_continuous'],['başa düş','understand','understood','past'],
- ['anla','understand','understood','past']
+ ['anla','understand','understood','past'],['xatırla','remember','remembered','past']
 ];
 const understands=stem=>stem==='başa düş'||stem==='anla';
-const takesQuestion=stem=>stem==='bil'||understands(stem);
+const takesQuestion=stem=>stem==='bil'||stem==='xatırla'||understands(stem);
 const verbsByEnding=new Map();
 for(const [stem,,,past] of reports){
  for(let p=0;p<6;p++)for(const tense of ['present',past])for(const neg of [false,true]){
@@ -207,7 +208,9 @@ function fromEnglish(body,question){
  if(link!=='that'&&!takesQuestion(stem))return;
  if(understands(stem)&&!['what','who','why','where','when'].includes(link))return;
  const owned=link!=='that'||/\b(?:had|has|have) already /u.test(words.join(' '));
- const clause=enBody(words,body,v,link==='if'?'whether':link);
+ const related=(link==='who'||link==='what')&&embeddedCaseEn(words,link,body,v);
+ if(stem==='xatırla'&&!related)return;
+ const clause=related||enBody(words,body,v,link==='if'?'whether':link);
  if(!clause)return;
  const speaker=who.az==='o'&&(listener||owned)?'o,':who.az;
  const said=main+(aux?'m'+verbs.harmony(main).I:'');
@@ -399,7 +402,9 @@ function fromAz(body,question){
  const timeFirst=content[0]&&times.some(([a])=>azKey(a)===azKey(content[0]));
  const owner=!timeFirst&&azPerson(content[0],owned?'gen':'az');
  if(owner)content.shift();
- const nested=azBody(content,owner,v,owned);
+ const related=owned&&takesQuestion(v.stem)&&embeddedCaseAz(content,owner,v.past);
+ if(v.stem==='xatırla'&&!related)return;
+ const nested=related||azBody(content,owner,v,owned);
  if(!nested)return;
  const speaker=join(now&&'indi',who?.az,listener?.dat);
  return {text:join(now&&'now',main,nested.en),question:v.question,
@@ -410,7 +415,7 @@ export function indirect(raw,lang){
  const end=raw.match(/[.!?]$/u)?.[0]||'';
  const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
  if(!body||!body.includes(' '))return;
- if(lang==='en'&&!/\b(?:say|says|said|tell|tells|told|know|knows|knew|think|thinks|thought|understands?|understood) /iu.test(body))return;
+ if(lang==='en'&&!/\b(?:say|says|said|tell|tells|told|know|knows|knew|remember(?:ed|s)?|think|thinks|thought|understands?|understood) /iu.test(body))return;
  const reading=lang==='en'?fromEnglish(body,end==='?'):fromAz(body,end==='?');
  if(!reading)return;
  const target=lang==='en'?'az':'en';

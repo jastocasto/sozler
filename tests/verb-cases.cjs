@@ -13,6 +13,10 @@ for (const [word, frame] of [
  ['yazdırmaq','acc+dat'], ['baxılmaq','dat'], ['göndərilmək','dat'], ['yatmaq','none']
 ]) has(word, frame);
 assert.deepEqual(Array.from(entry('fəxr etmək').frames), ['with']);
+for(const [verb,slot] of [['dəvət etmək','acc'],['dəvət etmək','acc+dat'],
+ ['istifadə etmək','abl'],['incimək','abl']])has(verb,slot);
+assert(entry('dəvət etmək').examples.some(([frame,az])=>
+ frame==='acc+dat'&&az==='Dostumu şama dəvət etdim.'));
 assert(!entry('yatmaq').frames.includes('cause'));
 assert(!entry('qorxmaq').frames.includes('acc'));
 assert(!entry('baxılmaq').frames.includes('passive'));

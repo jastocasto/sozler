@@ -76,6 +76,26 @@ def modals(dev, test):
     return candidates
 
 
+def cases(dev, test):
+    """Check participant questions and case-sensitive verbs in a separate speech sample."""
+    seen = {normalize(text) for pair in tatoeba(dev) for text in pair}
+    prior = {normalize(az) for group in (reports, events, modals) for _, az, _ in group(dev, test)}
+    cue = re.compile(
+        r"\b(?:who(?:m|se)?|what|kim(?:inlə|lə|dən|ə|i|in)?|nə(?:dən|yə|yi)?|"
+        r"trust\w*|proud|afraid|agree\w*|disagree\w*|satisfied|upset|unhappy|thank\w*|"
+        r"miss(?:ed|es|ing)?|use(?:d|s)?|using|depend\w*|envy|wait\w*|"
+        r"istifadə|razı\w*|narazı\w*|incimi\w*|darıx\w*|asılı\w*|fəxr|paxıllıq|təşəkkür)\b", re.I)
+    pairs = []
+    for az, en in tatoeba(test):
+        keys = normalize(az), normalize(en)
+        if not seen.isdisjoint(keys):
+            continue
+        seen.update(keys)
+        if keys[0] not in prior and cue.search(az + " " + en):
+            pairs.append(["cases", az, en])
+    return pairs
+
+
 def questions(data, dev, test, flores):
     """Supplementary coverage from Nihat Garibli's AZ-Eval v2.0.1, CC BY 4.0.
 
@@ -195,6 +215,7 @@ def main():
     probes = parser.add_mutually_exclusive_group()
     probes.add_argument("--questions", type=Path, help="AZ-Eval v2.0.1 data/az_eval_v0.jsonl")
     probes.add_argument("--modals", action="store_true", help="Use modal cues outside the speech and event probes")
+    probes.add_argument("--cases", action="store_true", help="Use participant and verb case cues outside the previous speech probes")
     probes.add_argument("--events", action="store_true", help="Use time and event cues outside the reports probe")
     probes.add_argument("--firefox", type=Path, help="firefox-l10n checkout with az and en-GB")
     parser.add_argument("--flores", type=Path, help="Mozilla evaluation folder for development exclusions")
@@ -210,6 +231,9 @@ def main():
             parser.error("Supply --flores for development exclusions")
         rows = firefox(args.firefox, args.tatoeba_dev, args.tatoeba_test, args.flores)
         expected = "7f24b6945c6bca9f9cd931cb6dc6c66113ed3d21280fa55fa8882de24960395e"
+    elif args.cases:
+        rows = cases(args.tatoeba_dev, args.tatoeba_test)
+        expected = "ef605ccb6419c6222d04403bc27069264a311ef2119c0372c9646529539a8abf"
     elif args.modals:
         rows = modals(args.tatoeba_dev, args.tatoeba_test)
         expected = "9e8bad1e229435f355408cc1f2a419e088a8f5c5f0d06dabf935d1acfe960a4f"

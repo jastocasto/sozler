@@ -101,7 +101,15 @@ function build(verb,subject,object,action='danışmaq'){
  const answer=parts.join(''),az=name+' '+owner+answer+' '+predicate;
  return {verb,subject,object,objectEn:target[0],action,slot,why,question:labels[slot],name,owner,parts,choices,answer,alternatives,stem,endingAz,predicate,az,en,command};
 }
-const api={subjects,objects:Object.keys(targets),verbs:Object.keys(verbs),actions:Object.keys(actions),allowed,build};
+// Keep the question and the exercise tied to the same reading of each verb.
+function slotFor(verb){return Object.hasOwn(verbs,verb)?verbs[verb][0]:undefined;}
+function objectForm(person,slot){
+ if(!Object.hasOwn(targets,person))return;
+ if(slot==='for'&&person==='onlar')return 'onlar üçün';
+ const i={acc:1,dat:2,abl:3,with:4,for:5}[slot];
+ if(i)return targets[person][i].replace('·','')+(slot==='for'?' üçün':'');
+}
+const api={subjects,objects:Object.keys(targets),verbs:Object.keys(verbs),actions:Object.keys(actions),allowed,build,slotFor,objectForm};
 root.SozCaseSentences=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

@@ -4300,3 +4300,183 @@ from any learning data.
   Version `bd44bfbdba2fd15d` uses 196,772,836 bytes, up 134,484.
   Language packs remain separate. No new account, API or server is
   needed for the keyboard or scheduling changes.
+
+## Case questions and translation choices
+
+### What to try on the private preview
+
+Open Tərcümə at `/#interpret`. Change which person is asking, the
+verb, or the tense. Compare both directions.
+
+| Azerbaijani | English | What makes the difference |
+| --- | --- | --- |
+| Kim sənə zəng etdi? | Who called you? | *Kim* is the caller. |
+| Mənə kim zəng etdi? | Who called me? | The caller can come after the recipient. |
+| Kimə zəng etdin? | Who did you call? | *Kimə* is the recipient. The verb supplies “you”. |
+| Kimin mənə zəng etdiyini bilmirəm. | I don't know who called me. | *Kimin* is the subject inside the reported question. |
+| Kimə zəng etməli olduğumu bilmirəm. | I don't know who I should call. | *Kimə* stays dative inside the other clause. |
+| Səninlə razıyam. | I agree with you. | *ilə* expresses agreement here. |
+| Səndən razıyam. | I am satisfied with you. | *-dən* changes the meaning. |
+| Telefonumdan istifadə edə bilərsən. | You can use my phone. | *telefon-um-dan* expresses both ownership and case. |
+
+The translator uses the verb patterns from case practice plus additional
+readings, 46 in total. It checks full predicates, both participants,
+agreement and polarity. It can recover the spelling of *Kime zeng
+etmeliyem?* while preserving the original input. It keeps *Mənə kim*
+in that order in a suggestion. A separate check for *istifadə etmək*
+uses noun declensions for 20 common objects. A past habit such as
+*I used to use the app* cannot match this simple transitive use.
+
+The invitation examples in the dictionary cover both the person
+invited and the event. The examples for *incimək* and *istifadə etmək*
+show the ablative. The sense and case checks use *Azərbaycan dilinin
+izahlı lüğəti* (2006), DƏVƏT (1:606), İNCİMƏK (2:547) and İSTİFADƏ
+(2:584). The short teaching sentences are original.
+
+There are real ambiguities. For example, *-diyini* may refer to “you”
+or a third person. The new rule declines an ambiguous match in the
+absence of an explicit possessor. The language pack can still pick
+the wrong reading. *Leylanın* is ambiguous to the name analyzer and
+one example with *üzr istəmək* still confuses the recipient with the
+reason for apologizing. The rules accept both *sən* and *siz*.
+English “you” defaults to *sən* in these patterns.
+
+### Focused checks for participant roles
+
+For development, we wrote 110 bilingual pairs in three groups and
+ran both directions in Chromium on `d131e80c9` and this review.
+The figures count exact strings. They include choices of register,
+contractions and optional subjects. These checks are closely related
+to the implementation and cannot estimate general translation quality.
+
+| Group | Pairs | AZ → EN exact, before → after | EN → AZ exact, before → after |
+| --- | ---: | ---: | ---: |
+| Direct questions | 40 | 8 → 40 | 9 → 32 |
+| Predicates and case contrasts | 50 | 15 → 20 | 10 → 15 |
+| Reported questions | 20 | 6 → 16 | 4 → 10 |
+| Total | 110 | 29 → 76 | 23 → 57 |
+
+All 220 final readings were complete. In three cases the older answer
+matched the reference exactly and the new one used *sən* in place of
+*siz*. A separate mechanical check generated 4,152 person, tense and
+polarity combinations with a person as object. All could be read back
+as English questions and recognized in reverse. This checks coverage
+only. The independently written expectations for both translation
+paths are in `tests/translation-cases.cjs`.
+
+### Two experiments excluded after comparison
+
+1. A decoder experiment narrowed the earlier dictionary prefix bonus
+   to choices where the attention at the current step aligned with
+   the source term. It used the head groups from the earlier
+   development-only alignment check, required mean mass of at least
+   0.22, capped the bonus at 1.5 and discounted multiple senses.
+   On the single-call groups from the first 220 development inputs
+   each way, the change was −0.414 into English (182 groups) and
+   −0.222 into Azerbaijani (174 groups). The original decoder remains.
+2. For English input we tried comparing the completed predictions
+   by spelling length, token count and distinct content words. The
+   check also guarded numbers, names, negation and longer terms.
+   Of 820 single-call development groups, 819 reproduced the previous
+   choice before this change. On those 819, 117 changed. chrF++ moved
+   from 43.440 to 43.534. This was selected after multiple trials.
+   The trial build reached 43.98 on the fixed English-source sample,
+   up 0.011. Across the separate Firefox localization check it dropped
+   from 51.218 to 50.852, with nine changed outputs and a paired 95%
+   interval of −0.81 to −0.03. We removed the entire ordering change
+   and repeated the comparisons. No decoder or ranking change ships
+   with this review.
+
+### How much could choosing a different complete translation help?
+
+To separate a missing translation from a missed opportunity to select
+one, replay the earlier pinned development logs with the following
+commands. Only aggregate scores and counts leave the diagnostic.
+
+~~~sh
+python3 -B scripts/translation_screen.py az "$AZ_LOG" --choice-headroom
+python3 -B scripts/translation_screen.py en "$EN_LOG" --choice-headroom
+~~~
+
+Each row starts with the displayed text. For a single call where the
+selected output was displayed verbatim, allow an evaluator that can
+see the reference to pick the best sentence chrF++ among that answer
+and the first one, three or eight distinct model choices. Score all
+997 passages again as a corpus, including the other passages unchanged.
+
+| Direction | Eligible | Displayed | + first | + first three | + first eight | Gained ≥5 sentence points with eight |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 812 | 49.699 | 49.977 | 51.052 | 51.821 | 170 |
+| EN → AZ | 820 | 43.380 | 43.700 | 44.489 | 45.013 | 120 |
+
+These are retrospective diagnostics. The extra 2.122 and 1.633 points
+require reference access and cannot be reported as translation gains.
+A useful next experiment is to distinguish alternatives that lose a
+specific participant, action or modifier using source alignment and
+case evidence. Check whether this predicts a better option on separate
+development groups before adding any logic to the phone. Simple length
+and word-count rewards have already failed the cross-domain check.
+Do not use these logs to fit weights, extract training pairs or make
+lists of specific phrases to correct.
+
+### Reproducing the additional case check
+
+Use the same Tatoeba source files and browser comparison procedure
+as the modal check. The collection command excludes the development
+strings, duplicates and earlier report, event and modal groups.
+The script verifies a digest of all 163 pairs before comparing.
+These sentences have a participant or case cue and can include
+meanings outside the new rules. Keep this material evaluation-only.
+
+~~~sh
+python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" --cases > "$SCRATCH/cases.json"
+node scripts/evaluate_translation_reports.cjs "$BEFORE" "$CHROMIUM" --probe "$SCRATCH/cases.json" > "$SCRATCH/cases-before"
+node scripts/evaluate_translation_reports.cjs "$AFTER" "$CHROMIUM" --probe "$SCRATCH/cases.json" > "$SCRATCH/cases-after"
+python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" --cases --compare "$SCRATCH/cases-before" "$SCRATCH/cases-after"
+~~~
+
+### Fixed comparison for the case review
+
+The final review build and `d131e80c9` had identical output on all
+96 fixed inputs. The paired interval compares this build with the
+original `abed784be` starting point. Both directions remain short of
+the one-point goal. The Google column comes from the archived comparison.
+No live service was contacted. The other 964 passages each way stay
+reserved. No evaluation pair was used for training.
+
+| Direction | Start | Previous | Review | Cumulative change and paired 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+### Verification of the case review
+
+- All 163 supplementary Tatoeba pairs completed both ways. Into
+  English one translation changed and chrF++ moved from 65.660 to
+  65.769. Into Azerbaijani two changed and it moved from 70.975 to
+  71.376. The paired 95% intervals for the changes were [0.00, 0.34]
+  and [0.00, 1.07]. These few changes cannot establish a broad gain.
+- All 62 selected JavaScript suites and 12 Python checks passed,
+  including scoring, development data isolation, verb examples,
+  spelling, study, progress, backup, offline and reading checks.
+  The release comparison found all 92,649 Kainat entries at their
+  existing coordinates.
+- Light and dark mobile Chromium checks passed at widths 360 and
+  390. In a separate phone run, each direction loaded three pack
+  files once. The next 12 translations ran with networking disabled.
+  There were no attempted requests, horizontal overflow, changes
+  to the original input, page errors or changes to the simulated
+  study value. Physical iPhone Safari remains untested.
+- All six pack hashes, the decoder binary, personal save files and
+  primary scoring scripts match the preceding review. Offline package
+  `647ea13f6b7ff031` uses 196,796,285 bytes. All 1,321 offline assets
+  and the manifest passed SHA-256 verification.
+- The 105 Tatoeba report pairs, 64 Firefox pairs and 80 earlier
+  focused development outputs matched `d131e80c9`. The ranking
+  regression was gone. Browser checks also passed for reports,
+  match scores, core meanings, commands, paragraph segmentation,
+  cache reuse and fallback to the verified packs.
+- Browser checks for payments, requests, loans, clauses and units
+  passed both ways. With networking disabled, the reader translated
+  the selected passage, handled three inputs of 3,000 characters
+  and rejected 3,001.

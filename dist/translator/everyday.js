@@ -1,7 +1,9 @@
+import {caseMeaning} from './case-meanings.js?v=fc5160dfabdd336f';
+import {caseQuestion} from './case-questions.js?v=7081aee83970449e';
 import {objectClause} from './object-clauses.js?v=ecb729ade382252e';
 import {modality} from './modality.js?v=0d86439e1c81456a';
 import {completedEvent} from './completed.js?v=74dcd07bf97722b8';
-import {indirect} from './indirect.js?v=9012aa03c0da027b';
+import {indirect} from './indirect.js?v=373acff8c3deb455';
 import {loanReading,moneyReading} from './money-readings.js?v=26c955ad3529ab1a';
 import {azPerson} from './participants.js?v=136c3fa9784d064c';
 import {requestReading} from './requests.js?v=3970cdf563a92e71';
@@ -14,7 +16,7 @@ import {worthReading,worthForms} from './worth-readings.js?v=bde3b4ba96649f8b';
 import {concession,concessionForms} from './concessions.js?v=6c4227c7f976bea2';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
-import {usage,correctedCase} from './usage.js?v=3c078e568bba4048';
+import {usage,correctedCase} from './usage.js?v=f7897b23d56092d4';
 import {predicateReading} from './predicates.js?v=6f7f521407d38b78';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 const {azKey}=globalThis.SozReadingMatches;
@@ -258,7 +260,7 @@ function singleReading(text,lang,inline=false){
  const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
  const taught=usage(body,lang,end,azKey);
  if(lesson)return taught?.exercise?{...lesson,...taught}:lesson;
- if(!pair)return taught||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang)||completedEvent(body,lang,end)||modality(body,lang,end)||objectClause(body,lang,end);
+ if(!pair)return taught||caseMeaning(body,lang,end)||caseQuestion(body,lang,end)||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang)||completedEvent(body,lang,end)||modality(body,lang,end)||objectClause(body,lang,end);
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
  const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};

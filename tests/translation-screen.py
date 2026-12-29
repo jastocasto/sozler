@@ -138,6 +138,21 @@ class ScreenTests(unittest.TestCase):
             self.assertNotIn("kitab", json.dumps(result))
             with self.assertRaises(ValueError):
                 diagnostic.candidate_gaps([{**rows[0], "split": "test"}, *rows[1:]], "en")
+            rows[0]["calls"][0]["options"] += [rows[0]["reference"]]
+            # Ignore multiple calls and a choice replaced by postprocessing.
+            rows[2]["calls"] = rows[0]["calls"]
+            rows[3]["calls"] = rows[1]["calls"] * 2
+            scores = diagnostic.choice_headroom(rows, "en")
+            self.assertEqual(scores["groups"], 2)
+            self.assertEqual(scores["with_reference"][1], scores["displayed"])
+            self.assertGreater(scores["with_reference"][8], scores["with_reference"][3])
+            self.assertEqual(scores["improved"], 2)
+            self.assertNotIn("kitab", json.dumps(scores))
+            with self.assertRaises(ValueError):
+                diagnostic.choice_headroom([{**rows[0], "split": "test"}, *rows[1:]], "en")
+            rows[0]["calls"][0]["best"] = -1
+            with self.assertRaises(ValueError):
+                diagnostic.choice_headroom(rows, "en")
 
 
 if __name__ == "__main__":
