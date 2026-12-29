@@ -1,5 +1,9 @@
 # Candidate decoder for both language directions
 
+For a larger model, use the [offline development comparison](larger-models.md).
+The browser decoder below has a specific tensor layout. Its exact byte
+count is part of that layout and does not limit the comparison tool.
+
 This worker is for the two exact Mozilla model releases
 identified in dist/translator/device.js. It uses the same verified model,
 lexical table and SentencePiece vocabulary as the standard worker. A pack
