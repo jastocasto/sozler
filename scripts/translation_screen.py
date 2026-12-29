@@ -269,6 +269,60 @@ def word_gaps(rows, lang):
     return dict(source=lang, target=target, passages=len(rows), **counts)
 
 
+def dictionary_heads(types, target, verbs=False):
+    command = ["node", "scripts/translation_inflections.mjs", target]
+    if verbs:
+        command.append("--verbs")
+    result = subprocess.run(command, cwd=ROOT, input=json.dumps(types), check=True,
+                            text=True, stdout=subprocess.PIPE)
+    return dict(zip(types, json.loads(result.stdout), strict=True))
+
+
+def verb_choices(rows, lang):
+    """Can verb evidence distinguish alternatives? Never emit choices or example text."""
+    target = "en" if lang == "az" else "az"
+    groups = list(single_choices(rows, lang))
+    if not groups:
+        raise ValueError("Expected development logs with displayed decoder choices")
+    types = sorted({w for _, options in groups for text in options for w in target_words(text, target)})
+    ids = dictionary_heads(types, target, verbs=True)
+
+    def profile(text):
+        words = [w for w in target_words(text, target) if ids[w] > 0]
+        return Counter(ids[w] for w in words), Counter(words)
+
+    # Form the groups without inspecting the reference. Count each
+    # passage once, even if several of its alternatives differ.
+    metric = CHRF(word_order=2)
+    shown = [r["output"] for r in rows]
+    refs = [r["reference"] for r in rows]
+    names = ("different_head", "different_form", "same_verbs", "unclassified")
+    results = {k: shown.copy() for k in names}
+    counts, gains = Counter(), Counter()
+    for row, options in groups:
+        i = row["i"]
+        head, form = profile(shown[i])
+        others = [profile(option) for option in options[:8]]
+        if any(other != head for other, _ in others):
+            group = "different_head"
+        elif any(other != form for _, other in others):
+            group = "different_form"
+        else:
+            group = "same_verbs" if head else "unclassified"
+        counts[group] += 1
+        # The reference only estimates opportunity within each group.
+        # Never return a selected string or index for any individual input.
+        pool = dict.fromkeys([shown[i], *options[:8]])
+        winner = max(pool, key=lambda text: metric.sentence_score(text, [refs[i]]).score)
+        gains[group] += winner != shown[i]
+        results[group][i] = winner
+    baseline = metric.corpus_score(shown, [refs]).score
+    return dict(source=lang, passages=len(rows), groups=len(groups), displayed=round(baseline, 3),
+                by_group={k: dict(count=counts[k], improved=gains[k],
+                                  reference_delta=round(metric.corpus_score(results[k], [refs]).score - baseline, 3))
+                          for k in names})
+
+
 def inflection_gaps(rows, lang):
     """Count unique dictionary head matches after clipping exact mentions."""
     validate(rows, lang)
@@ -280,9 +334,7 @@ def inflection_gaps(rows, lang):
         if missing:
             groups.append((missing, list((out - ref).elements())))
     types = sorted({w for pair in groups for side in pair for w in side})
-    result = subprocess.run(["node", "scripts/translation_inflections.mjs", target],
-                            cwd=ROOT, input=json.dumps(types), check=True, text=True, stdout=subprocess.PIPE)
-    ids = dict(zip(types, json.loads(result.stdout), strict=True))
+    ids = dictionary_heads(types, target)
     counts = Counter(missing=0, ambiguous=0, unknown=0, unique=0, same_head=0, no_shared_head=0)
     for missing, extra in groups:
         gap = Counter(ids[w] for w in missing)
@@ -305,12 +357,14 @@ def main():
     parser.add_argument("--word-gaps", action="store_true", help="Count word and adjacent-pair overlap on development only")
     parser.add_argument("--candidate-gaps", action="store_true", help="Compare logged decoder options on development only")
     parser.add_argument("--choice-headroom", action="store_true", help="Score reference-assisted whole choices on development only")
+    parser.add_argument("--verb-choices", action="store_true", help="Group alternative translations by changes to verb forms on development only")
     parser.add_argument("--inflection-gaps", action="store_true", help="Compare unique dictionary heads on development only")
     args = parser.parse_args()
     if args.capture:
         if not args.origin or args.log.exists() or args.log.resolve().is_relative_to(ROOT):
             parser.error("Supply a local origin and a new log path outside the project")
-        rows = capture(args.capture, args.source, args.origin, args.chromium, args.candidate_gaps or args.choice_headroom)
+        rows = capture(args.capture, args.source, args.origin, args.chromium,
+                       args.candidate_gaps or args.choice_headroom or args.verb_choices)
         validate(rows, args.source)
         with args.log.open("x", encoding="utf-8") as log:
             for row in rows:
@@ -319,6 +373,9 @@ def main():
         rows = [json.loads(line) for line in args.log.read_text(encoding="utf-8").splitlines()]
     if args.inflection_gaps:
         print(json.dumps(inflection_gaps(rows, args.source)))
+        return
+    if args.verb_choices:
+        print(json.dumps(verb_choices(rows, args.source)))
         return
     if args.candidate_gaps:
         print(json.dumps(candidate_gaps(rows, args.source)))

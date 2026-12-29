@@ -96,6 +96,23 @@ def cases(dev, test):
     return pairs
 
 
+def sequences(dev, test):
+    """Possible coordinated actions, disjoint from the earlier speech groups."""
+    seen = {normalize(text) for pair in tatoeba(dev) for text in pair}
+    prior = {normalize(az) for group in (reports, events, modals, cases) for _, az, _ in group(dev, test)}
+    pairs = []
+    for az, en in tatoeba(test):
+        keys = normalize(az), normalize(en)
+        if not seen.isdisjoint(keys):
+            continue
+        seen.update(keys)
+        if keys[0] in prior:
+            continue
+        if re.search(r"\b\w+(?:[ıiuü]b|araq|ərək)\s+\w+", az, re.I) or re.search(r"\b(?:and|then)\s+\w+", en, re.I):
+            pairs.append(["sequences", az, en])
+    return pairs
+
+
 def questions(data, dev, test, flores):
     """Supplementary coverage from Nihat Garibli's AZ-Eval v2.0.1, CC BY 4.0.
 
@@ -216,6 +233,7 @@ def main():
     probes.add_argument("--questions", type=Path, help="AZ-Eval v2.0.1 data/az_eval_v0.jsonl")
     probes.add_argument("--modals", action="store_true", help="Use modal cues outside the speech and event probes")
     probes.add_argument("--cases", action="store_true", help="Use participant and verb case cues outside the previous speech probes")
+    probes.add_argument("--sequences", action="store_true", help="Use coordination cues outside the previous speech probes")
     probes.add_argument("--events", action="store_true", help="Use time and event cues outside the reports probe")
     probes.add_argument("--firefox", type=Path, help="firefox-l10n checkout with az and en-GB")
     parser.add_argument("--flores", type=Path, help="Mozilla evaluation folder for development exclusions")
@@ -231,6 +249,9 @@ def main():
             parser.error("Supply --flores for development exclusions")
         rows = firefox(args.firefox, args.tatoeba_dev, args.tatoeba_test, args.flores)
         expected = "7f24b6945c6bca9f9cd931cb6dc6c66113ed3d21280fa55fa8882de24960395e"
+    elif args.sequences:
+        rows = sequences(args.tatoeba_dev, args.tatoeba_test)
+        expected = "bb24f76f836ee6d2a3cd9e6c3c4342c02b240bed4784f90de75ff08542dea4fc"
     elif args.cases:
         rows = cases(args.tatoeba_dev, args.tatoeba_test)
         expected = "ef605ccb6419c6222d04403bc27069264a311ef2119c0372c9646529539a8abf"

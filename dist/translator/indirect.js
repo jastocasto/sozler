@@ -410,11 +410,86 @@ function fromAz(body,question){
  return {text:join(now&&'now',main,nested.en),question:v.question,
   az:owned?join(speaker,nested.az,v.az):join(speaker,v.az,'ki,',nested.az)};
 }
+// The caller controls both zəng edib and dedi / soruşdu. The person
+// inside the report has separate agreement and can be the listener.
+function phoneEn(body){
+ const words=englishKey(body).split(' ');
+ const who=enPerson(words,body,true);
+ if(!who||words.shift()!=='called')return;
+ const listener=enPerson(words,body,false);
+ if(!listener)return;
+ const time=times.find(t=>pastTime(t)&&words.slice(0,t[1].split(' ').length).join(' ')===t[1]);
+ if(time)words.splice(0,time[1].split(' ').length);
+ if(words.shift()!=='and')return;
+ const verb=words.shift(),asked=verb==='asked';
+ if(!asked&&verb!=='said'&&verb!=='told')return;
+ const links=['why','where','when','if','whether','who','what'];
+ // Both "called me and asked..." and "called me and asked me..."
+ // are possible. Do not move a different addressee onto the call.
+ if(verb==='told'||asked&&!links.includes(words[0])){
+  const to=enPerson(words,body,false);
+  if(!to||to.az!==listener.az||to.az==='o')return;
+ }
+ let link='that';
+ if(asked){
+  link=words.shift();
+  if(!links.includes(link))return;
+  if(link==='if')link='whether';
+ }else if(words[0]==='that')words.shift();
+ const v={stem:asked?'bil':'de',past:true,who};
+ const related=(link==='who'||link==='what')&&embeddedCaseEn(words,link,body,v);
+ const clause=related||enBody(words,body,v,link);
+ if(!clause||!asked&&/\b(?:had|have|has) already /u.test(englishKey(body)))return;
+ const main=forms(asked?'soruş':'de','past',who.p);
+ const actor=[0,1,3].includes(who.p)?'':who.az==='o'?'o,':who.az;
+ const prefix=join(actor,time?.[0],listener.dat,'zəng edib');
+ return {text:join(prefix,asked?join(clause,main):join(main,'ki,',clause))};
+}
+function phoneAz(body){
+ const tokens=body.replace(/^([Oo]), /u,'$1 ').split(' ');
+ const at=tokens.findIndex(w=>azKey(w)==='zeng');
+ if(at<1||at>4)return;
+ const converb=azKey(tokens[at+1]||'');
+ if(converb!=='edib'&&converb!=='vurub')return;
+ const to=azPerson(tokens[at-1],'dat');
+ if(!to)return;
+ const lead=tokens.slice(0,at-1);
+ const time=times.find(t=>pastTime(t)&&azKey(lead.slice(-t[0].split(' ').length).join(' '))===azKey(t[0]));
+ if(time)lead.splice(-time[0].split(' ').length);
+ const speaker=azPerson(lead[0]);
+ if(lead.length&&!speaker||lead.length>1)return;
+ const content=tokens.slice(at+2);
+ const owned=!/^ki,?$/iu.test(content[1]);
+ const verb=owned?content.pop():content.shift();
+ if(!verb)return;
+ if(!owned)content.shift();
+ const asked=azKey(verb).startsWith('sorus');
+ const stem=asked?'soruş':'de';
+ const p=people.slice(0,6).findIndex(a=>azKey(forms(stem,'past',a.p))===azKey(verb));
+ if(p<0||speaker&&speaker.p!==p||!content.length)return;
+ const who=speaker||people[p];
+ const v={stem:asked?'bil':'de',past:true,who};
+ const owner=azPerson(content[0],owned?'gen':'az');
+ if(owner)content.shift();
+ const nested=asked&&owned&&embeddedCaseAz(content,owner,true)||azBody(content,owner,v,owned);
+ if(!nested||!asked&&!nested.en.startsWith('that '))return;
+ // A future nominalization after soruşdu can ask whether an event
+ // will happen even without the repeated gəlib-gəlməyəcəyimi form.
+ const clause=asked?nested.en.replace(/^that /u,'whether '):nested.en;
+ const tag=owned?join(nested.az,forms(stem,'past',p)):join(forms(stem,'past',p),'ki,',nested.az);
+ const az=join(speaker?.az==='o'?'o,':speaker?.az,time?.[0],to.dat,'zəng',converb,tag);
+ const text=join(who.subject,'called',to.object,time?.[1],asked?'and asked':'and said',clause);
+ return {az,text};
+}
 export function indirect(raw,lang){
  if(raw.length>200||/[^ \t\p{L}'’,-]/u.test(raw.replace(/[.!?]$/u,'')))return;
  const end=raw.match(/[.!?]$/u)?.[0]||'';
  const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
  if(!body||!body.includes(' '))return;
+ if(end!=='?'&&(lang==='az'?/ z[əe]ng (?:edib|vurub) /iu.test(body):/ called .+ and (?:said|asked|told) /iu.test(body))){
+  const call=lang==='az'?phoneAz(body):phoneEn(body);
+  if(call)return {az:initial(call.az||call.text,'az')+end,en:lang==='az'?initial(call.text,'en')+end:raw,completeClause:true};
+ }
  if(lang==='en'&&!/\b(?:say|says|said|tell|tells|told|know|knows|knew|remember(?:ed|s)?|think|thinks|thought|understands?|understood) /iu.test(body))return;
  const reading=lang==='en'?fromEnglish(body,end==='?'):fromAz(body,end==='?');
  if(!reading)return;

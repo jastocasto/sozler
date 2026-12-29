@@ -47,7 +47,10 @@ const assert=require('node:assert/strict');
  assert.equal(everyday('He misses you.','en').az,'O sənin üçün darıxır.');
  assert.equal(everyday('I missed the train yesterday.','en').sense,'transport');
  for(const s of ['Mən avtobusu qaçırdıq.','Avtobusu qaçırdım, amma taksi tutdum.','Bu xəbəri yaydım. Bəs sən?', 'Sən dünən qatarı qaçıracaqsan.'])assert(!everyday(s,'az'),s);
- for(const s of ['We missed the bus and went home.','We did missed the bus.','They missed their uncle.','I missed the bus tomorrow.'])assert(!everyday(s,'en'),s);
+ // Both recognized actions must survive. An unknown continuation
+ // must still prevent a partial reading of the first clause.
+ assert.equal(everyday('We missed the bus and went home.','en').az,'Avtobusu qaçırıb evə getdik.');
+ for(const s of ['We missed the bus and had to hire a driver.','We did missed the bus.','They missed their uncle.','I missed the bus tomorrow.'])assert(!everyday(s,'en'),s);
  assert.equal((await translateDetailed('Dunen qatari qachirdim. Xemiri yaydiq.\n\nSenin ucun darixiram.','az')).text,'I missed the train yesterday. We rolled out the dough.\n\nI miss you.');
  console.log(batch.length,'readings, transport vs emotion, clause agreement, tense, time, spelling and multi-sentence boundaries passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

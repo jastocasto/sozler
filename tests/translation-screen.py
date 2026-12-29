@@ -97,6 +97,42 @@ class ScreenTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             diagnostic.capture(Path("."), "az", "https://example.com", "chromium")
 
+    def test_verb_profiles_group_inflections_and_skip_nouns(self):
+        for lang, head, variant, different, noun in (
+            ("az", "göndərdim", "göndərdik", "getdim", "qələm"),
+            ("en", "describe", "described", "went", "bicycle"),
+        ):
+            ids = diagnostic.dictionary_heads([head, variant, different, noun], lang, verbs=True)
+            self.assertGreater(ids[head], 0)
+            self.assertEqual(ids[head], ids[variant])
+            self.assertGreater(ids[different], 0)
+            self.assertNotEqual(ids[head], ids[different])
+            self.assertLessEqual(ids[noun], 0)
+
+    def test_only_verb_differences_group_choices_before_scoring(self):
+        rows = [dict(split="dev", lang="az", i=i, input=str(i), output=out, reference=ref,
+                     calls=[dict(best=0, options=[out, ref])])
+                for i, (out, ref) in enumerate([
+                    ("I went", "I waited"), ("I wait", "I waited"),
+                    ("I waited here", "I waited there"), ("One", "Two")
+                ])]
+        self.assertRaises(ValueError, diagnostic.verb_choices, rows, "az")
+        with patch.object(diagnostic, "verify"), patch.object(
+                diagnostic, "dictionary_heads", return_value={
+                    "i": 0, "went": 1, "wait": 2, "waited": 2, "here": 0,
+                    "there": -1, "one": 0, "two": 0}) as lookup:
+            result = diagnostic.verb_choices(rows, "az")
+            self.assertEqual(lookup.call_args.kwargs, {"verbs": True})
+            self.assertEqual(len(result["by_group"]), 4)
+            for group in result["by_group"].values():
+                self.assertEqual(group["count"], 1)
+                self.assertEqual(group["improved"], 1)
+                self.assertGreater(group["reference_delta"], 0)
+            self.assertNotIn("waited", json.dumps(result))
+            rows[0]["split"] = "test"
+            self.assertRaises(ValueError, diagnostic.verb_choices, rows, "az")
+            lookup.assert_called_once()
+
     def test_word_overlap_respects_case_repetitions_and_passage_boundaries(self):
         rows = [
             dict(split="dev", lang="en", i=i, input=str(i), reference=r, output=s)

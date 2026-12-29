@@ -1,9 +1,10 @@
+import {sequenceReading} from './sequence.js?v=96c1b02211455410';
 import {caseMeaning} from './case-meanings.js?v=fc5160dfabdd336f';
 import {caseQuestion} from './case-questions.js?v=7081aee83970449e';
 import {objectClause} from './object-clauses.js?v=ecb729ade382252e';
 import {modality} from './modality.js?v=0d86439e1c81456a';
 import {completedEvent} from './completed.js?v=74dcd07bf97722b8';
-import {indirect} from './indirect.js?v=373acff8c3deb455';
+import {indirect} from './indirect.js?v=a6e4cfde8e452499';
 import {loanReading,moneyReading} from './money-readings.js?v=26c955ad3529ab1a';
 import {azPerson} from './participants.js?v=136c3fa9784d064c';
 import {requestReading} from './requests.js?v=3970cdf563a92e71';
@@ -348,7 +349,7 @@ function linkedReading(raw,lang){
 }
 export function everyday(text,lang){
  const raw=text.trim().normalize('NFC');
- return singleReading(raw,lang)||indirect(raw,lang)||linkedReading(raw,lang);
+ return singleReading(raw,lang)||indirect(raw,lang)||linkedReading(raw,lang)||sequenceReading(raw,lang);
 }
 
 // A sequence of supported sentences should use the same readings as when

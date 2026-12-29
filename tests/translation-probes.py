@@ -42,6 +42,21 @@ class ProbeTests(unittest.TestCase):
             test.write_text("".join(f"aze_Latn\teng\t{a}\t{b}\n" for a, b in rows), encoding="utf-8")
             self.assertEqual(probes.cases(dev, test), [["cases", *rows[4]]])
 
+    def test_sequences_keep_the_first_pair_and_exclude_earlier_cues(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dev, test = Path(folder) / "dev", Path(folder) / "test"
+            dev.write_text("aze_Latn\teng\tGəl danışaq.\tCome and talk.\n", encoding="utf-8")
+            rows = [
+                ("Gəlib danış.", "Come and talk!"),
+                ("Kim durub getdi?", "Who got up and left?"),
+                ("Gəlib bax.", "Come and look."),
+                ("Gəlib bir bax.", "Come and look!"),
+                ("Gülərək soruşdum.", "I asked with a smile."),
+                ("Mən gedirəm.", "I am leaving."),
+            ]
+            test.write_text("".join(f"aze_Latn\teng\t{a}\t{b}\n" for a, b in rows), encoding="utf-8")
+            self.assertEqual(probes.sequences(dev, test), [["sequences", *rows[i]] for i in (2, 4)])
+
     def test_unpinned_questions_rejected_before_comparison(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "questions.jsonl"

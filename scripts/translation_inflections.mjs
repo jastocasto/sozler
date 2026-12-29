@@ -8,13 +8,17 @@ const lang=process.argv[2],types=JSON.parse(fs.readFileSync(0,'utf8'));
 if(!['az','en'].includes(lang)||!Array.isArray(types)||types.some(w=>!/^\p{L}+$/u.test(w)))
  throw Error('Expected a list of target word types');
 const forms=new Map(types.map(word=>[word,new Set()]));
+const verbsOnly=process.argv[3]==='--verbs';
+const verbHeads=new Set(),otherHeads=new Set();
 for(const [az,pos,gloss] of lexicon){
  if(lang==='az'){
+  if(verbsOnly)(pos==='v'?verbHeads:otherHeads).add(az);
   forms.get(az)?.add(az);
   continue;
  }
  for(const head of gloss.split('|')){
   if(!/^[a-z]+$/u.test(head))continue;
+  if(verbsOnly)(pos==='v'?verbHeads:otherHeads).add(head);
   forms.get(head)?.add(head);
   if(pos==='n')forms.get(nominal.pluralize(head))?.add(head);
   if(pos==='v'){
@@ -36,6 +40,7 @@ console.log(JSON.stringify(types.map(word=>{
  const heads=forms.get(word);
  if(heads.size!==1)return heads.size===0?0:-1;
  const head=heads.values().next().value;
+ if(verbsOnly&&(!verbHeads.has(head)||otherHeads.has(head)))return 0;
  if(!labels.has(head))labels.set(head,labels.size+1);
  return labels.get(head);
 })));

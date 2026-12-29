@@ -4480,3 +4480,202 @@ reserved. No evaluation pair was used for training.
   passed both ways. With networking disabled, the reader translated
   the selected passage, handled three inputs of 3,000 characters
   and rejected 3,001.
+
+## Linked actions and callers
+
+### What to try
+
+On the protected preview, open `/#interpret`. Try both directions.
+These examples were written for development.
+
+| Azerbaijani | English |
+| --- | --- |
+| Sənədi imzalayıb göndərdik. | We signed the document and sent it. |
+| Sənədləri imzalayıb göndərdik. | We signed the documents and sent them. |
+| Şəkil çəkib sənə göndərdim. | I took a photo and sent it to you. |
+| Gəlib qapını aç. | Come and open the door. |
+| İşi bitirib evə gedib sənə zəng edəcəyəm. | I'll finish the work, go home and call you. |
+| Maşını saxlayıb düşdük. | We stopped the car and got out. |
+| Sənə zəng edib sənin nə vaxt gələcəyini soruşdum. | I called you and asked when you would come. |
+
+Azerbaijani can use *-ıb, -ib, -ub, -üb* between two actions.
+In *oxuyub imzaladım*, the ending of *imzaladım* tells us who read
+and signed, and when. In *oxuyub imzala*, the same first word goes
+with a command. English often repeats an object with *it* or *them*
+where Azerbaijani leaves it understood.
+
+The new reading requires two to four complete, recognized actions.
+It checks the subject and time against the final verb before translating
+the chain. The two directions share the action vocabulary, inflection
+rules and object forms. The reader distinguishes the object of an
+action from the person receiving it. It checks *get out* against a
+vehicle context. The meaning of *saxlamaq* depends on what was stopped,
+kept or saved. A capitalized word such as *Şəkil* can be part of the
+first action even when it also matches the name list.
+
+In a call followed by a report, the caller and the speaker of the
+report agree. The person inside the report can be someone else.
+*Gələcəyimi soruşdu* can ask whether I would come. With no earlier
+subject, the speaker of *soruşdu* is rendered as singular *they*.
+English *you* defaults to *sən*. A different actor mid-chain, a
+negated action, an incompatible object or an unknown phrase can
+require the other translation paths. Ambiguous ownership still
+matters. In particular, *gələcəyini* can refer to the second or
+third person. The language pack can choose the wrong person without
+an explicit *sənin* or *onun*.
+
+### Comparing complete alternatives on longer texts
+
+The following exploratory trials used only saved development runs.
+They introduced no changes to the decoder, ranking, model files or
+storage. We replayed the displayed single-call choices with an
+instrumented copy of the decoder. Of 812 groups into English and 820
+into Azerbaijani, one in each direction lacked the displayed choice
+on replay. Both were excluded.
+
+For each source word, the experiment summed the attention over its
+pieces at the current step and at the next step using separate head
+groups for each. It averaged those two signals and took the maximum
+over the target word's pieces. The coverage score accumulated values
+above 0.10 across target words, capped each source word at 1.15 and
+summed over source words. We replaced the displayed choice only if
+another candidate exceeded its total by more than 0.10. References
+were withheld until scoring.
+
+| Direction | Replayed | Changed | chrF++ before → after | Paired 95% interval for change |
+| --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 811 | 394 | 49.599 → 49.424 | −0.34 to −0.01 |
+| EN → AZ | 819 | 398 | 43.453 → 43.517 | −0.12 to +0.24 |
+
+In the groups before and after development index 460 the change was
+−0.184 and −0.167 into English, +0.031 and +0.090 into Azerbaijani.
+A target dictionary overlap count with the same decision threshold
+lost ground on both groups in both directions. The intervals are
+descriptive because several related signals were tried. The evidence
+does not justify changing hundreds of translations or paying the
+extra processing cost on a phone.
+
+### Do the alternative translations differ in their verbs?
+
+Use the same local, hash-checked development logs with choices as
+in the previous review.
+
+~~~sh
+python3 -B scripts/translation_screen.py az "$AZ_LOG" --verb-choices
+python3 -B scripts/translation_screen.py en "$EN_LOG" --verb-choices
+~~~
+
+Each passage belongs to one group. The diagnostic compares the
+displayed answer and up to eight alternatives by counts of target
+verbs. Only words with one recognized dictionary head exclusively
+marked as a verb count. A difference in heads takes priority over
+a difference in forms. With no difference, at least one recognized
+verb is required for the same-verbs group. All others remain
+unclassified. These groups are formed without the references.
+
+The last column estimates the potential for selecting a different
+whole sentence within that group alone. A diagnostic with reference
+access chooses the option with the highest sentence chrF++ and
+rescores the corpus of 997 passages, leaving other groups unchanged.
+These are hypothetical gains. Other parts of the sentences also vary.
+Neither the cause of a change nor the correctness of a verb can be
+inferred from these totals.
+
+| Direction | Alternatives compared to displayed text | Groups | Higher scoring option | Hypothetical corpus gain |
+| --- | --- | ---: | ---: | ---: |
+| AZ → EN | Different verb heads or counts | 419 | 370 | +1.167 |
+| AZ → EN | Same heads, different forms | 13 | 11 | +0.033 |
+| AZ → EN | Same recognized verbs | 297 | 244 | +0.715 |
+| AZ → EN | Unclassified | 83 | 66 | +0.202 |
+| EN → AZ | Different verb heads or counts | 326 | 256 | +0.761 |
+| EN → AZ | Same heads, different forms | 58 | 42 | +0.132 |
+| EN → AZ | Same recognized verbs | 340 | 221 | +0.593 |
+| EN → AZ | Unclassified | 96 | 57 | +0.145 |
+
+The development baselines are 49.699 into English and 43.380 into
+Azerbaijani. A change confined to recognized verb endings would miss
+most of the opportunity. There is a further limitation in the reverse
+direction. Even the reference-assisted choice for the 326 groups
+with different recognized verb heads would fall short of a one-point
+gain. Test a method that can produce additional complete translations
+for missing actions and modifiers, including cases where every choice
+already shares the same recognized verbs. Compare general prose and
+dialogue before adding any processing to the phone.
+
+### Checking coordination separately
+
+This supplementary check takes the first eligible Tatoeba pairs with
+an Azerbaijani converb ending or English *and* or *then*. It excludes
+development overlap on either side, duplicates and the earlier report,
+event, modal and case groups. The pinned set has 50 pairs. The cues
+also cover constructions outside this rule. Keep the pairs and all
+benchmark material outside the app and out of training.
+
+~~~sh
+python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" --sequences > "$SCRATCH/sequences.json"
+node scripts/evaluate_translation_reports.cjs "$BEFORE" "$CHROMIUM" --probe "$SCRATCH/sequences.json" > "$SCRATCH/sequences-before"
+node scripts/evaluate_translation_reports.cjs "$AFTER" "$CHROMIUM" --probe "$SCRATCH/sequences.json" > "$SCRATCH/sequences-after"
+python3 -B scripts/translation_probes.py "$TATOEBA_DEV" "$TATOEBA_TEST" --sequences --compare "$SCRATCH"/sequences-{before,after}
+~~~
+
+### Validation of linked actions
+
+In Chromium, 60 development pairs were translated both ways before
+and after this review. All 120 returned complete translations. Exact
+matches to the preferred wording rose from 12 to 47 into English and
+from 0 to 31 into Azerbaijani. None of the initial exact matches
+was lost. These are development checks for the constructions above.
+The set includes natural alternatives that were already correct,
+particularly choices of *sən* or *siz* and explicit versus omitted
+subjects. Exact-match counts cannot be interpreted as accuracy.
+
+| Input | At `10ca310ca` | Current |
+| --- | --- | --- |
+| İşi bitirib evə gedib sənə zəng edəcəyəm. | I'll get back home and call you. | I'll finish the work, go home and call you. |
+| Maşını saxlayıb düşdük. | We stopped the car and stopped. | We stopped the car and got out. |
+| Aysel mənə zəng edib gələcəyimi soruşdu. | Aysel called me and asked me about my future. | Aysel called me and asked whether I would come. |
+| I'll go to work and call you. | Çalışacağam ki, sənə zəng edim. | İşə gedib sənə zəng edəcəyəm. |
+
+The additional 50-pair public check changed one English translation.
+chrF++ moved from 77.886 to 77.887, with a paired interval including
+zero. Azerbaijani stayed at 69.462. This is effectively unchanged.
+The earlier 105 report, 163 case and 64 Firefox pairs matched the
+preceding review during development, as did 80 earlier focused
+outputs. Neither new whole-sentence reading matched any of those
+332 public pairs in the final build.
+
+The fixed comparison uses the same 48 passages each way. All 96
+outputs matched `10ca310ca` on the final build. The original
+`abed784be` baseline, archived Google results, scoring code,
+six language files and 964 reserved passages per direction remain
+unchanged. The one-point check failed both ways. No fixed or
+reserved passage was used to design rules or fit weights.
+
+| Direction | Original | Current | Change since original | Paired 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 | −0.46 to +1.09 | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.000 | 0.00 to 0.00 | 45.00 |
+
+- All 63 JavaScript suites passed across the review and reruns,
+  including a clean run of 13 relevant suites after rebuilding.
+  An older check had expected the bus sentence to be unsupported.
+  It now checks the full translation and a separate unknown
+  continuation. The offline installation check failed during
+  regeneration and passed twice with stable assets. All 15 Python
+  checks passed. The dictionary comparison retained all 92,649
+  positions.
+- The light and dark mobile Chromium runs passed at widths 360
+  and 390. A separate phone-sized run downloaded the three files
+  per direction, then tested 12 translations with networking
+  disabled. It recorded no network attempts, page errors, overflow,
+  input changes or changes to the simulated study record. Physical
+  iPhone Safari remains untested.
+- Verified all 1,322 offline assets and the manifest by SHA-256.
+  Offline package `3d378688d7076607` uses 196,813,475 bytes.
+  The decoder, primary score scripts and personal-save files match
+  the prior review. Both fallback directions reused verified packs.
+- Browser checks covered both directions for 48 reports, 36 match
+  results, 38 core meanings, commands, payments, requests, loans,
+  clauses, units and mixed paragraphs. With networking disabled the
+  reader translated a selection, accepted three inputs of 3,000
+  characters and rejected a 3,001-character input.
