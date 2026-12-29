@@ -1,0 +1,145 @@
+"""Measure error concentrations in the pinned development data, by source cue.
+
+Development only. The browser receives source strings and language codes.
+The summary contains corpus scores, never prompts or reference translations.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+import numpy as np
+from sacrebleu.metrics import CHRF
+
+ROOT = Path(__file__).resolve().parent.parent
+DEV = {
+    "az": "8adfc82af1b71d1018a18f5b8feec3e8ba4b20d48f42992c9539c587dfa9ee97",
+    "en": "2537b856e84038d05535fdcdfd587cd636e816e4b78a4838ee5bc396deec3bb0",
+}
+CUES = {
+    "az": {
+        "possessed forms": r"\b\w+(?:dığı|diyi|düyü|duğu)\w*\b",
+        "accusative ending": r"\b\w+(?:dığını|diyini|düyünü|duğunu)\b",
+        "possible modifier": r"\b\w+(?:dığı|diyi|düyü|duğu) \w+\b",
+        "before a connector": r"\b\w+(?:dığı|diyi|düyü|duğu) (?:üçün|kimi|zaman|vaxt|görə|halda|qədər)\b",
+    },
+    "en": {
+        "modals": r"\b(?:can|could|would|should|may|might|must)\b",
+        "would, should or must": r"\b(?:must|should|would|shouldn[’']t|wouldn[’']t)\b",
+        "modal plus be": r"\b(?:can|could|would|should|may|might|must) (?:not )?be\b",
+        "relative pronouns": r"\b(?:who|whose|whom)\b",
+    },
+}
+
+BROWSER = """
+const fs=require('node:fs'),{chromium}=require('playwright');
+(async()=>{
+ const [url,executablePath,lang]=process.argv.slice(1);
+ const inputs=JSON.parse(fs.readFileSync(0,'utf8'));
+ const browser=await chromium.launch({executablePath});
+ try{
+  const page=await browser.newPage({serviceWorkers:'block'});
+  await page.route('**/*',route=>{
+   const u=new URL(route.request().url());
+   return u.origin===url&&!u.pathname.startsWith('/api/')?route.continue():route.abort();
+  });
+  await page.goto(url+'/translator/NOTICE.txt');
+  for(const text of inputs){
+   const output=await page.evaluate(async([s,l])=>{
+    const api=await import('/translator/engine.js');
+    return (await api.translateDetailed(s,l)).text;
+   },[text,lang]);
+   console.log(JSON.stringify(output));
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.name);process.exitCode=1});
+"""
+
+
+def verify(lines, language):
+    digest = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    if len(lines) != 997 or digest != DEV[language]:
+        raise ValueError("Expected the complete pinned FLORES development split in original order")
+
+
+def capture(folder, lang, url, browser):
+    if not re.fullmatch(r"http://(?:localhost|127\.0\.0\.1):\d+", url):
+        raise ValueError("Expected the local server origin")
+    target = "en" if lang == "az" else "az"
+
+    def read(side):
+        lines = (folder / f"{lang}-{target}" / f"flores-dev.{side}").read_text(encoding="utf-8").rstrip().splitlines()
+        verify(lines, side)
+        return lines
+
+    inputs = read(lang)
+    run = subprocess.run(["node", "-e", BROWSER, url, browser, lang], cwd=ROOT,
+                         input=json.dumps(inputs), check=True, text=True, stdout=subprocess.PIPE)
+    outputs = [json.loads(line) for line in run.stdout.splitlines()]
+    refs = read(target)
+    if len(outputs) != len(inputs):
+        raise ValueError("Incomplete browser run")
+    return [dict(split="dev", lang=lang, i=i, input=text, output=outputs[i], reference=refs[i])
+            for i, text in enumerate(inputs)]
+
+
+def validate(rows, lang):
+    for i, row in enumerate(rows):
+        if (row.get("split") != "dev" or row.get("lang") != lang or row.get("i") != i
+                or not isinstance(row.get("output"), str) or not row["output"].strip()):
+            raise ValueError("Expected complete, ordered development outputs")
+    verify([r["input"] for r in rows], lang)
+    verify([r["reference"] for r in rows], "en" if lang == "az" else "az")
+
+
+def screen(rows, lang):
+    validate(rows, lang)
+    metric = CHRF(word_order=2)
+    texts = [r["input"] for r in rows]
+    stats = np.asarray(metric._extract_corpus_statistics(
+        [r["output"] for r in rows], [[r["reference"] for r in rows]]))
+    bins = np.array_split(np.argsort(list(map(len, texts)), kind="stable"), 5)
+
+    def score(values):
+        return round(metric._compute_score_from_stats(values.sum(axis=0).tolist()).score, 3)
+
+    for name, pattern in CUES[lang].items():
+        hit = np.array([bool(re.search(pattern, s, re.I)) for s in texts])
+        # Reweight nonmatches to the count of matches in each source
+        # length quintile. Aggregate counts before computing chrF++.
+        controls = []
+        for group in bins:
+            rest = group[~hit[group]]
+            if not len(rest):
+                raise ValueError("No control for this group")
+            controls.append(stats[rest].mean(axis=0) * hit[group].sum())
+        yield dict(source=lang, cue=name, matches=int(hit.sum()), matched=score(stats[hit]),
+                   comparison=score(np.array(controls)))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", choices=DEV)
+    parser.add_argument("log", type=Path, help="Local development JSONL outside the project")
+    parser.add_argument("--capture", type=Path, help="Mozilla evaluation directory")
+    parser.add_argument("--origin", help="Local HTTP origin for capture")
+    parser.add_argument("--chromium", default="/usr/bin/chromium")
+    args = parser.parse_args()
+    if args.capture:
+        if not args.origin or args.log.exists() or args.log.resolve().is_relative_to(ROOT):
+            parser.error("Supply a local origin and a new log path outside the project")
+        rows = capture(args.capture, args.source, args.origin, args.chromium)
+        validate(rows, args.source)
+        with args.log.open("x", encoding="utf-8") as log:
+            for row in rows:
+                print(json.dumps(row, ensure_ascii=False), file=log)
+    else:
+        rows = [json.loads(line) for line in args.log.read_text(encoding="utf-8").splitlines()]
+    for summary in screen(rows, args.source):
+        print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()

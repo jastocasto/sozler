@@ -13,13 +13,30 @@ const people=[
  ['müdir','müdirdən','müdirə','the manager'],
  ['anam','anamdan','anama','my mother'],['atam','atamdan','atama','my father'],
  ['uşaqlar','uşaqlardan','uşaqlara','the children',null,5],
- ['valideynlərim','valideynlərimdən','valideynlərimə','my parents',null,5]
+ ['valideynlərim','valideynlərimdən','valideynlərimə','my parents',null,5],
+ ['qardaşım','qardaşımdan','qardaşıma','my brother'],
+ ['bacım','bacımdan','bacıma','my sister'],
+ ['dostum','dostumdan','dostuma','my friend'],
+ ['oğlum','oğlumdan','oğluma','my son'],['qızım','qızımdan','qızıma','my daughter'],
+ ['məşqçim','məşqçimdən','məşqçimə','my coach'],
+ ['müəllimim','müəllimimdən','müəllimimə','my teacher'],
+ ['sürücü','sürücüdən','sürücüyə','the driver'],
+ ['tələbə','tələbədən','tələbəyə','the student'],
+ ['tələbələr','tələbələrdən','tələbələrə','the students',null,5],
+ ['şagird','şagirddən','şagirdə','the pupil'],
+ ['şagirdlər','şagirdlərdən','şagirdlərə','the pupils',null,5],
+ ['həkimlər','həkimlərdən','həkimlərə','the doctors',null,5],
+ ['müəllimlər','müəllimlərdən','müəllimlərə','the teachers',null,5],
+ ['dostlarım','dostlarımdan','dostlarıma','my friends',null,5]
 ].map(([az,abl,dat,subject,object,p],i)=>({az,abl,dat,subject,object:object||subject,p:p??(i<6?i:2)}));
 for(const [i,row] of people.entries()){
  row.gen=['mənim','sənin','onun','bizim','sizin','onların'][i]||
   nominal.declension(row.az)[0].rows.find(r=>r.id==='gen').singular;
 }
 const subjects=new Map(),listeners=new Map();
+const byCase=Object.fromEntries(['az','dat','gen','abl'].map(role=>[
+ role,new Map(people.map(r=>[azKey(r[role]),r]))
+]));
 for(const person of people){
  if(person===people[2]||person===people[4])continue;
  subjects.set(person.subject.toLowerCase(),person);
@@ -46,7 +63,7 @@ export function englishPerson(key,body,subject=false){
 export function azPerson(word,role='az'){
  if(!word)return;
  const key=azKey(word);
- const known=people.find(r=>azKey(r[role])===key);
+ const known=byCase[role].get(key);
  if(known)return known;
  if(role==='az')return named(word);
  if(!/^\p{Lu}\p{Ll}{2,27}$/u.test(word))return;

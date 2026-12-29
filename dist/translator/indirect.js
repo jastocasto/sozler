@@ -1,19 +1,14 @@
 // Indirect reports have two independent subjects. The reporting verb
 // identifies the speaker, a dative can identify the listener, and a finite
 // ending or a possessed clause identifies the person doing the action.
-import {azPerson,englishPerson,people} from './participants.js?v=8f77892a97705807';
-import {actions} from './requests.js?v=4ce13265e1024e94';
+import {azPerson,englishPerson,people} from './participants.js?v=752ff8b84175ea27';
+import {actions} from './requests.js?v=4553417642ee8839';
 import {forms} from './concessions.js?v=bac4bf1f0cfecc17';
+import {times,pastTime,perfect} from './completed.js?v=585ef0c47cfdd20e';
 import {initial,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
 
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...words)=>words.filter(Boolean).join(' ');
-const times=[
- ['sabah səhər','tomorrow morning'],['sabah axşam','tomorrow evening'],
- ['dünən axşam','last night'],['bu axşam','tonight'],['bu gün','today'],
- ['dünən','yesterday'],['sabah','tomorrow'],['sonra','later'],['vaxtında','on time'],
- ['indi','now'],['yenə','again'],['yenidən','again']
-];
 const states=[
  ['hazır','ready'],['evdə','at home'],['işdə','at work'],['məktəbdə','at school'],
  ['burada','here'],['orada','there'],['Bakıda','in Baku'],['məşqdə','at practice'],
@@ -68,6 +63,31 @@ function enPerson(words,original,subject){
  return englishPerson(key,original,subject);
 }
 const timeEn=text=>times.find(([,t])=>text.endsWith(' '+t));
+const questionWords=[['nə vaxt','when'],['niyə','why'],['harada','where'],['hara','where'],
+ ['nə zaman','when'],['nə üçün','why'],['haçan','when']];
+const placeActions=[
+ ['go','went','get','hara'],['come','came','gəl','hara'],
+ ['stay','stayed','qal','harada'],['work','worked','işlə','harada']
+];
+// The question word is itself the object. Keep its case with the
+// verb, e.g. kimə zəng etmək, but kimi dəvət etmək.
+const questions=[
+ ['kimə zəng','et','who','call','called'],['kimə kömək','et','who','help','helped'],
+ ['kimi dəvət','et','who','invite','invited'],['kimi','gör','who','see','saw'],
+ ['nə','de','what','say','said'],['nə','yaz','what','write','wrote'],
+ ['nə','oxu','what','read','read'],['nə','al','what','buy','bought'],
+ ['nə','et','what','do','did'],['nə','gör','what','see','saw']
+];
+function objectQuestion(link,clause,original,future,report){
+ const content=future?future[4]:clause;
+ if(future&&(future[2]||future[3]||future[1]==='would'&&!report.past))return;
+ if(link==='what'&&content.startsWith(future?'tell ':'told ')){
+  const listener=englishPerson(content.slice(5),original);
+  if(listener)return [listener.dat+' nə','de'];
+  return;
+ }
+ return questions.find(row=>row[2]===link&&row[future?3:4]===content);
+}
 function enBody(words,original,report,link){
  const actor=enPerson(words,original,true);
  if(!actor)return;
@@ -76,7 +96,34 @@ function enBody(words,original,report,link){
  const clause=time?inner.slice(0,-time[1].length-1):inner;
  const modal=/^(will|would)( not)? (be able to |have to )?(.+)$/u.exec(clause);
  const copula=/^(am|is|are|was|were)( still)?( not)? (.+)$/u.exec(clause);
- const whether=link==='whether',why=link==='why';
+ const whether=link==='whether',wh=questionWords.find(([,en])=>en===link)?.[0];
+ const singular=p===0||p===2;
+ if(link==='what'||link==='who'){
+  const event=objectQuestion(link,clause,original,modal,report);
+  if(!event||!modal&&clause==='read'&&!pastTime(time))return;
+  return join(actor.gen,time?.[0],event[0],possessive(event[1],p,!!modal,false,false));
+ }
+ if(link==='where'){
+  const present=p===0?'am':p===2?'is':'are';
+  if(clause===present||clause===(singular?'was':'were')||/^(?:will|would) be$/u.test(clause)){
+   if(clause.startsWith('would')&&!report.past)return;
+   return join(actor.gen,time?.[0],wh,possessive('ol',p,clause.endsWith(' be'),false,false));
+  }
+  for(const [base,past,stem,place] of placeActions){
+   if(modal&&!modal[2]&&!modal[3]&&modal[4]===base&&(modal[1]==='will'||report.past))
+    return join(actor.gen,time?.[0],place,possessive(stem,p,true,false,false));
+   if(clause===past)
+    return join(actor.gen,time?.[0],place,possessive(stem,p,false,false,false));
+  }
+  return;
+ }
+ const completed=/^(had|have|has) already (.+)$/u.exec(clause);
+ if(completed){
+  if(link!=='that'||time||completed[1]!== (report.past?'had':p===2?'has':'have'))return;
+  const event=[...actions(p).en.values()].find(r=>perfect(r)===completed[2]);
+  if(!event)return;
+  return join(actor.gen,'artıq',event.object,possessive(event.stem,p,false,false,false));
+ }
  let object,stem,form,negative=false;
  if(modal){
   if(modal[1]==='would'&&!report.past)return;
@@ -90,35 +137,41 @@ function enBody(words,original,report,link){
    ({stem,object}=action);
   }
   if(modal[3]==='have to '){
-   if(negative||why)return;
+   if(negative||wh)return;
    form=forms(stem,'necessity',2).replace(/d[ıiuü]r$/u,'')+' '+forms('ol','future',p);
   }else form=forms(stem,modal[3]?'ability_future':'future',p,negative);
  }else if(copula){
   const past=['was','were'].includes(copula[1]);
   if(copula[1]!== (past?(p===0||p===2?'was':'were'):(p===0?'am':p===2?'is':'are')))return;
   const state=states.find(([,en])=>en.toLowerCase()===copula[4]);
-  if(!state||copula[2]&&(whether||why)||whether&&copula[3])return;
+  if(!state&&past&&!copula[2]&&copula[4].startsWith('late')){
+   const event=actions(p).en.get('be '+copula[4]);
+   if(event?.stem!=='gecik'||whether&&copula[3])return;
+   if(wh||whether)return join(actor.gen,time?.[0],wh,event.object,possessive(event.stem,p,false,!!copula[3],whether));
+   return join(actor.az,time?.[0],event.object,forms(event.stem,'past',p,!!copula[3]));
+  }
+  if(!state||copula[2]&&(whether||wh)||whether&&copula[3])return;
   negative=!!copula[3];
   stem='ol';
   object=state[0];
-  if(!whether&&!why){
-   form=join(copula[2]&&'hələ',past&&(!report.past||['yesterday','last night'].includes(time?.[1]))?
+  if(!whether&&!wh){
+   form=join(copula[2]&&'hələ',past&&(!report.past||pastTime(time))?
     join(object,negative&&'deyil',['idim','idin','idi','idik','idiniz','idilər'][p]):
     stateEnding(object,p,negative));
    object='';
   }
  }else{
-  if(whether)return;
   negative=clause.startsWith('did not ');
   const table=actions(p).en;
   const action=negative?table.get(clause.slice(8)):[...table.values()].find(r=>r.past?.toLowerCase()===clause);
-  if(!action)return;
+  if(!action||whether&&negative||negative&&action.verb.startsWith('be '))return;
+  if(!negative&&action.verb===action.past&&!pastTime(time))return;
   ({stem,object}=action);
   form=forms(stem,'past',p,negative);
  }
- if(whether||why){
+ if(whether||wh){
   if(modal?.[3])return;
-  return join(actor.gen,why&&'niyə',time?.[0],object,possessive(stem,p,!!modal,negative,whether));
+  return join(actor.gen,time?.[0],wh,object,possessive(stem,p,!!modal,negative,whether));
  }
  const repeated=actor===report.who&&[0,1,3].includes(p);
  return join(!repeated&&(actor.az==='o'&&(time||object||copula)?'o,':actor.az),time?.[0],object,form);
@@ -146,14 +199,15 @@ function fromEnglish(body,question){
  if(to&&!listener)return;
  const v={stem,past,who};
  const main=forms(stem,past?entry[3]:'present',who.p,neg);
- const link=['that','whether','if','why'].includes(words[0])?words.shift():'that';
+ const link=['that','whether','if','why','when','where','what','who'].includes(words[0])?words.shift():'that';
  if(link!=='that'&&stem!=='bil')return;
+ const owned=link!=='that'||/\b(?:had|has|have) already /u.test(words.join(' '));
  const clause=enBody(words,body,v,link==='if'?'whether':link);
  if(!clause)return;
- const speaker=who.az==='o'&&(listener||link!=='that')?'o,':who.az;
+ const speaker=who.az==='o'&&(listener||owned)?'o,':who.az;
  const said=main+(aux?'m'+verbs.harmony(main).I:'');
- const az=link==='that'?join(speaker,listener?.dat,said,'ki,',clause):
-  join([0,1,3].includes(who.p)?'':speaker,clause,said);
+ const az=owned?join([0,1,3].includes(who.p)?'':speaker,listener?.dat,clause,said):
+  join(speaker,listener?.dat,said,'ki,',clause);
  return {text:join(now&&'indi',az),question:!!aux};
 }
 
@@ -183,36 +237,85 @@ function inflections(stem,p,owned){
   for(const neg of [false,true]){
    if(owned){
     put(possessive(stem,p,true,neg,false),'future',neg);
-    if(stem==='ol')put(possessive(stem,p,false,neg,false),'state',neg);
+    put(possessive(stem,p,false,neg,false),stem==='ol'?'state':'past',neg);
    }else{
     for(const kind of ['past','future','ability_future'])put(forms(stem,kind,p,neg),kind,neg);
    }
   }
   if(owned){
    put(possessive(stem,p,true,false,true),'whether');
-   if(stem==='ol')put(possessive(stem,p,false,false,true),'whetherState');
+   put(possessive(stem,p,false,false,true),stem==='ol'?'whetherState':'whetherPast');
   }
   endings.set(key,rows);
  }
  return endings.get(key);
 }
 function azBody(words,owner,v,owned){
- const why=v.stem==='bil'&&!owned&&azKey(words[0]||'')==='niye'&&words.shift();
+ function takeQuestion(){
+  if(v.stem!=='bil')return;
+  const match=questionWords.find(([az])=>(owned||az==='niyə')&&azKey(words.join(' ')).startsWith(azKey(az)+' '));
+  if(match)words.splice(0,match[0].split(' ').length);
+  return match;
+ }
+ const before=takeQuestion();
  const when=times.find(([a])=>azKey(words.join(' ')).startsWith(azKey(a)+' '));
  if(when)words.splice(0,when[0].split(' ').length);
+ const after=!before&&when&&takeQuestion();
+ // In "dünən dərsə niyə gəlmədiyimi" the question word follows
+ // the destination. Require the full object + verb to match below.
+ const delayed=owned&&v.stem==='bil'&&!before&&!after&&words.length>=3&&azKey(words.at(-2))==='niye';
+ if(delayed)words.splice(-2,1);
+ const wh=before||after||(delayed&&['niyə','why']);
+ const already=owned&&!when&&!wh&&azKey(words[0]||'')==='artiq'&&words.shift();
  const still=azKey(words[0]||'')==='hele'&&words.shift();
  const key=azKey(words.join(' '));
  if(!key)return;
+ const parts=key.split(' ');
+ const objectKey=parts.slice(0,-1).join(' ');
+ const objectWh=owned&&v.stem==='bil'&&!wh&&!already&&!still;
+ const recipient=objectWh&&words.length===3&&azKey(words[1])==='ne'&&azPerson(words[0],'dat');
+ const question=recipient?[recipient.dat+' nə','de','what','tell '+recipient.object,'told '+recipient.object]:
+  objectWh&&questions.find(([az])=>objectKey===azKey(az));
  const readings=[];
  function add(actor,form,predicate,link='that'){
-  readings.push({en:join(why?'why':link,actor.subject,predicate,when?.[1]),
-   az:join(owner&&(owned?owner.gen:owner.az),why&&'niyə',when?.[0],still&&'hələ',form)});
+  if(wh&&link==='whether')return;
+  if(delayed)form=form.replace(/ (\S+)$/u,' niyə $1');
+  readings.push({en:join(wh?.[1]||link,actor.subject,predicate,when?.[1]),
+   az:join(owner&&(owned?owner.gen:owner.az),before?.[0],when?.[0],after?.[0],already&&'artıq',still&&'hələ',form)});
  }
- for(const actor of owner?[owner]:people.slice(0,6)){
-  const {p}=actor,third=p===2&&actor.subject!=='they';
-  const be=v.past?(p===0||third?'was':'were'):p===0?'am':third?'is':'are';
+ // An explicit plural noun can license either ending (uşaqların
+ // gəldiyini / gəldiklərini). Never infer a plural person from -diyini.
+ const persons=owner?[owner.p]:[0,1,2,3,4,5];
+ if(owner?.p===5&&owner!==people[5])persons.push(2);
+ for(const p of persons){
+  const actor=owner||people[p];
+  const third=actor.p===2&&actor.subject!=='they';
+  const was=actor.p===0||third?'was':'were';
+  const be=pastTime(when)||v.past&&when?.[1]!=='now'?was:actor.p===0?'am':third?'is':'are';
   const future=v.past?'would':'will';
-  for(const [az,en] of states){
+  if(question){
+   const [object,stem,link,base,done]=question;
+   const action=inflections(stem,p,true).get(parts.at(-1));
+   if(!action||action.neg)continue;
+   const phrase=action.kind==='future'?join(future,base):action.kind==='past'&&pastTime(when)&&done;
+   if(phrase)add(actor,join(object,action.form),phrase,link);
+   continue;
+  }
+  if(wh?.[1]==='where'){
+   if(still)continue;
+   const place=inflections('ol',p,true).get(key);
+   if(wh[0]==='harada'&&(place?.kind==='state'||place?.kind==='future'))
+    add(actor,place.form,place.kind==='state'?join(be,place.neg&&'not'):join(future,place.neg&&'not','be'));
+   for(const [base,done,stem,location] of placeActions){
+    if(location!==wh[0])continue;
+    const move=inflections(stem,p,true).get(key);
+    if(!move||move.neg)continue;
+    if(move.kind==='future')add(actor,move.form,join(future,base));
+    if(move.kind==='past'&&pastTime(when))add(actor,move.form,done);
+   }
+   continue;
+  }
+  if(!already)for(const [az,en] of states){
    if(!owned)for(const neg of [false,true]){
     const form=stateEnding(az,p,neg);
     if(key===azKey(form))add(actor,form,join(be,still&&'still',neg&&'not',en));
@@ -228,19 +331,33 @@ function azBody(words,owner,v,owned){
   if(still)continue;
   // Preserve a complete complement (e.g. bizə zəng) before trying
   // simple or compound verb endings. Never drop an unmatched modifier.
-  const parts=key.split(' ');
   for(const n of [1,2]){
    if(parts.length<n)continue;
    const entries=actions(p).az.get(parts.slice(0,-n).join(' '));
    if(!entries)continue;
-   for(const {stem,object,verb,past} of entries.values()){
+   for(const action of entries.values()){
+    const {stem,object,verb,past}=action;
     const match=inflections(stem,p,owned).get(parts.slice(-n).join(' '));
     if(!match)continue;
     const {form,kind,neg}=match;
-    if(kind==='whether'&&v.stem!=='bil')continue;
-    const phrase=kind==='past'?(neg?"didn't "+verb:past):
-     join(future,neg&&'not',kind==='ability_future'&&'be able to',verb);
-    if(phrase)add(actor,join(object,form),phrase,kind==='whether'?'whether':'that');
+    const whether=kind==='whether'||kind==='whetherPast';
+    if(whether&&v.stem!=='bil')continue;
+    const pastAction=kind==='past'||kind==='whetherPast';
+    let phrase;
+    if(already){
+     const participle=perfect(action);
+     if(kind!=='past'||neg||!participle)continue;
+     phrase=join(v.past?'had':third?'has':'have','already',participle);
+    }else if(pastAction){
+     // -dığını can also describe an ongoing or habitual action.
+     // Require a completed time, or a delay reported in the past.
+     if(owned&&!pastTime(when)&&!(stem==='gecik'&&v.past))continue;
+     if(stem==='gecik')phrase=join(was,neg&&'not',verb.slice(3));
+     else if(!verb.startsWith('be '))phrase=neg?"didn't "+verb:past;
+    }else if(kind==='future'||kind==='ability_future'||kind==='whether'){
+     phrase=join(future,neg&&'not',kind==='ability_future'&&'be able to',verb);
+    }
+    if(phrase)add(actor,join(object,form),phrase,whether?'whether':'that');
    }
   }
  }

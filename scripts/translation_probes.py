@@ -1,4 +1,4 @@
-"""Recreate supplementary speech and software translation probes from local files.
+"""Recreate supplementary speech, event and software translation probes from local files.
 
 Keep the generated JSON outside the site and training sets. Only supplementary
 data goes through this script. The primary comparison has a separate scorer.
@@ -37,6 +37,23 @@ def reports(dev, test):
         seen.update(keys)
         if cue.search(az + " " + en):
             candidates.append(["reports", az, en])
+    return candidates
+
+
+def events(dev, test):
+    seen = {normalize(text) for pair in tatoeba(dev) for text in pair}
+    spoken = {normalize(az) for _, az, _ in reports(dev, test)}
+    cue = re.compile(
+        r"\b(?:already|late|yesterday|exam\w*|last (?:night|week|month|year)|"
+        r"artıq|gecik\w*|dünən\w*|imtahan\w*|(?:keçən|ötən) (?:həftə|ay|il))\b", re.I)
+    candidates = []
+    for az, en in tatoeba(test):
+        keys = normalize(az), normalize(en)
+        if not seen.isdisjoint(keys):
+            continue
+        seen.update(keys)
+        if keys[0] not in spoken and cue.search(az + " " + en):
+            candidates.append(["events", az, en])
     return candidates
 
 
@@ -123,7 +140,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tatoeba_dev", type=Path)
     parser.add_argument("tatoeba_test", type=Path)
-    parser.add_argument("--firefox", type=Path, help="firefox-l10n checkout with az and en-GB")
+    probes = parser.add_mutually_exclusive_group()
+    probes.add_argument("--events", action="store_true", help="Use time and event cues outside the reports probe")
+    probes.add_argument("--firefox", type=Path, help="firefox-l10n checkout with az and en-GB")
     parser.add_argument("--flores", type=Path, help="Mozilla evaluation folder for development exclusions")
     parser.add_argument("--compare", type=Path, nargs=2, metavar=("BEFORE", "AFTER"))
     args = parser.parse_args()
@@ -132,6 +151,9 @@ def main():
             parser.error("Supply --flores for development exclusions")
         rows = firefox(args.firefox, args.tatoeba_dev, args.tatoeba_test, args.flores)
         expected = "7f24b6945c6bca9f9cd931cb6dc6c66113ed3d21280fa55fa8882de24960395e"
+    elif args.events:
+        rows = events(args.tatoeba_dev, args.tatoeba_test)
+        expected = "2df55c851f30dc28352459a3b55542aef75ec781bca07cee8faf47facc78f249"
     else:
         rows = reports(args.tatoeba_dev, args.tatoeba_test)
         expected = "bb4fa237cb3061a90d371d9a4b84dd1041b7255865266a1e4b9a1b56b00483bc"

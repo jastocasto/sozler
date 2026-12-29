@@ -3495,3 +3495,182 @@ Package `bbdf223e71532d5b` contains 1,311 files and 196,596,988 bytes,
 16,520 bytes more than the previous package. The two personal save files
 are byte-identical to the previous review. No deployment to production
 or migration of stored progress is part of this change.
+
+## Completed actions and embedded questions
+
+29 December 2026 · Private review based on `9a3ea8897`.
+
+### What to try
+
+- *Dünən atam sənə zəng etdi?* now asks “Did my father call you
+  yesterday?” The previous browser result switched the father to yours.
+- *Sürücünün artıq getdiyini bilmirdim.* now gives “I didn't know that
+  the driver had already left.” A destination changes the verb phrase.
+  *Tələbələrin artıq evə getdiyini bilirəm* means “I know that the
+  students have already gone home.”
+- Try *Muradin dunen sene zeng edib-etmediyini bilmirem.* The suggested
+  spelling is *Muradın dünən sənə zəng edib-etmədiyini bilmirəm.* The
+  answer is “I don't know whether Murad called you yesterday.”
+- “Do you know what the doctor told us yesterday?” gives *Həkimin dünən
+  bizə nə dediyini bilirsənmi?* For a destination use *hara*, for a
+  location *harada*. Compare “where the teachers will go” and “where
+  the teacher was.”
+
+The interpreter checks the outer speaker and recipient separately
+from the owner of a clause. A plural noun can accompany either
+*gəldiyini* or *gəldiklərini*. With no subject, *gəldiyini* alone can
+fit two people. The new reading abstains if the ending leaves two
+matches. A negative with *artıq* may mean “no longer”. A form ending
+in *-dığını* can describe something ongoing. The completed-action
+reading needs evidence such as *dünən* or an affirmative event with
+*artıq*. For other readings the existing translator still applies.
+
+The same conjugation and verb complements are used for questions,
+statements and reported actions. The changes run on the device.
+The language packs, selector and WebAssembly decoder are unchanged.
+
+### Scope of the checks
+
+A local Chromium comparison covered 28 authored pairs about reporting
+and 18 about completed actions. All 92 inputs returned complete output.
+62 strings changed. That count includes paraphrases and punctuation.
+These examples guided development. A complete output alone says
+nothing about whether it preserved the intended meaning.
+
+The original 48 passages in each direction gave identical outputs to
+the previous preview. The scoring scripts, Google archive and sample
+IDs were unchanged. All 964 reserved passages per direction remain
+outside this work.
+
+| Direction | Starting chrF++ at abed784be | Review | Change with paired 95% interval | Archived Google |
+| --- | ---: | ---: | --- | ---: |
+| AZ → EN | 52.02 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+The one-point goal is still open in both directions.
+
+### Event comparison
+
+The new supplementary probe selects every distinct Tatoeba test
+pair matching a broad time, exam or lateness pattern after removing matches to
+Tatoeba development on either side and the 105 reporting pairs.
+See the pinned sources and browser command in
+[Supplementary public checks](#supplementary-public-checks).
+Use `--events` when generating the JSON file and when comparing logs.
+The script verifies a separate checksum over the ordered 36 pairs.
+The broad English prefix *exam* also matches longer words in four
+rows. We retained the original selection, including those rows.
+One pair overlaps the earlier requests and loans probe and two
+overlap the linked statements and units probe. Do not pool these scores.
+
+| Probe | Direction | Before | After | Changed | Paired 95% change |
+| --- | --- | ---: | ---: | ---: | --- |
+| Events, 36 | AZ → EN | 70.253 | 70.253 | 0 | 0.00 to 0.00 |
+| Events, 36 | EN → AZ | 65.178 | 66.527 | 2 | 0.00 to +4.43 |
+| Reports, 105 | AZ → EN | 71.517 | 71.517 | 0 | 0.00 to 0.00 |
+| Reports, 105 | EN → AZ | 57.016 | 57.066 | 1 | 0.00 to +0.16 |
+| Firefox, 64 | AZ → EN | 55.709 | 55.709 | 0 | 0.00 to 0.00 |
+| Firefox, 64 | EN → AZ | 51.218 | 51.218 | 0 | 0.00 to 0.00 |
+
+The 1.349 gain on events comes from two changes. Both intervals
+include zero. It provides limited evidence about everyday translation
+and cannot stand in for the fixed comparison.
+
+### Two decoder experiments kept out of the build
+
+We traced the source positions the local decoder attended to during
+generation. For head selection, the first 260 unused Firefox pairs
+outside the 64-pair software probe supplied 247 AZ and 241 EN source
+sentences with 8–95 source pieces and at most 100 target pieces.
+We checked whether attention followed the previous emitted piece
+when that piece was a unique match in the source. We used zero-based
+heads 8, 4, 15 for AZ inputs and 11, 21, 7 for EN inputs, numbering
+the eight heads per layer consecutively.
+
+1. For each live path accumulate the mean attention of the three heads
+   per source position, excluding the end marker. After the first
+   generated token, reward the increase in coverage capped at 0.7 per
+   position, subtract 0.42 times the uncapped increase, and multiply
+   the difference by 0.85 before adding it to the path score.
+2. In a separate run, downweight positions already attended to inside
+   the final decoder layer. Subtract 1.25 times the accumulated mean
+   clipped at one from the attention logits of head 24, also heads
+   30 and 31 for Azerbaijani input. Keep original path scoring.
+
+We used one-call groups whose original displayed answer equaled the
+selected candidate. The first 220 development inputs supplied 182
+eligible AZ and 174 EN groups. The confirmation used only the next
+300 English inputs, with 245 eligible groups.
+
+| Trial | AZ → EN change | EN → AZ change |
+| --- | --- | --- |
+| Path reward | −0.228 [−0.55, +0.07] | +0.091 [−0.19, +0.36] |
+| Reward confirmation | — | −0.126 [−0.44, +0.17] |
+| Attention adjustment | −0.101 [−0.31, +0.09] | +0.018 [0.00, +0.05] |
+
+Both experiments had weak or inconsistent results. The unchanged
+decoder remains the control for future work.
+
+### Looking for broader gains
+
+Neither the completed-action reading nor the indirect reading matched
+any full input among 997 development passages per language. Their
+value is concentrated in shorter user messages. For broader gains,
+measure coverage on long, previously unseen prose before considering
+another deployment.
+
+`scripts/translation_screen.py` verifies the ordered source and
+reference hashes for the full development split. For each cue it
+groups passages by quintile of source character count. It reweights
+nonmatching corpus counts to the number of matching inputs in each
+quintile, then computes chrF++. Groups overlap and the patterns can
+match unrelated words. These figures describe earlier development logs. They cannot
+show causality or measure the review build.
+
+| Source cue | Rows | With cue | Length-adjusted comparison |
+| --- | ---: | ---: | ---: |
+| AZ words containing *dığı, diyi, düyü, duğu* | 244 | 47.907 | 50.679 |
+| AZ words ending in *dığını, diyini, düyünü, duğunu* | 60 | 48.174 | 50.269 |
+| English modal verbs | 173 | 42.438 | 43.931 |
+| English modal followed by *be* or *not be* | 59 | 42.113 | 43.791 |
+
+For the next experiment, test how a possessed clause attaches to the
+following noun or the main verb. In the other direction separate a
+possibility from a requirement in sentences with *be*. Use original
+contrast pairs for design. Keep the development data evaluation-only.
+To create a fresh local log for one direction, use the same pinned
+Mozilla evaluation directory and a local server serving `dist/`.
+
+```sh
+python3 scripts/translation_screen.py az "$SCRATCH/az-dev.jsonl" \
+  --capture "$FLORES_DIR" --origin http://127.0.0.1:4932
+python3 scripts/translation_screen.py az "$SCRATCH/az-dev.jsonl"
+```
+
+Use `en` and another new log for English input. Keep all logs outside
+the repository. The capture passes only source texts and the source
+language into the translator. Without `--capture`, the command
+reuses the local JSONL and prints only aggregate results.
+
+### Verification for completed actions
+
+- 56 JavaScript suites and six Python tests passed. The embedded
+  question suite passed again after adding three browser regressions.
+  It now checks 42 examples through both the regular and fallback
+  interfaces plus 21 agreement cases, malformed input, ambiguity,
+  spelling and paragraphs. Both development logs passed the pinned
+  screen. The browser capture was exercised on four synthetic inputs.
+- Chromium passed 48 reporting, 38 core, 36 sports, 70 command,
+  70 request and loan, 34 payment and 54 clause and measurement checks.
+  Simulated failure reused verified cached packs in both directions.
+- The 360-pixel light and 390-pixel dark checks completed with no
+  external requests, no model fetches for those phrases and no page
+  errors. In the loaded interpreter with networking disabled, six
+  separate 3,000-character repeated-message checks retained every line.
+  At 3,001 characters the limit error fired. Two selections in reading
+  context translated correctly. A synthetic progress entry survived.
+  Physical iPhone Safari remains untested.
+- Offline package `662a14db9bb585c8` contains 1,312 files and 196,611,025
+  bytes, an increase of 14,037 bytes. The two save files, primary
+  evaluator, scoring script and all six language resources matched
+  the previous review. There are no changes to the save format.

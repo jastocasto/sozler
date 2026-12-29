@@ -1,7 +1,7 @@
 // The person inflected on xahiş etmək or demək is the speaker.
 // The person on the requested action is the listener. Neither the
 // person nor the negation on one verb can be copied onto the other.
-import {people,azPerson,englishPerson} from './participants.js?v=8f77892a97705807';
+import {people,azPerson,englishPerson} from './participants.js?v=752ff8b84175ea27';
 import '../reading-matches.js?v=5e16978f33ef6149';
 import {initial,verbs} from './transfer-lexicon.js?v=822326fba0f30bad';
 import {forms,tasks} from './concessions.js?v=bac4bf1f0cfecc17';
@@ -15,16 +15,19 @@ const times=[
  ['indi','now'],['sonra','later'],['yenidən','again'],['vaxtında','on time']
 ];
 const specific=[
- ['gecik','','be late'],['gəl','tez','come early'],['qayıt','','come back'],
- ['gözlə','bir az','wait a bit'],['et','bunu','do this'],['et','onu','do that'],
- ['de','bunu','say this'],['bitir','işi','finish the work'],
- ['aç','qapını','open the door'],['aç','pəncərəni','open the window'],
- ['bağla','qapını','close the door'],['bağla','pəncərəni','close the window'],
- ['saxla','maşını','stop the car'],['danış','','talk'],['danış','yavaş','speak slowly'],
- ['oxu','kitabı','read the book'],['göndər','faylı','send the file'],
- ['göndər','sənədi','send the document'],['göndər','mesajı','send the message'],
- ['gətir','kitabı','bring the book'],['al','biletləri','buy the tickets'],
- ['et','davam','continue'],['ol','sakit','be quiet'],['dayan','','stop']
+ ['ver','imtahan','take the exam','took the exam'],['ver','imtahanı','take the exam','took the exam'],
+ ['gecik','','be late'],['gecik','dərsə','be late for class'],['gecik','işə','be late for work'],
+ ['gecik','məşqə','be late for practice'],['gecik','məktəbə','be late for school'],['gecik','görüşə','be late for the meeting'],
+ ['gəl','tez','come early','came early'],['qayıt','','come back','came back'],
+ ['gözlə','bir az','wait a bit','waited a bit'],['et','bunu','do this','did this'],['et','onu','do that','did that'],
+ ['de','bunu','say this','said this'],['bitir','işi','finish the work','finished the work'],
+ ['aç','qapını','open the door','opened the door'],['aç','pəncərəni','open the window','opened the window'],
+ ['bağla','qapını','close the door','closed the door'],['bağla','pəncərəni','close the window','closed the window'],
+ ['saxla','maşını','stop the car','stopped the car'],['danış','','talk','talked'],['danış','yavaş','speak slowly','spoke slowly'],
+ ['oxu','kitabı','read the book','read the book'],['göndər','faylı','send the file','sent the file'],
+ ['göndər','sənədi','send the document','sent the document'],['göndər','mesajı','send the message','sent the message'],
+ ['gətir','kitabı','bring the book','brought the book'],['al','biletləri','buy the tickets','bought the tickets'],
+ ['et','davam','continue','continued'],['ol','sakit','be quiet'],['dayan','','stop','stopped']
 ];
 const byPerson=[];
 export function actions(p){
