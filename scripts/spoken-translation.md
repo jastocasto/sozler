@@ -3127,3 +3127,163 @@ successfully. Four Python checks passed. Earlier browser suites passed
 The dictionary release check found all 92,649 headwords and their
 positions intact with 252,371 connections. No saved user data was read
 or modified.
+
+## Connected statements and measurements
+
+### Reading two clauses together
+
+The same short sentence can translate correctly alone and lose its
+participants when followed by a contrast. In an authored example the
+previous build translated *Dünən sənə 87 manat borc verdim* as if the
+speaker had borrowed the money. With the repayment clause included,
+the new reading gives “I lent you 87 manats yesterday, but you paid
+me back 14 manats today.”
+
+The translator first tries the entire construction. When it can account
+for two complete statements, it keeps both readings in order across
+*və*, *amma*, *lakin*, *çünki* and *ona görə də*. English past verbs can
+share a pronoun in constructions like “we were ahead but lost by one
+point.” The second predicate retains its own tense and negation. Proper
+names and place forms keep their capitals. The rule also covers recognized
+keyboard spellings, paragraphs, selected text in the reader and batches.
+For multiple conjunctions, questions, quotations, an unknown clause or
+ambiguous infinitives inside a request, the ordinary translator still
+gets the whole sentence.
+
+### Numbers and units
+
+The preparation pass expands unambiguous speed abbreviations before
+the model can mistake them for clock times. It preserves miles and
+kilometres separately. Explicit temperature scales get a compact form,
+with Azerbaijani case endings preserved. No temperature is converted.
+The comparison pass distinguishes negative values, speed, distance,
+mass, volume, seconds and centuries. It compares equivalent metric
+scales as strings without rounding. A missing sentence may be restored
+only after checking its quantities as well as its surrounding sentences.
+
+A development experiment with a bonus for matching digits exposed a
+failure in that strategy. Several apparent omissions were centuries
+written as Roman numerals. Switching to digits improved overlap while
+losing a qualifier in one passage. That search change was discarded.
+Both *XIX əsr* and *19-cu əsr* can express the nineteenth century.
+
+Another experiment added two to each letter-bearing source piece's
+segmentation score, preserving the decoded text. On single-call
+development rows where the original translation matched the selected
+candidate, this changed the segmentation on 94 Azerbaijani and 124
+English inputs. On those subsets only, corpus chrF++ went from 51.376
+to 51.461 into English and from 44.192 to 44.044 into Azerbaijani.
+We kept the original tokenizer. These experiments changed no pack
+weights and used no evaluation text for training.
+
+An initial unit check changed the pool of translations voting for the
+English answer. If none met the stricter test the selector could reset
+to the first option. A development replay showed this could hurt
+unrelated wording. That version also lost 0.109 on the 48-item English
+output comparison and was discarded. The revised selector keeps the
+original numeric vote and applies the more specific checks when there
+is a complete candidate that meets them. A unit test covers the case
+where all alternatives miss the unit.
+
+### Focused checks
+
+Use the same script with each locally served site. Run the command
+without the final flag to record an older build's failures.
+
+```sh
+node scripts/evaluate_translation_clauses.cjs "$LOCAL_URL" /usr/bin/chromium --check
+node tests/translation-linked.cjs
+node tests/translation-measure-units.cjs
+```
+
+The checks were written during development. After inspecting the
+earlier build's answers we broadened accepted phrases to allow valid
+variants including *siz*, *geri ödəmək* and equivalent sports wording.
+Both builds are assessed with the same final checks. This measures the
+specified facts and phrases, without grading the entire sentence for
+fluency. The tests include a direct imperative that requires the model.
+The other 29 connected examples also work in the rule-only test.
+The generated checks combine seven statements in both orders across
+four connectives in both directions, for 336 cases.
+
+The counts below apply to these authored checks only.
+
+| Meaning checked | From | Previous build at b25b37a8d | Review |
+| --- | --- | ---: | ---: |
+| Two connected statements | Azerbaijani | 7/15 | 15/15 |
+| Two connected statements | English | 10/15 | 15/15 |
+| Temperature and speed | Azerbaijani | 9/12 | 12/12 |
+| Temperature and speed | English | 8/12 | 12/12 |
+
+In the previous build, “I am traveling at 74 mph” produced a clock
+time. In mobile Chromium the new answer is *Saatda 74 mil sürətlə
+səyahət edirəm*. The number in *74 mil* describes miles in
+an hour. The app still uses the local language pack for this sentence.
+The shorter connected readings above can run before a pack has been
+downloaded. No remote generation service or paid API was added.
+
+### Development replay and limitations
+
+We replayed the selector on 1,038 Azerbaijani-source calls and
+1,049 English-source calls from the separate 997-passage-per-direction
+development recording. The revised selector alone changed zero and
+one choices respectively. Screening the recording for changed unit
+preparation, measurement restoration, linked readings or selection
+identified four passages for a fresh before-and-after browser run.
+This targeted screen cannot establish the score of a full rerun.
+
+All four changed in the browser. In three English-source passages
+chrF++ increased by 15.67, 8.71 and 1.85 points. The fourth passage
+lost 3.17 points into English. That answer correctly kept a Fahrenheit
+measurement and dropped a repeated location, but the reported speech
+remained awkward and the quotation was incomplete. These passages were
+used in development. They are separate from the comparison below.
+
+### Fixed comparison against b25b37a8d
+
+The unchanged browser evaluator and scoring scripts checked all 48
+sample passages per direction, aligned with the original references
+and archived Google translations. All 96 outputs matched the previous
+review. The 964 reserved passages per direction were
+not used. The one-point gate failed in both directions.
+
+| Direction | Original abed784be | Previous review | This review | Gain since start and paired 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+Repeated use of the small sample limits claims about general language
+quality. No Google requests, paid endpoints or changes to model weights
+were involved.
+
+### Additional public comparison and release checks
+
+Using the same pinned Tatoeba Challenge data and deduplication described
+in the previous report, we selected 38 additional pairs by topic. Four
+matched a measurement or century term. The other 34 had at least seven
+English words and contained both an English conjunction (and, but,
+because, so) and an Azerbaijani conjunction (və, amma, lakin, çünki,
+ona görə də). All 76 translations completed and matched the previous
+build. Corpus chrF++ remained 75.190 into English and 68.623 into
+Azerbaijani. These public sentences cover the broader topics, with no
+evidence of a gain on them. The older 27-pair check is scored separately
+because selections may overlap. Those 27 pairs remained at 74.142 into
+English and 55.992 into Azerbaijani, also with no changed answers.
+
+The offline package `4428bf23157268dd` adds 10,432 bytes with the same
+1,310 files. All six language pack checksums, import versions and
+offline hashes were verified. Both worker directions reused the cached
+pack when the ranked decoder was deliberately blocked. The shared UI
+kept the typed text, displayed both language directions and had no
+horizontal overflow in 360 px light and 390 px dark Chromium. A mobile
+test initially timed out under simultaneous test runs. Both widths passed
+after allowing more startup time. An additional 390 px check covered
+measurements and case endings using the actual local packs. Physical
+iPhone Safari remains untested.
+
+All 54 selected Node suites and four Python checks passed. The broader
+browser checks passed on general meanings (38/38), commands (70/70),
+loans and requests (70/70), and sports results (36/36). The dictionary
+audit found the same 92,649 entries and positions, with 252,371
+connections. No progress records, storage keys, save formats or
+production settings changed.

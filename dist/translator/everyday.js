@@ -1,4 +1,5 @@
-import {loanReading} from './money-readings.js?v=30760bb72afee423';
+import {loanReading,moneyReading} from './money-readings.js?v=30760bb72afee423';
+import {azPerson} from './participants.js?v=e679e1731fe471b8';
 import {requestReading} from './requests.js?v=e26be087e1db8e2d';
 import {matchResult} from './match-results.js?v=41860a3635b66e9f';
 import {hypothetical} from './hypotheticals.js?v=6db8ac42155f652d';
@@ -10,8 +11,8 @@ import {concession,concessionForms} from './concessions.js?v=bac4bf1f0cfecc17';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=3c078e568bba4048';
-import {predicateReading} from './predicates.js?v=d5ce375db68fc6f3';
-import {locationReading} from './location-readings.js?v=72211fe6b5f0e028';
+import {predicateReading} from './predicates.js?v=1a9312abb5bdd9af';
+import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);
 const people = [
@@ -228,12 +229,12 @@ export function familyDialogue(text,lang){
  const separator=/\n/u.test(dialog[3])?dialog[3]:' — ';
  return {az:call.az+separator+reply.az,en:call.en+separator+reply.en,sentences:[call,reply]};
 }
-export function everyday(text,lang){
+function singleReading(text,lang,inline=false){
  const raw=text.trim().normalize('NFC');
  const lesson=globalThis.SozLessonLinks.match(raw,lang);
  const pairReading=!lesson&&(ongoing(raw,lang)||hypothetical(raw,lang)||reasonReading(raw,lang)||pairedClause(raw,lang));
  if(pairReading)return pairReading;
- if(raw.length>110)return lesson||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
+ if(raw.length>110)return lesson||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang);
  if(!raw||/[\r\n]/u.test(raw))return;
  const end=raw.match(/[.!?…]+$/u)?.[0]||'';
  const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ').trim();
@@ -250,7 +251,7 @@ export function everyday(text,lang){
  const pair=statement||presence(s,lang)||(lang==='az'?azClause(s,q):enClause(s,q));
  const taught=usage(body,lang,end,azKey);
  if(lesson)return taught?.exercise?{...lesson,...taught}:lesson;
- if(!pair)return taught||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang)||predicateReading(raw,lang);
+ if(!pair)return taught||loanReading(body,lang,end)||requestReading(body,lang,end)||matchResult(body,lang,end)||globalThis.SozEventReadings.read(raw,lang)||locationReading(raw,lang,inline)||predicateReading(raw,lang);
  const [az,en]=pair;
  const punctuation=end||(q||/^(?:who|what) is /u.test(en)?'?':'');
  const result={az:cap(az.replace(/^o /u,'o, '),'az')+punctuation,en:cap(en,'en')+punctuation};
@@ -272,6 +273,72 @@ export function everyday(text,lang){
  if(az.endsWith('gəlir')&&q)return {...result,word:'gəlir',sense:'motion',reply:['Hə, bir az gec gələcək.','Yes, they’ll be a bit late.']};
  if(az.endsWith('gəlir'))return {...result,word:'gəlir',sense:'motion'};
  return result;
+}
+
+// Join two independently understood clauses. Never translate the easy half
+// and leave the other half out. Prefer the whole construction, including
+// amounts like "5 manats and 30 qapiks", before looking for a conjunction.
+const connectors={
+ en:/,? (and|but|because|so) /giu,
+ az:/,? (v[əe]|amma|lakin|(?:ç|c|ch)[uü]nki|ona g[oö]r[əe] d[əe]) /giu
+};
+const links=new Map([
+ ['and',['və','and']],['ve',['və','and']],['but',['amma','but']],['amma',['amma','but']],
+ ['lakin',['lakin','but']],['because',['çünki','because']],['cunki',['çünki','because']],
+ ['so',['ona görə də','so']],['ona gore de',['ona görə də','so']]
+]);
+function statement(body,lang,inline=false){
+ const row=singleReading(body,lang,inline);
+ if(row){
+  if((row.completeClause||row.location||row.recall||row.obligation||row.event)&&
+     !/[?!…]$/u.test(row.en)&&!/[?!…]$/u.test(row.az))return row;
+  return;
+ }
+ const paid=moneyReading(body,lang);
+ if(paid?.endsWith('.'))return {[lang]:body,[lang==='az'?'en':'az']:paid.slice(0,-1)};
+}
+function continuation(text,lang){
+ const head=text.match(/^\p{L}+/u)?.[0];
+ if(!head||head==='I'||azPerson(head)?.subject===head||azPerson(head,'dat')?.dat===head||
+    azPerson(head,'abl')?.abl===head)return text;
+ return text[0].toLocaleLowerCase(lang)+text.slice(1);
+}
+function linkedReading(raw,lang){
+ if(raw.length>320||/[\r\n"“”«»?;…@#]|\.(?!\d|$)|!(?!$)/u.test(raw))return;
+ const end=raw.match(/[.!]$/u)?.[0]||'';
+ const body=raw.slice(0,raw.length-end.length).replace(/[ \t]+/gu,' ');
+ // "Manats and qapiks" can also occur inside a larger statement.
+ const cuts=[...body.matchAll(connectors[lang])].filter(m=>
+  !(/ manats?$/iu.test(body.slice(0,m.index))&&/^\d{1,2} (?:qəpik|[gq]apiks?)(?!\p{L})/iu.test(body.slice(m.index+m[0].length))));
+ if(cuts.length!==1)return;
+ const [cut]=cuts;
+ const left=body.slice(0,cut.index),right=body.slice(cut.index+cut[0].length);
+ const link=links.get(lang==='az'?azKey(cut[1]):cut[1].toLowerCase());
+ if(!link||!left||!right)return;
+ const a=statement(left,lang);
+ if(!a)return;
+ let rest=right,shared=false;
+ if(lang==='en'){
+  // A finite past verb after "and/but" can share an explicit subject.
+  // A bare infinitive may still belong to a request ("to go and wait").
+  if(/^(?:lent|borrowed|paid|won|lost|drew|tied|equali[sz]ed|asked|told|did not |didn['’]t )\b/iu.test(right)){
+   const actor=left.match(/^(I|you|we|they|he|she) /iu)?.[1];
+   if(!actor||!['və','amma'].includes(link[0]))return;
+   rest=actor+' '+right;
+   shared=true;
+  }else if(/^(?:ask|tell|lend|borrow|pay|leave|go|wait|come|do|don['’]t) /iu.test(right))return;
+ }
+ const b=statement(rest,lang,true);
+ if(!b)return;
+ const azJoin=link[0]==='və'?' və ':', '+link[0]+' ';
+ const enJoin=(link[1]==='but'||link[1]==='so'?', ':' ')+link[1]+' ';
+ const second=shared?b.az.replace(/^(?:Mən|Sən|Biz|Onlar|O,?) /u,''):b.az;
+ const az=a.az.replace(/\.$/u,'')+azJoin+(b.location?second:continuation(second,'az'))+end;
+ const en=lang==='en'?raw:a.en.replace(/\.$/u,'')+enJoin+continuation(b.en,'en')+end;
+ return {az,en,completeClause:true};
+}
+export function everyday(text,lang){
+ return singleReading(text,lang)||linkedReading(text.trim().normalize('NFC'),lang);
 }
 
 // A sequence of supported sentences should use the same readings as when

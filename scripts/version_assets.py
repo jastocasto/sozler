@@ -41,7 +41,7 @@ version_imports(translator/'match-results.js',['./clock-readings.js','../reading
 version_imports(translator/'participants.js',['../reading-matches.js','./transfer-lexicon.js'])
 version_imports(translator/'money-readings.js',['./participants.js','./clock-readings.js','../reading-matches.js','./transfer-lexicon.js'])
 version_imports(translator/'requests.js',['./participants.js','../reading-matches.js','./transfer-lexicon.js','./concessions.js','./reasons.js','./journeys.js'])
-version_imports(translator/'everyday.js',['./money-readings.js','./requests.js','./match-results.js','./hypotheticals.js','./reasons.js','./ongoing.js','./group-readings.js','./concessions.js','./worth-readings.js','./predicates.js','./location-readings.js','./usage.js'])
+version_imports(translator/'everyday.js',['./participants.js','./money-readings.js','./requests.js','./match-results.js','./hypotheticals.js','./reasons.js','./ongoing.js','./group-readings.js','./concessions.js','./worth-readings.js','./predicates.js','./location-readings.js','./usage.js'])
 version_imports(translator/'conversation.js',['./everyday.js'])
 version_imports(translator/'clause-readings.js',['../name-spellings.js','./question-cues.js'])
 version_imports(translator/'register.js',['./clause-readings.js'])
@@ -64,12 +64,12 @@ version_imports(translator/'text-normalization.js',['./keyboard.js','./everyday.
 version_imports(translator/'transfer.js',['./transfer-lexicon.js','../time-language.js'])
 version_imports(translator/'direct-speech.js',['./transfer-lexicon.js'])
 version_imports(translator/'rule-engine.js',['./direct-speech.js','../acronyms.js','./predicates.js','./location-readings.js','../conjugation-engine.js','../sentence-lookup.js','./context.js','./modal-forms.js','./text-normalization.js','./example-transfer.js','./transfer-lexicon.js','./transfer.js'])
-version_imports(translator/'quantity-checks.js',['./clock-readings.js'])
+version_imports(translator/'quantity-checks.js',['./clock-readings.js','./calendar-readings.js'])
 version_imports(translator/'retention.js',['./retention-weights.js'])
 version_imports(translator/'candidate-ranking.js',['./retention.js','./quantity-checks.js','./schedule-details.js','./calendar-readings.js'])
 version_imports(translator/'ranked-worker.js',['./ranked.wasm','./candidate-decoder.js','./candidate-ranking.js','./rank-weights.js'])
 version_imports(translator/'named-entities.js',['./name-forms.js'])
-version_imports(translator/'device.js',['./named-entities.js','./ranked-worker.js','./coverage.js','./context.js','./modal-forms.js','./text-normalization.js','./rule-engine.js'])
+version_imports(translator/'device.js',['./quantity-checks.js','./named-entities.js','./ranked-worker.js','./coverage.js','./context.js','./modal-forms.js','./text-normalization.js','./rule-engine.js'])
 version_imports(translator/'engine.js',['./direct-speech.js','../acronyms.js','../conjugation-engine.js','../sentence-lookup.js','./text-normalization.js','./transfer-lexicon.js','./conversation.js','./rule-engine.js','./device.js'])
 ui=root/'sentence-ui.js'
 def module_url(match):

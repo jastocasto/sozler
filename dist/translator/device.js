@@ -1,5 +1,6 @@
+import {quantityCheck} from './quantity-checks.js?v=e3fe21c5ce24e2f0';
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=346a0e036e1a9d39';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=66479b06e8e66335';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -144,7 +145,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=743b12be068aaefe',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=fdd974c2b5eb4ff8',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -366,9 +367,9 @@ async function restoreSentences(input,answer,source,progress,beam){
    else{
     // Do not introduce a duplicate, invent a quantity, or insert a
     // source-language echo from a failed isolated translation.
-    const figures=s=>(s.match(/\d+/gu)||[]).sort().join('|');
+    const check=quantityCheck(batch[i],source);
     if(to.some(s=>clean(s)===clean(piece))||clean(piece)===clean(batch[i])||
-       figures(batch[i])!==figures(piece))return;
+       (check?!check(piece):/\d/u.test(piece)))return;
    }
    result.push(from[i].replace(batch[i],()=>piece));
   }
@@ -544,7 +545,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=58c78bd1f0a901c4').catch(()=>null);
+const loadContext=()=>import('./context.js?v=a654c90e9d2718a2').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -589,7 +590,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=53f05a6fac1ce916');
+   const rules=await import('./rule-engine.js?v=50a0419cd22f5ae0');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

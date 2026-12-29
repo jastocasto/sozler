@@ -1,13 +1,13 @@
 import {directSpeech} from './direct-speech.js?v=b1159057eb8f59e4';
 import '../acronyms.js?v=ce92d331c9bb3130';
-import {predicateReading} from './predicates.js?v=d5ce375db68fc6f3';
-import {locationReading} from './location-readings.js?v=72211fe6b5f0e028';
+import {predicateReading} from './predicates.js?v=1a9312abb5bdd9af';
+import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=58c78bd1f0a901c4';
+import * as context from './context.js?v=a654c90e9d2718a2';
 import {exampleReading} from './example-transfer.js?v=ba71f099ce420e81';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=346a0e036e1a9d39';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=66479b06e8e66335';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=23694330b66b9897';

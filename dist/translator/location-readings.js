@@ -360,7 +360,7 @@ function readClause(text,lang,question){
  const trip=journey(text,lang,question);
  if(trip)return {...trip,location:true};
 }
-export function locationReading(input,lang){
+export function locationReading(input,lang,inline=false){
  if(!input||!['az','en'].includes(lang)||input.length>160||/[\n\r;“”"@/\x60]/u.test(input))return;
  const line=input.trim().normalize('NFC').replace(/[ \t]+/gu,' ');
  const end=line.match(/[.!?…]+$/u)?.[0]||'';
@@ -378,5 +378,5 @@ export function locationReading(input,lang){
  if(!row)return;
  const punctuation=row.ask&&!question?'?':end;
  if(lang==='az'&&/^[Oo], /u.test(raw))row={...row,az:row.az.replace(/^o /u,'o, ')};
- return {...row,az:cap(row.az,'az')+punctuation,en:cap(row.en,'en')+punctuation};
+ return {...row,az:(inline?row.az:cap(row.az,'az'))+punctuation,en:cap(row.en,'en')+punctuation};
 }

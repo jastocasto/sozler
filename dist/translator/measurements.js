@@ -25,10 +25,26 @@ function weatherBands(text){
 }
 export function prepareMeasurements(text,source){
  text=prepareBounds(text,source);
+ if(source==='en'&&/\b(?:mph|kph|kmph)\b/iu.test(text)){
+  // Use the same number vocabulary as "at most". Require a boundary
+  // before the entire count, so "one hundred and five" is not 100 and 5.
+  text=inProse(text,part=>part.replace(countPattern.en,(word,offset)=>{
+   if(!/^(?:mph|kph|kmph)\b/iu.test(part.slice(offset+word.length).trimStart())||
+      !/(?:^|\b(?:at|of|was|is|were|are|from|to|than|reached) )$/iu.test(part.slice(0,offset)))return word;
+   return numberValues.en.get(word.toLowerCase().replace('-',' '))??word;
+  }));
+ }
  if(!/\d/u.test(text))return text;
  return inProse(text,part=>{
   if(source==='en'){
    if(/temperatures? /iu.test(part))part=weatherBands(part);
+   // "At 50 mph" can turn into a time of day. Make the denominator
+   // explicit without converting miles to kilometres or changing a value.
+   part=part.replace(/(?<![\p{L}\d_.])(\d+(?:[.,]\d+)?)\s*(mph|kph|kmph)(?![\p{L}\d_])/giu,
+    (_,n,unit)=>n+(unit.toLowerCase()==='mph'?' miles per hour':' km/h'));
+   part=part.replace(/\bat (\d+(?:[.,]\d+)?) (miles per hour|kilomet(?:er|re)s per hour)\b/giu,'at a speed of $1 $2');
+   part=part.replace(/(?<![\p{L}\d_.])(\d+(?:[.,]\d+)?) degrees? (Celsius|Fahrenheit)\b/giu,
+    (_,n,unit)=>n+' °'+unit[0].toUpperCase());
    part=part.replace(/(?<![\p{L}\d_.])(\d{1,2})h\s*([0-5]?\d)m(?![\p{L}\d_])/gu,
     (_,h,m)=>h+(h==='1'?' hour ':' hours ')+Number(m)+(Number(m)===1?' minute':' minutes'));
    // "Went from" leaves the direction implicit. Give the decoder the
@@ -36,6 +52,11 @@ export function prepareMeasurements(text,source){
    part=part.replace(/\bwent from (\d+(?:\.\d+)?)% to (\d+(?:\.\d+)?)%/giu,(all,a,b)=>
     Number(a)===Number(b)?all:(Number(a)<Number(b)?'increased':'decreased')+' from '+a+'% to '+b+'%');
    part=part.replace(/\bat (\d+(?:[.,]\d+)?)\s*km\/h(?![\p{L}\d])/giu,'at a speed of $1 km/h');
+  }else{
+   // The temperature scale takes the case ending. Keep it on the
+   // abbreviation so the decoder still sees "from" and "to".
+   part=part.replace(/(?<![\p{L}\d_.])(\d+(?:[.,]\d+)?) dərəcə (farenheyt|fahrenheit)(ə|də|dən|dir|in|i)?(?!\p{L})/giu,
+    (_,n,unit,ending)=>n+' °F'+(ending?'-'+ending:''));
   }
   return part.replace(/(?<![\p{L}\d_])(\d+(?:[.,]\d+)?)(km|kq|kg|cm|mm|ml|mg)(?![\p{L}\d_])/gu,'$1 $2');
  });
@@ -122,7 +143,9 @@ export function restoreMeasurements(input,answer,source){
   if(source==='en'&&/\bhot\b/iu.test(input)&&/\btemperatures?\b/iu.test(input))
    part=part.replace(/(\d dərəcə) isti(?:lik)? olan isti(?= )/gu,'$1 olan isti');
   if(/\d\s*AZN/u.test(input))part=part.replace(/(\d)AZN\b/gu,'$1 AZN');
-  if(/\d\s*°\s*[CF]/iu.test(input))part=part.replace(/(\d)\s*°\s*([CF])(?=[-\s.,!?;:]|$)/gu,'$1 °$2');
+  if(/\d\s*°\s*[CF]|\bdegrees? (?:Celsius|Fahrenheit)\b|dərəcə (?:farenheyt|fahrenheit)/iu.test(input))
+   part=part.replace(/(\d)\s*°\s*([CF])(?=[-\s.,!?;:]|$)/gu,'$1 °$2')
+    .replace(/(°[CF]) +-(?=y?ə|də|dir|in)/gu,'$1-');
   if(/\d\s*km\/(?:saat|h)/iu.test(input))part=part.replace(/(\d)\s*km\/(saat|h)/gu,'$1 km/$2');
   if(/\d:\d{2}/u.test(input))part=part.replace(/(\d{1,2}):\s+(\d{2})(?!\d)/gu,'$1:$2');
   if(source==='en'){

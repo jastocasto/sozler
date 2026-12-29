@@ -26,6 +26,24 @@ const wordDay='('+alphabetic(ordinals.slice(1)).replaceAll('-','[- ]')+')';
 const enDate=new RegExp('\\bthe '+wordDay+' of ('+names.join('|')+')'+boundary,'giu');
 const enSuffix=new RegExp('\\b('+names.join('|')+') ([1-9]|[12]\\d|3[01])(st|nd|rd|th)'+boundary,'gu');
 const dayOf=s=>ordinals.indexOf(s.toLowerCase().replaceAll(' ','-'));
+// XIX əsr, 19-cu əsr and the nineteenth century describe the same
+// period. Normalize only for comparison and only alongside the noun.
+const centuries=new Map();
+for(let n=1;n<=31;n++){
+ const roman='X'.repeat(Math.floor(n/10))+['','I','II','III','IV','V','VI','VII','VIII','IX'][n%10];
+ centuries.set(roman,n);
+}
+const centuryWords=new RegExp('\\b'+wordDay+'(?=[ -]century\\b)','giu');
+export function centuryDigits(text,lang){
+ if(lang==='az'){
+  if(!/əsr/iu.test(text))return text;
+  return text.replace(/(?<![\p{L}\d])([XIV]+|\d{1,2}-c[ıiuü])(?= əsr)/gu,(term,value)=>
+   centuries.get(value)??value.replace(/-c[ıiuü]$/u,''));
+ }
+ if(!/\bcentury\b/iu.test(text))return text;
+ return text.replace(centuryWords,(_,word)=>dayOf(word))
+  .replace(/\b(\d{1,2})(st|nd|rd|th)(?=[ -]century\b)/giu,(all,n,suffix)=>endings(+n)===suffix.toLowerCase()?n:all);
+}
 const safe=text=>!/[“”«»"\x60@#<>]|https?:\/\/|\bwww\./iu.test(text);
 // Numbers alone cannot distinguish March 5 and May 3, or tell which
 // of two days belongs to which month. Only align explicit month/day

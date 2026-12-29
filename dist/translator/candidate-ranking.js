@@ -1,7 +1,7 @@
-import {dateCheck} from './calendar-readings.js?v=625381aebc1bfa51';
+import {dateCheck} from './calendar-readings.js?v=b7ee5f7222e27c4e';
 import {selectEnglish} from './retention.js?v=60cd12f14f2ec915';
 import {weekdayCheck} from './schedule-details.js?v=f531e06cce24f222';
-import {quantityCheck} from './quantity-checks.js?v=41feca00dc66f35b';
+import {quantityCheck} from './quantity-checks.js?v=e3fe21c5ce24e2f0';
 // Lightweight candidate selection. Do not read any text except the source
 // sentence and the predictions from this sentence's beam.
 function counter(values){
@@ -102,11 +102,20 @@ export function preferDetails(text,options,{best,scores}){
  }
  const numbers=quantityCheck(text,'en'),days=weekdayCheck(text,'en'),dates=dateCheck(text,'en');
  if(!tests.length&&!numbers&&!days&&!dates)return best;
- const matches=option=>(!days||days(option))&&(!dates||dates(option))&&(!numbers||numbers(option))&&tests.every(check=>check.test(option));
- if(matches(options[best]))return best;
+ const valid=option=>(!days||days(option))&&(!dates||dates(option))&&tests.every(check=>check.test(option));
+ // Keep a compatible surface reading, including a digit in a numbered
+ // century. Allow equivalent scales or Roman numerals when needed.
+ const basic=numbers&&quantityCheck(text,'en',false);
+ const validDetails=option=>valid(option)&&(!numbers||numbers(option));
+ if(validDetails(options[best])&&(!basic||basic(options[best])))return best;
+ const accurate=options.map(validDetails);
+ const aligned=options.map((option,i)=>accurate[i]&&(!basic||basic(option)));
+ const accept=aligned.some(Boolean)?aligned:accurate.some(Boolean)?accurate:
+  options.map(option=>valid(option)&&!!basic&&basic(option));
+ if(accept[best])return best;
  let next=-1;
- for(const [i,option] of options.entries()){
-  if((next===-1||scores[i]>scores[next])&&matches(option))next=i;
+ for(const i of options.keys()){
+  if(accept[i]&&(next===-1||scores[i]>scores[next]))next=i;
  }
  return next<0?best:next;
 }
@@ -127,7 +136,16 @@ export function englishConsensus(source,options){
   return [2,4,6].map(n=>chars(letters,n));
  });
  const numbers=quantityCheck(source,'az'),days=weekdayCheck(source,'az');
- const eligible=options.map(s=>(!numbers||numbers(s))&&(!/[.!?]$/u.test(source)||s.endsWith(source.at(-1))));
+ const basic=numbers&&quantityCheck(source,'az',false);
+ const complete=s=>!/[.!?]$/u.test(source)||s.endsWith(source.at(-1));
+ const eligible=options.map(s=>complete(s)&&(!basic||basic(s)));
+ // Keep voters stable. A new check on a unit or sign should stay silent
+ // if every candidate misses it. Allow a converted metric value when no
+ // complete translation has the original notation.
+ const exact=numbers&&options.map(s=>complete(s)&&numbers(s));
+ if(exact?.some(Boolean)&&!exact.some((ok,i)=>ok&&eligible[i])){
+  for(const [i,ok] of exact.entries())eligible[i]=ok;
+ }
  // Keep the same voters even if a candidate omits a weekday. Otherwise
  // a detail already present in the winner can change unrelated wording.
  const keepDay=days&&options.some((s,i)=>eligible[i]&&days(s));
@@ -135,10 +153,11 @@ export function englishConsensus(source,options){
  const dates=dateCheck(source,'az');
  const allowed=(s,i)=>eligible[i]&&(!keepDay||days(s))&&(!keepPrice||mentionsPrice(s));
  const keepDate=dates&&options.some((s,i)=>allowed(s,i)&&dates(s));
+ const keepMeasure=exact?.some((ok,i)=>ok&&allowed(options[i],i)&&(!keepDate||dates(options[i])));
  let best=0,high=-Infinity;
  const scores=options.map(()=>null);
  for(const [i,a] of grams.entries()){
-  if(!allowed(options[i],i)||keepDate&&!dates(options[i]))continue;
+  if(!allowed(options[i],i)||keepDate&&!dates(options[i])||keepMeasure&&!exact[i])continue;
   let score=0;
   for(const [j,b] of grams.entries()){
    if(eligible[j])score+=sum(a.map((g,k)=>f1(g,b[k])))/Math.sqrt(j+1);
