@@ -4,9 +4,36 @@ Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Product
 
 ## Awaiting owner review
 
+**Translation quality · sentence generation** on `codex/translation-quality`
+supersedes the keyboard preview at `e3ebd3091`. Open the latest private
+deployment for that branch at `/#interpret`. Try *I asked the coach to
+send us the schedule tomorrow.*, *Müəllim uşaqların pəncərələri açmasına
+icazə vermədi.* and *We had to sign the contract.* Check the speaker,
+recipient, object, negative and time. Also try *Deniz yata bilmir.* The
+old browser output translated the name as “the sea”. The new output is
+“Deniz can't sleep.”
+
+The [sentence generation notes](scripts/translation-training/README.md#sentence-generation-and-independent-subjects)
+record two separate results. On 30 authored pairs targeting these
+constructions the browser scores rose by 36.346 chrF++ into Azerbaijani
+and 12.408 into English. All 96 fixed outputs were unchanged at 52.29
+into English and 43.97 into Azerbaijani. No overall win over the archived
+Google comparison. The 964 reserved pairs per direction remain sealed.
+The new training tools and trial results are research only. Keep all
+raw corpora and experimental weights out of Vercel.
+
+All 62 targeted app test files, 32 Python checks and 336 additional
+round trips passed. Local Chromium at 360 and 390 pixels covered input,
+both directions, keyboard correction and layout without external requests.
+The interrupted download, 3,000-character, worker, offline package,
+personal save, progress and library backup checks passed. The offline
+package grew by 11,102 bytes. No change to personal storage or production.
+Physical iPhone testing remains open.
+
+### Earlier keyboard and conversation review
+
 **Translation quality · keyboard and conversation review** on
-`codex/translation-quality` supersedes the earlier keyboard preview. Use
-the newest protected deployment for that branch at `/#interpret`.
+`codex/translation-quality` at `e3ebd3091` is included in the new preview.
 Try *My brothrr is workimg at the hospital.*, *Mənə vsyo ravno.* and
 *Po moyemu, sən haqlısan.* Check the correction line and try the same
 complete replies in the reader. The new English frequency model, two-way
@@ -62,12 +89,23 @@ There were no open GitHub issues at review. Two older open changes about sharing
 
 ## Next work
 
+The sentence generator experiments are documented in
+[training and evaluation](scripts/translation-training/README.md#training-the-generator).
+The two full checkpoints and two speech checkpoints remain outside the
+site. A small single-path gain disappeared in the browser. Next, prioritize
+original Azerbaijani dialogue with credited, independently edited English.
+Keep whole speakers and conversations separate. Evaluate whether the best
+meaning is present among the eight candidates before deciding whether to
+change generation or ranking. Protect verbal roles, names, times and
+negation. Never fit to the fixed comparisons or the reserved partition.
+
+
 The owner restarted the translation research goal on 29 December.
 The budget is zero and there is no model size ceiling. Keep the large
 checkpoints and private raw data out of deployments. The
 [4B model trials](scripts/local-decoder/larger-models.md#four-billion-parameter-model-pilot)
 and [12,703-pair training run](scripts/translation-training/README.md) are
-local research. The new review includes keyboard models and conversation rules. Neither
+local research. The previous review included keyboard models and conversation rules. Neither
 4B model improved on the existing engine in either direction. Choosing
 by agreement gained 1.08 on the 12-passage English-output pilot with a
 wide interval and lost 3.13 in reverse. [The 36 additional passages](scripts/local-decoder/larger-models.md#follow-up-on-36-separate-passages-into-english)

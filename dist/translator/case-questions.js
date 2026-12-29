@@ -2,7 +2,7 @@
 // participant ("Kimə zəng etdin?"). Only a complete predicate with the
 // matching case and agreement is eligible, including after keyboard folding.
 import * as caseModule from '../case-sentences.js?v=a28b745cd18895dc';
-import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
+import {azPerson,englishPerson,people} from './participants.js?v=dd800adc464fede5';
 import {english,initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const cases=globalThis.SozCaseSentences||caseModule.default;
 const {azKey}=globalThis.SozReadingMatches;

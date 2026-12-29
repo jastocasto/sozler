@@ -1,11 +1,11 @@
 // In "mən sənə yox, sən mənə", the first two participants describe
 // the rejected direction. The verb must agree with the second subject.
 // The same case on either side of yox can instead contrast two objects.
-import {casePredicates} from './case-questions.js?v=22e2e56942e93bca';
-import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
+import {casePredicates} from './case-questions.js?v=2f4744c2403a1eca';
+import {azPerson,englishPerson,people} from './participants.js?v=dd800adc464fede5';
 import {verbs,english,initial,nounForm} from './transfer-lexicon.js?v=3198bdf977e6defc';
 import {objects} from './relative-readings.js?v=0cf8cc1bdfe44e4d';
-import {times} from './completed.js?v=690798efc00f707d';
+import {times} from './completed.js?v=c5d54a1de2de5ac7';
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...s)=>s.filter(Boolean).join(' ');
 const key=s=>s.replaceAll('İ','i').toLowerCase().replaceAll('’',"'");

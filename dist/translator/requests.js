@@ -1,20 +1,24 @@
 // The person inflected on xahiş etmək or demək is the speaker.
 // The person on the requested action is the listener. Neither the
 // person nor the negation on one verb can be copied onto the other.
-import {people,azPerson,englishPerson} from './participants.js?v=02e4d7a71b418437';
+import {people,azPerson,englishPerson} from './participants.js?v=dd800adc464fede5';
 import '../reading-matches.js?v=5e16978f33ef6149';
-import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
+import {objects,actions as sharedVerbs} from './relative-readings.js?v=0cf8cc1bdfe44e4d';
+import {initial,verbs,english,nounForm} from './transfer-lexicon.js?v=3198bdf977e6defc';
 import {forms,tasks} from './concessions.js?v=6c4227c7f976bea2';
-import {activities,personal} from './reasons.js?v=1a0b89429f18e9b3';
+import {activities,personal,recipients} from './reasons.js?v=1a0b89429f18e9b3';
 import {journeyDestinations} from './journeys.js?v=1492aba03007c9d8';
 
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...xs)=>xs.filter(Boolean).join(' ');
-const times=[
+export const times=[
  ['bu gün','today'],['bu axşam','tonight'],['sabah','tomorrow'],['sabah səhər','tomorrow morning'],
  ['indi','now'],['sonra','later'],['yenidən','again'],['vaxtında','on time']
 ];
 const specific=[
+ ['oyna','','play','played'],['oyna','çöldə','play outside','played outside'],
+ ['yat','','sleep','slept'],['gir','içəri','come in','came in'],['çıx','çölə','go outside','went outside'],
+ ['ver','sual','ask a question','asked a question'],
  ['ver','imtahan','take the exam','took the exam'],['ver','imtahanı','take the exam','took the exam'],
  ['gecik','','be late'],['gecik','dərsə','be late for class'],['gecik','işə','be late for work'],
  ['gecik','məşqə','be late for practice'],['gecik','məktəbə','be late for school'],['gecik','görüşə','be late for the meeting'],
@@ -31,6 +35,49 @@ const specific=[
  ['gətir','kitabı','bring the book','brought the book'],['al','biletləri','buy the tickets','bought the tickets'],
  ['et','davam','continue','continued'],['ol','sakit','be quiet'],['dayan','','stop','stopped']
 ];
+// Compose an inflected object with a compatible predicate. This one
+// inventory also feeds reported speech, completed actions, modal verbs,
+// verbal nouns and coordinated clauses. Never multiply every dictionary
+// noun by every verb (e.g. “sign the window”, “close the report”).
+const transitive=[
+ ['read','book letter message report document article contract form list schedule'],
+ ['write','book letter message report document article list'],
+ ['prepare','report document contract list schedule'],
+ ['sign','letter report document contract form'],
+ ['open','book letter message file document bag door window'],
+ ['close','book file document bag door window'],
+ ['check','ticket message file report document article contract form list schedule phone'],
+ ['send','ticket letter message file report document article photo contract list schedule'],
+ ['change','ticket file document contract list schedule'],
+ ['delete','message file photo document'],
+ ['save','message file photo document'],
+ ['return','book ticket gift phone bag pen key car'],
+ ['find','book ticket file letter message photo phone bag pen key car'],
+ ['buy','book ticket gift phone bag pen car'],
+ ['bring','book ticket letter file report document photo gift phone bag pen key car contract form list'],
+ ['show','book ticket letter message file report document photo phone contract form list schedule']
+];
+let shared;
+function objectActions(){
+ if(shared)return shared;
+ const stems=new Map([...sharedVerbs,['bağla','close']].map(([stem,base])=>[base,stem]));
+ const items=new Map();
+ for(const [noun,en,shape]of [...objects,['müqavilə','contract'],['forma','form'],
+    ['siyahı','list'],['cədvəl','schedule'],['qapı','door'],['pəncərə','window']]){
+  items.set(en,['singular','plural'].map(number=>nounForm([noun,null,null,shape],0,number,'acc')));
+ }
+ shared=[];
+ for(const [base,names]of transitive){
+  const {past}=english.principal(base);
+  for(const name of names.split(' ')){
+   items.get(name).forEach((object,i)=>{
+    const label=' the '+name+(i?'s':'');
+    shared.push([stems.get(base),object,base+label,past+label]);
+   });
+  }
+ }
+ return shared;
+}
 const byPerson=[];
 export function actions(p){
  if(byPerson[p])return byPerson[p];
@@ -43,8 +90,27 @@ export function actions(p){
   const k=azKey(object);
   if(!az.has(k))az.set(k,new Map());
   if(!az.get(k).has(stem))az.get(k).set(stem,row);
+  return en.get(key);
  }
  for(const row of [...specific,...activities,...personal(p)])add(...row);
+ for(const row of objectActions())add(...row);
+ for(const [who,,dat,index] of recipients){
+  if(index===p&&index!==2&&index!==5)continue;
+  for(const [stem,obj,verb,past]of objectActions()){
+   if(stem!=='göndər'&&stem!=='göstər'&&stem!=='gətir')continue;
+   const [head,...rest]=verb.split(' ');
+   const target=join(dat,obj);
+   const row=add(stem,target,join(head,who,...rest),join(past.split(' ')[0],who,...rest));
+   // Both English orders transfer to the same dative and accusative.
+   en.set(verb+' to '+who,row);
+   if(who==='him')en.set(verb+' to her',row);
+  }
+  const withWhom=['mənimlə','səninlə','onunla','bizimlə','sizinlə','onlarla'][index];
+  add('danış',withWhom,'speak to '+who,'spoke to '+who);
+  add('danış',withWhom,'talk to '+who,'talked to '+who);
+ }
+ en.set('speak',en.get('talk'));
+ en.set('enter',en.get('come in'));
  add('qayıt','evə','go back home','went back home');
  add('yığışdır','süfrəni','clear the table','cleared the table');
  add('yu','qabları','wash the dishes','washed the dishes');
@@ -64,7 +130,7 @@ export function actions(p){
 }
 // Both gəlməyimi and gəlməmi can name the requested action. A separate
 // listener also licenses a bare infinitive such as məndən gəlməyi.
-function shortForm(stem,p,negative){
+export function shortForm(stem,p,negative){
  const base=forms(stem,'verbal_noun',p,negative);
  const {A,I}=verbs.harmony(base);
  return base+['m','n','s'+I+'n','m'+I+'z','n'+I+'z','l'+A+'r'+I+'n'][p]+I;

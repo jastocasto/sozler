@@ -28,7 +28,10 @@ const people=[
  ['həkimlər','həkimlərdən','həkimlərə','the doctors',null,5],
  ['müəllimlər','müəllimlərdən','müəllimlərə','the teachers',null,5],
  ['işçilər','işçilərdən','işçilərə','the workers',null,5],
- ['dostlarım','dostlarımdan','dostlarıma','my friends',null,5]
+ ['dostlarım','dostlarımdan','dostlarıma','my friends',null,5],
+ ['anan','anandan','anana','your mother'],['atan','atandan','atana','your father'],
+ ['qardaşın','qardaşından','qardaşına','your brother'],['bacın','bacından','bacına','your sister'],
+ ['dostun','dostundan','dostuna','your friend']
 ].map(([az,abl,dat,subject,object,p],i)=>({az,abl,dat,subject,object:object||subject,p:p??(i<6?i:2)}));
 for(const [i,row] of people.entries()){
  row.acc=['məni','səni','onu','bizi','sizi','onları'][i]||

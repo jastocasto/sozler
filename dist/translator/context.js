@@ -1,5 +1,5 @@
 import {maskAbbreviations,clarifyReferences} from './prose.js?v=7da3edd20b46bf3f';
-import {moneyReading} from './money-readings.js?v=7e3b2a378d3272ac';
+import {moneyReading} from './money-readings.js?v=4cd1bcb163975e50';
 import {groupReading} from './group-readings.js?v=e81111d8aa6bc7a0';
 import {worthReading} from './worth-readings.js?v=bde3b4ba96649f8b';
 import {concession} from './concessions.js?v=6c4227c7f976bea2';
@@ -16,7 +16,7 @@ export {hasLocation,locationRetry} from './location-checks.js?v=7a4cd1f706588127
 import {protectRecall,protectObligation} from './predicates.js?v=65d4b9e6ed843b66';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=d65766783fde7826';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=f80db1d69c6ea02f';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=fdddd9898b651d49';
 import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=83a36aa2a959bc53';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=8e222b5bd698832b';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';

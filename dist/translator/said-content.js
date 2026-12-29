@@ -1,9 +1,9 @@
 // In "dünən dediklərimi bu gün təkrar et", the possessed, plural
 // participle names the content. Its speaker, listener and time belong
 // together even when English moves that whole group after the main verb.
-import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
+import {azPerson,englishPerson,people} from './participants.js?v=dd800adc464fede5';
 import {verbs,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
-import {times,pastTime} from './completed.js?v=690798efc00f707d';
+import {times,pastTime} from './completed.js?v=c5d54a1de2de5ac7';
 const {azKey}=globalThis.SozReadingMatches;
 const key=s=>s.replaceAll('İ','i').toLowerCase().replaceAll('’',"'");
 const join=(...chunks)=>chunks.filter(Boolean).join(' ');

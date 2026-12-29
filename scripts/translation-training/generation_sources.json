@@ -1,0 +1,32 @@
+{
+  "official": {
+    "repo": "KaitlynVa/Azerbaijani-Presidential-Speeches-STM-Application",
+    "commit": "0910be682c33bfbb456764908216fd117fce9bcf",
+    "path": "data/aliyev_speeches_full.csv",
+    "sha256": "f0756e14e1247858b041eb8e29a6da8b055db9f0f0dd5338dab314da515b75cf"
+  },
+  "captions": {
+    "repo": "ajinkyakulkarni14/TED-Multilingual-Parallel-Corpus",
+    "commit": "53a9087f62daa95840fc81f42d47dec18702e1f3",
+    "path": "Monolingual_data/Azerbaijani.txt",
+    "sha256": "117cae4b673fa545e51080ee3c1862cf24500174b1fa7cfbbd5bec0d1c74d52e"
+  },
+  "talks": {
+    "repo": "kamilnazarli/ted_talks_views_prediction",
+    "commit": "880ff8ab9dca05d9db9be10294a22d4e30ade09c",
+    "path": "data/transcripts.csv",
+    "sha256": "682b8d7e69cfabcdfabf4b0f9700190aa0f700ba0d05fa1561e6edcc4ac27556"
+  },
+  "grammar": {
+    "repo": "UniversalDependencies/UD_Azerbaijani-TueCL",
+    "commit": "5193dbc39e3d549900cf6dbf827892a6d6c6d592",
+    "path": "az_tuecl-ud-test.conllu",
+    "sha256": "8b315f8b065f094e38482465706ba44a9caf1b082fc8bbc94908f6fdeee8c3b5"
+  },
+  "questions": {
+    "repo": "nihatgaribli/AZ-Eval",
+    "commit": "d36f70bca200a723f3ab49d0cd73b2eb8eac2e50",
+    "path": "data/az_eval_v0.jsonl",
+    "sha256": "2f3f69f97df22310a5b55fee4026280e9669887c0aebb9f93f37285b23849064"
+  }
+}

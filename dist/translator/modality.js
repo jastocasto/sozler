@@ -1,9 +1,9 @@
 // Gəlməyə bilər, gələ bilməz, gəlməməlidir and gəlməli deyil put the
 // negative on different parts of a predicate. Keep the whole predicate
 // together, including a passive stem and any required complement.
-import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
-import {actions} from './requests.js?v=0b2579589d294af1';
-import {times,pastTime} from './completed.js?v=690798efc00f707d';
+import {azPerson,englishPerson,people} from './participants.js?v=dd800adc464fede5';
+import {actions} from './requests.js?v=e3209c20cefb047f';
+import {times,pastTime} from './completed.js?v=c5d54a1de2de5ac7';
 import {forms} from './concessions.js?v=6c4227c7f976bea2';
 import {initial,verbs} from './transfer-lexicon.js?v=3198bdf977e6defc';
 
@@ -13,6 +13,7 @@ const when=[...times.filter(t=>!pastTime(t)),['əvvəlcədən','in advance'],['b
  ['gələn həftə','next week'],['gələn ay','next month'],['gələn il','next year']];
 const no=['deyiləm','deyilsən','deyil','deyilik','deyilsiniz','deyillər'];
 const operators=[
+ ['will have to','requiredLater'],['had to','requiredBefore'],
  ['will not be able to','future'],['do not have to','optional'],['does not have to','optional'],
  ['do not need to','optional'],['does not need to','optional'],['might not','chance'],
  ['must not','forbid'],['should not','advise'],['cannot','unable'],['can not','unable'],
@@ -24,6 +25,9 @@ function predicate(stem,p,kind){
   case 'chance':case 'possible':case 'unable':
    return head+' '+forms('bil','aorist',p,kind==='unable');
   case 'present':case 'future':return forms(stem,'ability_'+kind,p,true);
+  // -malı olmaq carries the time and person on olmaq.
+  case 'requiredLater':case 'requiredBefore':
+   return forms(stem,'necessity',2).slice(0,-3)+' '+forms('ol',kind==='requiredLater'?'future':'past',p);
   case 'optional':return forms(stem,'necessity',2).slice(0,-3)+' '+no[p];
   case 'need':case 'should':case 'forbid':case 'advise':
    return forms(stem,'necessity',p,kind==='forbid'||kind==='advise');
@@ -77,7 +81,7 @@ function english(body){
  // Avoid extending this reading to "I don't think we can/must ...".
  const opinion=words.slice(0,4).join(' ')==='i do not think';
  if(opinion)words.splice(0,4);
- const subject=words.splice(0,['my','the'].includes(words[0])?2:1).join(' ');
+ const subject=words.splice(0,['my','your','the'].includes(words[0])?2:1).join(' ');
  const actor=subjects.get(subject)||englishPerson(subject,body,true);
  if(!actor)return;
  if(opinion){
@@ -90,7 +94,7 @@ function english(body){
  const [prefix,kind]=op;
  if(kind==='optional'&&prefix.startsWith('does')!==(actor.p===2&&!actor.plural))return;
  let verb=rest.slice(prefix.length+1);
- const time=when.find(([,en])=>verb.endsWith(' '+en));
+ const time=(kind==='requiredBefore'?times.filter(pastTime):when).find(([,en])=>verb.endsWith(' '+en));
  if(time)verb=verb.slice(0,-time[1].length-1);
  let action;
  if(actor.passive){
@@ -116,9 +120,10 @@ function az(body){
  const words=body.replace(/^([Oo]), /u,'$1 ').split(' ');
  const needs=azKey(body).endsWith(' ehtiyac yoxdur');
  const opinion=needs&&/^mence,?$/u.test(azKey(words[0]))&&words.shift();
+ const timing=/m[ae]li oldu\w*$/u.test(azKey(body))?times.filter(pastTime):when;
  const takeTime=()=>{
   const key=azKey(words.join(' '));
-  const time=when.find(([az])=>key.startsWith(azKey(az)+' '));
+  const time=timing.find(([az])=>key.startsWith(azKey(az)+' '));
   if(time)words.splice(0,time[0].split(' ').length);
   return time;
  };
@@ -129,13 +134,13 @@ function az(body){
  if(needs)words.splice(-2);
  if(!words.length)return;
  const tail=azKey(words.at(-1));
- const n=needs?1:/^(?:bil|deyil)/u.test(tail)?2:1;
+ const n=needs?1:/^(?:bil|deyil|olacaq|olacag|oldu)/u.test(tail)?2:1;
  if(words.length<n)return;
  const ending=azKey(words.splice(-n).join(' '));
  // A fronted object may precede the time, e.g. sənədi bu gün ...
  if(!time){
   const phrase=azKey(words.join(' '));
-  time=when.find(([az])=>phrase.endsWith(' '+azKey(az)));
+  time=timing.find(([az])=>phrase.endsWith(' '+azKey(az)));
   if(time)words.splice(-time[0].split(' ').length);
  }
  const key=azKey(words.join(' '));
@@ -166,6 +171,8 @@ function az(body){
     accept(predicate(stem,p,'need'),'must');
     accept(predicate(stem,p,'forbid'),'must not');
    }else{
+    accept(predicate(stem,p,'requiredLater'),'will have to');
+    accept(predicate(stem,p,'requiredBefore'),'had to');
     accept(predicate(stem,p,'optional'),singular?"doesn't have to":"don't have to");
     accept(predicate(stem,p,'chance'),'might not');
     accept(predicate(stem,p,'unable'),"can't");
@@ -207,10 +214,10 @@ export function modality(body,lang,end){
   if(problem)return problem;
  }
  if(lang==='en'){
-  if(!/\b(?:must|might|may|should|can|cannot|won|will|does|do)/iu.test(body))return;
+  if(!/\b(?:must|might|may|should|can|cannot|won|will|had|does|do)/iu.test(body))return;
   const text=english(body);
   if(text)return {az:initial(text,'az')+end,en:body+end,completeClause:true};
- }else if(/(?:m[ae]li\w*|deyil\w*|bil\w*|ehtiyac yoxdur)$/u.test(azKey(body))){
+ }else if(/(?:m[ae]li(?: (?:olacaq|olacag|oldu))?\w*|deyil\w*|bil\w*|ehtiyac yoxdur)$/u.test(azKey(body))){
   const pair=az(body);
   if(pair)return {az:initial(pair.az,'az')+end,en:initial(pair.en,'en')+end,completeClause:true};
  }

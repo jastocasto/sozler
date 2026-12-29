@@ -1,11 +1,11 @@
 // In a chain like “sənədi oxuyub imzaladım” the last verb supplies
 // the person and tense. An English object may need to appear twice.
 // Parse complete actions before carrying anything across a boundary.
-import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
-import {actions} from './requests.js?v=0b2579589d294af1';
+import {azPerson,englishPerson,people} from './participants.js?v=dd800adc464fede5';
+import {actions} from './requests.js?v=e3209c20cefb047f';
 import {objects,actions as transitive} from './relative-readings.js?v=0cf8cc1bdfe44e4d';
 import {forms} from './concessions.js?v=6c4227c7f976bea2';
-import {times,pastTime} from './completed.js?v=690798efc00f707d';
+import {times,pastTime} from './completed.js?v=c5d54a1de2de5ac7';
 import {english,initial,nounForm} from './transfer-lexicon.js?v=3198bdf977e6defc';
 const {azKey}=globalThis.SozReadingMatches;
 const join=(...items)=>items.filter(Boolean).join(' ');

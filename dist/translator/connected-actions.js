@@ -1,10 +1,10 @@
 // Finite past clauses within a longer sentence. Keep a document attached
 // to its delivery. "Onu aldım" can mean buying it in other contexts.
-import {casePredicates} from './case-questions.js?v=22e2e56942e93bca';
-import {azPerson,englishPerson,people} from './participants.js?v=02e4d7a71b418437';
-import {times,pastTime} from './completed.js?v=690798efc00f707d';
+import {casePredicates} from './case-questions.js?v=2f4744c2403a1eca';
+import {azPerson,englishPerson,people} from './participants.js?v=dd800adc464fede5';
+import {times,pastTime} from './completed.js?v=c5d54a1de2de5ac7';
 import {forms} from './concessions.js?v=6c4227c7f976bea2';
-import {actions} from './requests.js?v=0b2579589d294af1';
+import {actions} from './requests.js?v=e3209c20cefb047f';
 import {english,initial,nounForm} from './transfer-lexicon.js?v=3198bdf977e6defc';
 import {objects} from './relative-readings.js?v=0cf8cc1bdfe44e4d';
 const {azKey}=globalThis.SozReadingMatches;
