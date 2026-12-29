@@ -1,15 +1,17 @@
+import {speechFrame} from './mixed-speech.js?v=80124499e5e3be66';
+import {chatState} from './chat-states.js?v=c28e00eb19c0ef31';
 import {directSpeech,speechTurns} from './direct-speech.js?v=0c74d03c32cb62dc';
 import {printedLines} from './printed-lines.js?v=66161b50dbea429a';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1eaea7536c6ece7a';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a680f7ba60ad760e';
 import {remembered} from './transfer-lexicon.js?v=3198bdf977e6defc';
-import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=52718194939bbebc';
+import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=f80db1d69c6ea02f';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=e17e51dd2c2ef174');
-const neural=()=>import('./device.js?v=5dc18e0a15100bb1');
+const rules=()=>import('./rule-engine.js?v=03d1b49cdb521b6d');
+const neural=()=>import('./device.js?v=506ef012f063f657');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader
@@ -27,6 +29,19 @@ function validate(text,source){
  lookup.checkLength(text);
  if(source!=='en'&&source!=='az')throw new RangeError('Choose English or Azerbaijani.');
 }
+// A complete reply should mean the same thing in the reader, a batch
+// of study sentences and the two editing fields. Leave partial selections
+// with no independent reading to the alignment model.
+function spokenAnswer(text){
+ const standard=nativeCodeSwitch(text.trim());
+ const frame=speechFrame(standard);
+ if(frame?.answer)return frame.answer;
+ if(frame?.input){
+  const core=chatState(frame.input,'az');
+  if(core)return frame.render(core.en);
+ }
+ if(standard!==text.trim())return chatState(standard,'az')?.en;
+}
 function reading(text,source,reviewed){
  const term=globalThis.SozAcronyms.translate(text,source);
  if(term)return {answer:term,method:'rules'};
@@ -35,6 +50,10 @@ function reading(text,source,reviewed){
  // the complete construction first, just as we do in the clause translator.
  const pattern=exact?null:readMessage(text,source);
  if(pattern)return {answer:pattern[source==='az'?'en':'az'],method:'rules'};
+ if(!exact&&source==='az'){
+  const answer=spokenAnswer(text);
+  if(answer)return {answer,method:'rules'};
+ }
  const result=exact||remembered(text,source);
  const valid=result&&(!text.endsWith('?')||result.endsWith('?'));
  const answer=valid?(/[.!?]$/u.test(text)&&!/[.!?]$/u.test(result)?result+text.at(-1):result):'';
@@ -135,6 +154,8 @@ export async function translateSelection(text,span,progress){
  // of part of a sentence still needs projection from its surrounding text.
  const matched=readMessage(text,'az');
  if(matched?.event||matched?.location||matched?.recall||matched?.obligation||matched?.completeClause||matched?.sense==='method')return matched.en;
+ const spoken=spokenAnswer(text);
+ if(spoken)return spoken;
  const action=await actionAnswer(text,'az');
  if(action)return action;
  if(span&&text.trim()&&supportsModel()){

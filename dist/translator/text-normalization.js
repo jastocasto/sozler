@@ -1,8 +1,9 @@
 // Apply repairs only to whole words. Literal spans and intentional language switches
 // survive unchanged in the spelling suggestion displayed below the source.
-import {readMessage} from './everyday.js?v=47977505780d92a3';
+import {mixedReading} from './mixed-speech.js?v=80124499e5e3be66';
+import {readMessage} from './everyday.js?v=d7a1e7e466177c14';
 import * as nounModule from '../morphology.js?v=59e3bc318aac5641';
-import {readChatText,latinText,namedPerson} from './chat-readings.js?v=06d76f24f9c5ad0b';
+import {readChatText,latinText,namedPerson} from './chat-readings.js?v=d65766783fde7826';
 const token=/`[^`\r\n]*`|(?:https?:\/\/|www\.)[^\s<>]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+(?:\/[^\s<>]*)?|[@#][\p{L}\p{M}\p{N}_]+|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)/giu;
 const corrections={
  en:{teh:'the',belive:'believe',thier:'their',taht:'that',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',yestarday:'yesterday',becuase:'because',recieve:'receive',recieved:'received',recieving:'receiving',writting:'writing',libray:'library',freind:'friend',freinds:'friends',peopel:'people',pleaes:'please',definately:'definitely',alot:'a lot',langauge:'language',adn:'and',wiht:'with',thnks:'thanks',thansk:'thanks',studing:'studying',dont:"don't",didnt:"didn't",doesnt:"doesn't",cant:"can't",im:"I'm",youre:"you're",theyre:"they're",havent:"haven't",isnt:"isn't",couldnt:"couldn't",wouldnt:"wouldn't",ive:"I've",youve:"you've"},
@@ -62,9 +63,9 @@ export async function spelling(text,lang){
     return text.replace(/\p{L}+/gu,raw=>asTyped(tokens[i++].toLocaleLowerCase('az'),raw,'az'));
   }
  }
- const {englishWord,repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=f88ffa8454fad4b1');
+ const {englishWord,protectedEnglish,repairWord,accentReading,knownAz,isName,keptWord}=await import('./typos.js?v=7ece124a2536f616');
  let attested=()=>false,weight=()=>-1;
- if(lang==='az'){try{const k=await import('./keyboard.js?v=b8eef2311ec2ab23');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
+ if(lang==='az'){try{const k=await import('./keyboard.js?v=bba87ffb2481280c');attested=k.attestedWord||attested;weight=k.spellingWeight||weight;}catch{}}
  if(lang==='az')text=sentenceCase(await latinText(text),'az',knownAz,weight,keptWord);
  const preserved=[];
  let prefix='@SozDil';
@@ -82,11 +83,13 @@ export async function spelling(text,lang){
  // Keep the keyboard reader's English runs protected during the second
  // (individual word) spelling pass, e.g. "mine" must not become "minə".
  let standard=lang==='az'?await readChatText(fixed,knownAz,preserve):fixed;
+ const kept=preserved.length;
  // Cox opening an Azerbaijani sentence is çox (very), not the surname.
  if(lang==='az')standard=standard.replace(/(^|[.!?]\s+)Cox(?= \p{Ll})/gu,'$1Çox');
- // Only unresolved Azerbaijani words should need the optional letter model.
+ // Only unresolved words should need the optional letter model.
  const unknown=[],localContext=lang==='az'&&/[əıöüğçş]/u.test(standard)&&/\s/u.test(standard);
- const repaired=standard.replace(token,(raw,word,offset)=>{
+ const placeholders=new RegExp(prefix+'(\\d+)Z','gu');
+ let repaired=standard.replace(token,(raw,word,offset)=>{
   if(!word||word.length<4)return raw;
   const low=word.toLocaleLowerCase('az');
   if(rusWords.has(low)||lang==='az'&&namedPerson(word,standard.slice(offset+word.length)))return raw;
@@ -106,6 +109,11 @@ export async function spelling(text,lang){
   // A known word with spoken -dı for -dır (saatdı, maşındı) is not a typo.
   if(lang==='az'&&/d[ıiuü]$/u.test(low)&&low.length>=6){const stem=low.slice(0,-2);if(keptWord(stem)||attested(stem)||knownAz(stem)&&stem.length>=4)return raw;}
   const candidate=repairWord(word,lang);
+  if(lang==='en'&&candidate===word&&word.length>=5&&word.length<=18&&!protectedEnglish(word)&&
+     !isName(word)&&!knownAz(word)){
+   unknown.push(preserved.length);
+   return preserve(word);
+  }
   if(localContext&&candidate===word&&word===low&&/^[a-zəıöüğçş]{6,32}$/u.test(word)&&
      !knownAz(low)&&!isName(low)&&!englishWord(low)){
    // Preserve positions rather than replacing substrings. A URL, name or
@@ -117,11 +125,20 @@ export async function spelling(text,lang){
  });
  if(unknown.length){
   try{
-   const {restore}=await import('./learned-accents.js?v=381f3b26375140e9');
+   const restore=lang==='en'?(await import('./touch-typing.js?v=afdc0e01e9a51978')).touchRepair:
+    (await import('./learned-accents.js?v=381f3b26375140e9')).restore;
    for(const i of unknown)preserved[i]=restore(preserved[i]);
   }catch{/* The existing spelling remains usable if the optional module is unavailable. */}
  }
- return preserved.length?repaired.replace(new RegExp(prefix+'(\\d+)Z','gu'),(_,i)=>preserved[Number(i)-1]):repaired;
+ if(lang==='az'&&localContext&&fixed!==standard){
+  try{
+   const {inContext}=await import('./context-accents.js?v=dad23301cbbf0114');
+   // Keep English spans and mixed-language phrases hidden from the learner.
+   const visible=repaired.replace(placeholders,(match,i)=>Number(i)>kept?preserved[Number(i)-1]:match);
+   repaired=await inContext(fixed,visible,token,{attested,knownAz,englishWord,isName,namedPerson});
+  }catch{/* Use the existing spelling model if the second pass is unavailable. */}
+ }
+ return preserved.length?repaired.replace(placeholders,(_,i)=>preserved[Number(i)-1]):repaired;
 }
 const groups=[
  // The Azerbaijani keyboard reader transcribes Cyrillic «не то» as «nə to».
@@ -170,15 +187,16 @@ function codeSwitch(text,render){
  let start=0,result='';
  for(let i=0;i<pieces.length;i++){
   const first=pieces[i];if(!first[1])continue;
-  let end=i,phrase=first[1].toLocaleLowerCase('az'),replacement=rus.get(phrase),matched=i;
+  let end=i,phrase=first[1].toLocaleLowerCase('az'),replacement=rus.get(phrase)||mixedReading(phrase,text,first.index),matched=i;
   while(end+1<pieces.length && end<i+3 && pieces[end+1][1] && /^[ \t]+$/u.test(text.slice(pieces[end].index+pieces[end][0].length,pieces[end+1].index))){
    end++;phrase+=' '+pieces[end][1].toLocaleLowerCase('az');
-   if(rus.has(phrase)){replacement=rus.get(phrase);matched=end;}
+   const value=rus.get(phrase)||mixedReading(phrase,text,first.index);
+   if(value){replacement=value;matched=end;}
   }
   if(!replacement)continue;
   // Preserve capitalized names embedded in prose and ordinary ambiguous words such as da, ya, net.
   if(first.index>0&&/\p{Lu}/u.test(first[1][0])&&!/[.!?\n,][ \t]*$/u.test(text.slice(0,first.index)))continue;
-  if(['poka','pokaa'].includes(first[1].toLowerCase()) && /\p{L}/u.test(text.slice(first.index+first[1].length)))continue;
+  if(matched===i&&['poka','pokaa'].includes(first[1].toLowerCase()) && /\p{L}/u.test(text.slice(first.index+first[1].length)))continue;
   const limit=pieces[matched].index+pieces[matched][0].length;
   result+=text.slice(start,first.index)+render(asTyped(replacement,first[1],'az'),text.slice(first.index,limit));
   start=limit;i=matched;

@@ -13,11 +13,15 @@ const leaveAlone=new Set(protectedSpellings.split(' '));
 export const englishWord=s=>attestedEnglish.has(s)||hasEnglishForm(s);
 // Ask the complete dictionary about one mechanical slip. A guard word
 // can prevent a change but cannot itself be suggested as a correction.
-function englishSlip(s){
- if(!/^[a-z]+$/u.test(s)||englishWord(s)||leaveAlone.has(s))return s;
- if(/^(?:re|un|over|pre)([a-z]{5,})$/u.test(s)&&englishWord(s.replace(/^(?:re|un|over|pre)/u,'')))return s;
+export function protectedEnglish(s){
+ if(!/^[a-z]+$/u.test(s)||englishWord(s)||leaveAlone.has(s))return true;
+ const prefixed=/^(?:re|un|over|pre)([a-z]{5,})$/u.exec(s);
+ if(prefixed&&englishWord(prefixed[1]))return true;
  // Keep legitimate British and American consonant doubling conventions.
- if(/([a-z])\1(?:ing|ed|er|ers)$/u.test(s)&&englishWord(s.replace(/([a-z])\1(?=ing$|ed$|ers?$)/u,'$1')))return s;
+ return /([a-z])\1(?:ing|ed|er|ers)$/u.test(s)&&englishWord(s.replace(/([a-z])\1(?=ing$|ed$|ers?$)/u,'$1'));
+}
+function englishSlip(s){
+ if(protectedEnglish(s))return s;
  let match;
  function tryWord(w){
   if(match===w||!englishWord(w))return true;

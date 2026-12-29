@@ -4,6 +4,28 @@ Start with [the project rules](AGENTS.md) and the Studio OS owner rules. Product
 
 ## Awaiting owner review
 
+**Translation quality · keyboard and conversation review** on
+`codex/translation-quality` supersedes the earlier keyboard preview. Use
+the newest protected deployment for that branch at `/#interpret`.
+Try *My brothrr is workimg at the hospital.*, *Mənə vsyo ravno.* and
+*Po moyemu, sən haqlısan.* Check the correction line and try the same
+complete replies in the reader. The new English frequency model, two-way
+conversation rules and Azerbaijani context model run locally. The latter
+uses a worker. The full offline package grew by 345,110 bytes. No
+account, paid API, change to personal storage or production update.
+
+[Measurements and reproduction](scripts/translation-training/README.md#sentence-context-and-english-keyboard-mistakes)
+compare the previous preview with 400 sources per condition. English
+adjacent-key mistakes gained 2.852 chrF++, other English mistakes 0.334
+and Azerbaijani keyboard variants 0.224. The 96 clean benchmark outputs
+were unchanged. Keep the 24 mixed-language development examples separate.
+All 61 targeted app test files and 32 Python tests passed. Local mobile
+Chromium checks at 360 and 390 pixels covered both directions, layouts
+and network isolation. Worker and missing-download checks passed.
+Physical iPhone performance still needs review before live release.
+
+### Previous keyboard review
+
 The December 29 [protected preview](https://soz-toxumasi-v3cwig64l-jasons-projects-ec574315.vercel.app/#interpret)
 at `91dca7255` includes the [keyboard reader](scripts/translation-training/README.md).
 It restores unfamiliar Azerbaijani word endings.
@@ -45,7 +67,7 @@ The budget is zero and there is no model size ceiling. Keep the large
 checkpoints and private raw data out of deployments. The
 [4B model trials](scripts/local-decoder/larger-models.md#four-billion-parameter-model-pilot)
 and [12,703-pair training run](scripts/translation-training/README.md) are
-local research. Only the letter model is included for review. Neither
+local research. The new review includes keyboard models and conversation rules. Neither
 4B model improved on the existing engine in either direction. Choosing
 by agreement gained 1.08 on the 12-passage English-output pilot with a
 wide interval and lost 3.13 in reverse. [The 36 additional passages](scripts/local-decoder/larger-models.md#follow-up-on-36-separate-passages-into-english)
@@ -56,6 +78,11 @@ dictionary-supported training pairs yielded −0.050 and +0.018 respectively
 on 997 rows, both uncertain. None of those experiments shipped. Next,
 seek new speaker-separated Azerbaijani originals with credited English
 translations for adapting and testing a complete sentence generator.
+Keep a separate blind sample of independently translated chat. Check
+whether corrected input helps the decoder keep names, tense, negation,
+actors and every clause. The noisy Azerbaijani test had 11 improvements
+and 12 declines among changed translations despite fewer spelling errors.
+More keyboard work alone is unlikely to close the clean-text gap.
 The spelling fit cut 518 errors to 428 on simulated keyboard
 variants of unseen talk captions. Its fixed-sample browser rerun matched
 all 96 previous outputs. Neither this work nor the larger checkpoint

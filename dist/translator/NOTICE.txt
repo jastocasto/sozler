@@ -55,3 +55,18 @@ World place names in world-places.js are derived from Unicode CLDR 47.0.0,
 cldr-localenames-full and cldr-dates-full (az and en). Unicode License v3.
 https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json
 See UNICODE-LICENSE.txt. Local city names use the site's Azerbaijani place list.
+
+Offline keyboard restoration
+The browser's context weights and English frequency buckets were fitted
+locally. No raw news, subtitles or chat archives are included in these
+assets. The English veto list and candidates use SCOWL, credited above.
+Training scripts, attribution for individual Android and gettext catalogs,
+filters, input revisions and digests are in scripts/translation-training/.
+Azerbaijani news, Nijat Zeynalov
+https://github.com/NijatZeynalov/Federated-Learning-for-News-Categorization/tree/ece3d7aa368b3f9c112e403e65f9cddd72436f23/data
+TED talk translations, multilingual corpus described by Qi et al. (2018)
+https://aclanthology.org/N18-2084/
+https://github.com/CXIAAAAA/Low-Resource-Ted-Talk/tree/0afb0a528bc04d7c6b2849b761337c6dd373fbdb/concat_data
+English word statistics from AG News and BBC News
+https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv
+https://github.com/suraj-deshmukh/BBC-Dataset-News-Classification/tree/e337a35e552c65d996343f80e6403afad9367b3c

@@ -1,14 +1,15 @@
+import {speechFrame} from './mixed-speech.js?v=80124499e5e3be66';
 import {directSpeech,speechTurns} from './direct-speech.js?v=0c74d03c32cb62dc';
 import {printedLines} from './printed-lines.js?v=66161b50dbea429a';
 import '../acronyms.js?v=ce92d331c9bb3130';
-import {predicateReading} from './predicates.js?v=6f7f521407d38b78';
+import {predicateReading} from './predicates.js?v=65d4b9e6ed843b66';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=05b5e604cebcb167';
+import * as context from './context.js?v=a8849ffd6dc242d5';
 import {exampleReading} from './example-transfer.js?v=c53c069ae8cd83fb';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=1eaea7536c6ece7a';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=a680f7ba60ad760e';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=3198bdf977e6defc';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=0ee49cc679b3043a';
@@ -67,6 +68,12 @@ async function clause(text,lang,reviewed,depth=0,joinClauses=true){
  if(lang==='az'&&/^gəl(?:in)?,\s+/iu.test(text)){
   const proposal=await clause(text.replace(/^gəl(?:in)?,\s+/iu,''),lang,reviewed,depth+1);
   if(proposal&&/^let['’]s\b/iu.test(proposal))return proposal;
+ }
+ const utterance=lang==='az'&&speechFrame(text);
+ if(utterance?.answer)return utterance.answer;
+ if(utterance?.input){
+  const core=await clause(utterance.input,lang,reviewed,depth+1);
+  if(core)return utterance.render(core);
  }
  const reply=lang==='az'&&context.chatReply(text);
  if(reply)return reply;

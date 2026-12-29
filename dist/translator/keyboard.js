@@ -260,13 +260,18 @@ function titledReading(raw,k,original,first){
 }
 function connector(raw,left,right){
  if(raw==='ve'&&left&&right)return 'və';
+ // A destination before motion or starting work differs from the
+ // contrast marker isə. Leave pronoun + isə alone without a second cue.
+ if(raw==='ise'&&right&&/^(?:ged|get|gel|basla|cat|qayit|qayid|gecik)/u.test(right)&&
+    /^(?:sabah|seher|dunen|gun|birge|menimle|seninle|bizimle|sizinle|onunla|indi|teze|tez|saatda|hergun|avtobusla|piyada)$/u.test(left))return 'işə';
  if(raw==='ise'&&left&&right)return 'isə';
+ if(raw==='gel'&&!right&&/^(?:de|ora|bura|sabah|tez|indi|geri|mutleq|bizimle|menimle)$/u.test(left))return 'gəl';
  if(raw==='her'&&right&&!english.has(right))return 'hər';
  if(raw==='oz'&&right&&!/^\d/u.test(left))return 'öz';
  if(raw==='en'&&/^(?:az|cox|yaxsi|gozel|boyuk|kicik|yuksek|asagi|yeni|kohne|uzun|qisa|tez|gec|son|birinci|vacib|muhum|cetin|asan|agir|suretl|meshur|yaxin|uzaq|pis|bahali|ucuz|maraqli)/u.test(right))return 'ən';
  // "Tell me" uses the imperative de. A subject + də before an
  // inflected predicate, on the other hand, means "also".
- if(raw==='de'&&/^(?:men|biz|siz|onlar|bir|hele|hem)$/u.test(left)&&right&&right!=='ki')return 'də';
+ if(raw==='de'&&/^(?:men|sen|biz|siz|onlar|bir|hele|hem)$/u.test(left)&&right&&right!=='ki')return 'də';
  if(raw==='seher'&&(/^(?:saat|tezd|erken|yemeyi|dur|oyan|seherde)/u.test(right)||/^(?:dunen|sabah)$/u.test(left)))return 'səhər';
  if(raw==='uc'&&counters.has(right))return 'üç';
 }

@@ -1,3 +1,4 @@
+import {chatState} from './chat-states.js?v=c28e00eb19c0ef31';
 // The standalone translator and Kainat share the same verb readings.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import '../reading-matches.js?v=5e16978f33ef6149';
@@ -15,4 +16,4 @@ const {obligationReading,protectObligation}=globalThis.SozObligationReadings;
 export {protectRecall,protectObligation};
 export const predicateReading=(text,lang)=>globalThis.SozReadingMatches.meansReading(text,lang)||
  globalThis.SozPlanReadings.read(text,lang)||globalThis.SozPermissionReadings.read(text,lang)||globalThis.SozFeelingReadings.read(text,lang)||globalThis.SozStateReadings.read(text,lang)||
- globalThis.SozOutcomeReadings.read(text,lang)||calendarReading(text,lang)||recallReading(text,lang)||obligationReading(text,lang);
+ globalThis.SozOutcomeReadings.read(text,lang)||calendarReading(text,lang)||recallReading(text,lang)||obligationReading(text,lang)||chatState(text,lang);

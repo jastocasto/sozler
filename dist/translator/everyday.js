@@ -22,7 +22,7 @@ import {concession,concessionForms} from './concessions.js?v=6c4227c7f976bea2';
 // Match complete constructions only. Folding is for recognition of a whole
 // pattern, never an instruction to respell isolated words, names or URLs.
 import {usage,correctedCase} from './usage.js?v=f7897b23d56092d4';
-import {predicateReading} from './predicates.js?v=6f7f521407d38b78';
+import {predicateReading} from './predicates.js?v=65d4b9e6ed843b66';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 const {azKey}=globalThis.SozReadingMatches;
 const cap = (s,lang) => s[0].toLocaleUpperCase(lang)+s.slice(1);

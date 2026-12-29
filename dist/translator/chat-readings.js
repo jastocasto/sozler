@@ -61,7 +61,7 @@ export function standardChatText(text) {
 // the letters a Russian keyboard leaves ambiguous).
 export async function latinText(text){
  if(!/[\u0400-\u04ff]/u.test(text))return text;
- try {return (await import('./keyboard.js?v=b8eef2311ec2ab23')).cyrillicText(text);} catch {return text;}
+ try {return (await import('./keyboard.js?v=bba87ffb2481280c')).cyrillicText(text);} catch {return text;}
 }
 
 // Honor a name explicitly introduced as such, even at the beginning of
@@ -74,7 +74,7 @@ export function namedPerson(word,following){
 // phrase reader still works if the optional download is interrupted.
 export async function readChatText(text,knownAz=()=>false,preserveEnglish){
  let keyboard;
- try {keyboard=await import('./keyboard.js?v=b8eef2311ec2ab23');} catch {return standardChatText(text);}
+ try {keyboard=await import('./keyboard.js?v=bba87ffb2481280c');} catch {return standardChatText(text);}
  // Restore each uninterrupted run of words independently. Punctuation, a new
  // message or an identifier ends the context used for choosing a spelling.
  const parts=Array.from(text.matchAll(tokens));

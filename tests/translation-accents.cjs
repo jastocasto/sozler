@@ -4,6 +4,8 @@ const {registerHooks}=require('node:module');
 (async()=>{
  let requested=0,unavailable=true;
  const hooks=registerHooks?.({resolve(specifier,context,next){
+  // Simulate loss of both optional models. Either can recover this word.
+  if(unavailable&&specifier.includes('context-accents.js'))throw new Error('Context model unavailable');
   if(specifier.includes('learned-accents.js')){
    requested++;
    if(unavailable)throw new Error('Simulated unavailable optional assets');

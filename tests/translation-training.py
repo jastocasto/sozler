@@ -13,6 +13,8 @@ sys.path[:0] = [
     str(root / "scripts" / p) for p in ("translation-training", "local-decoder")
 ]
 import anchors
+import fit_english
+import keyboard_benchmark
 import fit_links
 import fit_spelling
 import llama_pilot
@@ -21,6 +23,50 @@ import probe
 
 
 class TrainingTests(unittest.TestCase):
+    def test_one_adjacent_key_typo(self):
+        keyboard = fit_english.touch_keys()
+        for word in ["appointing", "furniture", "xylophone", "question", "science"]:
+            typo = keyboard_benchmark.typo(word)
+            self.assertEqual(typo, keyboard_benchmark.typo(word))
+            self.assertEqual(len(word), len(typo))
+            self.assertEqual((word[0], word[-1]), (typo[0], typo[-1]))
+            swaps = [(x, y) for x, y in zip(word, typo) if x != y]
+            self.assertEqual(len(swaps), 1)
+            x, y = swaps[0]
+            self.assertIn(y, keyboard[x])
+            self.assertIn(typo, set(fit_english.slips(word, keyboard)))
+        self.assertEqual(keyboard_benchmark.typo("No edit."), "No edit.")
+
+    def test_dialogue_sample_excludes_both_dev_sides(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data = {
+                "tatoeba-dev": ["ev üçün bir şey", "something for the house"],
+                "tatoeba-test": [
+                    "sən gələn kimi çıxaq",
+                    "let us leave when you arrive",
+                ],
+            }
+
+            def mock_read(path, digest):
+                first, second = data[path.name]
+                rows = [(first, second)]
+                if path.name.endswith("test"):
+                    rows.extend(
+                        [
+                            (data["tatoeba-dev"][0], "a very different sentence"),
+                            ("bir başqa adam gəldi", data["tatoeba-dev"][1]),
+                            (first, second),
+                        ]
+                    )
+                return "\n".join(f"1\t2\t{a}\t{b}" for a, b in rows)
+
+            with patch.object(keyboard_benchmark, "read", mock_read):
+                self.assertEqual(
+                    keyboard_benchmark.pool(root, "az", "dialogue"),
+                    [tuple(data["tatoeba-test"])],
+                )
+
     def test_dictionary_support_requires_distinct_matches(self):
         lex = {"böyük": {"big", "large"}, "yekə": {"big"}, "şəhər": {"city"}}
         self.assertEqual(anchors.support(lex, "Böyük yekə", "Big big"), 1)
