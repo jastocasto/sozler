@@ -3889,3 +3889,204 @@ development and are separate from all public comparisons.
   messages padded to 3,000 characters retained every line. The limit
   rejected 3,001 characters, two reading selections translated correctly
   and an invented progress value survived.
+
+## Printed pages, abbreviations and numbered events
+
+A line copied from print can end in the middle of a sentence or word.
+Previously each line went through translation separately. In the browser
+check a sentence about trying to call friends became three fragments.
+The first one told the reader not to call. The joined version read
+*I tried to call my friends last night, but no one answered.*
+
+The reader, interpreter, batch translator and local fallback now check
+for print layout after the original input length check. The source
+field stays as entered. The translator looks for adjacent lines that
+could have wrapped at a common margin. An isolated line break needs
+other evidence, such as an unfinished clause or a continuation beginning
+in lowercase after a long opening. Blank lines, sentence endings,
+list markers, addresses and speaker labels limit joining. The spelling
+check for a split word uses the local dictionary and Azerbaijani
+inflection tables. *kitab-* followed by *xanaya* can become *kitabxanaya*.
+*Yavaş-yavaş* and *well-known* retain their hyphen.
+
+This is a heuristic. Two separate unpunctuated messages of similar width
+can look like print. Narrow columns, poetry, unfamiliar hyphenated words
+and capitalized continuations can be ambiguous. Blank lines separate
+paragraphs reliably.
+
+The sentence splitter and the check that selects the local decoder now
+recognize the same abbreviated names, labels and units. A single sentence
+containing *Dr. White*, *U.S. Embassy* or *Room No. 24* can retain all
+its context through ranking. The sentence splitter sees a masked copy of
+the same length. The clock and place corrections distinguish a numbered
+room from a second time. The translator also handles numbered pages,
+case endings on clock readings and the ordinal ending on a year.
+
+For explicit sequences such as *əllinci ad günü* and *twenty-first
+attempt*, the translator supplies the corresponding digits and ending
+to the model. The Azerbaijani form comes from the same number generator
+as the time and date lesson. This covers 10–99 before selected nouns.
+Larger compound numbers, dates and quotations have separate safeguards.
+In a browser check, a father's fiftieth birthday had become his first.
+The revised translation kept *50th birthday*. Wording can still be
+awkward, for example *Open the page 30*.
+
+### Decoder experiments kept out of the preview
+
+For the same first 200 FLORES development inputs as the previous
+review, we compared the selected token embedding with nearby alternatives.
+At each recurrent step, take the nine leading tokens from the parent.
+Exclude the end token and add the weighted differences between the
+other embeddings and the chosen embedding, using their original
+conditional probabilities. The zero setting reproduced all 24 control
+outputs. The model weights, input and ranking procedure stayed fixed.
+
+| Change | AZ → EN, 165 eligible | EN → AZ, 157 eligible |
+| --- | --- | --- |
+| Add 20% of the weighted difference | +0.044 [−0.13, +0.22] | −0.131 [−0.26, −0.02] |
+| Subtract 20% of the weighted difference | −0.050 [−0.35, +0.24] | +0.068 [−0.08, +0.26] |
+
+A second trial let the decoder attend to both the ordinary input and
+a differently segmented copy. Each letter-bearing candidate piece
+received a deterministic perturbation of six times a uniform draw minus
+1.92, resetting the generator for each input. Only pairs with distinct
+tokenizations decoding to identical text and at most 126 pieces in
+total were eligible. In the first 235 inputs, the 166 eligible AZ
+cases gained 0.036 [−0.35, +0.37] and the 128 eligible EN cases lost
+0.146 [−0.39, +0.09]. Neither approach produced a reliable gain.
+
+### Development checks for pasted text
+
+Run the old and new builds on separate local ports. The script checks
+both pinned development file hashes and sends only the input and source
+language to each browser. It blocks off-origin and API requests. It
+computes corpus chrF++ and paired 95% intervals with the existing scorer.
+
+~~~sh
+python3 -B scripts/evaluate_translation_prose.py "$EVAL" "$BEFORE" "$AFTER" "$CHROMIUM" page confirmation punctuation
+node tests/translation-prose.cjs
+python3 -B tests/translation-screen.py
+~~~
+
+The page check wraps every 25th passage starting at index 0 to 48
+columns. Development included reviewing how those boundaries were
+handled. Confirmation starts at index 12 and uses 56 columns. These
+two groups are disjoint. The ordinary prose check keeps the original
+spacing. It selects passages containing abbreviated forms or a short word
+followed by a period and more text, or sentence breaks with quotation
+marks or parentheses. This group can overlap the other two. All three
+are diagnostics, separate from the independent comparison.
+
+| Input | Direction | Passages | Previous | Current | Change, 95% interval | Lower individual scores |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| Wrapped, 48 columns | AZ → EN | 40 | 42.736 | 49.417 | +6.681 [+4.43, +9.32] | 8 |
+| Wrapped, 48 columns | EN → AZ | 40 | 38.574 | 43.852 | +5.278 [+3.42, +7.38] | 6 |
+| Confirmation, 56 columns | AZ → EN | 40 | 46.114 | 50.999 | +4.884 [+3.32, +6.40] | 5 |
+| Confirmation, 56 columns | EN → AZ | 40 | 40.627 | 43.592 | +2.965 [+1.12, +5.06] | 12 |
+| Punctuation, original layout | AZ → EN | 48 | 52.035 | 52.432 | +0.398 [+0.05, +0.85] | 1 |
+| Punctuation, original layout | EN → AZ | 55 | 43.562 | 44.147 | +0.584 [+0.10, +1.24] | 2 |
+
+Changes use unrounded scores. At 48 columns, rejoining the text
+reproduced 77 of the 80 original inputs exactly. On confirmation it
+reproduced 67 of the 77 inputs whose layout changed. The other three
+were already short enough. Review of the three largest individual
+drops each way on confirmation found the correct sentence joins.
+Word choice remained imperfect. For example, a ship sailing a route
+still received the sense of playing, and a translation about convention
+facilities used the unnatural English word *congresshouses*. No further
+tuning used the confirmation results.
+
+### Fixed comparison for printed pages and numbered events
+
+The same 48 IDs per direction, same archived Google translations and
+same chrF++ scorer were used. The other 964 passages per direction were
+left reserved. Neither Google nor another service was called.
+
+| Direction | Starting commit `abed784be` | Previous `c523f83cf` | Current | Gain from start, 95% interval | Archived Google |
+| --- | ---: | ---: | ---: | --- | ---: |
+| AZ → EN | 52.02 | 52.29 | 52.29 | +0.272 [−0.46, +1.09] | 57.20 |
+| EN → AZ | 43.97 | 43.97 | 43.97 | 0.000 [0.00, 0.00] | 45.00 |
+
+All 96 outputs matched the preceding review. The command with
+`--require-gain 1` failed for both directions. The fixed sample provides
+no evidence of a gain from this change. No evaluation text or decoder
+experiments were added to the model.
+
+We separately screened the original 997 development passages per source
+language. We compared eligibility for ranking, abbreviation masking,
+reference and ordinal clarification and display adjustments applied
+to the earlier development logs. Only 11 Azerbaijani and 15 English
+passages triggered any of these checks. This counts potential changes
+in ordinary prose, not measured gains. Only some reach the output.
+Further work on the general score should first establish broad coverage
+on intact sentences.
+
+### How much can selecting a different option recover?
+
+We used the same earlier development logs and the same single-call
+groups as in the analysis of distinct decoding paths. In each passage,
+count reference words of five or more letters after normalizing case,
+including Azerbaijani dotted and dotless I. Subtract exact occurrences
+in the displayed option. Of those remaining, count how many occur in
+any alternative, using the maximum occurrence count per option. A word
+appearing once in every option cannot supply two mentions. This is an
+optimistic bound because the best words can occur in incompatible options.
+
+| Direction | Groups | Missing exact mentions | Available in another option | Absent across options |
+| --- | ---: | ---: | ---: | ---: |
+| AZ → EN | 812 | 3,633 | 262 (7.2%) | 3,371 |
+| EN → AZ | 820 | 6,660 | 347 (5.2%) | 6,313 |
+
+An alternate phrasing or a different suffix can account for a missing
+exact word. These counts do not measure how often the translator makes
+a mistake. They do show why repeatedly changing the order of the same
+eight choices has limited potential for improving reference overlap.
+A better next experiment would introduce materially different content
+words while preserving inflection, entities and clause structure.
+
+To reproduce on an existing log use the first command. To record a
+fresh development run use the second with a new path outside the
+project. Repeat for English. The optional observer copies the local
+worker's choices into its reply to the development browser. The site
+does not record choices or learner inputs.
+
+~~~sh
+python3 -B scripts/translation_screen.py az "$AZ_LOG" --candidate-gaps
+python3 -B scripts/translation_screen.py az "$NEW_AZ_LOG" --candidate-gaps --capture "$EVAL" --origin "$AFTER"
+~~~
+
+Checked the English and Azerbaijani model, vocabulary and lexical
+file sizes, names and hashes against the [Firefox model registry](https://github.com/mozilla-firefox/firefox/blob/main/services/settings/dumps/main/translations-models.json)
+at Git blob `276ca3340b1a16511623a4881493b13757ace9d3`. All six
+match version 2.1, the newest listed pair in that snapshot.
+
+### Verification of the printed text review
+
+- All 58 selected JavaScript suites and ten Python tests passed.
+  The Kainat comparison retained 92,649 headwords in their positions.
+  No save keys or personal save capabilities changed.
+- The optional decoder observer returned the same displayed answers as
+  the unmodified development browser on four fresh inputs each way.
+  All 80 previous focused development outputs were unchanged.
+- A 390-pixel touch viewport ran nine interpreter checks. Each direction
+  loaded its own pack once. Seven subsequent checks worked with network
+  requests disabled, with no attempted connections, page errors, source
+  edits, horizontal overflow or changes to the invented progress value.
+  The first cold run under heavy test load exceeded the test's 40-second
+  wait. A rerun with less concurrency and a 150-second test wait passed.
+  App timeouts were unchanged. Physical iPhone Safari is still untested.
+- The earlier 43 prompts passed in each of the 360-pixel light and
+  390-pixel dark views. These checks needed no language pack. All
+  1,316 offline assets and the package manifest matched their hashes.
+  Version `b850072c62213e3f` uses 196,638,352 bytes, up 8,004 bytes.
+  The language packs are separate.
+- All 338 supplementary translations matched `c523f83cf`. For the 105
+  Tatoeba pairs scores stayed at 71.517 into English and 57.066 into
+  Azerbaijani. The 64 Firefox localization pairs stayed at 55.709
+  and 51.218 respectively.
+- Chromium passed 48 report, 36 sports, 38 core, 70 command, 70 request
+  and loan, 34 payment and 54 clause and measurement checks. After a
+  simulated worker failure the browser reused verified packs in both
+  directions. The offline checks retained six 3,000-character passages,
+  rejected 3,001 characters, translated two reading selections and kept
+  the simulated progress record.

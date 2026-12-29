@@ -1,14 +1,15 @@
 import {directSpeech,speechTurns} from './direct-speech.js?v=ae2b91e3f99063f8';
+import {printedLines} from './printed-lines.js?v=9c16a0f4a457739f';
 import '../acronyms.js?v=ce92d331c9bb3130';
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4ca95a874c78c6b5';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=486617dd14a5010f';
 import {remembered} from './transfer-lexicon.js?v=822326fba0f30bad';
-import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=91f3e95fb98b989c';
+import {readMessage,hasConversationalGrammar,familyDialogue} from './conversation.js?v=72e756c1414bc243';
 
 const lookup=globalThis.SozSentenceLookup||lookupModule.default;
-const rules=()=>import('./rule-engine.js?v=8eba7dab15a9d1b1');
-const neural=()=>import('./device.js?v=6734255bb609794d');
+const rules=()=>import('./rule-engine.js?v=4f8d8020e83cd410');
+const neural=()=>import('./device.js?v=132efa2839c0e994');
 const supportsModel=()=>typeof Worker==='function'&&typeof WebAssembly==='object'&&!!globalThis.crypto?.subtle;
 
 // Share productive action readings with the on-device, batch and reader
@@ -44,13 +45,13 @@ export async function translateDetailed(text,source,progress=()=>{},reviewed,bea
  let unavailable=supportsModel()?null:'unsupported-device',fallbackReason;
  const parts=[],methods=new Set(),unresolved=[];
  const saved=(part,lang)=>reading(part,lang,reviewed).answer;
- // Keep the exact line separators. A failing paragraph must not discard the
+ // Keep the original length check and intentional separators. A failing paragraph must not discard the
  // successful translations on either side or retry a failed download for each line.
  const dialogue=source==='en'&&text.includes('\n')&&familyDialogue(text,source);
  if(dialogue&&!reviewed?.(text.trim(),source)){
   return {text:text.replace(text.trim(),()=>dialogue.az),method:'rules',complete:true,unresolved:[]};
  }
- const lines=text.split(/([\r\n]+)/u).flatMap(paragraph=>{
+ const lines=printedLines(text,source).split(/([\r\n]+)/u).flatMap(paragraph=>{
   const turns=speechTurns(paragraph,source);
   return turns.length>1&&reviewed?.(paragraph.trim(),source)?[paragraph]:turns;
  });
@@ -101,6 +102,7 @@ export async function translate(text,source,progress,beam,reviewed){
 export async function translateParts(texts,source,progress,beam){
  if(!Array.isArray(texts)||texts.some(text=>typeof text!=='string'))throw new TypeError('Expected text segments.');
  validate(texts.join(''),source);
+ texts=texts.map(text=>printedLines(text,source));
  const answers=texts.slice(),pending=[];
  for(const [i,text] of texts.entries()){
   if(!/\p{L}/u.test(text))continue;
@@ -125,6 +127,7 @@ export async function translateParts(texts,source,progress,beam){
 }
 export async function translateSelection(text,span,progress){
  validate(text,'az');
+ text=printedLines(text,'az');
  if(directSpeech(text,'az')||speechTurns(text,'az').length>1)return translate(text,'az',progress);
  const term=globalThis.SozAcronyms.translate(text,'az');
  if(term)return term;

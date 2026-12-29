@@ -1,7 +1,7 @@
 // The caller checks all three downloaded files against the versioned
 // manifest and transfers ownership. Never persist source text or results.
 import {create} from './candidate-decoder.js?v=95afbe9490cfebcf';
-import {englishConsensus,makeRanker,preferDetails} from './candidate-ranking.js?v=66cd538ecced13b9';
+import {englishConsensus,makeRanker,preferDetails} from './candidate-ranking.js?v=566694acff9ca049';
 import {weights} from './rank-weights.js?v=a9c45699688906ab';
 
 let decoder,rank;

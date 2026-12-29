@@ -1,7 +1,7 @@
 // Compare complete alternatives. Never write a new amount into a sentence:
 // if the alternatives all disagree with the source, leave selection alone.
 import {numberNames} from './clock-readings.js?v=d9a4fa1053fd6ac9';
-import {centuryDigits} from './calendar-readings.js?v=b7ee5f7222e27c4e';
+import {centuryDigits} from './calendar-readings.js?v=e77f8281d7253f1d';
 
 // Match rates before distances and metres before treating m as an unknown
 // suffix. Never treat a road speed as an amount travelled, or °F as °C.

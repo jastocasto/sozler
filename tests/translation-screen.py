@@ -10,9 +10,36 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import translation_screen as diagnostic
+import evaluate_translation_prose as prose
 
 
 class ScreenTests(unittest.TestCase):
+    def test_printed_lines_use_distinct_development_rows(self):
+        rows = [("A longer sentence to check the simulated right margin of a page " + str(i))
+                for i in range(997)]
+        refs = ["Reference " + str(i) for i in range(997)]
+        hashes = {key: hashlib.sha256("\n".join(values).encode()).hexdigest()
+                  for key, values in [("en", rows), ("az", refs)]}
+        with tempfile.TemporaryDirectory() as temp, patch.dict(diagnostic.DEV, hashes):
+            folder = Path(temp)
+            (folder / "en-az").mkdir()
+            for lang, values in [("en", rows), ("az", refs)]:
+                (folder / "en-az" / ("flores-dev." + lang)).write_text("\n".join(values), encoding="utf-8")
+            pages, ref1 = prose.passages(folder, "en", "page")
+            confirm, ref2 = prose.passages(folder, "en", "confirmation")
+            self.assertEqual(len(pages), 40)
+            self.assertEqual(len(confirm), 40)
+            self.assertFalse(set(ref1) & set(ref2))
+            self.assertEqual(pages[0].replace("\n", " "), rows[0])
+            self.assertEqual(confirm[0].replace("\n", " "), rows[12])
+            with self.assertRaises(ValueError):
+                prose.summary(ref1, pages[:-1], pages)
+            with self.assertRaises(ValueError):
+                prose.translate("https://example.org", "chromium", "en", pages)
+            (folder / "en-az" / "flores-dev.en").write_text("\n".join(rows[::-1]), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                prose.passages(folder, "en", "page")
+
     def test_pinned_sources_and_no_reference_in_browser(self):
         sources = [("They could arrive " if i % 3 else "They must be ready ") + str(i)
                    for i in range(997)]
@@ -30,6 +57,18 @@ class ScreenTests(unittest.TestCase):
                 self.assertEqual(json.loads(run.call_args.kwargs["input"]), sources)
                 self.assertNotIn("İstinad", str(run.call_args.args))
             diagnostic.validate(rows, "en")
+            calls = [dict(best=0, options=["Tərcümə", "Variant"])]
+            logged = "\n".join(json.dumps(dict(output="Tərcümə", calls=calls)) for _ in sources)
+            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, logged)) as run:
+                choice_rows = diagnostic.capture(folder, "en", "http://localhost:3000", "chromium", True)
+                self.assertEqual(run.call_args.args[0][-1], "options")
+                self.assertEqual(json.loads(run.call_args.kwargs["input"]), sources)
+                self.assertEqual(choice_rows[0], dict(**rows[0], calls=calls))
+                diagnostic.validate(choice_rows, "en")
+            empty = "\n".join(json.dumps(dict(output="Tərcümə", calls=[])) for _ in sources)
+            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, empty)):
+                with self.assertRaises(ValueError):
+                    diagnostic.capture(folder, "en", "http://localhost:3000", "chromium", True)
             for change in [dict(split="test"), dict(i=12), dict(lang="az"), dict(input="Other"),
                            dict(reference="Other"), dict(output=" ")]:
                 with self.assertRaises(ValueError):
@@ -63,6 +102,18 @@ class ScreenTests(unittest.TestCase):
             self.assertNotIn("kitab", json.dumps(result))
             with self.assertRaises(ValueError):
                 diagnostic.word_gaps([{**rows[0], "split": "test"}, *rows[1:]], "en")
+            with self.assertRaises(ValueError):
+                diagnostic.candidate_gaps(rows, "en")
+            rows[0]["calls"] = [dict(best=0, options=[rows[0]["output"], "kitabı", "Kitabı"])]
+            rows[1]["calls"] = [dict(best=0, options=[rows[1]["output"], "Kitabdan danışdı"])]
+            result = diagnostic.candidate_gaps(rows, "en")
+            self.assertEqual(result["groups"], 2)
+            self.assertEqual(result["missing"], 2)
+            self.assertEqual(result["in_other_options"], 1)
+            self.assertEqual(result["absent"], 1)
+            self.assertNotIn("kitab", json.dumps(result))
+            with self.assertRaises(ValueError):
+                diagnostic.candidate_gaps([{**rows[0], "split": "test"}, *rows[1:]], "en")
 
 
 if __name__ == "__main__":

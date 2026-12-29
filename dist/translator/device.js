@@ -1,6 +1,7 @@
-import {quantityCheck} from './quantity-checks.js?v=e3fe21c5ce24e2f0';
+import {maskAbbreviations} from './prose.js?v=7da3edd20b46bf3f';
+import {quantityCheck} from './quantity-checks.js?v=b6941bfde42bf747';
 import {shortOutputRatio,openings} from './coverage.js?v=48bc498f19a3acb6';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4ca95a874c78c6b5';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=486617dd14a5010f';
 
 // Mozilla's English ↔ Azerbaijani models run in a dedicated Bergamot worker.
 const registry = new URL('models.json', import.meta.url);
@@ -105,7 +106,10 @@ function rankingRecovered(){
 // boundary split a name, quotation or abbreviation into independent inputs.
 export function rankingSegments(text,source='en'){
  if(!text.trim()||text.length>480||/[\r\n<>]|https?:\/\//iu.test(text))return null;
- if(!/[.!?…]\s+\S/u.test(text))return [text];
+ // "Room No. 8", "Dr. Əliyev" and similar forms belong to one sentence.
+ // Sending them to the fallback splitter can separate the number or name.
+ const breaks=/[.!?…]\s+\S/u;
+ if(!breaks.test(text)||!breaks.test(maskAbbreviations(text)))return [text];
  if(/["“”«»()\[\]\x60@#…]|\.\.|\b(?:[a-z]|mr|mrs|ms|dr|prof|sr|jr|st|mt|rev|gen|vs|no|fig|dept|inc|ltd|etc)\.\s/iu.test(text))return null;
  const units=segments(text,source,t=>t);
  if(units.length<2||units.length>4||units.join('')!==text)return null;
@@ -145,7 +149,7 @@ async function start(pack,progress,beam,compact=false,ranked=false) {
  const {model,lex,vocab} = await loadFiles(pack,progress);
  try {
   ranking=ranked;
-  worker=ranked?new Worker(new URL('./ranked-worker.js?v=fdd974c2b5eb4ff8',import.meta.url),{type:'module'}):
+  worker=ranked?new Worker(new URL('./ranked-worker.js?v=579a9f73e6b094c6',import.meta.url),{type:'module'}):
    new Worker(new URL('bergamot/worker/translator-worker.js',import.meta.url));
   const active=worker;
   worker.onerror=event=>{if(worker===active)reset(Error(event.message || 'Translation worker stopped.'));};
@@ -545,7 +549,7 @@ function finish(text,source,prepared,raw,restoreTerms) {
  return answer;
 }
 
-const loadContext=()=>import('./context.js?v=ddaa3c1cfb7973c5').catch(()=>null);
+const loadContext=()=>import('./context.js?v=9c25fbfe1afa16f2').catch(()=>null);
 export async function translate(text,source,progress=()=>{},beam=defaultBeam,reviewed,context) {
  if(context===undefined)context=await loadContext();
  // A missing optional wording module must not block the bilingual model.
@@ -590,7 +594,7 @@ export async function translate(text,source,progress=()=>{},beam=defaultBeam,rev
   if(standard!==body){
    // Try a complete grammatical reading of the standardized clause first.
    // When the clause needs more context, pass its standard wording to the model.
-   const rules=await import('./rule-engine.js?v=8eba7dab15a9d1b1');
+   const rules=await import('./rule-engine.js?v=4f8d8020e83cd410');
    known=await rules.translateClause(standard,source,reviewed);
    // Russian-loan words read through the standard wording still get the source's own fixes (probkada qaldım).
    if(known)known=restoreTerms(body,known,source);

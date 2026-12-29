@@ -125,6 +125,10 @@ function printCounts(input,answer,source){
 
 export function restoreMeasurements(input,answer,source){
  answer=restoreBounds(input,answer,source);
+ if(source==='az'&&/(?:ıncı|inci|uncu|üncü|\d-c[ıiuü])(?!\p{L})/iu.test(input)){
+  // Regular English -th attaches after the change of final y to ie.
+  answer=inProse(answer,part=>part.replace(/\b(twent|thirt|fort|fift|sixt|sevent|eight|ninet)yth\b/giu,'$1ieth'));
+ }
  if(!/\d/u.test(input))return answer;
  answer=printCounts(input,answer,source);
  if(source==='az'){
@@ -152,9 +156,20 @@ export function restoreMeasurements(input,answer,source){
    // A separated suffix makes a year or a time look like subtraction.
    // Join only the numbers the source actually supplies. Leave ranges,
    // literal text and arbitrary codes alone.
-   part=part.replace(/(?<![\p{L}\d_])(\d{4})[ \t]+-[ \t]*(c[ıiuü])(?= il(?![\p{L}])| il(?:də|dən|in|i|ə)(?!\p{L}))/gu,
-    (raw,n,ending)=>new RegExp('\\b'+n+'\\b','u').test(input)?n+'-'+ending:raw);
-   part=part.replace(/(?<!\p{L})([Ss]aat )([01]?\d|2[0-3]):[ \t]+([0-5]\d)(?!\d)/gu,'$1$2:$3');
+   part=part.replace(/(?<![\p{L}\d_-])([1-9]\d{3})[ \t]*-[ \t]*[Cc][ıiuüIİUÜ] [iIİ]l(də|dən|in|i|ə)?(?!\p{L})/gu,
+    (raw,n,end='')=>new RegExp('\\b'+n+'\\b','u').test(input)?
+     n+'-'+globalThis.SozTimeLanguage.hourForm(+n,'ordinal').slice(-2)+' il'+end:raw);
+   part=part.replace(/(?<!\p{L})([Ss]aat )([01]?\d|2[0-3]):[ \t]*([0-5]\d)(?!\d)(?:[ \t]*-[ \t]*([Dd][aə]n?)(?!\p{L}))?/gu,
+    (_,prefix,h,m,suffix)=>prefix+h+':'+m+(suffix?'-'+suffix.toLowerCase():''));
+   // "In room 12 at six" can emerge as two times. Only repair an
+   // explicit matching room number immediately beside the room noun.
+   const rooms=Array.from(input.matchAll(/\bin room (?:no\. |number )?(\d{1,4})(?![\p{L}\d:-])/giu));
+   if(rooms.length===1&&!/["“”«»]/u.test(input)){
+    part=part.replace(/(?<!\p{L})[Ss]aat (\d{1,4})-d[aə] otaqda(?!\p{L})/gu,
+     (raw,n)=>n===rooms[0][1]?n+' nömrəli otaqda':raw);
+   }
+  }else if(/(?<![\p{L}\d.,])1 (?:ABŞ |avro)?sent(?:i|ə|in|də|dən|dir)?(?!\p{L})/iu.test(input)){
+   part=part.replace(/(?<![\p{L}\d.,])1 ((?:US |U\.S\. |euro )?)cents\b/gu,'1 $1cent');
   }
   return part;
  });

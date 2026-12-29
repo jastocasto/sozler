@@ -9,6 +9,35 @@ const ordinals=['','first','second','third','fourth','fifth','sixth','seventh','
 for(let i=1;i<=9;i++)ordinals.push('twenty-'+ordinals[i]);
 ordinals.push('thirtieth','thirty-first');
 const endings=n=>n>10&&n<14?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th';
+// A long ordinal can lose a tens digit, turning the fiftieth birthday
+// into the first. Use unambiguous numeric forms before the same noun.
+// Preserve dates, titles, compound hundreds and ordinary cardinals.
+const sequence={az:new Map(),en:new Map()};
+const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+for(let n=10;n<100;n++){
+ const ten=tens[Math.floor(n/10)];
+ const word=ordinals[n]||(n%10?ten+'-'+ordinals[n%10]:ten.slice(0,-1)+'ieth');
+ const az=hourForm(n,'ordinal');
+ sequence.en.set(word,n+endings(n));
+ sequence.az.set(az,n+'-'+az.slice(-2));
+}
+const ordinalPattern=(lang,noun)=>new RegExp('(?<![\\p{L}\\d_-])('+
+ [...sequence[lang].keys()].sort((a,b)=>b.length-a.length).join('|')+')(?= (?:'+noun+'))','gu');
+const sequences={
+ en:ordinalPattern('en','(?:time|floor|page|place|row|seat|chapter|lesson|day|week|attempt|anniversary|birthday|goal|minute|match|race|round)(?![\\p{L}-])'),
+ az:ordinalPattern('az','dəfə|mərtəbə|səhifə|yer(?!li)|sıra|fəsil|dərs|gün|həftə|cəhd|ildönümü|doğum gün|ad gün|qol|dəqiqə|oyun|yarış|tur(?!ist)')
+};
+export function clarifySequence(text,lang){
+ if(!safe(text))return text;
+ const lower=text.toLocaleLowerCase(lang);
+ if(lower.length!==text.length||/(?<!\p{L})(?:yüz|min|milyon|milyard|hundred|thousand|million|billion)(?!\p{L})/u.test(lower))return text;
+ const pattern=sequences[lang],matches=Array.from(lower.matchAll(pattern));
+ // Keep all unmatched text, especially case-sensitive proper names.
+ for(const {0:word,index} of matches.reverse()){
+  text=text.slice(0,index)+sequence[lang].get(word)+text.slice(index+word.length);
+ }
+ return text;
+}
 const genitives=months.map((_,i)=>monthForm(i));
 const forms=new Map(),numbers=new Map();
 for(let n=1;n<=31;n++){

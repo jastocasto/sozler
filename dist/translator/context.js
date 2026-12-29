@@ -1,3 +1,4 @@
+import {maskAbbreviations,clarifyReferences} from './prose.js?v=7da3edd20b46bf3f';
 import {moneyReading} from './money-readings.js?v=49f09c9712fdb63a';
 import {groupReading} from './group-readings.js?v=45549a18cb77f376';
 import {worthReading} from './worth-readings.js?v=a1d3ae40671ec340';
@@ -5,18 +6,18 @@ import {concession} from './concessions.js?v=bac4bf1f0cfecc17';
 import {relativeEvents} from './relative-readings.js?v=35b5d378680d6eb0';
 export {hasScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
 import {restoreScheduleDetails} from './schedule-details.js?v=f531e06cce24f222';
-import {clarifyDates} from './calendar-readings.js?v=b7ee5f7222e27c4e';
+import {clarifyDates,clarifySequence} from './calendar-readings.js?v=e77f8281d7253f1d';
 import {restoreJourneyMode} from './journeys.js?v=1492aba03007c9d8';
 import {intervalReading,restoreInterval} from './interval-readings.js?v=6f0286eebcec6b0f';
 export {intervalFrame} from './interval-readings.js?v=6f0286eebcec6b0f';
 export {reportFrame} from './report-readings.js?v=413c74a61d4eca41';
 import {geographicUse,joinPlaceEndings} from './location-checks.js?v=d5c2f4a8f56adde9';
 export {hasLocation,locationRetry} from './location-checks.js?v=d5c2f4a8f56adde9';
-import {protectRecall,protectObligation} from './predicates.js?v=1a9312abb5bdd9af';
+import {protectRecall,protectObligation} from './predicates.js?v=6f7f521407d38b78';
 import {azPlaces} from './azerbaijan-places.js?v=674e91d05b90a200';
 export {readChatText,standardChatText,chatReply,spellingReadings} from './chat-readings.js?v=09bcae5225e0dac8';
-export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=91f3e95fb98b989c';
-import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=567557f4ab82da3e';
+export {messageSpans,chatClause,communityTitle,everyday,readMessage} from './conversation.js?v=72e756c1414bc243';
+import {prepareMeasurements,restoreMeasurements,expandCounts,inProse} from './measurements.js?v=7d14f5847eebf44c';
 import {clockReading,explicitTimes,rescheduled} from './clock-readings.js?v=d9a4fa1053fd6ac9';
 export {habitGrammarFor,habitAlternative} from './habit-readings.js?v=6054e43d5c8ee343';
 export {sensesFor,senseRetry,formatSenseSelection} from './word-senses.js?v=800cc1d74f0670cb';
@@ -659,8 +660,8 @@ export function clarify(text,source,{inferQuestion=true}={}) {
   // Idioms and slang read as plain wording in the same tense and person (başımı itirdim: çaşıb qaldım).
   text=readAzerbaijaniIdioms(text).text;
   text=standInPlaces(standInNames(standInLaws(kinHomes(standInCaspian(reportedWishes(text))))));
- }else text=readEnglishIdioms(inProse(text,explicitTimes));
- text=prepareMeasurements(clarifyDates(text,source),source);
+ }else text=readEnglishIdioms(inProse(text,part=>clarifyReferences(explicitTimes(part))));
+ text=prepareMeasurements(clarifySequence(clarifyDates(text,source),source),source);
  // String replacements with capture groups retain the matched grammatical form.
  for (const [pattern,replacement] of rows) {
   text=text.replace(pattern,(_,prefix,match,...args)=>{
@@ -1182,24 +1183,13 @@ function literalValue(match) {
 }
 // Hide periods from the sentence segmenter only. Preserve the original
 // spelling and code-unit offsets sent to the pack, including after URLs.
-const titlePeriod=/(?<![\p{L}\p{N}])(?:Mr|Mrs|Ms|Dr|Prof|Rev|Gen|Sgt|Lt|Capt|Mt|St|prof|dos|akad)\.(?=[ \t]+\p{Lu}(?:\p{L}|\.\s))/gu;
-const initialGroup=/(?<![\p{L}\p{N}])(?:\p{Lu}\.[ \t]*){1,5}\p{Lu}\.(?=[ \t]+\p{Lu}\p{Ll})/gu;
-const newSentence=/^[ \t]+(?:I|It|He|She|They|We|You|This|That|These|Those|Then|The|Now|But|And|Next|Today|Tomorrow|Yesterday|There|Mən|Sən|Biz|Siz|Onlar|Sonra|İndi|Bu|Amma|Sabah|Dünən)(?!\p{L})/u;
-function nameBoundary(match,index,text){
- const rest=text.slice(index+match.length);
- if(newSentence.test(rest))return match;
- // St. can end a street address as well as begin a place name.
- if(match==='St.'&&/(?:^|\s)\d+[A-Za-z]? (?:\p{Lu}[\p{L}’-]* ){1,4}$/u.test(text.slice(0,index)))return match;
- return match.replaceAll('.','x');
-}
 export function sentenceBoundaries(text) {
  // Segmenters treat a URL's query separator like the end of a question.
  // Keep offsets in UTF-16 code units so they also work after emoji.
- return text.replace(literalPattern,(match,prefix,code)=>{
+ return maskAbbreviations(text.replace(literalPattern,(match,prefix,code)=>{
   const value=code||literalValue(match);
   return code?prefix+'x'.repeat(code.length):'x'.repeat(value.length)+match.slice(value.length);
- }).replace(titlePeriod,nameBoundary).replace(initialGroup,nameBoundary)
-   .replace(/(?<![\p{L}\p{N}])No\.(?=[ \t]+\d)/gu,'Nox')
+ }))
    // ICU can merge a sentence ending in a word with a following score,
    // date or quantity followed by a lowercase word. Mark only that boundary
    // in the segmenter's copy. Keep references, initials and decimals intact.

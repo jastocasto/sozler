@@ -38,21 +38,45 @@ CUES = {
 BROWSER = """
 const fs=require('node:fs'),{chromium}=require('playwright');
 (async()=>{
- const [url,executablePath,lang]=process.argv.slice(1);
+ const [url,executablePath,lang,mode]=process.argv.slice(1);
  const inputs=JSON.parse(fs.readFileSync(0,'utf8'));
  const browser=await chromium.launch({executablePath});
  try{
   const page=await browser.newPage({serviceWorkers:'block'});
-  await page.route('**/*',route=>{
+  await page.route('**/*',async route=>{
    const u=new URL(route.request().url());
-   return u.origin===url&&!u.pathname.startsWith('/api/')?route.continue():route.abort();
+   if(u.origin!==url||u.pathname.startsWith('/api/'))return route.abort();
+   // Only in this development browser, copy the already-selected options
+   // into the worker reply. Keep all ranking and postprocessing unchanged.
+   if(mode==='options'&&u.pathname==='/translator/ranked-worker.js'){
+    const response=await route.fetch({maxRedirects:0}),body=await response.text();
+    const marker='return {target:{text:options[best]}};';
+    if(!response.ok()||body.split(marker).length!==2)return route.abort();
+    return route.fulfill({response,body:body.replace(marker,
+     'return {target:{text:options[best]},diagnostic:{options,best}};')});
+   }
+   return route.continue();
   });
   await page.goto(url+'/translator/NOTICE.txt');
+  if(mode==='options')await page.evaluate(()=>{
+   window.Worker=class extends Worker{
+    constructor(...args){
+     super(...args);
+     this.addEventListener('message',({data})=>{
+      if(Array.isArray(data.result))for(const item of data.result){
+       if(item.diagnostic)window.choices.push(item.diagnostic);
+      }
+     });
+    }
+   };
+  });
   for(const text of inputs){
-   const output=await page.evaluate(async([s,l])=>{
+   const output=await page.evaluate(async([s,l,log])=>{
+    if(log)window.choices=[];
     const api=await import('/translator/engine.js');
-    return (await api.translateDetailed(s,l)).text;
-   },[text,lang]);
+    const {text:output}=await api.translateDetailed(s,l);
+    return log?{output,calls:window.choices}:output;
+   },[text,lang,mode==='options']);
    console.log(JSON.stringify(output));
   }
  }finally{await browser.close()}
@@ -66,7 +90,7 @@ def verify(lines, language):
         raise ValueError("Expected the complete pinned FLORES development split in original order")
 
 
-def capture(folder, lang, url, browser):
+def capture(folder, lang, url, browser, options=False):
     if not re.fullmatch(r"http://(?:localhost|127\.0\.0\.1):\d+", url):
         raise ValueError("Expected the local server origin")
     target = "en" if lang == "az" else "az"
@@ -77,14 +101,20 @@ def capture(folder, lang, url, browser):
         return lines
 
     inputs = read(lang)
-    run = subprocess.run(["node", "-e", BROWSER, url, browser, lang], cwd=ROOT,
+    run = subprocess.run(["node", "-e", BROWSER, url, browser, lang, "options" if options else "plain"], cwd=ROOT,
                          input=json.dumps(inputs), check=True, text=True, stdout=subprocess.PIPE)
     outputs = [json.loads(line) for line in run.stdout.splitlines()]
     refs = read(target)
     if len(outputs) != len(inputs):
         raise ValueError("Incomplete browser run")
-    return [dict(split="dev", lang=lang, i=i, input=text, output=outputs[i], reference=refs[i])
-            for i, text in enumerate(inputs)]
+    rows = [dict(split="dev", lang=lang, i=i, input=text, reference=refs[i],
+                 output=outputs[i]["output"] if options else outputs[i]) for i, text in enumerate(inputs)]
+    if options:
+        for row, item in zip(rows, outputs):
+            row["calls"] = item["calls"]
+        if not any(row["calls"] for row in rows):
+            raise ValueError("The development browser did not capture any ranked alternatives")
+    return rows
 
 
 def validate(rows, lang):
@@ -121,16 +151,55 @@ def screen(rows, lang):
                    comparison=score(np.array(controls)))
 
 
+def target_words(text, target):
+    value = unicodedata.normalize("NFC", text)
+    if target == "az":
+        value = value.replace("I", "ı").replace("İ", "i")
+    return re.findall(r"[^\W\d_]+", value.casefold())
+
+
+def candidate_gaps(rows, lang):
+    """Estimate the ceiling on exact word recovery using alternate decoder choices."""
+    validate(rows, lang)
+    target = "en" if lang == "az" else "az"
+
+    def counts(text):
+        return Counter(w for w in target_words(text, target) if len(w) >= 5)
+
+    groups = expected = missing = reachable = affected = 0
+    for row in rows:
+        calls = row.get("calls", [])
+        if len(calls) != 1:
+            continue
+        call = calls[0]
+        options, best = call["options"], call["best"]
+        if not 0 <= best < len(options):
+            raise ValueError("Invalid candidate index")
+        if options[best] != row["output"]:
+            continue
+        groups += 1
+        gold, chosen = counts(row["reference"]), counts(row["output"])
+        # Take a maximum, never a sum. A word appearing once in each of
+        # eight alternatives cannot recover two missing occurrences.
+        available = Counter()
+        for alternative in options:
+            available |= counts(alternative)
+        gap = gold - chosen
+        possible = gap & (available - chosen)
+        expected += gold.total()
+        missing += gap.total()
+        reachable += possible.total()
+        affected += bool(possible)
+    if not groups:
+        raise ValueError("Expected development logs containing decoder options and the selected index")
+    return dict(source=lang, target=target, groups=groups, expected=expected, missing=missing,
+                in_other_options=reachable, absent=missing - reachable, groups_with_options=affected)
+
+
 def word_gaps(rows, lang):
     """Separate surface wording, endings and adjacency. Never expose individual strings."""
     validate(rows, lang)
     target = "en" if lang == "az" else "az"
-
-    def words(text):
-        value = unicodedata.normalize("NFC", text)
-        if target == "az":
-            value = value.replace("I", "ı").replace("İ", "i")
-        return re.findall(r"[^\W\d_]+", value.casefold())
 
     def prefixes(tokens):
         return Counter(w[:5] for w in tokens)
@@ -139,7 +208,7 @@ def word_gaps(rows, lang):
     # mention cannot be supplied by repeated words in the next passage.
     counts = Counter()
     for row in rows:
-        ref, out = words(row["reference"]), words(row["output"])
+        ref, out = target_words(row["reference"], target), target_words(row["output"], target)
         gold, got = Counter(ref), Counter(out)
         counts["words"] += len(ref)
         counts["exact"] += (gold & got).total()
@@ -168,17 +237,21 @@ def main():
     parser.add_argument("--origin", help="Local HTTP origin for capture")
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--word-gaps", action="store_true", help="Count word and adjacent-pair overlap on development only")
+    parser.add_argument("--candidate-gaps", action="store_true", help="Compare logged decoder options on development only")
     args = parser.parse_args()
     if args.capture:
         if not args.origin or args.log.exists() or args.log.resolve().is_relative_to(ROOT):
             parser.error("Supply a local origin and a new log path outside the project")
-        rows = capture(args.capture, args.source, args.origin, args.chromium)
+        rows = capture(args.capture, args.source, args.origin, args.chromium, args.candidate_gaps)
         validate(rows, args.source)
         with args.log.open("x", encoding="utf-8") as log:
             for row in rows:
                 print(json.dumps(row, ensure_ascii=False), file=log)
     else:
         rows = [json.loads(line) for line in args.log.read_text(encoding="utf-8").splitlines()]
+    if args.candidate_gaps:
+        print(json.dumps(candidate_gaps(rows, args.source)))
+        return
     if args.word_gaps:
         print(json.dumps(word_gaps(rows, args.source)))
         return

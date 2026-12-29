@@ -1,13 +1,14 @@
 import {directSpeech,speechTurns} from './direct-speech.js?v=ae2b91e3f99063f8';
+import {printedLines} from './printed-lines.js?v=9c16a0f4a457739f';
 import '../acronyms.js?v=ce92d331c9bb3130';
-import {predicateReading} from './predicates.js?v=1a9312abb5bdd9af';
+import {predicateReading} from './predicates.js?v=6f7f521407d38b78';
 import {locationReading} from './location-readings.js?v=587a3d9c6c058ab9';
 // Static resources only. Each successful rule accounts for its entire source span.
 import '../conjugation-engine.js?v=0b9fd4e7f72d0b6b';
 import * as lookupModule from '../sentence-lookup.js?v=34a744e42f5a5e2f';
-import * as context from './context.js?v=ddaa3c1cfb7973c5';
+import * as context from './context.js?v=9c25fbfe1afa16f2';
 import {exampleReading} from './example-transfer.js?v=ba71f099ce420e81';
-import {spelling,nativeCodeSwitch} from './text-normalization.js?v=4ca95a874c78c6b5';
+import {spelling,nativeCodeSwitch} from './text-normalization.js?v=486617dd14a5010f';
 import {remembered,lower,initial} from './transfer-lexicon.js?v=822326fba0f30bad';
 export {actionTranslation};
 import {actionTranslation,transfer,nounPhrase,partialGroups,singleMeaning,timeComposition,conversationalGrammar,reportingFrame,relativeReading,unfold} from './transfer.js?v=23694330b66b9897';
@@ -218,6 +219,7 @@ async function cover(original,lang,reviewed){
 }
 export async function translateDetailed(text,source,progress=()=>{},reviewed){
  validate(text,source);
+ text=printedLines(text,source);
  const speech=directSpeech(text,source);
  if(speech){
   const result=await translateDetailed(speech.body,source,progress,reviewed);
