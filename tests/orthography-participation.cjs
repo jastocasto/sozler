@@ -141,7 +141,9 @@ assert(!h.$('atlasLabels').querySelector('[data-region="orthography"]'));
 // Mobile labels depend on region size and available space as the dictionary grows.
 const regionLabel = h.$('atlasLabels').querySelector('[data-region]');
 assert(regionLabel);
-const visibleRegion = shaped.regions.find(region=>region.id===regionLabel.dataset.region);
+// A tall phone packs the worlds, so compare with the arrangement the page uses.
+const arranged = galaxy.createAtlas(w.WORD_GALAXY_DATA,model,galaxy.worldLayout,galaxy.atlasOptions(h.window.innerWidth,h.window.innerHeight));
+const visibleRegion = arranged.regions.find(region=>region.id===regionLabel.dataset.region);
 assert.equal(h.counts.arcs,h.model.nodes.length,'The overview draws the spelling entries as individual dots');
 const visiblePairs=new Set(inspect().atlasLanes.map(l=>l.route.from+','+l.route.to));
 assert(atlas.edges.some(e=>spellingWords.has(e.from.word)!==spellingWords.has(e.to.word)&&
