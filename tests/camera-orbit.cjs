@@ -121,7 +121,7 @@ for(const [width,height,reduced] of [[390,844,true],[1440,900,false]]){
  const inspect=()=>window.SozApp.inspect(), toggle=$('orbitToggle'), graph=$('graph');
  const key=(el,key)=>{const e=new window.Event('keydown',{bubbles:true,cancelable:true});e.key=key;el.dispatchEvent(e);};
  const first=inspect(),initial=first.camera;
- const {regions,points}=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,h.model,window.SozWorldShapes.layout);
+ const {regions,points}=window.WordGalaxy.createAtlas(window.WORD_GALAXY_DATA,h.model,window.SozWorldShapes.layout,window.WordGalaxy.atlasOptions(window.innerWidth,window.innerHeight));
  const regionButtons=()=>new Map([...$('atlasLabels').querySelectorAll('[data-region]')].map(button=>[button.dataset.region,button]));
  const initialButtons=regionButtons(), boxes=[];
  assert.equal(initialButtons.size,regions.length,'all region names have room at these viewport sizes');

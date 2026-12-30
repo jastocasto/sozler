@@ -5,7 +5,7 @@ const proficiencyColours=['#b83235','#bc541c','#9b760b','#28754c','#2a63b4'];
 const minDetailScale=.16,maxDetailScale=6;
 function mount({model,onSelect,onView,motionPreference='system',layout}){
  const G=root.WordGalaxy,P=root.WordPhysics,C=root.ConnectionLayout,types=root.WordWeb.types,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
- const atlas=G.createAtlas(root.WORD_GALAXY_DATA,model,layout),canvas=$('universeCanvas'),graph=$('graph'),labels=$('atlasLabels'),map=$('map');
+ const atlas=G.createAtlas(root.WORD_GALAXY_DATA,model,layout,G.atlasOptions(root.innerWidth,root.innerHeight)),canvas=$('universeCanvas'),graph=$('graph'),labels=$('atlasLabels'),map=$('map');
  const countFormat=new Intl.NumberFormat('az');
  $('universeTotal').textContent=countFormat.format(atlas.points.length)+' söz';
  const context=canvas.getContext('2d',{alpha:true});

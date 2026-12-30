@@ -273,9 +273,28 @@ function addNamesRegion(regions,clusters,points,members,place){
   }
  }
  let active=false;
- return {region,get active(){return active;},activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};
+ return {region,shared,get active(){return active;},activate(on){if(on===active)return;active=on;for(const {p,home,spot} of shared)Object.assign(p,on?spot:home);}};
 }
-function createAtlas(data,model,layout){
+// A tall phone packs the worlds into its own portrait frame. Each world keeps
+// its shape and its words' order: it only turns about its centre (degrees)
+// and moves its centre to a new place. Words keep their height above the plane.
+const phoneWorlds={'concepts':[300,21515,-30232],'descriptions':[270,48060,-24881],'daily':[45,46023,-5172],'actions':[105,41796,-24778],'personal-names':[90,5843,-28209],'science':[165,18207,-9365],'people':[15,19451,-22483],'nature':[285,37829,-29183],'culture':[240,32822,-6105],'society':[120,32279,-18105],'world':[15,4634,-11361]};
+function arrangeWorlds(regions,clusters,points,names,table){
+ const moves=regions.map(r=>{
+  const t=table[r.id];if(!t)return null;
+  const a=t[0]*Math.PI/180;
+  return {cos:Math.cos(a),sin:Math.sin(a),x:r.x,y:r.y,tx:t[1],ty:t[2]};
+ });
+ const move=(m,p)=>{if(!m)return;const dx=p.x-m.x,dy=p.y-m.y;p.x=m.tx+m.cos*dx-m.sin*dy;p.y=m.ty+m.sin*dx+m.cos*dy;};
+ for(const p of points)move(moves[p.region],p);
+ if(names){
+  const nameMove=moves[names.region.index];
+  for(const entry of names.shared){entry.home={...entry.home,x:entry.p.x,y:entry.p.y};move(nameMove,entry.spot);}
+ }
+ for(const c of clusters)move(moves[c.region],c);
+ for(const [i,r] of regions.entries())if(moves[i]){r.x=moves[i].tx;r.y=moves[i].ty;}
+}
+function createAtlas(data,model,layout,options={}){
  const regions=layout?data.regions.map(region=>({...region})):[...data.regions];
  const clusters=layout?data.clusters.map(cluster=>({...cluster})):[...data.clusters];
  const points=data.points.map(([word,x,y,z,cluster])=>({word,x,y,z,cluster,node:model.byWord.get(word),region:clusters[cluster].region}));
@@ -320,6 +339,7 @@ function createAtlas(data,model,layout){
  const tally=new Map();for(const p of points)tally.set(p.cluster,(tally.get(p.cluster)||0)+1);
  for(const [i,c] of clusters.entries())clusters[i]={...c,count:names?.region.index===c.region?c.count:tally.get(i)||0};
  for(const [i,r] of regions.entries())regions[i]={...r,count:r.id==='personal-names'?r.count:r.clusters.reduce((n,c)=>n+(tally.get(c)||0),0)};
+ if(options.arrangement)arrangeWorlds(regions,clusters,points,names,options.arrangement===true?phoneWorlds:options.arrangement);
  const byWord=new Map(points.map(p=>[p.word,p]));
  if(points.some(p=>!p.node)||byWord.size!==model.nodes.length)throw Error('Galaxy and dictionary must have identical headwords.');
  const bounds=points.reduce((b,p)=>({minX:Math.min(b.minX,p.x),maxX:Math.max(b.maxX,p.x),minY:Math.min(b.minY,p.y),maxY:Math.max(b.maxY,p.y)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity});
@@ -524,7 +544,8 @@ function overview(atlas,width,height,frame){
 function focus(point,zoom=.88){return {x:point.x,y:point.y,z:point.z||0,zoom,angle:0,tilt:-.09,roll:0};}
 function area(area,width,height){
  const zoom=Math.min(Math.max(160,width-72)/(area.radius*2.2),Math.max(120,height-250)/(area.radius*2.2));
- return {x:area.x,y:area.y,z:area.z||0,zoom,angle:0,tilt:.24,roll:0};
+ // A tall phone keeps the overview's upright bearing, so a world opens as it was seen.
+ return {x:area.x,y:area.y,z:area.z||0,zoom,angle:0,tilt:.24,roll:height>width*1.25?Math.PI/2:0};
 }
 function angleBetween(from,to,t){const delta=to-from;return from+Math.atan2(Math.sin(delta),Math.cos(delta))*t;}
 function makeWordFlight(from,point,source,target,width,height,start,slide=false){
@@ -724,5 +745,7 @@ function connections(atlas,screens,filters,width,height,moving=new Set()){
  return {stationary:group.visible(width,height),dynamic:group.dynamic};
 }
 function blendColor(from,to,t){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=rgb(from),b=rgb(to);return '#'+a.map((v,i)=>Math.round(mix(v,b[i],t)).toString(16).padStart(2,'0')).join('');}
-const api={worldLayout,createAtlas,transform,unproject,aimAt,closeFlightLens,orbit,dragOrbit,touchOrbit:dragOrbit,touchTurn,angleBetween,interpolateOrientation,overview,focus,area,makeWordFlight,sampleWordFlight,makeFlight,sampleFlight,zoomAt,clamp,glyphs,labelLines,fitLabel,blendColor,crossesViewport,connectionView,connections};if(typeof module!=='undefined'&&module.exports)module.exports=api;else {root.WordGalaxy=api;root.SozWorldShapes={layout:worldLayout};}
+// Tall phone screens use the packed world arrangement.
+function atlasOptions(width,height){return {arrangement:height>width*1.25};}
+const api={worldLayout,createAtlas,atlasOptions,transform,unproject,aimAt,closeFlightLens,orbit,dragOrbit,touchOrbit:dragOrbit,touchTurn,angleBetween,interpolateOrientation,overview,focus,area,makeWordFlight,sampleWordFlight,makeFlight,sampleFlight,zoomAt,clamp,glyphs,labelLines,fitLabel,blendColor,crossesViewport,connectionView,connections};if(typeof module!=='undefined'&&module.exports)module.exports=api;else {root.WordGalaxy=api;root.SozWorldShapes={layout:worldLayout};}
 })(typeof window!=='undefined'?window:globalThis);
