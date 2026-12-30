@@ -299,3 +299,80 @@
 #wordPoemSense { margin-top:.55rem; font-size:.9rem; }
 #wordPoemSense summary { cursor:pointer; }
 #wordPoemSense a { color:inherit; }
+
+/* Kainat command bar. The header takes the atlas's own background and the
+   search field and view tools share one floating surface over the universe. */
+.galaxy-studio {
+  --command-surface:#fffefbe6; --command-edge:#21211b1f; --command-glow:#ffffffb3;
+  --command-shadow:0 10px 28px -14px #21211b40; --command-ring:#21211b14;
+  --command-icon:#4b4a42; --command-chip:#21211b12; --command-accent:#2a63b4;
+}
+[data-soz-theme="dark"] .galaxy-studio {
+  --command-surface:#1d2230d9; --command-edge:#dfe6f526; --command-glow:#ffffff0f;
+  --command-shadow:0 14px 34px -16px #000000b3; --command-ring:#8fa7ff24;
+  --command-icon:#c9cfdc; --command-chip:#ffffff17; --command-accent:#8fb0ff;
+}
+.galaxy-studio header.app-bar.page-bar { background:var(--atlas-background); border-bottom-color:transparent; }
+/* A soft fade under the header lets stars pass beneath the bar without a hard edge. */
+.galaxy-studio .app-bar.page-bar::after {
+  content:''; position:absolute; inset:100% 0 auto; height:62px; pointer-events:none;
+  background:linear-gradient(var(--atlas-background) 0, var(--atlas-background) 30%, transparent);
+}
+.galaxy-studio .navigation-strip {
+  z-index:10; inset-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right));
+  max-width:600px; margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) auto; justify-content:stretch; gap:0;
+  padding:3px; border-radius:16px; pointer-events:auto;
+  background:var(--command-surface); border:1px solid var(--command-edge);
+  box-shadow:inset 0 1px 0 var(--command-glow), var(--command-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25);
+  transition:border-color .2s, box-shadow .2s;
+}
+.galaxy-studio .navigation-strip:has(#search:focus) { border-color:color-mix(in srgb,var(--command-accent) 45%,var(--command-edge)); box-shadow:inset 0 1px 0 var(--command-glow), var(--command-shadow), 0 0 0 3px var(--command-ring); }
+.galaxy-studio .navigation-strip .search-wrap,
+.galaxy-studio .navigation-strip .search-wrap:focus-within {
+  height:44px; border:0; border-radius:12px; background:transparent; box-shadow:none; backdrop-filter:none;
+}
+.galaxy-studio .navigation-strip .search-wrap input {
+  padding:0 10px 0 38px; font:400 16px/1.3 var(--atlas-ui); letter-spacing:.005em; color:var(--app-ink); background:transparent;
+}
+.galaxy-studio .navigation-strip .search-wrap input::placeholder { color:var(--app-muted); opacity:.85; }
+.galaxy-studio .navigation-strip .search-icon { left:12px; top:13px; width:18px; height:18px; stroke:var(--command-icon); stroke-width:1.6; opacity:.8; }
+.galaxy-studio .navigation-strip .atlas-tools {
+  position:relative; gap:2px; padding-left:7px; margin-left:3px; overflow:hidden; max-width:200px;
+  background:transparent; border:0; border-radius:0;
+  transition:max-width .26s cubic-bezier(.2,.7,.2,1), opacity .18s, padding .26s, margin .26s;
+}
+.galaxy-studio .navigation-strip .atlas-tools::before {
+  content:''; position:absolute; left:0; top:9px; bottom:9px; width:1px; background:var(--command-edge);
+}
+.galaxy-studio .navigation-strip .atlas-tools .map-tool {
+  position:relative; width:42px; min-width:42px; height:44px; border-radius:12px; color:var(--command-icon);
+  transition:background .15s, color .15s;
+}
+.galaxy-studio .navigation-strip .map-tool svg { width:20px; height:20px; color:inherit; stroke-width:1.55; }
+.galaxy-studio .navigation-strip .atlas-tools .map-tool:not(:disabled):hover { background:var(--command-chip); color:var(--app-ink); }
+.galaxy-studio .navigation-strip .atlas-tools .map-tool:active:not(:disabled) { transform:scale(.94); }
+.galaxy-studio .navigation-strip .atlas-tools #orbitToggle[aria-pressed=true] { background:var(--command-chip); color:var(--command-accent); }
+.galaxy-studio .navigation-strip .atlas-tools #orbitToggle[aria-pressed=true]::after {
+  content:''; position:absolute; left:50%; bottom:5px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--command-accent);
+}
+.galaxy-studio .navigation-strip .atlas-tools #atlasLabelsToggle[aria-pressed=false] { color:var(--app-muted); }
+.galaxy-studio .navigation-strip .map-tool:disabled { opacity:.32; }
+/* While typing, the search takes the whole bar. */
+.galaxy-studio .navigation-strip:has(#search:focus) .atlas-tools,
+.galaxy-studio .navigation-strip:has(#search[aria-expanded="true"]) .atlas-tools {
+  display:flex; max-width:0; opacity:0; padding-left:0; margin-left:0; pointer-events:none;
+}
+.galaxy-studio .navigation-strip:has(#search[aria-expanded="true"]) .search-wrap { grid-column:auto; }
+.galaxy-studio .navigation-strip .search-results { top:calc(100% + 9px); left:-4px; right:-4px; width:auto; }
+.galaxy-studio[data-map-view=word] .navigation-strip { box-shadow:inset 0 1px 0 var(--command-glow), var(--command-shadow); }
+.race-active .galaxy-studio .navigation-strip {
+  max-width:none; padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  grid-template-columns:minmax(0,1fr) auto;
+}
+.race-active .galaxy-studio .navigation-strip .atlas-tools { grid-column:2; background:var(--command-surface); border:1px solid var(--command-edge); border-radius:14px; padding-left:0; margin-left:0; }
+.race-active .galaxy-studio .navigation-strip .atlas-tools::before { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .galaxy-studio .navigation-strip, .galaxy-studio .navigation-strip .atlas-tools { transition:none; }
+}

@@ -483,27 +483,43 @@ function touchTurn(first,second){
  return turn*smooth(clamp((Math.abs(turn)-slop)/slop,0,1));
 }
 const overviewCache=new WeakMap();
-function overview(atlas,width,height){
- const cached=overviewCache.get(atlas);
- if(cached?.width===width&&cached.height===height)return {...cached.camera};
+function overview(atlas,width,height,frame){
+ // Use a measured frame only when it is plausible for a whole-screen map.
+ if(frame&&(![frame.top,frame.bottom,frame.side].every(Number.isFinite)||frame.top<0||frame.top>height*.35||frame.bottom<height*.65||frame.bottom>height))frame=null;
+ const cached=overviewCache.get(atlas),key=frame?[frame.top,frame.bottom,frame.side].map(Math.round).join(','):'';
+ if(cached?.width===width&&cached.height===height&&cached.key===key)return {...cached.camera};
  const b=atlas.bounds,spanX=b.maxX-b.minX,spanY=b.maxY-b.minY;
  const camera={x:(b.minX+b.maxX)/2,y:(b.minY+b.maxY)/2,zoom:Math.min(Math.max(160,width-64)/(spanX+800),Math.max(120,height-220)/(spanY*Math.cos(.70)+7200))*.93,angle:0,tilt:overviewTilt,roll:0,z:0};
  if(height>width*1.25){
-  // Align the atlas's long axis with the phone. Fit its actual elevated points,
-  // leaving space above and below for controls. This runs only upon resizing.
-  camera.roll=Math.PI/2;
-  const fitW=Math.max(100,width-48),fitH=Math.max(120,height-214);
-  camera.zoom=Math.min(fitW/Math.max(1,spanY*.77),fitH/Math.max(1,spanX));
+  // Align the atlas's long axis with the phone and fill the free frame between
+  // the search bar and the legend. A small turn can let the atlas reach both
+  // sides of a narrow screen; keep the turn that gives the largest view.
+  // This runs only upon resizing.
+  const top=frame?frame.top:107,bottom=frame?frame.bottom:height-107;
+  const side=frame?clamp(frame.side,0,width*.2):24;
+  const fitW=Math.max(100,width-2*side),fitH=Math.max(120,bottom-top);
   const points=atlas.points||[b.minX,b.maxX].flatMap(x=>[b.minY,b.maxY].flatMap(y=>[-400,400].map(z=>({x,y,z}))));
+  const sample=points.length>4000?points.filter((_,i)=>i%Math.ceil(points.length/4000)===0):points;
   const pixel={};
-  for(let step=0;step<3;step++){
-   const project=transform(camera,width,height);let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
-   for(const point of points){project.into(point,pixel);left=Math.min(left,pixel.x);right=Math.max(right,pixel.x);top=Math.min(top,pixel.y);bottom=Math.max(bottom,pixel.y);}
-   if(step<2){camera.zoom*=Math.min(fitW/Math.max(1,right-left),fitH/Math.max(1,bottom-top));}
-   else {const middle=unproject({x:(left+right)/2,y:(top+bottom)/2},camera,width,height);camera.x=middle.x;camera.y=middle.y;}
+  const extent=(cam,list)=>{const project=transform(cam,width,height);let left=Infinity,right=-Infinity,up=Infinity,down=-Infinity;for(const point of list){project.into(point,pixel);left=Math.min(left,pixel.x);right=Math.max(right,pixel.x);up=Math.min(up,pixel.y);down=Math.max(down,pixel.y);}return {left,right,top:up,bottom:down};};
+  const fit=(cam,list,steps)=>{for(let step=0;step<steps;step++){const e=extent(cam,list);cam.zoom*=Math.min(fitW/Math.max(1,e.right-e.left),fitH/Math.max(1,e.bottom-e.top));}return cam;};
+  const turns=atlas.points?[0,-.06,-.12,-.17,-.22,-.27,.06,.12]:[0];
+  let best=null;
+  for(const turn of turns){
+   const trial=fit({...camera,roll:Math.PI/2+turn,zoom:Math.min(fitW/Math.max(1,spanY*.77),fitH/Math.max(1,spanX))},sample,3);
+   // A turned atlas must earn its tilt: prefer upright unless it is clearly larger.
+   const score=trial.zoom*(1-Math.abs(turn)*.12);
+   if(!best||score>best.score)best={score,turn};
   }
+  camera.roll=Math.PI/2+best.turn;
+  camera.zoom=Math.min(fitW/Math.max(1,spanY*.77),fitH/Math.max(1,spanX));
+  fit(camera,points,2);
+  const e=extent(camera,points);
+  // Put the middle of the atlas at the middle of the free frame.
+  const middle=unproject({x:(e.left+e.right)/2,y:(e.top+e.bottom)/2+height/2-(top+bottom)/2},camera,width,height);
+  camera.x=middle.x;camera.y=middle.y;
  }
- overviewCache.set(atlas,{width,height,camera});return {...camera};
+ overviewCache.set(atlas,{width,height,key,camera});return {...camera};
 }
 function focus(point,zoom=.88){return {x:point.x,y:point.y,z:point.z||0,zoom,angle:0,tilt:-.09,roll:0};}
 function area(area,width,height){

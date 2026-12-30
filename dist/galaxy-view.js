@@ -16,7 +16,15 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
  const wordFooter=map.querySelector('.map-footer'),wordCard=$('meaningCard'),navigation=document.querySelector('.navigation-strip');
  let wordStage=null;
  let landingSteps=0,landingFrom=null;
- let width=map.clientWidth||innerWidth,height=map.clientHeight||innerHeight,camera=G.overview(atlas,width,height),selected=null,filters=new Set(Object.keys(types));
+ // The free frame for the whole universe: below the search bar, above the legend.
+ function overviewFrame(){
+  const box=map.getBoundingClientRect(),strip=navigation?.getBoundingClientRect(),legend=map.querySelector('.map-legend')?.getBoundingClientRect();
+  const edge=(rect,side)=>rect&&rect.height>0&&Number.isFinite(rect.top)?rect.top+(side?rect.height:0)-(box.top||0):NaN;
+  const top=edge(strip,1)+6,bottom=edge(legend,0)-2,full=map.clientHeight||innerHeight;
+  return {top:Number.isFinite(top)?top:107,bottom:Number.isFinite(bottom)?bottom:full-107,side:10};
+ }
+ function homeCamera(){return G.overview(atlas,width,height,overviewFrame());}
+ let width=map.clientWidth||innerWidth,height=map.clientHeight||innerHeight,camera=homeCamera(),selected=null,filters=new Set(Object.keys(types));
  let particles=[],surroundings=[],bodies=[],links=[],activeIds=new Set(),movingIds=new Set(),flight=null,raf=0,last=0,accumulator=0,clock=0,dirty=true,needsRefresh=true,view='universe',paused=false,pageHidden=false,drag=null,pinch=null,gesture=false,lastRefresh=0,hover=null,connectionPage=0,focusLayout=null,detailScale=1,detailPan={x:0,y:0},focusCamera=null,selectionTravel=null,settled=true,idleFrames=0,motionStarted=0,pauseTime=null,navigationLocked=false,raceMode=false,eligibleIds=null,filterCounts=null,raceHint=null;
  const routeIndex=root.AtlasRoutes.createIndex(atlas);
  let routeLanes=routeIndex.lanes(filters),selectedLane=null;
@@ -88,7 +96,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+'px';canvas.style.height=height+'px';context.setTransform(dpr,0,0,dpr,0,0);graph.setAttribute('viewBox',`0 0 ${width} ${height}`);
   if(flight)flight=null;
   if(selectionTravel)retargetWordFlight(oldWidth,oldHeight);
-  if(view==='universe')camera=G.overview(atlas,width,height);
+  if(view==='universe')camera=homeCamera();
   sceneReady=false;dirty=needsRefresh=true;wake();
  }
  function isVisible(p,pad=40){return p.x>-pad&&p.x<width+pad&&p.y>74-pad&&p.y<height-96+pad;}
@@ -1056,7 +1064,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   if(openFeatured&&kind==='cluster'&&camera.zoom>=target.zoom*.9&&Math.hypot(camera.x-target.x,camera.y-target.y)<a.radius*.25){const word=a.featured[0];if(word)onSelect(model.byWord.get(word));return;}
   fly(target,kind);
  }
- function home(){if(navigationLocked)return;atlas.names?.activate(false);orbitMode=false;cancelGestures();fly(G.overview(atlas,width,height),'universe');}
+ function home(){if(navigationLocked)return;atlas.names?.activate(false);orbitMode=false;cancelGestures();fly(homeCamera(),'universe');}
  function focusSelected(){
   if(navigationLocked&&!raceMode||view!=='word')return;
   cancelGestures();interruptWordFlight();measureWordStage();fitPinned=true;
@@ -1161,7 +1169,7 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
  }
  function clearPinchPreview(){$('viewport').removeAttribute('transform');canvas.style.transform='';labels.style.transform='';}
  function cameraGesture(from,start,next,ratio,anchor=null,turn=0){
-  const overview=G.overview(atlas,width,height),minimum=overview.zoom*.7;
+  const overview=homeCamera(),minimum=overview.zoom*.7;
   const zoom=ratio===1?from.zoom:G.clamp(from.zoom*ratio,minimum,Math.max(2.4,from.zoom));
   const roll=(from.roll||0)+turn;
   // An anchored zoom at the edge can leave the far side off screen. Ease
@@ -1248,6 +1256,8 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
    graph.classList.toggle('over-route',!!onRoute);
   }
  });
+ // A pinch past the whole universe springs back so the atlas fills the screen again.
+ function settleZoomOut(){if(view==='word'||navigationLocked||raceMode||pointers.size)return;if(camera.zoom<homeCamera().zoom*.985)home();}
  function end(e,cancel=false){
   if(!pointers.has(e.pointerId))return;
   const previous=pointers.get(e.pointerId),p=cancel?previous:local(e);
@@ -1255,8 +1265,8 @@ function mount({model,onSelect,onView,motionPreference='system',layout}){
   if(!cancel&&(p.x!==previous.x||p.y!==previous.y))movePointer(e,p);
   pointers.delete(e.pointerId);if(graph.hasPointerCapture?.(e.pointerId))graph.releasePointerCapture(e.pointerId);
   if(pinch&&cancel){commitPinch();cancelGestures();return;}
-  if(pinch){commitPinch();if(pointers.size===1){const[id,point]=[...pointers][0];drag={id,start:point,last:point,camera:{...camera},detailPan:{...detailPan},particle:null,moved:true};}else drag=null;return;}
-  if(drag?.id===e.pointerId){const d=drag;drag=null;if(d.particle){d.particle.targetScale=1;if(!cancel&&d.moved&&!navigationLocked){d.particle.vx=d.throwX;d.particle.vy=d.throwY;}else if(!cancel&&!d.moved&&!gesture)onSelect(d.particle.node);}else if(!cancel&&!d.moved&&!gesture){if(d.tapArea){visitArea(d.tapArea.area,d.tapArea.kind);return;}if(!d.tapPoint&&!navigationLocked&&view!=='word'){
+  if(pinch){commitPinch();if(pointers.size===1){const[id,point]=[...pointers][0];drag={id,start:point,last:point,camera:{...camera},detailPan:{...detailPan},particle:null,moved:true};}else{drag=null;settleZoomOut();}return;}
+  if(drag?.id===e.pointerId){const d=drag;drag=null;if(!d.particle&&d.moved&&!cancel)settleZoomOut();if(d.particle){d.particle.targetScale=1;if(!cancel&&d.moved&&!navigationLocked){d.particle.vx=d.throwX;d.particle.vy=d.throwY;}else if(!cancel&&!d.moved&&!gesture)onSelect(d.particle.node);}else if(!cancel&&!d.moved&&!gesture){if(d.tapArea){visitArea(d.tapArea.area,d.tapArea.kind);return;}if(!d.tapPoint&&!navigationLocked&&view!=='word'){
      const lane=root.AtlasSky.hitRoute(atlasLanes,d.start.x,d.start.y,e.pointerType==='touch'?Math.max(9,d.slop):6);
      if(lane){panel.open(lane.route.from,lane.route.to);return;}
     }
