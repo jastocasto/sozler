@@ -14,9 +14,10 @@ const lower=s=>s.toLocaleLowerCase('az');
 
 function check(board){
  const {width,height,slots,letters}=board;
- assert(width<=11&&height<=10&&slots.length>=6&&slots.length<=16);
- // The board holds every familiar word its letters spell, and nothing else.
- assert.deepEqual(slots.map(s=>s.word).sort(),game.answers(board.words,answers,model).sort());
+ assert(width<=13&&height<=13&&slots.length>=1&&slots.length<=28);
+ // The board holds every accepted word of three or more letters, and nothing else.
+ const full=[...board.words].filter(w=>w.length>=3).sort();
+ assert.equal(slots.map(s=>s.word).sort().join(),full.join());
  assert.equal(letters.length,8);
  assert.equal(new Set(slots.map(s=>s.word)).size,slots.length);
  const cells=new Map(),uses=new Map(),runs=new Set();
@@ -47,28 +48,24 @@ function check(board){
   positions.forEach(p=>connected.add(p));
  }
 }
-let count=0,bonuses=0;
+let count=0,repeats=0;
 for(const seed of wheel.makeDeck(model).slice(-200)){
  const b=game.puzzle(seed,answers,model);
  if(!b)continue;
  count++;check(b);
- assert(b.slots.every(s=>model.frequency(answers.headword(s.word)).rank<=10000));
  const first=b.slots[0],original=first.word;
  assert.equal(game.submit(b,original).slot,first);
- assert(game.submit(b,original).error);
+ // A word found before is a repeat, not an error.
+ const again=game.submit(b,original);
+ assert(again.repeat&&again.slot===first&&!again.error);repeats++;
  assert(game.submit(b,'!').error);
  if(count%2===0){
   const hint=game.reveal(b);
   assert(!first.positions.includes(hint.pos));
   assert.equal(b.found.size,1);
  }
- // Any other dictionary word from the letters counts as a bonus.
- const extra=[...b.words].find(word=>!b.slots.some(s=>s.word===word));
- if(extra){
-  assert(game.submit(b,extra).bonus);bonuses++;
-  assert(game.submit(b,extra).error);
-  assert(b.bonus.has(extra)&&!b.found.has(extra));
- }
+ const short=[...b.words].find(w=>w.length<3);
+ if(short)assert.equal(game.submit(b,short).error,'Ən azı 3 hərf');
  for(const {word} of wheel.shuffle(b.slots)){
   if(b.found.has(word))continue;
   const response=game.submit(b,word);
@@ -77,14 +74,14 @@ for(const seed of wheel.makeDeck(model).slice(-200)){
  }
  assert.equal(b.slots.length,b.found.size);
 }
-assert(count>=10&&bonuses>0);
+assert(count>=10&&repeats===count);
 
 // A revealed crossing letter still leaves both words to find.
 const fixed={
  slots:[{word:'ata',positions:[0,1,2]},{word:'iti',positions:[3,1,4]}],
- found:new Set(),bonus:new Set(),hints:new Map([[1,'t']]),words:new Set(['ata','iti','ana','ini','ota'])
+ found:new Set(),hints:new Map([[1,'t']]),words:new Set(['ata','iti'])
 };
-assert(game.submit(fixed,'ana').bonus);
+assert.equal(game.submit(fixed,'ana').error,'Söz tapılmadı');
 assert(game.submit(fixed,'ata').slot);
 assert(game.submit(fixed,'iti').complete);
 assert(!game.hasHint(fixed));
@@ -136,12 +133,11 @@ assert.equal($('crossCount').textContent,'1 / '+board.slots.length);
 assert.equal($('crossLive').textContent,upper(one.word));
 assert($('crossGloss').querySelector('[lang=en]'));
 assert.equal(cells().filter(c=>c.textContent).length,one.word.length);
-stroke(one.word);assert.match($('crossLive').textContent,/tapmısan/);
-const extra=[...board.words].find(w=>!board.slots.some(s=>s.word===w));
-assert($('crossBonus').hidden);
-stroke(extra);
-assert.equal($('crossLive').textContent,'Bonus · '+upper(extra));
-assert.equal($('crossBonus').textContent,'+1');assert(!$('crossBonus').hidden);
+// Typing a found word again shows it in grey with its meaning, not as an error.
+stroke(one.word);
+assert.equal($('crossLive').textContent,upper(one.word));
+assert.equal($('crossLive').dataset.state,'repeat');
+assert($('crossGloss').querySelector('[lang=en]').textContent);
 assert.equal($('crossCount').textContent,'1 / '+board.slots.length);
 for(const i of indices(two.word)){finger('down',i);finger('up',i);}
 middle.click();assert.equal(board.found.size,2);
@@ -157,10 +153,13 @@ assert(dialog.hasAttribute('open'));resume();
 assert.equal($('crossTime').textContent,'0:07');
 for(const {word} of others.reverse())stroke(word);
 assert.equal($('crossTitle').textContent,'Hamısını tapdın!');
+// The last word found and its meaning stay on the finished screen.
+const last=others[others.length-1].word;
+assert.equal($('crossLive').textContent,upper(last));
+assert($('crossGloss').querySelector('[lang=en]').textContent);
 assert(cells().every(c=>c.classList.contains('solved')));
-assert.equal($('crossWords').children.length,board.slots.length+board.bonus.size);
-assert.match($('crossSummary').textContent,/^0:07 · \d+ \/ \d+ söz · \+1 bonus$/);
-assert(host.querySelector('#crossWords .bonus'));
+assert.equal($('crossWords').children.length,board.slots.length);
+assert.equal($('crossSummary').textContent,'0:07 · '+board.slots.length+' / '+board.slots.length+' söz');
 advance(120000);assert.equal($('crossTime').textContent,'0:07');
 const previous=board.seed;
 // Immediately after a long swipe, a phone can deliver touchend without click.
@@ -231,4 +230,4 @@ $('studyHome').click();$('studyToday').querySelector('.desk-wheel button').click
 assert.equal($('studyHeading').textContent,'Söz halqası');
 assert.equal($('wheelTime').textContent,'2:00');
 assert.deepEqual(app.errors,[]);
-console.log('Crossword grids:',count,'bonus words:',bonuses,'swipes, pause, replay, completion, count-up clock, answers and dictionary return passed');
+console.log('Crossword grids:',count,'swipes, pause, replay, completion, count-up clock, answers and dictionary return passed');

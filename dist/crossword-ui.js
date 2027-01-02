@@ -5,7 +5,7 @@ const upper=word=>word.toLocaleUpperCase('az');
 function mount({host,model,openWord}){
  const find=selector=>host.querySelector(selector);
  const field=find('.cross-grid'),dial=find('.wheel-dial'),space=find('.wheel-space');
- const time=find('#crossTime'),track=find('.wheel-track div'),count=find('#crossCount'),bonusCount=find('#crossBonus');
+ const time=find('#crossTime'),track=find('.wheel-track div'),count=find('#crossCount');
  const hintButton=find('#crossHint'),hintStatus=find('#crossHintStatus');
  const pauseButton=find('#crossPause'),dialog=find('dialog');
  const live=find('#crossLive'),gloss=find('#crossGloss'),results=find('.cross-end');
@@ -89,9 +89,6 @@ function mount({host,model,openWord}){
   hintButton.disabled=!puzzles.hasHint(board);
   count.textContent=board.found.size+' / '+board.slots.length;
   field.setAttribute('aria-label','Tapılan sözlər: '+count.textContent);
-  bonusCount.hidden=!board.bonus.size;
-  bonusCount.textContent='+'+board.bonus.size;
-  bonusCount.setAttribute('aria-label','Bonus sözlər: '+board.bonus.size);
   track.style.transform='scaleX('+board.found.size/board.slots.length+')';
  }
  function renderBoard(){
@@ -122,12 +119,12 @@ function mount({host,model,openWord}){
  function submit(word){
   updateClock();
   if(!enabled())return;
-  const {error,slot,complete,bonus}=puzzles.submit(board,word);
+  const {error,slot,complete,repeat}=puzzles.submit(board,word);
   if(error){message(error,true);tone(190);return;}
-  if(bonus){
-   renderCount();
-   message('Bonus · '+upper(word),false,'bonus');ui.showGloss(gloss,model,index,word);
-   tone(660,true);return;
+  // A word found before shows grey, with its meaning again.
+  if(repeat){
+   message(upper(word),false,'repeat');ui.showGloss(gloss,model,index,word);
+   tone(420);return;
   }
   fill(slot);renderCount();
   message(upper(word));ui.showGloss(gloss,model,index,word);
@@ -160,14 +157,17 @@ function mount({host,model,openWord}){
  }
  function finish(){
   if(finished)return;
+  // Resetting the dial clears the spelling line, so keep the last word.
+  const word=live.textContent,state=live.dataset.state,meaning=[...gloss.childNodes];
   finished=true;stop();
   const won=board.found.size===board.slots.length;
+  // The last word and its meaning stay on screen above the results.
+  if(won){live.textContent=word;live.dataset.state=state;gloss.replaceChildren(...meaning);}
   host.classList.add('ended');
   results.hidden=false;space.hidden=true;pauseButton.disabled=hintButton.disabled=true;
   const title=find('#crossTitle'),words=find('#crossWords');
   title.textContent=won?'Hamısını tapdın!':'Cavablar';
-  find('#crossSummary').textContent=clock(elapsed)+' · '+board.found.size+' / '+board.slots.length+' söz'+
-   (board.bonus.size?' · +'+board.bonus.size+' bonus':'');
+  find('#crossSummary').textContent=clock(elapsed)+' · '+board.found.size+' / '+board.slots.length+' söz';
   words.replaceChildren();
   for(const slot of board.slots){
    const hit=board.found.has(slot.word);
@@ -179,14 +179,6 @@ function mount({host,model,openWord}){
    button.setAttribute('aria-label',slot.word+' · '+(hit?'Tapdın':'Tapmadın')+' · Kainatda aç');
    button.onclick=()=>openWord(index.headword(slot.word)?.w||index.forms.get(slot.word).base.w);
    words.append(button);
-  }
-  for(const word of board.bonus){
-   const node=index.headword(word)||index.forms.get(word)?.base;
-   const button=document.createElement('button');
-   button.type='button';button.className='wheel-answer g2-surface bonus';button.textContent=word;
-   button.setAttribute('aria-label',word+' · Bonus söz · Kainatda aç');
-   button.onclick=()=>openWord(node.w);
-   if(node)words.append(button);
   }
   title.focus({preventScroll:true});
  }

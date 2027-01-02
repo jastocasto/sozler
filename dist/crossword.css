@@ -7,7 +7,8 @@
  --cross-fill:color-mix(in srgb,var(--green) 34%,var(--app-paper));
  --cross-line:color-mix(in srgb,var(--green) 62%,var(--app-line));
  --cross-miss:color-mix(in srgb,var(--gold) 24%,var(--app-paper));
- grid-template-rows:auto minmax(0,1fr) clamp(34px,7cqh,52px) minmax(200px,1.12fr);
+ /* A full word list can need up to 13 rows, so the grid gets more height than the dial. */
+ grid-template-rows:auto minmax(0,1.35fr) clamp(34px,7cqh,52px) minmax(240px,1fr);
  padding:0 0 6px;
 }
 .crossword .wheel-space { grid-area:4/1; }
@@ -22,7 +23,6 @@
 }
 .cross-top svg { width:20px; height:20px; stroke-width:1.8; color:var(--wheel-blue); }
 .cross-counter svg { color:var(--wheel-good); }
-.cross-bonus { color:var(--wheel-blue); font:600 .9rem/1 var(--app-font); }
 .cross-progress div { background:var(--wheel-good); transform:scaleX(0); }
 .cross-clock strong { font:500 1.55rem/1 var(--word-font); }
 .cross-actions { display:flex; justify-self:end; }
@@ -59,7 +59,7 @@
 }
 #crossLive { font:600 clamp(1.2rem,3.65cqh,1.8rem)/1.15 var(--word-font); letter-spacing:.045em; }
 #crossLive[data-state=success] { color:var(--wheel-good); letter-spacing:0; }
-#crossLive[data-state=bonus] { color:var(--wheel-blue); letter-spacing:0; }
+#crossLive[data-state=repeat] { color:var(--app-muted); letter-spacing:0; }
 #crossLive[data-state=error] { color:var(--wheel-error); font:600 .95rem/1.2 var(--app-font); letter-spacing:0; }
 .cross-turn .wheel-gloss { height:auto; padding:0; text-align:left; max-width:58%; }
 .cross-turn .wheel-gloss:empty { display:none; }
@@ -68,15 +68,16 @@
  content:""; width:7px; height:7px; transform:rotate(45deg);
  background:var(--wheel-edge); box-shadow:9px -9px 0 -1px var(--app-line),-9px 9px 0 -1px var(--app-line);
 }
-.crossword.ended .cross-turn,.crossword.ended .cross-actions { visibility:hidden; }
+/* The last word and its meaning stay visible above the results. */
+.crossword.ended .cross-actions { visibility:hidden; }
+.crossword.ended .cross-turn::before { display:none; }
 .cross-end {
- grid-area:3/1/5; display:flex; flex-direction:column; gap:clamp(6px,1.8cqh,18px);
+ grid-area:4/1; display:flex; flex-direction:column; gap:clamp(6px,1.8cqh,18px);
  align-items:center; justify-content:center; min-height:0;
 }
 .word-wheel .cross-end h2 { font:500 clamp(1.45rem,4.2cqh,2rem)/1.2 var(--word-font); margin:0; text-align:center; }
-#crossWords { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:390px; overflow:auto; padding:4px; }
+#crossWords { min-height:0; flex:0 1 auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:390px; overflow:auto; padding:4px; }
 #crossWords .wheel-answer { border-width:1px; border-style:solid; }
-#crossWords .bonus { border-color:var(--wheel-blue); color:var(--wheel-blue); }
 #crossSummary { margin:0; font:500 .95rem/1.2 var(--app-font); color:var(--app-muted); font-variant-numeric:tabular-nums; }
 #crossAgain { min-height:46px; padding:8px 22px; width:min(320px,95%); font:600 1rem/1 var(--app-font); }
 @media (prefers-reduced-motion:no-preference) {
@@ -92,7 +93,7 @@
  .cross-field { grid-area:2/1/5/2; }
  .cross-turn { grid-area:2/2; }
  .crossword .wheel-space { grid-area:3/2/5/3; }
- .cross-end { grid-area:2/2/5/3; }
+ .cross-end { grid-area:3/2/5/3; }
  .word-wheel.crossword {
   grid-template-columns:1fr 1fr; column-gap:16px; grid-template-rows:auto 40px minmax(0,1fr) 0px;
  }
@@ -103,5 +104,5 @@
  .cross-top { grid-area:1/1; }
  .cross-counter svg,.cross-clock svg { display:none; }
  .cross-turn { grid-area:1/2; }
- .cross-end { grid-area:1/2/5/3; }
+ .cross-end { grid-area:2/2/5/3; }
 }

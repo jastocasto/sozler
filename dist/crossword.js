@@ -1,10 +1,12 @@
 /* The crossword reuses the wheel's physical letters. Each board holds every
-   familiar word that its eight letters can spell. */
+   dictionary word of three or more letters that its eight letters spell. */
 (function(root){
 'use strict';
 const wheel=root.SozWordWheel;
-const widthLimit=11,heightLimit=10,stride=32,origin=16*stride+16;
-const minLength=3,familiar=10000,minWords=6,maxWords=16,attempts=30;
+// The stride leaves room past both edges of a full-size board, so a run
+// can never wrap onto the next row before the size check sees it.
+const widthLimit=13,heightLimit=13,stride=64,origin=32*stride+32;
+const minLength=3,maxWords=28,attempts=40,enough=6;
 const x=p=>p%stride,y=p=>Math.floor(p/stride);
 const across=1,down=stride;
 function grow(box,start,end){
@@ -61,7 +63,7 @@ function place(state,{word,start,step,next}){
 function attempt(words){
  const longest=words.filter(w=>w.length===words[0].length);
  const first=longest[Math.floor(Math.random()*longest.length)];
- const state={slots:[],cells:new Map(),box:{left:16,right:16,top:16,bottom:16}};
+ const state={slots:[],cells:new Map(),box:{left:32,right:32,top:32,bottom:32}};
  const step=Math.random()<.5?across:down;
  place(state,{word:first,start:origin,step,next:grow(state.box,origin,origin+(first.length-1)*step)});
  const left=new Set(words);left.delete(first);
@@ -88,31 +90,27 @@ function attempt(words){
  })),width,height,size:state.cells.size};
 }
 
-// Answers are the familiar words (top ten thousand by frequency, three or
-// more letters). Any other dictionary word from the same letters is a bonus.
-function answers(words,index,model){
- const list=[];
- for(const word of words){
-  if(word.length<minLength)continue;
-  const node=index.headword(word);
-  const rank=node&&model.frequency(node)?.rank;
-  if(rank&&rank<=familiar)list.push(word);
- }
- return list.sort((a,b)=>b.length-a.length||a.localeCompare(b,'az'));
+// Answers are every word the game accepts from these letters (dictionary
+// headwords and the wheel's listed forms) with three or more letters.
+function answers(words){
+ return [...words].filter(w=>w.length>=minLength)
+  .sort((a,b)=>b.length-a.length||a.localeCompare(b,'az'));
 }
-function puzzle(seed,index,model){
- const {words,letters}=wheel.deal(seed,index);
- const list=answers(words,index,model);
- if(list.length<minWords||list.length>maxWords)return;
- let board;
- for(let i=0;i<attempts;i++){
+// Letter sets whose full list can't fit a readable board are skipped.
+function puzzle(seed,index){
+ const {words,unscored,letters}=wheel.deal(seed,index);
+ const list=answers(words);
+ if(!list.length||list.length>maxWords)return;
+ const area=b=>b.width*b.height+Math.abs(b.width-b.height)*2;
+ let board,boards=0;
+ for(let i=0;i<attempts&&boards<enough;i++){
   const next=attempt(list);
   if(!next)continue;
-  const area=b=>b.width*b.height+Math.abs(b.width-b.height)*2;
+  boards++;
   if(!board||area(next)<area(board))board=next;
  }
  if(!board)return;
- return {...board,seed,letters,words,found:new Set(),bonus:new Set(),hints:new Map()};
+ return {...board,seed,letters,words,unscored,found:new Set(),hints:new Map()};
 }
 
 // Keep one uncrossed blank for each unsolved answer, even if every crossing
@@ -142,12 +140,15 @@ function reveal(board){
 }
 
 function submit(board,word){
- if(board.found.has(word)||board.bonus.has(word))return {error:'Bu sözü tapmısan'};
- if(!board.words.has(word))return {error:'Söz tapılmadı'};
  const slot=board.slots.find(s=>s.word===word);
- if(!slot){board.bonus.add(word);return {bonus:true};}
- board.found.add(word);
- return {slot,complete:board.found.size===board.slots.length};
+ if(slot&&board.found.has(word))return {slot,repeat:true};
+ if(slot){
+  board.found.add(word);
+  return {slot,complete:board.found.size===board.slots.length};
+ }
+ if(word.length<minLength&&board.words.has(word))return {error:'Ən azı 3 hərf'};
+ if(board.unscored?.has(word))return {error:'İzahı tam deyil'};
+ return {error:'Söz tapılmadı'};
 }
 
 root.SozCrossword={puzzle,submit,reveal,hasHint:board=>hintChoices(board).length>0,answers};
